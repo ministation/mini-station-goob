@@ -85,8 +85,6 @@
         !type:DamageTrigger
         damage: 120
       behaviors:
-      - !type:GiveGoobcoinsToKillerBehaviour
-        amount: 1
       - !type:SpawnEntitiesBehavior
         spawn:
           EffectConfettiBurst:
