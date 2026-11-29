@@ -2,7 +2,7 @@
 
 using System.Numerics;
 using Content.Client.Resources;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;

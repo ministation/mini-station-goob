@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using Content.Shared.Actions;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared.Chemistry.Reagent;
 using Robust.Shared.GameStates;
 using Robust.Shared.Localization;

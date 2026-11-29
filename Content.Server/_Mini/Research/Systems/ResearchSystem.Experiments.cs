@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using Content.Shared.Damage.Components;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared._Mini.Fishing.Components;
 using Content.Server.Construction.Components;
 using Content.Server.Research.Components;

@@ -4,7 +4,7 @@
 
 using System.Numerics;
 using Content.Goobstation.Common.Gibbing;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared._Lavaland.Aggression;
 using Content.Shared.Damage.Components;
 using Content.Shared.Mobs;

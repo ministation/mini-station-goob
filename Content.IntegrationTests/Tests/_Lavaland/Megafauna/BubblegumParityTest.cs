@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.Goobstation.Common.Gibbing;
 using Content.Shared._Lavaland.Aggression;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Goobstation.Shared.Projectiles;
 using Content.Server._Lavaland.BossMechanics;
 using Content.Server._Lavaland.Bubblegum;

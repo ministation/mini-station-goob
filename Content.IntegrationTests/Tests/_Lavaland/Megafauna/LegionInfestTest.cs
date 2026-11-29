@@ -110,7 +110,7 @@ public sealed class LegionInfestTest
             // TG fully heals the shell; here the body keeps the damage it died with,
             // which still stays far below the death threshold, so it is defib-able.
             var damage = entMan.GetComponent<DamageableComponent>(victim).Damage.GetTotal();
-            Assert.That(damage, Is.LessThan(Content.Goobstation.Maths.FixedPoint.FixedPoint2.New(200)),
+            Assert.That(damage, Is.LessThan(Content.Shared.FixedPoint.FixedPoint2.New(200)),
                 "released body must remain revivable");
         });
 

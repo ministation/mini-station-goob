@@ -1,6 +1,6 @@
 ﻿using System.Threading;
 using Content.Shared.Antag;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared._EinsteinEngines.Language;
 using Content.Shared.Mind;
 using Content.Shared.StatusIcon;

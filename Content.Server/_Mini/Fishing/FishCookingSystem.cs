@@ -5,7 +5,7 @@ using Content.Shared._Mini.Fishing.Components;
 using Content.Shared._Mini.Fishing.Systems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Placeable;
 using Content.Shared.Temperature;

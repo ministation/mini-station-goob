@@ -9,6 +9,7 @@ using Content.Goobstation.Shared.Slasher.UI;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared.Actions;
+using Content.Shared.Inventory;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Station;
@@ -24,6 +25,7 @@ public sealed partial class SlasherKitSelectSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
     [Dependency] private SlasherIncorporealSystem _incorporeal = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     public override void Initialize()
     {
@@ -103,6 +105,10 @@ public sealed partial class SlasherKitSelectSystem : EntitySystem
         EntityManager.AddComponents(ent.Owner, selectedKit.Components);
 
         EntityManager.RemoveComponents(ent.Owner, selectedKit.RemoveComponents);
+
+        if (selectedKit.InventoryTemplate is { } template
+            && TryComp<InventoryComponent>(ent.Owner, out var inventory))
+            _inventory.SetTemplateId((ent.Owner, inventory), template);
 
         _stationSpawning.EquipStartingGear(ent.Owner, selectedKit.Gear);
 

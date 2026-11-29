@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared._Lavaland.Clothing;
 using Content.Shared._Shitmed.Damage;
 using Content.Shared._Shitmed.Targeting;

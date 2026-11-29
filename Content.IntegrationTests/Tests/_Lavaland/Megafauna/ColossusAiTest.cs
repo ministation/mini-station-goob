@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared._Lavaland.Aggression;
 using Content.Shared._Lavaland.Anger.Components;
 using Content.Shared._Lavaland.Megafauna;

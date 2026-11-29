@@ -4,7 +4,7 @@
 
 using System.Collections.Generic;
 using System.Numerics;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Server._Lavaland.BossMechanics;
 using Content.Server.Atmos.Components;
 using Content.Shared._Lavaland.Aggression;

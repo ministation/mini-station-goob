@@ -3,7 +3,7 @@
 #nullable enable annotations
 
 using System.Numerics;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Server._Lavaland.Crusher;
 using Content.Shared.Damage.Components;
 using Content.Shared.Projectiles;
