@@ -170,3 +170,7 @@ ghost-role-information-contractor-name = Наёмник Синдиката
 ghost-role-information-contractor-token = Наёмник Синдиката (Токен)
 ghost-role-information-contractor-description = Берите... пассажира?..
 contractor-role-greeting = Вы — [color=#611b2b]Наёмник Синдиката[/color], охотник за головами. Вам необходимо похитить цель со станции, живой или мёртвой.
+
+ghost-role-information-annoying-duckbot-name = Надоедливая утка
+
+ghost-role-information-annoying-duckbot-description = Вы - настоящая утка. Вы счастливы. Крякайте на всех. Доставайте всех.
