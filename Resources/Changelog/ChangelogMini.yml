@@ -3089,3 +3089,13 @@ Entries:
       message: Попытка заражения удалённой болезнью больше не пишет ошибку в лог сервера
   id: 333
   time: '2026-11-30T03:02:48.0000000+00:00'
+- author: Mini Station
+  changes:
+    - type: Add
+      message: контент и механики апстрима Goob-Station от 26.11.2026
+    - type: Tweak
+      message: ребренд Content.Common и перевод FixedPoint на Content.Shared.FixedPoint
+    - type: Fix
+      message: русская локализация
+  id: 334
+  time: '2026-11-30T03:03:22.0000000+00:00'
