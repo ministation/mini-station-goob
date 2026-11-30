@@ -329,6 +329,15 @@ public sealed class TegSystem : EntitySystem
         if (tegNode.NodeGroup is not TegNodeGroup tegGroup)
             return null;
 
+        // Node groups are rebuilt later in the frame, so a destroyed circulator can still be
+        // referenced by a group that reports itself as fully built. Treat it as disconnected
+        // until the rebuild rather than resolving the dead entity.
+        if (tegGroup.IsFullyBuilt
+            && (!Exists(tegGroup.CirculatorA?.Owner) || !Exists(tegGroup.CirculatorB?.Owner)))
+        {
+            return null;
+        }
+
         return tegGroup;
     }
 
