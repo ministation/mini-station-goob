@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using Content.Shared.Damage;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 
 namespace Content.Server._Lavaland.Bubblegum;
 

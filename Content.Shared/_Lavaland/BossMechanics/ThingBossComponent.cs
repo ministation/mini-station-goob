@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.Serialization;
 

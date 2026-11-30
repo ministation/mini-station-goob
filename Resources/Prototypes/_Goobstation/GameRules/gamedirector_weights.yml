@@ -1,32 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-- type: weightedRandom
-  id: GameDirector
-  weights:
-    Traitor: 0.03
-    Changeling: 0.10
-    Nukeops: 0.05
-    Revolutionary: 0.05
-    Zombie: 0.04
-    Heretic: 0.0 # Mini: no heretics on Спокойный / Стандартный (GameDirector)
-    BlobGameMode: 0.05
-    Wizard: 0.001
-    CosmicCult: 0.05
-    Shadowling: 0.01
-    Ratvar: 0.05
-    BloodCult: 0.02
-    BloodBrothers: 0.06
-
-- type: weightedRandom
-  id: GameDirectorWatcher
-  weights:
-    Traitor: 0.45
-    Changeling: 0.2
-    Heretic: 0.2
-    BlobGameMode: 0.05
-    Wizard: 0.05
-    CosmicCult: 0.05
-
 - type: incompatibleModes
   id: Nukeops
   modes:

@@ -4,7 +4,7 @@
 
 using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared.Damage;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 

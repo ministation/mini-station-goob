@@ -2,7 +2,7 @@
 
 using System;
 using System.Numerics;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Goobstation.Shared.GPS.Components;
 using Content.Shared._Lavaland.OreVent;
 using Content.Shared.DoAfter;

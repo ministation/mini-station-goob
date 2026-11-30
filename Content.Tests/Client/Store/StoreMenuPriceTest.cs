@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using Content.Client.Store.Ui;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using NUnit.Framework;
 
 namespace Content.Tests.Client.Store;

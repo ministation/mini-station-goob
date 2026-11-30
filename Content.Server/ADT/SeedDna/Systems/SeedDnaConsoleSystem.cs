@@ -114,8 +114,8 @@ public sealed class SeedDnaConsoleSystem : SharedSeedDnaConsoleSystem
             {
                 var seedChemQuantity = new SeedChemQuantity
                 {
-                    Min = (Content.Goobstation.Maths.FixedPoint.FixedPoint2)value.Min,
-                    Max = (Content.Goobstation.Maths.FixedPoint.FixedPoint2)value.Max,
+                    Min = (Content.Shared.FixedPoint.FixedPoint2)value.Min,
+                    Max = (Content.Shared.FixedPoint.FixedPoint2)value.Max,
                     PotencyDivisor = value.PotencyDivisor,
                     Inherent = value.Inherent,
                 };

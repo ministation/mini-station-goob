@@ -133,7 +133,6 @@
   minPlayers: 1
   rules:
     - CalmDynamic
-    - SubGamemodesRule
     - RareIonStormScheduler
 
 - type: gamePreset
@@ -147,7 +146,6 @@
   minPlayers: 1
   rules:
     - CombatDynamic
-    - SubGamemodesRule
     - IonStormScheduler
 
 - type: gamePreset
@@ -162,7 +160,6 @@
   roundCooldown: 3
   rules:
     - ChaoticDynamic
-    - SubGamemodesRule
     - IonStormScheduler
 
 - type: gamePreset
@@ -176,7 +173,6 @@
   minPlayers: 15
   rules:
     - ClassicDynamic
-    - SubGamemodesRule
     - IonStormScheduler
 
 - type: gamePreset

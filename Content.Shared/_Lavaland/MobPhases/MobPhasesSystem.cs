@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Linq;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using JetBrains.Annotations;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 // Mechanics reference: tgstation/tgstation (code/modules/fishing).
 
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared._Mini.Fishing.Components;
 using Content.Shared._Mini.Fishing.Events;
 using Content.Shared._Mini.Fishing.Prototypes;

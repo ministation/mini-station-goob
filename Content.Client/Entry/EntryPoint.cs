@@ -144,7 +144,9 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("codewordFaction");
             _prototypeManager.RegisterIgnore("story"); // Goobstation
             _prototypeManager.RegisterIgnore("storyBeat"); // Goobstation
-            _prototypeManager.RegisterIgnore("sponsorGroup"); // Sponsor think
+            _prototypeManager.RegisterIgnore("antagPool"); // Goobstation
+            _prototypeManager.RegisterIgnore("antagThreat"); // Goobstation
+            _prototypeManager.RegisterIgnore("directorEventGroup"); // Goobstation
 
             _prototypeManager.RegisterIgnore("sponsorGroup"); // Sponsor think
             _prototypeManager.RegisterIgnore("ertTeams"); // legacy unused type name; real type is ertTeam (Shared)

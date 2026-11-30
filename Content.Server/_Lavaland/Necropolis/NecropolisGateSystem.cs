@@ -4,7 +4,7 @@ using Content.Server.Chat.Managers;
 using System.Numerics;
 using System.Threading;
 using Content.Shared._Lavaland.Necropolis;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Chat;

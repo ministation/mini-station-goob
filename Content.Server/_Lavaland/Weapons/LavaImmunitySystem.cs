@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared._Lavaland.Weapons.Lava;
 using Content.Shared.Damage.Systems;
 

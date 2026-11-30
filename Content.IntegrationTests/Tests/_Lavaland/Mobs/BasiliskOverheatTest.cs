@@ -4,7 +4,7 @@
 
 using System.Collections.Generic;
 using System.IO;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Server._Lavaland.Mobs;
 using Content.Shared._Lavaland.Mobs;
 using Content.Shared.Damage;
