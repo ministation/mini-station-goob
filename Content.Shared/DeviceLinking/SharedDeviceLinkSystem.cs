@@ -356,7 +356,11 @@ public abstract class SharedDeviceLinkSystem : EntitySystem
             SendNewLinkEvent(userId, sourceUid, source, sinkUid, sink);
         }
 
-        if (links.Count > 0)
+        // Only register the source when a link was actually stored. A link can be skipped above because its ports
+        // do not match, or because another system vetoed the link attempt (LinkAttemptEvent). Registering the source
+        // anyway left it in the sink's LinkedSources without a matching LinkedPorts entry, so removing the source
+        // component from a still alive entity later made the sink log a live entity as an invalid source.
+        if (sourceComponent.LinkedPorts.ContainsKey(sinkUid))
             sinkComponent.LinkedSources.Add(sourceUid);
     }
 
