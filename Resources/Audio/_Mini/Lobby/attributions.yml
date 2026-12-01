@@ -124,8 +124,9 @@
   source: "https://commons.wikimedia.org/wiki/File:We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3"
 
 - files: ["o_christmas_tree.ogg"]
-  license: "CC-BY-2.0"
-  copyright: "O Christmas Tree by Kevin MacLeod; traditional German melody, public domain. Re-encoded to OGG."
+  # CC BY 2.0 отсутствует в списке лицензий схемы RGA, поэтому Custom с описанием в copyright.
+  license: "Custom"
+  copyright: "O Christmas Tree by Kevin MacLeod; traditional German melody, public domain. Recording licensed under Creative Commons Attribution 2.0 (https://creativecommons.org/licenses/by/2.0/). Re-encoded to OGG."
   source: "https://commons.wikimedia.org/wiki/File:Oh_Christmas_Tree.ogg"
 
 - files: ["silent_night.ogg"]
