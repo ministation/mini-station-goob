@@ -3,6 +3,7 @@
   name: job-name-officer-security-centcom
   description: job-description-officer-security-centcom
   playTimeTracker: JobSecurityOfficerCentcom
+  whitelisted: true
   canBeAntag: false
   skills:
   - All
