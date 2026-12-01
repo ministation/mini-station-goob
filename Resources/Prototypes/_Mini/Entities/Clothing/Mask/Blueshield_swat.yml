@@ -11,6 +11,7 @@
   - type: Tag
     tags:
     - WhitelistChameleon
+    - IPCMaskWearable
   - type: HideLayerClothing
     slots:
     - Hair
