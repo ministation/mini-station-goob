@@ -10,9 +10,11 @@ public sealed partial class GameTicker
 {
     private static readonly string[] MiniLobbyBackgroundPaths =
     [
+        // Mini: новогодний сезон - анимированное зимнее лобби из исходника владельца сервера.
+        "/Textures/_Mini/Lobby/new_year.rsi",
         // Mini: обновление Лавалэнда - анимированное лобби с Колоссом.
+        // "/Textures/_Mini/Lobby/lavaland.rsi",
         // Хэллоуинское кладбище вернуть на время события.
-        "/Textures/_Mini/Lobby/lavaland.rsi",
         // "/Textures/_Mini/Lobby/halloween.rsi",
         // "/Textures/_Mini/Lobby/mars.rsi",
         // "/Textures/_OS/Lobby/space-hole.rsi",

@@ -98,4 +98,49 @@
   copyright: "Curse of the Scarab by Kevin MacLeod. Converted from MP3 to OGG."
   source: "https://commons.wikimedia.org/wiki/File:Curse_of_the_Scarab_(ISRC_USUAN1600014).mp3"
 
+# Сезонная ротация лобби Нового года.
+# Дискотека Авария - официальная запись, права у правообладателей (лицензия Custom).
+# Kevin MacLeod - с Wikimedia Commons, CC BY 3.0 (O Christmas Tree - CC BY 2.0).
+# Auld Lang Syne - историческая запись 1905 года, public domain.
+
+- files: ["disco_avaria_new_year.ogg"]
+  license: "Custom"
+  copyright: "\"Новогодняя\" by Дискотека Авария. Трек предоставлен владельцем сервера для некоммерческого использования в лобби Мини-станции; права на композицию и запись принадлежат правообладателям."
+  source: "NA"
+
+- files: ["jingle_bells.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Jingle Bells (Calm) by Kevin MacLeod; original composition by James Lord Pierpont (public domain). Converted from MP3 to OGG."
+  source: "https://commons.wikimedia.org/wiki/File:Jingle_Bells_(Calm)_(ISRC_USUAN1100188).mp3"
+
+- files: ["deck_the_halls.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Deck the Halls A by Kevin MacLeod; traditional Welsh melody, public domain. Converted from MP3 to OGG."
+  source: "https://commons.wikimedia.org/wiki/File:Deck_the_Halls_A_(ISRC_USUAN1100263).mp3"
+
+- files: ["we_wish_you_a_merry_christmas.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "We Wish you a Merry Christmas by Kevin MacLeod; traditional composition, public domain. Converted from MP3 to OGG."
+  source: "https://commons.wikimedia.org/wiki/File:We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3"
+
+- files: ["o_christmas_tree.ogg"]
+  license: "CC-BY-2.0"
+  copyright: "O Christmas Tree by Kevin MacLeod; traditional German melody, public domain. Re-encoded to OGG."
+  source: "https://commons.wikimedia.org/wiki/File:Oh_Christmas_Tree.ogg"
+
+- files: ["silent_night.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Silent Night by Kevin MacLeod; original composition by Franz Xaver Gruber and Joseph Mohr (public domain). Converted from MP3 to OGG."
+  source: "https://commons.wikimedia.org/wiki/File:Silent_Night_(ISRC_USUAN1100075).mp3"
+
+- files: ["angels_we_have_heard.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Angels We Have Heard on High by Kevin MacLeod; traditional composition, public domain. Converted from MP3 to OGG."
+  source: "https://commons.wikimedia.org/wiki/File:Angels_We_Have_Heard_on_High_(ISRC_USUAN1100329).mp3"
+
+- files: ["auld_lang_syne.ogg"]
+  license: "Custom"
+  copyright: "Auld Lang Syne performed by Nellie Melba with the Band of H. M. Coldstream Guards, 1905 Gramophone recording, public domain. Re-encoded to OGG."
+  source: "https://commons.wikimedia.org/wiki/File:Auld_Lang_Syne_-_Nelly_Melba_(1905).ogg"
+
 
