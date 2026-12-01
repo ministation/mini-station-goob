@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
-  "copyright": "Re-Sprite by psinamorf",
+  "license": "CC-BY-SA-4.0",
+  "copyright": "made by sastr. (discord) for Space Station 14 server Мёртвый Космос; inhand states generated for Mini Station",
   "size": {
     "x": 32,
     "y": 32
@@ -12,14 +12,6 @@
     },
     {
       "name": "equipped-MASK",
-      "directions": 4
-    },
-    {
-      "name": "equipped-MASK-reptilian",
-      "directions": 4
-    },
-    {
-      "name": "equipped-MASK-vox",
       "directions": 4
     },
     {

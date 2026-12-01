@@ -83,7 +83,6 @@
   storage:
     back:
     - Flash
-#   - ClothingBSOMaskGasSwat # CorvaxGoob-loadouts: replaced on a BSOMask loadout
     - CombatKnife
 
 - type: chameleonOutfit

@@ -41,6 +41,7 @@
     jumpsuit: ClothingUniformJumpsuitSecurityOfficerCentcom
     eyes: ClothingEyesGlassesSecurity
     ears: ClothingHeadsetSecurity
+    mask: ClothingMaskGasSecurityOfficerCentcom
     gloves: ClothingHandsGlovesCombat
     id: SecurityOfficerCentcomPDA
 
