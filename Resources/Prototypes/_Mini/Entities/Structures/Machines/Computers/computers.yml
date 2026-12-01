@@ -646,10 +646,10 @@
     access: [["DSO"]]
 
 - type: entity
-  parent: BaseComputerAiAccess
+  parent: ErtResponceConsole
   id: DSOComputerERTSpawn
   name: emergency response team call computer
-  description: Used for the remote awakening of ERT operatives aboard pre-staged shuttles.
+  description: Sends a signal to emergency response teams when the station needs support.
   components:
   - type: Sprite
     layers:
@@ -664,41 +664,15 @@
       state: id_key
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
-  - type: UserInterface
-    interfaces:
-      enum.ERTSpawnConsoleUiKey.Key:
-        type: ERTSpawnConsoleBoundUserInterface
-  - type: ActivatableUI
-    key: enum.ERTSpawnConsoleUiKey.Key
-  - type: ERTSpawnConsole
-    titleName: ert-console-title
-    delay: 300
-    balanceName: ert-spawn-balance-name
-    balance: 20
-    options:
-    - name: ert-spawn-scout-name
-      desc: ert-spawn-scout-desc
-      rule: ERTSpawnScout
-      price: 5
-    - name: ert-spawn-medium-name
-      desc: ert-spawn-medium-desc
-      rule: ERTSpawnMedium
-      price: 10
-    - name: ert-spawn-high-name
-      desc: ert-spawn-high-desc
-      rule: ERTSpawnHigh
-      price: 15
-    - name: ert-spawn-holy-medium-name
-      desc: ert-spawn-holy-medium-desc
-      rule: ERTSpawnHolyMedium
-      price: 10
-    - name: ert-spawn-medical-name
-      desc: ert-spawn-medical-desc
-      rule: ERTSpawnMedical
-      price: 10
-  - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["DSO"]]
+  - type: ErtResponceConsole
+    teams:
+    - Blue
+    - Red
+    - Gamma
+    - Chaplains
+    - Cburn
 
 - type: entity
   parent: BaseComputerAiAccess
