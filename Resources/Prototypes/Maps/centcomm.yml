@@ -15,23 +15,16 @@
           prefixCreator: 'CC'
       - type: StationJobs
         availableJobs:
-          # Head Command (3)
-          ChiefCentcom: [ 1, 1 ]
-          SpecialOfficer: [ 1, 1 ]
-          Magistrate: [ 1, 1 ]
-          # Centcomm Officers (3)
-          HeadOfSecurityCentcom: [ 1, 1 ]
+          # CentComm staff (3)
           OperatorCentcom: [ 1, 1 ]
-          RepresentativeCentcom: [ 1, 1 ]
-          # Centcomm Personnel (13)
+          SpecialOfficer: [ 1, 1 ]
           CentralCommandAssistant: [ 1, 1 ]
-          EngineerCentcom: [ 3, 3 ]
-          MedicCentcom: [ 3, 3 ]
-          SecurityOfficerCentcom: [ 3, 3 ]
-          WorkerCentcom: [ 3, 3 ]
-          BlueshieldOfficer: [ 3, 3 ]
-          # Non-Centcomm Personnel (5)
-          OfficerSpecialAssignments: [ 1, 1 ]
-          Logist: [ 3, 3 ]
-          Accountant: [ 1, 1 ]
-          # Total: 27 roles
+          # Big-server staff (2), closed below 21 online by CentCommJobGate
+          MedicCentcom: [ 1, 1 ]
+          SecurityOfficerCentcom: [ 1, 1 ]
+          # Total: 5 slots
+      - type: CentCommJobGate
+        minPlayers: 20
+        jobs:
+        - MedicCentcom
+        - SecurityOfficerCentcom
