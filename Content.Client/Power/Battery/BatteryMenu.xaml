@@ -78,6 +78,10 @@
                                 <Label Text="{Loc 'battery-menu-max'}" StyleClasses="StatusFieldTitle" HorizontalExpand="True" />
                                 <Label Name="ChargeMaxValue" />
                             </BoxContainer>
+                            <BoxContainer Orientation="Horizontal" Margin="0 2 0 0">
+                                <Label Text="{Loc 'battery-menu-set'}" StyleClasses="StatusFieldTitle" HorizontalExpand="True" />
+                                <LineEdit Name="ChargeRateInput" MinWidth="80" PlaceHolder="0" />
+                            </BoxContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal">
                             <Label Text="{Loc 'battery-menu-current'}" StyleClasses="StatusFieldTitle" HorizontalExpand="True" />
@@ -94,6 +98,10 @@
                             <BoxContainer Orientation="Horizontal">
                                 <Label Text="{Loc 'battery-menu-max'}" StyleClasses="StatusFieldTitle" HorizontalExpand="True" />
                                 <Label Name="DischargeMaxValue" />
+                            </BoxContainer>
+                            <BoxContainer Orientation="Horizontal" Margin="0 2 0 0">
+                                <Label Text="{Loc 'battery-menu-set'}" StyleClasses="StatusFieldTitle" HorizontalExpand="True" />
+                                <LineEdit Name="DischargeRateInput" MinWidth="80" PlaceHolder="0" />
                             </BoxContainer>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal">

@@ -9,6 +9,7 @@ battery-menu-discharge-header = Discharge Circuit
 battery-menu-storage-header = Storage Cells
 battery-menu-passthrough = Passthrough
 battery-menu-max = Max:
+battery-menu-set = Set:
 battery-menu-current = Current:
 battery-menu-stored = Stored:
 battery-menu-energy = Energy:
