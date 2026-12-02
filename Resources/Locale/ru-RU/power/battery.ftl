@@ -9,6 +9,7 @@ battery-menu-discharge-header = Разряд цепи
 battery-menu-storage-header = Ячейки хранения
 battery-menu-passthrough = Пропуск
 battery-menu-max = Макс.:
+battery-menu-set = Задать:
 battery-menu-current = Текущее:
 battery-menu-stored = Заряд:
 battery-menu-energy = Энергия:

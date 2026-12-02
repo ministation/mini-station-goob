@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Power;
@@ -96,14 +97,73 @@ public sealed partial class BatteryMenu : FancyWindow
 
         ChargeRateSlider.OnValueChanged += _ =>
         {
+            UpdateRateInput(ChargeRateInput, ChargeRateSlider.Value);
             if (!_suppressSliderEvents)
                 OnChargeRate?.Invoke(ChargeRateSlider.Value);
         };
         DischargeRateSlider.OnValueChanged += _ =>
         {
+            UpdateRateInput(DischargeRateInput, DischargeRateSlider.Value);
             if (!_suppressSliderEvents)
                 OnDischargeRate?.Invoke(DischargeRateSlider.Value);
         };
+
+        ChargeRateInput.OnTextEntered += _ => ApplyChargeRateInput();
+        DischargeRateInput.OnTextEntered += _ => ApplyDischargeRateInput();
+    }
+
+    private void ApplyChargeRateInput()
+    {
+        if (!TryParsePower(ChargeRateInput.Text, out var value))
+            return;
+
+        value = Math.Clamp(value, ChargeRateSlider.MinValue, ChargeRateSlider.MaxValue);
+
+        _suppressSliderEvents = true;
+        ChargeRateSlider.Value = value;
+        _suppressSliderEvents = false;
+
+        UpdateRateInput(ChargeRateInput, value, force: true);
+        OnChargeRate?.Invoke(value);
+    }
+
+    private void ApplyDischargeRateInput()
+    {
+        if (!TryParsePower(DischargeRateInput.Text, out var value))
+            return;
+
+        value = Math.Clamp(value, DischargeRateSlider.MinValue, DischargeRateSlider.MaxValue);
+
+        _suppressSliderEvents = true;
+        DischargeRateSlider.Value = value;
+        _suppressSliderEvents = false;
+
+        UpdateRateInput(DischargeRateInput, value, force: true);
+        OnDischargeRate?.Invoke(value);
+    }
+
+    private static bool TryParsePower(string text, out float value)
+    {
+        value = 0f;
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        // Treat regular and non-breaking spaces as thousands separators.
+        text = text.Replace(" ", string.Empty).Replace("\u00A0", string.Empty);
+
+        if (!float.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value)
+            && !float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
+        {
+            return false;
+        }
+
+        return float.IsFinite(value);
+    }
+
+    private static void UpdateRateInput(LineEdit field, float value, bool force = false)
+    {
+        if (force || !field.HasKeyboardFocus())
+            field.Text = value.ToString("0.##", CultureInfo.CurrentCulture);
     }
 
     public void SetEntity(EntityUid entity)
@@ -182,6 +242,9 @@ public sealed partial class BatteryMenu : FancyWindow
         DischargeRateSlider.MinValue = msg.MinMaxSupply;
         DischargeRateSlider.Value = msg.MaxSupply;
         _suppressSliderEvents = false;
+
+        UpdateRateInput(ChargeRateInput, msg.MaxChargeRate);
+        UpdateRateInput(DischargeRateInput, msg.MaxSupply);
 
         // Update ETA display.
         var storageEtaDiff = storageDelta > 0 ? (msg.Capacity - msg.Charge) * (1 / msg.Efficiency) : -msg.Charge;

@@ -167,3 +167,23 @@
   - MiningDrillDiamond
   - MechEquipmentDrillDiamond
   position: 1,27
+
+- type: technology
+  id: IndustrialOreProcessorTech
+  name: research-technology-industrial-ore-processor-name
+  description: research-technology-industrial-ore-processor-desc
+  icon:
+    sprite: Structures/Machines/ore_processor_industrial.rsi
+    state: icon
+  discipline: Shaft
+  tier: 4
+  announceChannels:
+  - Supply
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - PlasmaMining
+  recipeUnlocks:
+  - OreProcessorIndustrialMachineCircuitboard
+  position: 2,27
