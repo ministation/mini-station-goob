@@ -2,6 +2,7 @@ slime-action-latch-success = {$slime} latches onto {$target}!
 slime-latch-attempt = {$slime} tries to latch onto {$ent}!
 slime-latch-fail-target-dead = You don't want to consume {$ent}, it's dead!
 slime-latch-fail-already-latched = You can't latch onto {$ent}, someone else already has!
+slime-latch-fail-silicon = You can't latch onto {$ent}, it's made of metal!
 slime-latch-fail-max-entities = You cannot consume {$ent}, you are full!
 slime-latch-fail-tamer = You don't want to consume {$ent}, you like them!
 slime-latch-fail-cluster = You're too heavy to latch onto anything!

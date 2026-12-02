@@ -3,6 +3,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Goobstation.Shared.Nutrition.EntitySystems;
+using Content.Goobstation.Shared.Xenobiology;
 using Content.Goobstation.Shared.Xenobiology.Components;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -66,6 +67,7 @@ public sealed partial class PickSlimeLatchTargetOperator : HTNOperator
         {
             if (_ent.HasComponent<BeingLatchedComponent>(entity)
             || _ent.HasComponent<SlimeDamageOvertimeComponent>(entity) // it's taken
+            || SlimeFoodHelper.IsSiliconTarget(entity, _ent) // silicons aren't edible
             || _mobSystem.IsDead(entity)
             || (growthComp.IsFirstStage && entity == slimeComp.Tamer) // no killing tamer
             || (entity == slimeComp.Tamer && _hunger.IsHungerAboveState(owner, HungerThreshold.Peckish))) // no killing tamer unless very hungry

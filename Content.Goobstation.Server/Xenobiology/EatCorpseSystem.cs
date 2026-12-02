@@ -54,6 +54,9 @@ public sealed partial class EatCorpseSystem : EntitySystem
             || !TryComp<BodyComponent>(targetUid, out targetBody))
             return false;
 
+        if (SlimeFoodHelper.IsSiliconTarget(targetUid, EntityManager))
+            return false;
+
         if (SlimeClusterHelper.IsMergedCluster(eaterUid, EntityManager))
             return false;
 
@@ -78,6 +81,9 @@ public sealed partial class EatCorpseSystem : EntitySystem
 
         if (!TryComp<MobStateComponent>(targetUid, out targetState)
             || !TryComp<BodyComponent>(targetUid, out targetBody))
+            return false;
+
+        if (SlimeFoodHelper.IsSiliconTarget(targetUid, EntityManager))
             return false;
 
         if (SlimeClusterHelper.IsMergedCluster(eaterUid, EntityManager))

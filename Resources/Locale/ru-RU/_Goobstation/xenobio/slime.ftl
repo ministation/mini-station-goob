@@ -7,6 +7,7 @@ slime-examined-tamer = [color=green]Кажется, он рад вас виде�
 slime-interaction-tame = Похоже, вы теперь ему нравитесь!
 slime-interaction-tame-fail = Похоже, вы ему не интересны.
 slime-latch-fail-already-latched = Вы не можете прицепиться к { $ent }, к нему уже прицепился кто-то другой!
+slime-latch-fail-silicon = Вы не можете прицепиться к { $ent }, он сделан из металла!
 
 slime-latch-fail-tamer = Вы не хотите поглощать {$ent}, он вам нравится!
 

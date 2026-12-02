@@ -89,6 +89,19 @@ public sealed partial class SlimeLatchSystem : EntitySystem
         if (_gameTiming.CurTime < ent.Comp.NextTickTime || _mobState.IsDead(ent))
             return;
 
+        // Slimes must not feed on silicon targets (cyborgs, IPCs, bots, ...).
+        // Detach the slime and drop the latch state so the target cannot be drained.
+        if (SlimeFoodHelper.IsSiliconTarget(ent.Owner, EntityManager))
+        {
+            if (ent.Comp.SourceEntityUid is { } siliconSource && TryComp<SlimeComponent>(siliconSource, out var siliconSlime))
+                Unlatch((siliconSource, siliconSlime));
+
+            RemCompDeferred<SlimeDamageOvertimeComponent>(ent.Owner);
+            RemCompDeferred<BeingLatchedComponent>(ent.Owner);
+
+            return;
+        }
+
         ent.Comp.NextTickTime = _gameTiming.CurTime + ent.Comp.Interval;
         _damageable.TryChangeDamage(ent.Owner, ent.Comp.Damage, ignoreResistances: true, targetPart: TargetBodyPart.Chest);
 
@@ -421,6 +434,12 @@ public sealed partial class SlimeLatchSystem : EntitySystem
     private bool TryValidateLatchTarget(Entity<SlimeComponent> ent, EntityUid target, out string failMessage)
     {
         failMessage = string.Empty;
+
+        if (SlimeFoodHelper.IsSiliconTarget(target, EntityManager))
+        {
+            failMessage = Loc.GetString("slime-latch-fail-silicon", ("ent", target));
+            return false;
+        }
 
         if (ent.Comp.Tamer != target)
             return true;
