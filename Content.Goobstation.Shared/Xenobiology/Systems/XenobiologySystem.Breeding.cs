@@ -16,6 +16,11 @@ namespace Content.Goobstation.Shared.Xenobiology.Systems;
 // This handles slime breeding and mutation.
 public partial class XenobiologySystem
 {
+    /// <summary>
+    /// Hard cap on how many slimes a single mitosis can produce.
+    /// </summary>
+    private const int MaxOffspringPerMitosis = 6;
+
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private StomachSystem _stomach = default!;
@@ -103,7 +108,8 @@ public partial class XenobiologySystem
         if (_net.IsClient)
             return;
 
-        var offspringCount = _random.Next(1, ent.Comp.MaxOffspring + 1);
+        var maxOffspring = Math.Min(ent.Comp.MaxOffspring, MaxOffspringPerMitosis);
+        var offspringCount = _random.Next(1, maxOffspring + 1);
         _audio.PlayPredicted(ent.Comp.MitosisSound, ent, ent);
 
         List<EntityUid> slimes = [];

@@ -13,8 +13,8 @@ public sealed partial class ModifySlimeComponentSystem : EntityEffectSystem<Slim
         var slime = entity.Comp;
         var effect = args.Effect;
 
-        slime.ExtractsProduced += effect.ExtractBonus ?? 0;
-        slime.MaxOffspring += effect.OffspringBonus ?? 0;
+        slime.ExtractsProduced = Math.Min(slime.ExtractsProduced + (effect.ExtractBonus ?? 0), effect.ExtractLimit);
+        slime.MaxOffspring = Math.Min(slime.MaxOffspring + (effect.OffspringBonus ?? 0), effect.OffspringLimit);
 
         if (effect.ChanceModifier is { } chanceMod)
             slime.MutationChance = Math.Clamp(slime.MutationChance + chanceMod, 0f, 1f);
@@ -36,6 +36,18 @@ public sealed partial class ModifySlimeComponent : EntityEffectBase<ModifySlimeC
     /// </summary>
     [DataField]
     public int? OffspringBonus;
+
+    /// <summary>
+    /// Hard cap on extracts produced. Slime steroids cannot push the slime past this.
+    /// </summary>
+    [DataField]
+    public int ExtractLimit = 8;
+
+    /// <summary>
+    /// Hard cap on offspring per mitosis. Slime boosters cannot push the slime past this.
+    /// </summary>
+    [DataField]
+    public int OffspringLimit = 6;
 
     /// <summary>
     /// How much will we increase/decrease the mutation chance?

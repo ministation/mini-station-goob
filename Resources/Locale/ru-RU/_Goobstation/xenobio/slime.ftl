@@ -29,3 +29,6 @@ slime-overcrowding-merged = Слаймы сливаются в один боль
 slime-cluster-examine = [color=cyan]Внутри {$count} слаймов. Вы можете отделить одного ножом.[/color]
 
 slime-cluster-peel-success = Вы отделяете слайма от {$target}.
+
+ent-Nutrislime = нутрислайм
+    .desc = Идеальная еда для слаймов. Одного комка хватает, чтобы полностью накормить взрослого слайма.

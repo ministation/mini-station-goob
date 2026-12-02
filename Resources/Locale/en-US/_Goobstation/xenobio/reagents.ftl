@@ -33,3 +33,6 @@ xenobio-reagent-toxin-advanced-desc = Превращает любого гума
 
 xenobio-reagent-genderfluid-name = Гендерная жидкость
 xenobio-reagent-genderfluid-desc = Меняет гендеры человека, который её проглотил. Если бы это существовало 100 лет назад, человечество, вероятно, достигло бы мирового мира.
+
+xenobio-reagent-nutrislime-name = Nutrislime
+xenobio-reagent-nutrislime-desc = Highly condensed superfood, specially designed to feed slimes.
