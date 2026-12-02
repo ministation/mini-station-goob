@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Shared._Mini.Construction.Prototypes;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Piping.Portable.Components;
 using Content.Shared.Atmos.Visuals;
 using Content.Shared.Guidebook;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Atmos.Portable;
 
@@ -23,18 +25,66 @@ public sealed partial class SpaceHeaterComponent : Component
     public SpaceHeaterPowerLevel PowerLevel = SpaceHeaterPowerLevel.Medium;
 
     /// <summary>
-    ///     Maximum target temperature the device can be set to
+    ///     Base maximum target temperature before micro-laser bonuses.
     /// </summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    [DataField("maxTemperature"), ViewVariables(VVAccess.ReadWrite)]
     [GuidebookData]
+    public float BaseMaxTemperature = Atmospherics.T20C + 20;
+
+    /// <summary>
+    ///     Base minimum target temperature before micro-laser bonuses.
+    /// </summary>
+    [DataField("minTemperature"), ViewVariables(VVAccess.ReadWrite)]
+    [GuidebookData]
+    public float BaseMinTemperature = Atmospherics.T0C - 10;
+
+    /// <summary>
+    ///     Effective maximum target temperature after applying the micro-laser rating.
+    /// </summary>
+    [ViewVariables]
     public float MaxTemperature = Atmospherics.T20C + 20;
 
     /// <summary>
-    ///     Minimal target temperature the device can be set to
+    ///     Effective minimum target temperature after applying the micro-laser rating.
     /// </summary>
-    [DataField, ViewVariables(VVAccess.ReadWrite)]
-    [GuidebookData]
+    [ViewVariables]
     public float MinTemperature = Atmospherics.T0C - 10;
+
+    /// <summary>
+    ///     Stock part used to improve heating/cooling power.
+    /// </summary>
+    [DataField]
+    public ProtoId<MachinePartPrototype> MatterBinPart = "MatterBin";
+
+    /// <summary>
+    ///     Stock part used to widen the target temperature range.
+    /// </summary>
+    [DataField]
+    public ProtoId<MachinePartPrototype> MicroLaserPart = "MicroLaser";
+
+    /// <summary>
+    ///     Heat capacity multiplier per matter bin level above the first.
+    /// </summary>
+    [DataField]
+    public float MatterBinHeatCapacityMultiplier = 1.25f;
+
+    /// <summary>
+    ///     How many kelvin the minimum target temperature is lowered per micro-laser level.
+    /// </summary>
+    [DataField]
+    public float MinTemperaturePerMicroLaserTier = 20f;
+
+    /// <summary>
+    ///     How many kelvin the maximum target temperature is raised per micro-laser level.
+    /// </summary>
+    [DataField]
+    public float MaxTemperaturePerMicroLaserTier = 100f;
+
+    /// <summary>
+    ///     Current matter bin rating, cached when machine parts are refreshed.
+    /// </summary>
+    [ViewVariables]
+    public float MatterBinTier = 1f;
 
     /// <summary>
     ///     Coefficient of performance. Output power / input power.

@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
   Их можно часто найти в отделе атмосферы, но плату для их сборки можно распечатать на принтере плат, который обычно находится в научном отделе.
 
-  Термостат может охлаждать до [color=orange][protodata="SpaceHeater" comp="SpaceHeater" member="MinTemperature"/] К[/color] и нагревать до [color=orange][protodata="SpaceHeater" comp="SpaceHeater" member="MaxTemperature"/] К[/color].
+  Термостат может охлаждать до [color=orange][protodata="SpaceHeater" comp="SpaceHeater" member="BaseMinTemperature"/] К[/color] и нагревать до [color=orange][protodata="SpaceHeater" comp="SpaceHeater" member="BaseMaxTemperature"/] К[/color].
 
   У него есть три режима мощности, которые определяют, насколько быстро он нагревает или охлаждает атмосферу.
 
@@ -46,7 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <GuideEntityEmbed Entity="GasThermoMachineFreezer"/>
   </Box>
 
-  Они потребляют [color=orange][protodata="GasThermoMachineFreezer" comp="GasThermoMachine" member="HeatCapacity" format="N0"/] Вт[/color] и могут нагревать или охлаждать газ в сети труб до [color=orange][protodata="GasThermoMachineFreezer" comp="GasThermoMachine" member="MaxTemperature"/] К[/color] или охлаждать до [color=orange][protodata="GasThermoMachineFreezer" comp="GasThermoMachine" member="MinTemperature"/] К[/color].
+  Они потребляют [color=orange][protodata="GasThermoMachineFreezer" comp="GasThermoMachine" member="BaseHeatCapacity" format="N0"/] Вт[/color] и могут нагревать или охлаждать газ в сети труб до [color=orange][protodata="GasThermoMachineFreezer" comp="GasThermoMachine" member="BaseMaxTemperature"/] К[/color] или охлаждать до [color=orange][protodata="GasThermoMachineFreezer" comp="GasThermoMachine" member="BaseMinTemperature"/] К[/color].
 
   Режим работы термомашины можно сменить, разобрав её и использовав отвёртку на её плате.
   Плату можно распечатать на принтере плат, который обычно находится в научном отделе.
@@ -71,7 +71,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <GuideEntityEmbed Entity="GasThermoMachineHellfireFreezer"/>
   </Box>
 
-  Эти устройства потребляют [color=orange][protodata="GasThermoMachineHellfireFreezer" comp="GasThermoMachine" member="HeatCapacity" format="N0"/] Вт[/color] и могут нагревать или охлаждать газ в трубопроводе до [color=orange][protodata="GasThermoMachineHellfireFreezer" comp="GasThermoMachine" member="MaxTemperature"/] К[/color] или охлаждать до [color=orange][protodata="GasThermoMachineHellfireFreezer" comp="GasThermoMachine" member="MinTemperature"/] К[/color].
+  Эти устройства потребляют [color=orange][protodata="GasThermoMachineHellfireFreezer" comp="GasThermoMachine" member="BaseHeatCapacity" format="N0"/] Вт[/color] и могут нагревать или охлаждать газ в трубопроводе до [color=orange][protodata="GasThermoMachineHellfireFreezer" comp="GasThermoMachine" member="BaseMaxTemperature"/] К[/color] или охлаждать до [color=orange][protodata="GasThermoMachineHellfireFreezer" comp="GasThermoMachine" member="BaseMinTemperature"/] К[/color].
 
   Однако они также теряют [color=orange][protodata="GasThermoMachineHellfireFreezer" comp="GasThermoMachine" member="EnergyLeakPercentage" format="P0"/][/color] своей энергии в окружающую среду, нагревая или охлаждая атмосферу вокруг.
   Это может быть опасно, если не контролировать процесс.

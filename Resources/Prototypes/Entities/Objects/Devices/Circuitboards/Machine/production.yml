@@ -375,6 +375,8 @@
     prototype: GasThermoMachineFreezer
     partRequirements: # Mini: Orion MachineParts
       Servo: 4
+      MatterBin: 1
+      MicroLaser: 1
     stackRequirements:
       Cable: 5
   - type: Construction
@@ -394,6 +396,8 @@
     prototype: GasThermoMachineHeater
     partRequirements: # Mini: Orion MachineParts
       Servo: 4
+      MatterBin: 1
+      MicroLaser: 1
     stackRequirements:
       Cable: 5
   - type: Construction
@@ -413,6 +417,8 @@
     prototype: GasThermoMachineHellfireFreezer
     partRequirements: # Mini: Orion MachineParts
       Servo: 4
+      MatterBin: 1
+      MicroLaser: 1
     stackRequirements:
       Plasma: 1
   - type: Construction
@@ -432,6 +438,8 @@
     prototype: GasThermoMachineHellfireHeater
     partRequirements: # Mini: Orion MachineParts
       Servo: 4
+      MatterBin: 1
+      MicroLaser: 1
     stackRequirements:
       Plasma: 1
   - type: Construction
@@ -482,6 +490,8 @@
     prototype: SpaceHeater
     partRequirements: # Mini: Orion MachineParts
       Servo: 3
+      MatterBin: 1
+      MicroLaser: 1
     stackRequirements:
       Cable: 5
 

@@ -73,6 +73,7 @@ public sealed class SpaceHeaterBoundUserInterface : BoundUserInterface
 
         _window.MinTemp = cast.MinTemperature;
         _window.MaxTemp = cast.MaxTemperature;
+        _window.SetTemperatureRange(cast.MinTemperature, cast.MaxTemperature);
         _window.SetTemperature(cast.TargetTemperature);
     }
 

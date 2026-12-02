@@ -48,6 +48,16 @@ public sealed partial class GasThermomachineWindow : FancyWindow
         TemperatureSpinbox.Value = temperature;
     }
 
+    public void SetTemperatureRange(float minTemperature, float maxTemperature)
+    {
+        TemperatureRangeLabel.Text = Loc.GetString("comp-gas-thermomachine-ui-temperature-range",
+            ("min", MathF.Round(minTemperature, 2)),
+            ("max", MathF.Round(maxTemperature, 2)));
+
+        TemperatureSpinbox.IsValid = value => value >= minTemperature && value <= maxTemperature;
+        TemperatureRangeLabel.ToolTip = Loc.GetString("gas-thermomachine-system-temperature-range-hint");
+    }
+
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);

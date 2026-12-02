@@ -31,6 +31,17 @@ public abstract class SharedGasThermoMachineSystem : EntitySystem
         {
             args.PushMarkup(str);
         }
+
+        if (Loc.TryGetString("gas-thermomachine-system-temperature-range",
+                out var rangeStr,
+                ("min", Math.Round(thermoMachine.MinTemperature, 2)),
+                ("max", Math.Round(thermoMachine.MaxTemperature, 2))))
+        {
+            args.PushMarkup(rangeStr);
+        }
+
+        if (Loc.TryGetString("gas-thermomachine-system-temperature-range-hint", out var hintStr))
+            args.PushMarkup(hintStr);
     }
 
     public bool IsHeater(GasThermoMachineComponent comp)
@@ -47,11 +58,11 @@ public abstract class SharedGasThermoMachineSystem : EntitySystem
 
     private void OnChangeTemperature(EntityUid uid, GasThermoMachineComponent thermoMachine, GasThermomachineChangeTemperatureMessage args)
     {
-        if (IsHeater(thermoMachine))
-            thermoMachine.TargetTemperature = MathF.Min(args.Temperature, thermoMachine.MaxTemperature);
-        else
-            thermoMachine.TargetTemperature = MathF.Max(args.Temperature, thermoMachine.MinTemperature);
-        thermoMachine.TargetTemperature = MathF.Max(thermoMachine.TargetTemperature, Atmospherics.TCMB);
+        thermoMachine.TargetTemperature = ThermoMachinePartUpgrade.ClampTargetTemperature(
+            args.Temperature,
+            thermoMachine.MinTemperature,
+            thermoMachine.MaxTemperature);
+
         _adminLogger.Add(LogType.AtmosTemperatureChanged, $"{ToPrettyString(args.Actor)} set temperature on {ToPrettyString(uid)} to {thermoMachine.TargetTemperature}");
         Dirty(uid, thermoMachine);
         DirtyUI(uid, thermoMachine);

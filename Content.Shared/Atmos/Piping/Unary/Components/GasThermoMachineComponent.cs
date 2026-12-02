@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Shared._Mini.Construction.Prototypes;
 using Content.Shared.Atmos;
 using Content.Shared.Guidebook;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Atmos.Piping.Unary.Components
 {
@@ -13,11 +15,17 @@ namespace Content.Shared.Atmos.Piping.Unary.Components
         public string InletName = "pipe";
 
         /// <summary>
-        ///     Current electrical power consumption, in watts. Increasing power increases the ability of the
-        ///     thermomachine to heat or cool air.
+        ///     Base electrical power consumption, in watts, before stock part bonuses.
+        ///     Increasing power increases the ability of the thermomachine to heat or cool air.
         /// </summary>
-        [DataField]
+        [DataField("heatCapacity")]
         [GuidebookData]
+        public float BaseHeatCapacity = 5000;
+
+        /// <summary>
+        ///     Effective electrical power consumption after applying the matter bin rating.
+        /// </summary>
+        [ViewVariables]
         public float HeatCapacity = 5000;
 
         [DataField, AutoNetworkedField]
@@ -45,20 +53,60 @@ namespace Content.Shared.Atmos.Piping.Unary.Components
         public float Cp = 0.9f; // output power / input power, positive is heat
 
         /// <summary>
-        ///     Current minimum temperature
-        ///     Ignored if heater.
+        ///     Base minimum temperature before micro-laser bonuses.
         /// </summary>
-        [DataField, AutoNetworkedField]
-		[GuidebookData]
+        [DataField("minTemperature")]
+        [GuidebookData]
+        public float BaseMinTemperature = 73.15f;
+
+        /// <summary>
+        ///     Base maximum temperature before micro-laser bonuses.
+        /// </summary>
+        [DataField("maxTemperature")]
+        [GuidebookData]
+        public float BaseMaxTemperature = 593.15f;
+
+        /// <summary>
+        ///     Effective minimum temperature after applying the micro-laser rating.
+        /// </summary>
+        [AutoNetworkedField]
         public float MinTemperature = 73.15f;
 
         /// <summary>
-        ///     Current maximum temperature
-        ///     Ignored if freezer.
+        ///     Effective maximum temperature after applying the micro-laser rating.
         /// </summary>
-        [DataField, AutoNetworkedField]
-		[GuidebookData]
+        [AutoNetworkedField]
         public float MaxTemperature = 593.15f;
+
+        /// <summary>
+        ///     Stock part used to improve heating/cooling power.
+        /// </summary>
+        [DataField]
+        public ProtoId<MachinePartPrototype> MatterBinPart = "MatterBin";
+
+        /// <summary>
+        ///     Stock part used to widen the target temperature range.
+        /// </summary>
+        [DataField]
+        public ProtoId<MachinePartPrototype> MicroLaserPart = "MicroLaser";
+
+        /// <summary>
+        ///     Heat capacity multiplier per matter bin level above the first.
+        /// </summary>
+        [DataField]
+        public float MatterBinHeatCapacityMultiplier = 1.25f;
+
+        /// <summary>
+        ///     How many kelvin the minimum target temperature is lowered per micro-laser level.
+        /// </summary>
+        [DataField]
+        public float MinTemperaturePerMicroLaserTier = 20f;
+
+        /// <summary>
+        ///     How many kelvin the maximum target temperature is raised per micro-laser level.
+        /// </summary>
+        [DataField]
+        public float MaxTemperaturePerMicroLaserTier = 100f;
 
         /// <summary>
         /// Last amount of energy added/removed from the attached pipe network
