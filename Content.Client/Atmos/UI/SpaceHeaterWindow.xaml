@@ -29,6 +29,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             </BoxContainer>
         </BoxContainer>
 
+        <Label Name="TemperatureRangeLabel" Access="Public" />
+
         <BoxContainer Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="5">
             <Label Text="{Loc comp-space-heater-ui-power-consumption}"/>
             <BoxContainer Name="PowerLevelSelectorHBox" Access="Public" SeparationOverride="2"/>

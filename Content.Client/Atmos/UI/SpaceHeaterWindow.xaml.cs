@@ -71,4 +71,12 @@ public sealed partial class SpaceHeaterWindow : DefaultWindow
         IncreaseTempRange.Disabled = targetTemperature + TemperatureChangeDelta > MaxTemp;
         DecreaseTempRange.Disabled = targetTemperature - TemperatureChangeDelta < MinTemp;
     }
+
+    public void SetTemperatureRange(float minTemperature, float maxTemperature)
+    {
+        TemperatureRangeLabel.Text = Loc.GetString("comp-space-heater-ui-temperature-range",
+            ("min", MathF.Round(minTemperature - Atmospherics.T0C, 1)),
+            ("max", MathF.Round(maxTemperature - Atmospherics.T0C, 1)));
+        TemperatureRangeLabel.ToolTip = Loc.GetString("gas-thermomachine-system-temperature-range-hint");
+    }
 }

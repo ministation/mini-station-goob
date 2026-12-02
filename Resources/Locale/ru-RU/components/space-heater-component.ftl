@@ -1,5 +1,6 @@
 comp-space-heater-ui-title = Блок управления температурой
 comp-space-heater-ui-thermostat = Термостат:
+comp-space-heater-ui-temperature-range = Диапазон: { $min }–{ $max } °C
 comp-space-heater-ui-mode = Режим
 comp-space-heater-ui-status-disabled = Выкл
 comp-space-heater-ui-status-enabled = Вкл

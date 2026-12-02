@@ -6,6 +6,8 @@ using Content.Server.Atmos.Piping.Unary.Components;
 using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._Mini.Construction.Events;
+using Content.Shared.Atmos;
 using Content.Shared.Atmos.Piping.Portable.Components;
 using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Atmos.Visuals;
@@ -33,6 +35,7 @@ public sealed class SpaceHeaterSystem : EntitySystem
         SubscribeLocalEvent<SpaceHeaterComponent, AtmosDeviceUpdateEvent>(OnDeviceUpdated);
         SubscribeLocalEvent<SpaceHeaterComponent, MapInitEvent>(OnInit);
         SubscribeLocalEvent<SpaceHeaterComponent, PowerChangedEvent>(OnPowerChanged);
+        SubscribeLocalEvent<SpaceHeaterComponent, RefreshPartsEvent>(OnPartsRefresh);
 
         SubscribeLocalEvent<SpaceHeaterComponent, SpaceHeaterChangeModeMessage>(OnModeChanged);
         SubscribeLocalEvent<SpaceHeaterComponent, SpaceHeaterChangePowerLevelMessage>(OnPowerLevelChanged);
@@ -46,7 +49,40 @@ public sealed class SpaceHeaterSystem : EntitySystem
             return;
 
         thermoMachine.Cp = spaceHeater.HeatingCp;
-        thermoMachine.HeatCapacity = spaceHeater.PowerConsumption;
+        ApplyPowerLevel(spaceHeater, thermoMachine);
+    }
+
+    private void OnPartsRefresh(EntityUid uid, SpaceHeaterComponent spaceHeater, RefreshPartsEvent args)
+    {
+        if (!TryComp<GasThermoMachineComponent>(uid, out var thermoMachine))
+            return;
+
+        var matterBinTier = args.GetPartRating(spaceHeater.MatterBinPart);
+        var microLaserTier = args.GetPartRating(spaceHeater.MicroLaserPart);
+
+        ThermoMachinePartUpgrade.GetTemperatureRange(
+            spaceHeater.BaseMinTemperature,
+            spaceHeater.BaseMaxTemperature,
+            microLaserTier,
+            spaceHeater.MinTemperaturePerMicroLaserTier,
+            spaceHeater.MaxTemperaturePerMicroLaserTier,
+            out var minTemperature,
+            out var maxTemperature);
+
+        spaceHeater.MinTemperature = minTemperature;
+        spaceHeater.MaxTemperature = maxTemperature;
+        spaceHeater.MatterBinTier = matterBinTier;
+
+        thermoMachine.MinTemperature = minTemperature;
+        thermoMachine.MaxTemperature = maxTemperature;
+        thermoMachine.TargetTemperature = ThermoMachinePartUpgrade.ClampTargetTemperature(
+            thermoMachine.TargetTemperature,
+            minTemperature,
+            maxTemperature);
+
+        ApplyPowerLevel(spaceHeater, thermoMachine);
+        Dirty(uid, thermoMachine);
+        DirtyUI(uid, spaceHeater);
     }
 
     private void OnBeforeOpened(EntityUid uid, SpaceHeaterComponent spaceHeater, BeforeActivatableUIOpenEvent args)
@@ -116,10 +152,12 @@ public sealed class SpaceHeaterSystem : EntitySystem
         if (!TryComp<GasThermoMachineComponent>(uid, out var thermoMachine))
             return;
 
-        thermoMachine.TargetTemperature = float.Clamp(thermoMachine.TargetTemperature + args.Temperature,
-                                                      spaceHeater.MinTemperature,
-                                                      spaceHeater.MaxTemperature);
+        thermoMachine.TargetTemperature = ThermoMachinePartUpgrade.ClampTargetTemperature(
+            thermoMachine.TargetTemperature + args.Temperature,
+            spaceHeater.MinTemperature,
+            spaceHeater.MaxTemperature);
 
+        Dirty(uid, thermoMachine);
         UpdateAppearance(uid);
         DirtyUI(uid, spaceHeater);
     }
@@ -146,22 +184,24 @@ public sealed class SpaceHeaterSystem : EntitySystem
 
         spaceHeater.PowerLevel = args.PowerLevel;
 
-        switch (spaceHeater.PowerLevel)
-        {
-            case SpaceHeaterPowerLevel.Low:
-                thermoMachine.HeatCapacity = spaceHeater.PowerConsumption / 2;
-                break;
-
-            case SpaceHeaterPowerLevel.Medium:
-                thermoMachine.HeatCapacity = spaceHeater.PowerConsumption;
-                break;
-
-            case SpaceHeaterPowerLevel.High:
-                thermoMachine.HeatCapacity = spaceHeater.PowerConsumption * 2;
-                break;
-        }
-
+        ApplyPowerLevel(spaceHeater, thermoMachine);
         DirtyUI(uid, spaceHeater);
+    }
+
+    private void ApplyPowerLevel(SpaceHeaterComponent spaceHeater, GasThermoMachineComponent thermoMachine)
+    {
+        var basePowerConsumption = spaceHeater.PowerLevel switch
+        {
+            SpaceHeaterPowerLevel.Low => spaceHeater.PowerConsumption / 2,
+            SpaceHeaterPowerLevel.High => spaceHeater.PowerConsumption * 2,
+            _ => spaceHeater.PowerConsumption,
+        };
+
+        thermoMachine.BaseHeatCapacity = basePowerConsumption;
+        thermoMachine.HeatCapacity = ThermoMachinePartUpgrade.CalculateHeatCapacity(
+            basePowerConsumption,
+            spaceHeater.MatterBinTier,
+            spaceHeater.MatterBinHeatCapacityMultiplier);
     }
 
     private void DirtyUI(EntityUid uid, SpaceHeaterComponent? spaceHeater)

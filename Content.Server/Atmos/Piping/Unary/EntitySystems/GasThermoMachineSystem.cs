@@ -4,10 +4,12 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Atmos.Monitor.Systems;
 using Content.Server.Atmos.Piping.Components;
 using Content.Server.Atmos.Piping.Unary.Components;
+using Content.Server.Atmos.Portable;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.Nodes;
 using Content.Server.Power.Components;
+using Content.Shared._Mini.Construction.Events;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Piping.Unary.Components;
 using JetBrains.Annotations;
@@ -33,9 +35,42 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
             base.Initialize();
 
             SubscribeLocalEvent<GasThermoMachineComponent, AtmosDeviceUpdateEvent>(OnThermoMachineUpdated);
+            SubscribeLocalEvent<GasThermoMachineComponent, RefreshPartsEvent>(OnPartsRefresh);
 
             // Device network
             SubscribeLocalEvent<GasThermoMachineComponent, DeviceNetworkPacketEvent>(OnPacketRecv);
+        }
+
+        private void OnPartsRefresh(EntityUid uid, GasThermoMachineComponent thermoMachine, RefreshPartsEvent args)
+        {
+            // Portable thermostats have their own base temperatures and are handled by SpaceHeaterSystem.
+            if (HasComp<SpaceHeaterComponent>(uid))
+                return;
+
+            var matterBinTier = args.GetPartRating(thermoMachine.MatterBinPart);
+            var microLaserTier = args.GetPartRating(thermoMachine.MicroLaserPart);
+
+            ThermoMachinePartUpgrade.GetTemperatureRange(
+                thermoMachine.BaseMinTemperature,
+                thermoMachine.BaseMaxTemperature,
+                microLaserTier,
+                thermoMachine.MinTemperaturePerMicroLaserTier,
+                thermoMachine.MaxTemperaturePerMicroLaserTier,
+                out var minTemperature,
+                out var maxTemperature);
+
+            thermoMachine.MinTemperature = minTemperature;
+            thermoMachine.MaxTemperature = maxTemperature;
+            thermoMachine.HeatCapacity = ThermoMachinePartUpgrade.CalculateHeatCapacity(
+                thermoMachine.BaseHeatCapacity,
+                matterBinTier,
+                thermoMachine.MatterBinHeatCapacityMultiplier);
+            thermoMachine.TargetTemperature = ThermoMachinePartUpgrade.ClampTargetTemperature(
+                thermoMachine.TargetTemperature,
+                minTemperature,
+                maxTemperature);
+
+            Dirty(uid, thermoMachine);
         }
 
         private void OnThermoMachineUpdated(EntityUid uid, GasThermoMachineComponent thermoMachine, ref AtmosDeviceUpdateEvent args)

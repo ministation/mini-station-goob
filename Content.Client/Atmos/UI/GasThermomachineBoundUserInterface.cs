@@ -54,12 +54,7 @@ namespace Content.Client.Atmos.UI
 
         private void OnTemperatureChanged(float value)
         {
-            var actual = 0f;
-            if (_isHeater)
-                actual = Math.Min(value, _maxTemp);
-            else
-                actual = Math.Max(value, _minTemp);
-            actual = Math.Max(actual, Atmospherics.TCMB);
+            var actual = ThermoMachinePartUpgrade.ClampTargetTemperature(value, _minTemp, _maxTemp);
             if (!MathHelper.CloseTo(actual, value, 0.09))
             {
                 _window?.SetTemperature(actual);
@@ -79,6 +74,7 @@ namespace Content.Client.Atmos.UI
             _maxTemp = thermo.MaxTemperature;
             _isHeater = system.IsHeater(thermo);
 
+            _window.SetTemperatureRange(_minTemp, _maxTemp);
             _window.SetTemperature(thermo.TargetTemperature);
 
             var receiverSys = EntMan.System<PowerReceiverSystem>();
