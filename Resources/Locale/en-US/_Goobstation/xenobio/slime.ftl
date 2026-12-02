@@ -18,3 +18,6 @@ slime-cluster-name = big {$breed}
 slime-overcrowding-merged = The slimes merge into one big blob!
 slime-cluster-examine = [color=cyan]It contains {$count} slimes. You can peel one off with a knife.[/color]
 slime-cluster-peel-success = You peel a slime off of {$target}.
+
+ent-Nutrislime = nutrislime
+    .desc = Perfect for feeding slimes. One clump is enough to fully feed an adult slime.

@@ -44,7 +44,7 @@
       - !type:NestedEffect
         proto: XenobioExtractReaction
       - !type:SpawnEntity
-        entity: MonkeyCube
+        entity: Nutrislime
         number: 3
   - type: Tag
     tags:
