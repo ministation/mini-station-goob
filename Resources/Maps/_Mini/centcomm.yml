@@ -26601,9 +26601,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -67.5,38.5
-    - type: GridFill
-      path: /Maps/_Stories/Shuttles/slavageshuttle.yml
-      addComponents: []
   - uid: 17710
     components:
     - type: Transform
@@ -26640,9 +26637,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -18.5,55.5
-    - type: GridFill
-      path: /Maps/_Stories/Shuttles/mini_shuttle_centcom.yml
-      addComponents: []
   - uid: 6203
     components:
     - type: Transform
@@ -26661,9 +26655,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -20.5,57.5
-    - type: GridFill
-      path: /Maps/_Stories/Shuttles/representative.yml
-      addComponents: []
   - uid: 6622
     components:
     - type: Transform
@@ -26694,9 +26685,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 124.5,-6.5
-    - type: GridFill
-      path: /Maps/_Stories/Shuttles/ERT_Kluster.yml
-      addComponents: []
   - uid: 8140
     components:
     - type: Transform
@@ -26747,9 +26735,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 124.5,-30.5
-    - type: GridFill
-      path: /Maps/_Stories/Shuttles/ERT_Scout.yml
-      addComponents: []
   - uid: 8150
     components:
     - type: Transform
@@ -26784,17 +26769,11 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 124.5,17.5
-    - type: GridFill
-      path: /Maps/_Stories/Shuttles/ERT_Skat.yml
-      addComponents: []
   - uid: 20091
     components:
     - type: Transform
       parent: 1
       pos: 101.5,-32.5
-    - type: GridFill
-      path: /Maps/_Stories/Shuttles/ERT_external.yml
-      addComponents: []
   - uid: 20092
     components:
     - type: Transform
@@ -26836,9 +26815,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 102.5,20.5
-    - type: GridFill
-      path: /Maps/_Stories/Shuttles/ERT_Faster.yml
-      addComponents: []
   - uid: 20130
     components:
     - type: Transform
