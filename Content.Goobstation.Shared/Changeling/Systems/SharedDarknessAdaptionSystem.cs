@@ -194,6 +194,7 @@ public abstract partial class SharedDarknessAdaptionSystem : EntitySystem
         nightVision.ActivateSound = null;
         nightVision.DeactivateSound = null;
         _actions.RemoveAction(ent.Owner, nightVision.ToggleActionEntity);
+        nightVision.ToggleActionEntity = null;
 
         Dirty(ent, nightVision);
     }
