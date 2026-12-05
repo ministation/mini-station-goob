@@ -21,6 +21,9 @@ public abstract class ToggleableSmiteSystem<T> : EntitySystem where T : Componen
 
     private void OnShutdown(Entity<T> ent, ref ComponentShutdown args)
     {
+        if (TerminatingOrDeleted(ent))
+            return;
+
         Set(ent.Owner);
     }
 
