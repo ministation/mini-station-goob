@@ -269,7 +269,7 @@ public abstract class SharedChameleonProjectorSystem : EntitySystem
     /// </summary>
     public bool TryReveal(Entity<ChameleonDisguisedComponent?> ent)
     {
-        if (!Resolve(ent, ref ent.Comp, false))
+        if (!Resolve(ent, ref ent.Comp, false) || TerminatingOrDeleted(ent))
             return false;
 
         if (!TryComp<ChameleonDisguiseComponent>(ent.Comp.Disguise, out var disguise)
