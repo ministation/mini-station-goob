@@ -81,7 +81,7 @@ public sealed partial class ResearchSystem
     }
     // Orion-End
 
-    private void OnServerShutdown(EntityUid uid, ResearchServerComponent component, ComponentShutdown args)
+    private void OnServerShutdown(EntityUid uid, ResearchServerComponent component, ref ComponentShutdown args)
     {
         // Orion-Start
         var survivingAuthority = GetNetworkServers(uid, component)

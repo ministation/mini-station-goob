@@ -33,7 +33,7 @@ public sealed class PointSystem : SharedPointSystem
         _pvsSession.RefreshPointManagerOverrides();
     }
 
-    private void OnShutdown(EntityUid uid, PointManagerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, PointManagerComponent component, ref ComponentShutdown args)
     {
         foreach (var session in _player.Sessions)
         {
