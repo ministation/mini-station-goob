@@ -540,7 +540,7 @@ public sealed partial class SecApartmentSystem : EntitySystem
         AddTimerToTrack(uid);
     }
 
-    private void OnTimerComponentShutdown(EntityUid uid, SignalTimerComponent component, ComponentShutdown args)
+    private void OnTimerComponentShutdown(EntityUid uid, SignalTimerComponent component, ref ComponentShutdown args)
     {
         RemoveTimerFromTrack(uid);
     }
