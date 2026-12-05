@@ -19,12 +19,12 @@
           OperatorCentcom: [ 1, 1 ]
           SpecialOfficer: [ 1, 1 ]
           CentralCommandAssistant: [ 1, 1 ]
-          # Big-server staff (2), closed below 21 online by CentCommJobGate
+          # Big-server staff (2), closed below 15 online by CentCommJobGate
           MedicCentcom: [ 1, 1 ]
           SecurityOfficerCentcom: [ 1, 1 ]
           # Total: 5 slots
       - type: CentCommJobGate
-        minPlayers: 20
+        minPlayers: 15
         jobs:
         - MedicCentcom
         - SecurityOfficerCentcom

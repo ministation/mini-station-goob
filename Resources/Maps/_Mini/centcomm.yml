@@ -110751,13 +110751,6 @@ entities:
           - DoorBolt
     - type: Fixtures
       fixtures: {}
-- proto: LockerAccountantFilled
-  entities:
-  - uid: 7248
-    components:
-    - type: Transform
-      parent: 1
-      pos: -17.5,-8.5
 - proto: LockerBooze
   entities:
   - uid: 5449
@@ -110822,23 +110815,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 28.5,4.5
-- proto: LockerEngineerCentcommFilled
-  entities:
-  - uid: 4083
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,5.5
-  - uid: 4085
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,4.5
-  - uid: 4278
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,3.5
 - proto: LockerEngineerFilledHardsuit
   entities:
   - uid: 7961
@@ -111069,30 +111045,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.5,28.5
-- proto: LockerHeadOfSecurityCentcommFilled
-  entities:
-  - uid: 6474
-    components:
-    - type: Transform
-      parent: 1
-      pos: 27.5,23.5
-- proto: LockerLogistFilled
-  entities:
-  - uid: 4279
-    components:
-    - type: Transform
-      parent: 1
-      pos: -47.5,29.5
-  - uid: 4280
-    components:
-    - type: Transform
-      parent: 1
-      pos: -48.5,29.5
-  - uid: 4281
-    components:
-    - type: Transform
-      parent: 1
-      pos: -49.5,29.5
 - proto: LockerMagistrateFilled
   entities:
   - uid: 7300
@@ -111264,13 +111216,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 96.5,-15.5
-- proto: LockerRepresentativeCentcommFilled
-  entities:
-  - uid: 3929
-    components:
-    - type: Transform
-      parent: 1
-      pos: 10.5,7.5
 - proto: LockerSalvageSpecialistFilled
   entities:
   - uid: 9723
@@ -111439,23 +111384,6 @@ entities:
       pos: -28.5,-17.5
     - type: Fixtures
       fixtures: {}
-- proto: LockerWorkerCentcommFilled
-  entities:
-  - uid: 7384
-    components:
-    - type: Transform
-      parent: 1
-      pos: 18.5,-7.5
-  - uid: 7385
-    components:
-    - type: Transform
-      parent: 1
-      pos: 18.5,-8.5
-  - uid: 7386
-    components:
-    - type: Transform
-      parent: 1
-      pos: 18.5,-9.5
 - proto: Log
   entities:
   - uid: 7634
@@ -128418,23 +128346,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -11.5,24.5
-- proto: SpawnPointEngineerCentcom
-  entities:
-  - uid: 7588
-    components:
-    - type: Transform
-      parent: 1
-      pos: -57.5,5.5
-  - uid: 7589
-    components:
-    - type: Transform
-      parent: 1
-      pos: -57.5,4.5
-  - uid: 7590
-    components:
-    - type: Transform
-      parent: 1
-      pos: -57.5,3.5
 - proto: SpawnPointLatejoin
   entities:
   - uid: 4367

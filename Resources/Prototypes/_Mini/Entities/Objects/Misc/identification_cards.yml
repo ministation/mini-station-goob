@@ -287,19 +287,6 @@
 
 - type: entity
   parent: IDCardStandard
-  id: EngineerCentcomIDCard
-  name: Centcom Engineer ID Card
-  components:
-  - type: Sprite
-    sprite: _Mini/Objects/Misc/id_cards.rsi
-    layers:
-      - state: default_centcom
-      - state: idcentrcomengineer
-  - type: PresetIdCard
-    job: EngineerCentcom
-
-- type: entity
-  parent: IDCardStandard
   id: SpecialAssignmentsIDCard
   name: ID card of the officer of special assignment
   components:
@@ -310,19 +297,6 @@
       - state: idOSA
   - type: PresetIdCard
     job: OfficerSpecialAssignments
-
-- type: entity
-  parent: IDCardStandard
-  id: InternalInspectorIDCard
-  name: ID card of the internal inspector
-  components:
-  - type: Sprite
-    sprite: _Mini/Objects/Misc/id_cards.rsi
-    layers:
-      - state: default_centcom
-      - state: idseniorinspector
-  - type: PresetIdCard
-    job: InternalInspector
 
 # DSO-Jobs
 

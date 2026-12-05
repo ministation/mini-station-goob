@@ -110,30 +110,6 @@
     state: pda-centcom-medical
 
 - type: entity
-  parent: BasePDA
-  id: EngineerCentcomPDA
-  name: PDA engineer centcom
-  description: Seems to have been taken apart and put back together several times.
-  suffix: ECC
-  components:
-  - type: Pda
-    id: EngineerCentcomIDCard
-  - type: Appearance
-    appearanceDataInit:
-     enum.PdaVisuals.PdaType:
-       !type:String
-       pda-centcom-engineer
-  - type: PdaBorderColor
-    borderColor: "#00842e"
-    accentHColor: "#e6741e"
-    accentVColor: "#e6741e"
-  - type: Sprite
-    sprite: _Mini/Objects/Devices/pda.rsi
-  - type: Icon
-    sprite: _Mini/Objects/Devices/pda.rsi
-    state: pda-centcom-engineer
-
-- type: entity
   parent: OperatorCentcomPDA
   id: SpecialAssignmentsPDA
   name: officer of special assignment's PDA
@@ -142,16 +118,6 @@
   components:
   - type: Pda
     id: SpecialAssignmentsIDCard
-
-- type: entity
-  parent: OperatorCentcomPDA
-  id: InternalInspectorPDA
-  name: internal inspector's PDA
-  description: Light green sign of walking bureaucracy.
-  suffix: Internal inspector
-  components:
-  - type: Pda
-    id: InternalInspectorIDCard
 
 # DSO-Jobs
 

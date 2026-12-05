@@ -36,18 +36,6 @@
 
 - type: entity
   parent: SpawnPointJobBaseStories
-  id: SpawnPointEngineerCentcom
-  name: Centcom engineer
-  components:
-  - type: SpawnPoint
-    job_id: EngineerCentcom
-  - type: Sprite
-    layers:
-    - state: green
-    - state: engineer_centcom
-
-- type: entity
-  parent: SpawnPointJobBaseStories
   id: SpawnPointMedicCentcom
   name: Centcom medic
   components:
