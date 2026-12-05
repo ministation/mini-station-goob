@@ -24,30 +24,6 @@
 
 - type: entity
   parent: SpawnPointJobBaseStories
-  id: SpawnPointRepresentativeCentcom
-  name: centcom representative
-  components:
-  - type: SpawnPoint
-    job_id: RepresentativeCentcom
-  - type: Sprite
-    layers:
-    - state: green
-    - state: centcom
-
-- type: entity
-  parent: SpawnPointJobBaseStories
-  id: SpawnPointHeadOfSecurityCentcom
-  name: head of security of the Central Command
-  components:
-  - type: SpawnPoint
-    job_id: HeadOfSecurityCentcom
-  - type: Sprite
-    layers:
-    - state: green
-    - state: centcom
-
-- type: entity
-  parent: SpawnPointJobBaseStories
   id: SpawnPointSecurityOfficerCentcom
   name: Centcom security officer
   components:
@@ -82,18 +58,6 @@
     - state: green
     - state: doctor_centcom
 
-- type: entity
-  parent: SpawnPointJobBaseStories
-  id: SpawnPointWorkerCentcom
-  name: Centcom worker
-  components:
-  - type: SpawnPoint
-    job_id: WorkerCentcom
-  - type: Sprite
-    layers:
-    - state: green
-    - state: worker_centcom
-
 # DSO
 
 - type: entity
@@ -121,30 +85,6 @@
     layers:
     - state: green
     - state: osa
-
-- type: entity
-  parent: SpawnPointJobBaseStories
-  id: SpawnPointLogist
-  name: logist
-  components:
-  - type: SpawnPoint
-    job_id: Logist
-  - type: Sprite
-    layers:
-    - state: green
-    - state: logist
-
-- type: entity
-  parent: SpawnPointJobBaseStories
-  id: SpawnPointAccountant
-  name: accountant
-  components:
-  - type: SpawnPoint
-    job_id: Accountant
-  - type: Sprite
-    layers:
-    - state: green
-    - state: accountant
 
 # Juridical
 

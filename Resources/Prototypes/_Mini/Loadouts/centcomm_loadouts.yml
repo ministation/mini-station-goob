@@ -20,21 +20,6 @@
   - GroupSpeciesBreathTool
 
 - type: roleLoadout
-  id: JobHeadOfSecurityCentcom
-  groups:
-  - CentCommOfficerHead
-  - CentCommOfficerJumpsuit
-  - CentCommOfficerBack
-  - CentCommOfficerEyes
-  - CentCommOfficerEars
-  - CentCommOfficerGloves
-  - CentCommOfficerShoes
-  - CentCommOfficerOuterClothing
-  - CentCommHeadOfSecurityNeck
-  - SurvivalSecurity
-  - GroupSpeciesBreathTool
-
-- type: roleLoadout
   id: JobOperatorCentcom
   groups:
   - CentCommOfficerHead
@@ -46,21 +31,6 @@
   - CentCommOfficerShoes
   - CentCommOfficerOuterClothing
   - CentCommOperatorNeck
-  - Survival
-  - GroupSpeciesBreathTool
-
-- type: roleLoadout
-  id: JobRepresentativeCentcom
-  groups:
-  - CentCommOfficerHead
-  - CentCommOfficerJumpsuit
-  - CentCommOfficerBack
-  - CentCommOfficerEyes
-  - CentCommOfficerEars
-  - CentCommOfficerGloves
-  - CentCommOfficerShoes
-  - CentCommOfficerOuterClothing
-  - CentCommRepresentativeNeck
   - Survival
   - GroupSpeciesBreathTool
 
@@ -97,17 +67,6 @@
   - GroupSpeciesBreathTool
 
 - type: roleLoadout
-  id: JobWorkerCentcom
-  groups:
-  - BotanistHead
-  - ChefMask
-  - BotanistBackpack
-  - BotanistOuterClothing
-  - BartenderJobTrinkets
-  - Survival
-  - GroupSpeciesBreathTool
-
-- type: roleLoadout
   id: JobOfficerSpecialAssignments
   groups:
   - CentCommOfficerBack
@@ -117,27 +76,6 @@
   - Survival
   - GroupSpeciesBreathTool
 
-- type: roleLoadout
-  id: JobLogist
-  groups:
-  - CargoTechnicianHead
-  - SalvageSpecialistBackpack
-  - SalvageSpecialistOuterClothing
-  - SalvageSpecialistShoes
-  - Survival
-  - GroupSpeciesBreathTool
-
-- type: roleLoadout
-  id: JobAccountant
-  groups:
-  - CentCommOfficerBack
-  - CentCommOfficerEyes
-  - CentCommOfficerEars
-  - CentCommOfficerGloves
-  - CentCommOfficerShoes
-  - CentCommOfficerOuterClothing
-  - Survival
-  - GroupSpeciesBreathTool
 
 - type: loadoutGroup
   id: CentCommHeadCommandBack

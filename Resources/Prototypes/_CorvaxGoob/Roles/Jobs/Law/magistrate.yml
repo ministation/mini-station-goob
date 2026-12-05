@@ -17,27 +17,18 @@
     - Abductor
   startingGear: MagistrateGear
   icon: "JobIconMagistrate"
-  supervisors: job-supervisors-management-juridical-department # Mini-Magistrate-CentComm
+  supervisors: job-supervisors-centcom
   canBeAntag: false
-  skills: # Mini-Magistrate-CentComm
-  - All
-  accessGroups: # Mini-Magistrate-CentComm
-  - AllAccess
-  access: # Mini-Magistrate-CentComm
-  - CentralCommand
-  - DSO
+  access:
+  - Command
+  - Brig
+  - Maintenance
+  - External
+  - Security
+  - Lawyer
   special:
   - !type:AddImplantSpecial
-    implants:
-    - MindShieldImplant
-    - TrackingImplant
-    - FreedomImplant
-    - BluespaceLifelineImplant
-    - RadioImplantCentcomm
-    - NutrimentPumpImplant
-    - StypticStimulatorImplant
-    - DeathRattleImplantCentcomm
-    - RadioImplantDSO
+    implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
     - type: CommandStaff
@@ -48,12 +39,12 @@
   id: MagistrateGear
   equipment:
     shoes: ClothingShoesBootsLaceup
-    neck: ClothingNeckCloakMagistrate # Mini-Magistrate-CentComm
+    neck: ClothingNeckLawyerbadge
     id: MagistratePDA
-    eyes: ClothingEyesGlassesCentComm # Mini-Magistrate-CentComm
-    gloves: ClothingHandsGlovesMagistrate # Mini-Magistrate-CentComm
-    ears: ClothingHeadsetAltCentCom # Mini-Magistrate-CentComm
-    pocket1: BoxFolderCentComThreePapers # Mini-Magistrate-CentComm
+    eyes: ClothingEyesGlassesCommand
+    gloves: ClothingHandsGlovesColorWhite
+    ears: ClothingHeadsetMagistrate
+    pocket1: BoxFolderBlack
   storage:
     back:
     - Flash

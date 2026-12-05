@@ -62,26 +62,6 @@
     state: pda-centcom
 
 - type: entity
-  parent: OperatorCentcomPDA
-  id: RepresentativeCentcomPDA
-  name: PDA representative of the Central Command
-  description: Light green sign of walking bureaucracy.
-  suffix: RCC
-  components:
-  - type: Pda
-    id: RepresentativeCentcomIDCard
-
-- type: entity
-  parent: OperatorCentcomPDA
-  id: HeadOfSecurityCentcomPDA
-  name: PDA of the head of security of the Central Command
-  description: Green means powerful.
-  suffix: HSCC
-  components:
-  - type: Pda
-    id: HeadOfSecurityCentcomIDCard
-
-- type: entity
   parent: HoSPDA
   id: SecurityOfficerCentcomPDA
   name: PDA of the Central Command Security Officer
@@ -154,30 +134,6 @@
     state: pda-centcom-engineer
 
 - type: entity
-  parent: BasePDA
-  id: WorkerCentcomPDA
-  name: Central Command employee's PDA
-  description: Gray does not exist.
-  suffix: WCC
-  components:
-  - type: Pda
-    id: WorkerCentcomIDCard
-  - type: Appearance
-    appearanceDataInit:
-     enum.PdaVisuals.PdaType:
-       !type:String
-       pda-centcom-worker
-  - type: PdaBorderColor
-    borderColor: "#00842e"
-    accentHColor: "#00cc35"
-    accentVColor: "#00cc35"
-  - type: Sprite
-    sprite: _Mini/Objects/Devices/pda.rsi
-  - type: Icon
-    sprite: _Mini/Objects/Devices/pda.rsi
-    state: pda-centcom-worker
-
-- type: entity
   parent: OperatorCentcomPDA
   id: SpecialAssignmentsPDA
   name: officer of special assignment's PDA
@@ -186,26 +142,6 @@
   components:
   - type: Pda
     id: SpecialAssignmentsIDCard
-
-- type: entity
-  parent: OperatorCentcomPDA
-  id: LogistPDA
-  name: logist's PDA
-  description: Light green sign of walking bureaucracy.
-  suffix: Logist
-  components:
-  - type: Pda
-    id: LogistIDCard
-
-- type: entity
-  parent: OperatorCentcomPDA
-  id: AccountantPDA
-  name: accountant's PDA
-  description: Light green sign of walking bureaucracy.
-  suffix: Accountant
-  components:
-  - type: Pda
-    id: AccountantIDCard
 
 - type: entity
   parent: OperatorCentcomPDA
