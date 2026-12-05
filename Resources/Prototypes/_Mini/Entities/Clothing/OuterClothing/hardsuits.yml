@@ -470,7 +470,8 @@
     sprintModifier: 1
   - type: HeldSpeedModifier
   - type: ToggleableClothing
-    clothingPrototype: ClothingHeadHelmetHardsuitSpecialOfficer
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSpecialOfficer
   - type: DNALocker
 
 - type: entity
