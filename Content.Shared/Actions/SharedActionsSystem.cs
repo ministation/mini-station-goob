@@ -983,7 +983,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
                               || performer.Comp.LifeStage >= ComponentLifeStage.Stopping
                               || !performer.Comp.Actions.Contains(ent.Owner));
 
-            if (!GameTiming.ApplyingState)
+            if (!GameTiming.ApplyingState && !TerminatingOrDeleted(performer))
                 Log.Error($"Attempted to remove an action {ToPrettyString(ent)} from an entity that it was never attached to: {ToPrettyString(performer)}. Trace: {Environment.StackTrace}");
             return;
         }

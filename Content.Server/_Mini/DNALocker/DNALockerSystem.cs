@@ -48,7 +48,7 @@ public sealed class DNALockerSystem : EntitySystem
         SubscribeLocalEvent<DNALockerComponent, ComponentShutdown>(OnShutdown);
     }
 
-    private void OnShutdown(EntityUid uid, DNALockerComponent comp, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, DNALockerComponent comp, ref ComponentShutdown args)
     {
         CancelExplosion(comp);
     }

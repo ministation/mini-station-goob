@@ -62,6 +62,13 @@ public sealed class MindSystem : SharedMindSystem
 
     private void OnMindContainerTerminating(EntityUid uid, MindContainerComponent component, ref EntityTerminatingEvent args)
     {
+        if (EntityManager.ShuttingDown)
+            return;
+
+        // Return a visiting mind to its body before container logic runs.
+        if (TryComp(uid, out VisitingMindComponent? visitingComp) && visitingComp.MindId is { } visitingMind)
+            UnVisit(visitingMind);
+
         if (!TryGetMind(uid, out var mindId, out var mind, component))
             return;
 

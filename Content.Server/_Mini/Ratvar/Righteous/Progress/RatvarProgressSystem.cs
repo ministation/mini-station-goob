@@ -54,7 +54,7 @@ public sealed partial class RatvarProgressSystem : EntitySystem
         component.NextObjectivesCheckTick = _timing.CurTime + component.ObjectivesCheckPeriod;
     }
 
-    private void OnProgressShutdown(EntityUid uid, RatvarProgressComponent component, ComponentShutdown args)
+    private void OnProgressShutdown(EntityUid uid, RatvarProgressComponent component, ref ComponentShutdown args)
     {
         DeleteObjective(ref component.RatvarBeaconsObjective);
         DeleteObjective(ref component.RatvarConvertObjective);

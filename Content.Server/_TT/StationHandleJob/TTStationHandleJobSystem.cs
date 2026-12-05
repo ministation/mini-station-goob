@@ -58,7 +58,7 @@ public sealed class TTStationHandleJobSystem : EntitySystem
         RegisterStationJobs(uid, component);
     }
 
-    private void OnHandleJobShutdown(EntityUid uid, TTStationHandleJobComponent component, ComponentShutdown args)
+    private void OnHandleJobShutdown(EntityUid uid, TTStationHandleJobComponent component, ref ComponentShutdown args)
     {
         _handledStations.Remove(uid);
         UnregisterStationJobs(component);

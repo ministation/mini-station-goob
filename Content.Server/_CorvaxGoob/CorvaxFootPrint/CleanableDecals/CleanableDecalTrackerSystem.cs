@@ -35,7 +35,7 @@ public sealed class CleanableDecalTrackerSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
 
-    private void OnDecalGridShutdown(EntityUid uid, DecalGridComponent component, ComponentShutdown args)
+    private void OnDecalGridShutdown(EntityUid uid, DecalGridComponent component, ref ComponentShutdown args)
     {
         _tracked.Remove(uid);
         _seeded.Remove(uid);

@@ -56,6 +56,9 @@ public sealed class NameModifierSystem : EntitySystem
     /// </remarks>
     public void RefreshNameModifiers(Entity<NameModifierComponent?> entity)
     {
+        if (TerminatingOrDeleted(entity))
+            return;
+
         var meta = MetaData(entity);
         var baseName = meta.EntityName;
         if (Resolve(entity, ref entity.Comp, logMissing: false))
