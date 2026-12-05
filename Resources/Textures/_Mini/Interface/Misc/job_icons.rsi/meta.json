@@ -152,9 +152,6 @@
       "name": "Centcom"
     },
     {
-      "name": "Magistrate"
-    },
-    {
       "name": "CentcomSecurity"
     },
     {
@@ -164,19 +161,10 @@
       "name": "CentcomEngineer"
     },
     {
-      "name": "CentcomService"
-    },
-    {
       "name": "OSO"
     },
     {
       "name": "ERTLeader"
-    },
-    {
-      "name": "Accountant"
-    },
-    {
-      "name": "Logist"
     },
     {
       "name": "OSA"

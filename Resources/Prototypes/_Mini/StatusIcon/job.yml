@@ -267,14 +267,6 @@
 
 - type: jobIcon
   parent: JobIcon
-  id: JobIconWorkerCentcom
-  icon:
-    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
-    state: CentcomService
-  jobName: job-name-worker-centcom
-
-- type: jobIcon
-  parent: JobIcon
   id: JobIconSpecialOfficer
   icon:
     sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
@@ -296,22 +288,6 @@
     sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
     state: OSA
   jobName: job-name-officer-special-assignments
-
-- type: jobIcon
-  parent: JobIcon
-  id: JobIconLogist
-  icon:
-    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
-    state: Logist
-  jobName: job-name-logist
-
-- type: jobIcon
-  parent: JobIcon
-  id: JobIconAccountant
-  icon:
-    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
-    state: Accountant
-  jobName: job-name-accountant
 
 - type: jobIcon
   parent: JobIcon

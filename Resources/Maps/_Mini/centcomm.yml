@@ -128394,13 +128394,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -7.5,-29.5
-- proto: SpawnPointAccountant
-  entities:
-  - uid: 907
-    components:
-    - type: Transform
-      parent: 1
-      pos: -19.5,-7.5
 - proto: SpawnPointBlueshieldOfficer
   entities:
   - uid: 2600
@@ -128442,13 +128435,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -57.5,3.5
-- proto: SpawnPointHeadOfSecurityCentcom
-  entities:
-  - uid: 7587
-    components:
-    - type: Transform
-      parent: 1
-      pos: 26.5,25.5
 - proto: SpawnPointLatejoin
   entities:
   - uid: 4367
@@ -128456,23 +128442,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -16.5,21.5
-- proto: SpawnPointLogist
-  entities:
-  - uid: 871
-    components:
-    - type: Transform
-      parent: 1
-      pos: -49.5,30.5
-  - uid: 7684
-    components:
-    - type: Transform
-      parent: 1
-      pos: -48.5,30.5
-  - uid: 7685
-    components:
-    - type: Transform
-      parent: 1
-      pos: -47.5,30.5
 - proto: SpawnPointMagistrate
   entities:
   - uid: 7591
@@ -128511,13 +128480,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -10.5,9.5
-- proto: SpawnPointRepresentativeCentcom
-  entities:
-  - uid: 7593
-    components:
-    - type: Transform
-      parent: 1
-      pos: 11.5,9.5
 - proto: SpawnPointSecurityOfficerCentcom
   entities:
   - uid: 7594
@@ -128542,23 +128504,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 78.5,-13.5
-- proto: SpawnPointWorkerCentcom
-  entities:
-  - uid: 7597
-    components:
-    - type: Transform
-      parent: 1
-      pos: 19.5,-7.5
-  - uid: 7598
-    components:
-    - type: Transform
-      parent: 1
-      pos: 19.5,-8.5
-  - uid: 7599
-    components:
-    - type: Transform
-      parent: 1
-      pos: 19.5,-9.5
 - proto: SpawnVehicleJanicart
   entities:
   - uid: 6189

@@ -4,6 +4,6 @@
   description: department-Legal-description
   color: "#0c344d"
   roles:
-  #- Magistrate # Mini-Magistrate-CentComm: primary department is CentComm
+  - Magistrate
   - Lawyer
   weight: 90

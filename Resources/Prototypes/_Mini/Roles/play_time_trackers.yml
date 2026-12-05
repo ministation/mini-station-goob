@@ -11,12 +11,6 @@
   id: JobOperatorCentcom
 
 - type: playTimeTracker
-  id: JobRepresentativeCentcom
-
-- type: playTimeTracker
-  id: JobHeadOfSecurityCentcom
-
-- type: playTimeTracker
   id: JobSecurityOfficerCentcom
 
 - type: playTimeTracker
@@ -26,16 +20,7 @@
   id: JobEngineerCentcom
 
 - type: playTimeTracker
-  id: JobWorkerCentcom
-
-- type: playTimeTracker
   id: JobSpecialAssignments
-
-- type: playTimeTracker
-  id: JobLogist
-
-- type: playTimeTracker
-  id: JobAccountant
 
 - type: playTimeTracker
   id: JobInternalInspector
