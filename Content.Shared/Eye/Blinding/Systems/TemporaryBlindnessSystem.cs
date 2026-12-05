@@ -38,7 +38,7 @@ public sealed class TemporaryBlindnessSystem : EntitySystem
         // Orion-Edit-End
     }
 
-    private void OnShutdown(EntityUid uid, TemporaryBlindnessComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, TemporaryBlindnessComponent component, ref ComponentShutdown args)
     {
         // Orion-Edit-Start
         if (!TryComp<StatusEffectComponent>(uid, out var status) || status.AppliedTo == null)

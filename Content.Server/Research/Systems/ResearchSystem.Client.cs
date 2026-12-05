@@ -85,7 +85,7 @@ public sealed partial class ResearchSystem
         // Orion-Edit-End
     }
 
-    private void OnClientShutdown(EntityUid uid, ResearchClientComponent component, ComponentShutdown args)
+    private void OnClientShutdown(EntityUid uid, ResearchClientComponent component, ref ComponentShutdown args)
     {
         UnregisterClient(uid, component);
     }

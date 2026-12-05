@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from tgstation at https://github.com/vgstation-coders/vgstation13/commit/02b9f6894af4419c9f7e699a22c402b086d8067e, edited by andrew_fenriz (discord) for Space Station 14 server Мёртвый Космос; Typan red locker states (tac/typan*) moved from Structures/Storage/closet.rsi",
+  "copyright": "Taken from tgstation at https://github.com/vgstation-coders/vgstation13/commit/02b9f6894af4419c9f7e699a22c402b086d8067e, edited by andrew_fenriz (discord) for Space Station 14 server Мёртвый Космос; Typan red locker states (tac/typan*) moved from Structures/Storage/closet.rsi; Central Command locker states ported from Space Stories 14 (Central Watch) and resprited into Mini closet style based on Structures/Storage/closet.rsi (resprite all by semkagamez (discord), armory bio_sec brigmedic hos sec and warden resprite by pyfya (discord))",
   "size": {
     "x": 32,
     "y": 32

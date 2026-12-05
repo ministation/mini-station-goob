@@ -139,7 +139,6 @@
     - id: DoorRemoteService
     - id: HoPIDCard
     #- id: ComputerFundingAllocationFlatpack # Goobstation #CorvaxGoob-QuarterMaster-finance
-    - id: ComputerCargoRequestServiceFlatpack # Goobstation
     - id: PrinterDocFlatpack #CorvaxGoob-Docprinter
     - id: WeaponDisabler
     - id: ClothingEyesHudCommand
