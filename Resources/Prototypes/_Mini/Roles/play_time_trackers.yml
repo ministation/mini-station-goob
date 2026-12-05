@@ -17,10 +17,4 @@
   id: JobMedicCentcom
 
 - type: playTimeTracker
-  id: JobEngineerCentcom
-
-- type: playTimeTracker
   id: JobSpecialAssignments
-
-- type: playTimeTracker
-  id: JobInternalInspector

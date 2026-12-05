@@ -259,14 +259,6 @@
 
 - type: jobIcon
   parent: JobIcon
-  id: JobIconEngineerCentcom
-  icon:
-    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
-    state: CentcomEngineer
-  jobName: job-name-engineer-centcom
-
-- type: jobIcon
-  parent: JobIcon
   id: JobIconSpecialOfficer
   icon:
     sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
@@ -288,11 +280,3 @@
     sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
     state: OSA
   jobName: job-name-officer-special-assignments
-
-- type: jobIcon
-  parent: JobIcon
-  id: JobIconInternalInspector
-  icon:
-    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
-    state: Senior_Inspector
-  jobName: job-name-internal-inspector

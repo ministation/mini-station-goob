@@ -151,40 +151,6 @@
       - NamesLast
       nameFormat: name-format-standard
 
-- type: entity
-  id: RandomHumanoidSpawnerEngineerCentcom
-  name: engineer centcom
-  suffix: Ecc
-  components:
-    - type: Sprite
-      sprite: _Mini/Markers/jobs.rsi
-      state: engineer_centcom
-    - type: RandomHumanoidSpawner
-      settings: EngineerCentcom
-
-- type: randomHumanoidSettings
-  id: EngineerCentcom
-  components:
-    - type: AutoImplant
-      implants:
-      - MindShieldImplant
-      - RadioImplantCentcomm
-    - type: GhostRole
-      name: job-name-engineer-centcom
-      description: job-description-engineer-centcom
-      rules: ghost-role-information-nonantagonist-rules
-      raffle:
-        settings: short
-      job: EngineerCentcom
-    - type: Loadout
-      prototypes: [ EngineerCentcomGear ]
-      roleLoadout: [ JobEngineerCentcom ]
-    - type: RandomMetadata
-      nameSegments:
-      - NamesFirst
-      - NamesLast
-      nameFormat: name-format-standard
-
 # Juridical-Jobs
 
 - type: entity

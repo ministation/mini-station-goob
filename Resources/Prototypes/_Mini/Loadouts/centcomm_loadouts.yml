@@ -35,16 +35,6 @@
   - GroupSpeciesBreathTool
 
 - type: roleLoadout
-  id: JobEngineerCentcom
-  groups:
-  - StationEngineerHead
-  - StationEngineerBackpack
-  - StationEngineerOuterClothing
-  - StationEngineerShoes
-  - SurvivalExtended
-  - GroupSpeciesBreathTool
-
-- type: roleLoadout
   id: JobMedicCentcom
   groups:
   - MedicalDoctorHead

@@ -137,13 +137,3 @@
   components:
   - type: Stamp
     stampedName: stamp-component-stamped-name-justice-department
-
-- type: entity
-  parent: RubberStampQuadrantManagement
-  id: RubberStampInternalInspector
-  name: internal inspector's rubber stamp
-  categories: [ DoNotMap ]
-  suffix: DO NOT MAP
-  components:
-  - type: Stamp
-    stampedName: stamp-component-stamped-name-internal-inspector

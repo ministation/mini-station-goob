@@ -559,28 +559,6 @@
     access: [["CentralCommand", "Quartermaster"]]
 
 - type: entity
-  id: LockerLogist
-  parent: LockerCentcomm
-  name: logist's locker
-  components:
-  - type: EntityStorageVisuals
-    stateBaseClosed: logist
-    stateDoorClosed: logist_door
-  - type: AccessReader
-    access: [["CentralCommand", "Cargo"]]
-
-- type: entity
-  id: LockerAccountant
-  parent: LockerCentcomm
-  name: accountant's locker
-  components:
-  - type: EntityStorageVisuals
-    stateBaseClosed: accountant
-    stateDoorClosed: accountant_door
-  - type: AccessReader
-    access: [["CentralCommand", "Command"]]
-
-- type: entity
   id: LockerMedicCentcomm
   parent: LockerCentcomm
   name: locker medical Centcomm
@@ -590,28 +568,6 @@
     stateDoorClosed: mediccentcom_door
   - type: AccessReader
     access: [["CentralCommand", "Medical"]]
-
-- type: entity
-  id: LockerEngineerCentcomm
-  parent: LockerCentcomm
-  name: locker engineer Centcomm
-  components:
-  - type: EntityStorageVisuals
-    stateBaseClosed: engineercentcomm
-    stateDoorClosed: engineercentcomm_door
-  - type: AccessReader
-    access: [["CentralCommand", "Engineering"]]
-
-- type: entity
-  id: LockerWorkerCentcomm
-  parent: LockerCentcomm
-  name: Centcomm employee's locker
-  components:
-  - type: EntityStorageVisuals
-    stateBaseClosed: workercentcomm
-    stateDoorClosed: workercentcomm_door
-  - type: AccessReader
-    access: [["CentralCommand", "Service"]]
 
 - type: entity
   id: LockerSecurityOfficerCentcomm
@@ -625,32 +581,12 @@
     access: [["CentralCommand", "Security"]]
 
 - type: entity
-  id: LockerHeadOfSecurityCentcomm
-  parent: LockerCentcomm
-  name: Centcomm head of security's locker
-  components:
-  - type: EntityStorageVisuals
-    stateDoorClosed: headsecuritycentcomm_door
-  - type: AccessReader
-    access: [["CentralCommand", "HeadOfSecurity"]]
-
-- type: entity
   id: LockerOperatorCentcomm
   parent: LockerCentcomm
   name: Centcom operator's locker
   components:
   - type: EntityStorageVisuals
     stateDoorClosed: operator_door
-  - type: AccessReader
-    access: [["CentralCommand", "HeadOfPersonnel"]]
-
-- type: entity
-  id: LockerRepresentativeCentcomm
-  parent: LockerCentcomm
-  name: Centcom representative's locker
-  components:
-  - type: EntityStorageVisuals
-    stateDoorClosed: representative_door
   - type: AccessReader
     access: [["CentralCommand", "HeadOfPersonnel"]]
 
