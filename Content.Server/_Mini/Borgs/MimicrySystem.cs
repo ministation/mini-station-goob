@@ -34,7 +34,7 @@ namespace Content.Server.Borgs
             _actions.AddAction(uid, ref component.MimicryActionEntity, component.MimicryAction);
         }
 
-        private void OnShutdown(EntityUid uid, MimicryComponent component, ComponentShutdown args)
+        private void OnShutdown(EntityUid uid, MimicryComponent component, ref ComponentShutdown args)
         {
             _actions.RemoveAction(uid, component.MimicryActionEntity);
             component.MimicryActionEntity = null;

@@ -84,7 +84,7 @@ public sealed class RatvarGearSystem : EntitySystem
         _slotsSystem.AddItemSlot(uid, component.GearSlotId, component.GearSlot);
     }
 
-    private void OnTargetShutdown(EntityUid uid, RatvarGearTargetComponent component, ComponentShutdown args)
+    private void OnTargetShutdown(EntityUid uid, RatvarGearTargetComponent component, ref ComponentShutdown args)
     {
         _slotsSystem.RemoveItemSlot(uid, component.GearSlot);
     }

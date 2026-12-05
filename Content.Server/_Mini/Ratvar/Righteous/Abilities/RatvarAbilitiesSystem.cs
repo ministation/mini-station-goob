@@ -81,7 +81,7 @@ public sealed partial class RatvarAbilitiesSystem : EntitySystem
         _actionsSystem.AddAction(uid, ref component.ActionClockMagicEntity, component.ActionClockMagic);
     }
 
-    private void OnComponentShutdown(EntityUid uid, RatvarAbilitiesComponent component, ComponentShutdown args)
+    private void OnComponentShutdown(EntityUid uid, RatvarAbilitiesComponent component, ref ComponentShutdown args)
     {
         _actionsSystem.RemoveAction(uid, component.ActionMidasTouchEntity);
         _actionsSystem.RemoveAction(uid, component.ActionClockMagicEntity);

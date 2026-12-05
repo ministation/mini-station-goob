@@ -31,7 +31,7 @@ public sealed class ToggleableHudSystem : EntitySystem
         _actions.AddAction(uid, ref component.ActionEntity, component.Action, uid);
     }
 
-    private void OnShutdown(EntityUid uid, ToggleableHUDComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, ToggleableHUDComponent component, ref ComponentShutdown args)
     {
         _actions.RemoveAction(uid, component.ActionEntity);
     }

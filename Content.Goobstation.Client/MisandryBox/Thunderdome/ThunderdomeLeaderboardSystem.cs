@@ -52,7 +52,7 @@ public sealed partial class ThunderdomeLeaderboardSystem : EntitySystem
             UpdateOverlayVisibility();
     }
 
-    private void OnThunderdomePlayerShutdown(EntityUid uid, ThunderdomePlayerComponent component, ComponentShutdown args)
+    private void OnThunderdomePlayerShutdown(EntityUid uid, ThunderdomePlayerComponent component, ref ComponentShutdown args)
     {
         // Когда игрок теряет ThunderdomePlayerComponent, обновляем overlay
         if (_playerManager.LocalEntity == uid)

@@ -50,7 +50,7 @@ public sealed class RatvarBeaconSystem : EntitySystem
         }
     }
 
-    private void OnComponentShutdown(EntityUid uid, RatvarBeaconComponent component, ComponentShutdown args)
+    private void OnComponentShutdown(EntityUid uid, RatvarBeaconComponent component, ref ComponentShutdown args)
     {
         var query = EntityQueryEnumerator<RatvarBeaconComponent, TransformComponent>();
         while (query.MoveNext(out var beacon, out var beaconComp, out var transform))
