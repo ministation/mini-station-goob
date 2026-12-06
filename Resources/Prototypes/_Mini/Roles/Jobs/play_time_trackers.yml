@@ -76,9 +76,6 @@
   id: JobCBURNAgent
 
 - type: playTimeTracker
-  id: JobCentralCommandSpecialOperationsOfficer
-
-- type: playTimeTracker
   id: JobCentralCommandAdministrator
 - type: playTimeTracker
   id: JobCentralCommandOfficer

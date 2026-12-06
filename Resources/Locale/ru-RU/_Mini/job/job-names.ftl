@@ -37,7 +37,7 @@ job-name-internal-inspector = внутренний инспектор
 
 # DSO-Jobs
 
-job-name-special-officer = офицер спецопераций
+job-name-special-officer = офицер специальных операций
 job-name-cburn-commander = командир карантинной службы
 
 # Prison-Jobs
