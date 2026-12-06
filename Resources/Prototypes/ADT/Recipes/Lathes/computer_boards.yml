@@ -1,4 +1,10 @@
 - type: latheRecipe
-  parent: BaseCircuitboardRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseServiceMachineRecipeCategory ]
   id: ADTBotanicalSeedDNAManipulatorCircuitboard
   result: ADTBotanicalSeedDNAManipulatorCircuitboard
+  completetime: 6
+  materials:
+    Steel: 100
+    Glass: 500
+    Plastic: 100
+    Gold: 100

@@ -37,6 +37,7 @@
   id: ServiceBoardsStatic
   recipes:
   - BiogeneratorMachineCircuitboard
+  - ADTBotanicalSeedDNAManipulatorCircuitboard # ADT-Tweak
   - UniformPrinterMachineCircuitboard
   - MicrowaveMachineCircuitboard
   - ReagentGrinderMachineCircuitboard

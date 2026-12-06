@@ -143,7 +143,6 @@
     - id: HandLabeler
     - id: ClothingUniformOveralls
     - id: ADTBotanicalSeedDNAManipulatorCircuitboard
-      prob: 0.5
     - id: PlantAnalyzer
     - id: ClothingHeadHatTrucker
       prob: 0.1
