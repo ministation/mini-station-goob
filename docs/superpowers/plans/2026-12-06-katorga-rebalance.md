@@ -31,7 +31,7 @@
 - Consumes: existing `MapLoaderSystem.TryLoadGrid`, `JobPrototype.Skills`, `StartingGearPrototype.Inhand`, `PowerSupplierComponent.MaxSupply`.
 - Produces: regression coverage used by Tasks 2 and 3.
 
-- [ ] **Step 1: Create the clean worktree**
+- [x] **Step 1: Create the clean worktree**
 
 ```bash
 git worktree add .tmp/katorga-rebalance -b feat/katorga-rebalance-pr origin/master
@@ -39,7 +39,7 @@ git worktree add .tmp/katorga-rebalance -b feat/katorga-rebalance-pr origin/mast
 
 Copy the already approved design and this plan into the same relative paths inside `.tmp/katorga-rebalance`. Run all subsequent commands with `cwd=C:/ss14/mini-station-goob/.tmp/katorga-rebalance`.
 
-- [ ] **Step 2: Write the failing regression fixture**
+- [x] **Step 2: Write the failing regression fixture**
 
 The fixture asserts the following concrete behavior:
 
@@ -50,7 +50,7 @@ The fixture asserts the following concrete behavior:
 - Both maps load with `MapLoaderSystem.TryLoadGrid` and `DeserializationOptions.Default`.
 - Each map contains `KatorgaOreProcessor`, `CargoTechFab`, `EngineeringTechFab`, `ResearchAndDevelopmentServer`, one access-free `ComputerResearchAndDevelopment`, three `KatorgaGeneratorRTG` with `PowerSupplierComponent.MaxSupply == 50000f`, and the correct faction spawn.
 
-- [ ] **Step 3: Run the fixture and confirm the intended failures**
+- [x] **Step 3: Run the fixture and confirm the intended failures**
 
 ```bash
 dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --filter "FullyQualifiedName~Content.IntegrationTests.Tests._Mini.KatorgaRebalanceTest"
@@ -69,7 +69,7 @@ Expected: equipment test fails on drill/skills/CVar; map cases fail on research/
 - Consumes: Task 1 prototype assertions.
 - Produces: `KatorgaInmateGear` with `MiningDrill`; three katorga jobs with `Shooting` and `Butchering`; default ore divisor `0.0025d`.
 
-- [ ] **Step 1: Apply the minimal prototype changes**
+- [x] **Step 1: Apply the minimal prototype changes**
 
 In `KatorgaInmateGear.inhand`, replace:
 
@@ -104,7 +104,7 @@ Inject `Content.Server._CorvaxGoob.Skills.SkillsSystem` into `KatorgaSystem` and
 _skills.GrantSkill(mob, jobProto.Skills, true);
 ```
 
-- [ ] **Step 2: Run the focused non-map regression**
+- [x] **Step 2: Run the focused non-map regression**
 
 ```bash
 dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --filter "FullyQualifiedName~Content.IntegrationTests.Tests._Mini.KatorgaRebalanceTest.StartingGearJobsAndOreRateAreSelfSufficient"
@@ -112,7 +112,7 @@ dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --filter "F
 
 Expected: PASS. The map tests may remain red until Task 3.
 
-- [ ] **Step 3: Commit the working first slice**
+- [x] **Step 3: Commit the working first slice**
 
 ```bash
 git add Content.IntegrationTests/Tests/_Mini/KatorgaRebalanceTest.cs Content.Server/_Mini/Katorga/KatorgaSystem.cs Resources/Prototypes/_Mini/Roles/katorga.yml Content.Shared/_Mini/CCvars/MiniCCVars.cs docs/superpowers/specs/2026-12-06-katorga-rebalance-design.md docs/superpowers/plans/2026-12-06-katorga-rebalance.md
@@ -130,7 +130,7 @@ git commit -m "Каторга: рабочий стартовый комплек�
 - Consumes: `GeneratorRTG`, `ComputerResearchAndDevelopment`, `CargoTechFab`, `EngineeringTechFab` prototypes.
 - Produces: `KatorgaGeneratorRTG` at 50 kW and identical working infrastructure in both camps.
 
-- [ ] **Step 1: Add the 50 kW RTG prototype**
+- [x] **Step 1: Add the 50 kW RTG prototype**
 
 Append to `Resources/Prototypes/_Mini/Entities/Structures/Machine/katorga.yml`:
 
@@ -144,7 +144,7 @@ Append to `Resources/Prototypes/_Mini/Entities/Structures/Machine/katorga.yml`:
       supplyRate: 50000
 ```
 
-- [ ] **Step 2: Replace generators in both maps without moving them**
+- [x] **Step 2: Replace generators in both maps without moving them**
 
 In each map, replace the single `proto: GeneratorBasic15kW` heading with:
 
@@ -154,7 +154,7 @@ In each map, replace the single `proto: GeneratorBasic15kW` heading with:
 
 Keep existing uid `455`, `456`, `457` and their transforms unchanged.
 
-- [ ] **Step 3: Install the research console in both maps**
+- [x] **Step 3: Install the research console in both maps**
 
 Append to each map before the final `...`:
 
@@ -171,7 +171,7 @@ Append to each map before the final `...`:
     - AccessReader
 ```
 
-- [ ] **Step 4: Replace two non-critical reinforced tables with the needed techfabs**
+- [x] **Step 4: Replace two non-critical reinforced tables with the needed techfabs**
 
 In each map, remove uid `1226` from `TableReinforced` and add:
 
@@ -199,7 +199,7 @@ Remove uid `1229` from `TableReinforced` and add:
 
 Do not duplicate these uids in the remaining `TableReinforced` group.
 
-- [ ] **Step 5: Run the map regression cases**
+- [x] **Step 5: Run the map regression cases**
 
 ```bash
 dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --filter "FullyQualifiedName~Content.IntegrationTests.Tests._Mini.KatorgaRebalanceTest.MapsContainResearchProductionAndSustainablePower"
@@ -207,7 +207,7 @@ dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --filter "F
 
 Expected: both test cases PASS, including three 50 kW generators and an access-free R&D console per camp.
 
-- [ ] **Step 6: Commit the map slice**
+- [x] **Step 6: Commit the map slice**
 
 ```bash
 git add Resources/Prototypes/_Mini/Entities/Structures/Machine/katorga.yml Resources/Maps/_Mini/katorga.yml Resources/Maps/_Mini/katorga_free.yml
@@ -224,7 +224,7 @@ git commit -m "Каторга: самодостаточные лагеря и п
 - Consumes: all previous prototype and map changes.
 - Produces: verified commits and a focused pull request.
 
-- [ ] **Step 1: Run the complete new fixture and YAML validation**
+- [x] **Step 1: Run the complete new fixture and YAML validation**
 
 ```bash
 dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --filter "FullyQualifiedName~Content.IntegrationTests.Tests._Mini.KatorgaRebalanceTest"
@@ -233,7 +233,7 @@ dotnet run --project Content.YAMLLinter/Content.YAMLLinter.csproj
 
 Expected: all new tests PASS and YAML Linter exits `0` without new errors.
 
-- [ ] **Step 2: Build the affected projects**
+- [x] **Step 2: Build the affected projects**
 
 ```bash
 dotnet build Content.IntegrationTests/Content.IntegrationTests.csproj --no-restore
@@ -241,7 +241,7 @@ dotnet build Content.IntegrationTests/Content.IntegrationTests.csproj --no-resto
 
 Expected: exit `0`, no compilation errors.
 
-- [ ] **Step 3: Add the player-facing changelog entry**
+- [x] **Step 3: Add the player-facing changelog entry**
 
 ```yaml
 - author: Mini Station
@@ -261,7 +261,7 @@ git add Resources/Changelog/ChangelogMini.yml docs/superpowers/plans/2026-12-06-
 git commit -m "Каторга: changelog ребаланса лагерей"
 ```
 
-- [ ] **Step 4: Inspect the exact PR diff and repository state**
+- [x] **Step 4: Inspect the exact PR diff and repository state**
 
 ```bash
 git status --short
