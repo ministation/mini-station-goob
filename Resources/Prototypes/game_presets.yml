@@ -160,6 +160,7 @@
     - MeteorSwarmScheduler
     - SpaceTrafficControlEventScheduler
     - BasicRoundstartVariation
+    - InactivityTimeRestart
 
 - type: gamePreset
   id: Greenshift
@@ -236,6 +237,7 @@
     - MeteorSwarmScheduler
     - SpaceTrafficControlEventScheduler
     - BasicRoundstartVariation
+    - InactivityTimeRestart
 
 - type: gamePreset
   id: Deathmatch

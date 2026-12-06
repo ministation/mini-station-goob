@@ -1,9 +1,7 @@
-secretplus-low-title = Лёгкий+
-secretplus-low-description = Относительно спокойно.
-    Но не всегда.
-secretplus-mid-title = Средний+
-secretplus-mid-description = Обращение с неизвестными,
-    но сбалансированными угрозами.
+secretplus-low-title = Спокойная смена
+secretplus-low-description = Мало угроз, есть время освоиться и обустроиться.
+secretplus-mid-title = Обычная смена
+secretplus-mid-description = Угрозы есть, но без крайностей.
 secretplus-admeme-title = Хаос+
 secretplus-admeme-description = Если это может случиться — оно случится.
 survivalplus-title = Выживание+
@@ -12,6 +10,5 @@ survivalplus-description = Начинается довольно спокойн�
 secretplus-lowpop-title = Лоупоп+
 secretplus-lowpop-description = Для малелых экипажей станции.ы
 
-secretplus-high-title = Высокий+
-
-secretplus-high-description = Неизвестные, но сбалансированные угрозы.
+secretplus-high-title = Опасная смена
+secretplus-high-description = Много угроз. Рассчитана на 30 и более игроков.

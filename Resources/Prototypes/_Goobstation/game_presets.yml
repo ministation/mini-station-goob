@@ -134,6 +134,7 @@
   rules:
     - CalmDynamic
     - RareIonStormScheduler
+    - InactivityTimeRestart
 
 - type: gamePreset
   id: TheGuide
@@ -147,6 +148,7 @@
   rules:
     - CombatDynamic
     - IonStormScheduler
+    - InactivityTimeRestart
 
 - type: gamePreset
   id: TheTempest
@@ -187,6 +189,7 @@
   rules:
     - SecretPlusLow
     - MeteorSwarmMildScheduler
+    - InactivityTimeRestart
 
 - type: gamePreset
   id: SecretPlusMid
@@ -200,6 +203,7 @@
   rules:
     - SecretPlusMid
     - MeteorSwarmScheduler
+    - InactivityTimeRestart
 
 - type: gamePreset
   id: SecretPlusHigh
@@ -208,9 +212,11 @@
   name: secretplus-high-title
   description: secretplus-high-description
   showInVote: true
+  minPlayers: 30
   rules:
     - SecretPlusHigh
     - MeteorSwarmScheduler
+    - InactivityTimeRestart
 
 - type: gamePreset
   id: SecretPlusAdmeme
@@ -281,3 +287,4 @@
   rules:
     - SecretPlusLowpop
     - MeteorSwarmMildScheduler
+    - InactivityTimeRestart
