@@ -534,7 +534,20 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         }
 
         // Windup time checked elsewhere.
-        var fireRate = TimeSpan.FromSeconds(1f / GetAttackRate(weaponUid, user, weapon));
+        // <Mini> Attack rate is built from arbitrary modifiers (martial arts, upgrades, enchants) and is not validated.
+        // A non-positive, NaN or infinite rate makes the cooldown loop below spin forever and freezes the server.
+        var attackRate = GetAttackRate(weaponUid, user, weapon);
+        if (!float.IsFinite(attackRate) || attackRate <= 0f)
+        {
+            Log.Warning($"Invalid melee attack rate {attackRate} on {ToPrettyString(weaponUid)} used by {ToPrettyString(user)}, falling back to 1");
+            attackRate = 1f;
+        }
+
+        var fireRate = TimeSpan.FromSeconds(1f / attackRate);
+        // A rate high enough to round the interval to zero ticks would stall the same loop.
+        if (fireRate <= TimeSpan.Zero)
+            fireRate = TimeSpan.FromTicks(1);
+
         var swings = 0;
 
         // TODO: If we get autoattacks then probably need a shotcounter like guns so we can do timing properly.
