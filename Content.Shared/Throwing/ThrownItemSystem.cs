@@ -8,6 +8,7 @@ using Content.Shared.Database;
 using Content.Shared.Gravity;
 using Content.Shared.Physics;
 using Content.Shared.Movement.Pulling.Events;
+using Content.Shared.Projectiles;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -185,6 +186,9 @@ namespace Content.Shared.Throwing
         /// </summary>
         public void ThrowCollideInteraction(ThrownItemComponent component, EntityUid thrown, EntityUid target)
         {
+            if (TryComp<EmbeddableProjectileComponent>(thrown, out var embeddable) && embeddable.EmbeddedIntoUid != null)
+                return;
+
             if (component.Thrower is not null) // Goob edit, add ThrowItemAttemptEvent + Logging
             {
                 // Goob start
