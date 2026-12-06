@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: job
   id: SecurityOfficerCentcom
   name: job-name-officer-security-centcom
@@ -31,6 +35,7 @@
   - GenpopEnter
   - GenpopLeave
   - CentralCommand
+  - BlueshieldOfficer
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant, RadioImplantCentcomm ]

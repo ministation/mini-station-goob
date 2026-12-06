@@ -5,13 +5,10 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
-using Content.Server.Station.Components;
-using Content.Server.Station.Systems;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Dataset;
 using Content.Shared.GameTicking.Components;
-using Content.Shared.Station.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -23,7 +20,6 @@ public sealed partial class PendingPirateRuleSystem : GameRuleSystem<PendingPira
     [Dependency] private IRobustRandom _rand = default!;
     [Dependency] private IPrototypeManager _prot = default!;
     [Dependency] private GameTicker _gt = default!;
-    [Dependency] private StationSystem _station = default!;
     [Dependency] private CargoSystem _cargo = default!;
 
     private static readonly EntProtoId PirateSpawnRule = "PiratesSpawn";
@@ -39,22 +35,16 @@ public sealed partial class PendingPirateRuleSystem : GameRuleSystem<PendingPira
             if (pending.PirateSpawnTimer >= pending.PirateSpawnTime)
             {
                 // remove spawned order.
-                if (!AllEntityQuery<BecomesStationComponent, StationMemberComponent>().MoveNext(out var eqData, out _, out _))
+                // Mini: only an event-eligible station can be the ransom target, CentComm has its own bank account.
+                if (!TryGetRandomStation(out var station) ||
+                    !TryComp<StationBankAccountComponent>(station.Value, out var bank))
                 {
-                    // No station found, end the rule
+                    // No station found or no bank account, end the rule
                     _gt.EndGameRule(uid, gamerule);
                     break;
                 }
 
-                var station = _station.GetOwningStation(eqData);
-                if (station == null || !TryComp<StationBankAccountComponent>(station, out var bank))
-                {
-                    // Invalid station or no bank account, end the rule
-                    _gt.EndGameRule(uid, gamerule);
-                    break;
-                }
-
-                if (_cargo.TryGetOrderDatabase(station, out var cargoDb) && pending.Order != null)
+                if (_cargo.TryGetOrderDatabase(station.Value, out var cargoDb) && pending.Order != null)
                 {
                     _cargo.RemoveOrder(station.Value, bank.PrimaryAccount, pending.Order.OrderId, cargoDb);
                 }
@@ -72,19 +62,15 @@ public sealed partial class PendingPirateRuleSystem : GameRuleSystem<PendingPira
         base.Started(uid, component, gameRule, args);
 
         // get station
-        if (!AllEntityQuery<BecomesStationComponent, StationMemberComponent>().MoveNext(out var eqData, out _, out _))
-            return;
-
-        var station = _station.GetOwningStation(eqData);
-        if (station == null)
+        if (!TryGetRandomStation(out var station))
             return;
 
         var announcer = component.LocAnnouncer;
 
-        if (_cargo.TryGetOrderDatabase(station, out var cargoDb))
+        if (_cargo.TryGetOrderDatabase(station.Value, out var cargoDb))
         {
             var price = 25000;
-            if (!TryComp<StationBankAccountComponent>(station, out var bank))
+            if (!TryComp<StationBankAccountComponent>(station.Value, out var bank))
                 return;
 
             var balance = _cargo.GetBalanceFromAccount((station.Value, bank), bank.PrimaryAccount);

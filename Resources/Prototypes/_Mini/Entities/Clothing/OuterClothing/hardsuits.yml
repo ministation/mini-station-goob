@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: entity
   parent: [ClothingOuterHardsuitBase, BaseEngineeringContraband]
   id: ClothingOuterHardsuitAtmosSindi
@@ -361,7 +365,8 @@
     sprintModifier: 0.85
   - type: HeldSpeedModifier
   - type: ToggleableClothing
-    clothingPrototype: ClothingHeadHelmetHardsuitCentcomSecurity
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitCentcomSecurity
   - type: DNALocker
 
 - type: entity
@@ -432,7 +437,8 @@
     sprintModifier: 0.90
   - type: HeldSpeedModifier
   - type: ToggleableClothing
-    clothingPrototype: ClothingHeadHelmetHardsuitChiefCentcom
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitChiefCentcom
   - type: DNALocker
 
 - type: entity

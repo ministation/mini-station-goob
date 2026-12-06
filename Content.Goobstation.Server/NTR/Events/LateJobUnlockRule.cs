@@ -22,6 +22,9 @@ public sealed partial class LateJobUnlockRule : StationEventSystem<LateJobUnlock
 
         foreach (var station in _station.GetStationsSet())
         {
+            if (!HasComp<StationEventEligibleComponent>(station))
+                continue;
+
             if (!HasComp<StationJobsComponent>(station))
             {
                 _chat.SendAdminAlert($"Station {_station.GetOwningStation(station)} has no jobs component. Skipping job unlocks.");

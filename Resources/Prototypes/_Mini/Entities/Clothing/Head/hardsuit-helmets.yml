@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: entity
   parent: ClothingHeadHelmetHardsuitEngineering
   id: ClothingHeadHelmetHardsuitTypanAtmosphericsEngineer
@@ -186,6 +190,11 @@
     sprite: _Mini/Clothing/Head/Hardsuits/centcom_security.rsi
   - type: Clothing
     sprite: _Mini/Clothing/Head/Hardsuits/centcom_security.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
   - type: PointLight
     color: "#c4ff99"
   - type: PressureProtection
@@ -237,6 +246,11 @@
     sprite: _Mini/Clothing/Head/Hardsuits/centcom_chief.rsi
   - type: Clothing
     sprite: _Mini/Clothing/Head/Hardsuits/centcom_chief.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
   - type: PointLight
     color: cyan
     radius: 5
@@ -262,6 +276,11 @@
     sprite: _Mini/Clothing/Head/Hardsuits/special_officer.rsi
   - type: Clothing
     sprite: _Mini/Clothing/Head/Hardsuits/special_officer.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
   - type: PointLight
     color: cyan
     radius: 5

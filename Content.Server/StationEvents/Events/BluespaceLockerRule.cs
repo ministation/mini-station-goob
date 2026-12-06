@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Resist;
+using Content.Server.Station.Components;
 using Content.Server.StationEvents.Components;
 using Content.Server.Storage.Components;
 using Content.Server.Storage.EntitySystems;
@@ -32,7 +33,8 @@ public sealed class BluespaceLockerRule : StationEventSystem<BluespaceLockerRule
         {
             if (HasComp<AccessReaderComponent>(potentialLink) ||
                 HasComp<BluespaceLockerComponent>(potentialLink) ||
-                !HasComp<StationMemberComponent>(_transform.GetGrid(potentialLink)))
+                CompOrNull<StationMemberComponent>(_transform.GetGrid(potentialLink))?.Station is not { } station ||
+                !HasComp<StationEventEligibleComponent>(station))
                 continue;
 
             var comp = AddComp<BluespaceLockerComponent>(potentialLink);

@@ -48,6 +48,7 @@
     - NuclearOperative
     - SyndicateAgent
     - CentralCommand
+    - DSO
   - type: UserInterface
     interfaces:
       enum.SolarControlConsoleUiKey.Key:

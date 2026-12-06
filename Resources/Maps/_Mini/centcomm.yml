@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Grid
@@ -134102,6 +134106,13 @@ entities:
     - type: Transform
       parent: 1
       pos: -47.5,32.5
+- proto: VendingMachineCart
+  entities:
+  - uid: 20448
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,18.5
 - proto: VendingMachineCentDrobe
   entities:
   - uid: 3891
@@ -145836,7 +145847,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 42.70868,22.545395
-- proto: WeaponTurretCentComm
+- proto: WeaponTurretNanoTrasen
   entities:
   - uid: 29
     components:
@@ -146023,8 +146034,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -54.5,15.5
-- proto: WeaponTurretDepartmentSpecialOperations
-  entities:
   - uid: 802
     components:
     - type: Transform

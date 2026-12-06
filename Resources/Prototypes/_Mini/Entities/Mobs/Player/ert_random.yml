@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # # ERT
 # ## Leader
 # ### Amber
@@ -688,7 +692,7 @@
     prototypes: [ ERTJuggernautGearGamma ]
     roleLoadout: [ RoleSurvivalMilitaryDouble ]
   - type: AutoImplant
-    implants: [ FreedomImplant, BluespaceLifelineImplant, RadioImplantCentcomm, NutrimentPumpImplant, StypticStimulatorImplant, DeathRattleImplantCentcomm, MindShieldImplant ]
+    implants: [ FreedomImplant, BluespaceLifelineImplant, RadioImplantCentcomm, RadioImplantDSO, NutrimentPumpImplant, StypticStimulatorImplant, DeathRattleImplantCentcomm, MindShieldImplant ]
 
 - type: entity
   id: RandomHumanoidSpawnerERTJuggernautGamma
