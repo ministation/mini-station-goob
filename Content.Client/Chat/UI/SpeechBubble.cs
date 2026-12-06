@@ -6,6 +6,7 @@ using Content.Client._Mini.FootWalk;
 using Content.Goobstation.Common.CCVar; // Goob
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
+using Content.Shared.Follower.Components;
 using Content.Shared.Speech;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -176,7 +177,9 @@ namespace Content.Client.Chat.UI
             // Mini: the sprite offset is part of the drawn body, but the FootWalk whole-body bounce is
             // cosmetic and rides inside it - a bubble glued to the bounce hopped on every step. Take the
             // bounce back out, the bubble then stays at the character's own height while it walks.
-            var spriteOffsetY = _entityManager.TryGetComponent<SpriteComponent>(_senderEntity, out var sprite)
+            // Mini: follower orbit is cosmetic too, keep the bubble at the ghost's rest height.
+            var spriteOffsetY = !_entityManager.HasComponent<OrbitVisualsComponent>(_senderEntity)
+                                && _entityManager.TryGetComponent<SpriteComponent>(_senderEntity, out var sprite)
                 ? FootWalkBounce.GetAnchoredOffsetY(_senderEntity, sprite.Offset.Y)
                 : 0f;
 

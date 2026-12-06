@@ -193,7 +193,7 @@ public sealed partial class CCVars
     /// </summary>
     [CVarControl(AdminFlags.Server | AdminFlags.Mapping, min: 0, max: int.MaxValue)]
     public static readonly CVarDef<int> EmergencyShuttleAutoCallTime =
-        CVarDef.Create("shuttle.auto_call_time", 70, CVar.SERVERONLY); // Mini: 90 -> 70, автозапрос на 70-й минуте, системный конец раунда около 85-й (70 + 10 на прилёт + ~5 на стоянку и транзит).
+        CVarDef.Create("shuttle.auto_call_time", 100, CVar.SERVERONLY); // Mini: автозапрос на 100-й минуте (1ч40), системный конец раунда около 115-й (100 + 10 на прилёт + ~5 на стоянку и транзит).
 
     /// <summary>
     ///     Time in minutes after the round was extended (by recalling the shuttle) to call
