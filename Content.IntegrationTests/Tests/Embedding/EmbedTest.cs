@@ -4,6 +4,7 @@
 
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared.Projectiles;
+using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests.Embedding;
@@ -47,6 +48,16 @@ public sealed class EmbedTest : InteractionTest
         // Make sure the projectile is embedded into the target
         Assert.That(embedComp.EmbeddedIntoUid, Is.EqualTo(ToServer(Target)),
             "Projectile not embedded into target");
+
+        // A repeated collision must not embed the same entity twice or apply hit effects again.
+        await Server.WaitAssertion(() =>
+        {
+            var serverProjectile = ToServer(projectile);
+            Server.System<ThrownItemSystem>().ThrowCollideInteraction(
+                new ThrownItemComponent(), serverProjectile, ToServer(Target.Value));
+            var container = SEntMan.GetComponent<EmbeddedContainerComponent>(ToServer(Target.Value));
+            Assert.That(container.EmbeddedObjects, Has.Count.EqualTo(1));
+        });
 
         // Delete the target
         await Delete(Target.Value);
