@@ -1,4 +1,5 @@
 job-unlock-button-prefix = Открыть досрочно
+role-whitelist-get-button = Получить вайтлист
 job-unlock-error-unavailable = Эту роль нельзя открыть за билеты.
 job-unlock-error-already-unlocked = Роль уже открыта.
 job-unlock-error-failed = Не удалось открыть роль.

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Numerics;
 using Content.Client.Lobby.UI;
 using Content.Client.Resources;
@@ -5,14 +9,17 @@ using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Guidebook;
 using Content.Shared.Preferences;
+using Content.Shared._Mini.MiniCCVars;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
+using Robust.Shared.Configuration;
 using Robust.Shared.IoC;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby.UI.Roles;
@@ -31,12 +38,17 @@ public sealed class JobPrioritySelector : BoxContainer
     private readonly PixelJobPrioritySlider _prioritySlider;
     private readonly RoleLockIcon _lockIcon;
     private readonly Button _unlockButton;
+    private readonly Button _whitelistButton;
     private readonly TextureButton _help;
     private readonly Button _loadoutButton;
+    private readonly IUserInterfaceManager _uiManager;
+    private readonly IConfigurationManager _cfg;
+    private readonly IUriOpener _uriOpener;
 
     private List<ProtoId<GuideEntryPrototype>>? _guides;
     private Action? _onLoadout;
     private Action? _onUnlock;
+    private bool _whitelistLocked;
 
     public event Action<int>? OnSelected;
     public event Action<List<ProtoId<GuideEntryPrototype>>>? OnOpenGuidebook;
@@ -47,6 +59,9 @@ public sealed class JobPrioritySelector : BoxContainer
     {
         IoCManager.InjectDependencies(this);
         var cache = IoCManager.Resolve<IResourceCache>();
+        _uiManager = IoCManager.Resolve<IUserInterfaceManager>();
+        _cfg = IoCManager.Resolve<IConfigurationManager>();
+        _uriOpener = IoCManager.Resolve<IUriOpener>();
 
         Orientation = LayoutOrientation.Horizontal;
         HorizontalExpand = true;
@@ -77,6 +92,7 @@ public sealed class JobPrioritySelector : BoxContainer
             VerticalAlignment = VAlignment.Center,
             Margin = new Thickness(0, 0, 4, 0),
         };
+        _lockIcon.OnMouseEntered += _ => ShowWhitelistButton();
 
         _unlockButton = new Button
         {
@@ -86,6 +102,20 @@ public sealed class JobPrioritySelector : BoxContainer
         };
         _unlockButton.OnPressed += _ => _onUnlock?.Invoke();
         _unlockButton.AddChild(MiniCoinUi.CreateUnlockPriceRow(cache, 0, "job-unlock-button-prefix"));
+
+        _whitelistButton = new Button
+        {
+            Text = Loc.GetString("role-whitelist-get-button"),
+            Visible = false,
+            VerticalAlignment = VAlignment.Center,
+            Margin = new Thickness(0, 0, 4, 0),
+        };
+        _whitelistButton.OnPressed += _ =>
+        {
+            var url = _cfg.GetCVar(MiniCCVars.InfoLinksWhitelistTest);
+            if (!string.IsNullOrWhiteSpace(url))
+                _uriOpener.OpenUri(url);
+        };
 
         _help = new TextureButton
         {
@@ -117,6 +147,7 @@ public sealed class JobPrioritySelector : BoxContainer
         AddChild(_title);
         AddChild(_prioritySlider);
         AddChild(_unlockButton);
+        AddChild(_whitelistButton);
         AddChild(_lockIcon);
         AddChild(helpWrapper);
         AddChild(_loadoutButton);
@@ -152,8 +183,10 @@ public sealed class JobPrioritySelector : BoxContainer
         }
     }
 
-    public void LockRequirements(FormattedMessage requirements)
+    public void LockRequirements(FormattedMessage requirements, bool whitelistLocked = false)
     {
+        _whitelistLocked = whitelistLocked;
+        _whitelistButton.Visible = false;
         _lockIcon.SetRequirements(requirements);
         _lockIcon.Visible = true;
         _prioritySlider.Visible = false;
@@ -178,9 +211,30 @@ public sealed class JobPrioritySelector : BoxContainer
 
     public void UnlockRequirements()
     {
+        _whitelistLocked = false;
+        _whitelistButton.Visible = false;
         _lockIcon.Visible = false;
         _prioritySlider.Visible = true;
         HideUnlock();
+    }
+
+    // Whitelist test button: shown next to the padlock on hover, hidden once the cursor leaves the row.
+    private void ShowWhitelistButton()
+    {
+        if (_whitelistLocked)
+            _whitelistButton.Visible = true;
+    }
+
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+
+        if (!_whitelistButton.Visible)
+            return;
+
+        // Check the whole row, not the padlock: the cursor crosses gaps and the title on its way to the button.
+        if (!GlobalRect.Contains(_uiManager.MousePositionScaled.Position))
+            _whitelistButton.Visible = false;
     }
 
     public void Select(int id) => _prioritySlider.Select(id);

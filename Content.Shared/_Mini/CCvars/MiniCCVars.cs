@@ -250,6 +250,12 @@ public sealed class MiniCCVars
     public static readonly CVarDef<string> InfoLinksDonate =
         CVarDef.Create("infolinks.donate", "https://ministation.ru/donate", CVar.SERVER | CVar.REPLICATED);
 
+    /// <summary>
+    /// Link to the whitelist test page, opened from roles locked by the whitelist.
+    /// </summary>
+    public static readonly CVarDef<string> InfoLinksWhitelistTest =
+        CVarDef.Create("infolinks.whitelist_test", "https://ministation.ru/centcom", CVar.SERVER | CVar.REPLICATED);
+
     /**
      * Lobby
      */

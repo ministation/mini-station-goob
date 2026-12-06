@@ -1,4 +1,5 @@
 job-unlock-button-prefix = Unlock early
+role-whitelist-get-button = Get whitelist
 job-unlock-error-unavailable = This role cannot be unlocked with tokens.
 job-unlock-error-already-unlocked = Role is already unlocked.
 job-unlock-error-failed = Failed to unlock role.
