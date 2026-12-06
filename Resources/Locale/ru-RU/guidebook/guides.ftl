@@ -99,6 +99,7 @@ guide-entry-centcomm-assistant = Стажёр ЦК
 guide-entry-service = Сервис
 
 guide-entry-newplayer = Новичок? Вам сюда!
+guide-entry-firstround = Первый раунд
 guide-entry-charactercreation = Создание персонажа
 guide-entry-species = Расы
 guide-entry-yourfirstcharacter = Ваш первый персонаж
