@@ -82,8 +82,9 @@ public sealed partial class RoundIntroOverlay : Control
     {
         var view = new SpriteView
         {
-            SetSize = new Vector2(64, 64),
+            SetSize = new Vector2(72, 72),
             Scale = new Vector2(2, 2),
+            SpriteOffset = true,
             OverrideDirection = Direction.South,
             HorizontalAlignment = HAlignment.Center,
             MouseFilter = MouseFilterMode.Ignore,
