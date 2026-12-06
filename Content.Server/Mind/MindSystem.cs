@@ -277,7 +277,16 @@ public sealed class MindSystem : SharedMindSystem
         if (mind.UserId != null && _players.TryGetSessionById(mind.UserId.Value, out var userSession)
                                 && !alreadyAttached && mind.VisitingEntity == null)
         {
+            var ownedBeforeAttach = mind.OwnedEntity;
             _players.SetAttachedEntity(userSession, entity, true);
+
+            // Mini: PlayerAttachedEvent мог перевести ум в другое тело: каторга выдаёт тело
+            // заключённого прямо из обработчика. Продолжать нельзя: ниже ум снова привяжется
+            // к прежней сущности. Если это призрак, его уже отцепили и поставили в очередь
+            // удалений, и на удалении он снова поднимет призрака: очередь не закончится.
+            if (mind.OwnedEntity != ownedBeforeAttach)
+                return;
+
             DebugTools.Assert(userSession.AttachedEntity == entity, "Failed to attach entity.");
             Log.Info($"Session {userSession.Name} transferred to entity {entity}.");
         }
