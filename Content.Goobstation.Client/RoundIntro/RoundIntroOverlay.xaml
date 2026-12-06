@@ -13,8 +13,9 @@
                   MouseFilter="Ignore">
         <SpriteView Name="SelfView"
                     HorizontalAlignment="Center"
-                    SetSize="192 192"
+                    SetSize="216 216"
                     Scale="6 6"
+                    SpriteOffset="True"
                     OverrideDirection="South"
                     MouseFilter="Ignore" />
         <Control MinHeight="8" />
