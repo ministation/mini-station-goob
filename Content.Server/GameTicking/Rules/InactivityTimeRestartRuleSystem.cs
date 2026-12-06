@@ -72,12 +72,18 @@ public sealed class InactivityTimeRestartRuleSystem : GameRuleSystem<InactivityR
         while (query.MoveNext(out var uid, out var inactivity, out var gameRule))
         {
             if (!GameTicker.IsGameRuleActive(uid, gameRule))
-                return;
+                continue;
 
             switch (args.New)
             {
                 case GameRunLevel.InRound:
-                    RestartTimer(uid, inactivity);
+                    // Only start the timer when the round actually has no players.
+                    // Connected players keep SessionStatus.InGame across rounds, so no
+                    // PlayerStatusChanged event fires for them on round start.
+                    if (_playerManager.PlayerCount == 0)
+                        RestartTimer(uid, inactivity);
+                    else
+                        StopTimer(uid, inactivity);
                     break;
                 case GameRunLevel.PreRoundLobby:
                 case GameRunLevel.PostRound:
@@ -93,7 +99,7 @@ public sealed class InactivityTimeRestartRuleSystem : GameRuleSystem<InactivityR
         while (query.MoveNext(out var uid, out var inactivity, out var gameRule))
         {
             if (!GameTicker.IsGameRuleActive(uid, gameRule))
-                return;
+                continue;
 
             if (GameTicker.RunLevel != GameRunLevel.InRound)
             {
