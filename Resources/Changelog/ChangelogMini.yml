@@ -3249,3 +3249,13 @@ Entries:
       message: битый звук у сущности больше не спамит исключением каждый тик
   id: 350
   time: '2026-12-06T17:17:15.0000000+00:00'
+- author: Mini Station
+  changes:
+    - type: Add
+      message: 'InactivityTimeRestart в основных пресетах: пустой раунд перезапускается после 10 минут без игроков'
+    - type: Tweak
+      message: SecretPlusHigh помечен как режим для 30 и более игроков
+    - type: Fix
+      message: InactivityTimeRestart больше не завершает раунд, в котором есть игроки
+  id: 351
+  time: '2026-12-06T17:52:57.0000000+00:00'
