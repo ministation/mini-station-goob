@@ -27,9 +27,17 @@ public sealed class EmitSoundSystem : SharedEmitSoundSystem
             {
                 if (soundSpammer.PopUp != null)
                     Popup.PopupEntity(Loc.GetString(soundSpammer.PopUp), uid);
-                TryEmitSound(uid, soundSpammer, predict: false);
 
-                SpamEmitSoundReset((uid, soundSpammer));
+                try
+                {
+                    TryEmitSound(uid, soundSpammer, predict: false);
+                }
+                finally
+                {
+                    // Advance the timer even if the sound specifier throws, otherwise one
+                    // broken sound is retried on every tick and floods the log.
+                    SpamEmitSoundReset((uid, soundSpammer));
+                }
             }
         }
     }
