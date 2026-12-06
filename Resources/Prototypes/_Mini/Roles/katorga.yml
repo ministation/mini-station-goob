@@ -16,7 +16,7 @@
     pocket1: KatorgaMineralScanner
   inhand:
     - KatorgaProtoKineticAccelerator
-    - Pickaxe
+    - MiningDrill
   storage:
     back:
     - BoxSurvival
@@ -63,6 +63,9 @@
   name: job-name-prisoner
   playTimeTracker: JobPrisoner
   icon: "JobIconPrisoner"
+  skills:
+  - Shooting
+  - Butchering
   setPreference: false
   canBeAntag: false
 
@@ -76,6 +79,9 @@
   name: job-name-katorga-miner
   playTimeTracker: JobKatorgaMiner
   icon: JobIconKatorgaMiners
+  skills:
+  - Shooting
+  - Butchering
   setPreference: false
   canBeAntag: false
 
@@ -87,5 +93,8 @@
   name: job-name-katorga-freemen
   playTimeTracker: JobKatorgaFreeman
   icon: JobIconKatorgaFreemen
+  skills:
+  - Shooting
+  - Butchering
   setPreference: false
   canBeAntag: false
