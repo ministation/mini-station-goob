@@ -89,6 +89,11 @@ public sealed class LegionInfestSystem : EntitySystem
 
     private void Infest(EntityUid legion, EntityUid victim)
     {
+        // A legion can end up in its own hit list (wide swings, future prototypes). Inserting
+        // it into its own shell would make it its own parent, and Robust deletes such an entity.
+        if (victim == legion)
+            return;
+
         // One body per shell: swallow first, kill only on success, else a second crit
         // victim dies for nothing and the shell keeps an empty component.
         var container = _container.EnsureContainer<ContainerSlot>(legion, ShellContainerId);
