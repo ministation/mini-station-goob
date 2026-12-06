@@ -361,7 +361,8 @@
     sprintModifier: 0.85
   - type: HeldSpeedModifier
   - type: ToggleableClothing
-    clothingPrototype: ClothingHeadHelmetHardsuitCentcomSecurity
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitCentcomSecurity
   - type: DNALocker
 
 - type: entity
@@ -432,7 +433,8 @@
     sprintModifier: 0.90
   - type: HeldSpeedModifier
   - type: ToggleableClothing
-    clothingPrototype: ClothingHeadHelmetHardsuitChiefCentcom
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitChiefCentcom
   - type: DNALocker
 
 - type: entity

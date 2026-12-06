@@ -15,14 +15,13 @@
           prefixCreator: 'CC'
       - type: StationJobs
         availableJobs:
-          # CentComm staff (3)
+          # CentComm staff (2)
           OperatorCentcom: [ 1, 1 ]
-          SpecialOfficer: [ 1, 1 ]
           CentralCommandAssistant: [ 1, 1 ]
           # Big-server staff (2), closed below 15 online by CentCommJobGate
           MedicCentcom: [ 1, 1 ]
           SecurityOfficerCentcom: [ 1, 1 ]
-          # Total: 5 slots
+          # Total: 4 slots
       - type: CentCommJobGate
         minPlayers: 15
         jobs:

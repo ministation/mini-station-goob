@@ -129,6 +129,7 @@
       - FreedomImplant
       - BluespaceLifelineImplant
       - RadioImplantCentcomm
+      - RadioImplantDSO
       - DeathRattleImplantCentcomm
       - TrackingImplant
     - type: ErtStaff

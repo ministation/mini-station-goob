@@ -58,11 +58,10 @@ public sealed class MeteorSwarmSystem : GameRuleSystem<MeteorSwarmComponent>
 
         component.NextWaveTime = TimeSpan.FromSeconds(component.WaveCooldown.Next(RobustRandom)) + Timing.CurTime; // CorvaxGoob-CustomAnnouncers : this shitcode really fucks my mind when I seen it
 
-        if (_station.GetStations().Count == 0)
+        if (!TryGetRandomStation(out var station))
             return;
 
-        var station = RobustRandom.Pick(_station.GetStations());
-        if (_station.GetLargestGrid(station) is not { } grid)
+        if (_station.GetLargestGrid(station.Value) is not { } grid)
             return;
 
         // Planet maps (Lavaland) have a map grid but no physics body, GetWorldAABB would spam resolve errors.

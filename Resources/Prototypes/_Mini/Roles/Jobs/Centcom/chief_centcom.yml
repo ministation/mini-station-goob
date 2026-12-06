@@ -14,6 +14,7 @@
   access:
   - CentralCommand
   - DSO
+  - BlueshieldOfficer
   special:
   - !type:AddImplantSpecial
     implants:

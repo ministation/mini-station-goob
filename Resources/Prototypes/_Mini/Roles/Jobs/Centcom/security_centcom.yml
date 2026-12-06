@@ -31,6 +31,7 @@
   - GenpopEnter
   - GenpopLeave
   - CentralCommand
+  - BlueshieldOfficer
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant, RadioImplantCentcomm ]

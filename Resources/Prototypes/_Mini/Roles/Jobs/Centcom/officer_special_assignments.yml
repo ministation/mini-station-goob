@@ -19,6 +19,7 @@
   - Brig
   - Cryogenics
   - CentralCommand
+  - BlueshieldOfficer
   special:
   - !type:AddImplantSpecial
     implants:
