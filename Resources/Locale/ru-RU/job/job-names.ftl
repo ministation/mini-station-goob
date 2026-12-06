@@ -21,7 +21,6 @@ job-name-hop = глава персонала
 job-name-captain = капитан
 job-name-serviceworker = сервисный работник
 job-name-centcomoff = Оператор ЦК
-job-name-soo = Офицер специальных операций
 job-name-centcom-assistant = стажер ЦК
 job-name-cburn = агент карантинной службы ЦК
 job-name-cburn-agent = агент РХБЗЗ

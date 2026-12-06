@@ -27,7 +27,7 @@ job-description-internal-inspector = Проверьте, действитель�
 
 # DSO-Jobs
 
-job-description-special-officer = Руководите силами департамента спецопераций.
+job-description-special-officer = Руководите силами департамента спецопераций и выполняйте особые задачи Центрального Командования.
 job-description-cburn-commander = Руководите агентами карантинной службы ДСО
 job-description-cburn-agent = Высококвалифицированный агент ЦК, специализирующийся на биологических угрозах.
 

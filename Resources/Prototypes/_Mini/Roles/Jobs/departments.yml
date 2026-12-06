@@ -39,7 +39,6 @@
   antagObjectiveImmune: true # Mini - CentComm staff must not be antag objective targets
   roles:
   #- CentralCommandOfficial
-  #- CentralCommandSpecialOperationsOfficer
   - BlueshieldOfficer
   - NanotrasenRepresentative
   - ChiefCentcom
