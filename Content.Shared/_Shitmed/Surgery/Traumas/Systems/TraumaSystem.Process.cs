@@ -159,10 +159,15 @@ public partial class TraumaSystem
 
     private void OnComponentGet(EntityUid uid, TraumaComponent comp, ref ComponentGetState args)
     {
+        // TryGetNetEntity yields the same values as GetNetEntity (null for a null field,
+        // NetEntity.Invalid for a deleted entity) but resolves silently, without log spam.
+        TryGetNetEntity(comp.TraumaTarget, out var traumaTarget);
+        TryGetNetEntity(comp.HoldingWoundable, out var holdingWoundable);
+
         var state = new TraumaComponentState
         {
-            TraumaTarget = GetNetEntity(comp.TraumaTarget),
-            HoldingWoundable = GetNetEntity(comp.HoldingWoundable),
+            TraumaTarget = traumaTarget,
+            HoldingWoundable = holdingWoundable,
             TargetType = comp.TargetType,
             TraumaType = comp.TraumaType,
             TraumaSeverity = comp.TraumaSeverity,
