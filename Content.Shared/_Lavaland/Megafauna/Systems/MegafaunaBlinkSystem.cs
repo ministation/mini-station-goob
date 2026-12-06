@@ -51,7 +51,18 @@ public sealed class MegafaunaBlinkSystem : EntitySystem
                 continue;
             }
 
-            _xform.SetCoordinates(uid, blink.Coordinates.SnapToGrid(EntityManager));
+            var coords = blink.Coordinates.SnapToGrid(EntityManager);
+
+            // A swallowed body (LegionInfest keeps it inside the boss) has the boss as the parent
+            // of its coordinates. Teleporting to them makes the boss its own parent, and Robust
+            // detaches and deletes an entity that tries that. Drop such a blink instead.
+            if (coords.EntityId == uid)
+            {
+                RemComp(uid, blink);
+                continue;
+            }
+
+            _xform.SetCoordinates(uid, coords);
             _audio.PlayPredicted(blink.Sound, blink.Coordinates, uid);
             RemComp(uid, blink);
         }
