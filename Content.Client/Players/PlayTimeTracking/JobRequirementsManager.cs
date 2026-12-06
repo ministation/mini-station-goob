@@ -281,6 +281,14 @@ public sealed class JobRequirementsManager : ISharedPlaytimeManager
         return reason == null;
     }
 
+    /// <summary>
+    /// Whether the local player is whitelisted for the job (or whitelists are disabled).
+    /// </summary>
+    public bool IsWhitelisted(JobPrototype job)
+    {
+        return !_cfg.GetCVar(CCVars.GameRoleWhitelist) || _jobWhitelists.Contains(job.ID);
+    }
+
     public bool CheckWhitelist(JobPrototype job, [NotNullWhen(false)] out FormattedMessage? reason)
     {
         reason = default;

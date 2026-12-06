@@ -1255,7 +1255,7 @@ namespace Content.Client.Lobby.UI
 
                     if (!_requirements.IsAllowed(job, (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter, out var reason))
                     {
-                        selector.LockRequirements(reason);
+                        selector.LockRequirements(reason, job.Whitelisted && !_requirements.IsWhitelisted(job));
 
                         if (!_requirements.HasJobUnlock(job.ID) &&
                             _cfgManager.GetCVar(MiniCCVars.RoleUnlockEarlyPurchaseEnabled) &&
