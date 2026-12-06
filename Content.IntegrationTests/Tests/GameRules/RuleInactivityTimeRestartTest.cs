@@ -35,7 +35,7 @@ namespace Content.IntegrationTests.Tests.GameRules
         [Test]
         public async Task DoesNotEndRoundWithPlayers()
         {
-            await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
+            await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
             var server = pair.Server;
             var ticker = server.System<GameTicker>();
             var timing = server.ResolveDependency<IGameTiming>();
