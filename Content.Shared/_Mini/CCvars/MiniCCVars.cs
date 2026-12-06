@@ -1032,7 +1032,7 @@ public sealed class MiniCCVars
     ///     <c>секунды = цена_руды / значение</c>, поэтому меньшее значение = щедрее.
     /// </summary>
     public static readonly CVarDef<double> KatorgaPointsToTime =
-        CVarDef.Create("mini.katorga.points_to_time", 0.01d, CVar.SERVERONLY);
+        CVarDef.Create("mini.katorga.points_to_time", 0.0025d, CVar.SERVERONLY);
 
     /// <summary>
     ///     На сколько минут увеличивается срок за убийство сокамерника на каторге.

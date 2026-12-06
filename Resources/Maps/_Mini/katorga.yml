@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Grid
@@ -5,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/30/2026 00:34:45
-  entityCount: 3039
+  entityCount: 3040
 maps: []
 grids:
 - 2
@@ -13108,7 +13112,7 @@ entities:
       pos: -3.3909285,-5.36077
     - type: Physics
       canCollide: False
-- proto: GeneratorBasic15kW
+- proto: KatorgaGeneratorRTG
   entities:
   - uid: 455
     components:
@@ -20151,11 +20155,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 7.5,5.5
-  - uid: 1226
-    components:
-    - type: Transform
-      parent: 2
-      pos: -16.5,-27.5
   - uid: 1227
     components:
     - type: Transform
@@ -20166,11 +20165,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -21.5,-27.5
-  - uid: 1229
-    components:
-    - type: Transform
-      parent: 2
-      pos: -21.5,-28.5
   - uid: 1230
     components:
     - type: Transform
@@ -21230,4 +21224,28 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -1.5,-21.5
+- proto: CargoTechFab
+  entities:
+  - uid: 1226
+    components:
+    - type: Transform
+      parent: 2
+      pos: -16.5,-27.5
+- proto: EngineeringTechFab
+  entities:
+  - uid: 1229
+    components:
+    - type: Transform
+      parent: 2
+      pos: -21.5,-28.5
+- proto: ComputerResearchAndDevelopment
+  entities:
+  - uid: 4001
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: -23.5,-28.5
+    missingComponents:
+    - AccessReader
 ...

@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
+using Content.Server._CorvaxGoob.Skills;
 using Content.Server._Mini.Katorga.Components;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
@@ -117,6 +118,7 @@ public sealed class KatorgaSystem : EntitySystem
     [Dependency] private readonly StationSpawningSystem _stationSpawning = default!;
     [Dependency] private readonly ITaskManager _taskManager = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SkillsSystem _skills = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -681,8 +683,8 @@ public sealed class KatorgaSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Меняет прежнюю должность заключённого на фракционную. Без этого в манифесте станции
-    ///     и в телепорте призраков оставалась работа, с которой игрок попал на каторгу.
+    ///     Меняет прежнюю должность заключённого на фракционную и выдаёт её навыки.
+    ///     Без смены должности в манифесте станции и телепорте призраков оставалась бы прежняя работа.
     /// </summary>
     private void ReplaceJob(EntityUid mob, ProtoId<JobPrototype> job)
     {
@@ -691,6 +693,8 @@ public sealed class KatorgaSystem : EntitySystem
 
         if (!_prototype.TryIndex(job, out var jobProto))
             return;
+
+        _skills.GrantSkill(mob, jobProto.Skills, true);
 
         var name = MetaData(mob).EntityName;
         var stations = EntityQueryEnumerator<StationRecordsComponent>();

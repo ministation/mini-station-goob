@@ -61,3 +61,12 @@
   components:
     - type: KatorgaSpawnPoint
       faction: KatorgaFactionFreemen
+
+
+- type: entity
+  id: KatorgaGeneratorRTG
+  parent: GeneratorRTG
+  suffix: Каторга, 50 кВт
+  components:
+    - type: PowerSupplier
+      supplyRate: 50000
