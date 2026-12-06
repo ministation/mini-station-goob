@@ -50,24 +50,6 @@
       "directions": 4
     },
     {
-      "name": "pda-spofficer"
-    },
-    {
-      "name": "pda-spengineer"
-    },
-    {
-      "name": "pda-spmedic"
-    },
-    {
-      "name": "pda-hosp"
-    },
-    {
-      "name": "pda-judge"
-    },
-    {
-      "name": "pda-prosecutor"
-    },
-    {
       "name": "pda-chief-centcom"
     },
     {
@@ -77,16 +59,7 @@
       "name": "pda-centcom-security"
     },
     {
-      "name": "pda-centcom-engineer"
-    },
-    {
       "name": "pda-centcom-medical"
-    },
-    {
-      "name": "pda-centcom-worker"
-    },
-    {
-      "name": "pda-blueshield"
     }
   ]
 }
