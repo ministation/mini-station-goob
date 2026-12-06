@@ -199,7 +199,7 @@
 - type: entity
   id: RandomHumanoidSpawnerSpecialOfficer
   name: Special Officer
-  suffix: SOO
+  suffix: ОСО
   components:
     - type: Sprite
       sprite: _Mini/Markers/jobs.rsi
