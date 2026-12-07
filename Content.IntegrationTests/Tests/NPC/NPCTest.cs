@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using Content.Server.NPC.HTN;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -48,7 +49,7 @@ public sealed class NPCTest
 
         await server.WaitAssertion(() =>
         {
-            var uid = server.EntMan.SpawnEntity();
+            var uid = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             var htn = server.EntMan.AddComponent<HTNComponent>(uid);
 
             htnSystem.SetHTNEnabled((uid, htn), false);
