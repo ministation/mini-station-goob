@@ -481,7 +481,7 @@ public sealed partial class HTNSystem : EntitySystem // Goob - Partials
     /// <param name="component"></param>
     private void RequestPlan(HTNComponent component)
     {
-        if (component.PlanningJob != null)
+        if (component.PlanningJob != null || component.RootTask == null)
             return;
 
         if (!component.Blackboard.TryGetValue<EntityUid>(NPCBlackboard.Owner, out _, EntityManager))

@@ -36,6 +36,30 @@ public sealed class NPCTest
         await pool.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task MissingRootTaskDoesNotStartPlanning()
+    {
+        var pool = await PoolManager.GetServerClient();
+        var server = pool.Server;
+
+        await server.WaitIdleAsync();
+
+        var htnSystem = server.ResolveDependency<IEntitySystemManager>().GetEntitySystem<HTNSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var uid = server.EntMan.SpawnEntity();
+            var htn = server.EntMan.AddComponent<HTNComponent>(uid);
+
+            htnSystem.SetHTNEnabled((uid, htn), false);
+            htnSystem.SetHTNEnabled((uid, htn), true);
+
+            Assert.That(htn.PlanningJob, Is.Null);
+        });
+
+        await pool.CleanReturnAsync();
+    }
+
     private static void Count(HTNCompoundPrototype compound, Dictionary<string, int> counts, HTNSystem htnSystem, IPrototypeManager protoManager)
     {
         foreach (var branch in compound.Branches)
