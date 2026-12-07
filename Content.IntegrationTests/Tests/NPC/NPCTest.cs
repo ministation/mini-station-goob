@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using Content.Server.NPC.HTN;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -31,6 +32,30 @@ public sealed class NPCTest
                 Count(compound, counts, htnSystem, protoManager);
                 counts.Clear();
             }
+        });
+
+        await pool.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task MissingRootTaskDoesNotStartPlanning()
+    {
+        var pool = await PoolManager.GetServerClient();
+        var server = pool.Server;
+
+        await server.WaitIdleAsync();
+
+        var htnSystem = server.ResolveDependency<IEntitySystemManager>().GetEntitySystem<HTNSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var uid = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var htn = server.EntMan.AddComponent<HTNComponent>(uid);
+
+            htnSystem.SetHTNEnabled((uid, htn), false);
+            htnSystem.SetHTNEnabled((uid, htn), true);
+
+            Assert.That(htn.PlanningJob, Is.Null);
         });
 
         await pool.CleanReturnAsync();
