@@ -66,6 +66,13 @@ public sealed partial class CCVars
         CVarDef.Create("update.restart_delay", 20f, CVar.SERVERONLY);
 
     /// <summary>
+    ///     Hour of the day (server local time) in which a pending update may restart the server.
+    ///     Outside this hour update restarts wait, so players are not kicked during the day. Negative disables the window.
+    /// </summary>
+    public static readonly CVarDef<int> UpdateRestartHour =
+        CVarDef.Create("update.restart_hour", 5, CVar.SERVERONLY);
+
+    /// <summary>
     ///     If fire alarms should have all access, or if activating/resetting these
     ///     should be restricted to what is dictated on a player's access card.
     ///     Defaults to true.

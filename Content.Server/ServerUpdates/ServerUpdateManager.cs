@@ -19,6 +19,8 @@ namespace Content.Server.ServerUpdates;
 /// <remarks>
 /// This was originally only designed for restarting on *update*,
 /// but now also handles periodic restarting to keep server uptime via <see cref="CCVars.ServerUptimeRestartMinutes"/>.
+/// Update restarts are limited to the nightly window at <see cref="CCVars.UpdateRestartHour"/> so that
+/// a pending update does not kick players at a random time of day.
 /// </remarks>
 public sealed class ServerUpdateManager : IPostInjectInit
 {
@@ -39,6 +41,16 @@ public sealed class ServerUpdateManager : IPostInjectInit
 
     private TimeSpan _uptimeRestart;
 
+    private int _restartHour;
+
+    private bool _shutdownRequested;
+
+    /// <summary>
+    /// Minutes into the update window after which a pending update is applied even mid-round,
+    /// so an update received during the day is never postponed to the next night.
+    /// </summary>
+    public const int UpdateWindowForceMinutes = 55;
+
     public void Initialize()
     {
         _watchdog.UpdateReceived += WatchdogOnUpdateReceived;
@@ -47,6 +59,11 @@ public sealed class ServerUpdateManager : IPostInjectInit
         _cfg.OnValueChanged(
             CCVars.ServerUptimeRestartMinutes,
             minutes => _uptimeRestart = TimeSpan.FromMinutes(minutes),
+            true);
+
+        _cfg.OnValueChanged(
+            CCVars.UpdateRestartHour,
+            hour => _restartHour = hour,
             true);
     }
 
@@ -58,13 +75,26 @@ public sealed class ServerUpdateManager : IPostInjectInit
             {
                 DoShutdown();
             }
+
+            return;
         }
-        else
+
+        var now = DateTime.Now;
+        var updateRestartDue = _updateOnRoundEnd && InUpdateWindow(now, _restartHour);
+        if (updateRestartDue)
         {
-            if (ShouldShutdownDueToUptime())
-            {
-                ServerEmptyUpdateRestartCheck("uptime");
-            }
+            // Also arms the empty-server restart when the window opens, so nobody has to connect or leave first.
+            ServerEmptyUpdateRestartCheck("update window");
+        }
+
+        if (ShouldShutdownDueToUptime())
+        {
+            ServerEmptyUpdateRestartCheck("uptime");
+        }
+        else if (updateRestartDue && AtUpdateWindowEnd(now, _restartHour))
+        {
+            // The nightly window is closing and the update would otherwise be carried over to the next day.
+            DoShutdown();
         }
     }
 
@@ -74,7 +104,7 @@ public sealed class ServerUpdateManager : IPostInjectInit
     /// <returns>True if the server is going to restart.</returns>
     public bool RoundEnded()
     {
-        if (_updateOnRoundEnd || ShouldShutdownDueToUptime())
+        if (ShouldShutdownDueToUptime() || (_updateOnRoundEnd && InUpdateWindow(DateTime.Now, _restartHour)))
         {
             DoShutdown();
             return true;
@@ -116,9 +146,10 @@ public sealed class ServerUpdateManager : IPostInjectInit
         // before PlayerStatusChanged gets fired.
         // So in the disconnect handler we'd still see a single player otherwise.
         var playersOnline = _playerManager.Sessions.Any(p => p.Status != SessionStatus.Disconnected);
-        if (playersOnline || !(_updateOnRoundEnd || ShouldShutdownDueToUptime()))
+        var updateRestartDue = _updateOnRoundEnd && InUpdateWindow(DateTime.Now, _restartHour);
+        if (playersOnline || !(updateRestartDue || ShouldShutdownDueToUptime()))
         {
-            // Still somebody online.
+            // Still somebody online, or the update window has not opened yet.
             return;
         }
 
@@ -136,9 +167,29 @@ public sealed class ServerUpdateManager : IPostInjectInit
 
     private void DoShutdown()
     {
+        if (_shutdownRequested)
+            return;
+
+        _shutdownRequested = true;
         _sawmill.Debug($"Shutting down via {nameof(ServerUpdateManager)}!");
         var reason = _updateOnRoundEnd ? "server-updates-shutdown" : "server-updates-shutdown-uptime";
         _server.Shutdown(Loc.GetString(reason));
+    }
+
+    /// <summary>
+    /// Whether an update restart is allowed at the given local time. A negative hour disables the window.
+    /// </summary>
+    public static bool InUpdateWindow(DateTime now, int windowHour)
+    {
+        return windowHour < 0 || now.Hour == windowHour;
+    }
+
+    /// <summary>
+    /// Last minutes of the update window: a pending update is applied even mid-round, so it is not delayed for a day.
+    /// </summary>
+    public static bool AtUpdateWindowEnd(DateTime now, int windowHour)
+    {
+        return windowHour >= 0 && now.Hour == windowHour && now.Minute >= UpdateWindowForceMinutes;
     }
 
     private bool ShouldShutdownDueToUptime()
