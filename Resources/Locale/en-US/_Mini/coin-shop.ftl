@@ -20,6 +20,8 @@ coin-shop-color-owned = Owned
 
 coin-shop-color-select = Select
 
+coin-shop-color-disable = Disable
+
 coin-shop-lootbox-description = A random item from the catalog. Duplicates refund part of the coins.
 
 coin-shop-lootbox-button = Open for 35

@@ -457,7 +457,11 @@ public sealed class CoinShopWindow : DefaultWindow
         root.AddChild(new Control { VerticalExpand = true });
 
         if (entry.Active)
+        {
+            root.AddChild(CreateActionButton("coin-shop-color-disable", 192,
+                () => _system.RequestSelectOocColor(null)));
             return panel;
+        }
 
         if (entry.Owned)
         {

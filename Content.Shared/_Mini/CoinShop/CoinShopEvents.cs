@@ -22,11 +22,11 @@ public sealed class CoinShopBuyOocColorRequestEvent(string colorId) : EntityEven
     public string ColorId { get; } = colorId;
 }
 
-/// <summary>Switch to an owned OOC color for free.</summary>
+/// <summary>Switch to an owned OOC color for free (null = disable it).</summary>
 [Serializable, NetSerializable]
-public sealed class CoinShopSelectOocColorRequestEvent(string colorId) : EntityEventArgs
+public sealed class CoinShopSelectOocColorRequestEvent(string? colorId) : EntityEventArgs
 {
-    public string ColorId { get; } = colorId;
+    public string? ColorId { get; } = colorId;
 }
 
 /// <summary>Pick an owned cosmetic to carry every round (null = carry nothing).</summary>
