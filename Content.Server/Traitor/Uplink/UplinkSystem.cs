@@ -12,6 +12,7 @@ using Content.Shared.Mind;
 using Content.Shared.PDA;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;
+using Content.Shared._Mini.Traitor;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Traitor.Uplink;
@@ -62,6 +63,9 @@ public sealed class UplinkSystem : EntitySystem
 
         EnsureComp<UplinkComponent>(uplinkTarget.Value);
         SetUplink(user, uplinkTarget.Value, balance, giveDiscounts);
+
+        var uplinkCreated = new UplinkCreatedEvent(user, uplinkTarget.Value, uplinkTarget.Value);
+        RaiseLocalEvent(ref uplinkCreated);
 
         var ev = new SetupUplinkEvent { User = user };
         RaiseLocalEvent(uplinkTarget.Value, ref ev);
@@ -124,6 +128,9 @@ public sealed class UplinkSystem : EntitySystem
         }
 
         SetUplink(user, implant.Value, balance, giveDiscounts);
+
+        var uplinkCreated = new UplinkCreatedEvent(user, implant.Value, implant.Value);
+        RaiseLocalEvent(ref uplinkCreated);
         return true;
     }
 

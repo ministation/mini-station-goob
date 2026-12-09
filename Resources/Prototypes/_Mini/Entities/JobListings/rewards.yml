@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: Telecrystal
+  id: Telecrystal2
+  suffix: 2 TC
+  components:
+  - type: Stack
+    count: 2
+
+- type: entity
+  parent: Telecrystal
+  id: Telecrystal3
+  suffix: 3 TC
+  components:
+  - type: Stack
+    count: 3
+
+- type: entity
+  parent: [ BaseSyndicateContraband, BaseItem ]
+  id: SyndicateFinalReward
+  name: syndicate lifetime achievement award
+  description: You've done it. You've made it. You are a living legend.
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Sprite
+    sprite: _Mini/Objects/Syndicate/syndicate_final_reward.rsi
+    state: icon

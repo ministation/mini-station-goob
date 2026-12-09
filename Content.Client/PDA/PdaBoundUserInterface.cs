@@ -4,6 +4,7 @@ using Content.Client.CartridgeLoader;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.PDA;
+using Content.Shared._Mini.JobListings;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 
@@ -67,6 +68,11 @@ namespace Content.Client.PDA
             _menu.ShowUplinkButton.OnPressed += _ =>
             {
                 SendMessage(new PdaShowUplinkMessage());
+            };
+
+            _menu.ShowJobListingsButton.OnPressed += _ =>
+            {
+                SendPredictedMessage(new PdaShowJobListingsMessage());
             };
 
             _menu.LockUplinkButton.OnPressed += _ =>

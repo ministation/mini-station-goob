@@ -19,6 +19,7 @@
     - UplinkAllies
     - UplinkWearables
     - UplinkJob
+    - UplinkContractors
     - UplinkPointless
     currencyWhitelist:
     - Telecrystal
