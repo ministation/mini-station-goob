@@ -3291,3 +3291,9 @@ Entries:
       message: Купленный цвет OOC можно отключить и включить обратно без потери оставшегося срока
   id: 356
   time: '2026-12-09T00:04:16.0000000+00:00'
+- author: Mini Station
+  changes:
+    - type: Fix
+      message: пустой AutoEmoteComponent больше не вызывает TimeSpan overflow при снятии сущности с паузы
+  id: 357
+  time: '2026-12-09T00:04:37.0000000+00:00'
