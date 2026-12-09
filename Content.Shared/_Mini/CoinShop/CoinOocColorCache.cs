@@ -20,7 +20,7 @@ public static class CoinOocColorCache
     {
         hex = string.Empty;
 
-        if (!Colors.TryGetValue(userId, out var entry) || entry.ExpireDay <= Today)
+        if (!Colors.TryGetValue(userId, out var entry) || entry.ExpireDay <= Today || entry.Hex.Length == 0)
             return false;
 
         hex = entry.Hex;
@@ -41,6 +41,12 @@ public static class CoinOocColorCache
 
     public static void Set(NetUserId userId, string hex, int expireDay) =>
         Colors[userId] = (hex, expireDay);
+
+    public static void RemoveColor(NetUserId userId)
+    {
+        if (Colors.TryGetValue(userId, out var entry))
+            Colors[userId] = (string.Empty, entry.ExpireDay);
+    }
 
     public static void Remove(NetUserId userId) =>
         Colors.TryRemove(userId, out _);

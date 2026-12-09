@@ -20,6 +20,8 @@ coin-shop-color-owned = Куплено
 
 coin-shop-color-select = Выбрать
 
+coin-shop-color-disable = Отключить
+
 coin-shop-lootbox-description = Случайный предмет из каталога. Дубликат вернёт часть монет.
 
 coin-shop-lootbox-button = Открыть за 35

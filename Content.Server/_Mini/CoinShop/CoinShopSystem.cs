@@ -123,9 +123,6 @@ public sealed class CoinShopSystem : EntitySystem
             }
         }
 
-        // Legacy rows: colors bought before the ":selected" key existed have none.
-        colorId ??= ownedColors.FirstOrDefault();
-
         _ownedCosmetics[player.UserId] = owned;
         _selectedCosmetics[player.UserId] = selected;
         _ownedOocColors[player.UserId] = ownedColors;
@@ -133,11 +130,12 @@ public sealed class CoinShopSystem : EntitySystem
         _ownedGhosts[player.UserId] = ownedGhosts;
         _selectedGhost[player.UserId] = selectedGhost;
 
-        if (colorId != null &&
-            expireDay > CoinOocColorCache.Today &&
-            _prototypes.TryIndex<CoinOocColorPrototype>(colorId, out var colorProto))
+        if (expireDay > CoinOocColorCache.Today)
         {
-            CoinOocColorCache.Set(player.UserId, colorProto.Color, expireDay);
+            if (colorId != null && _prototypes.TryIndex<CoinOocColorPrototype>(colorId, out var colorProto))
+                CoinOocColorCache.Set(player.UserId, colorProto.Color, expireDay);
+            else
+                CoinOocColorCache.Set(player.UserId, string.Empty, expireDay);
         }
         else
         {
@@ -236,6 +234,18 @@ public sealed class CoinShopSystem : EntitySystem
     private async void OnSelectOocColor(CoinShopSelectOocColorRequestEvent msg, EntitySessionEventArgs args)
     {
         var userId = args.SenderSession.UserId;
+
+        if (msg.ColorId == null)
+        {
+            var oldColorId = _oocColorId.TryGetValue(userId, out var value) ? value : null;
+            if (oldColorId != null)
+                await _db.SetPlayerAntagTokenAmount(userId.UserId, OocColorKeyPrefix + oldColorId + OocColorSelectedSuffix, 0);
+
+            _oocColorId[userId] = null;
+            CoinOocColorCache.RemoveColor(userId);
+            SendState(args.SenderSession);
+            return;
+        }
 
         // Free switching between colors of an active subscription.
         if (!IsOocColorOwned(userId, msg.ColorId) ||
@@ -422,7 +432,7 @@ public sealed class CoinShopSystem : EntitySystem
         _selectedCosmetics.TryGetValue(userId, out var selected);
         _oocColorId.TryGetValue(userId, out var colorId);
         _ownedOocColors.TryGetValue(userId, out var ownedColors);
-        var colorActive = CoinOocColorCache.TryGet(userId, out _);
+        var colorActive = CoinOocColorCache.TryGetExpire(userId, out _);
 
         var cosmetics = _prototypes.EnumeratePrototypes<CoinCosmeticPrototype>()
             .OrderBy(p => p.Order)
