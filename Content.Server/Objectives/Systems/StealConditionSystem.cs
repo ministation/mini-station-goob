@@ -4,6 +4,7 @@ using Content.Server.Objectives.Components;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Interaction;
 using Content.Shared.Mind;
+using Content.Shared.Objectives;
 using Content.Shared.Objectives.Components;
 using Content.Shared.Objectives.Systems;
 using Robust.Shared.Containers;
@@ -41,6 +42,12 @@ public sealed class StealConditionSystem : EntitySystem
         SubscribeLocalEvent<StealConditionComponent, ObjectiveAssignedEvent>(OnAssigned);
         SubscribeLocalEvent<StealConditionComponent, ObjectiveAfterAssignEvent>(OnAfterAssign);
         SubscribeLocalEvent<StealConditionComponent, ObjectiveGetProgressEvent>(OnGetProgress);
+    }
+
+    // Mini: allow Job Listings side jobs to set the steal group on generated objectives.
+    public void SetStealGroup(Entity<StealConditionComponent> condition, ProtoId<StealTargetGroupPrototype> groupId)
+    {
+        condition.Comp.StealGroup = groupId;
     }
 
     /// start checks of target acceptability, and generation of start values.

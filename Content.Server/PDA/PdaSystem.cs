@@ -11,6 +11,7 @@ using Content.Server.Station.Systems;
 using Content.Server.Store.Systems;
 using Content.Server.Traitor.Uplink;
 using Content.Shared.Access.Components;
+using Content.Shared._Mini.JobListings;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Chat;
 using Content.Shared.DeviceNetwork.Components;
@@ -221,6 +222,7 @@ namespace Content.Server.PDA
             var address = GetDeviceNetAddress(uid);
             var hasInstrument = HasComp<InstrumentComponent>(uid);
             var showUplink = HasComp<UplinkComponent>(uid) && IsUnlocked(uid);
+            var showJobBoard = showUplink && HasComp<RemoteJobListingsComponent>(uid);
 
             UpdateStationName(uid, pda);
             UpdateAlertLevel(uid, pda);
@@ -256,6 +258,7 @@ namespace Content.Server.PDA
                 },
                 pda.StationName,
                 showUplink,
+                showJobBoard,
                 hasInstrument,
                 address);
 

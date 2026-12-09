@@ -705,6 +705,10 @@
   name: communications computer
   description: A computer used to make station wide announcements via keyboard, set the appropriate alert level, and call the emergency shuttle.
   components:
+  # Mini: scan target for the final side job (broadcast the station coordinates)
+  - type: StealTarget
+    stealGroup: CommsComputer
+  # </Mini>
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]
