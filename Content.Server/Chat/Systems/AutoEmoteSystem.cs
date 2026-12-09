@@ -78,7 +78,9 @@ public sealed class AutoEmoteSystem : EntitySystem
         {
             autoEmote.EmoteTimers[key] += args.PausedTime;
         }
-        autoEmote.NextEmoteTime += args.PausedTime;
+        // MaxValue means there are no emotes scheduled, not a real timestamp to shift.
+        if (autoEmote.NextEmoteTime != TimeSpan.MaxValue)
+            autoEmote.NextEmoteTime += args.PausedTime;
     }
 
     /// <summary>
