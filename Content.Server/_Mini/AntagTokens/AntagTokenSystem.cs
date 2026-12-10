@@ -358,36 +358,6 @@ public sealed class AntagTokenSystem : EntitySystem
         return new HashSet<ProtoId<JobPrototype>>();
     }
 
-    public bool TryUnlockJob(NetUserId userId, ProtoId<JobPrototype> jobId, int cost, out string? error)
-    {
-        error = null;
-
-        var state = EnsureStateExists(userId);
-        if (state == null)
-        {
-            error = Loc.GetString("antag-tokens-error-currency-not-loaded");
-            return false;
-        }
-
-        if (state.JobUnlocks.Contains(jobId))
-        {
-            error = Loc.GetString("job-unlock-error-already-unlocked");
-            return false;
-        }
-
-        if (!TrySpendBalance(userId, cost, out error))
-            return false;
-
-        state = EnsureStateExists(userId);
-        if (state == null)
-            return false;
-
-        state.JobUnlocks.Add(jobId);
-        PersistState(userId, state);
-        EntityManager.System<JobUnlockSystem>().SendJobUnlocksIfOnline(userId);
-        return true;
-    }
-
     public bool HasAntagUnlock(NetUserId userId, ProtoId<AntagPrototype> antagId)
     {
         return _states.TryGetValue(userId, out var state) && state.AntagUnlocks.Contains(antagId);

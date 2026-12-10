@@ -11,9 +11,6 @@ namespace Content.Shared._Mini.RoleUnlock;
 public sealed partial class RoleUnlockTierData
 {
     [DataField]
-    public List<ProtoId<JobPrototype>>? Jobs;
-
-    [DataField]
     public List<ProtoId<AntagPrototype>>? Antags;
 
     [DataField(required: true)]
@@ -21,12 +18,6 @@ public sealed partial class RoleUnlockTierData
 
     [DataField]
     public bool Command;
-
-    /// <summary>
-    /// For jobs not listed explicitly: minimum display weight (inclusive).
-    /// </summary>
-    [DataField]
-    public int? MinWeight;
 }
 
 [DataDefinition]
@@ -53,10 +44,4 @@ public sealed partial class RoleUnlockPricingSettings
 
     [DataField]
     public int CommandCoinsPerStep = 4;
-
-    /// <summary>
-    /// Round the computed cost up to this step so shop prices stay readable.
-    /// </summary>
-    [DataField]
-    public int RoundingStep = 5;
 }

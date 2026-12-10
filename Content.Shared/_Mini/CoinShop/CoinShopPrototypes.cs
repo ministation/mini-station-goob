@@ -30,7 +30,7 @@ public sealed partial class CoinCosmeticPrototype : IPrototype
     public string Slot = default!;
 
     [DataField]
-    public int Price = 25;
+    public int Price = 20;
 
     [DataField]
     public int Order;
@@ -54,7 +54,7 @@ public sealed partial class CoinOocColorPrototype : IPrototype
     public string Color = default!;
 
     [DataField]
-    public int Price = 25;
+    public int Price = 30;
 
     [DataField]
     public int Order;
@@ -74,5 +74,5 @@ public enum CoinRarity : byte
 public static class CoinShopPricing
 {
     /// <summary>Price of one lootbox roll in coins.</summary>
-    public const int LootboxCost = 50;
+    public const int LootboxCost = 40;
 }

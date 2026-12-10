@@ -24,8 +24,6 @@ coin-shop-color-disable = Disable
 
 coin-shop-lootbox-description = A random item from the catalog. Duplicates refund part of the coins.
 
-coin-shop-lootbox-button = Open for 35
-
 coin-shop-roll-new = The crate dropped: {$item} ({$rarity})!
 
 coin-shop-roll-duplicate = Duplicate: {$item} ({$rarity}). Refunded {$refund} coins.

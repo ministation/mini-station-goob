@@ -24,8 +24,6 @@ coin-shop-color-disable = Отключить
 
 coin-shop-lootbox-description = Случайный предмет из каталога. Дубликат вернёт часть монет.
 
-coin-shop-lootbox-button = Открыть за 35
-
 coin-shop-roll-new = Из ящика выпало: {$item} ({$rarity})!
 
 coin-shop-roll-duplicate = Дубликат: {$item} ({$rarity}). Возврат {$refund} монет.

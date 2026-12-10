@@ -2,7 +2,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Mini.AntagUnlock;
-using Content.Shared._Mini.JobUnlock;
 using Content.Shared._Mini.RoleUnlock;
 using Content.Shared.CCVar;
 using Content.Shared.Humanoid;
@@ -114,16 +113,6 @@ public sealed class JobRequirementsManager : ISharedPlaytimeManager
     }
 
     public bool HasJobUnlock(ProtoId<JobPrototype> jobId) => _jobUnlocks.Contains(jobId);
-
-    public bool TryGetJobUnlockCost(ProtoId<JobPrototype> jobId, HumanoidCharacterProfile? profile, out int cost)
-    {
-        cost = 0;
-
-        if (!_entManager.System<JobUnlockListingSystem>().TryGetListing(jobId, out _))
-            return false;
-
-        return _entManager.System<RoleUnlockCostSystem>().TryGetJobUnlockCost(jobId, _roles, profile, out cost);
-    }
 
     private void RxRoleBans(MsgRoleBans message)
     {

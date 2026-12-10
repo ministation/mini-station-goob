@@ -4,7 +4,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Mini.AntagUnlock;
-using Content.Shared._Mini.JobUnlock;
 using Content.Shared.Players.PlayTimeTracking;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
@@ -17,40 +16,6 @@ public sealed class RoleUnlockCostSystem : EntitySystem
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly SharedRoleSystem _roles = default!;
-
-    public bool TryGetJobUnlockCost(
-        ProtoId<JobPrototype> jobId,
-        IReadOnlyDictionary<string, TimeSpan> playTimes,
-        HumanoidCharacterProfile? profile,
-        out int cost)
-    {
-        cost = 0;
-
-        if (!_proto.TryIndex(jobId, out var job) || !job.SetPreference)
-            return false;
-
-        var requirements = _roles.GetRoleRequirements(job);
-        if (JobRequirements.TryRequirementsMet(
-                requirements,
-                playTimes,
-                out _,
-                EntityManager,
-                _proto,
-                profile))
-        {
-            return false;
-        }
-
-        var remaining = GetMaxUnmetPlaytime(requirements, playTimes, profile);
-        if (remaining <= TimeSpan.Zero)
-            return false;
-
-        if (!TryResolveJobTier(job, out var tier, out var settings))
-            return false;
-
-        cost = ComputeCost(remaining, tier, settings);
-        return true;
-    }
 
     public bool TryGetAntagUnlockCost(
         ProtoId<AntagPrototype> antagId,
@@ -95,9 +60,6 @@ public sealed class RoleUnlockCostSystem : EntitySystem
         var coinsPerStep = tier.Command ? settings.CommandCoinsPerStep : settings.RegularCoinsPerStep;
         var steps = Math.Ceiling(remaining.TotalHours / settings.HoursPerCoinStep);
         var raw = (int) (steps * coinsPerStep);
-        if (settings.RoundingStep > 1)
-            raw = (int) (Math.Ceiling(raw / (double) settings.RoundingStep) * settings.RoundingStep);
-
         return Math.Clamp(raw, settings.MinCost, tier.MaxCost);
     }
 
@@ -159,58 +121,6 @@ public sealed class RoleUnlockCostSystem : EntitySystem
             default:
                 return TimeSpan.Zero;
         }
-    }
-
-    private bool TryResolveJobTier(
-        JobPrototype job,
-        [NotNullWhen(true)] out RoleUnlockTierData? tier,
-        [NotNullWhen(true)] out RoleUnlockPricingSettings? settings)
-    {
-        tier = null;
-        settings = null;
-
-        if (!_proto.TryIndex<JobUnlockCatalogPrototype>(JobUnlockCatalogPrototype.DefaultId, out var catalog))
-            return false;
-
-        settings = catalog.Pricing;
-
-        foreach (var entry in catalog.Tiers)
-        {
-            if (entry.Jobs == null)
-                continue;
-
-            foreach (var jobId in entry.Jobs)
-            {
-                if (jobId == job.ID)
-                {
-                    tier = entry;
-                    return true;
-                }
-            }
-        }
-
-        RoleUnlockTierData? weightTier = null;
-        foreach (var entry in catalog.Tiers)
-        {
-            if (entry.MinWeight is not int minWeight || job.RealDisplayWeight < minWeight)
-                continue;
-
-            if (weightTier == null || minWeight > weightTier.MinWeight)
-                weightTier = entry;
-        }
-
-        if (weightTier != null)
-        {
-            tier = weightTier;
-            return true;
-        }
-
-        tier = new RoleUnlockTierData
-        {
-            MaxCost = catalog.DefaultTier.MaxCost,
-            Command = catalog.DefaultTier.Command,
-        };
-        return true;
     }
 
     private bool TryResolveAntagTier(

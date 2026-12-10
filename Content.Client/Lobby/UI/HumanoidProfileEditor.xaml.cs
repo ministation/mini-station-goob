@@ -160,7 +160,6 @@ using Content.Client._CorvaxGoob.CharacterEditor.UI; // CorvaxGoob-TTS
 using Content.Client._CorvaxGoob.Chat;
 using Content.Client._CorvaxGoob.TTS;
 using Content.Client._Mini.AntagUnlock;
-using Content.Client._Mini.JobUnlock;
 using Content.Client.Humanoid;using Content.Client.Lobby.UI.Loadouts;
 using Content.Client.Lobby.UI.Roles;
 using Content.Client.Message;
@@ -1256,17 +1255,6 @@ namespace Content.Client.Lobby.UI
                     if (!_requirements.IsAllowed(job, (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter, out var reason))
                     {
                         selector.LockRequirements(reason, job.Whitelisted && !_requirements.IsWhitelisted(job));
-
-                        if (!_requirements.HasJobUnlock(job.ID) &&
-                            _cfgManager.GetCVar(MiniCCVars.RoleUnlockEarlyPurchaseEnabled) &&
-                            _requirements.TryGetJobUnlockCost(
-                                job.ID,
-                                (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
-                                out var unlockCost))
-                        {
-                            selector.ShowUnlock(unlockCost, () =>
-                                _entManager.System<JobUnlockClientSystem>().RequestUnlock(job.ID));
-                        }
                     }
                     else
                     {

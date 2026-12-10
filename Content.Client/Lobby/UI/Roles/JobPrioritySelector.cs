@@ -37,7 +37,6 @@ public sealed class JobPrioritySelector : BoxContainer
     private readonly Label _title;
     private readonly PixelJobPrioritySlider _prioritySlider;
     private readonly RoleLockIcon _lockIcon;
-    private readonly Button _unlockButton;
     private readonly Button _whitelistButton;
     private readonly TextureButton _help;
     private readonly Button _loadoutButton;
@@ -47,7 +46,6 @@ public sealed class JobPrioritySelector : BoxContainer
 
     private List<ProtoId<GuideEntryPrototype>>? _guides;
     private Action? _onLoadout;
-    private Action? _onUnlock;
     private bool _whitelistLocked;
 
     public event Action<int>? OnSelected;
@@ -58,7 +56,6 @@ public sealed class JobPrioritySelector : BoxContainer
     public JobPrioritySelector()
     {
         IoCManager.InjectDependencies(this);
-        var cache = IoCManager.Resolve<IResourceCache>();
         _uiManager = IoCManager.Resolve<IUserInterfaceManager>();
         _cfg = IoCManager.Resolve<IConfigurationManager>();
         _uriOpener = IoCManager.Resolve<IUriOpener>();
@@ -93,15 +90,6 @@ public sealed class JobPrioritySelector : BoxContainer
             Margin = new Thickness(0, 0, 4, 0),
         };
         _lockIcon.OnMouseEntered += _ => ShowWhitelistButton();
-
-        _unlockButton = new Button
-        {
-            Visible = false,
-            VerticalAlignment = VAlignment.Center,
-            Margin = new Thickness(0, 0, 4, 0),
-        };
-        _unlockButton.OnPressed += _ => _onUnlock?.Invoke();
-        _unlockButton.AddChild(MiniCoinUi.CreateUnlockPriceRow(cache, 0, "job-unlock-button-prefix"));
 
         _whitelistButton = new Button
         {
@@ -146,7 +134,6 @@ public sealed class JobPrioritySelector : BoxContainer
 
         AddChild(_title);
         AddChild(_prioritySlider);
-        AddChild(_unlockButton);
         AddChild(_whitelistButton);
         AddChild(_lockIcon);
         AddChild(helpWrapper);
@@ -192,30 +179,12 @@ public sealed class JobPrioritySelector : BoxContainer
         _prioritySlider.Visible = false;
     }
 
-    public void ShowUnlock(int cost, Action onUnlock)
-    {
-        _onUnlock = onUnlock;
-        _unlockButton.RemoveAllChildren();
-        _unlockButton.AddChild(MiniCoinUi.CreateUnlockPriceRow(
-            IoCManager.Resolve<IResourceCache>(),
-            cost,
-            "job-unlock-button-prefix"));
-        _unlockButton.Visible = true;
-    }
-
-    public void HideUnlock()
-    {
-        _onUnlock = null;
-        _unlockButton.Visible = false;
-    }
-
     public void UnlockRequirements()
     {
         _whitelistLocked = false;
         _whitelistButton.Visible = false;
         _lockIcon.Visible = false;
         _prioritySlider.Visible = true;
-        HideUnlock();
     }
 
     // Whitelist test button: shown next to the padlock on hover, hidden once the cursor leaves the row.
