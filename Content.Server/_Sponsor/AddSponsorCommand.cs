@@ -1,4 +1,8 @@
-﻿using System.Linq;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Linq;
 using Content.Server.Administration;
 using Content.Shared.Administration;
 using Content.Shared._CorvaxGoob.TTS;
@@ -50,7 +54,7 @@ public sealed class AddSponsorCommand: IConsoleCommand
             return;
         }
 
-        var oldData = _sponsorRecordProvider.GetSponsorDataProvider<DataBaseSponsorDataProvider>().GetSponsorInfo(located.UserId);
+        var oldData = _sponsorRecordProvider.GetSponsorDataProvider<DataBaseSponsorDataProvider>().GetStoredSponsorInfo(located.UserId);
 
         var serverPriorityJoin = oldData?.ServerPriorityJoin ?? false;
         switch (argsQueue.Dequeue())
@@ -86,7 +90,7 @@ public sealed class AddSponsorCommand: IConsoleCommand
             }
         }
 
-        var prototypes = oldData?.Prototypes ?? [];
+        var prototypes = oldData?.Prototypes.ToList() ?? [];
 
         if (argsQueue.TryDequeue(out var result))
         {

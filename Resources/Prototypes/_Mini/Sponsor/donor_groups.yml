@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Donor cosmetic loadouts for the second donation tier.
+- type: sponsorGroup
+  id: MiniDonorTier2
+  prototypes:
+  - BartenderPatron
+  - ClownPinkPatron
+  - JesterCostumePatron
+  - JesterHatPatron
+  - JesterShoesPatron
+  - BotanistUniformPatron
+  - BotanistHatPatron
+  - CookUniformPatron
+  - RedCookHatPatron
+  - CookApronPatron
+  - FreeClothesPatron
+  - CleanerJumpsuitPatron
+  - DancerDressPatron
+  - MusicianJacketPatron
+  - NunDressPatron
+  - ApostolCoatPatron
+  - DetectiveJumpsuitMaintainedPatron
+  - TwilightSparklePatron
+  - ComfortableUniformPatron
+  - CloakSolemnCapPatron
+  - IanCloakPatron
+  - HOSShortDressPatron
+  - HOSCapPatron
+  - LeatherCoatPatron
+  - HOSBlackCloakPatron
+  - SleevelesQMPatron
+  - QMBlackBeretPatron
+  - QMBlackCloakPatron
+  - CMOSweaterPatron
+  - CMOHatPatron
+  - CMOHonorableCloakPatron
+  - DoctorTurtleneckPatron
+  - LabCoatBlackPatron
+  - SanitarHatPatron
+  - ChemistUniformPatron
+  - ParamedicUniformPatron
+  - SecurityCloakPatron
+  - ClothingOuterLightBronnikPatron

@@ -208,6 +208,7 @@
   - CaptainMantle
   - VeteranCaptainCloak # goob
   - CaptainEnsemble # goob
+  - CloakSolemnCapPatron
 
 - type: loadoutGroup
   id: CaptainBackpack
@@ -262,6 +263,7 @@
   - HoPCloak
   - HoPMantle
   - HeadOfPersonnelEnsemble # goob
+  - IanCloakPatron
 
 - type: loadoutGroup
   id: HoPBackpack
@@ -390,6 +392,7 @@
   - BartenderJumpskirt
   - BartenderJumpsuitPurple
   - ServiceMJ # goob
+  - BartenderPatron
 
 - type: loadoutGroup
   id: BartenderOuterClothing
@@ -421,6 +424,7 @@
   minLimit: 0
   loadouts:
   - ChefHead
+  - RedCookHatPatron
 
 - type: loadoutGroup
   id: ChefMask
@@ -436,6 +440,7 @@
   - ChefJumpsuit
   - ChefJumpskirt
   - ServiceMJ # goob
+  - CookUniformPatron
 
 - type: loadoutGroup
   id: ChefOuterClothing
@@ -445,6 +450,7 @@
   - ChefApron
   - ChefJacket
   - ChefWintercoat
+  - CookApronPatron
 
 - type: loadoutGroup
   id: ChefJobTrinkets
@@ -462,6 +468,7 @@
   - CuratorJumpsuit
   - CuratorJumpskirt
   - ServiceMJ # goob
+  - TwilightSparklePatron
 
 - type: loadoutGroup
   id: LibrarianJobTrinkets
@@ -527,6 +534,7 @@
   - ChaplainRobesLight
   - ChaplainRobesDark
   - ServiceMJ # goob
+  - NunDressPatron
 
 - type: loadoutGroup
   id: ChaplainOuterClothing
@@ -537,6 +545,7 @@
   - ChaplainNunRobe
   - ChaplainBlackHoodie
   - ChaplainHoodie
+  - ApostolCoatPatron
 
 - type: loadoutGroup
   id: ChaplainNeck
@@ -583,6 +592,7 @@
   - JanitorJumpsuit
   - JanitorJumpskirt
   - ServiceMJ # goob
+  - FreeClothesPatron
 
 - type: loadoutGroup
   id: JanitorGloves
@@ -599,6 +609,7 @@
   minLimit: 0
   loadouts:
   - JanitorWintercoat
+  - CleanerJumpsuitPatron
 
 - type: loadoutGroup
   id: JanitorJobTrinkets
@@ -616,6 +627,7 @@
   - BotanistHead
   - BotanistBandana
   - BotanistBeret # Goobstation
+  - BotanistHatPatron
 
 - type: loadoutGroup
   id: BotanistJumpsuit
@@ -626,6 +638,7 @@
   - BotanistOveralls
   - ServiceMJ # goob
   - HydroMJ # goob
+  - BotanistUniformPatron
 
 - type: loadoutGroup
   id: BotanistBackpack
@@ -658,6 +671,7 @@
   loadouts:
   - JesterHat
   - JesterAltHat
+  - JesterHatPatron
 
 - type: loadoutGroup
   id: ClownJumpsuit
@@ -667,6 +681,8 @@
   - ClownSkirt
   - JesterSuit
   - JesterAltSuit
+  - ClownPinkPatron
+  - JesterCostumePatron
 
 - type: loadoutGroup
   id: ClownBackpack
@@ -691,6 +707,7 @@
   loadouts:
   - ClownShoes
   - JesterShoes
+  - JesterShoesPatron
 
 - type: loadoutGroup
   id: SurvivalClown
@@ -790,6 +807,7 @@
   - MusicianJumpsuit
   - MusicianJumpskirt
   - ServiceMJ # goob
+  - DancerDressPatron
 
 - type: loadoutGroup
   id: MusicianOuterClothing
@@ -797,6 +815,7 @@
   minLimit: 0
   loadouts:
   - MusicianWintercoat
+  - MusicianJacketPatron
 
 - type: loadoutGroup
   id: Instruments
@@ -848,6 +867,7 @@
   loadouts:
   - QuartermasterHead
   - QuartermasterBeret
+  - QMBlackBeretPatron
 
 - type: loadoutGroup
   id: QuartermasterJumpsuit
@@ -860,6 +880,7 @@
   - QuartermasterFormalSuit
   - QuartermasterMJ # goob
   - QMSummerShirt # goob
+  - SleevelesQMPatron
 
 - type: loadoutGroup
   id: QuartermasterNeck
@@ -869,6 +890,7 @@
   - QuartermasterCloak
   - QuartermasterMantle
   - QuartermasterEnsemble # goob
+  - QMBlackCloakPatron
 
 - type: loadoutGroup
   id: QuartermasterOuterClothing
@@ -1333,6 +1355,7 @@
   - HeadofSecurityHead
   - HeadofSecurityBeret
   - HeadofSecuritySpecialBeret # Goobstation
+  - HOSCapPatron
 
 - type: loadoutGroup
   id: HeadofSecurityJumpsuit
@@ -1344,6 +1367,7 @@
   - HeadofSecurityTurtleneckSkirt
   - HeadofSecurityFormalSuit
   - HeadofSecurityFormalSkirt
+  - HOSShortDressPatron
   # CorvaxGoob-Loadouts-Start
   - HeadofSecurityJumpsuitBlack
   - HeadofSecurityJumpskirtBlack
@@ -1362,6 +1386,8 @@
   - Bodycam # Goobstation - Body cameras
   - HeadOfSecurityEnsemble # goob
   - ClothingNeckMantleHOSShoulder #CorvaxGoob
+  - HOSBlackCloakPatron
+  - SecurityCloakPatron
 
 - type: loadoutGroup
   id: HeadofSecurityOuterClothing
@@ -1371,6 +1397,7 @@
   - HeadofSecurityWinterCoat
   - HeadofSecurityGreatCoat # Goobstation
   - HeadofSecurityVestWeb # Goobstation
+  - LeatherCoatPatron
 
 - type: loadoutGroup
   id: HeadofSecurityJobTrinkets
@@ -1469,6 +1496,7 @@
   - SecurityOfficerWintercoat
   - WinterCoatSeniorSecArmored # Goobstation
   - VeteranOfficerArmor # Goobstation
+  - ClothingOuterLightBronnikPatron
 
 - type: loadoutGroup
   id: SecurityShoes
@@ -1509,6 +1537,7 @@
   loadouts:
   - DetectiveTie
   - Bodycam # Goobstation - Body cameras
+  - SecurityCloakPatron
 
 - type: loadoutGroup
   id: DetectiveJumpsuit
@@ -1518,6 +1547,7 @@
   - DetectiveJumpskirt
   - NoirJumpsuit
   - NoirJumpskirt
+  - DetectiveJumpsuitMaintainedPatron
 
 - type: loadoutGroup
   id: DetectiveOuterClothing
@@ -1574,6 +1604,7 @@
   - ChiefMedicalOfficerBeret
   - CMOMedicalHeadMirror
   - ChemistUshanka # Goobstation
+  - CMOHatPatron
 
 - type: loadoutGroup
   id: ChiefMedicalOfficerJumpsuit
@@ -1584,6 +1615,7 @@
   - ChiefMedicalOfficerTurtleneckJumpsuit
   - ChiefMedicalOfficerTurtleneckJumpskirt
   - CMOMJ # goob
+  - CMOSweaterPatron
 
 - type: loadoutGroup
   id: ChiefMedicalOfficerOuterClothing
@@ -1602,6 +1634,7 @@
   - ChiefMedicalOfficerCloak
   - ChiefMedicalOfficerMantle
   - ChiefMedicalOfficerEnsemble # goob
+  - CMOHonorableCloakPatron
 
 - type: loadoutGroup
   id: ChiefMedicalOfficerShoes
@@ -1629,6 +1662,7 @@
   - GreenSurgeryCap
   - PurpleSurgeryCap
   - NurseHat
+  - SanitarHatPatron
 
 - type: loadoutGroup
   id: MedicalDoctorJumpsuit
@@ -1642,6 +1676,7 @@
   - MedicalGreenScrubs
   - MedicalPurpleScrubs
   - MedicMJ # goob
+  - DoctorTurtleneckPatron
 
 - type: loadoutGroup
   id: MedicalDoctorOuterClothing
@@ -1651,6 +1686,7 @@
   - RegularLabCoat
   - MedicalDoctorWintercoat
   - SeniorPhysicianLabCoat
+  - LabCoatBlackPatron
 
 - type: loadoutGroup
   id: MedicalBackpack
@@ -1721,6 +1757,7 @@
   - SeniorPhysicianJumpsuit # Goobstation
   - SeniorPhysicianJumpskirt # Goobstation
   - ChemistMJ # goob
+  - ChemistUniformPatron
 
 - type: loadoutGroup
   id: ChemistOuterClothing
@@ -1765,6 +1802,7 @@
   - SeniorPhysicianJumpsuit # Goobstation
   - SeniorPhysicianJumpskirt # Goobstation
   - ParamedMJ # goob
+  - ParamedicUniformPatron
 
 - type: loadoutGroup
   id: ParamedicOuterClothing
