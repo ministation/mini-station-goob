@@ -48,6 +48,24 @@ public sealed class ToggleOreSiloClientMessage : BoundUserInterfaceMessage
     }
 }
 
+/// <summary>
+/// Запрос на подключение всех совместимых машин в радиусе действия сило.
+/// Обрабатывается только на сервере.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class ConnectAllOreSiloClientsMessage : BoundUserInterfaceMessage
+{
+}
+
+/// <summary>
+/// Запрос на отключение всех машин, подключённых к этому сило.
+/// Обрабатывается только на сервере.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class DisconnectAllOreSiloClientsMessage : BoundUserInterfaceMessage
+{
+}
+
 [Serializable, NetSerializable]
 public enum OreSiloUiKey : byte
 {
