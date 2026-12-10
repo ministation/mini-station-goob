@@ -98,15 +98,15 @@ public sealed partial class TypanStationWarRuleComponent : Component
 
     /// <summary>Coins (antag token balance) paid to every war participant at EndWar.</summary>
     [DataField]
-    public int ParticipationTokenReward = 1;
+    public int ParticipationTokenReward = 0;
 
     /// <summary>Extra coins for participants of the winning faction.</summary>
     [DataField]
-    public int VictoryTokenReward = 2;
+    public int VictoryTokenReward = 0;
 
     /// <summary>Extra coins for the MVP of each faction (top contributor by captures + kills).</summary>
     [DataField]
-    public int MvpTokenReward = 5;
+    public int MvpTokenReward = 0;
 
     /// <summary>Per-player contribution for MVP pick and round-end text (runtime).</summary>
     public Dictionary<NetUserId, TypanWarPlayerStats> PlayerStats = new();

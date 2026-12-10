@@ -70,7 +70,7 @@ namespace Content.Server._Mini.DailyQuests;
 
 public sealed class DailyQuestSystem : EntitySystem
 {
-    private const int DailyQuestCount = 2;
+    private const int DailyQuestCount = 1;
 
     /// <summary>Coin cost of a quest replace after the free daily one.</summary>
     private const int PaidReplaceCost = 1;

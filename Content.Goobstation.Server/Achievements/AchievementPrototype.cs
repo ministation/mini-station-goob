@@ -58,8 +58,8 @@ public sealed partial class AchievementPrototype : IPrototype
         };
     }
 
-    /// <summary>Hard ceiling for the coin payout, even for the hardest achievement.</summary>
-    public const int MaxCoinReward = 2;
+    /// <summary>Hard ceiling for the coin payout; free coin income is disabled.</summary>
+    public const int MaxCoinReward = 0;
 
     /// <summary>Coins granted once when the achievement is unlocked.</summary>
     public int GetCoinReward() => Math.Min(GetRarity().GetDefaultReward(), MaxCoinReward);

@@ -46,9 +46,9 @@ public sealed class FishingModeRuleSystem : GameRuleSystem<FishingModeRuleCompon
     private const string SuspiciousWavesEntity = "FishingSpotWater";
 
     /// <summary>
-    /// Coin rewards for the top three fishers, paid at round end.
+    /// Free coin rewards are disabled; the list stays as the payout hook.
     /// </summary>
-    private static readonly int[] PlaceRewards = { 5, 3, 2 };
+    private static readonly int[] PlaceRewards = [];
 
     [Dependency] private readonly AntagTokenSystem _antagTokens = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
