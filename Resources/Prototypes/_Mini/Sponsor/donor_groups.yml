@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # Donor cosmetic loadouts for the second donation tier.
 - type: sponsorGroup
   id: MiniDonorTier2
