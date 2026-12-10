@@ -1,0 +1,460 @@
+# Donor cosmetics ported from Space Station 14 Arcane.
+# Source: Space Station 14 Arcane, commit 8b910350454e3e29fce64499071df917d73e2cb1
+# Sprites keep their original license and copyright in each RSI meta.json.
+# Cosmetic only: no armor, contraband or gameplay components are copied.
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformBartender
+  categories: [ HideSpawnMenu ]
+  name: bartender uniform
+  description: Bartender uniform.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/bartender.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/bartender.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformPinkClown
+  categories: [ HideSpawnMenu ]
+  name: pink clown dress
+  description: Even more fun, tricks and style!
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/clown.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/clown.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformJesterCostume
+  categories: [ HideSpawnMenu ]
+  name: jester's costume
+  description: Old-fashioned clown costume.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/jester_costume.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/jester_costume.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHatJester
+  categories: [ HideSpawnMenu ]
+  name: jester's hat
+  description: Old-fashioned clown hat.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/jester_hat.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/jester_hat.rsi
+
+- type: entity
+  parent: ClothingShoesBase
+  id: ClothingShoesJesters
+  categories: [ HideSpawnMenu ]
+  name: jester's shoes
+  description: Old-fashioned clown shoes.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Shoes/Sponsor/jester_shoes.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Shoes/Sponsor/jester_shoes.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformBotanist
+  categories: [ HideSpawnMenu ]
+  name: botanist uniform
+  description: Special clothes for working with plants.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/botanist.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/botanist.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHatBotanist
+  categories: [ HideSpawnMenu ]
+  name: botanical hat
+  description: A wide-brimmed hat for working in the sun.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/botanist.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/botanist.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformCook
+  categories: [ HideSpawnMenu ]
+  name: cook's uniform
+  description: French restaurant uniform.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/cook.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/cook.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHatCookRed
+  categories: [ HideSpawnMenu ]
+  name: red cook hat
+  description: Red cook hat.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/red_cook_hat.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/red_cook_hat.rsi
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterCookApron
+  categories: [ HideSpawnMenu ]
+  name: cook apron
+  description: Cook apron.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/cook_apron.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/cook_apron.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformFreeClothes
+  categories: [ HideSpawnMenu ]
+  name: free clothes
+  description: Cheap and angry.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/cleaner.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/cleaner.rsi
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterCleanerJumpsuit
+  categories: [ HideSpawnMenu ]
+  name: cleaner jumpsuit
+  description: Cheap jumpsuit with big pocket in the middle.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/cleaner_overall.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/cleaner_overall.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformDancer
+  categories: [ HideSpawnMenu ]
+  name: dancer's dress
+  description: Dress for bright performances.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/dancer.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/dancer.rsi
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterMusicianJacket
+  categories: [ HideSpawnMenu ]
+  name: musician jacket
+  description: Rock you like a hurricane!
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/musician_jacket.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/musician_jacket.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformNun
+  categories: [ HideSpawnMenu ]
+  name: nun's dress
+  description: Modest gothic black dress.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/nun.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/nun.rsi
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterApostolCoat
+  categories: [ HideSpawnMenu ]
+  name: apostol coat
+  description: Heed the voice of my prayer when I call upon You.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/apostol.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/apostol.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformWellMaintainedDetective
+  categories: [ HideSpawnMenu ]
+  name: the well-groomed detective uniform
+  description: Immaculately pressed dark red suit. He exudes expensive cologne and unsolved shift secrets.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Uniforms/Jumpsuits/Sponsor/detective.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Uniforms/Jumpsuits/Sponsor/detective.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformTwilightSparkle
+  categories: [ HideSpawnMenu ]
+  name: bookworm's clothes
+  description: For those who love to read and dress brightly.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/twilight_sparkle.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/twilight_sparkle.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformComfortableUniform
+  categories: [ HideSpawnMenu ]
+  name: comfortable uniform
+  description: Comfortable uniform.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/radio_host.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/radio_host.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingCloakSolemnCap
+  categories: [ HideSpawnMenu ]
+  name: solemn captain cloak
+  description: Luxurious fur-trimmed cloak for special occasions.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/cap.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/cap.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingCloakIan
+  categories: [ HideSpawnMenu ]
+  name: Ian cloak
+  description: We assure you that this is not a real dog, but a plush toy sewn into a coat.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/ian_cloak.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/ian_cloak.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformHOSShortDress
+  categories: [ HideSpawnMenu ]
+  name: HOS' short dress
+  description: Show them, who's mom here.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/HOS_short_dress.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/HOS_short_dress.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHatHOSCap
+  categories: [ HideSpawnMenu ]
+  name: HOS' cap.
+  description: HOS' cap.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/HOS_cap.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/HOS_cap.rsi
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterArmorHoSLeather
+  categories: [ HideSpawnMenu ]
+  name: leather coat
+  description: A black leather coat with an experimental bluespace sheen, made for a commanding appearance.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/leather_coat.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/leather_coat.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingCloakHOSBlack
+  categories: [ HideSpawnMenu ]
+  name: HOS' black cloak
+  description: Brutal and gloomy.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/HOS_black_cloak.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/HOS_black_cloak.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformQMSleeveles
+  categories: [ HideSpawnMenu ]
+  name: sleeveless QM's uniform
+  description: "Get out of here and get me some money too!"
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/QM.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/QM.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHatQMBlackBeret
+  categories: [ HideSpawnMenu ]
+  name: QM's black beret
+  description: QM's black beret.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/QM_beret.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/QM_beret.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingCloakQMBlack
+  categories: [ HideSpawnMenu ]
+  name: QM's black cloak
+  description: Black feathers! You are definitely boss here.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/QM_black_cloak.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/QM_black_cloak.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformCMOSweater
+  categories: [ HideSpawnMenu ]
+  name: CMO's sweater
+  description: An expensive, high-quality sweater shows who's the boss of practical medicine.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/CMO_sweater.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/CMO_sweater.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHatCMO
+  categories: [ HideSpawnMenu ]
+  name: CMO's hat
+  description: CMO's hat.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/CMO_hat.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/CMO_hat.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingCloakCMOHonorable
+  categories: [ HideSpawnMenu ]
+  name: CMO's honorable cloak
+  description: Only the most experienced doctor can get this.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/CMO_cloak.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/CMO_cloak.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformDoctorTurtleneckPatron
+  categories: [ HideSpawnMenu ]
+  name: doctor turtleneck
+  description: Medical worker's uniform.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/doctor_turtleneck.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/doctor_turtleneck.rsi
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterCoatLabBlack
+  categories: [ HideSpawnMenu ]
+  name: black lab coat
+  description: A black lab coat with a clean, professional look.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/black_robe.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/black_robe.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHatSanitar
+  categories: [ HideSpawnMenu ]
+  name: sanitar hat
+  description: Sanitar hat.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/sanitar_hat.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Head/Sponsor/sanitar_hat.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformChemistPatron
+  categories: [ HideSpawnMenu ]
+  name: chemist uniform
+  description: High-quality clothes with a clean chemical-lab style.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/chemist.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/chemist.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformParamedicPatron
+  categories: [ HideSpawnMenu ]
+  name: paramedic uniform
+  description: Rescuer's clothes.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/paramedic.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/paramedic.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingCloakSecurityPatron
+  categories: [ HideSpawnMenu ]
+  name: honorable security cloak
+  description: Expensive high-quality cloak.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/sec.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/Neck/Sponsor/sec.rsi
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterLightBronnik
+  categories: [ HideSpawnMenu ]
+  name: lightweight patrol vest
+  description: A cosmetic vest for everyday station patrols.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/light_bronnik.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/light_bronnik.rsi

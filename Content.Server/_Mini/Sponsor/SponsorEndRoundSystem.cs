@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._Mini.AntagUnlock;
 using Content.Shared.GameTicking;
+using Content.SponsorImplementations.Server;
 using Npgsql;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -36,6 +37,8 @@ public sealed class SponsorSystem : EntitySystem
     private bool _dbUnavailable;
     private bool _sponsorsChanged;
 
+    public Task InitialLoadTask { get; private set; } = Task.CompletedTask;
+
     public record struct SponsorInfo(string Uid, int Level);
     public ImmutableList<SponsorInfo> Sponsors { get; private set; } = ImmutableList<SponsorInfo>.Empty;
 
@@ -45,7 +48,7 @@ public sealed class SponsorSystem : EntitySystem
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
 
-        TryScheduleLoad("первичной загрузки", logSuccess: false);
+        TryScheduleLoad("первичной загрузки", logSuccess: false, initial: true);
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent _)
@@ -74,7 +77,7 @@ public sealed class SponsorSystem : EntitySystem
         TryScheduleLoad("периодического обновления", logSuccess: true);
     }
 
-    private void TryScheduleLoad(string source, bool logSuccess)
+    private void TryScheduleLoad(string source, bool logSuccess, bool initial = false)
     {
         if (_timing.CurTime < _nextRetryAt)
             return;
@@ -82,7 +85,7 @@ public sealed class SponsorSystem : EntitySystem
         if (Interlocked.CompareExchange(ref _loadInProgress, 1, 0) != 0)
             return;
 
-        _ = Task.Run(async () =>
+        var loadTask = Task.Run(async () =>
         {
             try
             {
@@ -90,11 +93,17 @@ public sealed class SponsorSystem : EntitySystem
                 if (loaded && logSuccess)
                     Log.Debug($"[Sponsors] Данные обновлены после {source}.");
             }
+            catch (Exception ex)
+            {
+                Log.Error($"[Sponsors] Не удалось загрузить список после {source}: {ex}");
+            }
             finally
             {
                 Interlocked.Exchange(ref _loadInProgress, 0);
             }
         });
+        if (initial)
+            InitialLoadTask = loadTask;
     }
 
     public async Task<bool> LoadSponsors()
@@ -175,8 +184,12 @@ public sealed class SponsorSystem : EntitySystem
 
         _sponsorsChanged = false;
         var unlock = EntityManager.System<AntagUnlockSystem>();
+        IoCManager.Instance!.TryResolveType<ISponsorRecordProvider>(out var sponsorRecords);
         foreach (var session in _playerManager.Sessions)
+        {
             unlock.SendDonateSponsorLevel(session);
+            sponsorRecords?.SendSponsorDataToClient(session.UserId);
+        }
     }
 
     private static bool IsPostgresUnconfigured(NpgsqlConnectionStringBuilder builder)

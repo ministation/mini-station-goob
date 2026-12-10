@@ -1265,6 +1265,7 @@
   - Bodycam # Goobstation - Body cameras
   - ClothingNeckCWPSec
   - ClothingNeckMantleVeteranSecurity
+  - SecurityCloakPatron
 
 #honkops
 
@@ -1773,6 +1774,7 @@
   - JumpsuitHawaiGreen
   - JumpsuitHawaiRed
   - JumpsuitHawaiYellow
+  - ComfortableUniformPatron
 
 # Salvage/Shaft Miner
 

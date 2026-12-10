@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+using System.Linq;
+using Content.Server._Mini.AntagTokens;
+using Content.Server._Sponsor;
+using Content.Shared.Preferences;
+using Content.Shared.Preferences.Loadouts;
+using Content.Shared.Preferences.Loadouts.Effects;
+using Content.SponsorImplementations.Server;
+using NUnit.Framework;
+
+namespace Content.IntegrationTests.Tests._Mini;
+
+[TestFixture]
+public sealed class DonorCustomizationTest
+{
+    [Test]
+    public async Task DonorLoadoutsFollowMiniSponsorLevel()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+        var session = await server.AddDummySession("DonorCustomizationTest");
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var prototypes = server.ProtoMan;
+            var group = prototypes.Index<SponsorGroupPrototype>("MiniDonorTier2");
+            Assert.That(group.Prototypes, Is.Not.Empty);
+
+            foreach (var id in group.Prototypes)
+            {
+                Assert.That(prototypes.TryIndex<LoadoutPrototype>(id, out var loadout), Is.True, id);
+                Assert.That(loadout!.Effects.OfType<SponsorLoadoutEffect>().Any(), Is.True, id);
+                Assert.That(loadout.Equipment.Keys, Does.Not.Contain("underwear"), id);
+            }
+
+            var provider = server.ResolveDependency<ISponsorRecordProvider>()
+                .GetSponsorDataProvider<DataBaseSponsorDataProvider>();
+            var tokens = server.System<AntagTokenSystem>();
+            var userId = session.UserId;
+
+            tokens.SetSponsorLevelOverride(userId, 1);
+            Assert.That(provider.GetSponsorInfo(userId), Is.Null);
+
+            tokens.SetSponsorLevelOverride(userId, 2);
+            var data = provider.GetSponsorInfo(userId);
+            Assert.That(data, Is.Not.Null);
+            Assert.That(data!.Prototypes, Is.SupersetOf(group.Prototypes));
+
+            var profile = HumanoidCharacterProfile.Random();
+            var role = new RoleLoadout("JobBartender");
+            role.SelectedLoadouts["BartenderJumpsuit"] = [new Loadout { Prototype = "BartenderPatron" }];
+            profile.SetLoadout(role);
+
+            profile.EnsureValid(session, server.InstanceDependencyCollection, data.Prototypes.ToArray());
+            Assert.That(HasPatronLoadout(profile), Is.True);
+            Assert.That(provider.GetStoredSponsorInfo(userId), Is.Null);
+
+            tokens.SetSponsorLevelOverride(userId, 1);
+            profile.EnsureValid(session, server.InstanceDependencyCollection, []);
+            Assert.That(HasPatronLoadout(profile), Is.False);
+
+            tokens.SetSponsorLevelOverride(userId, 5);
+            data = provider.GetSponsorInfo(userId);
+            Assert.That(data, Is.Not.Null);
+            Assert.That(data!.Prototypes, Is.SupersetOf(group.Prototypes));
+
+            tokens.SetSponsorLevelOverride(userId, null);
+            Assert.That(provider.GetSponsorInfo(userId), Is.Null);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static bool HasPatronLoadout(HumanoidCharacterProfile profile)
+    {
+        return profile.Loadouts.TryGetValue("JobBartender", out var role)
+               && role.SelectedLoadouts.TryGetValue("BartenderJumpsuit", out var selected)
+               && selected.Any(loadout => loadout.Prototype == "BartenderPatron");
+    }
+}
