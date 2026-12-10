@@ -37,11 +37,6 @@ public sealed class CoinShopSelectCosmeticRequestEvent(string? cosmeticId) : Ent
 }
 
 [Serializable, NetSerializable]
-public sealed class CoinShopLootboxRequestEvent : EntityEventArgs
-{
-}
-
-[Serializable, NetSerializable]
 public sealed class CoinShopStateEvent(
     int balance,
     List<CoinShopItemEntry> cosmetics,
@@ -120,18 +115,4 @@ public sealed class CoinShopColorEntry(
     public int Price { get; } = price;
     public bool Owned { get; } = owned;
     public bool Active { get; } = active;
-}
-
-/// <summary>Lootbox roll outcome for the client popup.</summary>
-[Serializable, NetSerializable]
-public sealed class CoinShopRollResultEvent(
-    string itemName,
-    CoinRarity rarity,
-    int refund,
-    bool duplicate) : EntityEventArgs
-{
-    public string ItemName { get; } = itemName;
-    public CoinRarity Rarity { get; } = rarity;
-    public int Refund { get; } = refund;
-    public bool Duplicate { get; } = duplicate;
 }

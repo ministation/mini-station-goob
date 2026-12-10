@@ -2,7 +2,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Mini.AntagUnlock;
-using Content.Shared._Mini.RoleUnlock;
 using Content.Shared.CCVar;
 using Content.Shared.Humanoid;
 using Content.Shared.Players;
@@ -87,23 +86,6 @@ public sealed class JobRequirementsManager : ISharedPlaytimeManager
     public bool HasDonateSponsorBypass() => _donateSponsorLevel > 0;
 
     public bool HasAntagUnlock(ProtoId<AntagPrototype> antagId) => _antagUnlocks.Contains(antagId);
-
-    public bool TryGetAntagUnlockCost(ProtoId<AntagPrototype> antagId, HumanoidCharacterProfile? profile, out int cost)
-    {
-        cost = 0;
-
-        var listings = _entManager.System<AntagUnlockListingSystem>();
-        if (!listings.TryGetListing(antagId, out _))
-            return false;
-
-        listings.TryGetShopTokenCost(antagId, out var shopCost);
-        return _entManager.System<RoleUnlockCostSystem>().TryGetAntagUnlockCost(
-            antagId,
-            _roles,
-            profile,
-            shopCost,
-            out cost);
-    }
 
     private void RxJobUnlocks(MsgJobUnlocks message)
     {

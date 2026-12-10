@@ -28,7 +28,6 @@ public sealed class CoinShopSystem : EntitySystem
         base.Initialize();
 
         SubscribeNetworkEvent<CoinShopStateEvent>(OnShopState);
-        SubscribeNetworkEvent<CoinShopRollResultEvent>(OnRollResult);
     }
 
     public void OpenShop()
@@ -48,9 +47,6 @@ public sealed class CoinShopSystem : EntitySystem
 
     public void RequestSelectOocColor(string? colorId) =>
         RaiseNetworkEvent(new CoinShopSelectOocColorRequestEvent(colorId));
-
-    public void RequestLootbox() =>
-        RaiseNetworkEvent(new CoinShopLootboxRequestEvent());
 
     public void RequestBuyGhost(string themeId) =>
         RaiseNetworkEvent(new CoinShopBuyGhostRequestEvent(themeId));
@@ -105,10 +101,5 @@ public sealed class CoinShopSystem : EntitySystem
     {
         OpenWindow();
         _window!.UpdateState(ev);
-    }
-
-    private void OnRollResult(CoinShopRollResultEvent ev)
-    {
-        _window?.ShowRollResult(ev);
     }
 }

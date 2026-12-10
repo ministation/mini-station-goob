@@ -3,6 +3,7 @@
 
 namespace Content.Shared._Mini.AntagUnlock;
 
+/// <summary>Legacy DB prefix kept so previously purchased antag unlocks still load.</summary>
 public static class AntagUnlockCatalog
 {
     public const string EntryPrefix = "antag-unlock:";

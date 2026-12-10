@@ -159,7 +159,6 @@ using System.Numerics;
 using Content.Client._CorvaxGoob.CharacterEditor.UI; // CorvaxGoob-TTS
 using Content.Client._CorvaxGoob.Chat;
 using Content.Client._CorvaxGoob.TTS;
-using Content.Client._Mini.AntagUnlock;
 using Content.Client.Humanoid;using Content.Client.Lobby.UI.Loadouts;
 using Content.Client.Lobby.UI.Roles;
 using Content.Client.Message;
@@ -171,7 +170,6 @@ using Content.Client.UserInterface.Systems.Chat;
 using Content.Client.UserInterface.Systems.Guidebook;using Content.Shared._CorvaxGoob;
 using Content.Shared._CorvaxGoob.CCCVars;
 using Content.Corvax.Interfaces.Shared;
-using Content.Shared._Mini.MiniCCVars;
 using Content.Shared.CCVar;
 using Content.Shared.Clothing;
 using Content.Shared.GameTicking;
@@ -1001,17 +999,6 @@ namespace Content.Client.Lobby.UI
                     card.LockRequirements(reason);
                     Profile = Profile?.WithAntagPreference(antag.ID, false);
                     SetDirty();
-
-                    if (!_requirements.HasAntagUnlock(antag.ID) &&
-                        _cfgManager.GetCVar(MiniCCVars.RoleUnlockEarlyPurchaseEnabled) &&
-                        _requirements.TryGetAntagUnlockCost(
-                            antag.ID,
-                            (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
-                            out var antagUnlockCost))
-                    {
-                        card.ShowUnlock(antagUnlockCost, () =>
-                            _entManager.System<AntagUnlockClientSystem>().RequestUnlock(antag.ID));
-                    }
                 }
                 else
                 {

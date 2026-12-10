@@ -67,12 +67,3 @@ public enum CoinRarity : byte
     Epic = 2,
     Legendary = 3,
 }
-
-/// <summary>
-/// Coin prices shared by the server (charging) and the client (display).
-/// </summary>
-public static class CoinShopPricing
-{
-    /// <summary>Price of one lootbox roll in coins.</summary>
-    public const int LootboxCost = 40;
-}
