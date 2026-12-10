@@ -47,7 +47,7 @@
   name: Коричневая федора
   item: ClothingHeadHatFedoraBrown
   slot: head
-  price: 40
+  price: 50
   order: 5
   rarity: Rare
 
@@ -57,7 +57,7 @@
   name: Шляпа outlaw
   item: ClothingHeadHatOutlawHat
   slot: head
-  price: 40
+  price: 50
   order: 6
   rarity: Rare
 
@@ -67,7 +67,7 @@
   name: Плащ голиафа
   item: ClothingNeckCloakGoliathCloak
   slot: neck
-  price: 40
+  price: 50
   order: 7
   rarity: Rare
 
@@ -77,7 +77,7 @@
   name: Ведьминская шляпа
   item: ClothingHeadHatWitch1
   slot: head
-  price: 40
+  price: 50
   order: 8
   rarity: Rare
 
@@ -87,7 +87,7 @@
   name: Плащ Нанотрайзен
   item: ClothingNeckCloakNanotrasen
   slot: neck
-  price: 60
+  price: 75
   order: 9
   rarity: Epic
 
@@ -97,7 +97,7 @@
   name: Шляпа чумного доктора
   item: ClothingHeadHatPlaguedoctor
   slot: head
-  price: 60
+  price: 75
   order: 10
   rarity: Epic
 
@@ -107,7 +107,7 @@
   name: Плащ пирата
   item: ClothingNeckCloakPirateCap
   slot: neck
-  price: 60
+  price: 75
   order: 11
   rarity: Epic
 
@@ -117,7 +117,7 @@
   name: Пустотный плащ
   item: ClothingNeckCloakVoid
   slot: neck
-  price: 85
+  price: 100
   order: 12
   rarity: Legendary
 
@@ -127,7 +127,7 @@
   name: Плащ великого утилизатора
   item: ClothingNeckCloakSalvagerSupreme
   slot: neck
-  price: 85
+  price: 100
   order: 13
   rarity: Legendary
 
@@ -137,6 +137,6 @@
   name: Плащ герольда
   item: ClothingNeckCloakHerald
   slot: neck
-  price: 85
+  price: 100
   order: 14
   rarity: Legendary

@@ -53,4 +53,10 @@ public sealed partial class RoleUnlockPricingSettings
 
     [DataField]
     public int CommandCoinsPerStep = 4;
+
+    /// <summary>
+    /// Round the computed cost up to this step so shop prices stay readable.
+    /// </summary>
+    [DataField]
+    public int RoundingStep = 5;
 }

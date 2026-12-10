@@ -95,6 +95,9 @@ public sealed class RoleUnlockCostSystem : EntitySystem
         var coinsPerStep = tier.Command ? settings.CommandCoinsPerStep : settings.RegularCoinsPerStep;
         var steps = Math.Ceiling(remaining.TotalHours / settings.HoursPerCoinStep);
         var raw = (int) (steps * coinsPerStep);
+        if (settings.RoundingStep > 1)
+            raw = (int) (Math.Ceiling(raw / (double) settings.RoundingStep) * settings.RoundingStep);
+
         return Math.Clamp(raw, settings.MinCost, tier.MaxCost);
     }
 

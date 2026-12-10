@@ -2,24 +2,24 @@
 # Мини-станция/Freaky-station, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/ministation/mini-station-goob/master/LICENSE.TXT
 #
 # Досрочное открытие профессий за монетки антаг-меню.
-# Цена: ceil(оставшееся_время_ч / hoursPerCoinStep) * coinsPerStep, не ниже minCost и не выше maxCost тира.
-# command: true - commandCoinsPerStep (4 монетки за 2.9 часа), иначе regularCoinsPerStep (2 монетки за 2.9 часа).
-# Поднято ещё на +20%: шаг 2.9 часа вместо 3.5, minCost 2, maxCost тиров пересчитаны.
+# Цена: ceil(оставшееся_время_ч / hoursPerCoinStep) * coinsPerStep, округление вверх до 5, не ниже minCost и не выше maxCost тира.
+# command: true - commandCoinsPerStep (4 монетки за 3 часа), иначе regularCoinsPerStep (2 монетки за 3 часа).
 
 - type: jobUnlockCatalog
   id: Default
   pricing:
-    hoursPerCoinStep: 2.9
-    minCost: 2
+    hoursPerCoinStep: 3
+    minCost: 5
     regularCoinsPerStep: 2
     commandCoinsPerStep: 4
+    roundingStep: 5
   defaultTier:
-    maxCost: 25
+    maxCost: 30
     command: false
   tiers:
     # --- Командование ---
     - jobs: [Captain]
-      maxCost: 70
+      maxCost: 100
       command: true
     - jobs:
         - HeadOfSecurity
@@ -29,10 +29,10 @@
         - Quartermaster
         - HeadOfPersonnel
         - NanotrasenRepresentative
-      maxCost: 60
+      maxCost: 75
       command: true
     - jobs: [BlueshieldOfficer]
-      maxCost: 130
+      maxCost: 150
       command: true
     - jobs: [NanotrasenCareerTrainer]
       maxCost: 50
@@ -40,14 +40,14 @@
 
     # --- Юридический / особые ---
     - jobs: [Magistrate]
-      maxCost: 40
+      maxCost: 50
       command: true
     - jobs: [Lawyer]
-      maxCost: 35
+      maxCost: 40
       command: false
   # ОТК - руководитель техобеспечения (Typan)
     - jobs: [TypanTechnicalOperationsSupervisor]
-      maxCost: 70
+      maxCost: 75
       command: true
 
     # --- Служба безопасности ---
@@ -59,7 +59,7 @@
         - Pilot
         - WardenHelper
         - SecurityCadet
-      maxCost: 35
+      maxCost: 40
       command: false
 
     # --- Инженерия / атмос ---
@@ -101,13 +101,13 @@
 
     # --- Синдикат (Typan) ---
     - jobs: [TypanCommander]
-      maxCost: 55
+      maxCost: 75
       command: true
     - jobs:
         - TypanResearchDirector
         - TypanMedic
         - TypanPatrol
-      maxCost: 40
+      maxCost: 50
       command: false
     - jobs:
         - TypanAtmosTech

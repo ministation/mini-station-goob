@@ -3,18 +3,19 @@
 #
 # Досрочное открытие антагов в лобби и магазине токенов.
 # Для ролей из магазина maxCost не ниже shopCost * shopCostMultiplier.
-# Поднято ещё на +20%: шаг 2.9 часа вместо 3.5, minCost 2, множитель магазина 6.
+# Шаг 3 часа, minCost 5, все цены округляются вверх до 5, множитель магазина 4.
 
 - type: antagUnlockCatalog
   id: Default
   pricing:
-    hoursPerCoinStep: 2.9
-    minCost: 2
+    hoursPerCoinStep: 3
+    minCost: 5
     regularCoinsPerStep: 2
     commandCoinsPerStep: 4
+    roundingStep: 5
   useShopCostMultiplier: true
-  shopCostMultiplier: 6
+  shopCostMultiplier: 4
   defaultTier:
-    maxCost: 25
+    maxCost: 30
     command: false
   tiers: []

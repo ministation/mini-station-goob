@@ -30,7 +30,7 @@ public sealed class CoinShopSystem : EntitySystem
     public const int LootboxCost = CoinShopPricing.LootboxCost;
     private const int OocColorDays = 30;
     private const int DuplicateRefundPercent = 40;
-    private const int DuplicateRefundMin = 5;
+    private const int DuplicateRefundMin = 10;
     private const string CosmeticKeyPrefix = "cosmetic:";
     private const string CosmeticSelectedSuffix = ":selected";
     private const string OocColorKeyPrefix = "ooc-color:";
