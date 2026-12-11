@@ -13,15 +13,15 @@
   result: RanchScanner
   completetime: 4
   materials:
-    Steel: 500
-    Plastic: 200
-    Glass: 200
+    Steel: 5
+    Plastic: 2
+    Glass: 2
 
 - type: latheRecipe
   id: RanchIncubator
   result: RanchIncubator
   completetime: 8
   materials:
-    Steel: 2000
-    Plastic: 500
-    Glass: 500
+    Steel: 20
+    Plastic: 5
+    Glass: 5
