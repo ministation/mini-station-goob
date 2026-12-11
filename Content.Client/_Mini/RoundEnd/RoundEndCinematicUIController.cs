@@ -23,7 +23,7 @@ namespace Content.Client._Mini.RoundEnd;
 ///     followed by a Star Wars style crawl of what happened. The regular round end summary window is
 ///     opened underneath as usual and is revealed once the crawl fades away.
 /// </summary>
-public sealed partial class RoundEndCinematicUIController : UIController
+public sealed class RoundEndCinematicUIController : UIController
 {
     [Dependency] private readonly IStateManager _state = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
@@ -403,14 +403,12 @@ public sealed partial class RoundEndCinematicUIController : UIController
         if (string.IsNullOrEmpty(text))
             return string.Empty;
 
-        return EscapedBracketRegex().Replace(MarkupRegex().Replace(text, string.Empty), "$1");
+        return EscapedBracketRegex.Replace(MarkupRegex.Replace(text, string.Empty), "$1");
     }
 
-    [GeneratedRegex(@"(?<!\\)\[[^\[\]\n]*\]")]
-    private static partial Regex MarkupRegex();
-
-    [GeneratedRegex(@"\\([\[\]])")]
-    private static partial Regex EscapedBracketRegex();
+    // Plain Regex instances: [GeneratedRegex] subclasses RegexRunner, which the content sandbox forbids.
+    private static readonly Regex MarkupRegex = new(@"(?<!\\)\[[^\[\]\n]*\]", RegexOptions.Compiled);
+    private static readonly Regex EscapedBracketRegex = new(@"\\([\[\]])", RegexOptions.Compiled);
 
     private static string CollapseWhitespace(string text)
     {
