@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Server.Pinpointer;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Materials.OreSilo;
@@ -20,6 +24,65 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
     private readonly HashSet<(NetEntity, string, string)> _clientInformation = new();
     private readonly HashSet<EntityUid> _silosToAdd = new();
     private readonly HashSet<EntityUid> _silosToRemove = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        // Массовое управление клиентами требует поиска сущностей по гриду/дистанции,
+        // поэтому обрабатываем его только на сервере.
+        SubscribeLocalEvent<OreSiloComponent, ConnectAllOreSiloClientsMessage>(OnConnectAll);
+        SubscribeLocalEvent<OreSiloComponent, DisconnectAllOreSiloClientsMessage>(OnDisconnectAll);
+    }
+
+    /// <summary>
+    /// Подключает к сило все совместимые машины в радиусе действия,
+    /// которые ещё не привязаны ни к какому хранилищу.
+    /// </summary>
+    private void OnConnectAll(Entity<OreSiloComponent> ent, ref ConnectAllOreSiloClientsMessage args)
+    {
+        // В выборку EntityLookup попадают только сущности с OreSiloClientComponent.
+        _clientLookup.Clear();
+        _entityLookup.GetEntitiesInRange(Transform(ent).Coordinates, ent.Comp.Range, _clientLookup);
+
+        foreach (var client in _clientLookup)
+        {
+            if (TerminatingOrDeleted(client.Owner))
+                continue;
+
+            // Уже подключена (к этому или другому сило) — пропускаем.
+            if (client.Comp.Silo != null)
+                continue;
+
+            // TryConnectClient сам проверит грид, питание и дистанцию.
+            TryConnectClient(ent, client.Owner);
+        }
+
+        // Один раз обновляем окно, а не после каждой машины.
+        UpdateOreSiloUi(ent);
+    }
+
+    /// <summary>
+    /// Отключает от сило все машины, которые сейчас подключены.
+    /// </summary>
+    private void OnDisconnectAll(Entity<OreSiloComponent> ent, ref DisconnectAllOreSiloClientsMessage args)
+    {
+        // Защита от пустого списка: просто обновим интерфейс и выйдем.
+        if (ent.Comp.Clients.Count == 0)
+        {
+            UpdateOreSiloUi(ent);
+            return;
+        }
+
+        // Копия нужна, потому что TryDisconnectClient изменяет ent.Comp.Clients.
+        var clients = new List<EntityUid>(ent.Comp.Clients);
+        foreach (var client in clients)
+        {
+            TryDisconnectClient(ent, client);
+        }
+
+        UpdateOreSiloUi(ent);
+    }
 
     protected override void UpdateOreSiloUi(Entity<OreSiloComponent> ent)
     {

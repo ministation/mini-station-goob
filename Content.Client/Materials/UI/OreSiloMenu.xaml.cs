@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Linq;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Materials.OreSilo;
@@ -12,6 +16,11 @@ public sealed partial class OreSiloMenu : FancyWindow
 {
     public event Action<NetEntity>? OnClientEntryPressed;
 
+    // События для массового подключения/отключения машин.
+    // Сама логика живёт на сервере, окно только сообщает о нажатии.
+    public event Action? OnConnectAllPressed;
+    public event Action? OnDisconnectAllPressed;
+
     public OreSiloMenu()
     {
         RobustXamlLoader.Load(this);
@@ -22,6 +31,10 @@ public sealed partial class OreSiloMenu : FancyWindow
             // a little bit of null suppression makes me feel great! :-)
             OnClientEntryPressed?.Invoke((NetEntity) item.Metadata!);
         };
+
+        // Подписываемся на новые кнопки из XAML.
+        ConnectAllButton.OnPressed += _ => OnConnectAllPressed?.Invoke();
+        DisconnectAllButton.OnPressed += _ => OnDisconnectAllPressed?.Invoke();
     }
 
     public void SetEntity(EntityUid uid)

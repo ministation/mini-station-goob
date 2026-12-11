@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Goobstation.Common.Silo;
 using Content.Shared.Power.EntitySystems;
 using JetBrains.Annotations;
@@ -38,39 +42,80 @@ public abstract class SharedOreSiloSystem : EntitySystem
     {
         var client = GetEntity(args.Client);
 
-        if (!_clientQuery.TryComp(client, out var clientComp))
+        if (!_clientQuery.TryComp(client, out _))
             return;
 
-        if (ent.Comp.Clients.Contains(client)) // remove client
-        {
-            clientComp.Silo = null;
-            Dirty(client, clientComp);
-            ent.Comp.Clients.Remove(client);
-            Dirty(ent);
+        // Переключаем состояние одной машины и один раз обновляем интерфейс.
+        if (ent.Comp.Clients.Contains(client))
+            TryDisconnectClient(ent, client);
+        else
+            TryConnectClient(ent, client);
 
-            UpdateOreSiloUi(ent);
+        UpdateOreSiloUi(ent);
+    }
+
+    /// <summary>
+    /// Подключает машину к сило: переливает её локальные материалы в общий пул
+    /// и запоминает связь в <see cref="OreSiloComponent.Clients"/>.
+    /// </summary>
+    /// <returns><c>true</c>, если машина была подключена.</returns>
+    protected bool TryConnectClient(Entity<OreSiloComponent> silo, EntityUid client)
+    {
+        // Защита от удалённых сущностей и машин без нужного компонента.
+        if (TerminatingOrDeleted(client) || !_clientQuery.TryComp(client, out var clientComp))
+            return false;
+
+        // Уже подключена к этому сило — повторно не подключаем.
+        if (silo.Comp.Clients.Contains(client))
+            return false;
+
+        // Уже подключена к другому сило — не воруем её у соседнего хранилища.
+        if (clientComp.Silo != null)
+            return false;
+
+        // Проверяем питание, грид и дистанцию.
+        if (!CanTransmitMaterials((silo.Owner, silo.Comp), client))
+            return false;
+
+        // Переносим содержимое локального хранилища машины в сило.
+        var clientMats = _materialStorage.GetStoredMaterials(client, true);
+        var inverseMats = new Dictionary<string, int>();
+        foreach (var (mat, amount) in clientMats)
+        {
+            inverseMats.Add(mat, -amount);
         }
-        else // add client
-        {
-            if (!CanTransmitMaterials((ent, ent), client))
-                return;
+        _materialStorage.TryChangeMaterialAmount(client, inverseMats, localOnly: true);
+        _materialStorage.TryChangeMaterialAmount(silo.Owner, clientMats);
 
-            var clientMats = _materialStorage.GetStoredMaterials(client, true);
-            var inverseMats = new Dictionary<string, int>();
-            foreach (var (mat, amount) in clientMats)
+        silo.Comp.Clients.Add(client);
+        Dirty(silo);
+        clientComp.Silo = silo;
+        Dirty(client, clientComp);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Отключает машину от сило. Общий пул при этом не трогаем — материалы уже в сило.
+    /// </summary>
+    /// <returns><c>true</c>, если машина была отключена.</returns>
+    protected bool TryDisconnectClient(Entity<OreSiloComponent> silo, EntityUid client)
+    {
+        if (!silo.Comp.Clients.Remove(client))
+            return false;
+
+        if (_clientQuery.TryComp(client, out var clientComp))
+        {
+            // Ссылку очищаем только если она ведёт именно на это сило.
+            if (clientComp.Silo == silo.Owner)
             {
-                inverseMats.Add(mat, -amount);
+                clientComp.Silo = null;
+                Dirty(client, clientComp);
             }
-            _materialStorage.TryChangeMaterialAmount(client, inverseMats, localOnly: true);
-            _materialStorage.TryChangeMaterialAmount(ent.Owner, clientMats);
-
-            ent.Comp.Clients.Add(client);
-            Dirty(ent);
-            clientComp.Silo = ent;
-            Dirty(client, clientComp);
-
-            UpdateOreSiloUi(ent);
         }
+
+        Dirty(silo);
+        return true;
     }
 
     private void OnBoundUIOpened(Entity<OreSiloComponent> ent, ref BoundUIOpenedEvent args)

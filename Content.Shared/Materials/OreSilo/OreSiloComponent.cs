@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 
@@ -46,6 +50,24 @@ public sealed class ToggleOreSiloClientMessage : BoundUserInterfaceMessage
     {
         Client = client;
     }
+}
+
+/// <summary>
+/// Запрос на подключение всех совместимых машин в радиусе действия сило.
+/// Обрабатывается только на сервере.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class ConnectAllOreSiloClientsMessage : BoundUserInterfaceMessage
+{
+}
+
+/// <summary>
+/// Запрос на отключение всех машин, подключённых к этому сило.
+/// Обрабатывается только на сервере.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class DisconnectAllOreSiloClientsMessage : BoundUserInterfaceMessage
+{
 }
 
 [Serializable, NetSerializable]

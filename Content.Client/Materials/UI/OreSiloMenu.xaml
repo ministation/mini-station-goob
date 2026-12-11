@@ -38,5 +38,20 @@
                 </BoxContainer>
             </PanelContainer>
         </BoxContainer>
+        <!-- Кнопки массового управления подключением машин к сило -->
+        <BoxContainer Orientation="Horizontal"
+                      HorizontalExpand="True"
+                      Margin="0 5 0 0">
+            <Button Name="ConnectAllButton"
+                    Text="{Loc 'ore-silo-ui-connect-all'}"
+                    ToolTip="{Loc 'ore-silo-ui-connect-all-tooltip'}"
+                    HorizontalExpand="True"
+                    Margin="0 0 2 0"/>
+            <Button Name="DisconnectAllButton"
+                    Text="{Loc 'ore-silo-ui-disconnect-all'}"
+                    ToolTip="{Loc 'ore-silo-ui-disconnect-all-tooltip'}"
+                    HorizontalExpand="True"
+                    Margin="2 0 0 0"/>
+        </BoxContainer>
     </BoxContainer>
 </controls:FancyWindow>
