@@ -144,6 +144,7 @@ public sealed partial class RanchingEggLayerSystem : EntitySystem
             Filter.PvsExcept(uid), true);
 
         eaten.Tag.Clear();
+        eaten.Food.Clear();
     }
 
     private bool HasRequiredReagent(EntityUid uid, EggRecipePrototype recipe)

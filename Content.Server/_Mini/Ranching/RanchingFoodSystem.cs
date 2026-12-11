@@ -22,18 +22,20 @@ public sealed partial class RanchingFoodSystem : EntitySystem
     {
         base.Initialize();
 
-        // IngestionSystem already owns EdibleComponent + FullyEatenEvent, so listen on the tag component instead:
-        // the event is still raised on the eaten entity, and food is always tagged.
+        // IngestionSystem already owns EdibleComponent + these events, so listen on the tag component instead:
+        // the events are still raised on the eaten entity, and food is always tagged.
+        SubscribeLocalEvent<TagComponent, IngestedEvent>(OnIngested);
         SubscribeLocalEvent<TagComponent, FullyEatenEvent>(OnFullyEaten);
     }
 
-    private void OnFullyEaten(Entity<TagComponent> food, ref FullyEatenEvent args)
+    /// <summary>
+    /// Every bite counts: this also covers force feeding, where the player uses the food on the animal.
+    /// </summary>
+    private void OnIngested(Entity<TagComponent> food, ref IngestedEvent args)
     {
-        var user = args.User;
+        var eater = args.Target;
 
-        MirrorFood(food.Owner, user);
-
-        if (!TryComp<MostRecentlyEatenFoodTagsComponent>(user, out var eaten))
+        if (!TryComp<MostRecentlyEatenFoodTagsComponent>(eater, out var eaten))
             return;
 
         foreach (var tag in food.Comp.Tags)
@@ -41,35 +43,38 @@ public sealed partial class RanchingFoodSystem : EntitySystem
             eaten.Tag.Add(tag);
         }
 
-        if (MetaData(food).EntityPrototype is { } proto)
-            eaten.Food.Add(proto.ID);
+        if (MetaData(food.Owner).EntityPrototype is not { } proto)
+            return;
 
-        if (!TryComp<FavoriteFoodComponent>(user, out var favorite))
+        // Only reward the first bite of a food item, otherwise multi-bite food would be a happiness printer.
+        var firstBite = eaten.Food.Add(proto.ID);
+
+        if (!firstBite || !TryComp<FavoriteFoodComponent>(eater, out var favorite))
             return;
 
         var likedByTag = favorite.Tag is not null && _tag.HasAnyTag(food.Comp, favorite.Tag);
-        var likedByProto = favorite.Food is not null &&
-                           MetaData(food).EntityPrototype is { } foodProto &&
-                           favorite.Food.Contains(foodProto.ID);
+        var likedByProto = favorite.Food is not null && favorite.Food.Contains(proto.ID);
 
         if (!likedByTag && !likedByProto)
             return;
 
-        _happiness.ChangeHappiness((user, EnsureComp<HappinessComponent>(user)), favorite.Amount);
+        _happiness.ChangeHappiness((eater, EnsureComp<HappinessComponent>(eater)), favorite.Amount);
     }
 
     /// <summary>
     /// Glass chicken mirrors any item it eats: two copies of the food appear next to it.
     /// </summary>
-    private void MirrorFood(EntityUid food, EntityUid user)
+    private void OnFullyEaten(Entity<TagComponent> food, ref FullyEatenEvent args)
     {
-        if (!HasComp<ChickenChestComponent>(user))
+        var eater = args.User;
+
+        if (!HasComp<ChickenChestComponent>(eater))
             return;
 
-        if (MetaData(food).EntityPrototype is not { } proto)
+        if (MetaData(food.Owner).EntityPrototype is not { } proto)
             return;
 
-        var coords = Transform(user).Coordinates;
+        var coords = Transform(eater).Coordinates;
         SpawnAtPosition(proto.ID, coords);
         SpawnAtPosition(proto.ID, coords);
     }
