@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+- type: technology
+  id: RanchingTech
+  name: research-technology-ranching-name
+  description: research-technology-ranching-desc
+  icon:
+    sprite: _Mini/Structures/Machines/ranchobjects.rsi
+    state: incubator
+  discipline: Service
+  tier: 1
+  pointCosts:
+  - type: General
+    amount: 750
+  recipeUnlocks:
+  - RanchScanner
+  - RanchIncubator

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# Инструменты ранчера: сканер курицы и инкубатор. Открываются исследованием RanchingTech.
+
+- type: entity
+  parent: BaseItem
+  id: RanchScanner
+  name: ranch scanner
+  description: Scans a chicken and shows its mood, last meal, the egg it will lay next and its age.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/plant_analyzer.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: RanchScanner
+  - type: StaticPrice
+    price: 500
+
+- type: entity
+  parent: BaseStructureDynamic
+  id: RanchIncubator
+  name: ranch incubator
+  description: A warm box for eggs. Hatch time is halved.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/ranchobjects.rsi
+    state: incubator
+  - type: RanchIncubator
+  - type: StaticPrice
+    price: 1500

@@ -339,3 +339,28 @@ ent-CrateRanchChickens.desc = Внутри белая курица и белый
 ranching-pet-popup = Вы гладите {THE($target)}. {CAPITALIZE($target)} выглядит счастливее.
 ranching-lay-egg-user = {THE($target)} сносит яйцо!
 ranching-lay-egg-others = {THE($target)} сносит яйцо.
+
+
+ent-RanchScanner = сканер курицы
+ent-RanchScanner.desc = Сканирует курицу и показывает настроение, последнюю еду, следующее яйцо и возраст.
+ent-RanchIncubator = инкубатор для яиц
+ent-RanchIncubator.desc = Тёплый ящик для яиц. Время высиживания уменьшается вдвое.
+
+research-technology-ranching-name = Куриное ранчо
+research-technology-ranching-desc = Ручной сканер кур и инкубатор, который высиживает яйца вдвое быстрее.
+
+ranching-scan-header = {THE($target)}:
+ranching-scan-breed = Порода: {$breed}
+ranching-scan-happiness = Счастье: {$value}
+ranching-scan-food = Последняя еда: {$food}
+ranching-scan-no-food = Последняя еда: ничего
+ranching-scan-egg = Следующее яйцо: {$egg}
+ranching-scan-no-egg = Следующее яйцо: нет (нужна еда или счастье)
+ranching-scan-age = Возраст: {$years} лет, {$stage}
+ranching-scan-stage-baby = цыплёнок
+ranching-scan-stage-adult = взрослая
+ranching-scan-stage-senior = старая
+ranching-scan-next-lay = Следующее яйцо через {$seconds} с
+ranching-incubator-busy = Инкубатор уже занят.
+ranching-incubator-placed = Яйцо внутри. Вылупится через {$seconds} с.
+ranching-incubator-hatched = В инкубаторе что-то вылупилось!

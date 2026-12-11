@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# Рецепты протолата, открываются исследованием RanchingTech.
+
+- type: latheRecipePack
+  id: RanchingDynamic
+  recipes:
+  - RanchScanner
+  - RanchIncubator
+
+- type: latheRecipe
+  id: RanchScanner
+  result: RanchScanner
+  completetime: 4
+  materials:
+    Steel: 500
+    Plastic: 200
+    Glass: 200
+
+- type: latheRecipe
+  id: RanchIncubator
+  result: RanchIncubator
+  completetime: 8
+  materials:
+    Steel: 2000
+    Plastic: 500
+    Glass: 500
