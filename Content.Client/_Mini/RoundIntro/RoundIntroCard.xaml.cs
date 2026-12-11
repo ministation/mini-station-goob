@@ -94,6 +94,7 @@ public sealed partial class RoundIntroCard : Control
         private Color _glowColor = Color.White;
         private float _alpha;
         private float _scale = 1f;
+        private float _maxWidth;
 
         public string Text
         {
@@ -119,12 +120,13 @@ public sealed partial class RoundIntroCard : Control
             InvalidateMeasure();
         }
 
-        public void SetVisualState(Color titleColor, Color glowColor, float alpha, float scale)
+        public void SetVisualState(Color titleColor, Color glowColor, float alpha, float scale, float maxWidth = 0f)
         {
             _titleColor = titleColor;
             _glowColor = glowColor;
             _alpha = Math.Clamp(alpha, 0f, 1f);
             _scale = Math.Max(0.1f, scale);
+            _maxWidth = Math.Max(0f, maxWidth);
         }
 
         protected override Vector2 MeasureOverride(Vector2 availableSize)
@@ -165,10 +167,14 @@ public sealed partial class RoundIntroCard : Control
             var prevTransform = handle.GetTransform();
             try
             {
-                if (MathF.Abs(_scale - 1f) > 0.0005f)
-                    handle.SetTransform(Matrix3x2.CreateScale(_scale, PixelSize * 0.5f) * prevTransform);
-
                 var dims = handle.GetDimensions(_font, _text, uiScale);
+                // Long round end headlines have to fit the viewport, so shrink the whole line if needed.
+                var scale = _scale;
+                if (_maxWidth > 0f && dims.X > 0.001f)
+                    scale = MathF.Min(scale, MathF.Max(0.05f, _maxWidth / dims.X));
+                if (MathF.Abs(scale - 1f) > 0.0005f)
+                    handle.SetTransform(Matrix3x2.CreateScale(scale, PixelSize * 0.5f) * prevTransform);
+
                 var pos = (PixelSize - dims) * 0.5f;
 
                 var glowColor = _glowColor.WithAlpha(_alpha * 0.24f);
@@ -409,6 +415,48 @@ public sealed partial class RoundIntroCard : Control
 
         if (!data.LateJoin && data.Colleagues.Length > 0)
             SpawnColleagues(data.Colleagues, prototypes);
+
+        if (!MotionEnabled())
+            TriggerReveal();
+
+        UpdateVisualState();
+        InvalidateArrange();
+    }
+
+    /// <summary>
+    ///     Prepares the card as the round end screen: one result line instead of the character lineup.
+    /// </summary>
+    public void ApplyRoundEndData(string title, string? subtitle, string? detail)
+    {
+        ClearColleagues();
+        ClearAntagFigure();
+        Portrait.SetEntity(null);
+        Portrait.Visible = false;
+        AntagFigure.Visible = false;
+        AntagFadeOverlay.Visible = false;
+
+        _roleApplied = true;
+        _revealed = false;
+        _timelineTime = 0f;
+        _revealElapsed = 0f;
+
+        _theme = RoundIntroTheme.RoundEnd;
+        BeamBackdrop.BeamColor = _theme.BeamColor;
+        BeamBackdrop.BeamCenterColor = _theme.BeamCenterColor;
+        BeamBackdrop.BeamExpand = 0f;
+        BeamBackdrop.BeamIntensity = 0f;
+        BeamBackdrop.ShaderTime = 0f;
+
+        TitleLayer.Visible = false;
+        _titleText.Text = string.Empty;
+        _pendingTitle = title;
+
+        CharacterName.Text = subtitle ?? string.Empty;
+        CharacterName.Visible = !string.IsNullOrEmpty(subtitle);
+        StationName.Text = detail ?? string.Empty;
+        StationName.Visible = !string.IsNullOrEmpty(detail);
+        RoleRow.Visible = false;
+        IdentityStack.Visible = CharacterName.Visible || StationName.Visible;
 
         if (!MotionEnabled())
             TriggerReveal();
@@ -778,6 +826,7 @@ public sealed partial class RoundIntroCard : Control
         var motion = MotionEnabled();
         var viewportHeight = Height > 1f ? Height : 720f;
         var heroBaseScale = ComputeHeroBaseScale(viewportHeight);
+        var titleMaxWidth = Width > 1f ? Width * UIScale * 0.94f : 0f;
 
         var hintP = motion
             ? EaseOutCubic(Math.Clamp((_cardElapsed - SkipHintDelay) / SkipHintFadeDuration, 0f, 1f))
@@ -862,7 +911,7 @@ public sealed partial class RoundIntroCard : Control
 
             var titleP = motion ? EaseOutCubic(Math.Clamp(_revealElapsed / TitleRevealDuration, 0f, 1f)) : 1f;
             var titleScale = motion ? 1.24f - 0.24f * titleP : 1f;
-            _titleText.SetVisualState(_theme.TitleColor, _theme.GlowColor, titleP * _exitAlpha, titleScale);
+            _titleText.SetVisualState(_theme.TitleColor, _theme.GlowColor, titleP * _exitAlpha, titleScale, titleMaxWidth);
 
             if (AntagFigure.Visible)
             {
@@ -885,7 +934,7 @@ public sealed partial class RoundIntroCard : Control
             BeamBackdrop.BeamExpand = 0f;
             BeamBackdrop.BeamIntensity = 0f;
             BeamBackdrop.ShaderTime = 0f;
-            _titleText.SetVisualState(_theme.TitleColor, _theme.GlowColor, 0f, 1f);
+            _titleText.SetVisualState(_theme.TitleColor, _theme.GlowColor, 0f, 1f, titleMaxWidth);
         }
 
         if (waveChanged)
