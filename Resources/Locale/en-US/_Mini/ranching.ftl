@@ -26,3 +26,7 @@ ranching-scan-next-lay = Next egg in {$seconds} s
 ranching-incubator-busy = The incubator is already occupied.
 ranching-incubator-placed = Egg placed. It will hatch in {$seconds} s.
 ranching-incubator-hatched = Something hatches in the incubator!
+
+ranching-scanner-title = Ranch scanner
+ranching-scan-evolutions = Evolution: {$list}
+ranching-scan-any-egg = any egg

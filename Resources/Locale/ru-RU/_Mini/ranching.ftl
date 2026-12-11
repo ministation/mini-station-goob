@@ -364,3 +364,7 @@ ranching-scan-next-lay = Следующее яйцо через {$seconds} с
 ranching-incubator-busy = Инкубатор уже занят.
 ranching-incubator-placed = Яйцо внутри. Вылупится через {$seconds} с.
 ranching-incubator-hatched = В инкубаторе что-то вылупилось!
+
+ranching-scanner-title = Сканер курицы
+ranching-scan-evolutions = Эволюция: {$list}
+ranching-scan-any-egg = любое яйцо
