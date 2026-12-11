@@ -51,6 +51,13 @@ public sealed partial class EggRecipePrototype : IPrototype
     public HashSet<ProtoId<TagPrototype>>? FoodTagsRequired;
 
     /// <summary>
+    /// Concrete food prototypes the hen has to have eaten to lay this egg.
+    /// Preferred over <see cref="FoodTagsRequired"/> so recipes can point at real in-game items.
+    /// </summary>
+    [DataField]
+    public List<EntProtoId>? FoodRequired;
+
+    /// <summary>
     /// Reagents that have to be in the hen's bloodstream.
     /// </summary>
     [DataField]

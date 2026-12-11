@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
-# which hen lays which egg
+# Which hen lays which egg. Food is real in-game produce, see food.yml ids.
 
 - type: eggRecipe
   id: WhiteEgg
@@ -25,8 +25,8 @@
   - MobIxworthHen
   noSpecialFoodRequiredChickens:
   - MobIxworthHen
-  foodTagsRequired:
-  - Tomato
+  foodRequired:
+  - FoodTomato
   happinessRequired: 15
 
 - type: eggRecipe
@@ -37,8 +37,8 @@
   - MobSilkieHen
   noSpecialFoodRequiredChickens:
   - MobSilkieHen
-  foodTagsRequired:
-  - Apple
+  foodRequired:
+  - FoodApple
   happinessRequired: 15
 
 - type: eggRecipe
@@ -49,8 +49,8 @@
   - MobSilkieWhiteHen
   noSpecialFoodRequiredChickens:
   - MobSilkieWhiteHen
-  foodTagsRequired:
-  - MethApple
+  foodRequired:
+  - FoodAmbrosiaDeus
   happinessRequired: 15
 
 - type: eggRecipe
@@ -61,8 +61,8 @@
   - MobSilkieBlackHen
   noSpecialFoodRequiredChickens:
   - MobSilkieBlackHen
-  foodTagsRequired:
-  - DeliciousLookingApple
+  foodRequired:
+  - FoodGoldenApple
   happinessRequired: 15
 
 - type: eggRecipe
@@ -73,8 +73,8 @@
   - MobSelkieHen
   noSpecialFoodRequiredChickens:
   - MobSelkieHen
-  foodTagsRequired:
-  - Fish
+  foodRequired:
+  - FoodMeatFish
   happinessRequired: 20
 
 - type: eggRecipe
@@ -85,8 +85,8 @@
   - MobSnowHen
   noSpecialFoodRequiredChickens:
   - MobSnowHen
-  foodTagsRequired:
-  - Chilly
+  foodRequired:
+  - FoodChillyPepper
   happinessRequired: 20
 
 - type: eggRecipe
@@ -97,8 +97,8 @@
   - MobSpicyHen
   noSpecialFoodRequiredChickens:
   - MobSpicyHen
-  foodTagsRequired:
-  - Chili
+  foodRequired:
+  - FoodChiliPepper
   happinessRequired: 15
 
 - type: eggRecipe
@@ -109,8 +109,8 @@
   - MobPigeonHen
   noSpecialFoodRequiredChickens:
   - MobPigeonHen
-  foodTagsRequired:
-  - Peas
+  foodRequired:
+  - FoodWorldPeas
   weight: 5
   happinessRequired: 15
 
@@ -122,8 +122,8 @@
   - MobCandyHen
   noSpecialFoodRequiredChickens:
   - MobCandyHen
-  foodTagsRequired:
-  - Sugar
+  foodRequired:
+  - Sugarcane
   happinessRequired: 20
 
 - type: eggRecipe
@@ -134,8 +134,8 @@
   - MobClownHen
   noSpecialFoodRequiredChickens:
   - MobClownHen
-  foodTagsRequired:
-  - Banana
+  foodRequired:
+  - FoodBanana
   weight: 5
   happinessRequired: 60
 
@@ -154,8 +154,8 @@
   - MobGlassHen
   noSpecialFoodRequiredChickens:
   - MobGlassHen
-  foodTagsRequired:
-  - ClearCorn
+  foodRequired:
+  - FoodCorn
   happinessRequired: 15
 
 - type: eggRecipe
@@ -166,8 +166,8 @@
   - MobRaptorHen
   noSpecialFoodRequiredChickens:
   - MobRaptorHen
-  foodTagsRequired:
-  - Meat
+  foodRequired:
+  - FoodMeat
   happinessRequired: 15
 
 - type: eggRecipe
@@ -178,8 +178,8 @@
   - MobOnagadoriHen
   noSpecialFoodRequiredChickens:
   - MobOnagadoriHen
-  foodTagsRequired:
-  - Peanut
+  foodRequired:
+  - FoodPeaPod
   happinessRequired: 15
 
 - type: eggRecipe
@@ -190,8 +190,8 @@
   - MobWizardHen
   noSpecialFoodRequiredChickens:
   - MobWizardHen
-  foodTagsRequired:
-  - MagicMushroom
+  foodRequired:
+  - FoodFlyAmanita
   weight: 5
   happinessRequired: 15
 
@@ -203,8 +203,8 @@
   - MobSynthHen
   noSpecialFoodRequiredChickens:
   - MobSynthHen
-  foodTagsRequired:
-  - SynthMeat
+  foodRequired:
+  - FoodMeatPlant
   weight: 5
   happinessRequired: 15
 
@@ -216,8 +216,8 @@
   - MobMimeHen
   noSpecialFoodRequiredChickens:
   - MobMimeHen
-  foodTagsRequired:
-  - Mimana
+  foodRequired:
+  - FoodMimana
   weight: 10
   happinessRequired: 15
 
@@ -229,8 +229,8 @@
   - MobBalloonHen
   noSpecialFoodRequiredChickens:
   - MobBalloonHen
-  foodTagsRequired:
-  - BalloonMelon
+  foodRequired:
+  - FoodWatermelon
   happinessRequired: 15
 
 - type: eggRecipe
@@ -241,8 +241,8 @@
   - MobRobotHen
   noSpecialFoodRequiredChickens:
   - MobRobotHen
-  foodTagsRequired:
-  - SynthMeat
+  foodRequired:
+  - FoodMeatPlant
   weight: 10
   happinessRequired: 15
 
@@ -254,8 +254,8 @@
   - MobKnightHen
   noSpecialFoodRequiredChickens:
   - MobKnightHen
-  foodTagsRequired:
-  - SteelWheat
+  foodRequired:
+  - WheatBushel
   weight: 10
   happinessRequired: 15
 
@@ -267,8 +267,8 @@
   - MobStoneHen
   noSpecialFoodRequiredChickens:
   - MobStoneHen
-  foodTagsRequired:
-  - ClearCorn
+  reagentsRequired:
+    THC: 0.01
   weight: 10
   happinessRequired: 15
 
@@ -280,8 +280,8 @@
   - MobCockatriceHen
   noSpecialFoodRequiredChickens:
   - MobCockatriceHen
-  foodTagsRequired:
-  - LizardTail
+  foodRequired:
+  - FoodMeatLizard
   weight: 10
   happinessRequired: 15
 
@@ -293,8 +293,8 @@
   - MobVoidHen
   noSpecialFoodRequiredChickens:
   - MobVoidHen
-  foodTagsRequired:
-  - Eggplant
+  foodRequired:
+  - FoodEggplant
   happinessRequired: 50
 
 - type: eggRecipe
@@ -345,11 +345,4 @@
   requiredChicken:
   - MobGoldenHen
   happinessRequired: 70
-
-- type: eggRecipe
-  id: BrownEggBrown
-  egg: BrownEgg
-  requiredChicken:
-  - MobBrownHen
-  happinessRequired: 15
 

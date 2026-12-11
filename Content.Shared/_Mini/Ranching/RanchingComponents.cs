@@ -41,26 +41,32 @@ public sealed partial class HappinessComponent : Component
 }
 
 /// <summary>
-/// Food with any of these tags makes the animal happier.
+/// Food with any of these prototypes (or tags) makes the animal happier.
 /// </summary>
 [RegisterComponent]
 public sealed partial class FavoriteFoodComponent : Component
 {
-    [DataField(required: true)]
-    public HashSet<ProtoId<TagPrototype>> Tag = new();
+    [DataField]
+    public HashSet<ProtoId<TagPrototype>>? Tag;
+
+    [DataField]
+    public List<EntProtoId>? Food;
 
     [DataField]
     public int Amount = 30;
 }
 
 /// <summary>
-/// Remembers which tags the animal has eaten since it last ate, used to pick an egg recipe.
+/// Remembers which food the animal has eaten since the last time it ate, used to pick an egg recipe.
 /// </summary>
 [RegisterComponent]
 public sealed partial class MostRecentlyEatenFoodTagsComponent : Component
 {
     [DataField]
     public HashSet<ProtoId<TagPrototype>> Tag = new();
+
+    [DataField]
+    public HashSet<EntProtoId> Food = new();
 }
 
 /// <summary>

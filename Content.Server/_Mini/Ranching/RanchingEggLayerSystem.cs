@@ -104,18 +104,26 @@ public sealed partial class RanchingEggLayerSystem : EntitySystem
             if (recipe.ReagentsRequired is not null && !HasRequiredReagent(uid, recipe))
                 continue;
 
-            if (recipe.FoodTagsRequired is null)
+            var noFoodRequired = recipe.NoSpecialFoodRequiredChickens is not null &&
+                                 recipe.NoSpecialFoodRequiredChickens.Contains(protoId);
+
+            if (recipe.FoodRequired is null && recipe.FoodTagsRequired is null)
             {
                 LayEgg(uid, layer, recipe, eaten);
                 return true;
             }
 
-            var noFoodRequired = recipe.NoSpecialFoodRequiredChickens is not null &&
-                                 recipe.NoSpecialFoodRequiredChickens.Contains(protoId);
+            if (noFoodRequired)
+            {
+                LayEgg(uid, layer, recipe, eaten);
+                return true;
+            }
 
-            var ateRequiredFood = eaten.Tag.Overlaps(recipe.FoodTagsRequired);
+            var ateRequiredFood =
+                (recipe.FoodRequired is not null && eaten.Food.Overlaps(recipe.FoodRequired)) ||
+                (recipe.FoodTagsRequired is not null && eaten.Tag.Overlaps(recipe.FoodTagsRequired));
 
-            if (!noFoodRequired && !ateRequiredFood)
+            if (!ateRequiredFood)
                 continue;
 
             LayEgg(uid, layer, recipe, eaten);

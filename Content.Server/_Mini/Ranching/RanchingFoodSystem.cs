@@ -41,10 +41,18 @@ public sealed partial class RanchingFoodSystem : EntitySystem
             eaten.Tag.Add(tag);
         }
 
+        if (MetaData(food).EntityPrototype is { } proto)
+            eaten.Food.Add(proto.ID);
+
         if (!TryComp<FavoriteFoodComponent>(user, out var favorite))
             return;
 
-        if (!_tag.HasAnyTag(food.Comp, favorite.Tag))
+        var likedByTag = favorite.Tag is not null && _tag.HasAnyTag(food.Comp, favorite.Tag);
+        var likedByProto = favorite.Food is not null &&
+                           MetaData(food).EntityPrototype is { } foodProto &&
+                           favorite.Food.Contains(foodProto.ID);
+
+        if (!likedByTag && !likedByProto)
             return;
 
         _happiness.ChangeHappiness((user, EnsureComp<HappinessComponent>(user)), favorite.Amount);

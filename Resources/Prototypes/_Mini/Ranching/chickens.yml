@@ -130,8 +130,8 @@
     - MobWhiteHen
     - MobWhiteRooster
   - type: FavoriteFood
-    tag:
-    - Rice
+    food:
+    - RiceBushel
 
 - type: entity
   parent: BaseMobRanchHen
@@ -212,8 +212,8 @@
     - MobBrownHen
     - MobBrownRooster
   - type: FavoriteFood
-    tag:
-    - Chili
+    food:
+    - FoodChiliPepper
 
 - type: entity
   parent: BaseMobRanchHen
@@ -296,8 +296,8 @@
     - MobIxworthHen
     - MobIxworthRooster
   - type: FavoriteFood
-    tag:
-    - Tomato
+    food:
+    - FoodTomato
 
 - type: entity
   parent: BaseMobRanchHen
@@ -378,8 +378,8 @@
     - MobSilkieHen
     - MobSilkieRooster
   - type: FavoriteFood
-    tag:
-    - SynthMeat
+    food:
+    - FoodMeatPlant
 
 - type: entity
   parent: BaseMobRanchHen
@@ -460,8 +460,8 @@
     - MobSilkieWhiteHen
     - MobSilkieWhiteRooster
   - type: FavoriteFood
-    tag:
-    - SynthMeat
+    food:
+    - FoodMeatPlant
 
 - type: entity
   parent: BaseMobRanchHen
@@ -542,8 +542,8 @@
     - MobSilkieBlackHen
     - MobSilkieBlackRooster
   - type: FavoriteFood
-    tag:
-    - DeliciousLookingApple
+    food:
+    - FoodGoldenApple
 
 - type: entity
   parent: BaseMobRanchHen
@@ -627,8 +627,8 @@
     - MobSelkieHen
     - MobSelkieRooster
   - type: FavoriteFood
-    tag:
-    - Fish
+    food:
+    - FoodMeatFish
 
 - type: entity
   parent: BaseMobRanchHen
@@ -712,8 +712,8 @@
     - MobSnowHen
     - MobSnowRooster
   - type: FavoriteFood
-    tag:
-    - Chilly
+    food:
+    - FoodChillyPepper
 
 - type: entity
   parent: BaseMobRanchHen
@@ -797,8 +797,8 @@
     - MobSpicyHen
     - MobSpicyRooster
   - type: FavoriteFood
-    tag:
-    - Chili
+    food:
+    - FoodChiliPepper
 
 - type: entity
   parent: BaseMobRanchHen
@@ -895,8 +895,8 @@
     - MobPigeonHen
     - MobPigeonRooster
   - type: FavoriteFood
-    tag:
-    - Peas
+    food:
+    - FoodWorldPeas
 
 - type: entity
   parent: BaseMobRanchHen
@@ -980,8 +980,8 @@
     - MobCandyHen
     - MobCandyRooster
   - type: FavoriteFood
-    tag:
-    - Sugar
+    food:
+    - Sugarcane
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1065,8 +1065,8 @@
     - MobGoldenHen
     - MobGoldenRooster
   - type: FavoriteFood
-    tag:
-    - ClearCorn
+    food:
+    - FoodCorn
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1147,8 +1147,8 @@
     - MobClownHen
     - MobClownRooster
   - type: FavoriteFood
-    tag:
-    - Banana
+    food:
+    - FoodBanana
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1232,8 +1232,8 @@
     - MobCluwneHen
     - MobCluwneRooster
   - type: FavoriteFood
-    tag:
-    - Banana
+    food:
+    - FoodBanana
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1317,8 +1317,8 @@
     - MobGlassHen
     - MobGlassRooster
   - type: FavoriteFood
-    tag:
-    - Rice
+    food:
+    - RiceBushel
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1401,8 +1401,8 @@
     - MobRaptorHen
     - MobRaptorRooster
   - type: FavoriteFood
-    tag:
-    - Nugget
+    food:
+    - FoodMeat
   - type: Tameable
     faction: ChickenTamed
 
@@ -1499,8 +1499,8 @@
     - MobOnagadoriHen
     - MobOnagadoriRooster
   - type: FavoriteFood
-    tag:
-    - Peanut
+    food:
+    - FoodPeaPod
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1581,8 +1581,8 @@
     - MobWizardHen
     - MobWizardRooster
   - type: FavoriteFood
-    tag:
-    - MagicMushroom
+    food:
+    - FoodFlyAmanita
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1679,8 +1679,8 @@
     - MobSynthHen
     - MobSynthRooster
   - type: FavoriteFood
-    tag:
-    - SynthMeat
+    food:
+    - FoodMeatPlant
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1761,8 +1761,8 @@
     - MobMimeHen
     - MobMimeRooster
   - type: FavoriteFood
-    tag:
-    - Mimana
+    food:
+    - FoodMimana
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1843,8 +1843,8 @@
     - MobBalloonHen
     - MobBalloonRooster
   - type: FavoriteFood
-    tag:
-    - BalloonMelon
+    food:
+    - FoodWatermelon
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1925,8 +1925,8 @@
     - MobRobotHen
     - MobRobotRooster
   - type: FavoriteFood
-    tag:
-    - SynthMeat
+    food:
+    - FoodMeatPlant
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2007,8 +2007,8 @@
     - MobKnightHen
     - MobKnightRooster
   - type: FavoriteFood
-    tag:
-    - SteelWheat
+    food:
+    - WheatBushel
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2092,8 +2092,8 @@
     - MobStoneHen
     - MobStoneRooster
   - type: FavoriteFood
-    tag:
-    - Rice
+    food:
+    - RiceBushel
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2178,8 +2178,8 @@
     - MobCockatriceHen
     - MobCockatriceRooster
   - type: FavoriteFood
-    tag:
-    - LizardTail
+    food:
+    - FoodMeatLizard
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2268,8 +2268,8 @@
     - MobVoidHen
     - MobVoidRooster
   - type: FavoriteFood
-    tag:
-    - Eggplant
+    food:
+    - FoodEggplant
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2350,8 +2350,8 @@
     - MobDreamHen
     - MobDreamRooster
   - type: FavoriteFood
-    tag:
-    - DeliciousLookingApple
+    food:
+    - FoodGoldenApple
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2432,8 +2432,8 @@
     - MobPoultrygeistHen
     - MobPoultrygeistRooster
   - type: FavoriteFood
-    tag:
-    - Chili
+    food:
+    - FoodChiliPepper
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2514,8 +2514,8 @@
     - MobPhoenixHen
     - MobPhoenixRooster
   - type: FavoriteFood
-    tag:
-    - Chili
+    food:
+    - FoodChiliPepper
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2599,8 +2599,8 @@
     - MobDragonHen
     - MobDragonRooster
   - type: FavoriteFood
-    tag:
-    - Ore
+    food:
+    - FoodMeat
 
 - type: entity
   parent: BaseMobRanchHen
