@@ -113,12 +113,9 @@ public abstract partial class JobListingsSystem : EntitySystem
         // Серверная валидация завершения контракта: событие поднимается уже после начисления
         // репутации, поэтому содержит итоговый рейтинг набора, а не данные от клиента.
         var completed = new SideJobCompletedEvent(
-            sideJob,
             sideJobPrototype,
             mind,
-            jobBoard.Comp.Reputation,
-            GetReputationLevel(jobBoard),
-            jobBoard.Comp.JobsCompleted);
+            GetReputationLevel(jobBoard));
         RaiseLocalEvent(jobBoard, ref completed);
 
         Del(sideJob);
@@ -476,12 +473,9 @@ public record struct SideJobClaimedEvent(EntityUid SideJob);
 /// </summary>
 [ByRefEvent]
 public record struct SideJobCompletedEvent(
-    EntityUid SideJob,
     EntProtoId SideJobPrototype,
     EntityUid Mind,
-    int Reputation,
-    int ReputationLevel,
-    int JobsCompleted);
+    int ReputationLevel);
 
 /// <summary>
 /// Raised on an uplink's pre-established remote when a job board is created.

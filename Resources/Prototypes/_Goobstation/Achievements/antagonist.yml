@@ -290,4 +290,3 @@
   condition: !type:FinalContractCompletedCondition
     contracts:
     - CallInSyndicateSideJob
-    minimumReputation: 10000

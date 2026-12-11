@@ -11,22 +11,15 @@ namespace Content.Goobstation.Server.Achievements.Conditions;
 
 /// <summary>
 /// Срабатывает, когда игрок завершает финальный контракт набора и достигает
-/// максимальной репутации этого набора.
+/// максимального рейтинга этого набора.
 /// </summary>
 public sealed partial class FinalContractCompletedCondition : AchievementCondition
 {
     /// <summary>
-    /// Первое условие: прототипы контрактов, завершение которых засчитывается.
+    /// Прототипы контрактов, завершение которых засчитывается.
     /// </summary>
     [DataField(required: true)]
     public List<EntProtoId> Contracts = new();
-
-    /// <summary>
-    /// Второе условие: минимальная репутация, которая должна быть достигнута
-    /// после завершения контракта.
-    /// </summary>
-    [DataField]
-    public int MinimumReputation = 10000;
 }
 
 public sealed partial class FinalContractCompletedConditionSystem : AchievementConditionSystem<FinalContractCompletedCondition>
@@ -46,14 +39,14 @@ public sealed partial class FinalContractCompletedConditionSystem : AchievementC
         if (Entries.Count == 0 || !_mindQuery.TryComp(args.Mind, out var mind))
             return;
 
+        // Достижение открывается только при максимальном рейтинге набора.
+        if (args.ReputationLevel < ent.Comp.ReputationLevels.Count)
+            return;
+
         foreach (var (proto, condition) in Entries)
         {
-            // Первое условие — завершён именно финальный контракт набора.
+            // Завершён именно финальный контракт набора.
             if (!condition.Contracts.Contains(args.SideJobPrototype))
-                continue;
-
-            // Второе условие — достигнута максимальная репутация набора.
-            if (args.Reputation < condition.MinimumReputation)
                 continue;
 
             // Предпочитаем сущность игрока: так проверяются Requirements достижения.
