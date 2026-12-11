@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
+# Ранчинг в сервисной ветке R&D, слева от «Гидропоники» (0,10).
+
 - type: technology
   id: RanchingTech
   name: research-technology-ranching-name
@@ -15,3 +17,4 @@
   recipeUnlocks:
   - RanchScanner
   - RanchIncubator
+  position: -1,10
