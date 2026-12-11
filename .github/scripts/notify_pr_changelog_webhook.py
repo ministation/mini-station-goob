@@ -17,6 +17,9 @@ ENTRY_RE = re.compile(
 )
 VIDEO_URL_RE = re.compile(r"https?://[^\s<>()]+\.mp4\b", re.I)
 VIDEO_MAX_BYTES = 9 * 1024 * 1024
+# Only fetch attachments from our own host: PR body is user-controlled and this
+# job runs with the webhook secret, so arbitrary URLs would be an SSRF hole.
+VIDEO_HOSTS = ("ministation.ru", "www.ministation.ru")
 
 EMOJI = {
     "add": ":new:",
@@ -91,6 +94,11 @@ def find_video_url(body: str):
     body = COMMENT_RE.sub("", body or "")
     match = VIDEO_URL_RE.search(body)
     return match.group(0) if match else None
+
+
+def is_trusted_video_url(url: str) -> bool:
+    parsed = urllib.parse.urlparse(url)
+    return parsed.scheme == "https" and parsed.hostname in VIDEO_HOSTS
 
 
 def download_video(url: str, ua: str):
@@ -185,7 +193,7 @@ def main():
         embed = payload_obj["embeds"][0]
         embed["description"] = (embed["description"] + f"\n\nВидео: {video_url}")[:4096]
 
-    if video_url:
+    if video_url and is_trusted_video_url(video_url):
         video = None
         try:
             video = download_video(video_url, ua)
