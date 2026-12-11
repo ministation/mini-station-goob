@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Text;
-using System.Text.RegularExpressions;
 using Content.Client._Mini.RoundIntro;
 using Content.Client.Gameplay;
 using Content.Shared.CCVar;
@@ -14,14 +13,16 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
+using Robust.Shared.Maths;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Client._Mini.RoundEnd;
 
 /// <summary>
 ///     Plays a short cinematic when the round ends: the round intro screen with the result of the round,
 ///     followed by a Star Wars style crawl of what happened. The regular round end summary window is
-///     opened underneath as usual and is revealed once the crawl fades away.
+///     not opened: the cinematic replaces it.
 /// </summary>
 public sealed class RoundEndCinematicUIController : UIController
 {
@@ -46,6 +47,7 @@ public sealed class RoundEndCinematicUIController : UIController
     }
 
     private readonly List<string> _paragraphs = new();
+    private readonly List<List<CrawlRun>> _styledParagraphs = new();
     private Phase _phase;
     private float _phaseElapsed;
     private float _totalElapsed;
@@ -68,16 +70,20 @@ public sealed class RoundEndCinematicUIController : UIController
         _state.OnStateChanged += OnStateChanged;
     }
 
+    /// <summary>
+    ///     Whether the next round end is shown as a cinematic instead of the regular summary window.
+    /// </summary>
+    internal bool WillPlay()
+    {
+        return _configuration.GetCVar(CCVars.RoundEndCinematic)
+            && !_configuration.GetCVar(CCVars.ReducedMotion);
+    }
+
     private void OnRoundEnd(RoundEndMessageEvent ev, EntitySessionEventArgs args)
     {
-        if (!_configuration.GetCVar(CCVars.RoundEndCinematic)
-            || _configuration.GetCVar(CCVars.ReducedMotion))
-        {
+        if (!WillPlay())
             return;
-        }
 
-        // The summary window is opened by ClientGameTicker on the same event, so the cinematic is created
-        // on the next frame to make sure it stays on top of it.
         _pending = ev;
     }
 
@@ -146,6 +152,8 @@ public sealed class RoundEndCinematicUIController : UIController
         var content = BuildContent(ev);
         _paragraphs.Clear();
         _paragraphs.AddRange(content.Crawl);
+        _styledParagraphs.Clear();
+        _styledParagraphs.AddRange(content.StyledCrawl);
 
         _phase = Phase.Title;
         _phaseElapsed = 0f;
@@ -206,7 +214,7 @@ public sealed class RoundEndCinematicUIController : UIController
             Opacity = instant ? 1f : 0f,
         };
         crawl.SkipRequested += OnSkipRequested;
-        crawl.SetContent(_paragraphs);
+        crawl.SetContent(_styledParagraphs);
 
         UIManager.RootControl.AddChild(crawl);
         LayoutContainer.SetAnchorPreset(crawl, LayoutContainer.LayoutPreset.Wide);
@@ -305,6 +313,7 @@ public sealed class RoundEndCinematicUIController : UIController
         }
 
         _paragraphs.Clear();
+        _styledParagraphs.Clear();
         _phase = Phase.Idle;
         _phaseElapsed = 0f;
         _totalElapsed = 0f;
@@ -327,29 +336,29 @@ public sealed class RoundEndCinematicUIController : UIController
         string Title,
         string? Subtitle,
         string? Detail,
-        List<string> Crawl);
+        List<string> Crawl,
+        List<List<CrawlRun>> StyledCrawl);
 
     internal static CinematicContent BuildContent(RoundEndMessageEvent ev)
     {
-        var textLines = new List<string>();
+        var textParagraphs = new List<List<CrawlRun>>();
         string? headline = null;
 
-        foreach (var rawLine in StripMarkup(ev.RoundEndText).Split('\n'))
+        foreach (var paragraph in ParseCrawl(ev.RoundEndText))
         {
-            var line = CollapseWhitespace(rawLine);
-            if (line.Length == 0)
+            if (paragraph.Count == 0)
             {
-                if (textLines.Count > 0 && textLines[^1].Length > 0)
-                    textLines.Add(string.Empty);
+                if (textParagraphs.Count > 0 && textParagraphs[^1].Count > 0)
+                    textParagraphs.Add(new List<CrawlRun>());
                 continue;
             }
 
-            headline ??= line;
-            textLines.Add(line);
+            headline ??= CrawlRuns.PlainText(paragraph);
+            textParagraphs.Add(paragraph);
         }
 
-        while (textLines.Count > 0 && textLines[^1].Length == 0)
-            textLines.RemoveAt(textLines.Count - 1);
+        while (textParagraphs.Count > 0 && textParagraphs[^1].Count == 0)
+            textParagraphs.RemoveAt(textParagraphs.Count - 1);
 
         var gamemode = CollapseWhitespace(ev.GamemodeTitle);
         var details = Loc.GetString("mini-round-end-cinematic-details",
@@ -361,13 +370,12 @@ public sealed class RoundEndCinematicUIController : UIController
         if (title.Length == 0)
             title = Loc.GetString("mini-round-end-cinematic-round-over");
 
-        var paragraphs = new List<string>();
+        var crawl = new List<List<CrawlRun>>();
         if (gamemode.Length > 0)
-            paragraphs.Add(gamemode.ToUpperInvariant());
-        paragraphs.Add(details.ToUpperInvariant());
-        paragraphs.Add(string.Empty);
-        foreach (var line in textLines)
-            paragraphs.Add(line.ToUpperInvariant());
+            crawl.Add(Plain(gamemode.ToUpperInvariant()));
+        crawl.Add(Plain(details.ToUpperInvariant()));
+        crawl.Add(new List<CrawlRun>());
+        crawl.AddRange(textParagraphs);
 
         var antags = 0;
         var observers = 0;
@@ -381,35 +389,136 @@ public sealed class RoundEndCinematicUIController : UIController
 
         if (antags > 0 || observers > 0)
         {
-            paragraphs.Add(string.Empty);
-            paragraphs.Add(Loc.GetString("mini-round-end-cinematic-stats",
+            crawl.Add(new List<CrawlRun>());
+            crawl.Add(Plain(Loc.GetString("mini-round-end-cinematic-stats",
                 ("antags", antags.ToString()),
                 ("observers", observers.ToString()),
-                ("players", ev.PlayerCount.ToString())).ToUpperInvariant());
+                ("players", ev.PlayerCount.ToString())).ToUpperInvariant()));
         }
 
-        paragraphs.Add(string.Empty);
-        paragraphs.Add(Loc.GetString("mini-round-end-cinematic-footer").ToUpperInvariant());
+        crawl.Add(new List<CrawlRun>());
+        crawl.Add(Plain(Loc.GetString("mini-round-end-cinematic-footer").ToUpperInvariant()));
+
+        var crawlText = new List<string>(crawl.Count);
+        foreach (var paragraph in crawl)
+            crawlText.Add(CrawlRuns.PlainText(paragraph));
 
         return new CinematicContent(
             title.ToUpperInvariant(),
             gamemode.Length > 0 ? gamemode.ToUpperInvariant() : null,
             details.ToUpperInvariant(),
-            paragraphs);
+            crawlText,
+            crawl);
     }
 
-    internal static string StripMarkup(string text)
+    private static List<CrawlRun> Plain(string text)
     {
-        if (string.IsNullOrEmpty(text))
-            return string.Empty;
-
-        return EscapedBracketRegex.Replace(MarkupRegex.Replace(text, string.Empty), "$1");
+        return text.Length == 0
+            ? new List<CrawlRun>()
+            : new List<CrawlRun> { new(text, null) };
     }
 
-    // Plain Regex instances: [GeneratedRegex] subclasses RegexRunner, which the content sandbox forbids.
-    private static readonly Regex MarkupRegex = new(@"(?<!\\)\[[^\[\]\n]*\]", RegexOptions.Compiled);
-    private static readonly Regex EscapedBracketRegex = new(@"\\([\[\]])", RegexOptions.Compiled);
+    /// <summary>
+    ///     Parses the round end text into paragraphs of colored runs: the colors authored in the text are
+    ///     kept, everything else is normalized to upper case with single spaces.
+    /// </summary>
+    private static List<List<CrawlRun>> ParseCrawl(string text)
+    {
+        var paragraphs = new List<List<CrawlRun>>();
+        var paragraph = new List<CrawlRun>();
+        var run = new StringBuilder();
+        var colors = new Stack<Color?>();
+        Color? runColor = null;
+        var pendingSpace = false;
 
+        void FlushRun()
+        {
+            if (run.Length == 0)
+                return;
+
+            CrawlRuns.Append(paragraph, new CrawlRun(run.ToString(), runColor));
+            run.Clear();
+        }
+
+        void FlushParagraph()
+        {
+            FlushRun();
+            paragraphs.Add(paragraph);
+            paragraph = new List<CrawlRun>();
+            pendingSpace = false;
+        }
+
+        void AppendText(string value)
+        {
+            foreach (var ch in value)
+            {
+                if (ch == '\n')
+                {
+                    FlushParagraph();
+                    continue;
+                }
+
+                if (char.IsWhiteSpace(ch))
+                {
+                    if (paragraph.Count > 0 || run.Length > 0)
+                        pendingSpace = true;
+                    continue;
+                }
+
+                if (pendingSpace)
+                {
+                    run.Append(' ');
+                    pendingSpace = false;
+                }
+
+                run.Append(char.ToUpperInvariant(ch));
+            }
+        }
+
+        foreach (var node in FormattedMessage.FromMarkupPermissive(text))
+        {
+            if (node.IsPlainText)
+            {
+                AppendText(node.Value.StringValue ?? string.Empty);
+                continue;
+            }
+
+            if (node.Name != "color")
+                continue;
+
+            FlushRun();
+            if (node.Closing)
+            {
+                if (colors.Count > 0)
+                    colors.Pop();
+                runColor = colors.Count > 0 ? colors.Peek() : null;
+            }
+            else
+            {
+                runColor = ResolveColor(node);
+                colors.Push(runColor);
+            }
+        }
+
+        FlushParagraph();
+        return paragraphs;
+    }
+
+    private static Color? ResolveColor(MarkupNode node)
+    {
+        if (node.Value.TryGetColor(out var color))
+            return color;
+
+        if (node.Value.TryGetString(out var value))
+        {
+            if (Color.TryFromName(value, out var named))
+                return named;
+            if (Color.TryFromHex(value, out var hex))
+                return hex;
+        }
+
+        return null;
+    }
     private static string CollapseWhitespace(string text)
     {
         if (string.IsNullOrEmpty(text))

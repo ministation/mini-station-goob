@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Client._Mini.RoundEnd;
 using Content.Client.GameTicking.Managers;
 using Content.Shared.GameTicking;
 using Content.Shared.Input;
@@ -39,6 +40,10 @@ public sealed class RoundEndSummaryUIController : UIController,
 
     public void OpenRoundEndSummaryWindow(RoundEndMessageEvent message)
     {
+        // Mini: the round end cinematic replaces the summary window, so nothing is opened over it.
+        if (UIManager.GetUIController<RoundEndCinematicUIController>().WillPlay())
+            return;
+
         // Don't open duplicate windows (mainly for replays).
         if (_window?.RoundId == message.RoundId)
             return;

@@ -14,6 +14,47 @@ using Robust.Shared.Maths;
 namespace Content.Client._Mini.RoundEnd;
 
 /// <summary>
+///     A piece of crawl text with the color it was authored with in the round end text.
+///     A null color means the default crawl color.
+/// </summary>
+internal readonly record struct CrawlRun(string Text, Color? Color);
+
+/// <summary>
+///     Helpers shared by the crawl layout and the round end cinematic content builder.
+/// </summary>
+internal static class CrawlRuns
+{
+    public static void Append(List<CrawlRun> runs, CrawlRun run)
+    {
+        if (run.Text.Length == 0)
+            return;
+
+        if (runs.Count > 0 && runs[^1].Color == run.Color)
+        {
+            var last = runs[^1];
+            runs[^1] = last with { Text = string.Concat(last.Text, run.Text) };
+        }
+        else
+        {
+            runs.Add(run);
+        }
+    }
+
+    public static string PlainText(List<CrawlRun> runs)
+    {
+        if (runs.Count == 0)
+            return string.Empty;
+        if (runs.Count == 1)
+            return runs[0].Text;
+
+        var builder = new StringBuilder();
+        foreach (var run in runs)
+            builder.Append(run.Text);
+        return builder.ToString();
+    }
+}
+
+/// <summary>
 ///     Star Wars style opening crawl for the round end summary: the text drifts from the bottom of the
 ///     screen towards the horizon, shrinking and fading out on the way.
 /// </summary>
@@ -40,9 +81,10 @@ public sealed class RoundEndCrawlControl : Control
     private const float EndPadding = 0.8f;
     private const int MaxLines = 90;
 
-    private readonly List<string> _lines = new();
+    private readonly List<List<CrawlRun>> _lines = new();
     private readonly List<float> _lineWidths = new();
-    private readonly List<string> _source = new();
+    private readonly List<string> _lineTexts = new();
+    private readonly List<List<CrawlRun>> _source = new();
 
     private FontResource? _bold;
     private FontResource? _regular;
@@ -64,7 +106,7 @@ public sealed class RoundEndCrawlControl : Control
 
     public bool Finished => _elapsed >= _duration;
 
-    internal IReadOnlyList<string> Lines => _lines;
+    internal IReadOnlyList<string> Lines => _lineTexts;
 
     public RoundEndCrawlControl()
     {
@@ -77,10 +119,11 @@ public sealed class RoundEndCrawlControl : Control
             _regular = regular;
     }
 
-    public void SetContent(IReadOnlyList<string> paragraphs)
+    internal void SetContent(IReadOnlyList<List<CrawlRun>> paragraphs)
     {
         _source.Clear();
-        _source.AddRange(paragraphs);
+        foreach (var paragraph in paragraphs)
+            _source.Add(new List<CrawlRun>(paragraph));
         _elapsed = 0f;
         _layoutDirty = true;
         EnsureLayout();
@@ -120,6 +163,7 @@ public sealed class RoundEndCrawlControl : Control
         _layoutDirty = false;
         _lines.Clear();
         _lineWidths.Clear();
+        _lineTexts.Clear();
 
         if (_bold == null)
             return;
@@ -142,23 +186,22 @@ public sealed class RoundEndCrawlControl : Control
         var truncated = false;
         foreach (var paragraph in _source)
         {
-            if (string.IsNullOrWhiteSpace(paragraph))
+            if (paragraph.Count == 0)
             {
                 if (!truncated)
-                    AddLine(string.Empty, uiScale);
+                    AddLine(new List<CrawlRun>(), uiScale);
+                continue;
             }
-            else
-            {
-                foreach (var line in Wrap(paragraph.Trim(), font, uiScale))
-                {
-                    if (_lines.Count >= MaxLines - 1)
-                    {
-                        truncated = true;
-                        break;
-                    }
 
-                    AddLine(line, uiScale);
+            foreach (var line in Wrap(paragraph, uiScale))
+            {
+                if (_lines.Count >= MaxLines - 1)
+                {
+                    truncated = true;
+                    break;
                 }
+
+                AddLine(line, uiScale);
             }
 
             if (truncated || _lines.Count >= MaxLines - 1)
@@ -169,7 +212,7 @@ public sealed class RoundEndCrawlControl : Control
         }
 
         if (truncated)
-            AddLine("...", uiScale);
+            AddLine(new List<CrawlRun> { new("...", null) }, uiScale);
 
         var travel = MathF.Log(1f / FadeEndScale) / ScaleDecay - EntryOffset;
         _speed = _lineGap / LineIntervalTarget;
@@ -184,10 +227,12 @@ public sealed class RoundEndCrawlControl : Control
         _elapsed = MathF.Min(_elapsed, _duration);
     }
 
-    private void AddLine(string line, float uiScale)
+    private void AddLine(List<CrawlRun> line, float uiScale)
     {
+        var text = CrawlRuns.PlainText(line);
         _lines.Add(line);
-        _lineWidths.Add(MeasureWidth(line, uiScale));
+        _lineWidths.Add(MeasureWidth(text, uiScale));
+        _lineTexts.Add(text);
     }
 
     private float MeasureWidth(string text, float uiScale)
@@ -206,71 +251,137 @@ public sealed class RoundEndCrawlControl : Control
         return width;
     }
 
-    private List<string> Wrap(string text, Font font, float uiScale)
+    private List<List<CrawlRun>> Wrap(List<CrawlRun> paragraph, float uiScale)
     {
-        var result = new List<string>();
-        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var builder = new StringBuilder();
-        var width = 0f;
-        var spaceWidth = 0f;
-        if (font.TryGetCharMetrics(new Rune(' '), uiScale, out var spaceMetrics))
-            spaceWidth = spaceMetrics.Advance;
+        var result = new List<List<CrawlRun>>();
+        var line = new List<CrawlRun>();
+        var lineWidth = 0f;
+        var spaceWidth = MeasureWidth(" ", uiScale);
 
-        foreach (var word in words)
+        foreach (var word in SplitWords(paragraph))
         {
-            var wordWidth = MeasureWidth(word, uiScale);
-            if (builder.Length > 0 && width + spaceWidth + wordWidth > _maxLineWidth)
+            var wordText = CrawlRuns.PlainText(word);
+            if (wordText.Length == 0)
+                continue;
+
+            var wordWidth = MeasureWidth(wordText, uiScale);
+            if (line.Count > 0 && lineWidth + spaceWidth + wordWidth > _maxLineWidth)
             {
-                result.Add(builder.ToString());
-                builder.Clear();
-                width = 0f;
+                result.Add(line);
+                line = new List<CrawlRun>();
+                lineWidth = 0f;
             }
 
-            if (builder.Length > 0)
+            if (line.Count > 0)
             {
-                builder.Append(' ');
-                width += spaceWidth;
+                CrawlRuns.Append(line, new CrawlRun(" ", line[^1].Color));
+                lineWidth += spaceWidth;
             }
 
-            // Hard split for a single word longer than the whole line.
             if (wordWidth > _maxLineWidth)
             {
-                if (builder.Length > 0)
+                if (line.Count > 0)
                 {
-                    result.Add(builder.ToString());
-                    builder.Clear();
-                    width = 0f;
+                    result.Add(line);
+                    line = new List<CrawlRun>();
+                    lineWidth = 0f;
                 }
 
-                var piece = new StringBuilder();
-                var pieceWidth = 0f;
-                foreach (var rune in word.EnumerateRunes())
+                // Hard split for a single word longer than the whole line.
+                var chunks = SplitLongWord(word, uiScale);
+                for (var i = 0; i < chunks.Count; i++)
                 {
-                    var advance = font.TryGetCharMetrics(rune, uiScale, out var metrics) ? metrics.Advance : 0f;
-                    if (piece.Length > 0 && pieceWidth + advance > _maxLineWidth)
+                    if (i == chunks.Count - 1)
                     {
-                        result.Add(piece.ToString());
-                        piece.Clear();
-                        pieceWidth = 0f;
+                        line = chunks[i];
+                        lineWidth = MeasureWidth(CrawlRuns.PlainText(line), uiScale);
                     }
-
-                    piece.Append(rune.ToString());
-                    pieceWidth += advance;
+                    else
+                    {
+                        result.Add(chunks[i]);
+                    }
                 }
 
-                builder.Append(piece);
-                width = pieceWidth;
                 continue;
             }
 
-            builder.Append(word);
-            width += wordWidth;
+            foreach (var run in word)
+                CrawlRuns.Append(line, run);
+            lineWidth += wordWidth;
         }
 
-        if (builder.Length > 0)
-            result.Add(builder.ToString());
+        if (line.Count > 0)
+            result.Add(line);
 
         return result;
+    }
+
+    private List<List<CrawlRun>> SplitLongWord(List<CrawlRun> word, float uiScale)
+    {
+        var result = new List<List<CrawlRun>>();
+        var piece = new List<CrawlRun>();
+        var pieceWidth = 0f;
+        var font = _font;
+
+        foreach (var run in word)
+        {
+            foreach (var rune in run.Text.EnumerateRunes())
+            {
+                var advance = font != null && font.TryGetCharMetrics(rune, uiScale, out var metrics) ? metrics.Advance : 0f;
+                if (piece.Count > 0 && pieceWidth + advance > _maxLineWidth)
+                {
+                    result.Add(piece);
+                    piece = new List<CrawlRun>();
+                    pieceWidth = 0f;
+                }
+
+                CrawlRuns.Append(piece, new CrawlRun(rune.ToString(), run.Color));
+                pieceWidth += advance;
+            }
+        }
+
+        if (piece.Count > 0)
+            result.Add(piece);
+
+        return result;
+    }
+
+    private static List<List<CrawlRun>> SplitWords(List<CrawlRun> paragraph)
+    {
+        var words = new List<List<CrawlRun>>();
+        List<CrawlRun>? word = null;
+
+        foreach (var run in paragraph)
+        {
+            var start = 0;
+            for (var i = 0; i < run.Text.Length; i++)
+            {
+                if (run.Text[i] != ' ')
+                    continue;
+
+                if (i > start)
+                {
+                    word ??= new List<CrawlRun>();
+                    CrawlRuns.Append(word, new CrawlRun(run.Text[start..i], run.Color));
+                }
+
+                if (word != null)
+                    words.Add(word);
+                word = null;
+                start = i + 1;
+            }
+
+            if (start < run.Text.Length)
+            {
+                word ??= new List<CrawlRun>();
+                CrawlRuns.Append(word, new CrawlRun(run.Text[start..], run.Color));
+            }
+        }
+
+        if (word != null)
+            words.Add(word);
+
+        return words;
     }
 
     protected override void Draw(DrawingHandleScreen handle)
@@ -312,7 +423,7 @@ public sealed class RoundEndCrawlControl : Control
                         continue;
 
                     var lineWidth = _lineWidths[i];
-                    if (lineWidth <= 0f && _lines[i].Length == 0)
+                    if (lineWidth <= 0f && _lineTexts[i].Length == 0)
                         continue;
 
                     var center = new Vector2(size.X * 0.5f, horizon + span * scale);
@@ -321,16 +432,27 @@ public sealed class RoundEndCrawlControl : Control
 
                     handle.SetTransform(Matrix3x2.CreateScale(scale, center) * prevTransform);
                     var pos = center - new Vector2(lineWidth, lineHeight) * 0.5f;
+                    var runs = _lines[i];
+
                     if (scale > 0.35f)
                     {
-                        handle.DrawString(_font,
-                            pos + new Vector2(2.5f * uiScale, 2.5f * uiScale),
-                            _lines[i],
-                            uiScale,
-                            ShadowColor.WithAlpha(alpha * 0.55f));
+                        var shadowPos = pos + new Vector2(2.5f * uiScale, 2.5f * uiScale);
+                        var shadowX = shadowPos.X;
+                        foreach (var run in runs)
+                        {
+                            handle.DrawString(_font, new Vector2(shadowX, shadowPos.Y), run.Text, uiScale,
+                                ShadowColor.WithAlpha(alpha * 0.55f));
+                            shadowX += MeasureWidth(run.Text, uiScale);
+                        }
                     }
 
-                    handle.DrawString(_font, pos, _lines[i], uiScale, TextColor.WithAlpha(alpha));
+                    var x = pos.X;
+                    foreach (var run in runs)
+                    {
+                        handle.DrawString(_font, new Vector2(x, pos.Y), run.Text, uiScale,
+                            (run.Color ?? TextColor).WithAlpha(alpha));
+                        x += MeasureWidth(run.Text, uiScale);
+                    }
                 }
             }
             finally

@@ -8,6 +8,7 @@ using Content.Client._Mini.RoundEnd;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared.GameTicking;
 using Robust.Client.UserInterface;
+using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._Mini;
@@ -40,6 +41,10 @@ public sealed class RoundEndCinematicTest : InteractionTest
             Assert.That(content.Crawl, Does.Contain("СИНДИКАТ ВЫПОЛНИЛ ЦЕЛЬ"));
             Assert.That(content.Crawl, Does.Contain("СТАНЦИЯ ПОТЕРЯНА"));
             Assert.That(content.Crawl.Any(line => line.Contains('[')), Is.False);
+
+            var crimson = content.StyledCrawl.SelectMany(paragraph => paragraph)
+                .First(run => run.Text.Contains("СИНДИКАТ"));
+            Assert.That(crimson.Color, Is.EqualTo(Color.Red), "authored colors must be kept");
         });
     }
 
