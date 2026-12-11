@@ -1,0 +1,355 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# which hen lays which egg
+
+- type: eggRecipe
+  id: WhiteEgg
+  egg: WhiteEgg
+  requiredChicken:
+  - MobWhiteHen
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: BrownEgg
+  egg: BrownEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobBrownHen
+  happinessRequired: 50
+
+- type: eggRecipe
+  id: IxworthEgg
+  egg: IxworthEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobIxworthHen
+  noSpecialFoodRequiredChickens:
+  - MobIxworthHen
+  foodTagsRequired:
+  - Tomato
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: SilkieEgg
+  egg: SilkieEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobSilkieHen
+  noSpecialFoodRequiredChickens:
+  - MobSilkieHen
+  foodTagsRequired:
+  - Apple
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: WhiteSilkieEgg
+  egg: WhiteSilkieEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobSilkieWhiteHen
+  noSpecialFoodRequiredChickens:
+  - MobSilkieWhiteHen
+  foodTagsRequired:
+  - MethApple
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: BlackSilkieEgg
+  egg: BlackSilkieEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobSilkieBlackHen
+  noSpecialFoodRequiredChickens:
+  - MobSilkieBlackHen
+  foodTagsRequired:
+  - DeliciousLookingApple
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: SelkieEgg
+  egg: SelkieEgg
+  requiredChicken:
+  - MobSilkieWhiteHen
+  - MobSelkieHen
+  noSpecialFoodRequiredChickens:
+  - MobSelkieHen
+  foodTagsRequired:
+  - Fish
+  happinessRequired: 20
+
+- type: eggRecipe
+  id: SnowEgg
+  egg: SnowEgg
+  requiredChicken:
+  - MobSilkieWhiteHen
+  - MobSnowHen
+  noSpecialFoodRequiredChickens:
+  - MobSnowHen
+  foodTagsRequired:
+  - Chilly
+  happinessRequired: 20
+
+- type: eggRecipe
+  id: SpicyEgg
+  egg: SpicyEgg
+  requiredChicken:
+  - MobBrownHen
+  - MobSpicyHen
+  noSpecialFoodRequiredChickens:
+  - MobSpicyHen
+  foodTagsRequired:
+  - Chili
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: PigeonEgg
+  egg: PigeonEgg
+  requiredChicken:
+  - MobSilkieHen
+  - MobPigeonHen
+  noSpecialFoodRequiredChickens:
+  - MobPigeonHen
+  foodTagsRequired:
+  - Peas
+  weight: 5
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: CandyEgg
+  egg: CandyEgg
+  requiredChicken:
+  - MobSilkieHen
+  - MobCandyHen
+  noSpecialFoodRequiredChickens:
+  - MobCandyHen
+  foodTagsRequired:
+  - Sugar
+  happinessRequired: 20
+
+- type: eggRecipe
+  id: ClownEgg
+  egg: ClownEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobClownHen
+  noSpecialFoodRequiredChickens:
+  - MobClownHen
+  foodTagsRequired:
+  - Banana
+  weight: 5
+  happinessRequired: 60
+
+- type: eggRecipe
+  id: CluwneEgg
+  egg: CluwneEgg
+  requiredChicken:
+  - MobCluwneHen
+  happinessRequired: -50
+
+- type: eggRecipe
+  id: GlassEgg
+  egg: GlassEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobGlassHen
+  noSpecialFoodRequiredChickens:
+  - MobGlassHen
+  foodTagsRequired:
+  - ClearCorn
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: RaptorEgg
+  egg: RaptorEgg
+  requiredChicken:
+  - MobBrownHen
+  - MobRaptorHen
+  noSpecialFoodRequiredChickens:
+  - MobRaptorHen
+  foodTagsRequired:
+  - Meat
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: OnagadoriEgg
+  egg: OnagadoriEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobOnagadoriHen
+  noSpecialFoodRequiredChickens:
+  - MobOnagadoriHen
+  foodTagsRequired:
+  - Peanut
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: WizardEgg
+  egg: WizardEgg
+  requiredChicken:
+  - MobGlassHen
+  - MobWizardHen
+  noSpecialFoodRequiredChickens:
+  - MobWizardHen
+  foodTagsRequired:
+  - MagicMushroom
+  weight: 5
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: SynthEgg
+  egg: SynthEgg
+  requiredChicken:
+  - MobBrownHen
+  - MobSynthHen
+  noSpecialFoodRequiredChickens:
+  - MobSynthHen
+  foodTagsRequired:
+  - SynthMeat
+  weight: 5
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: MimeEgg
+  egg: MimeEgg
+  requiredChicken:
+  - MobClownHen
+  - MobMimeHen
+  noSpecialFoodRequiredChickens:
+  - MobMimeHen
+  foodTagsRequired:
+  - Mimana
+  weight: 10
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: BalloonEgg
+  egg: BalloonEgg
+  requiredChicken:
+  - MobClownHen
+  - MobBalloonHen
+  noSpecialFoodRequiredChickens:
+  - MobBalloonHen
+  foodTagsRequired:
+  - BalloonMelon
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: RobotEgg
+  egg: RobotEgg
+  requiredChicken:
+  - MobSynthHen
+  - MobRobotHen
+  noSpecialFoodRequiredChickens:
+  - MobRobotHen
+  foodTagsRequired:
+  - SynthMeat
+  weight: 10
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: KnightEgg
+  egg: KnightEgg
+  requiredChicken:
+  - MobOnagadoriHen
+  - MobKnightHen
+  noSpecialFoodRequiredChickens:
+  - MobKnightHen
+  foodTagsRequired:
+  - SteelWheat
+  weight: 10
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: StoneEgg
+  egg: StoneEgg
+  requiredChicken:
+  - MobGlassHen
+  - MobStoneHen
+  noSpecialFoodRequiredChickens:
+  - MobStoneHen
+  foodTagsRequired:
+  - ClearCorn
+  weight: 10
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: CockatriceEgg
+  egg: CockatriceEgg
+  requiredChicken:
+  - MobStoneHen
+  - MobCockatriceHen
+  noSpecialFoodRequiredChickens:
+  - MobCockatriceHen
+  foodTagsRequired:
+  - LizardTail
+  weight: 10
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: VoidEgg
+  egg: VoidEgg
+  requiredChicken:
+  - MobWhiteHen
+  - MobVoidHen
+  noSpecialFoodRequiredChickens:
+  - MobVoidHen
+  foodTagsRequired:
+  - Eggplant
+  happinessRequired: 50
+
+- type: eggRecipe
+  id: SickleEgg
+  egg: SickleEgg
+  requiredChicken:
+  - MobSickleHen
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: ZappyEgg
+  egg: ZappyEgg
+  requiredChicken:
+  - MobZappyHen
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: DragonEgg
+  egg: DragonEgg
+  requiredChicken:
+  - MobDragonHen
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: CoralEgg
+  egg: CoralEgg
+  requiredChicken:
+  - MobCoralHen
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: DreamEgg
+  egg: DreamEgg
+  requiredChicken:
+  - MobDreamHen
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: PoultrygeistEgg
+  egg: PoultrygeistEgg
+  requiredChicken:
+  - MobPoultrygeistHen
+  happinessRequired: 15
+
+- type: eggRecipe
+  id: GoldenEgg
+  egg: GoldenEgg
+  requiredChicken:
+  - MobGoldenHen
+  happinessRequired: 70
+
+- type: eggRecipe
+  id: BrownEggBrown
+  egg: BrownEgg
+  requiredChicken:
+  - MobBrownHen
+  happinessRequired: 15
+

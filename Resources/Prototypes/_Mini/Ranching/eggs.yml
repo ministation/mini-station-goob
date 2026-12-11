@@ -1,0 +1,415 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# Eggs laid by ranch chickens.
+
+- type: entity
+  abstract: true
+  parent: FoodEggBase
+  id: BaseRanchEgg
+  name: fertilized egg
+  description: A chicken egg. It needs to be kept warm to hatch.
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-white
+  - type: EggFertilizationTarget
+  - type: TimedReplace
+    entity: MobChickWhite
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: WhiteEgg
+  name: white chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-white
+  - type: TimedReplace
+    entity: MobChickWhite
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: BrownEgg
+  name: brown chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-brown
+  - type: TimedReplace
+    entity: MobChickBrown
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: IxworthEgg
+  name: ixworth chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-pet
+  - type: TimedReplace
+    entity: MobChickIxworth
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: SilkieEgg
+  name: silkie chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-silkie
+  - type: TimedReplace
+    entity: MobChickSilkie
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: WhiteSilkieEgg
+  name: silkie white chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-silkie_white
+  - type: TimedReplace
+    entity: MobChickSilkieWhite
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: BlackSilkieEgg
+  name: silkie black chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-silkie_black
+  - type: TimedReplace
+    entity: MobChickSilkieBlack
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: SelkieEgg
+  name: selkie chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-sea
+  - type: TimedReplace
+    entity: MobChickSelkie
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: SnowEgg
+  name: snow chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-snow
+  - type: TimedReplace
+    entity: MobChickSnow
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: SpicyEgg
+  name: spicy chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-spicy
+  - type: TimedReplace
+    entity: MobChickSpicy
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: PigeonEgg
+  name: pigeon chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-pigeon
+  - type: TimedReplace
+    entity: MobChickPigeon
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: CandyEgg
+  name: candy chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-candy
+  - type: TimedReplace
+    entity: MobChickCandy
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: ClownEgg
+  name: clown chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-honk
+  - type: TimedReplace
+    entity: MobChickClown
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: CluwneEgg
+  name: cluwne chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-cluwne
+  - type: TimedReplace
+    entity: MobChickCluwne
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: GlassEgg
+  name: glass chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-glass
+  - type: TimedReplace
+    entity: MobChickGlass
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: RaptorEgg
+  name: raptor chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-raptor
+  - type: TimedReplace
+    entity: MobChickRaptor
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: OnagadoriEgg
+  name: onagadori chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-onagadori
+  - type: TimedReplace
+    entity: MobChickOnagadori
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: WizardEgg
+  name: wizard chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-wizard
+  - type: TimedReplace
+    entity: MobChickWizard
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: SynthEgg
+  name: synth chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-plant
+  - type: TimedReplace
+    entity: MobChickSynth
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: MimeEgg
+  name: mime chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-mime
+  - type: TimedReplace
+    entity: MobChickMime
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: BalloonEgg
+  name: balloon chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-balloon-blue
+  - type: TimedReplace
+    entity: MobChickBalloon
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: RobotEgg
+  name: robot chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-robot
+  - type: TimedReplace
+    entity: MobChickRobot
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: KnightEgg
+  name: knight chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-knight
+  - type: TimedReplace
+    entity: MobChickKnight
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: StoneEgg
+  name: stone chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-stone
+  - type: TimedReplace
+    entity: MobChickStone
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: CockatriceEgg
+  name: cockatrice chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-cockatrice
+  - type: TimedReplace
+    entity: MobChickCockatrice
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: VoidEgg
+  name: void chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-purple
+  - type: TimedReplace
+    entity: MobChickVoid
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: DreamEgg
+  name: dream chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-dream
+  - type: TimedReplace
+    entity: MobChickDream
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: PoultrygeistEgg
+  name: poultrygeist chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-ghost
+  - type: TimedReplace
+    entity: MobChickPoultrygeist
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: SickleEgg
+  name: sickle chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-popsicle
+  - type: TimedReplace
+    entity: MobChickSickle
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: ZappyEgg
+  name: zappy chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-zappy
+  - type: TimedReplace
+    entity: MobChickZappy
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: PhoenixEgg
+  name: phoenix chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-phoenix
+  - type: TimedReplace
+    entity: MobChickPhoenix
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: DragonEgg
+  name: dragon chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-dragon
+  - type: TimedReplace
+    entity: MobChickDragon
+    time: 60
+
+- type: entity
+  parent: BaseRanchEgg
+  id: CoralEgg
+  name: coral chicken egg
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-coral
+  - type: TimedReplace
+    entity: MobChickCoral
+    time: 60
+
+- type: entity
+  parent: FoodEggBase
+  id: GoldenEgg
+  name: golden chicken egg
+  description: A very shiny egg!
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/eggs.rsi
+    state: egg-golden
+  - type: StaticPrice
+    price: 25000
+

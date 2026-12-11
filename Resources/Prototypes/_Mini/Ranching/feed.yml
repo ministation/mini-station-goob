@@ -1,0 +1,364 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# feed used to unlock ranch chickens
+
+- type: entity
+  name: tomato
+  parent: FoodBase
+  id: FoodRanchTomato
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/tomato.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Tomato
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: apple
+  parent: FoodBase
+  id: FoodRanchApple
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/apple.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Apple
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: chili pepper
+  parent: FoodBase
+  id: FoodRanchChili
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/chili.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Chili
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: eggplant
+  parent: FoodBase
+  id: FoodRanchEggplant
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/eggplant.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Eggplant
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: clear corn
+  parent: FoodBase
+  id: FoodRanchCorn
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/corn.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - ClearCorn
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: meth apple
+  parent: FoodBase
+  id: FoodRanchMethApple
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/apple.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - MethApple
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: delicious-looking apple
+  parent: FoodBase
+  id: FoodRanchDeliciousApple
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/golden_apple.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - DeliciousLookingApple
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: peanut
+  parent: FoodBase
+  id: FoodRanchPeanut
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/pea.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Peanut
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: peas
+  parent: FoodBase
+  id: FoodRanchPeas
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/pea.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Peas
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: chilly pepper
+  parent: FoodBase
+  id: FoodRanchChilly
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/chilly.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Chilly
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: rice
+  parent: FoodBase
+  id: FoodRanchRice
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/rice.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Rice
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: sugar
+  parent: FoodBase
+  id: FoodRanchSugar
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/sugarcane.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Sugar
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: steel wheat
+  parent: FoodBase
+  id: FoodRanchWheat
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/wheat.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - SteelWheat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: balloon melon
+  parent: FoodBase
+  id: FoodRanchBalloonMelon
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/bloonion.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - BalloonMelon
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: magic mushroom
+  parent: FoodBase
+  id: FoodRanchMushroom
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/fly_amanita.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - MagicMushroom
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: mimana
+  parent: FoodBase
+  id: FoodRanchMimana
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/mimana.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - Mimana
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: lizard tail
+  parent: FoodBase
+  id: FoodRanchLizardTail
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/corn.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - LizardTail
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  name: synthmeat
+  parent: FoodBase
+  id: FoodRanchSynthMeat
+  description: Chicken feed. A chicken that eats it may lay a special egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/meatwheat.rsi
+    state: produce
+  - type: Tag
+    tags:
+    - SynthMeat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+

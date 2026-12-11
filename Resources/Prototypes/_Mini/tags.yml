@@ -84,3 +84,62 @@
 
 - type: Tag
   id: ForceRecallEquipment
+
+# Ranching feed tags
+
+- type: Tag
+  id: Tomato
+
+- type: Tag
+  id: Apple
+
+- type: Tag
+  id: Chili
+
+- type: Tag
+  id: Eggplant
+
+- type: Tag
+  id: Peas
+
+- type: Tag
+  id: Sugar
+
+- type: Tag
+  id: Rice
+
+- type: Tag
+  id: SynthMeat
+
+- type: Tag
+  id: MagicMushroom
+
+- type: Tag
+  id: BalloonMelon
+
+- type: Tag
+  id: SteelWheat
+
+- type: Tag
+  id: LizardTail
+
+- type: Tag
+  id: Mimana
+
+- type: Tag
+  id: ClearCorn
+
+- type: Tag
+  id: MethApple
+
+- type: Tag
+  id: DeliciousLookingApple
+
+- type: Tag
+  id: Peanut
+
+- type: Tag
+  id: Chilly
+
+- type: Tag
+  id: Raptor
