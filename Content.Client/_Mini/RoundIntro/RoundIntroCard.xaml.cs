@@ -795,7 +795,8 @@ public sealed partial class RoundIntroCard : Control
             return;
         }
 
-        // Suspense & entrance: hero zoom (0.90 -> 1.00) and fade in cold darkness before reveal.
+        // Suspense & entrance: hero zoom (0.90 -> 1.00) while fully opaque. Fading the sprite in would
+        // show bright hair and details before the dark body, so the character appears whole.
         var portraitProgress = motion ? EaseOutCubic(Math.Clamp(_timelineTime / PortraitZoomDuration, 0f, 1f)) : 1f;
         var portraitFactor = 0.90f + 0.10f * portraitProgress;
         var (_, heroScaleY, _) = GetSpriteMetrics(Portrait.Entity?.Owner);
@@ -803,7 +804,7 @@ public sealed partial class RoundIntroCard : Control
         var heroScale = heroBaseScale * heroNorm * portraitFactor;
 
         Portrait.Scale = new Vector2(heroScale);
-        Portrait.Modulate = Color.White.WithAlpha(portraitProgress * _exitAlpha);
+        Portrait.Modulate = Color.White.WithAlpha(_exitAlpha);
         BeamBackdrop.ShadowAlpha = portraitProgress * _exitAlpha;
 
         // Identity text & role row fade-in cleanly without waiting for portrait bounds.

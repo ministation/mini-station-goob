@@ -200,11 +200,13 @@ public sealed partial class RoundIntroUIController : UIController, IOnSystemChan
             return;
 
         var reuseExistingCard = _card != null && _phase == IntroPhase.PreFading;
+        // Pause the world right away: a reused lobby pre-fade card is still translucent, and a map-load
+        // stall would freeze a dim live player (bright hair over a dark suit) before the card portrait.
+        _immediateViewportPause = true;
         if (!reuseExistingCard)
         {
             Clear(preserveDismissed: false);
             _card = CreateCard();
-            _immediateViewportPause = true;
             _card.StartPreFade(AbruptFadeDuration);
         }
 
