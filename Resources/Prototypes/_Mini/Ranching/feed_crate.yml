@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
-# Стартовые ящики ранчера: корм и первые куры.
+# Стартовые ящики ранчера: обычная еда с кухни/ботаники и первые куры.
 
 - type: entity
   parent: CrateLivestock
   id: CrateRanchFeed
   name: ranch feed crate
-  description: A crate with chicken feed and a couple of eggs to start a ranch.
+  description: A crate with common food used to feed chickens, plus a couple of eggs to start a ranch.
   components:
   - type: EntityTableContainerFill
     containers:
@@ -14,42 +14,31 @@
         children:
         - id: WhiteEgg
         - id: WhiteEgg
-        - id: FoodRanchTomato
-        - id: FoodRanchApple
-        - id: FoodRanchChili
-        - id: FoodRanchEggplant
-        - id: FoodRanchCorn
-        - id: FoodRanchMethApple
-        - id: FoodRanchDeliciousApple
-        - id: FoodRanchPeanut
-        - id: FoodRanchPeas
-        - id: FoodRanchChilly
-        - id: FoodRanchRice
-        - id: FoodRanchSugar
-        - id: FoodRanchWheat
-        - id: FoodRanchBalloonMelon
-        - id: FoodRanchMushroom
-        - id: FoodRanchMimana
-        - id: FoodRanchLizardTail
-        - id: FoodRanchSynthMeat
-        - id: FoodRanchTomato
-        - id: FoodRanchApple
-        - id: FoodRanchChili
-        - id: FoodRanchEggplant
-        - id: FoodRanchCorn
-        - id: FoodRanchMethApple
-        - id: FoodRanchDeliciousApple
-        - id: FoodRanchPeanut
-        - id: FoodRanchPeas
-        - id: FoodRanchChilly
-        - id: FoodRanchRice
-        - id: FoodRanchSugar
-        - id: FoodRanchWheat
-        - id: FoodRanchBalloonMelon
-        - id: FoodRanchMushroom
-        - id: FoodRanchMimana
-        - id: FoodRanchLizardTail
-        - id: FoodRanchSynthMeat
+        - id: FoodTomato
+        - id: FoodApple
+        - id: FoodGoldenApple
+        - id: FoodAmbrosiaDeus
+        - id: FoodCorn
+        - id: FoodPeaPod
+        - id: FoodBanana
+        - id: FoodEggplant
+        - id: FoodChiliPepper
+        - id: FoodChillyPepper
+        - id: FoodMeatFish
+        - id: FoodWorldPeas
+        - id: Sugarcane
+        - id: FoodMimana
+        - id: FoodWatermelon
+        - id: FoodFlyAmanita
+        - id: FoodMeatPlant
+        - id: WheatBushel
+        - id: FoodMeatLizard
+        - id: FoodMeat
+        - id: RiceBushel
+        - id: FoodTomato
+        - id: FoodApple
+        - id: FoodGoldenApple
+        - id: FoodCorn
 
 - type: entity
   parent: CrateLivestock
