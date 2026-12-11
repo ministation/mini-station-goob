@@ -1,0 +1,4 @@
+- type: shader
+  id: MiniRoundIntroBackdrop
+  kind: source
+  path: "/Textures/_Mini/Shaders/round_intro_backdrop.swsl"

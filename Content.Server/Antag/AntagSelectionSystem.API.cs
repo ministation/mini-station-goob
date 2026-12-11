@@ -350,7 +350,15 @@ public sealed partial class AntagSelectionSystem
         if (session == null)
             return;
 
-        _audio.PlayGlobal(briefingSound, session);
+        // Mini-Start: let the round intro move the antagonist briefing sound onto its reveal beat
+        if (briefingSound != null)
+        {
+            var soundEv = new AntagBriefingSoundEvent(session, briefingSound);
+            RaiseLocalEvent(ref soundEv);
+            if (!soundEv.Suppressed)
+                _audio.PlayGlobal(briefingSound, session);
+        }
+        // Mini-End
         if (!string.IsNullOrEmpty(briefing))
         {
             var wrappedMessage = Loc.GetString("chat-manager-server-wrap-message", ("message", briefing));
@@ -490,3 +498,9 @@ public sealed partial class AntagSelectionSystem
         return result;
     }
 }
+
+/// <summary>
+///     Raised before an antagonist briefing sound is played so the round intro can defer it to its reveal beat.
+/// </summary>
+[ByRefEvent]
+public record struct AntagBriefingSoundEvent(ICommonSession Session, SoundSpecifier Sound, bool Suppressed = false);

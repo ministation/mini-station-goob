@@ -1,0 +1,28 @@
+<!--
+SPDX-FileCopyrightText: 2026 cryals (Arcane)
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<Control xmlns="https://spacestation14.io"
+         xmlns:ri="clr-namespace:Content.Client._Mini.RoundIntro"
+         MouseFilter="Stop">
+    <ri:RoundIntroBackdropControl Name="VignetteBackdrop" Layer="0" />
+    <SpriteView Name="AntagFigure" OverrideDirection="South" Stretch="None" Visible="False" MouseFilter="Ignore" />
+    <ri:RoundIntroBackdropControl Name="AntagFadeOverlay" Layer="1" Visible="False" />
+    <ri:RoundIntroBackdropControl Name="BeamBackdrop" Layer="2" />
+    <Control Name="LineupStage" MouseFilter="Ignore">
+        <SpriteView Name="Portrait" OverrideDirection="South" Stretch="None" Visible="False" MouseFilter="Ignore" />
+    </Control>
+    <Control Name="TitleLayer" Visible="False" MouseFilter="Ignore" />
+    <BoxContainer Name="IdentityStack" Orientation="Vertical" SeparationOverride="6"
+                  MouseFilter="Ignore" Visible="False">
+        <Label Name="CharacterName" FontColorOverride="#F2F6FF" Align="Center" ClipText="True" />
+        <BoxContainer Name="RoleRow" Orientation="Horizontal" SeparationOverride="8"
+                      HorizontalAlignment="Center" MouseFilter="Ignore" Visible="False">
+            <TextureRect Name="RoleIcon" MinSize="26 26" Stretch="KeepAspectCentered" MouseFilter="Ignore" />
+            <Label Name="RoleName" FontColorOverride="#EBC784" Align="Center" />
+        </BoxContainer>
+        <Label Name="StationName" FontColorOverride="#A2B3C8" Align="Center" ClipText="True" />
+    </BoxContainer>
+    <Label Name="SkipHint" Text="{Loc 'mini-round-intro-skip'}" HorizontalAlignment="Right"
+           VerticalAlignment="Bottom" Margin="24 18" MouseFilter="Ignore" />
+</Control>

@@ -34,6 +34,7 @@ namespace Content.Client.Viewport
         private readonly List<CopyPixelsDelegate<Rgba32>> _queuedScreenshots = new();
 
         public int CurrentRenderScale => _curRenderScale;
+        public bool RenderPaused { get; set; } // Mini: pause world rendering while an opaque overlay covers the viewport
 
         /// <summary>
         ///     The eye to render.
@@ -142,6 +143,11 @@ namespace Content.Client.Viewport
 
         protected override void Draw(IRenderHandle handle)
         {
+            // Mini-Start: pause world rendering while fully covered by an opaque overlay such as the round intro
+            if (RenderPaused)
+                return;
+            // Mini-End
+
             EnsureViewportCreated();
 
             DebugTools.AssertNotNull(_viewport);
