@@ -104,9 +104,23 @@ public abstract partial class JobListingsSystem : EntitySystem
             RaiseLocalEvent(jobBoard, ref ev);
         }
 
+        var sideJobPrototype = MetaData(sideJob).EntityPrototype?.ID ?? string.Empty;
+
         GainReputation(jobBoard, sideJobComp.ReputationGain);
         jobBoard.Comp.JobsCompleted += 1;
         DirtyField(jobBoard.AsNullable(), nameof(JobListingsComponent.JobsCompleted));
+
+        // Серверная валидация завершения контракта: событие поднимается уже после начисления
+        // репутации, поэтому содержит итоговый рейтинг набора, а не данные от клиента.
+        var completed = new SideJobCompletedEvent(
+            sideJob,
+            sideJobPrototype,
+            mind,
+            jobBoard.Comp.Reputation,
+            GetReputationLevel(jobBoard),
+            jobBoard.Comp.JobsCompleted);
+        RaiseLocalEvent(jobBoard, ref completed);
+
         Del(sideJob);
         return true;
     }
@@ -454,6 +468,20 @@ public record struct SideJobToolSpawnedEvent(EntityUid Objective, EntityUid Mind
 /// </summary>
 [ByRefEvent]
 public record struct SideJobClaimedEvent(EntityUid SideJob);
+
+/// <summary>
+/// Raised on the job board after a side job is claimed and its reputation has been awarded.
+/// Carries the resulting state of the contract set so server-side systems (such as achievements)
+/// can validate completion without trusting anything supplied by the client.
+/// </summary>
+[ByRefEvent]
+public record struct SideJobCompletedEvent(
+    EntityUid SideJob,
+    EntProtoId SideJobPrototype,
+    EntityUid Mind,
+    int Reputation,
+    int ReputationLevel,
+    int JobsCompleted);
 
 /// <summary>
 /// Raised on an uplink's pre-established remote when a job board is created.
