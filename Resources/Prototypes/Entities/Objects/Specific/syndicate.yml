@@ -164,6 +164,7 @@
     balance:
       # Goobstation - Telecrystal rework
       Telecrystal: 999999
+  - type: IllegalItem # Goob
 
 - type: entity
   parent: [BaseItem, StorePresetContractor, BaseSyndicateContraband]

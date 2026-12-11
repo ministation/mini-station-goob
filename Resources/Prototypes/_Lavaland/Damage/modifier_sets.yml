@@ -1,6 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: damageModifierSet
+  id: Megafauna
+  coefficients:
+    Piercing: 0.1 # No bullets
+    Heat: 0.5 # No lasers
+
+- type: damageModifierSet
   id: Hierophant
   coefficients:
     Piercing: 0.1 # No bullets
