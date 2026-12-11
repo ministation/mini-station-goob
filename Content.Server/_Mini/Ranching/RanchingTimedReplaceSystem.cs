@@ -4,6 +4,7 @@
 
 
 using Content.Shared._Mini.Ranching.Components;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mini.Ranching;
@@ -14,6 +15,7 @@ namespace Content.Server._Mini.Ranching;
 public sealed partial class RanchingTimedReplaceSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     public override void Initialize()
     {
@@ -28,7 +30,15 @@ public sealed partial class RanchingTimedReplaceSystem : EntitySystem
             return;
 
         ent.Comp.Active = true;
-        ent.Comp.SpawnTime = _timing.CurTime + ent.Comp.Time;
+        ent.Comp.SpawnTime = _timing.CurTime + ent.Comp.Time + RandomVariance(ent.Comp);
+    }
+
+    private TimeSpan RandomVariance(TimedReplaceComponent comp)
+    {
+        if (comp.TimeVariance <= TimeSpan.Zero)
+            return TimeSpan.Zero;
+
+        return TimeSpan.FromSeconds(_random.NextFloat(0f, (float) comp.TimeVariance.TotalSeconds));
     }
 
     public override void Update(float frameTime)

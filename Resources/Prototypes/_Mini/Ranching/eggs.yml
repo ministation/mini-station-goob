@@ -15,7 +15,8 @@
   - type: EggFertilizationTarget
   - type: TimedReplace
     entity: MobChickWhite
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -27,7 +28,8 @@
     state: egg-white
   - type: TimedReplace
     entity: MobChickWhite
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -39,7 +41,8 @@
     state: egg-brown
   - type: TimedReplace
     entity: MobChickBrown
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -51,7 +54,8 @@
     state: egg-pet
   - type: TimedReplace
     entity: MobChickIxworth
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -63,7 +67,8 @@
     state: egg-silkie
   - type: TimedReplace
     entity: MobChickSilkie
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -75,7 +80,8 @@
     state: egg-silkie_white
   - type: TimedReplace
     entity: MobChickSilkieWhite
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -87,7 +93,8 @@
     state: egg-silkie_black
   - type: TimedReplace
     entity: MobChickSilkieBlack
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -99,7 +106,8 @@
     state: egg-sea
   - type: TimedReplace
     entity: MobChickSelkie
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -111,7 +119,8 @@
     state: egg-snow
   - type: TimedReplace
     entity: MobChickSnow
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -123,7 +132,8 @@
     state: egg-spicy
   - type: TimedReplace
     entity: MobChickSpicy
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -135,7 +145,8 @@
     state: egg-pigeon
   - type: TimedReplace
     entity: MobChickPigeon
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -147,7 +158,8 @@
     state: egg-candy
   - type: TimedReplace
     entity: MobChickCandy
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -159,7 +171,8 @@
     state: egg-honk
   - type: TimedReplace
     entity: MobChickClown
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -171,7 +184,8 @@
     state: egg-cluwne
   - type: TimedReplace
     entity: MobChickCluwne
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -183,7 +197,8 @@
     state: egg-glass
   - type: TimedReplace
     entity: MobChickGlass
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -195,7 +210,8 @@
     state: egg-raptor
   - type: TimedReplace
     entity: MobChickRaptor
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -207,7 +223,8 @@
     state: egg-onagadori
   - type: TimedReplace
     entity: MobChickOnagadori
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -219,7 +236,8 @@
     state: egg-wizard
   - type: TimedReplace
     entity: MobChickWizard
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -231,7 +249,8 @@
     state: egg-plant
   - type: TimedReplace
     entity: MobChickSynth
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -243,7 +262,8 @@
     state: egg-mime
   - type: TimedReplace
     entity: MobChickMime
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -255,7 +275,8 @@
     state: egg-balloon-blue
   - type: TimedReplace
     entity: MobChickBalloon
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -267,7 +288,8 @@
     state: egg-robot
   - type: TimedReplace
     entity: MobChickRobot
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -279,7 +301,8 @@
     state: egg-knight
   - type: TimedReplace
     entity: MobChickKnight
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -291,7 +314,8 @@
     state: egg-stone
   - type: TimedReplace
     entity: MobChickStone
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -303,7 +327,8 @@
     state: egg-cockatrice
   - type: TimedReplace
     entity: MobChickCockatrice
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -315,7 +340,8 @@
     state: egg-purple
   - type: TimedReplace
     entity: MobChickVoid
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -327,7 +353,8 @@
     state: egg-dream
   - type: TimedReplace
     entity: MobChickDream
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -339,7 +366,8 @@
     state: egg-ghost
   - type: TimedReplace
     entity: MobChickPoultrygeist
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -351,7 +379,8 @@
     state: egg-popsicle
   - type: TimedReplace
     entity: MobChickSickle
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -363,7 +392,8 @@
     state: egg-zappy
   - type: TimedReplace
     entity: MobChickZappy
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -375,7 +405,8 @@
     state: egg-phoenix
   - type: TimedReplace
     entity: MobChickPhoenix
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -387,7 +418,8 @@
     state: egg-dragon
   - type: TimedReplace
     entity: MobChickDragon
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: BaseRanchEgg
@@ -399,7 +431,8 @@
     state: egg-coral
   - type: TimedReplace
     entity: MobChickCoral
-    time: 60
+    time: 45
+    timeVariance: 15
 
 - type: entity
   parent: FoodEggBase

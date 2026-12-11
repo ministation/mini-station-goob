@@ -106,10 +106,10 @@ public sealed partial class RanchingEggLayerComponent : Component
     public SoundSpecifier EggLaySound = new SoundPathSpecifier("/Audio/Effects/pop.ogg");
 
     [DataField]
-    public float EggLayCooldownMin = 90f;
+    public float EggLayCooldownMin = 30f;
 
     [DataField]
-    public float EggLayCooldownMax = 210f;
+    public float EggLayCooldownMax = 45f;
 
     public TimeSpan NextLay;
 }
@@ -150,6 +150,12 @@ public sealed partial class TimedReplaceComponent : Component
 
     [DataField]
     public TimeSpan Time = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// Random extra time added on top of <see cref="Time"/>, so hatching takes Time..Time+TimeVariance.
+    /// </summary>
+    [DataField]
+    public TimeSpan TimeVariance = TimeSpan.Zero;
 
     [DataField]
     public bool Active;

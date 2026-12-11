@@ -7,6 +7,7 @@ using Content.Shared._Mini.Ranching.Components;
 using Content.Shared._Mini.Ranching;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mini.Ranching;
@@ -20,6 +21,7 @@ public sealed partial class RanchingFertilizeSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private RanchingHappinessSystem _happiness = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private TimeSpan _nextScan;
 
@@ -90,7 +92,10 @@ public sealed partial class RanchingFertilizeSystem : EntitySystem
         }
 
         ent.Comp.Active = true;
-        ent.Comp.SpawnTime = _timing.CurTime + ent.Comp.Time;
+        var variance = ent.Comp.TimeVariance > TimeSpan.Zero
+            ? TimeSpan.FromSeconds(_random.NextFloat(0f, (float) ent.Comp.TimeVariance.TotalSeconds))
+            : TimeSpan.Zero;
+        ent.Comp.SpawnTime = _timing.CurTime + ent.Comp.Time + variance;
 
         if (TryComp<HappinessComponent>(user, out var happiness))
             _happiness.ChangeHappiness((user, happiness), 0f);
