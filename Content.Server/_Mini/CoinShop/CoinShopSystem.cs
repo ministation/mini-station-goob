@@ -9,8 +9,6 @@ using Content.Server.Database;
 using Content.Shared._Mini.CoinShop;
 using Content.Server._Mini.CustomGhost;
 using Content.Shared._Mini.CustomGhost;
-using Content.Shared.GameTicking;
-using Content.Shared.Inventory;
 using Robust.Server.Player;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -19,16 +17,14 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Mini.CoinShop;
 
 /// <summary>
-/// Coin shop: cosmetic clothing and OOC nickname colors.
-/// Ownership is stored in player_antag_token rows (keys "cosmetic:{id}", "ooc-color:{id}",
+/// Coin shop: OOC nickname colors and ghost themes.
+/// Ownership is stored in player_antag_token rows (keys "ooc-color:{id}",
 /// "ooc-color:{id}:selected" for the active color and "ooc-color-expire" for the shared term),
 /// spending goes through AntagTokenSystem so the in-memory balance stays authoritative.
 /// </summary>
 public sealed class CoinShopSystem : EntitySystem
 {
     private const int OocColorDays = 30;
-    private const string CosmeticKeyPrefix = "cosmetic:";
-    private const string CosmeticSelectedSuffix = ":selected";
     private const string OocColorKeyPrefix = "ooc-color:";
     private const string OocColorSelectedSuffix = ":selected";
     private const string OocColorExpireKey = "ooc-color-expire";
@@ -36,12 +32,9 @@ public sealed class CoinShopSystem : EntitySystem
     [Dependency] private readonly AntagTokenSystem _antagTokens = default!;
     [Dependency] private readonly CustomGhostSystem _customGhost = default!;
     [Dependency] private readonly IServerDbManager _db = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly UserDbDataManager _userDb = default!;
 
-    private readonly Dictionary<NetUserId, HashSet<string>> _ownedCosmetics = new();
-    private readonly Dictionary<NetUserId, string?> _selectedCosmetics = new();
     private readonly Dictionary<NetUserId, HashSet<string>> _ownedOocColors = new();
     private readonly Dictionary<NetUserId, string?> _oocColorId = new();
     private readonly Dictionary<NetUserId, HashSet<string>> _ownedGhosts = new();
@@ -54,13 +47,10 @@ public sealed class CoinShopSystem : EntitySystem
         base.Initialize();
 
         SubscribeNetworkEvent<CoinShopOpenRequestEvent>(OnOpen);
-        SubscribeNetworkEvent<CoinShopBuyCosmeticRequestEvent>(OnBuyCosmetic);
         SubscribeNetworkEvent<CoinShopBuyOocColorRequestEvent>(OnBuyOocColor);
         SubscribeNetworkEvent<CoinShopSelectOocColorRequestEvent>(OnSelectOocColor);
-        SubscribeNetworkEvent<CoinShopSelectCosmeticRequestEvent>(OnSelectCosmetic);
         SubscribeNetworkEvent<CoinShopBuyGhostRequestEvent>(OnBuyGhost);
         SubscribeNetworkEvent<CoinShopSelectGhostRequestEvent>(OnSelectGhost);
-        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
 
         _userDb.AddOnLoadPlayer(LoadPlayerData);
         _userDb.AddOnPlayerDisconnect(OnDisconnect);
@@ -70,8 +60,6 @@ public sealed class CoinShopSystem : EntitySystem
     {
         var tokens = await _db.GetPlayerAntagTokens(player.UserId.UserId, cancel);
 
-        var owned = new HashSet<string>();
-        string? selected = null;
         var ownedColors = new HashSet<string>();
         string? colorId = null;
         var expireDay = 0;
@@ -93,15 +81,7 @@ public sealed class CoinShopSystem : EntitySystem
                 continue;
             }
 
-            if (token.TokenId.StartsWith(CosmeticKeyPrefix))
-            {
-                var key = token.TokenId[CosmeticKeyPrefix.Length..];
-                if (key.EndsWith(CosmeticSelectedSuffix))
-                    selected = key[..^CosmeticSelectedSuffix.Length];
-                else
-                    owned.Add(key);
-            }
-            else if (token.TokenId.StartsWith(OocColorKeyPrefix))
+            if (token.TokenId.StartsWith(OocColorKeyPrefix))
             {
                 var key = token.TokenId[OocColorKeyPrefix.Length..];
                 if (key.EndsWith(OocColorSelectedSuffix))
@@ -115,8 +95,6 @@ public sealed class CoinShopSystem : EntitySystem
             }
         }
 
-        _ownedCosmetics[player.UserId] = owned;
-        _selectedCosmetics[player.UserId] = selected;
         _ownedOocColors[player.UserId] = ownedColors;
         _oocColorId[player.UserId] = colorId;
         _ownedGhosts[player.UserId] = ownedGhosts;
@@ -137,8 +115,6 @@ public sealed class CoinShopSystem : EntitySystem
 
     private void OnDisconnect(ICommonSession player)
     {
-        _ownedCosmetics.Remove(player.UserId);
-        _selectedCosmetics.Remove(player.UserId);
         _ownedOocColors.Remove(player.UserId);
         _oocColorId.Remove(player.UserId);
         _ownedGhosts.Remove(player.UserId);
@@ -148,57 +124,6 @@ public sealed class CoinShopSystem : EntitySystem
 
     private void OnOpen(CoinShopOpenRequestEvent msg, EntitySessionEventArgs args) =>
         SendState(args.SenderSession);
-
-    private async void OnBuyCosmetic(CoinShopBuyCosmeticRequestEvent msg, EntitySessionEventArgs args)
-    {
-        var userId = args.SenderSession.UserId;
-
-        if (!_prototypes.TryIndex<CoinCosmeticPrototype>(msg.CosmeticId, out var proto) ||
-            IsOwned(userId, msg.CosmeticId) ||
-            !_antagTokens.TrySpendBalance(userId, proto.Price, out _))
-        {
-            SendState(args.SenderSession);
-            return;
-        }
-
-        await _db.SetPlayerAntagTokenAmount(userId.UserId, CosmeticKeyPrefix + msg.CosmeticId, 1);
-        if (!_ownedCosmetics.TryGetValue(userId, out var ownedSet))
-        {
-            ownedSet = new HashSet<string>();
-            _ownedCosmetics[userId] = ownedSet;
-        }
-        ownedSet.Add(msg.CosmeticId);
-        SendState(args.SenderSession);
-    }
-
-    private async void OnSelectCosmetic(CoinShopSelectCosmeticRequestEvent msg, EntitySessionEventArgs args)
-    {
-        var userId = args.SenderSession.UserId;
-        var oldSelected = _selectedCosmetics.TryGetValue(userId, out var value) ? value : null;
-
-        if (msg.CosmeticId == null)
-        {
-            if (oldSelected != null)
-                await _db.SetPlayerAntagTokenAmount(userId.UserId, SelectedKey(oldSelected), 0);
-
-            _selectedCosmetics[userId] = null;
-            SendState(args.SenderSession);
-            return;
-        }
-
-        if (!IsOwned(userId, msg.CosmeticId))
-        {
-            SendState(args.SenderSession);
-            return;
-        }
-
-        if (oldSelected != null && oldSelected != msg.CosmeticId)
-            await _db.SetPlayerAntagTokenAmount(userId.UserId, SelectedKey(oldSelected), 0);
-
-        await _db.SetPlayerAntagTokenAmount(userId.UserId, SelectedKey(msg.CosmeticId), 1);
-        _selectedCosmetics[userId] = msg.CosmeticId;
-        SendState(args.SenderSession);
-    }
 
     private async void OnBuyOocColor(CoinShopBuyOocColorRequestEvent msg, EntitySessionEventArgs args)
     {
@@ -333,39 +258,13 @@ public sealed class CoinShopSystem : EntitySystem
     private bool IsGhostOwned(NetUserId userId, string themeId) =>
         _ownedGhosts.TryGetValue(userId, out var owned) && owned.Contains(themeId);
 
-    private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
-    {
-        if (args.Player == null)
-            return;
-
-        if (!_selectedCosmetics.TryGetValue(args.Player.UserId, out var cosmeticId) || cosmeticId == null)
-            return;
-
-        if (!_prototypes.TryIndex<CoinCosmeticPrototype>(cosmeticId, out var proto))
-            return;
-
-        var item = Spawn(proto.Item, Transform(args.Mob).Coordinates);
-        _inventory.TryEquip(args.Mob, item, proto.Slot, silent: true);
-    }
-
-    private bool IsOwned(NetUserId userId, string cosmeticId) =>
-        _ownedCosmetics.TryGetValue(userId, out var owned) && owned.Contains(cosmeticId);
-
     private async void SendState(ICommonSession session)
     {
         var userId = session.UserId;
         var balance = _antagTokens.GetBalance(userId);
-        _ownedCosmetics.TryGetValue(userId, out var owned);
-        _selectedCosmetics.TryGetValue(userId, out var selected);
         _oocColorId.TryGetValue(userId, out var colorId);
         _ownedOocColors.TryGetValue(userId, out var ownedColors);
         var colorActive = CoinOocColorCache.TryGetExpire(userId, out _);
-
-        var cosmetics = _prototypes.EnumeratePrototypes<CoinCosmeticPrototype>()
-            .OrderBy(p => p.Order)
-            .ThenBy(p => p.Price)
-            .Select(p => new CoinShopItemEntry(p.ID, p.Name, p.Price, p.Rarity, owned?.Contains(p.ID) ?? false, p.Icon.ToString()))
-            .ToList();
 
         var colors = _prototypes.EnumeratePrototypes<CoinOocColorPrototype>()
             .OrderBy(p => p.Order)
@@ -393,8 +292,6 @@ public sealed class CoinShopSystem : EntitySystem
                 p.CustomSpritePath.ToString()))
             .ToList();
 
-        RaiseNetworkEvent(new CoinShopStateEvent(balance, cosmetics, colors, selected, ghosts, ghostSelected), session);
+        RaiseNetworkEvent(new CoinShopStateEvent(balance, colors, ghosts, ghostSelected), session);
     }
-
-    private static string SelectedKey(string cosmeticId) => CosmeticKeyPrefix + cosmeticId + CosmeticSelectedSuffix;
 }

@@ -2,15 +2,7 @@ coin-shop-title = Customization
 
 coin-shop-subtitle = Spend coins on cosmetics and ghost themes
 
-coin-shop-cosmetics-header = Cosmetics (carried with you every round)
-
 coin-shop-colors-header = OOC nickname color (30 days)
-
-coin-shop-buy = Buy
-
-coin-shop-equip = Wear
-
-coin-shop-unequip = Take off
 
 coin-shop-color-active = Active
 

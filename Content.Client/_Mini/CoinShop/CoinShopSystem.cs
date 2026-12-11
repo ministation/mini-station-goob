@@ -36,12 +36,6 @@ public sealed class CoinShopSystem : EntitySystem
         OpenWindow();
     }
 
-    public void RequestBuyCosmetic(string cosmeticId) =>
-        RaiseNetworkEvent(new CoinShopBuyCosmeticRequestEvent(cosmeticId));
-
-    public void RequestSelectCosmetic(string? cosmeticId) =>
-        RaiseNetworkEvent(new CoinShopSelectCosmeticRequestEvent(cosmeticId));
-
     public void RequestBuyOocColor(string colorId) =>
         RaiseNetworkEvent(new CoinShopBuyOocColorRequestEvent(colorId));
 
@@ -73,18 +67,6 @@ public sealed class CoinShopSystem : EntitySystem
         }
 
         return null;
-    }
-
-    public Texture? GetItemIcon(string rsiPath)
-    {
-        try
-        {
-            return _sprite.Frame0(new SpriteSpecifier.Rsi(new ResPath(rsiPath), "icon"));
-        }
-        catch
-        {
-            return null;
-        }
     }
 
     private void OpenWindow()
