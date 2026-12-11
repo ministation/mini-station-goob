@@ -2,7 +2,7 @@
 
 using Content.Server.Objectives.Components;
 using Content.Server.Objectives.Systems;
-using Content.Shared.GameTicking;
+using Content.Server.Trigger.Systems;
 using Content.Shared.Objectives.Components;
 using Content.Shared.Popups;
 using Content.Shared.Trigger.Components.Effects;
@@ -12,12 +12,8 @@ namespace Content.Server._Mini.JobListings;
 
 public sealed partial class ServerScanalyzerSystem : ScanalyzerSystem
 {
+    [Dependency] private readonly GameRuleTriggerSystem _ruleTriggers = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
-
-    /// <summary>
-    /// Первый агент уже просканировал финальный контракт в этом раунде.
-    /// </summary>
-    private bool _finalContractCalled;
 
     [SubscribeLocalEvent(after: [typeof(StealConditionSystem)])]
     private void OnGetProgress(Entity<StealConditionRequireScanComponent> ent, ref ObjectiveGetProgressEvent args)
@@ -47,25 +43,16 @@ public sealed partial class ServerScanalyzerSystem : ScanalyzerSystem
         Dirty(ent);
     }
 
-    [SubscribeLocalEvent]
-    private void OnRoundRestart(RoundRestartCleanupEvent args)
-    {
-        _finalContractCalled = false;
-    }
-
-    [SubscribeLocalEvent]
-    private void OnScanFinished(Entity<AddGameRuleOnTriggerComponent> ent, ref ScanalyzerScanFinishedEvent args)
-    {
-        if (ent.Comp.OnlyOnce)
-            _finalContractCalled = true;
-    }
-
     protected override bool CanCompleteScan(Entity<ScanalyzerComponent> ent, EntityUid user)
     {
-        // Отряд вызывается только один раз за раунд, первым агентом.
-        // Второй агент не должен получить прогресс по финальному контракту.
-        if (!_finalContractCalled || !TryComp<AddGameRuleOnTriggerComponent>(ent, out var ruleTrigger) || !ruleTrigger.OnlyOnce)
+        // Отряд вызывается один раз за раунд, первым агентом:
+        // второй не должен получить прогресс по своему финальному контракту.
+        if (!TryComp<AddGameRuleOnTriggerComponent>(ent, out var ruleTrigger)
+            || !ruleTrigger.OnlyOnce
+            || !_ruleTriggers.HasTriggered(ruleTrigger.GameRule.Id))
+        {
             return true;
+        }
 
         _popup.PopupEntity(Loc.GetString("scanalyzer-popup-outbid"), user, user, PopupType.MediumCaution);
 

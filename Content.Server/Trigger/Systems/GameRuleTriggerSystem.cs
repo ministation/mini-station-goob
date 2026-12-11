@@ -1,9 +1,10 @@
 using Content.Server.Administration.Logs;
 using Content.Server.GameTicking;
 using Content.Shared.Database;
+using Content.Shared.GameTicking;
 using Content.Shared.Trigger;
 using Content.Shared.Trigger.Components.Effects;
-using System.Linq;
+using System.Collections.Generic;
 
 namespace Content.Server.Trigger.Systems;
 
@@ -15,12 +16,28 @@ public sealed class GameRuleTriggerSystem : EntitySystem
     [Dependency] private readonly GameTicker _ticker = default!;
     [Dependency] private readonly IAdminLogManager _adminLogger = default!;
 
+    /// <summary>
+    /// Правила, которые уже запускались триггером в этом раунде.
+    /// </summary>
+    private readonly HashSet<string> _triggeredRules = new();
+
     /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<AddGameRuleOnTriggerComponent, TriggerEvent>(AddRuleOnTrigger);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+    }
+
+    /// <summary>
+    /// Запускалось ли правило триггером в этом раунде.
+    /// </summary>
+    public bool HasTriggered(string ruleId) => _triggeredRules.Contains(ruleId);
+
+    private void OnRoundRestart(RoundRestartCleanupEvent args)
+    {
+        _triggeredRules.Clear();
     }
 
     private void AddRuleOnTrigger(Entity<AddGameRuleOnTriggerComponent> ent, ref TriggerEvent args)
@@ -28,14 +45,16 @@ public sealed class GameRuleTriggerSystem : EntitySystem
         if (args.Key != null && !ent.Comp.KeysIn.Contains(args.Key))
             return;
 
-        // Если правило должно запускаться только один раз за раунд,
-        // проверяем, не запускалось ли оно уже. GameTicker хранит список
-        // всех запущенных за раунд правил, поэтому отдельный флаг не нужен.
-        if (ent.Comp.OnlyOnce && _ticker.AllPreviousGameRules.Any(p => p.Item2 == ent.Comp.GameRule.Id))
+        // Одноразовое правило запускается триггером только один раз за раунд.
+        // Случайные ивенты сюда не пишут, поэтому не мешают контракту вызвать отряд.
+        if (ent.Comp.OnlyOnce && HasTriggered(ent.Comp.GameRule.Id))
         {
             args.Handled = true;
             return;
         }
+
+        if (ent.Comp.OnlyOnce)
+            _triggeredRules.Add(ent.Comp.GameRule.Id);
 
         var rule = _ticker.AddGameRule(ent.Comp.GameRule);
 
