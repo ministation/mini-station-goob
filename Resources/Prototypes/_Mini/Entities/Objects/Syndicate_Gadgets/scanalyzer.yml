@@ -28,3 +28,6 @@
   - type: TriggerOnScan
   - type: AddGameRuleOnTrigger
     gameRule: UnknownShuttleInstigator
+    # Mini — отряд подкрепления вызывается только один раз за раунд:
+    # первым агентом, завершившим финальный контракт.
+    onlyOnce: true

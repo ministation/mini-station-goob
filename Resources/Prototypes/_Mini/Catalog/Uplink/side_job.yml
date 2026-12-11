@@ -19,6 +19,9 @@
     blacklist:
       tags:
       - NukeOpsUplink
+      # Mini — аплинки подкреплений (в т.ч. командир отряда GX-Instigator
+      # из финального задания) не должны продавать набор контрактов.
+      - NukeOpsReinforcementUplink
   - !type:BuyerWhitelistCondition
     blacklist:
       components:

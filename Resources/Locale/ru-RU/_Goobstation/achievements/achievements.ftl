@@ -334,6 +334,8 @@ achievement-inglorious-life-name = Беславная жизнь
 achievement-inglorious-life-desc = Они не собираются брать тебя обратно.
 achievement-you-are-my-fire-name = Ты - ...
 achievement-you-are-my-fire-desc = Мой огонь~
+achievement-path-to-legend-name = Путь к становлению легендой
+achievement-path-to-legend-desc = Завершите последний контракт набора и получите его высший рейтинг.
 
 achievements-window-rarity = {$percent}% игроков
 

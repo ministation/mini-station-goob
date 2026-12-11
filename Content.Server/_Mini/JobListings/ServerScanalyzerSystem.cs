@@ -2,13 +2,19 @@
 
 using Content.Server.Objectives.Components;
 using Content.Server.Objectives.Systems;
+using Content.Server.Trigger.Systems;
 using Content.Shared.Objectives.Components;
+using Content.Shared.Popups;
+using Content.Shared.Trigger.Components.Effects;
 using Content.Shared._Mini.JobListings;
 
 namespace Content.Server._Mini.JobListings;
 
 public sealed partial class ServerScanalyzerSystem : ScanalyzerSystem
 {
+    [Dependency] private readonly GameRuleTriggerSystem _ruleTriggers = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+
     [SubscribeLocalEvent(after: [typeof(StealConditionSystem)])]
     private void OnGetProgress(Entity<StealConditionRequireScanComponent> ent, ref ObjectiveGetProgressEvent args)
     {
@@ -35,5 +41,21 @@ public sealed partial class ServerScanalyzerSystem : ScanalyzerSystem
 
         ent.Comp.StealTarget ??= objComp.StealGroup;
         Dirty(ent);
+    }
+
+    protected override bool CanCompleteScan(Entity<ScanalyzerComponent> ent, EntityUid user)
+    {
+        // Отряд вызывается один раз за раунд, первым агентом:
+        // второй не должен получить прогресс по своему финальному контракту.
+        if (!TryComp<AddGameRuleOnTriggerComponent>(ent, out var ruleTrigger)
+            || !ruleTrigger.OnlyOnce
+            || !_ruleTriggers.HasTriggered(ruleTrigger.GameRule.Id))
+        {
+            return true;
+        }
+
+        _popup.PopupEntity(Loc.GetString("scanalyzer-popup-outbid"), user, user, PopupType.MediumCaution);
+
+        return false;
     }
 }

@@ -124,6 +124,12 @@
   - type: Store
     balance:
       Telecrystal: 60
+  # Mini — этот аплинк выдаётся командиру отряда GX-Instigator,
+  # который вызывается финальным заданием «Набора исполнителя».
+  # Помечаем его как аплинк подкрепления, чтобы в нём не продавался сам набор контрактов.
+  - type: Tag
+    tags:
+    - NukeOpsReinforcementUplink
 
 - type: entity
   parent: BaseUplinkRadio

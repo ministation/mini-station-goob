@@ -278,3 +278,15 @@
       whitelist:
         components:
         - ParadoxCloneRole
+
+- type: achievement
+  id: PathToLegend
+  name: achievement-path-to-legend-name
+  description: achievement-path-to-legend-desc
+  category: Antagonist
+  rarity: Legendary
+  icon: { entity: SyndicateFinalReward }
+  hidden: true
+  condition: !type:FinalContractCompletedCondition
+    contracts:
+    - CallInSyndicateSideJob

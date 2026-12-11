@@ -327,6 +327,8 @@ achievement-inglorious-life-name = Inglorious Life
 achievement-inglorious-life-desc = They aren't going to take you back.
 achievement-you-are-my-fire-name = You are...
 achievement-you-are-my-fire-desc = My fire~
+achievement-path-to-legend-name = Path to Becoming a Legend
+achievement-path-to-legend-desc = Complete the final contract of the job set and receive its highest rating.
 
 # Mini: coin reward UI
 achievements-window-coin-reward = +{$amount}
