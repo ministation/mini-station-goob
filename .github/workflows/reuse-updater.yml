@@ -13,22 +13,41 @@ on:
       - reopened
       - ready_for_review
 
+permissions:
+  contents: read
+
 jobs:
   update_headers:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    # Джоба чекаутит код PR из форка и запускает скрипт из этого чекаута. Новый
-    # actions/checkout по умолчанию отказывается чекаутить форк-код из
-    # pull_request_target ("pwn request": форк может подменить скрипт и украсть
-    # токен записи), поэтому проходим только для доверенных авторов —
-    # коллабораторов, у которых и так есть право записи в базовое репо.
-    # У чужих форк-PR джоба пропускается, заголовки REUSE добавляются в PR вручную.
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository ||
-      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+      pull-requests: read
+    # Джоба работает в двух режимах:
+    #  * доверенные авторы (ветка базового репо либо OWNER/MEMBER/COLLABORATOR) —
+    #    чекаутим код PR и автоматически дописываем заголовки, как раньше;
+    #  * чужие форк-PR — код форка НЕ исполняем (защита от pwn request),
+    #    скачиваем только содержимое изменённых файлов и проверяем заголовки
+    #    доверенным скриптом из базовой ветки. Такой PR получает зелёный чек,
+    #    если заголовки уже есть, и понятную ошибку, если их нет.
+    env:
+      TRUSTED: >-
+        ${{ github.event.pull_request.head.repo.full_name == github.repository ||
+            contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) }}
+      HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+      BASE_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      PR_BODY: ${{ github.event.pull_request.body }}
     steps:
-      - name: Checkout Code
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+
+      - name: Checkout PR code (trusted authors only)
+        if: env.TRUSTED == 'true'
         uses: actions/checkout@v4
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
@@ -47,17 +66,14 @@ jobs:
       - name: Get Changed Files and PR Info
         id: changed_files
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
           GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
-          GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -e # Exit script on first error
 
-          echo "Fetching files for PR #${PR_NUMBER} in repo ${GH_REPO}"
+          echo "Fetching files for PR #${PR_NUMBER} in repo ${BASE_REPO}"
 
           PR_FILES_JSON=$(curl -s -f -H "Authorization: token ${GH_TOKEN}" \
-            "https://api.github.com/repos/${GH_REPO}/pulls/${PR_NUMBER}/files")
+            "https://api.github.com/repos/${BASE_REPO}/pulls/${PR_NUMBER}/files?per_page=100")
 
           if [ $? -ne 0 ]; then
             echo "Error fetching PR files from GitHub API."
@@ -108,20 +124,61 @@ jobs:
             echo "No license specified in PR, using default: AGPL"
           fi
 
-      - name: Run REUSE Header Update Script
+      - name: Run REUSE Header Update Script (trusted)
+        if: env.TRUSTED == 'true'
         run: |
           python Tools/update_pr_reuse_headers.py \
-            --files-added ${{ env.ADDED_FILES_LIST }} \
-            --files-modified ${{ env.MODIFIED_FILES_LIST }} \
-            --pr-license ${{ env.PR_LICENSE }} \
-            --pr-base-sha ${{ github.event.pull_request.base.sha }} \
-            --pr-head-sha ${{ github.event.pull_request.head.sha }}
+            --files-added $ADDED_FILES_LIST \
+            --files-modified $MODIFIED_FILES_LIST \
+            --pr-license $PR_LICENSE \
+            --pr-base-sha $PR_BASE_SHA \
+            --pr-head-sha $PR_HEAD_SHA
         working-directory: ${{ github.workspace }}
+
+      - name: Verify REUSE Headers (untrusted forks)
+        if: env.TRUSTED != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.BOT_TOKEN || github.token }}
+        run: |
+          set -e
+
+          # Код форка не исполняем: скачиваем только содержимое изменённых файлов
+          # и прогоняем по ним доверенный скрипт из базовой ветки.
+          rm -rf pr-head pr-head-orig
+          mkdir -p pr-head
+
+          for file in $ADDED_FILES_LIST $MODIFIED_FILES_LIST; do
+            mkdir -p "pr-head/$(dirname "$file")"
+            curl -s -f -H "Authorization: token ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github.raw" \
+              "https://api.github.com/repos/${HEAD_REPO}/contents/${file}?ref=${PR_HEAD_SHA}" \
+              -o "pr-head/${file}"
+          done
+
+          cp -a pr-head pr-head-orig
+
+          (
+            cd pr-head
+            python "$GITHUB_WORKSPACE/Tools/update_pr_reuse_headers.py" \
+              --files-added $ADDED_FILES_LIST \
+              --files-modified $MODIFIED_FILES_LIST \
+              --pr-license ${PR_LICENSE:-agpl}
+          )
+
+          if ! diff -rq pr-head-orig pr-head; then
+            echo "::error::В изменённых файлах не хватает заголовков REUSE."
+            echo "Запустите локально: python Tools/update_pr_reuse_headers.py --files-added <файлы> --files-modified <файлы> --pr-license agpl"
+            echo "и запушьте изменения в ветку PR."
+            exit 1
+          fi
+
+          echo "Все изменённые файлы содержат корректные заголовки REUSE."
 
       # secrets нельзя подставлять в if:, иначе GitHub считает файл воркфлоу невалидным и запуск
       # падает без задач. Поэтому проверка токена вынесена в отдельный шаг.
       - name: Check push access
         id: push_access
+        if: env.TRUSTED == 'true'
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
@@ -137,7 +194,7 @@ jobs:
       # Бот правит только SPDX-заголовки, поэтому его коммит не должен перезапускать
       # весь CI на новом head: иначе полный набор проверок PR прогоняется дважды.
       - name: Commit changes
-        if: steps.push_access.outputs.can_push == 'true'
+        if: env.TRUSTED == 'true' && steps.push_access.outputs.can_push == 'true'
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: Automatically update REUSE headers [skip ci]"
