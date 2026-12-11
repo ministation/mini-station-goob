@@ -30,3 +30,15 @@ ranching-incubator-hatched = Something hatches in the incubator!
 ranching-scanner-title = Ranch scanner
 ranching-scan-evolutions = Evolution: {$list}
 ranching-scan-any-egg = any egg
+
+ranching-scan-live = LIVE
+ranching-scan-status-alive = ALIVE
+ranching-scan-status-dead = DEAD
+ranching-scan-happiness-row = Happiness
+ranching-scan-age-row = Age
+ranching-scan-stage-row = Stage
+ranching-scan-next-lay-row = Next egg in
+ranching-scan-seconds = {$seconds} s
+ranching-scan-evolutions-header = EVOLUTION
+ranching-scan-no-evolutions = This chicken has no evolutions.
+ranching-scan-window-failed = The scanner cannot open its window.

@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Linq;
-using System.Text;
 using Content.Shared._Mini.Ranching;
 using Content.Shared._Mini.Ranching.Components;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -28,6 +29,7 @@ public sealed partial class RanchScannerSystem : EntitySystem
     [Dependency] private RanchingEggLayerSystem _layers = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -43,78 +45,74 @@ public sealed partial class RanchScannerSystem : EntitySystem
         if (args.Handled || !HasComp<RanchScannerComponent>(args.Used))
             return;
 
-        var text = BuildReport(ent.Owner, ent.Comp);
+        var state = BuildState(ent.Owner, ent.Comp);
 
         if (!_ui.TryOpenUi(args.Used, RanchScannerUiKey.Key, args.User))
         {
-            _popup.PopupEntity(text, ent.Owner, args.User);
+            _popup.PopupEntity(Loc.GetString("ranching-scan-window-failed"), ent.Owner, args.User);
             args.Handled = true;
             return;
         }
 
-        _ui.SetUiState(args.Used, RanchScannerUiKey.Key, new RanchScannerState(text));
+        _ui.SetUiState(args.Used, RanchScannerUiKey.Key, state);
         args.Handled = true;
     }
 
-    private string BuildReport(EntityUid chicken, HappinessComponent happiness)
+    private RanchScannerState BuildState(EntityUid chicken, HappinessComponent happiness)
     {
-        var sb = new StringBuilder();
+        var breed = MetaData(chicken).EntityPrototype is { } proto ? ProtoName(proto) : string.Empty;
 
-        sb.Append(Loc.GetString("ranching-scan-header", ("target", chicken)));
-
-        if (MetaData(chicken).EntityPrototype is { } proto)
-            sb.Append('\n').Append(Loc.GetString("ranching-scan-breed", ("breed", ProtoName(proto))));
-
-        sb.Append('\n').Append(Loc.GetString("ranching-scan-happiness", ("value", (int) happiness.Value)));
-
+        var food = string.Empty;
         if (TryComp<MostRecentlyEatenFoodTagsComponent>(chicken, out var eaten) && eaten.Food.Count > 0)
         {
             var foods = eaten.Food
                 .Where(f => _proto.HasIndex<EntityPrototype>(f))
                 .Select(f => ProtoName(_proto.Index<EntityPrototype>(f)));
 
-            sb.Append('\n').Append(Loc.GetString("ranching-scan-food", ("food", string.Join(", ", foods))));
-        }
-        else
-        {
-            sb.Append('\n').Append(Loc.GetString("ranching-scan-no-food"));
+            food = string.Join(", ", foods);
         }
 
-        if (_layers.TryPreviewEgg(chicken, out var egg) && _proto.TryIndex(egg, out EntityPrototype? eggProto))
-            sb.Append('\n').Append(Loc.GetString("ranching-scan-egg", ("egg", ProtoName(eggProto))));
-        else
-            sb.Append('\n').Append(Loc.GetString("ranching-scan-no-egg"));
+        var egg = string.Empty;
+        if (_layers.TryPreviewEgg(chicken, out var eggProto) && _proto.TryIndex(eggProto, out EntityPrototype? eggIndexed))
+            egg = ProtoName(eggIndexed);
 
+        var years = 0;
+        var stage = "adult";
         if (TryComp<AnimalAgeingComponent>(chicken, out var ageing))
         {
-            sb.Append('\n').Append(Loc.GetString("ranching-scan-age",
-                ("years", ageing.YearsOld),
-                ("stage", Loc.GetString("ranching-scan-stage-" + ageing.State.ToString().ToLowerInvariant()))));
+            years = ageing.YearsOld;
+            stage = ageing.State.ToString().ToLowerInvariant();
         }
 
+        var nextLay = -1;
         if (TryComp<RanchingEggLayerComponent>(chicken, out var layer))
-        {
-            var left = (int) Math.Max(0, (layer.NextLay - _timing.CurTime).TotalSeconds);
-            sb.Append('\n').Append(Loc.GetString("ranching-scan-next-lay", ("seconds", left)));
-        }
+            nextLay = (int) Math.Max(0, (layer.NextLay - _timing.CurTime).TotalSeconds);
 
-        var evolution = BuildEvolutions(chicken);
-        if (evolution.Length > 0)
-            sb.Append('\n').Append(evolution);
-
-        return sb.ToString();
+        return new RanchScannerState(
+            GetNetEntity(chicken),
+            Name(chicken),
+            breed,
+            _mobState.IsAlive(chicken),
+            (int) happiness.Value,
+            (int) happiness.Max,
+            food,
+            egg,
+            years,
+            stage,
+            nextLay,
+            BuildEvolutions(chicken));
     }
 
     /// <summary>
-    /// "Evolution: brown hen вЂ” tomato; silkie hen вЂ” apple" вЂ” what this chicken can turn into and with what food.
+    /// "brown hen — tomato" lines: what this chicken can turn into and with what.
     /// </summary>
-    private string BuildEvolutions(EntityUid chicken)
+    private List<string> BuildEvolutions(EntityUid chicken)
     {
+        var parts = new List<string>();
+
         var chickenProto = MetaData(chicken).EntityPrototype?.ID;
         if (chickenProto is null)
-            return string.Empty;
-
-        var parts = new List<string>();
+            return parts;
 
         foreach (var recipe in _proto.EnumeratePrototypes<EggRecipePrototype>())
         {
@@ -138,10 +136,10 @@ public sealed partial class RanchScannerSystem : EntitySystem
                 .Where(f => _proto.HasIndex<EntityPrototype>(f))
                 .Select(f => ProtoName(_proto.Index<EntityPrototype>(f)));
 
-            parts.Add($"{targetName} вЂ” {string.Join(", ", foods)}");
+            parts.Add($"{targetName} — {string.Join(", ", foods)}");
         }
 
-        // Roosters do not lay eggs, they change what hatches from an egg they sit on.
+        // Roosters do not lay eggs, they change what hatches from the egg they sit on.
         if (TryComp<EggFertilizerComponent>(chicken, out var fertilizer) &&
             fertilizer.SpecialReplacement is { } replacement &&
             _proto.TryIndex(replacement, out EntityPrototype? replacementProto))
@@ -151,17 +149,14 @@ public sealed partial class RanchScannerSystem : EntitySystem
                 ? ProtoName(requiredProto)
                 : Loc.GetString("ranching-scan-any-egg");
 
-            parts.Add($"{ProtoName(replacementProto)} вЂ” {need}");
+            parts.Add($"{ProtoName(replacementProto)} — {need}");
         }
 
-        if (parts.Count == 0)
-            return string.Empty;
-
-        return Loc.GetString("ranching-scan-evolutions", ("list", string.Join("; ", parts)));
+        return parts;
     }
 
     /// <summary>
-    /// Egg ids follow the breed naming: WhiteEgg -&gt; MobWhiteHen.
+    /// Egg ids follow our breed naming: WhiteEgg -&gt; MobWhiteHen.
     /// </summary>
     private string? HenFromEgg(string eggId)
     {
@@ -172,7 +167,7 @@ public sealed partial class RanchScannerSystem : EntitySystem
         return _proto.HasIndex<EntityPrototype>(hen) ? hen : null;
     }
 
-    private string ProtoName(EntityPrototype proto)
+    private static string ProtoName(EntityPrototype proto)
     {
         return proto.Name;
     }

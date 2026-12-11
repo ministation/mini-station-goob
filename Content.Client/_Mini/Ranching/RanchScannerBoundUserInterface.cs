@@ -27,10 +27,9 @@ public sealed class RanchScannerBoundUserInterface : BoundUserInterface
     {
         base.UpdateState(state);
 
-        if (_window == null)
+        if (_window == null || state is not RanchScannerState scanned)
             return;
 
-        if (state is RanchScannerState scanned)
-            _window.Label.Text = scanned.Text;
+        _window.Populate(scanned, EntMan);
     }
 }

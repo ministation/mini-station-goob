@@ -368,3 +368,15 @@ ranching-incubator-hatched = В инкубаторе что-то вылупил�
 ranching-scanner-title = Сканер курицы
 ranching-scan-evolutions = Эволюция: {$list}
 ranching-scan-any-egg = любое яйцо
+
+ranching-scan-live = ЖИВОЕ
+ranching-scan-status-alive = АКТИВЕН
+ranching-scan-status-dead = МЁРТВ
+ranching-scan-happiness-row = Счастье
+ranching-scan-age-row = Возраст
+ranching-scan-stage-row = Стадия
+ranching-scan-next-lay-row = До яйца
+ranching-scan-seconds = {$seconds} с
+ranching-scan-evolutions-header = ЭВОЛЮЦИЯ
+ranching-scan-no-evolutions = У этой курицы нет эволюций.
+ranching-scan-window-failed = Сканер не может открыть окно.

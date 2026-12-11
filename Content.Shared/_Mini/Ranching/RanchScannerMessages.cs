@@ -13,10 +13,50 @@ public enum RanchScannerUiKey : byte
 }
 
 /// <summary>
-/// Text that the ranch scanner window shows.
+/// Everything the ranch scanner window shows about a chicken.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class RanchScannerState(string text) : BoundUserInterfaceState
+public sealed class RanchScannerState(
+    NetEntity target,
+    string name,
+    string breed,
+    bool alive,
+    int happiness,
+    int happinessMax,
+    string food,
+    string egg,
+    int years,
+    string stage,
+    int nextLay,
+    List<string> evolutions) : BoundUserInterfaceState
 {
-    public readonly string Text = text;
+    public readonly NetEntity Target = target;
+    public readonly string Name = name;
+    public readonly string Breed = breed;
+    public readonly bool Alive = alive;
+    public readonly int Happiness = happiness;
+    public readonly int HappinessMax = happinessMax;
+
+    /// <summary>
+    /// Localized name of the last meal, empty if it ate nothing.
+    /// </summary>
+    public readonly string Food = food;
+
+    /// <summary>
+    /// Localized name of the next egg, empty if it will not lay anything.
+    /// </summary>
+    public readonly string Egg = egg;
+
+    public readonly int Years = years;
+    public readonly string Stage = stage;
+
+    /// <summary>
+    /// Seconds until the next egg, -1 if the chicken does not lay eggs.
+    /// </summary>
+    public readonly int NextLay = nextLay;
+
+    /// <summary>
+    /// Ready to display "evolution" lines: "brown hen — tomato".
+    /// </summary>
+    public readonly List<string> Evolutions = evolutions;
 }
