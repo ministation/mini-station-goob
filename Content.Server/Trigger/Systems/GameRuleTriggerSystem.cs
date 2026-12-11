@@ -3,6 +3,7 @@ using Content.Server.GameTicking;
 using Content.Shared.Database;
 using Content.Shared.Trigger;
 using Content.Shared.Trigger.Components.Effects;
+using System.Linq;
 
 namespace Content.Server.Trigger.Systems;
 
@@ -26,6 +27,15 @@ public sealed class GameRuleTriggerSystem : EntitySystem
     {
         if (args.Key != null && !ent.Comp.KeysIn.Contains(args.Key))
             return;
+
+        // Если правило должно запускаться только один раз за раунд,
+        // проверяем, не запускалось ли оно уже. GameTicker хранит список
+        // всех запущенных за раунд правил, поэтому отдельный флаг не нужен.
+        if (ent.Comp.OnlyOnce && _ticker.AllPreviousGameRules.Any(p => p.Item2 == ent.Comp.GameRule.Id))
+        {
+            args.Handled = true;
+            return;
+        }
 
         var rule = _ticker.AddGameRule(ent.Comp.GameRule);
 

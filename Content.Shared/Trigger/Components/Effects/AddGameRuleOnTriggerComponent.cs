@@ -23,4 +23,11 @@ public sealed partial class AddGameRuleOnTriggerComponent : BaseXOnTriggerCompon
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool StartRule = true;
+
+    /// <summary>
+    /// Если true, правило будет добавлено только один раз за раунд.
+    /// Все последующие срабатывания триггера игнорируются.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool OnlyOnce;
 }
