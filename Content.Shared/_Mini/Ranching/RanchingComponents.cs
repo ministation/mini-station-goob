@@ -106,10 +106,10 @@ public sealed partial class RanchingEggLayerComponent : Component
     public SoundSpecifier EggLaySound = new SoundPathSpecifier("/Audio/Effects/pop.ogg");
 
     [DataField]
-    public float EggLayCooldownMin = 120f;
+    public float EggLayCooldownMin = 90f;
 
     [DataField]
-    public float EggLayCooldownMax = 240f;
+    public float EggLayCooldownMax = 210f;
 
     public TimeSpan NextLay;
 }
