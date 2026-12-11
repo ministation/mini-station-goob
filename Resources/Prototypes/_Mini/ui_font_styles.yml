@@ -33,6 +33,14 @@
   mono: /Fonts/_Mini/Cozette/CozetteVector.ttf
   order: 2
 
+# Grand9K Pixel has a single weight, so bold text renders with the same font.
+- type: uiFontStyle
+  id: Grand9K
+  name: ui-options-font-style-grand9k
+  regular: /Fonts/_CorvaxGoob/Grand9KCyrillic/Grand9KPixelCyrillic.ttf
+  mono: /Fonts/_CorvaxGoob/Grand9KCyrillic/Grand9KPixelCyrillic.ttf
+  order: 3
+
 - type: uiFontStyle
   id: Pixeloid
   name: ui-options-font-style-pixeloid
