@@ -34,22 +34,12 @@ public sealed class CoinShopWindow : DefaultWindow
     private static readonly Color SelectedBorderColor = Color.FromHex("#3fb950").WithAlpha(0.8f);
     private static readonly Color SubtitleColor = Color.FromHex("#8b949e");
 
-    private static readonly Color[] RarityColors =
-    [
-        Color.FromHex("#c5d3ed"), // Common
-        Color.FromHex("#69b4f2"), // Rare
-        Color.FromHex("#b085f5"), // Epic
-        Color.FromHex("#f9fc60"), // Legendary
-    ];
-
     private readonly CoinShopSystem _system;
     private readonly Texture _coinTexture;
 
     private Label _balanceValueLabel = null!;
-    private BoxContainer _cosmeticRow = null!;
     private GridContainer _colorGrid = null!;
     private BoxContainer _ghostRow = null!;
-    private Label _rollResultLabel = null!;
 
     public CoinShopWindow(CoinShopSystem system)
     {
@@ -83,15 +73,10 @@ public sealed class CoinShopWindow : DefaultWindow
         masterScroll.AddChild(root);
 
         root.AddChild(BuildHero());
-        root.AddChild(BuildSectionHeader(Loc.GetString("coin-shop-cosmetics-header")));
-        root.AddChild(BuildCosmeticRow());
         root.AddChild(BuildSectionHeader(Loc.GetString("coin-shop-colors-header")));
         root.AddChild(BuildColorGrid());
         root.AddChild(BuildSectionHeader(Loc.GetString("coin-shop-ghosts-header")));
         root.AddChild(BuildGhostRow());
-        root.AddChild(BuildLootboxPanel());
-
-        SetRollResultVisible(false);
     }
 
     protected override DragMode GetDragModeFor(Vector2 relativeMousePos)
@@ -196,16 +181,6 @@ public sealed class CoinShopWindow : DefaultWindow
         return scroll;
     }
 
-    private Control BuildCosmeticRow()
-    {
-        _cosmeticRow = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 16
-        };
-        return BuildHScrollRow(_cosmeticRow, 300);
-    }
-
     private Control BuildColorGrid()
     {
         _colorGrid = new GridContainer
@@ -232,10 +207,6 @@ public sealed class CoinShopWindow : DefaultWindow
     {
         _balanceValueLabel.Text = state.Balance.ToString();
 
-        _cosmeticRow.RemoveAllChildren();
-        foreach (var entry in state.Cosmetics)
-            _cosmeticRow.AddChild(CreateCosmeticCard(entry, state.SelectedCosmetic));
-
         _colorGrid.RemoveAllChildren();
         foreach (var entry in state.Colors)
             _colorGrid.AddChild(CreateColorCard(entry));
@@ -245,27 +216,7 @@ public sealed class CoinShopWindow : DefaultWindow
             _ghostRow.AddChild(CreateGhostCard(entry));
     }
 
-    public void ShowRollResult(CoinShopRollResultEvent ev)
-    {
-        var key = ev.Duplicate
-            ? "coin-shop-roll-duplicate"
-            : "coin-shop-roll-new";
-
-        SetRollResultVisible(true);
-        _rollResultLabel.Text = Loc.GetString(key,
-            ("item", ev.ItemName),
-            ("refund", ev.Refund),
-            ("rarity", Loc.GetString($"coin-shop-rarity-{ev.Rarity.ToString().ToLower()}")));
-        _rollResultLabel.Modulate = RarityColors[(int) ev.Rarity];
-    }
-
-    private void SetRollResultVisible(bool visible)
-    {
-        if (_rollResultLabel != null)
-            _rollResultLabel.Visible = visible;
-    }
-
-    private Control BuildIconBox(string iconRsi, Vector2 size, Func<string, Texture?>? loader = null)
+    private Control BuildIconBox(string iconRsi, Vector2 size, Func<string, Texture?> loader)
     {
         var imageBox = new BoxContainer
         {
@@ -277,7 +228,7 @@ public sealed class CoinShopWindow : DefaultWindow
 
         // Ghost theme ".rsi" folders ship as a single png without rsi.json - they need the
         // texture-first loader, otherwise the RSI loader logs "Failed to load RSI".
-        var tex = loader != null ? loader(iconRsi) : _system.GetItemIcon(iconRsi);
+        var tex = loader(iconRsi);
         if (tex != null)
         {
             imageBox.AddChild(new TextureRect
@@ -294,57 +245,6 @@ public sealed class CoinShopWindow : DefaultWindow
         }
 
         return imageBox;
-    }
-
-    private Control CreateCosmeticCard(CoinShopItemEntry entry, string? selected)
-    {
-        var isWorn = entry.Id == selected;
-
-        var panel = new PanelContainer
-        {
-            MinSize = new Vector2(240, 290),
-            MaxSize = new Vector2(240, 290),
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = isWorn ? SelectedCardColor : CardBackgroundColor,
-                BorderColor = isWorn ? SelectedBorderColor : Color.Transparent,
-                BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 16,
-                ContentMarginTopOverride = 16,
-                ContentMarginRightOverride = 16,
-                ContentMarginBottomOverride = 16
-            }
-        };
-
-        var root = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            SeparationOverride = 6
-        };
-        panel.AddChild(root);
-
-        root.AddChild(BuildIconBox(entry.IconRsi, new Vector2(96, 96)));
-
-        root.AddChild(new Label
-        {
-            Text = entry.Name,
-            StyleClasses = { "LabelHeading" },
-            Modulate = RarityColors[(int) entry.Rarity],
-            HorizontalAlignment = HAlignment.Center,
-            MaxWidth = 208,
-            ClipText = true,
-            ToolTip = entry.Name,
-        });
-
-        root.AddChild(BuildPriceRow(entry.Price, center: true));
-
-        root.AddChild(CreateActionButton(
-            isWorn ? "coin-shop-unequip" : "coin-shop-equip",
-            208,
-            () => _system.RequestSelectCosmetic(isWorn ? null : entry.Id),
-            isWorn));
-
-        return panel;
     }
 
     private Control CreateGhostCard(CoinShopGhostEntry entry)
@@ -472,59 +372,6 @@ public sealed class CoinShopWindow : DefaultWindow
 
         root.AddChild(CreatePriceButton(entry.Price, 192, () => _system.RequestBuyOocColor(entry.Id)));
 
-        return panel;
-    }
-
-    private Control BuildLootboxPanel()
-    {
-        var panel = new PanelContainer
-        {
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = HeroPanelColor,
-                BorderColor = AccentColor.WithAlpha(0.2f),
-                BorderThickness = new Thickness(0, 1, 0, 0),
-                ContentMarginLeftOverride = 20,
-                ContentMarginTopOverride = 16,
-                ContentMarginRightOverride = 20,
-                ContentMarginBottomOverride = 16
-            }
-        };
-
-        var row = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 20,
-            VerticalAlignment = VAlignment.Center
-        };
-
-        var left = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            SeparationOverride = 6,
-            HorizontalExpand = true
-        };
-
-        left.AddChild(new Label
-        {
-            Text = Loc.GetString("coin-shop-lootbox-title"),
-            StyleClasses = { "LabelHeading" },
-            Modulate = Color.White
-        });
-
-        left.AddChild(new Label
-        {
-            Text = Loc.GetString("coin-shop-lootbox-description"),
-            Modulate = SubtitleColor
-        });
-
-        _rollResultLabel = new Label { Visible = false };
-        left.AddChild(_rollResultLabel);
-
-        row.AddChild(left);
-        row.AddChild(CreatePriceButton(CoinShopPricing.LootboxCost, 180, () => _system.RequestLootbox()));
-
-        panel.AddChild(row);
         return panel;
     }
 

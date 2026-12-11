@@ -1,11 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Numerics;
 using Content.Client.Lobby.UI;
-using Content.Client.Resources;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Guidebook;
 using Robust.Client.Graphics;
-using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.IoC;
@@ -29,14 +31,11 @@ public sealed class AntagPreferenceCard : PanelContainer
     private readonly Label _title;
     private readonly AntagYesNoButtons _yesNoButtons;
     private readonly RoleLockIcon _lockIcon;
-    private readonly Button _unlockButton;
     private readonly TextureButton _help;
     private readonly Button _loadoutButton;
 
     private List<ProtoId<GuideEntryPrototype>>? _guides;
     private Action? _onLoadout;
-    private Action? _onUnlock;
-
     public event Action<int>? OnSelected;
     public event Action<List<ProtoId<GuideEntryPrototype>>>? OnOpenGuidebook;
 
@@ -106,14 +105,6 @@ public sealed class AntagPreferenceCard : PanelContainer
             VerticalAlignment = VAlignment.Center,
         };
         controls.AddChild(_lockIcon);
-
-        _unlockButton = new Button
-        {
-            Visible = false,
-            VerticalAlignment = VAlignment.Center,
-        };
-        _unlockButton.OnPressed += _ => _onUnlock?.Invoke();
-        controls.AddChild(_unlockButton);
 
         _loadoutButton = new Button
         {
@@ -188,28 +179,10 @@ public sealed class AntagPreferenceCard : PanelContainer
         _yesNoButtons.Visible = false;
     }
 
-    public void ShowUnlock(int cost, Action onUnlock)
-    {
-        _onUnlock = onUnlock;
-        _unlockButton.RemoveAllChildren();
-        _unlockButton.AddChild(MiniCoinUi.CreateUnlockPriceRow(
-            IoCManager.Resolve<IResourceCache>(),
-            cost,
-            "antag-unlock-button-prefix"));
-        _unlockButton.Visible = true;
-    }
-
-    public void HideUnlock()
-    {
-        _onUnlock = null;
-        _unlockButton.Visible = false;
-    }
-
     public void UnlockRequirements()
     {
         _lockIcon.Visible = false;
         _yesNoButtons.Visible = true;
-        HideUnlock();
     }
 
     /// <param name="id">0 = yes, 1 = no.</param>

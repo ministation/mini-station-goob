@@ -25,18 +25,15 @@ public sealed partial class DailyRewardComponent : Component
     [DataField]
     public int MaxStreak = 30;
 
+    // One coin per full week of the streak; role rewards below stay available.
     [DataField]
-    public int BaseRewardEveryDays = 1;
+    public int BaseRewardEveryDays = 7;
 
     [DataField]
     public int BaseRewardAmount = 1;
 
     [DataField]
-    public Dictionary<int, int> BonusTokenRewards = new()
-    {
-        { 15, 3 },
-        { 30, 4 },
-    };
+    public Dictionary<int, int> BonusTokenRewards = new();
 
     [DataField]
     public Dictionary<int, string> BonusRoleUnlockRewards = new()

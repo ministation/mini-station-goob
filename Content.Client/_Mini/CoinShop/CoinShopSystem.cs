@@ -28,7 +28,6 @@ public sealed class CoinShopSystem : EntitySystem
         base.Initialize();
 
         SubscribeNetworkEvent<CoinShopStateEvent>(OnShopState);
-        SubscribeNetworkEvent<CoinShopRollResultEvent>(OnRollResult);
     }
 
     public void OpenShop()
@@ -37,20 +36,11 @@ public sealed class CoinShopSystem : EntitySystem
         OpenWindow();
     }
 
-    public void RequestBuyCosmetic(string cosmeticId) =>
-        RaiseNetworkEvent(new CoinShopBuyCosmeticRequestEvent(cosmeticId));
-
-    public void RequestSelectCosmetic(string? cosmeticId) =>
-        RaiseNetworkEvent(new CoinShopSelectCosmeticRequestEvent(cosmeticId));
-
     public void RequestBuyOocColor(string colorId) =>
         RaiseNetworkEvent(new CoinShopBuyOocColorRequestEvent(colorId));
 
     public void RequestSelectOocColor(string? colorId) =>
         RaiseNetworkEvent(new CoinShopSelectOocColorRequestEvent(colorId));
-
-    public void RequestLootbox() =>
-        RaiseNetworkEvent(new CoinShopLootboxRequestEvent());
 
     public void RequestBuyGhost(string themeId) =>
         RaiseNetworkEvent(new CoinShopBuyGhostRequestEvent(themeId));
@@ -79,18 +69,6 @@ public sealed class CoinShopSystem : EntitySystem
         return null;
     }
 
-    public Texture? GetItemIcon(string rsiPath)
-    {
-        try
-        {
-            return _sprite.Frame0(new SpriteSpecifier.Rsi(new ResPath(rsiPath), "icon"));
-        }
-        catch
-        {
-            return null;
-        }
-    }
-
     private void OpenWindow()
     {
         if (_window is { IsOpen: true })
@@ -105,10 +83,5 @@ public sealed class CoinShopSystem : EntitySystem
     {
         OpenWindow();
         _window!.UpdateState(ev);
-    }
-
-    private void OnRollResult(CoinShopRollResultEvent ev)
-    {
-        _window?.ShowRollResult(ev);
     }
 }

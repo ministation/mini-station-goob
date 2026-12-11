@@ -268,6 +268,18 @@ public sealed class DailyRewardSystem : EntitySystem
     private async Task LoadPlayerData(ICommonSession player, CancellationToken cancel)
     {
         var progress = await _db.GetDailyRewardProgress(player.UserId.UserId, cancel);
+        var tokens = await _db.GetPlayerAntagTokens(player.UserId.UserId, cancel);
+
+        DateTime? lastWeeklyCoinClaim = null;
+        foreach (var token in tokens)
+        {
+            if (token.TokenId != AntagTokenCatalog.LastWeeklyCoinClaimEntryId)
+                continue;
+
+            lastWeeklyCoinClaim = DecodeUnixSeconds(token.Amount);
+            break;
+        }
+
         if (_states.TryGetValue(player.UserId, out var existingState))
         {
             // Keep local/admin changes that happened before async DB load completed.
@@ -281,7 +293,10 @@ public sealed class DailyRewardSystem : EntitySystem
             CurrentStreak = 0,
             PendingActiveDate = DateTime.UtcNow.Date,
             PendingActiveTime = TimeSpan.Zero,
-        });
+        })
+        {
+            LastWeeklyCoinClaimUtc = lastWeeklyCoinClaim,
+        };
     }
 
     private void OnPlayerDisconnect(ICommonSession player)
@@ -464,11 +479,21 @@ public sealed class DailyRewardSystem : EntitySystem
 
         var grantedAmount = 0;
         var monthlyCapReached = false;
-        var reward = GetRewardPreview(component, nextDay);
+        var weeklyCoinDue = IsWeeklyCoinDue(component, state.LastWeeklyCoinClaimUtc, now);
+        var reward = GetRewardPreview(component, nextDay, GetClaimTokenAmount(component, nextDay, weeklyCoinDue));
         if (reward.TokenAmount > 0)
         {
             _antagTokens.AddBalance(session.UserId, reward.TokenAmount, out grantedAmount, out var note);
             monthlyCapReached = !string.IsNullOrWhiteSpace(note);
+
+            if (weeklyCoinDue)
+            {
+                state.LastWeeklyCoinClaimUtc = now;
+                _ = _db.SetPlayerAntagTokenAmount(
+                    session.UserId.UserId,
+                    AntagTokenCatalog.LastWeeklyCoinClaimEntryId,
+                    EncodeUnixSeconds(now));
+            }
 
             if (session.AttachedEntity is { Valid: true } uid)
             {
@@ -589,11 +614,14 @@ public sealed class DailyRewardSystem : EntitySystem
             ? TimeSpan.Zero
             : MaxZero(component.ClaimCooldown - (now - lastClaim.Value));
         var canClaim = pending >= component.MinimumActiveTime && timeUntilNextClaim == TimeSpan.Zero;
+        var weeklyCoinDue = IsWeeklyCoinDue(component, state.LastWeeklyCoinClaimUtc, now);
 
         var rewards = new List<DailyRewardEntry>(component.MaxStreak);
         for (var day = 1; day <= component.MaxStreak; day++)
         {
-            var reward = GetRewardPreview(component, day);
+            var reward = day == nextDay && weeklyCoinDue
+                ? GetRewardPreview(component, day, GetClaimTokenAmount(component, day, true))
+                : GetRewardPreview(component, day);
             rewards.Add(new DailyRewardEntry(
                 day,
                 reward.DisplayName,
@@ -628,9 +656,9 @@ public sealed class DailyRewardSystem : EntitySystem
             _timeRewardsEnabled)), session);
     }
 
-    private RewardDefinition GetRewardPreview(DailyRewardComponent component, int day)
+    private RewardDefinition GetRewardPreview(DailyRewardComponent component, int day, int? tokenAmountOverride = null)
     {
-        var tokenAmount = GetRewardAmount(component, day);
+        var tokenAmount = tokenAmountOverride ?? GetRewardAmount(component, day);
         component.BonusRoleUnlockRewards.TryGetValue(day, out var roleUnlockRoleId);
 
         if (roleUnlockRoleId != null &&
@@ -648,15 +676,50 @@ public sealed class DailyRewardSystem : EntitySystem
 
     private static int GetRewardAmount(DailyRewardComponent component, int day)
     {
-        var amount = 0;
+        var amount = GetBonusTokenAmount(component, day);
 
         if (component.BaseRewardEveryDays > 0 && day % component.BaseRewardEveryDays == 0)
             amount += component.BaseRewardAmount;
 
-        if (component.BonusTokenRewards.TryGetValue(day, out var bonus))
-            amount += bonus;
+        return amount;
+    }
+
+    private static int GetBonusTokenAmount(DailyRewardComponent component, int day)
+    {
+        return component.BonusTokenRewards.TryGetValue(day, out var bonus) ? bonus : 0;
+    }
+
+    internal static int GetClaimTokenAmount(DailyRewardComponent component, int day, bool weeklyCoinDue)
+    {
+        var amount = GetBonusTokenAmount(component, day);
+        if (weeklyCoinDue)
+            amount += component.BaseRewardAmount;
 
         return amount;
+    }
+
+    /// <summary>
+    /// Weekly login coin uses a saved timestamp, not the streak day, so it keeps paying after the streak cap.
+    /// </summary>
+    internal static bool IsWeeklyCoinDue(DailyRewardComponent component, DateTime? lastClaimUtc, DateTime nowUtc)
+    {
+        if (component.BaseRewardAmount <= 0 || component.BaseRewardEveryDays <= 0)
+            return false;
+
+        if (lastClaimUtc is not { } lastClaim)
+            return true;
+
+        return nowUtc - lastClaim >= TimeSpan.FromDays(component.BaseRewardEveryDays);
+    }
+
+    internal static int EncodeUnixSeconds(DateTime value)
+    {
+        return (int) (value.ToUniversalTime() - DateTime.UnixEpoch).TotalSeconds;
+    }
+
+    internal static DateTime? DecodeUnixSeconds(int value)
+    {
+        return value > 0 ? DateTime.UnixEpoch.AddSeconds(value) : null;
     }
 
     private static TimeSpan MaxZero(TimeSpan span)
@@ -863,6 +926,7 @@ public sealed class DailyRewardSystem : EntitySystem
         public DailyRewardProgress Progress { get; private set; } = progress;
         public TimeSpan? ActiveSince { get; set; }
         public DateTime? ActiveStartedAtUtc { get; set; }
+        public DateTime? LastWeeklyCoinClaimUtc { get; set; }
         public int LocalMutationCount { get; private set; }
 
         public void MarkMutated()

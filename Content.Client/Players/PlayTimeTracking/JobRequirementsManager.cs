@@ -2,8 +2,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Mini.AntagUnlock;
-using Content.Shared._Mini.JobUnlock;
-using Content.Shared._Mini.RoleUnlock;
 using Content.Shared.CCVar;
 using Content.Shared.Humanoid;
 using Content.Shared.Players;
@@ -89,23 +87,6 @@ public sealed class JobRequirementsManager : ISharedPlaytimeManager
 
     public bool HasAntagUnlock(ProtoId<AntagPrototype> antagId) => _antagUnlocks.Contains(antagId);
 
-    public bool TryGetAntagUnlockCost(ProtoId<AntagPrototype> antagId, HumanoidCharacterProfile? profile, out int cost)
-    {
-        cost = 0;
-
-        var listings = _entManager.System<AntagUnlockListingSystem>();
-        if (!listings.TryGetListing(antagId, out _))
-            return false;
-
-        listings.TryGetShopTokenCost(antagId, out var shopCost);
-        return _entManager.System<RoleUnlockCostSystem>().TryGetAntagUnlockCost(
-            antagId,
-            _roles,
-            profile,
-            shopCost,
-            out cost);
-    }
-
     private void RxJobUnlocks(MsgJobUnlocks message)
     {
         _jobUnlocks.Clear();
@@ -114,16 +95,6 @@ public sealed class JobRequirementsManager : ISharedPlaytimeManager
     }
 
     public bool HasJobUnlock(ProtoId<JobPrototype> jobId) => _jobUnlocks.Contains(jobId);
-
-    public bool TryGetJobUnlockCost(ProtoId<JobPrototype> jobId, HumanoidCharacterProfile? profile, out int cost)
-    {
-        cost = 0;
-
-        if (!_entManager.System<JobUnlockListingSystem>().TryGetListing(jobId, out _))
-            return false;
-
-        return _entManager.System<RoleUnlockCostSystem>().TryGetJobUnlockCost(jobId, _roles, profile, out cost);
-    }
 
     private void RxRoleBans(MsgRoleBans message)
     {

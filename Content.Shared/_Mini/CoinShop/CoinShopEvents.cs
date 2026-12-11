@@ -11,12 +11,6 @@ public sealed class CoinShopOpenRequestEvent : EntityEventArgs
 }
 
 [Serializable, NetSerializable]
-public sealed class CoinShopBuyCosmeticRequestEvent(string cosmeticId) : EntityEventArgs
-{
-    public string CosmeticId { get; } = cosmeticId;
-}
-
-[Serializable, NetSerializable]
 public sealed class CoinShopBuyOocColorRequestEvent(string colorId) : EntityEventArgs
 {
     public string ColorId { get; } = colorId;
@@ -29,31 +23,15 @@ public sealed class CoinShopSelectOocColorRequestEvent(string? colorId) : Entity
     public string? ColorId { get; } = colorId;
 }
 
-/// <summary>Pick an owned cosmetic to carry every round (null = carry nothing).</summary>
-[Serializable, NetSerializable]
-public sealed class CoinShopSelectCosmeticRequestEvent(string? cosmeticId) : EntityEventArgs
-{
-    public string? CosmeticId { get; } = cosmeticId;
-}
-
-[Serializable, NetSerializable]
-public sealed class CoinShopLootboxRequestEvent : EntityEventArgs
-{
-}
-
 [Serializable, NetSerializable]
 public sealed class CoinShopStateEvent(
     int balance,
-    List<CoinShopItemEntry> cosmetics,
     List<CoinShopColorEntry> colors,
-    string? selectedCosmetic,
     List<CoinShopGhostEntry> ghosts,
     string? selectedGhost) : EntityEventArgs
 {
     public int Balance { get; } = balance;
-    public List<CoinShopItemEntry> Cosmetics { get; } = cosmetics;
     public List<CoinShopColorEntry> Colors { get; } = colors;
-    public string? SelectedCosmetic { get; } = selectedCosmetic;
     public List<CoinShopGhostEntry> Ghosts { get; } = ghosts;
     public string? SelectedGhost { get; } = selectedGhost;
 }
@@ -91,23 +69,6 @@ public sealed class CoinShopSelectGhostRequestEvent(string? themeId) : EntityEve
 }
 
 [Serializable, NetSerializable]
-public sealed class CoinShopItemEntry(
-    string id,
-    string name,
-    int price,
-    CoinRarity rarity,
-    bool owned,
-    string iconRsi)
-{
-    public string Id { get; } = id;
-    public string Name { get; } = name;
-    public int Price { get; } = price;
-    public CoinRarity Rarity { get; } = rarity;
-    public bool Owned { get; } = owned;
-    public string IconRsi { get; } = iconRsi;
-}
-
-[Serializable, NetSerializable]
 public sealed class CoinShopColorEntry(
     string id,
     string colorHex,
@@ -120,18 +81,4 @@ public sealed class CoinShopColorEntry(
     public int Price { get; } = price;
     public bool Owned { get; } = owned;
     public bool Active { get; } = active;
-}
-
-/// <summary>Lootbox roll outcome for the client popup.</summary>
-[Serializable, NetSerializable]
-public sealed class CoinShopRollResultEvent(
-    string itemName,
-    CoinRarity rarity,
-    int refund,
-    bool duplicate) : EntityEventArgs
-{
-    public string ItemName { get; } = itemName;
-    public CoinRarity Rarity { get; } = rarity;
-    public int Refund { get; } = refund;
-    public bool Duplicate { get; } = duplicate;
 }
