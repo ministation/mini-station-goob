@@ -9,6 +9,7 @@ using Content.Shared.Objectives.Components;
 using Content.Shared.Popups;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Trigger.Systems;
+using Robust.Shared.Network;
 
 namespace Content.Shared._Mini.JobListings;
 
@@ -24,6 +25,7 @@ public abstract partial class ScanalyzerSystem : EntitySystem
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private JobListingsSystem _jobs = default!;
     [Dependency] private TriggerSystem _trigger = default!;
+    [Dependency] private INetManager _net = default!;
 
     /// <summary>
     /// Starts the scanning do-after. Does not check if the scan should happen, use <see cref="CanScan"/> before calling this.
@@ -52,6 +54,16 @@ public abstract partial class ScanalyzerSystem : EntitySystem
             return false;
         if (entity.Comp.StealTarget != target.Comp.StealGroup)
             return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Проверка перед завершением сканирования. На сервере может быть переопределена,
+    /// чтобы отменить сканирование (например, если финальный контракт уже выполнен
+    /// другим агентом). На клиенте по умолчанию всегда разрешено.
+    /// </summary>
+    protected virtual bool CanCompleteScan(Entity<ScanalyzerComponent> ent, EntityUid user)
+    {
         return true;
     }
 
@@ -105,9 +117,23 @@ public abstract partial class ScanalyzerSystem : EntitySystem
         if (!CanScan(ent, (args.Target.Value, steal)))
             return;
 
+        // На сервере сканирование может быть отменено (например, если финальный
+        // контракт уже выполнен другим агентом). На клиенте это всегда разрешено.
+        if (!CanCompleteScan(ent, args.User))
+        {
+            // Клиент мог предсказать Used = true. Просим сервер отправить
+            // актуальное состояние, чтобы сбросить предсказание.
+            Dirty(ent);
+            args.Handled = true;
+            return;
+        }
+
         ent.Comp.Used = true;
         Dirty(ent);
-        _popup.PopupClient(Loc.GetString("scanalyzer-popup-used"), args.User, PopupType.Medium);
+        // Попап отправляет только сервер: иначе при отменённом сканировании
+        // клиент показал бы ложное сообщение об успехе.
+        if (_net.IsServer)
+            _popup.PopupEntity(Loc.GetString("scanalyzer-popup-used"), args.User, args.User, PopupType.Medium);
 
         if (!_mind.TryGetMind(args.User, out var mind, out var mindComp))
             return;
