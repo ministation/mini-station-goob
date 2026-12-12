@@ -275155,7 +275155,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 141.5,115.5
       parent: 2
-    - type: Timer
   - uid: 37517
     components:
     - type: Transform
@@ -275178,7 +275177,6 @@ entities:
     - type: Transform
       pos: 137.5,113.5
       parent: 2
-    - type: Timer
   - uid: 37521
     components:
     - type: Transform
@@ -276211,7 +276209,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 86.5,104.5
       parent: 2
-    - type: Timer
   - uid: 37699
     components:
     - type: Transform
@@ -276271,7 +276268,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 90.5,106.5
       parent: 2
-    - type: Timer
   - uid: 37709
     components:
     - type: Transform
@@ -279201,7 +279197,6 @@ entities:
     - type: Transform
       pos: 88.5,107.5
       parent: 2
-    - type: Timer
   - uid: 38196
     components:
     - type: Transform
