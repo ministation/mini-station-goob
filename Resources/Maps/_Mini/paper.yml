@@ -5,7 +5,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 15:16:57
-  entityCount: 19883
+  entityCount: 19886
 maps:
 - 1
 grids:
@@ -136115,4 +136115,21 @@ entities:
     - type: Transform
       parent: 2
       pos: 54.5,20.5
+- proto: SpawnPointRancher
+  entities:
+  - uid: 19885
+    components:
+    - type: Transform
+      parent: 2
+      pos: 39.5,53.5
+  - uid: 19886
+    components:
+    - type: Transform
+      parent: 2
+      pos: 39.5,52.5
+  - uid: 19887
+    components:
+    - type: Transform
+      parent: 2
+      pos: 39.5,54.5
 ...

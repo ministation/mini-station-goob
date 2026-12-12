@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/25/2026 14:00:57
-  entityCount: 33518
+  entityCount: 33521
 maps:
 - 1
 grids:
@@ -224615,4 +224615,21 @@ entities:
     - type: Transform
       parent: 2
       pos: 15.5,43.5
+- proto: SpawnPointRancher
+  entities:
+  - uid: 99930339
+    components:
+    - type: Transform
+      parent: 2
+      pos: 48.5,-0.5
+  - uid: 99930340
+    components:
+    - type: Transform
+      parent: 2
+      pos: 47.5,0.5
+  - uid: 99930341
+    components:
+    - type: Transform
+      parent: 2
+      pos: 49.5,0.5
 ...

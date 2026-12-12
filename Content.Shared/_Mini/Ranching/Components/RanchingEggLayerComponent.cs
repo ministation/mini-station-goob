@@ -23,13 +23,13 @@ public sealed partial class RanchingEggLayerComponent : Component
     /// Minimum cooldown used for the egg laying.
     /// </summary>
     [DataField]
-    public float EggLayCooldownMin = 10f;
+    public float EggLayCooldownMin = 40f;
 
     /// <summary>
     /// Maximum cooldown used for the egg laying.
     /// </summary>
     [DataField]
-    public float EggLayCooldownMax = 30f;
+    public float EggLayCooldownMax = 60f;
 
     /// <summary>
     /// The amount of nutrient hunger used to lay an egg.
