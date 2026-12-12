@@ -3357,3 +3357,27 @@ Entries:
       message: добавлен выбираемый шрифт интерфейса Grand9K Pixel
   id: 363
   time: '2026-12-11T22:03:49.0000000+00:00'
+- author: Mini Station
+  changes:
+    - type: Add
+      message: контент и механики апстрима Goob-Station от 12.12.2026
+    - type: Add
+      message: новогодний ивент Goobmas и праздничное оформление карт Goobstation
+    - type: Add
+      message: новые рождественские треки в лобби
+    - type: Add
+      message: карта станции и кнопка вызова уборщика у PDA уборщика
+    - type: Add
+      message: новые мегафауны лавалэнда и их спрайты
+    - type: Add
+      message: платья в clothesmate и wintervend
+    - type: Tweak
+      message: атлас обновлён фиксами апстрима, правки Mini сохранены
+    - type: Fix
+      message: устранено наложение ушей родиентии
+    - type: Fix
+      message: ремень Рипли больше не бесплатный
+    - type: Fix
+      message: jaws of life теперь инженерная контрабанда
+  id: 364
+  time: '2026-12-12T00:13:22.0000000+00:00'
