@@ -106,7 +106,7 @@ public sealed partial class RanchingEggLayerSystem : EntitySystem
 
         var sortedRecipes = _proto.EnumeratePrototypes<EggRecipePrototype>()
             .OrderByDescending(p => p.ReagentsRequired is not null && p.ReagentsRequired.Count > 0)
-            .ThenByDescending(p => p.FoodTagsRequired is not null && p.FoodTagsRequired.Count > 0)
+            .ThenByDescending(p => HasFoodRequirement(p))
             .ThenByDescending(p => p.Weight)
             .ThenByDescending(p => p.HappinessRequired);
 
@@ -147,6 +147,11 @@ public sealed partial class RanchingEggLayerSystem : EntitySystem
         }
 
         return null;
+    }
+
+    private static bool HasFoodRequirement(EggRecipePrototype recipe)
+    {
+        return (recipe.FoodRequired is { Count: > 0 }) || (recipe.FoodTagsRequired is { Count: > 0 });
     }
 
     private void LayEgg(EntityUid uid, RanchingEggLayerComponent layer, EggRecipePrototype recipe,
