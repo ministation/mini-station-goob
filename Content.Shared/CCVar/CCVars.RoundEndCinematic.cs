@@ -9,8 +9,8 @@ namespace Content.Shared.CCVar;
 public sealed partial class CCVars
 {
     /// <summary>
-    ///     Plays the round end cinematic (result screen and the Star Wars style crawl) before the round
-    ///     end summary window. The summary window is still opened and is shown after the cinematic.
+    ///     Plays the round end cinematic (result screen and the Star Wars style crawl) instead of the
+    ///     round end summary window. The summary window is not opened while the cinematic plays.
     /// </summary>
     public static readonly CVarDef<bool> RoundEndCinematic =
         CVarDef.Create("game.round_end_cinematic", true, CVar.SERVER | CVar.REPLICATED);
