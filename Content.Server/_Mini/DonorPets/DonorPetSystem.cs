@@ -54,7 +54,7 @@ public sealed class DonorPetSystem : EntitySystem
         base.Update(frameTime);
 
         _refreshTimer += frameTime;
-        if (_refreshTimer < 0.5f)
+        if (_refreshTimer < 0.25f)
             return;
 
         _refreshTimer = 0f;
@@ -79,6 +79,7 @@ public sealed class DonorPetSystem : EntitySystem
                 (petXform.Coordinates.Position - ownerXform.Coordinates.Position).Length() > comp.TeleportDistance)
             {
                 _transform.SetCoordinates(pet, ownerXform.Coordinates);
+                _npc.WakeNPC(pet);
             }
         }
     }
@@ -233,6 +234,7 @@ public sealed class DonorPetSystem : EntitySystem
         _owners[pet] = userId;
 
         _npc.SetBlackboard(pet, NPCBlackboard.FollowTarget, xform.Coordinates);
+        _npc.WakeNPC(pet);
     }
 
     private async Task<bool> TrySavePetAsync(NetUserId userId, string? petId)

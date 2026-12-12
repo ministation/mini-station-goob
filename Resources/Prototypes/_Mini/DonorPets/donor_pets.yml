@@ -18,9 +18,9 @@
       IdleRange: !type:Single
         4
       FollowRange: !type:Single
-        7
+        5
       FollowCloseRange: !type:Single
-        2
+        1.5
       MinimumIdleTime: !type:Single
         3
       MaximumIdleTime: !type:Single
@@ -49,8 +49,8 @@
       proper: true
       gender: epicene
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3
-    baseSprintSpeed: 4.5
+    baseWalkSpeed: 4
+    baseSprintSpeed: 6
   - type: Tag
     tags:
     - DoorBumpOpener

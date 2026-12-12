@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Linq;
+using System.Numerics;
 using Content.Client._Mini.AntagTokens;
 using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
@@ -11,6 +12,7 @@ using Content.Shared.Nutrition.Components;
 using NUnit.Framework;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Mini;
@@ -81,6 +83,47 @@ public sealed class DonorPetTest
         await pair.CleanReturnAsync();
 
         Assert.That(previews, Is.EqualTo(expected + 1), "у каждой карточки и у большого превью должен быть свой вид питомца");
+    }
+
+    [Test]
+    public async Task DonorPetTeleportsToOwnerWhenItFallsBehind()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+        var map = await pair.CreateTestMap();
+
+        EntityUid owner = default;
+        EntityUid pet = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var transform = server.System<SharedTransformSystem>();
+
+            owner = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var ownerXform = entMan.GetComponent<TransformComponent>(owner);
+
+            pet = entMan.SpawnEntity("DonorPetRabbit", map.GridCoords);
+            var comp = entMan.EnsureComponent<DonorPetComponent>(pet);
+            comp.Owner = owner;
+
+            transform.SetCoordinates(pet, ownerXform.Coordinates.Offset(new Vector2(30, 0)));
+        });
+
+        await server.WaitRunTicks(60);
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var ownerPos = entMan.GetComponent<TransformComponent>(owner).Coordinates.Position;
+            var petPos = entMan.GetComponent<TransformComponent>(pet).Coordinates.Position;
+
+            Assert.That((petPos - ownerPos).Length(), Is.LessThan(1.5f),
+                "питомец должен телепортироваться к хозяину, если отстал");
+        });
+
+        await pair.CleanReturnAsync();
     }
 
     private static int CountPrototypeViews(Control control)

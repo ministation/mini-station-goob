@@ -16,8 +16,9 @@ public sealed partial class DonorPetComponent : Component
     public EntityUid Owner;
 
     /// <summary>
-    /// Distance after which the pet is teleported back to the owner instead of pathfinding.
+    /// Distance after which the pet is teleported back to the owner instead of pathfinding,
+    /// like Terraria pets catching up when they fall behind.
     /// </summary>
     [DataField]
-    public float TeleportDistance = 20f;
+    public float TeleportDistance = 10f;
 }
