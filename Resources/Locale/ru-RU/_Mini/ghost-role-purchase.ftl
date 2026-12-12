@@ -30,15 +30,3 @@ ghost-role-purchase-milestone-2hours = 2 часа игры
 ghost-role-purchase-milestone-4hours = 4 часа игры
 ghost-role-purchase-milestone-15days = 15 дней стрика
 ghost-role-purchase-milestone-30days = 30 дней стрика
-
-ghost-shop-color-header = Цвет ника
-
-ghost-shop-color-days = На 30 дней
-
-ghost-shop-color-active = Применён
-
-ghost-shop-color-owned = Куплено
-
-ghost-shop-color-select = Выбрать
-ghost-shop-color-active-days = Применён · {$days} дн.
-ghost-shop-color-preview = Ник: всем привет!
