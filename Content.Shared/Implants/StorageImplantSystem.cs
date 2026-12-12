@@ -30,6 +30,11 @@ public sealed class StorageImplantSystem : EntitySystem
         var contained = storageImplant.ContainedEntities.ToArray();
         foreach (var entity in contained)
         {
+            // Contents of a deleted implant are terminating already and get deleted with it, so ejecting them here
+            // only detaches a terminating entity and logs an engine error.
+            if (Terminating(entity))
+                continue;
+
             _transform.DropNextTo(entity, ent.Owner);
         }
     }
