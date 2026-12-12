@@ -86,3 +86,16 @@
     spawn_type: Job
   - type: Sprite
     sprite: _Mini/Markers/jobs.rsi
+
+- type: entity
+  parent: SpawnPointJobBaseStories
+  id: SpawnPointRancher
+  name: rancher spawn point
+  components:
+  - type: SpawnPoint
+    job_id: Rancher
+  - type: Sprite
+    layers:
+    - state: green
+    - state: rancher
+      sprite: _Mini/Markers/ranching.rsi

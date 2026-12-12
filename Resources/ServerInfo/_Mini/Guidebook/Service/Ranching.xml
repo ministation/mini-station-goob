@@ -1,0 +1,31 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+Ported from Trauma-Station.
+-->
+
+<Document>
+  # Ranching
+
+  Ranching is about breeding chickens for food, utility and novelty. Most of the advice written for Goonstation ranching also applies here, with a few local changes.
+
+  # Getting started
+
+  Start by hatching a white chicken egg. The egg is in your rancher's locker, and the incubator should be on your farm.
+
+  # Unlocking every chicken
+
+  Most chickens are unlocked by feeding the previous chicken something specific, while a few need more complicated methods. Check the ranch scanner to see what a chicken needs and what egg it will lay next.
+
+  <Box>
+    <GuideEntityEmbed Entity="GuidebookRanchingGuide" Caption="The ranching field guide!"/>
+  </Box>
+
+  # Needs of your chickens
+
+  Chickens need to be fed and petted every so often. Do not hurt them, or the roosters will attack you. Do not overcrowd them, or they will become upset.
+  A hen lays eggs only when she is happy and fed enough. If your hens stop laying, try petting them or giving them food. Keep in mind that some chickens have special effects while alive, and some have obscure ways to obtain them.
+
+  # Eggs
+
+  Some chicken eggs have special effects when eaten. Not every egg has an effect, so try them out and see what happens.
+</Document>

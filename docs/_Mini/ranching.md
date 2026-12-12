@@ -1,7 +1,8 @@
 # Ранчинг: куры и петухи
 
 Механика разведения кур из Trauma-Station (goonstation ranching), портированная целиком: числа,
-тайминги и эффекты яиц совпадают с первоисточником. Всё лежит в `_Mini`, Goob-код не затронут.
+тайминги и эффекты яиц совпадают с первоисточником. Контент лежит в `_Mini`; вне его понадобились
+только небольшие правки общих модулей, они перечислены ниже.
 
 ## Как это работает
 
@@ -29,6 +30,8 @@
    (сонное, духа, старости и т.д.) по своим порогам счастья.
 9. **Эффекты яиц** портированы полностью: баффы, дебаффы, полиморфы, статус-эффекты, реагенты
    (Ageium, Hephaestium, NanoMachines), особые яйца с призывами и взрывами. Список в `eggs.yml`.
+10. **Рапторы** - отдельная ветка: петух-раптор оплодотворяет яйца рапторов через HTN
+    (`NearbyRaptorEggs` ищет маркер `RanchRaptorEgg`), яйцо выводит цыплёнка раптора.
 
 ## Технологии ранчо
 
@@ -40,6 +43,26 @@
 - **Инкубатор** (`RanchIncubator`) - настоящая машина с платой (`RanchIncubatorCircuitboard`),
   требует питания, кладет яйцо в слот и выводит цыпленка за 60 с.
 
+## Профессия и гайдбук
+
+- **Ранчер** (`Rancher`) - гражданская профессия в отделе Civilian (отдельного Service в Mini нет),
+  слоты 2/2 на всех 21 станционных картах. Доступ: Service, Hydroponics, Maintenance.
+- Снаряжение: комбинезон, шляпа и пояс ранчера, `RancherPDA`, ID-карта, спавн-поинт.
+- Стартовый шкаф `LockerRancherFilled`: переноска для кур, два белых яйца и контейнер для яиц.
+- Страница гайдбука `Ranching` в разделе Service: как начать, чем кормить, как открывать породы.
+- Иконка профессии нарисована в стиле иконок Mini: красный градиент со шляпой, 8x8.
+
+## Еда и корм
+
+Из Trauma перенесены продукты, которых не было в Mini, и их растения в старой ботанике Mini:
+
+- `FoodDeliciousApple`, `FoodMethApple` (мутации яблони), `FoodClearCorn` (мутация кукурузы),
+  `FoodMagicMushroom` (мутация лисички), `MelonBalloon` (мутация арбуза),
+  `FoodPeanut` (продается в семенном торгомате), `FoodSynthMeat` (ящик лекарственных семян),
+  `SteelWheatBushel` (только админ-спавн, как и в апстриме).
+- Для них заведены пакеты семян и растения с теми же цифрами роста, что в Trauma.
+- Съеденное запоминается по тегам еды, поэтому эти продукты открывают новые рецепты яиц.
+
 ## Файлы
 
 - `Content.Shared/_Mini/Ranching` - компоненты, события и прототип `eggRecipe`.
@@ -49,9 +72,14 @@
 - `Resources/Prototypes/_Mini/Ranching` - породы, яйца, рецепты, машины, предметы, фракции, HTN,
   ящики и реагенты ранчинга.
 - `Resources/Prototypes/_Mini/{Actions,Damage,Inventory,Polymorphs,StatusEffects,Tags,Reagents,Recipes}`
-  - сопутствующие прототипы.
+  - сопутствующие прототипы, в `_Mini/Damage/types.yml` добавлен тип урона `Ballistic`.
+- `Resources/Prototypes/_Mini/Roles/Jobs/Service/rancher.yml` - профессия и стартовое снаряжение.
+- `Resources/Prototypes/_Mini/Guidebook/ranching.yml` и `Resources/ServerInfo/_Mini/Guidebook/Service`
+  - страница гайдбука.
+- `Resources/Prototypes/_Mini/{Hydroponics,Entities/Objects/Specific/Hydroponics}` и
+  `Resources/Prototypes/_Mini/Entities/Objects/Consumable/Food` - травма-еда и семена.
 - `Resources/Textures/_Mini/Mobs/Ranch` и `Resources/Textures/_Mini/Objects/Misc/eggs.rsi` - спрайты.
-- `Resources/Locale/{en-US,ru-RU}/_Mini/ranching.ftl` - локализация.
+- `Resources/Locale/{en-US,ru-RU}/_Mini` - локализация ранчинга, еды, профессии и гайдбука.
 
 ## Отличия от Trauma
 
@@ -60,7 +88,21 @@
 - Инкубатор переделан под базовую машину Mini (`BaseMachinePowered` + контейнер для яйца).
 - Вместо `Satiation`/`SatiationDamage` используется Mini-голод (`Hunger`), вместо `HumanoidProfile`
   для кокатриса - `HumanoidAppearance`, у стеклянной курицы раствор без `id`.
-- Не портированы: профессия ранчера, страница гайдбука, отдельный тип урона `Ballistic` (коэффициенты
-  каменной и рыцарской курицы по нему опущены), часть еды-корма, которой нет в Mini (теги заведены,
-  предметов нет), `RaptorEgg` использует Lavaland-компонент Mini, поэтому HTN для рапторов инертен.
+- Профессия добавлена в Civilian, а не в Service: отдела Service в Mini нет.
+- Травма-растения переведены в старую ботанику Mini (`- type: seed`), цифры роста и химикаты те же.
+- `Ballistic` заведен как новый тип урона и включен в группу Brute; урон им пока никто не наносит,
+  коэффициенты каменной и рыцарской курицы работают как в апстриме.
+- Не перенесены: ящик `CrateRanchingSupplies` (нет `IncubatorFlatpack` в Mini), источник предмета
+  с тегом `LizardTail` (его нет и в апстриме, яйцо кокатриса через еду не получить).
 - Названия и описания предметов оставлены на английском из апстрима, переведены только новые строки.
+
+## Правки вне `_Mini`
+
+- `Content.Goobstation.Shared/InternalResources` - необязательный `alert`, `baseMinAmount` и нижняя
+  граница шкалы, чтобы счастье уходило в минус и не показывалось алертой.
+- `Content.Shared/_Trauma/Genetics/YamlCompat` - поле `effectsOnApply` у `StatusEffectEffectsApply`.
+- `Resources/Prototypes/Damage/groups.yml` - `Ballistic` в группе Brute.
+- `Resources/Prototypes/Hydroponics/seeds.yml` - мутации для новых растений.
+- `Resources/Prototypes/Catalog/...` - семена арахиса в торгомате, синтмясо в ящике семян.
+- `Resources/Prototypes/Roles/Jobs/departments.yml`, `Guidebook/service.yml` и карты (`_Mini/Maps`)
+  - регистрация профессии и страницы гайдбука.

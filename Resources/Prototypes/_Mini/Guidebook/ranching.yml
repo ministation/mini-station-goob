@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Trauma-Station.
+
+- type: entity
+  id: GuidebookRanchingGuide
+  name: ranching field manual
+  description: A worn manual about raising chickens and keeping them happy.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Guidebook/ranching.rsi
+    state: icon
+
+- type: guideEntry
+  id: Ranching
+  name: guide-entry-ranching
+  text: "/ServerInfo/_Mini/Guidebook/Service/Ranching.xml"

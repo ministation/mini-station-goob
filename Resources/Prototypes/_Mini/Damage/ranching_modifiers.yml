@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Chicken damage modifier sets ported from Trauma-Station.
-# Ballistic coefficients are omitted: MiniStation has no Ballistic damage type.
 
 - type: damageModifierSet
   id: SpicyChicken
@@ -15,6 +14,7 @@
     Blunt: 0.5
     Slash: 0.25
     Piercing: 0.5
+    Ballistic: 0.75
     Heat: 0.5
     Radiation: 0
   flatReductions:
@@ -28,3 +28,4 @@
     Blunt: 0.8
     Slash: 0.8
     Piercing: 0.8
+    Ballistic: 0.8

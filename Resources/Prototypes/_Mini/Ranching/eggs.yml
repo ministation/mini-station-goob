@@ -327,6 +327,7 @@
   components:
   - type: Sprite
     state: egg-raptor
+  - type: RanchRaptorEgg
   - type: TimedReplace
     entity: MobChickRaptor
 

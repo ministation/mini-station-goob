@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Trauma-Station.
+
+- type: entity
+  parent: ClothingBeltStorageBase
+  id: ClothingBeltRancher
+  name: rancher belt
+  description: Ideal for storing everything chicken related, and then some.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Belt/ranchers_belt.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Belt/ranchers_belt.rsi

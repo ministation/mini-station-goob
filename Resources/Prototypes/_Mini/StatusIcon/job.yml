@@ -272,3 +272,11 @@
     sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
     state: OSA
   jobName: job-name-officer-special-assignments
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconRancher
+  icon:
+    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
+    state: rancher
+  jobName: job-name-rancher
