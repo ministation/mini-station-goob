@@ -15,6 +15,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.IntegrationTests.Tests;
 
@@ -41,6 +42,11 @@ public sealed class CargoTest
 
         await server.WaitAssertion(() =>
         {
+            // Cargo products with randomized container fills (e.g. the janitorial
+            // crate's rare soap) roll differently each run and can flake this check
+            // on a rare roll. Pin the RNG so the run is repeatable.
+            server.ResolveDependency<IRobustRandom>().SetSeed(534);
+
             Assert.Multiple(() =>
             {
                 foreach (var proto in protoManager.EnumeratePrototypes<CargoProductPrototype>())

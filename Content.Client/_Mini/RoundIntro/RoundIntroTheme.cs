@@ -110,6 +110,15 @@ internal static class RoundIntroTheme
         Color.FromHex("#1594E6"),
         TitleLocKey: "mini-round-intro-crew");
 
+    /// <summary>
+    ///     Used by the round end screen, colored like the opening crawl that follows it.
+    /// </summary>
+    internal static readonly RoundIntroRoleVisual RoundEnd = new(
+        Color.FromHex("#B08928"),
+        Color.FromHex("#FFC933"),
+        Color.FromHex("#FFE81F"),
+        Color.FromHex("#A87800"));
+
     internal static RoundIntroRoleVisual Resolve(ProtoId<AntagPrototype>? antagonist)
     {
         if (antagonist is not { } antagId)
