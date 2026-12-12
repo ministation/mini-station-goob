@@ -16,22 +16,26 @@ namespace Content.Client._Mini.Ranching;
 public sealed class RanchScannerWindow : FancyWindow
 {
     private const string TargetColor = "#8FD3FF";
-    private const string FoodColor = "#E8C060";
-    private const string GoodColor = "#4DFF4D";
-    private const string WarnColor = "#FFD24D";
-    private const string BadColor = "#FF7A45";
-    private const string DeadColor = "#FF5050";
+    private const string FoodColor = "#FFD75E";
+    private const string GoodColor = "#5CFF5C";
+    private const string WarnColor = "#FFD84D";
+    private const string BadColor = "#FF9A4D";
+    private const string DeadColor = "#FF5C5C";
     private const string MutedColor = "#9AA0A6";
+
+    private const string Big = "[font size=14]";
+    private const string Small = "[font size=12]";
+    private const string Name = "[font size=16]";
 
     private readonly SpriteView _spriteView;
     private readonly RichTextLabel _nameLabel;
-    private readonly Label _breedLabel;
-    private readonly Label _statusLabel;
-    private readonly Label _liveHeader;
+    private readonly RichTextLabel _breedLabel;
+    private readonly RichTextLabel _statusLabel;
+    private readonly RichTextLabel _liveHeader;
     private readonly GridContainer _statsGrid;
     private readonly RichTextLabel _foodLabel;
     private readonly RichTextLabel _eggLabel;
-    private readonly Label _evolutionHeader;
+    private readonly RichTextLabel _evolutionHeader;
     private readonly RichTextLabel _evolutionLabel;
 
     public RanchScannerWindow()
@@ -40,30 +44,28 @@ public sealed class RanchScannerWindow : FancyWindow
 
         _spriteView = FindControl<SpriteView>("SpriteView");
         _nameLabel = FindControl<RichTextLabel>("NameLabel");
-        _breedLabel = FindControl<Label>("BreedLabel");
-        _statusLabel = FindControl<Label>("StatusLabel");
-        _liveHeader = FindControl<Label>("LiveHeader");
+        _breedLabel = FindControl<RichTextLabel>("BreedLabel");
+        _statusLabel = FindControl<RichTextLabel>("StatusLabel");
+        _liveHeader = FindControl<RichTextLabel>("LiveHeader");
         _statsGrid = FindControl<GridContainer>("StatsGrid");
         _foodLabel = FindControl<RichTextLabel>("FoodLabel");
         _eggLabel = FindControl<RichTextLabel>("EggLabel");
-        _evolutionHeader = FindControl<Label>("EvolutionHeader");
+        _evolutionHeader = FindControl<RichTextLabel>("EvolutionHeader");
         _evolutionLabel = FindControl<RichTextLabel>("EvolutionLabel");
 
         Title = Loc.GetString("ranching-scanner-title");
-
-        _liveHeader.FontColorOverride = Color.FromHex(GoodColor);
-        _evolutionHeader.FontColorOverride = Color.FromHex(GoodColor);
     }
 
     public void Populate(RanchScannerState state, IEntityManager entMan)
     {
-        _nameLabel.Text = $"[color={TargetColor}]{state.Name}[/color]";
-        _breedLabel.Text = state.Breed;
+        _nameLabel.Text = $"{Name}[color={TargetColor}]{state.Name}[/color][/font]";
+        _breedLabel.Text = $"{Small}[color={MutedColor}]{state.Breed}[/color][/font]";
 
-        _statusLabel.Text = Loc.GetString(state.Alive ? "ranching-scan-status-alive" : "ranching-scan-status-dead");
-        _statusLabel.FontColorOverride = state.Alive ? Color.FromHex(GoodColor) : Color.FromHex(DeadColor);
+        var status = Loc.GetString(state.Alive ? "ranching-scan-status-alive" : "ranching-scan-status-dead");
+        _statusLabel.Text = $"{Small}[color={(state.Alive ? GoodColor : DeadColor)}]{status}[/color][/font]";
 
-        _liveHeader.Text = Loc.GetString("ranching-scan-live");
+        _liveHeader.Text = $"{Big}[color={GoodColor}]{Loc.GetString("ranching-scan-live")}[/color][/font]";
+        _evolutionHeader.Text = $"{Big}[color={GoodColor}]{Loc.GetString("ranching-scan-evolutions-header")}[/color][/font]";
 
         _spriteView.Visible = false;
         if (entMan.TryGetEntity(state.Target, out var uid))
@@ -77,8 +79,7 @@ public sealed class RanchScannerWindow : FancyWindow
         AddRow(Loc.GetString("ranching-scan-happiness-row"),
             $"[color={HappinessColor(state.Happiness)}]{state.Happiness:0.0}[/color] [color={MutedColor}]/ {state.HappinessMax:0.0}[/color]");
 
-        AddRow(Loc.GetString("ranching-scan-age-row"),
-            $"[color={TargetColor}]{state.Years}[/color]");
+        AddRow(Loc.GetString("ranching-scan-age-row"), $"[color={TargetColor}]{state.Years}[/color]");
 
         AddRow(Loc.GetString("ranching-scan-stage-row"),
             $"[color={StageColor(state.Stage)}]{Loc.GetString("ranching-scan-stage-" + state.Stage)}[/color]");
@@ -98,22 +99,20 @@ public sealed class RanchScannerWindow : FancyWindow
                 foods.Add($"[color={color}]{state.FoodNames[i]}[/color]");
             }
 
-            _foodLabel.Text = Loc.GetString("ranching-scan-food", ("food", string.Join(", ", foods)));
+            _foodLabel.Text = $"{Big}" + Loc.GetString("ranching-scan-food", ("food", string.Join(", ", foods))) + "[/font]";
         }
         else
         {
-            _foodLabel.Text = Loc.GetString("ranching-scan-no-food");
+            _foodLabel.Text = $"{Big}" + Loc.GetString("ranching-scan-no-food") + "[/font]";
         }
 
         _eggLabel.Text = state.Egg.Length > 0
-            ? Loc.GetString("ranching-scan-egg", ("egg", $"[color={TargetColor}]{state.Egg}[/color]"))
-            : Loc.GetString("ranching-scan-no-egg");
-
-        _evolutionHeader.Text = Loc.GetString("ranching-scan-evolutions-header");
+            ? $"{Big}" + Loc.GetString("ranching-scan-egg", ("egg", $"[color={TargetColor}]{state.Egg}[/color]")) + "[/font]"
+            : $"{Big}" + Loc.GetString("ranching-scan-no-egg") + "[/font]";
 
         if (state.EvolutionTargets.Count == 0)
         {
-            _evolutionLabel.Text = Loc.GetString("ranching-scan-no-evolutions");
+            _evolutionLabel.Text = $"{Big}" + Loc.GetString("ranching-scan-no-evolutions") + "[/font]";
             return;
         }
 
@@ -121,7 +120,7 @@ public sealed class RanchScannerWindow : FancyWindow
         for (var i = 0; i < state.EvolutionTargets.Count; i++)
         {
             var need = i < state.EvolutionNeeds.Count ? state.EvolutionNeeds[i] : string.Empty;
-            lines.Add($"\u2022 [color={TargetColor}]{state.EvolutionTargets[i]}[/color] \u2014 [color={FoodColor}]{need}[/color]");
+            lines.Add($"{Big}\u2022 [color={TargetColor}]{state.EvolutionTargets[i]}[/color] \u2014 {need}[/font]");
         }
 
         _evolutionLabel.Text = string.Join("\n", lines);
@@ -150,15 +149,15 @@ public sealed class RanchScannerWindow : FancyWindow
 
     private void AddRow(string label, string valueMarkup)
     {
-        _statsGrid.AddChild(new Label
+        _statsGrid.AddChild(new RichTextLabel
         {
-            Text = label,
+            Text = $"{Big}{label}[/font]",
             Margin = new Thickness(0f, 0f, 8f, 0f),
         });
 
         _statsGrid.AddChild(new RichTextLabel
         {
-            Text = valueMarkup,
+            Text = $"{Big}{valueMarkup}[/font]",
             HorizontalAlignment = HAlignment.Right,
             HorizontalExpand = true,
         });

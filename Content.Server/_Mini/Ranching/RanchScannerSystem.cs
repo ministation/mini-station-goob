@@ -26,6 +26,8 @@ public sealed partial class RanchScannerComponent : Component;
 /// </summary>
 public sealed partial class RanchScannerSystem : EntitySystem
 {
+    private const string EggColor = "#8FD3FF";
+
     [Dependency] private RanchingEggLayerSystem _layers = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
@@ -191,7 +193,7 @@ public sealed partial class RanchScannerSystem : EntitySystem
 
             var foods = recipe.FoodRequired
                 .Where(f => _proto.HasIndex<EntityPrototype>(f))
-                .Select(f => _proto.Index<EntityPrototype>(f).Name);
+                .Select(f => $"[color={ColorFor(f.Id)}]{_proto.Index<EntityPrototype>(f).Name}[/color]");
 
             targets.Add(_proto.Index<EntityPrototype>(targetHen).Name);
             needs.Add(string.Join(", ", foods));
@@ -208,10 +210,18 @@ public sealed partial class RanchScannerSystem : EntitySystem
                 : Loc.GetString("ranching-scan-any-egg");
 
             targets.Add(replacementProto.Name);
-            needs.Add(need);
+            needs.Add($"[color={EggColor}]{need}[/color]");
         }
 
         return (targets, needs);
+    }
+
+    /// <summary>
+    /// Colour of a food prototype name in the scanner, taken from its sprite.
+    /// </summary>
+    private static string ColorFor(string protoId)
+    {
+        return RanchingFoodColors.Colors.GetValueOrDefault(protoId, RanchingFoodColors.Fallback);
     }
 
     /// <summary>
