@@ -3,12 +3,18 @@
 Anteater is taken from the SUNRISE Station repository:
 https://github.com/space-sunrise/sunrise-station/tree/master/Resources/Textures/_Sunrise/Mobs/Pets
 
-The other two sprites are taken from OpenGameArt and converted to 32x32 RSI:
+The other five sprites are taken from OpenGameArt and converted to 32x32 RSI:
 
 - mushroom.rsi: "Mushroom walker" by Sevarihk, CC-BY-4.0
   https://opengameart.org/content/lpc-bears-deer-lions-and-more
 - bluejay.rsi: "[LPC] Birds" by bluecarrot16, commissioned by castelonia, OGA-BY-3.0
   https://opengameart.org/content/lpc-birds
+- slime.rsi: "Cute animated Slimes + projectiles" by Maksim Sen (BudgetBeets), CC-BY-3.0
+  https://opengameart.org/content/cute-animated-slimes-projectiles
+- legion_skull.rsi: "Little Grumpy Skull Sprites" by Bevouliin, CC-BY-4.0
+  https://opengameart.org/content/little-grumpy-skull-sprites
+- goldfish.rsi: "Goldfish - 8-bit (ish) Sprite" by Blake Speers, CC-BY-4.0
+  https://opengameart.org/content/goldfish-8-bit-ish-sprite
 
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "license": "CC-BY-3.0",
+  "copyright": "Maksim Sen (BudgetBeets), https://opengameart.org/content/cute-animated-slimes-projectiles",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon",
+      "directions": 1
+    },
+    {
+      "name": "moving",
+      "directions": 1,
+      "delays": [
+        [
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12,
+          0.12
+        ]
+      ]
+    },
+    {
+      "name": "dead"
+    }
+  ]
+}

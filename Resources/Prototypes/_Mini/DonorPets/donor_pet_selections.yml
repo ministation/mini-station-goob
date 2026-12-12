@@ -25,3 +25,27 @@
   name: donor-pet-bluejay-name
   description: donor-pet-bluejay-desc
   order: 30
+
+- type: donorPet
+  id: DonorPetSlimeChoice
+  pet: DonorPetSlime
+  tier: 1
+  name: donor-pet-slime-name
+  description: donor-pet-slime-desc
+  order: 40
+
+- type: donorPet
+  id: DonorPetLegionSkullChoice
+  pet: DonorPetLegionSkull
+  tier: 2
+  name: donor-pet-legion-skull-name
+  description: donor-pet-legion-skull-desc
+  order: 50
+
+- type: donorPet
+  id: DonorPetGoldfishChoice
+  pet: DonorPetGoldfish
+  tier: 3
+  name: donor-pet-goldfish-name
+  description: donor-pet-goldfish-desc
+  order: 60

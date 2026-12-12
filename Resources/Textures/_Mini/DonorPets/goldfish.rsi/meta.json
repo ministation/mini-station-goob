@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "license": "CC-BY-4.0",
+  "copyright": "Blake Speers, https://opengameart.org/content/goldfish-8-bit-ish-sprite",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon",
+      "directions": 1
+    },
+    {
+      "name": "moving",
+      "directions": 1,
+      "delays": [
+        [
+          0.15,
+          0.15,
+          0.15,
+          0.15
+        ]
+      ]
+    },
+    {
+      "name": "dead"
+    }
+  ]
+}
