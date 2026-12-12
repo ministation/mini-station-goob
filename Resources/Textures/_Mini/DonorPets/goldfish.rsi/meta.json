@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-4.0",
-  "copyright": "Blake Speers, https://opengameart.org/content/goldfish-8-bit-ish-sprite",
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Goldfish sprite from Goobstation fishing assets (Resources/Textures/_Goobstation/Objects/Specific/Fishing/fish.rsi), CC-BY-SA-3.0. Bowl and cart drawn for Mini Station.",
   "size": {
     "x": 32,
     "y": 32

@@ -13,8 +13,8 @@ The other five sprites are taken from OpenGameArt and converted to 32x32 RSI:
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/Mobs/Aliens/slimes.rsi/meta.json
 - legion_skull.rsi: legion skull from Arcane (Lavaland mobs), CC-BY-SA-3.0
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/_Lavaland/Mobs/legion.rsi/meta.json
-- goldfish.rsi: "Goldfish - 8-bit (ish) Sprite" by Blake Speers, CC-BY-4.0
-  https://opengameart.org/content/goldfish-8-bit-ish-sprite
+- goldfish.rsi: goldfish sprite from the Goobstation fishing assets, CC-BY-SA-3.0.
+  The bowl and wheeled cart were drawn for Mini Station.
 
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.
