@@ -4,9 +4,9 @@ ranching-lay-egg-others = {THE($target)} lays an egg.
 
 
 ent-RanchScanner = ranch scanner
-ent-RanchScanner.desc = Scans a chicken and shows its mood, last meal, the egg it will lay next and its age.
+    .desc = Scans a chicken and shows its mood, last meal, the egg it will lay next and its age.
 ent-RanchIncubator = ranch incubator
-ent-RanchIncubator.desc = A warm box for eggs. Hatch time is halved.
+    .desc = A warm box for eggs. Hatch time is halved.
 
 research-technology-ranching-name = Chicken ranching
 research-technology-ranching-desc = Handheld chicken scanner and an incubator that hatches eggs twice as fast.
