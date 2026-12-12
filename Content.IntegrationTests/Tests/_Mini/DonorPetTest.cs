@@ -129,6 +129,32 @@ public sealed class DonorPetTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task DonorPetSpawnedWithoutOwnerIsNotCulled()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+        var map = await pair.CreateTestMap();
+
+        EntityUid pet = default;
+        await server.WaitAssertion(() =>
+        {
+            pet = server.EntMan.SpawnEntity("DonorPetMushroom", map.GridCoords);
+        });
+
+        // The follow pass runs every 0.25 s; it must leave pets that were never attached to an owner alone.
+        await server.WaitRunTicks(15);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.EntMan.EntityExists(pet), Is.True,
+                "питомец, заспавненный без владельца, не должен удаляться системой");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     private static int CountPrototypeViews(Control control)
     {
         var count = control is EntityPrototypeView ? 1 : 0;

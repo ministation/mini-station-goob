@@ -62,6 +62,10 @@ public sealed class DonorPetSystem : EntitySystem
         var query = EntityQueryEnumerator<DonorPetComponent>();
         while (query.MoveNext(out var pet, out var comp))
         {
+            // A pet spawned outside this system (admin tools, entity tests) has no owner and is not ours to cull.
+            if (comp.Owner == EntityUid.Invalid)
+                continue;
+
             if (TerminatingOrDeleted(comp.Owner) ||
                 !TryComp<TransformComponent>(comp.Owner, out var ownerXform) ||
                 ownerXform.MapID == MapId.Nullspace)
