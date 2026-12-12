@@ -6,7 +6,6 @@ using System.Linq;
 using Content.Shared._Mini.Ranching;
 using Content.Shared._Mini.Ranching.Components;
 using Content.Shared.Interaction;
-using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Robust.Server.GameObjects;
@@ -23,6 +22,7 @@ public sealed partial class RanchScannerComponent : Component;
 
 /// <summary>
 /// Shows everything the ranch scanner knows about a chicken in a window, like the botanist plant analyzer does.
+/// While the window is open the data is refreshed every second, so food and egg status update live.
 /// </summary>
 public sealed partial class RanchScannerSystem : EntitySystem
 {
@@ -32,6 +32,13 @@ public sealed partial class RanchScannerSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;
+
+    /// <summary>
+    /// Scanner entity -> the chicken it is watching right now.
+    /// </summary>
+    private readonly Dictionary<EntityUid, EntityUid> _watching = new();
+
+    private TimeSpan _nextRefresh;
 
     public override void Initialize()
     {
@@ -55,7 +62,49 @@ public sealed partial class RanchScannerSystem : EntitySystem
         }
 
         _ui.SetUiState(args.Used, RanchScannerUiKey.Key, state);
+        _watching[args.Used] = ent.Owner;
+        _nextRefresh = _timing.CurTime + TimeSpan.FromSeconds(1);
         args.Handled = true;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (_watching.Count == 0)
+            return;
+
+        var now = _timing.CurTime;
+        if (now < _nextRefresh)
+            return;
+
+        _nextRefresh = now + TimeSpan.FromSeconds(1);
+
+        var stale = new List<EntityUid>();
+        var refresh = new List<(EntityUid Scanner, EntityUid Target, HappinessComponent Happiness)>();
+
+        foreach (var (scanner, target) in _watching)
+        {
+            if (!_ui.IsUiOpen(scanner, RanchScannerUiKey.Key) ||
+                TerminatingOrDeleted(target) ||
+                !TryComp<HappinessComponent>(target, out var happiness))
+            {
+                stale.Add(scanner);
+                continue;
+            }
+
+            refresh.Add((scanner, target, happiness));
+        }
+
+        foreach (var scanner in stale)
+        {
+            _watching.Remove(scanner);
+        }
+
+        foreach (var (scanner, target, happiness) in refresh)
+        {
+            _ui.SetUiState(scanner, RanchScannerUiKey.Key, BuildState(target, happiness));
+        }
     }
 
     private RanchScannerState BuildState(EntityUid chicken, HappinessComponent happiness)

@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
-using Content.Shared._Mini.Ranching;
 using Content.Shared._Mini.Ranching.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Nutrition;
 using Content.Shared.Tag;
 
@@ -22,49 +22,51 @@ public sealed partial class RanchingFoodSystem : EntitySystem
     {
         base.Initialize();
 
-        // IngestionSystem already owns EdibleComponent + these events, so listen on the tag component instead:
-        // the events are still raised on the eaten entity, and food is always tagged.
-        SubscribeLocalEvent<TagComponent, IngestedEvent>(OnIngested);
-        SubscribeLocalEvent<TagComponent, FullyEatenEvent>(OnFullyEaten);
+        // Raised on the animal that eats, so this also covers hand feeding (the player is not the eater here).
+        SubscribeLocalEvent<HappinessComponent, IngestingEvent>(OnIngesting);
+        SubscribeLocalEvent<SolutionContainerManagerComponent, FullyEatenEvent>(OnFullyEaten);
     }
 
-    /// <summary>
-    /// Every bite counts: this also covers force feeding, where the player uses the food on the animal.
-    /// </summary>
-    private void OnIngested(Entity<TagComponent> food, ref IngestedEvent args)
+    private void OnIngesting(Entity<HappinessComponent> ent, ref IngestingEvent args)
     {
-        var eater = args.Target;
+        var eater = ent.Owner;
+        var food = args.Food;
 
         if (!TryComp<MostRecentlyEatenFoodTagsComponent>(eater, out var eaten))
             return;
 
-        foreach (var tag in food.Comp.Tags)
+        TryComp<TagComponent>(food, out var foodTags);
+
+        if (foodTags is not null)
         {
-            eaten.Tag.Add(tag);
+            foreach (var tag in foodTags.Tags)
+            {
+                eaten.Tag.Add(tag);
+            }
         }
 
-        if (MetaData(food.Owner).EntityPrototype is not { } proto)
+        if (MetaData(food).EntityPrototype is not { } proto)
             return;
 
-        // Only reward the first bite of a food item, otherwise multi-bite food would be a happiness printer.
+        // Only the first bite of an item counts, otherwise multi-bite food would be a happiness printer.
         var firstBite = eaten.Food.Add(proto.ID);
 
         if (!firstBite || !TryComp<FavoriteFoodComponent>(eater, out var favorite))
             return;
 
-        var likedByTag = favorite.Tag is not null && _tag.HasAnyTag(food.Comp, favorite.Tag);
+        var likedByTag = favorite.Tag is not null && foodTags is not null && _tag.HasAnyTag(foodTags, favorite.Tag);
         var likedByProto = favorite.Food is not null && favorite.Food.Contains(proto.ID);
 
         if (!likedByTag && !likedByProto)
             return;
 
-        _happiness.ChangeHappiness((eater, EnsureComp<HappinessComponent>(eater)), favorite.Amount);
+        _happiness.ChangeHappiness((eater, ent.Comp), favorite.Amount);
     }
 
     /// <summary>
     /// Glass chicken mirrors any item it eats: two copies of the food appear next to it.
     /// </summary>
-    private void OnFullyEaten(Entity<TagComponent> food, ref FullyEatenEvent args)
+    private void OnFullyEaten(Entity<SolutionContainerManagerComponent> food, ref FullyEatenEvent args)
     {
         var eater = args.User;
 
