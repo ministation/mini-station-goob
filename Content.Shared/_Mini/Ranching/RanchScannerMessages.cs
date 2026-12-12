@@ -28,7 +28,8 @@ public sealed class RanchScannerState(
     int years,
     string stage,
     int nextLay,
-    List<string> evolutions) : BoundUserInterfaceState
+    List<string> evolutionTargets,
+    List<string> evolutionNeeds) : BoundUserInterfaceState
 {
     public readonly NetEntity Target = target;
     public readonly string Name = name;
@@ -56,7 +57,12 @@ public sealed class RanchScannerState(
     public readonly int NextLay = nextLay;
 
     /// <summary>
-    /// Ready to display "evolution" lines: "brown hen вЂ” tomato".
+    /// Evolution lines: what this chicken can turn into...
     /// </summary>
-    public readonly List<string> Evolutions = evolutions;
+    public readonly List<string> EvolutionTargets = evolutionTargets;
+
+    /// <summary>
+    /// ...and what it needs for that (food name, egg name or "any egg").
+    /// </summary>
+    public readonly List<string> EvolutionNeeds = evolutionNeeds;
 }

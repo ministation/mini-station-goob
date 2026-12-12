@@ -23,8 +23,8 @@
 
             <PanelContainer StyleClasses="LowDivider" />
 
-            <Label Name="FoodLabel" Margin="0 6 0 0" />
-            <Label Name="EggLabel" />
+            <RichTextLabel Name="FoodLabel" Margin="0 6 0 0" />
+            <RichTextLabel Name="EggLabel" />
 
             <PanelContainer StyleClasses="LowDivider" Margin="0 6 0 6" />
 

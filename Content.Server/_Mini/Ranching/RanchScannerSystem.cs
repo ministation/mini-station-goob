@@ -109,21 +109,21 @@ public sealed partial class RanchScannerSystem : EntitySystem
 
     private RanchScannerState BuildState(EntityUid chicken, HappinessComponent happiness)
     {
-        var breed = MetaData(chicken).EntityPrototype is { } proto ? ProtoName(proto) : string.Empty;
+        var breed = MetaData(chicken).EntityPrototype is { } proto ? proto.Name : string.Empty;
 
         var food = string.Empty;
         if (TryComp<MostRecentlyEatenFoodTagsComponent>(chicken, out var eaten) && eaten.Food.Count > 0)
         {
             var foods = eaten.Food
                 .Where(f => _proto.HasIndex<EntityPrototype>(f))
-                .Select(f => ProtoName(_proto.Index<EntityPrototype>(f)));
+                .Select(f => _proto.Index<EntityPrototype>(f).Name);
 
             food = string.Join(", ", foods);
         }
 
         var egg = string.Empty;
         if (_layers.TryPreviewEgg(chicken, out var eggProto) && _proto.TryIndex(eggProto, out EntityPrototype? eggIndexed))
-            egg = ProtoName(eggIndexed);
+            egg = eggIndexed.Name;
 
         var years = 0;
         var stage = "adult";
@@ -137,6 +137,8 @@ public sealed partial class RanchScannerSystem : EntitySystem
         if (TryComp<RanchingEggLayerComponent>(chicken, out var layer))
             nextLay = (int) Math.Max(0, (layer.NextLay - _timing.CurTime).TotalSeconds);
 
+        var (targets, needs) = BuildEvolutions(chicken);
+
         return new RanchScannerState(
             GetNetEntity(chicken),
             Name(chicken),
@@ -149,19 +151,21 @@ public sealed partial class RanchScannerSystem : EntitySystem
             years,
             stage,
             nextLay,
-            BuildEvolutions(chicken));
+            targets,
+            needs);
     }
 
     /// <summary>
-    /// "brown hen вЂ” tomato" lines: what this chicken can turn into and with what.
+    /// What this chicken can turn into and what it needs for that.
     /// </summary>
-    private List<string> BuildEvolutions(EntityUid chicken)
+    private (List<string> Targets, List<string> Needs) BuildEvolutions(EntityUid chicken)
     {
-        var parts = new List<string>();
+        var targets = new List<string>();
+        var needs = new List<string>();
 
         var chickenProto = MetaData(chicken).EntityPrototype?.ID;
         if (chickenProto is null)
-            return parts;
+            return (targets, needs);
 
         foreach (var recipe in _proto.EnumeratePrototypes<EggRecipePrototype>())
         {
@@ -180,12 +184,12 @@ public sealed partial class RanchScannerSystem : EntitySystem
             if (HenFromEgg(recipe.Egg.Id) is not { } targetHen)
                 continue;
 
-            var targetName = ProtoName(_proto.Index<EntityPrototype>(targetHen));
             var foods = recipe.FoodRequired
                 .Where(f => _proto.HasIndex<EntityPrototype>(f))
-                .Select(f => ProtoName(_proto.Index<EntityPrototype>(f)));
+                .Select(f => _proto.Index<EntityPrototype>(f).Name);
 
-            parts.Add($"{targetName} вЂ” {string.Join(", ", foods)}");
+            targets.Add(_proto.Index<EntityPrototype>(targetHen).Name);
+            needs.Add(string.Join(", ", foods));
         }
 
         // Roosters do not lay eggs, they change what hatches from the egg they sit on.
@@ -195,13 +199,14 @@ public sealed partial class RanchScannerSystem : EntitySystem
         {
             var need = fertilizer.SpecialReplacementRequiredEgg is { } required &&
                        _proto.TryIndex(required, out EntityPrototype? requiredProto)
-                ? ProtoName(requiredProto)
+                ? requiredProto.Name
                 : Loc.GetString("ranching-scan-any-egg");
 
-            parts.Add($"{ProtoName(replacementProto)} вЂ” {need}");
+            targets.Add(replacementProto.Name);
+            needs.Add(need);
         }
 
-        return parts;
+        return (targets, needs);
     }
 
     /// <summary>
@@ -214,10 +219,5 @@ public sealed partial class RanchScannerSystem : EntitySystem
 
         var hen = "Mob" + eggId[..^"Egg".Length] + "Hen";
         return _proto.HasIndex<EntityPrototype>(hen) ? hen : null;
-    }
-
-    private static string ProtoName(EntityPrototype proto)
-    {
-        return proto.Name;
     }
 }
