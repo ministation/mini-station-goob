@@ -13,6 +13,6 @@ ui-lobby-rewards-button = Награды
 ui-lobby-authorization-button = Авторизация
 server-list-terminal-button = Терминал
 server-list-rewards-button = Награды
-server-list-ghosts-button = Призраки
+server-list-shop-button = Магазин
 server-list-connect-button = Зайти
 server-list-connecting-message = Подключаемся к другому серверу...

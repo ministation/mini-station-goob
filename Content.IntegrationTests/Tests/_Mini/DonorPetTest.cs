@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+using System.Linq;
+using System.Numerics;
+using Content.Client._Mini.AntagTokens;
+using Content.Client._Mini.CustomGhost;
+using Content.Client._Mini.DonorPets;
+using Content.Client._Mini.Shop;
+using Content.Server.Ghost.Roles.Components;
+using Content.Shared._Mini.DonorPets;
+using Content.Shared.Nutrition.Components;
+using NUnit.Framework;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
+
+namespace Content.IntegrationTests.Tests._Mini;
+
+[TestFixture]
+public sealed class DonorPetTest
+{
+    [Test]
+    public async Task DonorPetPrototypesAreValidPets()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+
+        await server.WaitAssertion(() =>
+        {
+            var prototypes = server.ProtoMan;
+            var choices = prototypes.EnumeratePrototypes<DonorPetPrototype>().ToList();
+
+            Assert.That(choices, Is.Not.Empty);
+            Assert.That(choices.Select(choice => choice.Tier).Distinct(), Is.EquivalentTo(new[] { 1, 2, 3 }));
+
+            foreach (var choice in choices)
+            {
+                Assert.That(choice.Tier, Is.InRange(1, 5), choice.ID);
+                Assert.That(choice.Description.Id, Is.Not.Empty, choice.ID);
+                Assert.That(prototypes.HasIndex<EntityPrototype>(choice.Pet), Is.True, choice.ID);
+
+                var pet = server.EntMan.Spawn(choice.Pet);
+                Assert.That(server.EntMan.HasComponent<DonorPetComponent>(pet), Is.True, choice.ID);
+                Assert.That(server.EntMan.HasComponent<ButcherableComponent>(pet), Is.False, choice.ID);
+                Assert.That(server.EntMan.HasComponent<GhostRoleComponent>(pet), Is.False, choice.ID);
+
+                server.EntMan.DeleteEntity(pet);
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task LobbyWindowBuildsPreviewForEveryPet()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var system = client.System<DonorPetUiSystem>();
+
+        var expected = 0;
+        var previews = 0;
+        await client.WaitAssertion(() =>
+        {
+            var prototypes = client.ProtoMan;
+            var choices = prototypes.EnumeratePrototypes<DonorPetPrototype>()
+                .OrderBy(choice => choice.Order)
+                .ThenBy(choice => choice.ID)
+                .ToList();
+
+            expected = choices.Count;
+            var entries = choices.Select(choice => new DonorPetEntry(choice.ID, choice.Tier, true, false)).ToList();
+
+            using var window = new DonorPetWindow(system, prototypes);
+            window.UpdateState(new DonorPetState(3, null, entries));
+
+            previews = CountPrototypeViews(window.Contents);
+            Assert.That(window.MinSize.X, Is.LessThan(1100), "окно не должно растягиваться на весь экран");
+        });
+
+        await pair.CleanReturnAsync();
+
+        Assert.That(previews, Is.EqualTo(expected + 1), "у каждой карточки и у большого превью должен быть свой вид питомца");
+    }
+
+    [Test]
+    public async Task DonorPetTeleportsToOwnerWhenItFallsBehind()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+        var map = await pair.CreateTestMap();
+
+        EntityUid owner = default;
+        EntityUid pet = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var transform = server.System<SharedTransformSystem>();
+
+            owner = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var ownerXform = entMan.GetComponent<TransformComponent>(owner);
+
+            pet = entMan.SpawnEntity("DonorPetMushroom", map.GridCoords);
+            var comp = entMan.EnsureComponent<DonorPetComponent>(pet);
+            comp.Owner = owner;
+
+            transform.SetCoordinates(pet, ownerXform.Coordinates.Offset(new Vector2(30, 0)));
+        });
+
+        await server.WaitRunTicks(60);
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var ownerPos = entMan.GetComponent<TransformComponent>(owner).Coordinates.Position;
+            var petPos = entMan.GetComponent<TransformComponent>(pet).Coordinates.Position;
+
+            Assert.That((petPos - ownerPos).Length(), Is.LessThan(1.5f),
+                "питомец должен телепортироваться к хозяину, если отстал");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static int CountPrototypeViews(Control control)
+    {
+        var count = control is EntityPrototypeView ? 1 : 0;
+        foreach (var child in control.Children)
+            count += CountPrototypeViews(child);
+
+        return count;
+    }
+
+    [Test]
+    public async Task LobbyShopHasOneTabPerShop()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+
+        var tabs = -1;
+        var previews = 0;
+        await client.WaitAssertion(() =>
+        {
+            var ghost = client.System<GhostShopSystem>();
+            var antag = client.System<AntagTokenUiSystem>();
+            var pets = client.System<DonorPetUiSystem>();
+
+            using var window = new ShopWindow(ghost, antag, pets);
+            var tabContainer = FindControl<TabContainer>(window.Contents);
+            tabs = tabContainer?.ChildCount ?? -1;
+            previews = CountPrototypeViews(window.Contents);
+        });
+
+        await pair.CleanReturnAsync();
+
+        Assert.That(tabs, Is.EqualTo(3), "в магазине должны быть вкладки призраков, антагонистов и питомцев");
+        Assert.That(previews, Is.GreaterThan(0), "во вкладке питомцев нет превью");
+    }
+
+    private static T? FindControl<T>(Control control) where T : Control
+    {
+        if (control is T match)
+            return match;
+
+        foreach (var child in control.Children)
+        {
+            var found = FindControl<T>(child);
+            if (found != null)
+                return found;
+        }
+
+        return null;
+    }
+}

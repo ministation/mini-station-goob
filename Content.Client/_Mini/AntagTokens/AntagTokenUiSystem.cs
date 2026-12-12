@@ -25,6 +25,7 @@ public sealed class AntagTokenUiSystem : EntitySystem
     private GhostRoleRulesWindow? _rulesConfirmWindow;
     private AntagTokenState? _cachedState;
     private bool _awaitingOpen;
+    private bool _embedded;
     private readonly Dictionary<string, int> _purchaseCooldowns = new();
     private TimeSpan _lastStateSyncCurTime;
     private int _lastAppliedElapsedSeconds = -1;
@@ -63,20 +64,48 @@ public sealed class AntagTokenUiSystem : EntitySystem
 
     public void RequestOpen()
     {
+        _embedded = false;
         _awaitingOpen = true;
         EnsureWindow();
 
         if (_cachedState != null)
         {
-            _window!.UpdateState(_cachedState);
+            _window?.UpdateState(_cachedState);
             ApplyCooldownDisplayAfterStateUpdate();
         }
         else
         {
-            _window!.SetLoading(true);
+            _window?.SetLoading(true);
         }
 
         RaiseNetworkEvent(new AntagTokenOpenRequestEvent());
+    }
+
+    /// <summary>
+    /// Creates the shop window without opening it, so the lobby shop can host its contents in a tab.
+    /// </summary>
+    public AntagTokenWindow CreateEmbeddedWindow()
+    {
+        _embedded = true;
+        _awaitingOpen = true;
+        RaiseNetworkEvent(new AntagTokenOpenRequestEvent());
+
+        if (_window is { Disposed: false })
+            return _window;
+
+        CleanupWindow();
+        _window = CreateWindow();
+        return _window;
+    }
+
+    public void ReleaseEmbeddedWindow()
+    {
+        if (!_embedded)
+            return;
+
+        _embedded = false;
+        _awaitingOpen = false;
+        CleanupWindow();
     }
 
     private void OnState(AntagTokenStateEvent ev)
@@ -151,17 +180,26 @@ public sealed class AntagTokenUiSystem : EntitySystem
 
     private void EnsureWindow()
     {
+        if (_embedded)
+            return;
+
         if (_window != null && !_window.Disposed)
             return;
 
         CleanupWindow();
 
-        _window = new AntagTokenWindow();
+        _window = CreateWindow();
         _window.Title = Loc.GetString("antag-token-window-title");
-        _window.OnPurchasePressed += OnPurchasePressed;
-        _window.OnClearPressed += OnClearPressed;
         _window.OnClose += OnClosed;
         _window.OpenCentered();
+    }
+
+    private AntagTokenWindow CreateWindow()
+    {
+        var window = new AntagTokenWindow();
+        window.OnPurchasePressed += OnPurchasePressed;
+        window.OnClearPressed += OnClearPressed;
+        return window;
     }
 
     private void OnPurchasePressed(string roleId)
