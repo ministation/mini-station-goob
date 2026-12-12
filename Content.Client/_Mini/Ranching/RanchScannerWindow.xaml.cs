@@ -89,9 +89,21 @@ public sealed class RanchScannerWindow : FancyWindow
                 $"[color={TargetColor}]{Loc.GetString("ranching-scan-seconds", ("seconds", state.NextLay))}[/color]");
         }
 
-        _foodLabel.Text = state.Food.Length > 0
-            ? Loc.GetString("ranching-scan-food", ("food", $"[color={FoodColor}]{state.Food}[/color]"))
-            : Loc.GetString("ranching-scan-no-food");
+        if (state.FoodNames.Count > 0)
+        {
+            var foods = new List<string>();
+            for (var i = 0; i < state.FoodNames.Count; i++)
+            {
+                var color = i < state.FoodColors.Count ? state.FoodColors[i] : FoodColor;
+                foods.Add($"[color={color}]{state.FoodNames[i]}[/color]");
+            }
+
+            _foodLabel.Text = Loc.GetString("ranching-scan-food", ("food", string.Join(", ", foods)));
+        }
+        else
+        {
+            _foodLabel.Text = Loc.GetString("ranching-scan-no-food");
+        }
 
         _eggLabel.Text = state.Egg.Length > 0
             ? Loc.GetString("ranching-scan-egg", ("egg", $"[color={TargetColor}]{state.Egg}[/color]"))

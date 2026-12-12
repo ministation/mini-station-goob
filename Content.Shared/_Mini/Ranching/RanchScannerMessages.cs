@@ -23,7 +23,8 @@ public sealed class RanchScannerState(
     bool alive,
     float happiness,
     float happinessMax,
-    string food,
+    List<string> foodNames,
+    List<string> foodColors,
     string egg,
     int years,
     string stage,
@@ -39,9 +40,14 @@ public sealed class RanchScannerState(
     public readonly float HappinessMax = happinessMax;
 
     /// <summary>
-    /// Localized name of the last meal, empty if it ate nothing.
+    /// Localized names of the last meal, empty if it ate nothing.
     /// </summary>
-    public readonly string Food = food;
+    public readonly List<string> FoodNames = foodNames;
+
+    /// <summary>
+    /// Colours taken from the food sprites, one per entry of <see cref="FoodNames"/>.
+    /// </summary>
+    public readonly List<string> FoodColors = foodColors;
 
     /// <summary>
     /// Localized name of the next egg, empty if it will not lay anything.

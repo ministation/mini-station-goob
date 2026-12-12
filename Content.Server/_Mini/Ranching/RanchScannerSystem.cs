@@ -111,14 +111,18 @@ public sealed partial class RanchScannerSystem : EntitySystem
     {
         var breed = MetaData(chicken).EntityPrototype is { } proto ? proto.Name : string.Empty;
 
-        var food = string.Empty;
+        var foodNames = new List<string>();
+        var foodColors = new List<string>();
         if (TryComp<MostRecentlyEatenFoodTagsComponent>(chicken, out var eaten) && eaten.Food.Count > 0)
         {
-            var foods = eaten.Food
-                .Where(f => _proto.HasIndex<EntityPrototype>(f))
-                .Select(f => _proto.Index<EntityPrototype>(f).Name);
+            foreach (var food in eaten.Food.OrderBy(f => f.Id))
+            {
+                if (!_proto.TryIndex(food, out EntityPrototype? foodProto))
+                    continue;
 
-            food = string.Join(", ", foods);
+                foodNames.Add(foodProto.Name);
+                foodColors.Add(RanchingFoodColors.Colors.GetValueOrDefault(food.Id, RanchingFoodColors.Fallback));
+            }
         }
 
         var egg = string.Empty;
@@ -146,7 +150,8 @@ public sealed partial class RanchScannerSystem : EntitySystem
             _mobState.IsAlive(chicken),
             happiness.Value,
             happiness.Max,
-            food,
+            foodNames,
+            foodColors,
             egg,
             years,
             stage,
