@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-3.0",
-  "copyright": "Maksim Sen (BudgetBeets), https://opengameart.org/content/cute-animated-slimes-projectiles",
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from tgstation at https://github.com/tgstation/tgstation/blob/832cecdbb1118fc8b45fbc1d41a1a928d5be2eef/icons/mob/simple/slimes.dmi, aslime-_3 from Orion-Station",
   "size": {
     "x": 32,
     "y": 32
@@ -9,23 +9,37 @@
   "states": [
     {
       "name": "icon",
-      "directions": 1
+      "directions": 4
     },
     {
       "name": "moving",
-      "directions": 1,
+      "directions": 4,
       "delays": [
-        [
-          0.12,
-          0.12,
-          0.12,
-          0.12,
-          0.12,
-          0.12,
-          0.12,
-          0.12
+          [
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          [
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          [
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          [
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ]
         ]
-      ]
     },
     {
       "name": "dead"

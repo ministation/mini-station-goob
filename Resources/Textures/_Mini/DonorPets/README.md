@@ -9,10 +9,10 @@ The other five sprites are taken from OpenGameArt and converted to 32x32 RSI:
   https://opengameart.org/content/lpc-bears-deer-lions-and-more
 - bluejay.rsi: "[LPC] Birds" by bluecarrot16, commissioned by castelonia, OGA-BY-3.0
   https://opengameart.org/content/lpc-birds
-- slime.rsi: "Cute animated Slimes + projectiles" by Maksim Sen (BudgetBeets), CC-BY-3.0
-  https://opengameart.org/content/cute-animated-slimes-projectiles
-- legion_skull.rsi: "Little Grumpy Skull Sprites" by Bevouliin, CC-BY-4.0
-  https://opengameart.org/content/little-grumpy-skull-sprites
+- slime.rsi: Smile slime and face from Arcane (slimes.rsi), CC-BY-SA-3.0
+  https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/Mobs/Aliens/slimes.rsi/meta.json
+- legion_skull.rsi: legion skull from Arcane (Lavaland mobs), CC-BY-SA-3.0
+  https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/_Lavaland/Mobs/legion.rsi/meta.json
 - goldfish.rsi: "Goldfish - 8-bit (ish) Sprite" by Blake Speers, CC-BY-4.0
   https://opengameart.org/content/goldfish-8-bit-ish-sprite
 
