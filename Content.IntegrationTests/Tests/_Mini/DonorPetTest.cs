@@ -8,6 +8,7 @@ using Content.Client._Mini.DonorPets;
 using Content.Client._Mini.Shop;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Mini.DonorPets;
+using Content.Shared.Damage.Components;
 using Content.Shared.Nutrition.Components;
 using NUnit.Framework;
 using Robust.Client.UserInterface;
@@ -43,6 +44,8 @@ public sealed class DonorPetTest
 
                 var pet = server.EntMan.Spawn(choice.Pet);
                 Assert.That(server.EntMan.HasComponent<DonorPetComponent>(pet), Is.True, choice.ID);
+                Assert.That(server.EntMan.HasComponent<GodmodeComponent>(pet), Is.True,
+                    $"{choice.ID}: питомец должен переживать космос и урон");
                 Assert.That(server.EntMan.HasComponent<ButcherableComponent>(pet), Is.False, choice.ID);
                 Assert.That(server.EntMan.HasComponent<GhostRoleComponent>(pet), Is.False, choice.ID);
 

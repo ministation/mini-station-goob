@@ -11,6 +11,8 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: DonorPet
+  # Cosmetic pets must survive space, explosions and stray shots; high HP only delays death.
+  - type: Godmode
   - type: HTN
     rootTask:
       task: DonorPetCompound
