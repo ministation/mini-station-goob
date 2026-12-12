@@ -110,20 +110,13 @@ public sealed class RanchScannerWindow : FancyWindow
             ? $"{Big}" + Loc.GetString("ranching-scan-egg", ("egg", $"[color={TargetColor}]{state.Egg}[/color]")) + "[/font]"
             : $"{Big}" + Loc.GetString("ranching-scan-no-egg") + "[/font]";
 
-        if (state.EvolutionTargets.Count == 0)
+        if (state.EvolutionLines.Count == 0)
         {
             _evolutionLabel.Text = $"{Big}" + Loc.GetString("ranching-scan-no-evolutions") + "[/font]";
             return;
         }
 
-        var lines = new List<string>();
-        for (var i = 0; i < state.EvolutionTargets.Count; i++)
-        {
-            var need = i < state.EvolutionNeeds.Count ? state.EvolutionNeeds[i] : string.Empty;
-            lines.Add($"{Big}\u2022 [color={TargetColor}]{state.EvolutionTargets[i]}[/color] \u2014 {need}[/font]");
-        }
-
-        _evolutionLabel.Text = string.Join("\n", lines);
+        _evolutionLabel.Text = $"{Big}" + string.Join("\n", state.EvolutionLines) + "[/font]";
     }
 
     private static string HappinessColor(float value)
