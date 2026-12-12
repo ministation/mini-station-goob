@@ -156,3 +156,25 @@
     borderColor: "#A32D26"
     accentHColor: "#447987"
     accentVColor: "#447987"
+
+- type: entity
+  parent: BasePDA
+  id: RancherPDA
+  name: rancher PDA
+  description: The second best friend of a rancher!
+  components:
+  - type: Pda
+    id: RancherIDCard
+  - type: Appearance
+    appearanceDataInit:
+      enum.PdaVisuals.PdaType:
+        !type:String
+        pda-rancher
+  - type: PdaBorderColor
+    borderColor: "#4eb349"
+    accentVColor: "#60c95b"
+  - type: Sprite
+    sprite: _Mini/Objects/Devices/pda.rsi
+  - type: Icon
+    sprite: _Mini/Objects/Devices/pda.rsi
+    state: pda-rancher

@@ -173,7 +173,7 @@
     sprite: Objects/Specific/Service/vending_machine_restock.rsi
     state: base
   product: CrateVendingMachineRestockSeedsFilled
-  cost: 3700 #CorvaxGoob-test-fix 3600
+  cost: 3800 #Mini-test-fix 3600, raised because the box now has peanut seeds
   category: cargoproduct-category-name-hydroponics
   group: market
 

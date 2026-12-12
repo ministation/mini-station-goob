@@ -89,3 +89,22 @@
     - ClothMade
     - Recyclable
     - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatRancher
+  name: rancher hat
+  description: Yee-haw! A proper hat for a proper chicken keeper.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hats/rancher_hat.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hats/rancher_hat.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - PetWearable
+    - CorgiWearable
+    - HamsterWearable
+    - WhitelistChameleon

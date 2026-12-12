@@ -747,6 +747,8 @@
     - FoodApple
   mutationPrototypes:
     - goldenApple
+    - deliciousApple
+    - methApple
   harvestRepeat: Repeat
   lifespan: 55
   maturation: 6
@@ -773,6 +775,9 @@
   packetPrototype: GoldenAppleSeeds
   productPrototypes:
     - FoodGoldenApple
+  mutationPrototypes:
+    - deliciousApple
+    - methApple
   harvestRepeat: Repeat
   lifespan: 55
   maturation: 6
@@ -805,6 +810,8 @@
   packetPrototype: CornSeeds
   productPrototypes:
     - FoodCorn
+  mutationPrototypes:
+    - clearCorn
   lifespan: 25
   maturation: 8
   production: 6
@@ -900,6 +907,8 @@
   packetPrototype: ChanterelleSeeds
   productPrototypes:
     - FoodMushroom
+  mutationPrototypes:
+    - magicMushroom
   lifespan: 35
   maturation: 10
   production: 7
@@ -1636,6 +1645,7 @@
     - FoodWatermelon
   mutationPrototypes:
     - holymelon
+    - balloonMelon
   lifespan: 55
   maturation: 12
   production: 3

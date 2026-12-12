@@ -8,3 +8,14 @@
       sprite: _Mini/Clothing/Uniforms/Jumpsuit/WinRar.rsi
     - type: Clothing
       sprite: _Mini/Clothing/Uniforms/Jumpsuit/WinRar.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformJumpsuitRancher
+  name: rancher overalls
+  description: The standard uniform that any rancher worth their chickens wears.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Uniforms/Jumpsuit/rancher_jumpsuit.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Uniforms/Jumpsuit/rancher_jumpsuit.rsi

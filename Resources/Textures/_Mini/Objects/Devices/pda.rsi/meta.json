@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Mini-station PDA variants. Base overlays from tgstation. Job-specific sprites from ministation resprites.",
+  "copyright": "Mini-station PDA variants. Base overlays from tgstation. Job-specific sprites from ministation resprites. pda-rancher ported from Trauma-Station (AGPL-3.0-or-later).",
   "size": {
     "x": 32,
     "y": 32
@@ -60,6 +60,9 @@
     },
     {
       "name": "pda-centcom-medical"
+    },
+    {
+      "name": "pda-rancher"
     }
   ]
 }

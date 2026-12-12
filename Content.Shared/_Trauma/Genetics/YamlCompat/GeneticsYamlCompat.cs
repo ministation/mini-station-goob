@@ -13,6 +13,7 @@ using Content.Shared.EntityEffects;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Standing;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Content.Shared.Timing;
 using Content.Shared.Whitelist;
@@ -52,6 +53,12 @@ public sealed partial class TelekinesisActionEvent : EntityTargetActionEvent;
 [RegisterComponent]
 public sealed partial class StatusEffectEffectsApplyComponent : Component
 {
+    /// <summary>
+    /// Effects applied when the status effect is applied.
+    /// </summary>
+    [DataField]
+    public EntityEffect[]? EffectsOnApply;
+
     [DataField]
     public EntityEffect[]? EffectsOnRemoval;
 }
@@ -64,6 +71,13 @@ public sealed partial class StatusEffectEffectsApplySystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<StatusEffectEffectsApplyComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<StatusEffectEffectsApplyComponent, StatusEffectAppliedEvent>(OnApplied);
+    }
+
+    private void OnApplied(Entity<StatusEffectEffectsApplyComponent> ent, ref StatusEffectAppliedEvent args)
+    {
+        if (ent.Comp.EffectsOnApply is { } effects)
+            _effects.ApplyEffects(args.Target, effects);
     }
 
     private void OnShutdown(Entity<StatusEffectEffectsApplyComponent> ent, ref ComponentShutdown args)

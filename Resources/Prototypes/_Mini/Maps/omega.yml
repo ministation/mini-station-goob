@@ -68,6 +68,7 @@
             Mime: [ 1, 1 ]
             Musician: [ 1, 1 ]
             ServiceWorker: [ 2, 2 ]
+            Rancher: [ 2, 2 ]
             Passenger: [ 3, 3 ]
             Reporter: [ 1, 1 ]
             # silicon

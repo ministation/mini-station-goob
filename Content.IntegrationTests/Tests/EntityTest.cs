@@ -207,6 +207,7 @@ namespace Content.IntegrationTests.Tests
                 "Area", // map tests spawn ~every area anyway, this fails from trying to spawn an area in space
                 "StatusEffect", // doesnt make sense to spawn unattached, fails test with weather schedulers
                 "AshJaunt", // spawns jaunt end animation
+                "SpawnEntityTableOnTrigger", // Trauma - spawner entities intentionally spawn other entities
                 // </Trauma>
                 "SpawnEffectSparks", // CorvaxGoob
                 "SpawnFloorTrapXenoDrone", // CorvaxGoob
@@ -439,4 +440,3 @@ namespace Content.IntegrationTests.Tests
 
     }
 }
-

@@ -35,6 +35,8 @@
     containers:
       entity_storage: !type:AllSelector
         children:
+        - id: SynthMeatSeeds
+          amount: 3
         - id: AloeSeeds
           amount: 3
         - id: AmbrosiaVulgarisSeeds

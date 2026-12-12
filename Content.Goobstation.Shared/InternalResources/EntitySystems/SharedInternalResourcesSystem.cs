@@ -39,7 +39,7 @@ public abstract partial class SharedInternalResourcesSystem : EntitySystem
     {
         foreach (var type in entity.Comp.CurrentInternalResources)
         {
-            if (_protoMan.Index(type.InternalResourcesType).AlertPrototype != args.Alert.ID)
+            if (!_protoMan.TryIndex(type.InternalResourcesType, out var proto) || proto.AlertPrototype != args.Alert.ID)
                 continue;
 
             args.CurrentValue = type.CurrentAmount;
@@ -59,10 +59,14 @@ public abstract partial class SharedInternalResourcesSystem : EntitySystem
 
         var show = entity.Comp.HasResourceData(proto.ID, out _);
 
+        // Resources that are meant to be invisible (happiness for ranching) have no alert.
+        if (proto.AlertPrototype is not { } alert)
+            return;
+
         if (show)
-            _alertsSystem.ShowAlert(entity.Owner, proto.AlertPrototype);
+            _alertsSystem.ShowAlert(entity.Owner, alert);
         else
-            _alertsSystem.ClearAlert(entity.Owner, proto.AlertPrototype);
+            _alertsSystem.ClearAlert(entity.Owner, alert);
     }
 
     /// <summary>
@@ -97,7 +101,7 @@ public abstract partial class SharedInternalResourcesSystem : EntitySystem
             return false;
 
         var currentAmount = data.CurrentAmount;
-        var newAmount = Math.Clamp(data.CurrentAmount + amount, 0f, data.MaxAmount);
+        var newAmount = Math.Clamp(data.CurrentAmount + amount, data.MinAmount, data.MaxAmount);
 
         data.CurrentAmount = newAmount;
 
@@ -229,13 +233,14 @@ public abstract partial class SharedInternalResourcesSystem : EntitySystem
 
         _protoMan.TryIndex(proto.ThresholdsProto, out var threshProto);
 
-        var startingAmount = Math.Clamp(proto.BaseStartingAmount, 0f, proto.BaseMaxAmount);
+        var startingAmount = Math.Clamp(proto.BaseStartingAmount, proto.BaseMinAmount, proto.BaseMaxAmount);
         data = new InternalResourcesData(
             proto.BaseMaxAmount,
             proto.BaseRegenerationRate,
             startingAmount,
             threshProto?.Thresholds,
-            proto.ID);
+            proto.ID,
+            proto.BaseMinAmount);
 
         resourcesComp.CurrentInternalResources.Add(data);
         Dirty(uid, resourcesComp);

@@ -69,6 +69,7 @@
             Musician: [ 1, 1 ]
             Reporter: [ 1, 1 ]
             ServiceWorker: [ 2, 2 ]
+            Rancher: [ 2, 2 ]
             Passenger: [ 3, 3 ]
             # silicon
             StationAi: [ 1, 1 ]

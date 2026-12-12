@@ -21,6 +21,7 @@
   roles:
   - Bartender
   - Botanist
+  - Rancher # Mini
   - Chaplain
   - Chef
   - Clown

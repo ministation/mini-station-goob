@@ -1,0 +1,183 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Produce ported from Trauma-Station, used as chicken favorite food.
+# Sprites live in _Mini/Objects/Specific/Hydroponics.
+
+- type: entity
+  parent: FoodApple
+  id: FoodDeliciousApple
+  components:
+  - type: Produce
+    seedId: deliciousApple
+  - type: Tag
+    tags:
+    - Fruit
+    - DeliciousLookingApple
+
+- type: entity
+  parent: FoodApple
+  id: FoodMethApple
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Specific/Hydroponics/meth_apple.rsi
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 14
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Vitamin
+          Quantity: 4
+        - ReagentId: Desoxyephedrine
+          Quantity: 5
+  - type: Produce
+    seedId: methApple
+  - type: Tag
+    tags:
+    - Fruit
+    - MethApple
+
+- type: entity
+  parent: FoodCorn
+  id: FoodClearCorn
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Specific/Hydroponics/clear_corn.rsi
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 100
+        reagents:
+        - ReagentId: Cornmeal
+          Quantity: 15
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: Ethanol
+          Quantity: 15
+  - type: Produce
+    seedId: clearCorn
+  - type: Tag
+    tags:
+    - ClearCorn
+
+- type: entity
+  parent: FoodProduceBase
+  id: FoodPeanut
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+  - type: Sprite
+    sprite: _Mini/Objects/Specific/Hydroponics/peanut.rsi
+  - type: Produce
+    seedId: peanut
+  - type: Tag
+    tags:
+    - Peanut
+
+- type: entity
+  parent: FoodProduceBase
+  id: FoodMagicMushroom
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: THC
+          Quantity: 15
+  - type: Sprite
+    sprite: _Mini/Objects/Specific/Hydroponics/magicmushrooms.rsi
+  - type: Produce
+    seedId: magicMushroom
+  - type: Tag
+    tags:
+    - MagicMushroom
+    - Mushroom
+
+- type: entity
+  parent: FoodProduceBase
+  id: FoodSynthMeat
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Specific/Hydroponics/synthmeat.rsi
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Synthflesh
+          Quantity: 40
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 10
+        - ReagentId: GastroToxin
+          Quantity: 10
+  - type: Produce
+    seedId: synthMeat
+  - type: Tag
+    tags:
+    - SynthMeat
+
+- type: entity
+  parent: FoodProduceBase
+  id: MelonBalloon
+  components:
+  - type: Sprite
+    state: red
+    sprite: _Goobstation/Objects/Fun/balloons.rsi
+  - type: Produce
+    seedId: balloonMelon
+  # Mini produce only takes damage with Damageable, otherwise the pop behavior never fires.
+  - type: Damageable
+    damageContainer: Biological
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_Goobstation/BalloonEffect/balloon_pop.ogg
+          params:
+            variation: 0.125
+            volume: -4
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpillBehavior
+        solution: food
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 75
+  - type: Tag
+    tags:
+    - BalloonMelon
+
+- type: entity
+  parent: ProduceBaseRuminant
+  id: SteelWheatBushel
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Specific/Hydroponics/steel_wheat.rsi
+  - type: Produce
+    seedId: steelWheat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: Lead
+          Quantity: 0.1
+        - ReagentId: Iron
+          Quantity: 2
+  - type: Tag
+    tags:
+    - Wheat
+    - SteelWheat

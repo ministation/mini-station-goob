@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# Инструменты ранчера: сканер курицы. Открывается исследованием RanchingTech.
+
+- type: entity
+  parent: BaseItem
+  id: RanchScanner
+  name: ranch scanner
+  description: Scans a chicken and shows its mood, last meal, the egg it will lay next and its age.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/plant_analyzer.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: RanchScanner
+  - type: UserInterface
+    interfaces:
+      enum.RanchScannerUiKey.Key:
+        type: RanchScannerBoundUserInterface
+  - type: StaticPrice
+    price: 500

@@ -197,3 +197,16 @@
   id: TypanPatrolChameleonOutfit
   job: TypanPatrol
   startingGear: TypanPatrol
+
+- type: roleLoadout
+  id: JobRancher
+  groups:
+  - Inventory # CorvaxGoob-loadouts
+  - GroupTankHarness
+  - Glasses
+  - Survival
+  - Trinkets
+  - GroupSpeciesBreathTool
+  - BotanistEnvirohelm
+  - BotanistEnvirosuit
+  - BotanistEnvirogloves

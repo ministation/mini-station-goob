@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# Карго: базовые куры ранчера.
+
+- type: cargoProduct
+  id: LivestockRanchChickens
+  icon:
+    sprite: _Mini/Mobs/Ranch/chicken-white.rsi
+    state: icon
+  product: CrateRanchChickens
+  cost: 3000
+  category: cargoproduct-category-name-livestock
+  group: market
