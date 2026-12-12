@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
-# Инструменты ранчера: сканер курицы и инкубатор. Открываются исследованием RanchingTech.
+# Инструменты ранчера: сканер курицы. Открывается исследованием RanchingTech.
 
 - type: entity
   parent: BaseItem
@@ -20,17 +20,3 @@
         type: RanchScannerBoundUserInterface
   - type: StaticPrice
     price: 500
-
-- type: entity
-  parent: BaseStructureDynamic
-  id: RanchIncubator
-  name: ranch incubator
-  description: A warm box for eggs. Hatch time is halved.
-  components:
-  - type: Sprite
-    noRot: true
-    sprite: _Mini/Structures/Machines/ranchobjects.rsi
-    state: incubator
-  - type: RanchIncubator
-  - type: StaticPrice
-    price: 1500

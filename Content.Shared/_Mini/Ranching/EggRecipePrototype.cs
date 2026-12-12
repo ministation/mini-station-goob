@@ -1,77 +1,72 @@
-// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
-//
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
-
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Tag;
+using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mini.Ranching;
 
 /// <summary>
-/// A ranching egg path. A hen checks every recipe before laying an egg and picks the first one that matches,
-/// sorted the same way the Trauma-Station original did it:
-/// reagent requirements first, then food requirements, then weight, then happiness.
+/// Prototype for ranching egg paths, chicken checks each prototype before it lays an egg and picks the first one that matches.
 /// </summary>
 [Prototype]
 public sealed partial class EggRecipePrototype : IPrototype
 {
     [IdDataField]
-    public string ID { get; private set; } = default!;
+    public string ID { get; set; } = default!;
 
     /// <summary>
-    /// Egg entity that is laid.
+    /// The egg entity.
     /// </summary>
     [DataField(required: true)]
-    public EntProtoId Egg;
+    public required EntProtoId Egg;
 
     /// <summary>
-    /// Hens that can lay this egg.
+    /// Required chicken to lay the egg.
     /// </summary>
     [DataField(required: true)]
-    public List<EntProtoId> RequiredChicken = new();
+    public required List<EntProtoId> RequiredChicken;
 
     /// <summary>
-    /// Minimum happiness required to lay this egg.
+    /// HappinessRequired, recipes are sorted by RequiresSpecialFood then happiness then weight.
     /// </summary>
     [DataField]
-    public float HappinessRequired = 1.5f;
+    public int HappinessRequired = 15;
 
     /// <summary>
-    /// Higher weight wins over lower weight recipes with the same requirements.
+    /// The "weight" the egg recipe has, used when sorting the recipes into a list should be used when you want an egg to have higher priority than another.
     /// </summary>
     [DataField]
     public int Weight;
 
     /// <summary>
-    /// Food tags the hen has to have eaten to lay this egg.
+    /// What tags the food the chicken eats must have to lay the egg.
     /// </summary>
     [DataField]
     public HashSet<ProtoId<TagPrototype>>? FoodTagsRequired;
 
     /// <summary>
-    /// Concrete food prototypes the hen has to have eaten to lay this egg.
-    /// Preferred over <see cref="FoodTagsRequired"/> so recipes can point at real in-game items.
-    /// </summary>
-    [DataField]
-    public List<EntProtoId>? FoodRequired;
-
-    /// <summary>
-    /// Reagents that have to be in the hen's bloodstream.
+    /// The reagent required and its amount
     /// </summary>
     [DataField]
     public Dictionary<ProtoId<ReagentPrototype>, float>? ReagentsRequired;
 
     /// <summary>
-    /// Hens that do not need the food requirement, they lay this egg by default.
+    /// Chickens that don't need the FoodTagsRequired to lay the egg, used for chickens that lay the egg as default.
     /// </summary>
     [DataField]
-    public List<EntProtoId>? NoSpecialFoodRequiredChickens;
+    public required List<EntProtoId>? NoSpecialFoodRequiredChickens;
 
     /// <summary>
-    /// Per-hen happiness override.
+    /// Used to set the amount of happiness that a chicken needs, e.g white hen needs 60 happiness to lay brown egg but brown hen only needs 15.
     /// </summary>
     [DataField]
-    public Dictionary<EntProtoId, float>? ChickensRequireDifferentHappiness;
+    public Dictionary<EntProtoId, int>? ChickensRequireDifferentHappiness;
+
+    /// <summary>
+    /// Components required to lay the egg.
+    /// </summary>
+    [DataField]
+    public EntityWhitelist? Whitelist;
 }

@@ -18,11 +18,12 @@
     Plastic: 200 # 2 листа
     Glass: 200   # 2 листа
 
+# id сохранён как RanchIncubator: на него ссылается research node RanchingTech,
+# а плата собирается по апстрим-рецепту BaseCircuitboardRecipe.
 - type: latheRecipe
+  parent: BaseCircuitboardRecipe
   id: RanchIncubator
-  result: RanchIncubator
-  completetime: 8
-  materials:
-    Steel: 2000  # 20 листов
-    Plastic: 500 # 5 листов
-    Glass: 500   # 5 листов
+  result: RanchIncubatorCircuitboard
+  icon:
+    sprite: _Mini/Structures/Machines/ranchobjects.rsi
+    state: incubator

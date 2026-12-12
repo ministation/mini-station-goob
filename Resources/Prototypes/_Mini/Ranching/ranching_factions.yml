@@ -14,3 +14,16 @@
   - SimpleHostile
   - Mouse
 
+- type: npcFaction
+  id: Raptor
+  hostile:
+  - Chicken
+  - ChickenTamed
+  - Mouse
+  - SimpleHostile
+
+- type: npcFaction
+  id: RaptorTamed
+  hostile:
+  - Mouse
+  - SimpleHostile

@@ -158,6 +158,7 @@
       - fishy
   - type: Tag
     tags:
+    - Fish
     - Raw
     - Meat
   - type: Sprite

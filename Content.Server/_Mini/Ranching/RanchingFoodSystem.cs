@@ -1,83 +1,62 @@
-// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
-//
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
-using Content.Shared._Mini.Ranching.Components;
-using Content.Shared.Chemistry.Components.SolutionManager;
+using Content.Goobstation.Shared.InternalResources.Components;
+using Content.Goobstation.Shared.InternalResources.EntitySystems;
 using Content.Shared.Nutrition;
 using Content.Shared.Tag;
+using Content.Shared._Mini.Ranching.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mini.Ranching;
 
 /// <summary>
-/// Remembers what an animal ate and rewards it for eating its favourite food.
-/// Also lets the glass chicken mirror eaten items.
+/// Keeps track of what chickens eat and gives them happiness for their favourite food.
 /// </summary>
 public sealed partial class RanchingFoodSystem : EntitySystem
 {
+    [Dependency] private SharedInternalResourcesSystem _internalResources = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private TagSystem _tag = default!;
-    [Dependency] private RanchingHappinessSystem _happiness = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        // Raised on the animal that eats, so this also covers hand feeding (the player is not the eater here).
-        SubscribeLocalEvent<HappinessComponent, IngestingEvent>(OnIngesting);
-        SubscribeLocalEvent<SolutionContainerManagerComponent, FullyEatenEvent>(OnFullyEaten);
+        SubscribeLocalEvent<FavoriteFoodComponent, IngestingEvent>(OnFavoriteEaten);
+        SubscribeLocalEvent<MostRecentlyEatenFoodTagsComponent, IngestingEvent>(OnFoodIngested);
     }
 
-    private void OnIngesting(Entity<HappinessComponent> ent, ref IngestingEvent args)
+    private void OnFavoriteEaten(Entity<FavoriteFoodComponent> ent, ref IngestingEvent args)
     {
-        var eater = ent.Owner;
-        var food = args.Food;
-
-        if (!TryComp<MostRecentlyEatenFoodTagsComponent>(eater, out var eaten))
+        if (!TryComp<HappinessComponent>(ent.Owner, out var happiness))
             return;
 
-        TryComp<TagComponent>(food, out var foodTags);
+        if (_tag.HasAnyTag(args.Food, ent.Comp.Tag))
+            AddHappiness((ent.Owner, happiness), ent.Comp.Amount);
+    }
 
-        if (foodTags is not null)
+    private void OnFoodIngested(Entity<MostRecentlyEatenFoodTagsComponent> ent, ref IngestingEvent args)
+    {
+        if (!TryComp<TagComponent>(args.Food, out var tags))
+            return;
+
+        foreach (var tag in tags.Tags)
         {
-            foreach (var tag in foodTags.Tags)
-            {
-                eaten.Tag.Add(tag);
-            }
+            ent.Comp.Tag.Add(tag);
         }
-
-        if (MetaData(food).EntityPrototype is not { } proto)
-            return;
-
-        // Only the first bite of an item counts, otherwise multi-bite food would be a happiness printer.
-        var firstBite = eaten.Food.Add(proto.ID);
-
-        if (!firstBite || !TryComp<FavoriteFoodComponent>(eater, out var favorite))
-            return;
-
-        var likedByTag = favorite.Tag is not null && foodTags is not null && _tag.HasAnyTag(foodTags, favorite.Tag);
-        var likedByProto = favorite.Food is not null && favorite.Food.Contains(proto.ID);
-
-        if (!likedByTag && !likedByProto)
-            return;
-
-        _happiness.ChangeHappiness((eater, ent.Comp), favorite.Amount);
     }
 
-    /// <summary>
-    /// Glass chicken mirrors any item it eats: two copies of the food appear next to it.
-    /// </summary>
-    private void OnFullyEaten(Entity<SolutionContainerManagerComponent> food, ref FullyEatenEvent args)
+    public void AddHappiness(Entity<HappinessComponent> ent, int amount)
     {
-        var eater = args.User;
-
-        if (!HasComp<ChickenChestComponent>(eater))
+        if (!TryComp<InternalResourcesComponent>(ent, out var internalResources))
             return;
 
-        if (MetaData(food.Owner).EntityPrototype is not { } proto)
-            return;
+        var happinessResource = _proto.Index(ent.Comp.HappinessResource);
 
-        var coords = Transform(eater).Coordinates;
-        SpawnAtPosition(proto.ID, coords);
-        SpawnAtPosition(proto.ID, coords);
+        foreach (var type in internalResources.CurrentInternalResources)
+        {
+            if (type.InternalResourcesType == happinessResource)
+                _internalResources.TryUpdateResourcesAmount(ent.Owner, type, amount);
+        }
     }
 }

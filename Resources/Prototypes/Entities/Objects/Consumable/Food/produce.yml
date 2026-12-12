@@ -428,6 +428,7 @@
   - type: Tag
     tags:
     - Fruit
+    - Mimana
   - type: FoodSequenceElement
     entries:
       Burger: Mimana
@@ -970,6 +971,7 @@
     tags:
     - Fruit
     - Vegetable
+    - Tomato
   - type: FoodSequenceElement
     entries:
       Skewer: TomatoSkewer
@@ -1105,6 +1107,7 @@
     tags:
     - Fruit
     - Vegetable
+    - EggPlant
 
 - type: entity
   name: apple
@@ -1138,6 +1141,7 @@
   - type: Tag
     tags:
     - Fruit
+    - Apple
   - type: FoodSequenceElement
     entries:
       Burger: Apple
@@ -1514,6 +1518,7 @@
   - type: Tag
     tags:
     - Vegetable
+    - Chili
   - type: FoodSequenceElement
     entries:
       Taco: ChiliPepper
@@ -1547,6 +1552,9 @@
     heldPrefix: produce
   - type: Produce
     seedId: chilly
+  - type: Tag
+    tags:
+    - Chilly
   - type: FoodSequenceElement
     entries:
       Taco: ChillyPepper
@@ -2022,6 +2030,10 @@
           Quantity: 10
   - type: Produce
     seedId: rice
+  - type: Tag
+    tags:
+    - Ruminant
+    - Rice
 
 - type: entity
   name: soybeans
@@ -2487,6 +2499,7 @@
   - type: Tag
     tags:
     - Vegetable
+    - Peas
   - type: FoodSequenceElement
     entries:
       Taco: Pea

@@ -259,7 +259,9 @@ ent-SpicyEgg = жгучее яйцо
     .desc = Горячее даже в скорлупе.
 
 ent-PigeonEgg = голубиное яйцо
-    .desc = Треснет — и поймает радиочастоту.
+    .desc = Если треснет, поймает радиочастоту.
+
+ent-PigeonEggInedible = яйцо
 
 ent-CandyEgg = конфетное яйцо
     .desc = Сладкое и липкое.
@@ -288,8 +290,10 @@ ent-SynthEgg = синт-яйцо
 ent-MimeEgg = мимское яйцо
     .desc = Бесшумно катится.
 
-ent-BalloonEgg = яйцо-шарик
-    .desc = Надувается газом, если треснет.
+ent-BalloonEggBlue = синее яйцо-шарик
+    .desc = Лопается, выпуская кислород.
+ent-BalloonEggRed = красное яйцо-шарик
+    .desc = Лопается, выпуская плазму.
 
 ent-RobotEgg = робо-яйцо
     .desc = Гудит.
@@ -343,15 +347,22 @@ ranching-lay-egg-others = {THE($target)} сносит яйцо.
 
 ent-RanchScanner = сканер курицы
     .desc = Сканирует курицу и показывает настроение, последнюю еду, следующее яйцо и возраст.
-ent-RanchIncubator = инкубатор для яиц
-    .desc = Тёплый ящик для яиц. Время высиживания уменьшается вдвое.
+ent-RanchIncubator = инкубатор
+    .desc = Положите сюда яйцо, чтобы вывести цыплёнка.
+ent-ChickenCarrier = переноска для кур
+    .desc = Позволяет удобно переносить кур. Слегка пахнет туалетной водой и взрывчаткой.
+ent-RanchBox = гнездо
+    .desc = Раньше здесь курице было удобно нестись. Благодаря успехам блюспейс-куроводства в этом больше нет нужды.
+ent-ThunderCloud = громовая туча
+    .desc = Туча, внутри которой бушует локальная гроза. Вероятно, из-за куриной магии.
+ent-RanchIncubatorCircuitboard = инкубатор (машинная плата)
+    .desc = Машинная плата для инкубатора.
 
 research-technology-ranching-name = Куриное ранчо
-research-technology-ranching-desc = Ручной сканер кур и инкубатор, который высиживает яйца вдвое быстрее.
+research-technology-ranching-desc = Ручной сканер кур и инкубатор для высиживания яиц.
 
 ranching-scan-header = {THE($target)}:
 ranching-scan-breed = Порода: {$breed}
-ranching-scan-happiness = Счастье: {$value}
 ranching-scan-food = Последняя еда: {$food}
 ranching-scan-no-food = Последняя еда: ничего
 ranching-scan-egg = Следующее яйцо: {$egg}
@@ -380,3 +391,33 @@ ranching-scan-seconds = {$seconds} с
 ranching-scan-evolutions-header = ЭВОЛЮЦИЯ
 ranching-scan-no-evolutions = У этой курицы нет эволюций.
 ranching-scan-window-failed = Сканер не может открыть окно.
+
+# Строки, портированные из Trauma-Station (AGPL-3.0-or-later).
+popup-successfully-tamed = {CAPITALIZE($entity)} кажется, относится к вам дружелюбнее!
+
+internal-resources-happiness-name = счастье
+internal-resources-happiness-desc = Кувабара кувабара...
+
+age-markup-baby = [color=#e6d925]Такой милый![/color]
+age-markup-adult = Это его лучшие годы
+age-markup-senior = [color=#d1d1d1]Движения замедлились, а перья седеют[/color]
+
+grabbed-shatter-popup = Курица разлетается на осколки!
+dream-egg-popup = Вы чувствуете, как мышцы отключаются, пока идёт регенерация...
+knight-egg-popup = Кожа кажется прочнее обычного.
+clown-egg-popup = Вы чувствуете себя неуклюже.
+cluwne-egg-popup = Вы чувствуете себя опасно неуклюже.
+medusa-popup = Вы превращаетесь в каменную статую!
+entity-effect-popup-fear-affected = Тело отказывает, страх берёт над вами верх!!
+action-speech-spell-fireball-phoenix = MAGICIAN'S RED!!!!
+
+chat-radio-egg = Яйцо
+
+reagent-name-nanomachines = наномашины
+reagent-desc-nanomachines = Чёрная тёмная жидкость, которая, кажется, движется сама по себе. Превращает людей в киборгов.
+reagent-name-hephaestium = гефестиум
+reagent-desc-hephaestium = Гефестиум, названный в честь греческого бога камня Гефеста, известен тем, что обращает в камень всё, во что его ввели.
+reagent-name-nanoprocessor = нанопроцессор
+reagent-desc-nanoprocessor = Белая жидкость, отвечающая за вычисления на наноскопическом уровне.
+reagent-name-ageium = эйджиум
+reagent-desc-ageium = Эйджиум: после введения более 5 ед. субъект перестаёт стареть, и эффект никогда не обращается вспять.

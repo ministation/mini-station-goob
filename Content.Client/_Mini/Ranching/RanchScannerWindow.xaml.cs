@@ -18,7 +18,6 @@ public sealed class RanchScannerWindow : FancyWindow
     private const string TargetColor = "#8FD3FF";
     private const string FoodColor = "#FFD75E";
     private const string GoodColor = "#5CFF5C";
-    private const string WarnColor = "#FFD84D";
     private const string BadColor = "#FF9A4D";
     private const string DeadColor = "#FF5C5C";
     private const string MutedColor = "#9AA0A6";
@@ -37,6 +36,7 @@ public sealed class RanchScannerWindow : FancyWindow
     private readonly RichTextLabel _eggLabel;
     private readonly RichTextLabel _evolutionHeader;
     private readonly RichTextLabel _evolutionLabel;
+    private readonly RanchHappinessBarControl _happinessBar;
 
     public RanchScannerWindow()
     {
@@ -52,6 +52,7 @@ public sealed class RanchScannerWindow : FancyWindow
         _eggLabel = FindControl<RichTextLabel>("EggLabel");
         _evolutionHeader = FindControl<RichTextLabel>("EvolutionHeader");
         _evolutionLabel = FindControl<RichTextLabel>("EvolutionLabel");
+        _happinessBar = new RanchHappinessBarControl();
 
         Title = Loc.GetString("ranching-scanner-title");
     }
@@ -76,8 +77,8 @@ public sealed class RanchScannerWindow : FancyWindow
 
         _statsGrid.RemoveAllChildren();
 
-        AddRow(Loc.GetString("ranching-scan-happiness-row"),
-            $"[color={HappinessColor(state.Happiness)}]{state.Happiness:0.0}[/color] [color={MutedColor}]/ {state.HappinessMax:0.0}[/color]");
+        _happinessBar.SetValue(state.Happiness, -state.HappinessMax, state.HappinessMax);
+        AddBarRow(Loc.GetString("ranching-scan-happiness-row"));
 
         AddRow(Loc.GetString("ranching-scan-age-row"), $"[color={TargetColor}]{state.Years}[/color]");
 
@@ -93,10 +94,9 @@ public sealed class RanchScannerWindow : FancyWindow
         if (state.FoodNames.Count > 0)
         {
             var foods = new List<string>();
-            for (var i = 0; i < state.FoodNames.Count; i++)
+            foreach (var food in state.FoodNames)
             {
-                var color = i < state.FoodColors.Count ? state.FoodColors[i] : FoodColor;
-                foods.Add($"[color={color}]{state.FoodNames[i]}[/color]");
+                foods.Add($"[color={FoodColor}]{food}[/color]");
             }
 
             _foodLabel.Text = $"{Big}" + Loc.GetString("ranching-scan-food", ("food", string.Join(", ", foods))) + "[/font]";
@@ -117,17 +117,6 @@ public sealed class RanchScannerWindow : FancyWindow
         }
 
         _evolutionLabel.Text = $"{Big}" + string.Join("\n", state.EvolutionLines) + "[/font]";
-    }
-
-    private static string HappinessColor(float value)
-    {
-        return value switch
-        {
-            >= 7f => GoodColor,
-            >= 4f => WarnColor,
-            >= 2f => BadColor,
-            _ => DeadColor,
-        };
     }
 
     private static string StageColor(string stage)
@@ -154,5 +143,17 @@ public sealed class RanchScannerWindow : FancyWindow
             HorizontalAlignment = HAlignment.Right,
             HorizontalExpand = true,
         });
+    }
+
+    private void AddBarRow(string label)
+    {
+        _statsGrid.AddChild(new RichTextLabel
+        {
+            Text = $"{Big}{label}[/font]",
+            Margin = new Thickness(0f, 0f, 8f, 0f),
+        });
+
+        _happinessBar.HorizontalAlignment = HAlignment.Right;
+        _statsGrid.AddChild(_happinessBar);
     }
 }

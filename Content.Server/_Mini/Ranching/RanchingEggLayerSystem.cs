@@ -1,192 +1,313 @@
-// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
-//
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Popups;
+using Content.Shared.Whitelist;
 using Content.Shared._Mini.Ranching;
 using Content.Shared._Mini.Ranching.Components;
-using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Popups;
+using Content.Shared._Mini.Ranching.Events;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mini.Ranching;
 
 /// <summary>
-/// Lets hens lay eggs. The egg is picked from <see cref="EggRecipePrototype"/> based on the hen's breed,
-/// its happiness and the last food it ate.
+/// Makes chickens lay eggs and lets roosters fertilize them.
 /// </summary>
 public sealed partial class RanchingEggLayerSystem : EntitySystem
 {
-    [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private RanchingHappinessSystem _happiness = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private HungerSystem _hunger = default!;
+    [Dependency] private SharedHappinessSystem _happiness = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+
+    private EntityQuery<HappinessComponent> _happinessQuery;
+    private EntityQuery<HungerComponent> _hungerQuery;
+
+    private List<Entity<RanchingEggLayerComponent>> _toLayEgg = new();
 
     public override void Initialize()
     {
         base.Initialize();
 
+        _happinessQuery = GetEntityQuery<HappinessComponent>();
+        _hungerQuery = GetEntityQuery<HungerComponent>();
+
         SubscribeLocalEvent<RanchingEggLayerComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<RanchingEggLayerComponent, RanchingEggLayAttemptEvent>(OnEggLayAttempt);
+        SubscribeLocalEvent<RanchingEggLayerComponent, RanchingEggLayEvent>(OnEggLay);
+
+        SubscribeLocalEvent<TimedReplaceComponent, ActivateInWorldEvent>(OnInteraction);
+        SubscribeLocalEvent<TimedReplaceComponent, FertilizeDoAfterEvent>(OnFertilize);
     }
 
     private void OnMapInit(Entity<RanchingEggLayerComponent> ent, ref MapInitEvent args)
     {
-        ent.Comp.NextLay = _timing.CurTime + NextCooldown(ent.Comp);
-    }
-
-    private TimeSpan NextCooldown(RanchingEggLayerComponent layer)
-    {
-        return TimeSpan.FromSeconds(_random.NextFloat(layer.EggLayCooldownMin, layer.EggLayCooldownMax));
+        ent.Comp.NextGrowth = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(ent.Comp.EggLayCooldownMin, ent.Comp.EggLayCooldownMax));
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        var now = _timing.CurTime;
+        _toLayEgg.Clear();
 
         var query = EntityQueryEnumerator<RanchingEggLayerComponent>();
-        while (query.MoveNext(out var uid, out var layer))
+        while (query.MoveNext(out var uid, out var eggLayer))
         {
-            if (now < layer.NextLay)
+            if (_mobState.IsDead(uid) || _mobState.IsCritical(uid))
                 continue;
 
-            layer.NextLay = now + NextCooldown(layer);
-
-            if (!TryLayEgg(uid, layer))
+            if (_timing.CurTime < eggLayer.NextGrowth)
                 continue;
+
+            eggLayer.NextGrowth += TimeSpan.FromSeconds(_random.NextFloat(eggLayer.EggLayCooldownMin, eggLayer.EggLayCooldownMax));
+
+            _toLayEgg.Add((uid, eggLayer));
+        }
+
+        foreach (var (uid, eggLayer) in _toLayEgg)
+        {
+            TryLayEgg(uid, eggLayer);
         }
     }
 
-    private bool TryLayEgg(EntityUid uid, RanchingEggLayerComponent layer)
+    public void TryLayEgg(EntityUid uid, RanchingEggLayerComponent? eggLayer)
     {
-        if (!TryComp<MostRecentlyEatenFoodTagsComponent>(uid, out var eaten))
-            return false;
+        if (!Resolve(uid, ref eggLayer))
+            return;
 
-        if (PickRecipe(uid, eaten) is not { } recipe)
-            return false;
+        if (!_hungerQuery.TryComp(uid, out var hunger))
+            return;
 
-        LayEgg(uid, layer, recipe, eaten);
-        return true;
+        if (_hunger.GetHunger(hunger) <= eggLayer.HungerThreshold)
+            return;
+
+        var ev = new RanchingEggLayAttemptEvent((uid, eggLayer));
+        RaiseLocalEvent(uid, ref ev);
     }
 
-    /// <summary>
-    /// What egg this hen would lay right now. Used by the ranch scanner.
-    /// </summary>
-    public bool TryPreviewEgg(EntityUid uid, out EntProtoId egg)
+    private void OnFertilize(Entity<TimedReplaceComponent> ent, ref FertilizeDoAfterEvent args)
     {
-        egg = default;
+        if (args.Cancelled && args.Target is not null)
+        {
+            EnsureComp<EggFertilizationTargetComponent>(args.Target.Value);
+            return;
+        }
 
-        if (!TryComp<MostRecentlyEatenFoodTagsComponent>(uid, out var eaten))
-            return false;
+        if (!TryComp<EggFertilizerComponent>(args.User, out var fertilizer))
+            return;
 
-        if (PickRecipe(uid, eaten) is not { } recipe)
-            return false;
+        if (fertilizer.SpecialReplacement is null)
+        {
+            ent.Comp.SpawnTime = _timing.CurTime;
+            ent.Comp.Active = true;
+            return;
+        }
 
-        egg = recipe.Egg;
-        return true;
+        if (fertilizer.SpecialReplacementRequiredEgg is null)
+        {
+            ReplaceAndHatchEgg(ent, fertilizer, args);
+            return;
+        }
+
+        var entityPrototype = Prototype(ent.Owner);
+
+        if (entityPrototype is null)
+            return;
+
+        if (fertilizer.SpecialReplacementRequiredEgg.Value == entityPrototype.ID)
+            ReplaceAndHatchEgg(ent, fertilizer, args);
     }
 
-    private EggRecipePrototype? PickRecipe(EntityUid uid, MostRecentlyEatenFoodTagsComponent eaten)
+    private void ReplaceAndHatchEgg(Entity<TimedReplaceComponent> ent, EggFertilizerComponent fertilizer, FertilizeDoAfterEvent args)
     {
-        var happiness = _happiness.GetHappiness(uid);
-        if (happiness is null)
-            return null;
+        if (!_happinessQuery.TryComp(args.User, out var happiness) || fertilizer.SpecialReplacement is null)
+            return;
 
-        var protoId = MetaData(uid).EntityPrototype?.ID;
-        if (protoId is null)
-            return null;
+        ent.Comp.Entity = fertilizer.SpecialReplacement.Value;
+        ent.Comp.SpawnTime = _timing.CurTime;
+
+        if (fertilizer.SpecialReplacementRequiredEgg is null)
+            fertilizer.SpecialReplacement = null;
+
+        _happiness.SetHappiness((args.User, happiness), 30f);
+    }
+
+    private void OnInteraction(Entity<TimedReplaceComponent> ent, ref ActivateInWorldEvent args)
+    {
+        if (!TryComp<EggFertilizerComponent>(args.User, out var user) || !HasComp<EggFertilizationTargetComponent>(ent.Owner))
+            return;
+
+        var doAfter =
+            new DoAfterArgs(EntityManager, args.User, user.DoAfter, new FertilizeDoAfterEvent(), ent.Owner, ent.Owner)
+            {
+                BreakOnMove = true,
+                BreakOnDamage = true,
+            };
+
+        RemComp<EggFertilizationTargetComponent>(ent.Owner);
+        _doAfter.TryStartDoAfter(doAfter);
+    }
+
+    private void OnEggLay(Entity<RanchingEggLayerComponent> ent, ref RanchingEggLayEvent args)
+    {
+        SpawnNextToOrDrop(ent.Comp.EggSpawn, ent.Owner);
+
+        _audio.PlayPvs(ent.Comp.EggLaySound, ent.Owner);
+        _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-user"), ent.Owner, ent.Owner);
+        _popup.PopupEntity(Loc.GetString("action-popup-lay-egg-others", ("entity", ent.Owner)), ent.Owner, Filter.PvsExcept(ent.Owner), true);
+
+        if (!_hungerQuery.TryComp(ent.Owner, out var hunger))
+            return;
+
+        _hunger.ModifyHunger(ent.Owner, -ent.Comp.HungerUsage, hunger);
+
+        if (!TryComp<MostRecentlyEatenFoodTagsComponent>(ent.Owner, out var foodTags))
+            return;
+
+        foodTags.Tag.Clear();
+    }
+
+    private void OnEggLayAttempt(Entity<RanchingEggLayerComponent> ent, ref RanchingEggLayAttemptEvent args)
+    {
+        if (!TryComp<MostRecentlyEatenFoodTagsComponent>(ent.Owner, out var foodTags)
+            || !TryComp<HappinessComponent>(ent.Owner, out var happiness))
+            return;
+
+        var currentHappiness = _happiness.GetHappiness((ent.Owner, happiness));
+        if (currentHappiness is null)
+            return;
+
+        var entityPrototype = Prototype(ent.Owner);
+        if (entityPrototype is null)
+            return;
 
         var sortedRecipes = _proto.EnumeratePrototypes<EggRecipePrototype>()
             .OrderByDescending(p => p.ReagentsRequired is not null && p.ReagentsRequired.Count > 0)
-            .ThenByDescending(p => HasFoodRequirement(p))
+            .ThenByDescending(p => p.FoodTagsRequired is not null && p.FoodTagsRequired.Count > 0)
             .ThenByDescending(p => p.Weight)
             .ThenByDescending(p => p.HappinessRequired);
 
-        foreach (var recipe in sortedRecipes)
+        foreach (var proto in sortedRecipes)
         {
-            var requiredHappiness = recipe.HappinessRequired;
-
-            if (recipe.ChickensRequireDifferentHappiness is not null &&
-                recipe.ChickensRequireDifferentHappiness.TryGetValue(protoId, out var overrideHappiness))
+            var requiredHappiness = proto.HappinessRequired;
+            if (proto.ChickensRequireDifferentHappiness is not null)
             {
-                requiredHappiness = overrideHappiness;
+                foreach (var kvp in proto.ChickensRequireDifferentHappiness)
+                {
+                    if (kvp.Key == entityPrototype.ID)
+                    {
+                        requiredHappiness = kvp.Value;
+                        break;
+                    }
+                }
             }
 
-            if (happiness < requiredHappiness)
+            if (requiredHappiness > currentHappiness)
                 continue;
 
-            if (!recipe.RequiredChicken.Contains(protoId))
+            if (proto.Whitelist is not null && _whitelist.IsWhitelistFail(proto.Whitelist, ent.Owner))
                 continue;
 
-            if (recipe.ReagentsRequired is not null && !HasRequiredReagent(uid, recipe))
+            var chickenAccepted = false;
+            foreach (var chicken in proto.RequiredChicken)
+            {
+                if (chicken == entityPrototype.ID)
+                {
+                    chickenAccepted = true;
+                    break;
+                }
+            }
+
+            if (!chickenAccepted)
                 continue;
 
-            if (recipe.FoodRequired is null && recipe.FoodTagsRequired is null)
-                return recipe;
+            if (proto.ReagentsRequired is not null && !HasRequiredReagent(ent, proto))
+                continue;
 
-            var noFoodRequired = recipe.NoSpecialFoodRequiredChickens is not null &&
-                                 recipe.NoSpecialFoodRequiredChickens.Contains(protoId);
+            if (proto.FoodTagsRequired is null)
+            {
+                ent.Comp.EggSpawn = proto.Egg;
+                var ev = new RanchingEggLayEvent(ent);
+                RaiseLocalEvent(ent.Owner, ref ev);
+                return;
+            }
+
+            var noFoodRequired = false;
+            if (proto.NoSpecialFoodRequiredChickens is not null)
+            {
+                foreach (var chicken in proto.NoSpecialFoodRequiredChickens)
+                {
+                    if (chicken == entityPrototype.ID)
+                    {
+                        noFoodRequired = true;
+                        break;
+                    }
+                }
+            }
 
             if (noFoodRequired)
-                return recipe;
-
-            var ateRequiredFood =
-                (recipe.FoodRequired is not null && eaten.Food.Overlaps(recipe.FoodRequired)) ||
-                (recipe.FoodTagsRequired is not null && eaten.Tag.Overlaps(recipe.FoodTagsRequired));
-
-            if (ateRequiredFood)
-                return recipe;
-        }
-
-        return null;
-    }
-
-    private static bool HasFoodRequirement(EggRecipePrototype recipe)
-    {
-        return (recipe.FoodRequired is { Count: > 0 }) || (recipe.FoodTagsRequired is { Count: > 0 });
-    }
-
-    private void LayEgg(EntityUid uid, RanchingEggLayerComponent layer, EggRecipePrototype recipe,
-        MostRecentlyEatenFoodTagsComponent eaten)
-    {
-        SpawnAtPosition(recipe.Egg, Transform(uid).Coordinates);
-
-        _audio.PlayPvs(layer.EggLaySound, uid);
-        _popup.PopupEntity(Loc.GetString("ranching-lay-egg-user", ("target", uid)), uid, uid);
-        _popup.PopupEntity(Loc.GetString("ranching-lay-egg-others", ("target", uid)), uid,
-            Filter.PvsExcept(uid), true);
-
-        eaten.Tag.Clear();
-        eaten.Food.Clear();
-    }
-
-    private bool HasRequiredReagent(EntityUid uid, EggRecipePrototype recipe)
-    {
-        if (recipe.ReagentsRequired is null)
-            return false;
-
-        if (!_solution.TryGetSolution(uid, "bloodstream", out _, out var solution))
-            return false;
-
-        foreach (var (reagent, amount) in recipe.ReagentsRequired)
-        {
-            var total = 0f;
-            foreach (var (id, quantity) in solution.Contents)
             {
-                if (id.Prototype == reagent)
-                    total += quantity.Float();
+                ent.Comp.EggSpawn = proto.Egg;
+                var ev = new RanchingEggLayEvent(ent);
+                RaiseLocalEvent(ent.Owner, ref ev);
+                return;
             }
 
-            if (total < amount)
+            foreach (var tag in foodTags.Tag)
+            {
+                if (!proto.FoodTagsRequired.Contains(tag))
+                    continue;
+
+                ent.Comp.EggSpawn = proto.Egg;
+                var ev = new RanchingEggLayEvent(ent);
+                RaiseLocalEvent(ent.Owner, ref ev);
+                return;
+            }
+        }
+    }
+
+    private bool HasRequiredReagent(Entity<RanchingEggLayerComponent> ent, EggRecipePrototype proto)
+    {
+        if (proto.ReagentsRequired is null)
+            return false;
+
+        if (!HasComp<SolutionComponent>(ent.Owner))
+            return false;
+
+        if (!_solution.TryGetSolution(ent.Owner, ent.Comp.Solution, out var bloodstream, out _))
+            return false;
+
+        foreach (var reagent in proto.ReagentsRequired)
+        {
+            if (!bloodstream.Value.Comp.Solution.ContainsPrototype(reagent.Key))
                 return false;
+
+            foreach (var (id, quantity) in bloodstream.Value.Comp.Solution.Contents)
+            {
+                if (id.Prototype != reagent.Key)
+                    continue;
+
+                if (quantity < reagent.Value)
+                    return false;
+            }
         }
 
         return true;

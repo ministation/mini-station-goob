@@ -1,22 +1,21 @@
-# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
-
-# Ranch chickens, ported from Trauma-Station and adapted to the MiniStation codebase.
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
   abstract: true
-  parent: SimpleMobBase
+  parent: [ SimpleMobBase, StripableInventoryBase ]
   id: BaseMobRanchChicken
   name: chicken
   description: Comes before an egg, and IS a dinosaur!
   components:
-  - type: Happiness
   - type: UnhappyWhenCrowded
     tag: Chicken
+  - type: Happiness
   - type: NpcFactionMember
     factions:
     - Chicken
   - type: Sprite
     drawdepth: Mobs
+    sprite: _Mini/Mobs/Ranch/chicken-white.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: chick
@@ -37,14 +36,18 @@
   - type: HTN
     rootTask:
       task: RuminantCompound
+  - type: Inventory
+    speciesId: cat
+    templateId: pet
   - type: Speech
     speechVerb: SmallMob
     speechSounds: Cluck
-  - type: Appearance
   - type: Tag
     tags:
     - DoorBumpOpener
     - Chicken
+    - VimPilot
+  - type: Appearance
   - type: Butcherable
     spawned:
     - id: FoodMeatChicken
@@ -56,31 +59,54 @@
     interactSuccessSpawn: EffectHearts
     interactSuccessSound:
       path: /Audio/Animals/chicken_cluck_happy.ogg
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 2.5
-    baseSprintSpeed: 3
-  - type: MostRecentlyEatenFoodTags
-
-- type: entity
-  abstract: true
-  parent: BaseMobRanchChicken
-  id: BaseMobRanchHen
-  components:
-  - type: MobThresholds
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 100
+  - type: Unrevivable
+  - type: Hunger
+    baseDecayRate: 0.00925925925926
+    startingHunger: 50
     thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: RanchingEggLayer
-  - type: AnimalAgeing
-    yearsOld: 2
-    state: Adult
+      Overfed: 100
+      Okay: 50
+      Peckish: 35
+      Starving: 20
+      Dead: 15
+    starvationDamage:
+      types:
+        Asphyxiation: 0.5
+  - type: ExaminableHunger
+  - type: PassiveDamage
+    damage:
+      types:
+        Heat: -0.2
+        Cold: -0.2
+        Caustic: -0.2
+        Poison: -0.2
 
 - type: entity
   abstract: true
   parent: BaseMobRanchChicken
+  id: BaseMobAdultChickenRanch
+  components:
+  - type: AnimalAgeing # Not exactly needed, but probably should do for spawning in
+    currentAgeState: Adult
+    yearsOld: 15
+  - type: GroupRetaliation
+    range: 5
+
+- type: entity
+  abstract: true
+  parent: [ BaseMobAdultChickenRanch, MobCombat ]
   id: BaseMobRanchRooster
   components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-white.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: rooster
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -95,43 +121,118 @@
   - type: NPCRetaliation
     attackMemoryLength: 60
   - type: EggFertilizer
-  - type: GroupRetaliation
-    range: 5
-  - type: AnimalAgeing
-    yearsOld: 2
-    state: Adult
+  - type: HostileWhenUnhappy
+    unhappyTask: !type:HTNCompoundTask
+      task: SimpleHostileCompound
+    happyTask: !type:HTNCompoundTask
+      task: RoosterCompound
+  - type: HTN
+    rootTask:
+      task: RoosterCompound
+    blackboard:
+      MinimumIdleTime: !type:Single
+        5
+      MaximumIdleTime: !type:Single
+        20
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: rooster
+      Critical:
+        Base: rooster-dead
+      Dead:
+        Base: rooster-dead
+
+- type: entity
+  abstract: true
+  parent: [ BaseMobAdultChickenRanch, MobCombat ]
+  id: BaseMobRangedRoosterRanch
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-white.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: rooster
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      60: Critical
+      100: Dead
+  - type: MeleeWeapon
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Piercing: 10
+  - type: NPCRetaliation
+    attackMemoryLength: 60
+  - type: EggFertilizer
+  - type: HostileWhenUnhappy
+    unhappyTask: !type:HTNCompoundTask
+      task: SimpleHostileCompound
+    happyTask: !type:HTNCompoundTask
+      task: RangedRoosterCompound
+  - type: HTN
+    rootTask:
+      task: RangedRoosterCompound
+    blackboard:
+      MinimumIdleTime: !type:Single
+        5
+      MaximumIdleTime: !type:Single
+        20
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: rooster
+      Critical:
+        Base: rooster-dead
+      Dead:
+        Base: rooster-dead
+
+- type: entity
+  abstract: true
+  parent: BaseMobAdultChickenRanch
+  id: BaseMobRanchHen
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      50: Critical
+      90: Dead
+  - type: RanchingEggLayer
+  - type: MostRecentlyEatenFoodTags
+  - type: Happiness
+  - type: HTN
+    rootTask:
+      task: HenCompound
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-white.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: hen
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: hen
+      Critical:
+        Base: hen-dead
+      Dead:
+        Base: hen-dead
+
+# White
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickWhite
   name: white chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-white.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobWhiteHen
     - MobWhiteRooster
   - type: FavoriteFood
-    food:
-    - RiceBushel
+    tag:
+    - Rice
 
 - type: entity
   parent: BaseMobRanchHen
@@ -140,23 +241,7 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-white.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: VomitCounter
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -165,55 +250,23 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-white.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+
+# Brown
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickBrown
   name: brown chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-brown.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobBrownHen
     - MobBrownRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-brown.rsi
   - type: FavoriteFood
-    food:
-    - FoodChiliPepper
+    tag:
+    - Chili
 
 - type: entity
   parent: BaseMobRanchHen
@@ -222,23 +275,6 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-brown.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -247,57 +283,60 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-brown.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-  - type: EggFertilizer
-    specialReplacement: MobChickGolden
+  - type: AddComponentOnHappy
+    components:
+    - type: EggFertilizer
+      specialReplacement: MobChickGolden
+
+# Void
+
+- type: entity
+  parent: BaseMobRanchChicken
+  id: MobChickVoid
+  name: void chick
+  components:
+  - type: SpawnEntityOnAgeUp
+    entToSpawn:
+    - MobVoidHen
+    - MobVoidRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-void.rsi
+  - type: FavoriteFood
+    tag:
+    - EggPlant
+
+- type: entity
+  parent: BaseMobRanchHen
+  id: MobVoidHen
+  name: void hen
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-void.rsi
+
+- type: entity
+  parent: BaseMobRanchRooster
+  id: MobVoidRooster
+  name: void rooster
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-void.rsi
+
+# Ixworth
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickIxworth
   name: ixworth chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-ixworth.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobIxworthHen
     - MobIxworthRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-ixworth.rsi
   - type: FavoriteFood
-    food:
-    - FoodTomato
+    tag:
+    - Tomato
 
 - type: entity
   parent: BaseMobRanchHen
@@ -306,23 +345,6 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-ixworth.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -331,55 +353,23 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-ixworth.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+
+# Silkie
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickSilkie
   name: silkie chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-silkie.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobSilkieHen
     - MobSilkieRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-silkie.rsi
   - type: FavoriteFood
-    food:
-    - FoodMeatPlant
+    tag:
+    - SynthMeat
 
 - type: entity
   parent: BaseMobRanchHen
@@ -388,23 +378,9 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-silkie.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - SynthMeat
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -413,137 +389,26 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-silkie.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-
-- type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickSilkieWhite
-  name: white silkie chick
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-silkie-white.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
-  - type: SpawnEntityOnAgeUp
-    entToSpawn:
-    - MobSilkieWhiteHen
-    - MobSilkieWhiteRooster
   - type: FavoriteFood
-    food:
-    - FoodMeatPlant
+    tag:
+    - SynthMeat
 
-- type: entity
-  parent: BaseMobRanchHen
-  id: MobSilkieWhiteHen
-  name: white silkie hen
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-silkie-white.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
-
-- type: entity
-  parent: BaseMobRanchRooster
-  id: MobSilkieWhiteRooster
-  name: white silkie rooster
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-silkie-white.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+# Black Silkie
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickSilkieBlack
   name: black silkie chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-silkie-black.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobSilkieBlackHen
     - MobSilkieBlackRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-silkie-black.rsi
   - type: FavoriteFood
-    food:
-    - FoodGoldenApple
+    tag:
+    - DeliciousLookingApple
 
 - type: entity
   parent: BaseMobRanchHen
@@ -552,26 +417,12 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-silkie-black.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
   - type: SpawnEntityOnOldAgeDeath
     happyDeathEnt: DreamEgg
     sadDeathEnt: PoultrygeistEgg
+  - type: FavoriteFood
+    tag:
+    - DeliciousLookingApple
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -580,55 +431,62 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-silkie-black.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+  - type: FavoriteFood
+    tag:
+    - DeliciousLookingApple
+
+# White Silkie
+
+- type: entity
+  parent: BaseMobRanchChicken
+  id: MobChickSilkieWhite
+  name: white silkie chick
+  components:
+  - type: SpawnEntityOnAgeUp
+    entToSpawn:
+    - MobSilkieWhiteHen
+    - MobSilkieWhiteRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-silkie-white.rsi
+  - type: FavoriteFood
+    tag:
+    - SynthMeat
+
+- type: entity
+  parent: BaseMobRanchHen
+  id: MobSilkieWhiteHen
+  name: white silkie hen
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-silkie-white.rsi
+  - type: FavoriteFood
+    tag:
+    - SynthMeat
+
+- type: entity
+  parent: BaseMobRanchRooster
+  id: MobSilkieWhiteRooster
+  name: white silkie rooster
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-silkie-white.rsi
+  - type: FavoriteFood
+    tag:
+    - SynthMeat
+
+# Selkie Silkie
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickSelkie
   name: selkie chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-selkie.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobSelkieHen
     - MobSelkieRooster
-  - type: FavoriteFood
-    food:
-    - FoodMeatFish
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-selkie.rsi
 
 - type: entity
   parent: BaseMobRanchHen
@@ -637,23 +495,6 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-selkie.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -662,196 +503,135 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-selkie.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
   - type: EggFertilizer
-    specialReplacement: CoralEgg
     specialReplacementRequiredEgg: StoneEgg
+    specialReplacement: CoralEgg
+
+# Snow chicken
 
 - type: entity
-  parent: BaseMobRanchChicken
+  abstract: true
+  id: BaseChickenCold
+  components:
+  - type: TemperatureDamage
+    heatDamageThreshold: 273.15
+    coldDamageThreshold: 200
+
+- type: entity
+  parent: [ BaseChickenCold, BaseMobRanchChicken ]
   id: MobChickSnow
   name: snow chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-snow.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobSnowHen
     - MobSnowRooster
-  - type: FavoriteFood
-    food:
-    - FoodChillyPepper
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-snow.rsi
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseChickenCold, BaseMobRanchHen ]
   id: MobSnowHen
   name: snow hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-snow.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseChickenCold, BaseMobRanchRooster ]
   id: MobSnowRooster
   name: snow rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-snow.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
   - type: EggFertilizer
-    specialReplacement: SickleEgg
     specialReplacementRequiredEgg: CandyEgg
+    specialReplacement: SickleEgg
+
+# Dream
 
 - type: entity
   parent: BaseMobRanchChicken
-  id: MobChickSpicy
-  name: spicy chick
+  id: MobChickDream
+  name: dream chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-spicy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
-    - MobSpicyHen
-    - MobSpicyRooster
-  - type: FavoriteFood
-    food:
-    - FoodChiliPepper
-
-- type: entity
-  parent: BaseMobRanchHen
-  id: MobSpicyHen
-  name: spicy hen
-  components:
+    - MobDreamHen
+    - MobDreamRooster
   - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-spicy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+    sprite: _Mini/Mobs/Ranch/chicken-dream.rsi
+  - type: FavoriteFood
+    tag:
+    - DeliciousLookingApple
 
 - type: entity
   parent: BaseMobRanchRooster
-  id: MobSpicyRooster
-  name: spicy rooster
+  id: MobDreamRooster
+  name: dream rooster
   components:
   - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-spicy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-  - type: EggFertilizer
-    specialReplacement: PhoenixEgg
-    specialReplacementRequiredEgg: KnightEgg
+    sprite: _Mini/Mobs/Ranch/chicken-dream.rsi
+  - type: FavoriteFood
+    tag:
+    - DeliciousLookingApple
+
+- type: entity
+  parent: BaseMobRanchHen
+  id: MobDreamHen
+  name: dream hen
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-dream.rsi
+  - type: FavoriteFood
+    tag:
+    - DeliciousLookingApple
+
+# Poultrygeist
+
+- type: entity
+  parent: BaseMobRanchChicken
+  id: MobChickPoultrygeist
+  name: poultrygeist chick
+  components:
+  - type: SpawnEntityOnAgeUp
+    entToSpawn:
+    - MobPoultrygeistHen
+    - MobPoultrygeistRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-poultrygeist.rsi
+  - type: FavoriteFood
+    tag:
+    - Chili
+
+- type: entity
+  parent: BaseMobRanchHen
+  id: MobPoultrygeistHen
+  name: poultrygeist hen
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-poultrygeist.rsi
+  - type: FavoriteFood
+    tag:
+    - Chili
+
+- type: entity
+  parent: BaseMobRanchRooster
+  id: MobPoultrygeistRooster
+  name: poultrygeist rooster
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-poultrygeist.rsi
+  - type: FavoriteFood
+    tag:
+    - Chili
+
+# Spicy
+
+- type: entity
+  abstract: true
+  id: BaseChickenSpicy
+  components:
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 1
   - type: BasicEntityAmmoProvider
@@ -865,208 +645,164 @@
     availableModes:
     - SemiAuto
     soundGunshot: /Audio/Magic/fireball.ogg
+  - type: Damageable
+    damageModifierSet: SpicyChicken
+
+- type: entity
+  parent: BaseMobRanchChicken
+  id: MobChickSpicy
+  name: spicy chick
+  components:
+  - type: SpawnEntityOnAgeUp
+    entToSpawn:
+    - MobSpicyHen
+    - MobSpicyRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-spicy.rsi
+  - type: Damageable
+    damageModifierSet: SpicyChicken
+  - type: FavoriteFood
+    tag:
+    - Chili
+
+- type: entity
+  parent: [ BaseChickenSpicy, BaseMobRanchHen ]
+  id: MobSpicyHen
+  name: spicy hen
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-spicy.rsi
+  - type: FavoriteFood
+    tag:
+    - Chili
+
+- type: entity
+  parent: [ BaseChickenSpicy, BaseMobRangedRoosterRanch ]
+  id: MobSpicyRooster
+  name: spicy rooster
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-spicy.rsi
+  - type: EggFertilizer
+    specialReplacementRequiredEgg: KnightEgg
+    specialReplacement: PhoenixEgg
+  - type: FavoriteFood
+    tag:
+    - Chili
+
+# Pigeon
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickPigeon
   name: carrier pigeon chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-pigeon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobPigeonHen
     - MobPigeonRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-pigeon.rsi
   - type: FavoriteFood
-    food:
-    - FoodWorldPeas
+    tag:
+    - Peas
 
 - type: entity
   parent: BaseMobRanchHen
   id: MobPigeonHen
   name: carrier pigeon hen
   components:
+  - type: SpawnLootOnDeath
+    table:
+      id: PigeonEggInedible
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-pigeon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - Peas
 
 - type: entity
   parent: BaseMobRanchRooster
   id: MobPigeonRooster
   name: carrier pigeon rooster
   components:
+  - type: SpawnLootOnDeath
+    table:
+      id: PigeonEggInedible
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-pigeon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-  - type: SpawnEntitiesOnDeath
-    entities:
-    - PigeonEgg
+  - type: FavoriteFood
+    tag:
+    - Peas
+
+# Cotton Candy
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickCandy
-  name: cotton candy chick
+  name: cotten candy chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-candy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobCandyHen
     - MobCandyRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-candy.rsi
   - type: FavoriteFood
-    food:
-    - Sugarcane
+    tag:
+    - Sugar
 
 - type: entity
   parent: BaseMobRanchHen
   id: MobCandyHen
-  name: cotton candy hen
+  name: cotten candy hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-candy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: Bounceable
+    entityToSpawn: ZappyEgg
+    effects:
+    - !type:ThrowRandomly
+      speed: 5
+  - type: FavoriteFood
+    tag:
+    - Sugar
 
 - type: entity
   parent: BaseMobRanchRooster
   id: MobCandyRooster
-  name: cotton candy rooster
+  name: cotten candy rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-candy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+  - type: FavoriteFood
+    tag:
+    - Sugar
+  - type: Bounceable
+    entityToSpawn: ZappyEgg
+    effects:
+    - !type:ThrowRandomly
+      speed: 5
   - type: EggFertilizer
-    specialReplacement: SickleEgg
     specialReplacementRequiredEgg: SnowEgg
+    specialReplacement: SickleEgg
+
+# Golden
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickGolden
   name: golden chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-golden.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobGoldenHen
     - MobGoldenRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-golden.rsi
   - type: FavoriteFood
-    food:
-    - FoodCorn
+    tag:
+    - ClearCorn
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1075,23 +811,9 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-golden.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - ClearCorn
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -1100,407 +822,357 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-golden.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+  - type: FavoriteFood
+    tag:
+    - ClearCorn
+
+# Clown
 
 - type: entity
-  parent: BaseMobRanchChicken
+  abstract: true
+  id: BaseChickenClown
+  components:
+  - type: Inventory
+    templateId: RanchChicken
+  - type: UserInterface
+    interfaces:
+      enum.StrippingUiKey.Key:
+        type: StrippableBoundUserInterface
+      enum.InstrumentUiKey.Key:
+        type: InstrumentBoundUserInterface
+        requireInputValidation: false
+  - type: FavoriteFood
+    tag:
+    - Banana
+  - type: InteractionPopup
+    successChance: 0.8
+    interactSuccessString: petting-success-bird
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      path: /Audio/Items/Toys/pushHornHonk.ogg
+  - type: MeleeWeapon
+    soundHit:
+      collection: BikeHorn
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepClown
+  - type: SpamEmitSound
+    minInterval: 2
+    maxInterval: 12
+    sound:
+      collection: BikeHorn
+      params:
+        variation: 0.125
+  - type: NoSlip
+
+
+- type: entity
+  parent: [ BaseChickenClown, BaseMobRanchChicken ]
   id: MobChickClown
-  name: clown chick
+  name: clown chick #TODO think of a funny pun to use instead
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-clown.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobClownHen
     - MobClownRooster
-  - type: FavoriteFood
-    food:
-    - FoodBanana
+  - type: ReplaceOnItemEquipped
+    ent: MobChickMime
+    requiredTags:
+    - Cigarette
+  - type: Tag
+    tags:
+    - FootstepSound
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseChickenClown, BaseMobRanchHen ]
   id: MobClownHen
-  name: clown hen
+  name: henk
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-clown.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: ReplaceOnItemEquipped
+    ent: MobMimeHen
+    requiredTags:
+    - Cigarette
+  - type: ReplaceOnUnhappy
+    ent: MobCluwneHen
+  - type: Tag
+    tags:
+    - FootstepSound
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseChickenClown, BaseMobRangedRoosterRanch ]
   id: MobClownRooster
-  name: clown rooster
+  name: henkster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-clown.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-  - type: SpawnEntitiesOnDeath
-    entities:
-    - FoodPieBananaCream
+  - type: ReplaceOnItemEquipped
+    ent: MobMimeRooster
+    requiredTags:
+    - Cigarette
+  - type: ReplaceOnUnhappy
+    ent: MobCluwneRooster
+  - type: Tag
+    tags:
+    - FootstepSound
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1
+  - type: BasicEntityAmmoProvider
+    proto: FoodPieBananaCream
+    capacity: 1
+    count: 1
+  - type: Gun
+    projectileSpeed: 25
+    fireRate: 0.2
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Effects/thunk.ogg
+
+# Cluwne
 
 - type: entity
-  parent: BaseMobRanchChicken
+  id: BaseChickenCluwne
+  components:
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepClown
+  - type: SpamEmitSound
+    minInterval: 2
+    maxInterval: 12
+    sound:
+      collection: CluwneHorn
+      params:
+        variation: 0.125
+  - type: SpawnLootOnDeath
+    deleteOnDeath: false
+    table:
+      id: TrashBananaPeel
+  - type: NoSlip
+
+- type: entity
+  parent: [ BaseMobRanchChicken, BaseChickenCluwne ]
   id: MobChickCluwne
-  name: cluwne chick
+  name: huOnkHoNkHoeNKs
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-cluwne.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobCluwneHen
     - MobCluwneRooster
+  - type: Tag
+    tags:
+    - FootstepSound
   - type: FavoriteFood
-    food:
-    - FoodBanana
+    tag:
+    - Banana
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseMobRanchHen, BaseChickenCluwne ]
   id: MobCluwneHen
-  name: cluwne hen
+  name: huOnkHoNkHoeNKs
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-cluwne.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: Tag
+    tags:
+    - FootstepSound
+  - type: FavoriteFood
+    tag:
+    - Banana
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseMobRangedRoosterRanch, BaseChickenCluwne ]
   id: MobCluwneRooster
-  name: cluwne rooster
+  name: huOnkHoNkHoeNKs
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-cluwne.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-  - type: SpawnEntitiesOnDeath
-    entities:
-    - TrashBananaPeel
+  - type: Tag
+    tags:
+    - FootstepSound
+  - type: FavoriteFood
+    tag:
+    - Banana
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1
+  - type: BasicEntityAmmoProvider
+    proto: TrashBananaPeel
+    capacity: 1
+    count: 1
+  - type: Gun
+    projectileSpeed: 15
+    fireRate: 0.2
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Voice/Cluwne/cluwnelaugh1.ogg
+
+# Glass chicken
 
 - type: entity
-  parent: BaseMobRanchChicken
+  abstract: true
+  id: GlassChickenBase
+  description: Looks very fragile...
+  components:
+  - type: DealDamageOnPulled
+  - type: ChickenChest
+  # Mini Solution has no id field; nothing references the old GlassChicken solution id,
+  # the shatter spills the bloodstream solution below.
+  - type: Solution
+    solution:
+      maxVol: 30
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 15
+      behaviors:
+      - !type:PopupBehavior
+        popup: grabbed-shatter-popup
+        popupType: LargeCaution
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+      - !type:SpillBehavior
+        solution: bloodstream
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlass:
+            min: 1
+            max: 1
+        transferForensics: true
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: [ GlassChickenBase, BaseMobRanchChicken ]
   id: MobChickGlass
   name: glass chick
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-glass.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobGlassHen
     - MobGlassRooster
   - type: FavoriteFood
-    food:
-    - RiceBushel
+    tag:
+    - Rice
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ GlassChickenBase, BaseMobRanchHen ]
   id: MobGlassHen
   name: glass hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-glass.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
-  - type: ChickenChest
+  - type: FavoriteFood
+    tag:
+    - Rice
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ GlassChickenBase, BaseMobRanchRooster ]
   id: MobGlassRooster
   name: glass rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-glass.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-  - type: ChickenChest
-
-- type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickRaptor
-  name: raptor chick
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-raptor.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
-  - type: SpawnEntityOnAgeUp
-    entToSpawn:
-    - MobRaptorHen
-    - MobRaptorRooster
   - type: FavoriteFood
-    food:
-    - FoodMeat
-  - type: Tameable
-    faction: ChickenTamed
+    tag:
+    - Rice
+
+# Raptor
 
 - type: entity
-  parent: BaseMobRanchHen
-  id: MobRaptorHen
-  name: raptor hen
+  id: BaseChickenRaptor
+  abstract: true
+  description: It looks hungry...
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-raptor.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 5.5
-    baseSprintSpeed: 5.5
-
-- type: entity
-  parent: BaseMobRanchRooster
-  id: MobRaptorRooster
-  name: raptor rooster
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-raptor.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
   - type: MovementSpeedModifier
     baseWalkSpeed: 5.5
     baseSprintSpeed: 5.5
   - type: MeleeWeapon
     attackRate: 2
+    soundHit:
+      collection: AlienClaw
     angle: 30
     animation: WeaponArcClaw
     damage:
       types:
         Slash: 5
         Piercing: 5
+  - type: NpcFactionMember
+    factions:
+    - Raptor
+  - type: InteractionPopup
+    successChance: 0.8
+    interactSuccessString: petting-success-reptile
+    interactFailureString: petting-failure-generic
+    interactSuccessSound:
+      path: /Audio/Animals/lizard_happy.ogg
+  - type: Tag
+    tags:
+    - Raptor
+  - type: FavoriteFood
+    tag:
+    - Nugget
+
+- type: entity
+  parent: [ BaseChickenRaptor, BaseMobRanchChicken ]
+  id: MobChickRaptor
+  name: raptor chick
+  components:
+  - type: SpawnEntityOnAgeUp
+    entToSpawn:
+    - MobRaptorHen
+    - MobRaptorRooster
+  - type: Tameable
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-raptor.rsi
+
+- type: entity
+  parent: [ BaseChickenRaptor, BaseMobRanchHen ]
+  id: MobRaptorHen
+  name: raptor hen
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-raptor.rsi
+
+- type: entity
+  parent: [ BaseChickenRaptor, BaseMobRanchRooster ]
+  id: MobRaptorRooster
+  name: tiercel # the truecell roosters
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-raptor.rsi
+  - type: HTN
+    rootTask:
+      task: RaptorRoosterCompound
+
+# Onagadori
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickOnagadori
   name: onagadori chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-onagadori.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobOnagadoriHen
     - MobOnagadoriRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-onagadori.rsi
   - type: FavoriteFood
-    food:
-    - FoodPeaPod
+    tag:
+    - Peanut
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1509,23 +1181,9 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-onagadori.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - Peanut
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -1534,105 +1192,16 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-onagadori.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-
-- type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickWizard
-  name: wizard chick
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-wizard.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
-  - type: SpawnEntityOnAgeUp
-    entToSpawn:
-    - MobWizardHen
-    - MobWizardRooster
   - type: FavoriteFood
-    food:
-    - FoodFlyAmanita
+    tag:
+    - Peanut
+
+# Wizard
 
 - type: entity
-  parent: BaseMobRanchHen
-  id: MobWizardHen
-  name: wizard hen
+  abstract: true
+  id: BaseChickenWizard
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-wizard.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
-
-- type: entity
-  parent: BaseMobRanchRooster
-  id: MobWizardRooster
-  name: wizard rooster
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-wizard.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 1
   - type: BasicEntityAmmoProvider
@@ -1646,41 +1215,89 @@
     availableModes:
     - SemiAuto
     soundGunshot: /Audio/_Goobstation/Wizard/magic_missile.ogg
-  - type: SpawnEntitiesOnDeath
-    entities:
-    - ClothingHeadHatWizard
+  - type: PolymorphOnItemsGiven
+    whitelist:
+      components:
+      - Cash
+    amount: 1000
+
+- type: entity
+  parent: BaseMobRanchChicken
+  id: MobChickWizard
+  name: wiz chick
+  components:
+  - type: SpawnEntityOnAgeUp
+    entToSpawn:
+    - MobWizardHen
+    - MobWizardRooster
+  - type: PolymorphOnItemsGiven
+    whitelist:
+      components:
+      - Cash
+    amount: 1000
+    replacementEntities:
+    - MobDragonHen
+    - MobDragonRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-wizard.rsi
+  - type: FavoriteFood
+    tag:
+    - MagicMushroom
+
+- type: entity
+  parent: BaseMobRanchHen
+  id: MobWizardHen
+  name: witchen
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-wizard.rsi
+  - type: SpawnLootOnDeath
+    table:
+      id: ClothingHeadHatWizard
+  - type: PolymorphOnItemsGiven
+    whitelist:
+      components:
+      - Cash
+    amount: 1000
+    replacementEntities:
+    - MobDragonHen
+  - type: FavoriteFood
+    tag:
+    - MagicMushroom
+
+- type: entity
+  parent: [ BaseChickenWizard, BaseMobRangedRoosterRanch ]
+  id: MobWizardRooster
+  name: wizter
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-wizard.rsi
+  - type: SpawnLootOnDeath
+    table:
+      id: ClothingHeadHatWizard
+  - type: PolymorphOnItemsGiven
+    replacementEntities:
+    - MobDragonRooster
+  - type: FavoriteFood
+    tag:
+    - MagicMushroom
+
+# Synth Chicken
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickSynth
   name: synth chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-synth.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobSynthHen
     - MobSynthRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-synth.rsi
   - type: FavoriteFood
-    food:
-    - FoodMeatPlant
+    tag:
+    - SynthMeat
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1689,23 +1306,9 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-synth.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - SynthMeat
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -1714,137 +1317,75 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-synth.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+  - type: FavoriteFood
+    tag:
+    - SynthMeat
+
+# Mime Chicken
 
 - type: entity
-  parent: BaseMobRanchChicken
+  id: BaseChickenMime
+  components:
+  - type: SpawnLootOnDeath
+    deleteOnDeath: false
+    table:
+      id: TrashMimanaPeel
+  - type: NoSlip
+
+
+- type: entity
+  parent: [ BaseMobRanchChicken, BaseChickenMime ]
   id: MobChickMime
   name: mime chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-mime.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobMimeHen
     - MobMimeRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-mime.rsi
   - type: FavoriteFood
-    food:
-    - FoodMimana
+    tag:
+    - Mimana
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseMobRanchHen, BaseChickenMime ]
   id: MobMimeHen
   name: mime hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-mime.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - Mimana
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseMobRanchRooster, BaseChickenMime ]
   id: MobMimeRooster
   name: mime rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-mime.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+  - type: FavoriteFood
+    tag:
+    - Mimana
+
+# Balloon Chicken
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickBalloon
   name: balloon chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-balloon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobBalloonHen
     - MobBalloonRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-balloon.rsi
   - type: FavoriteFood
-    food:
-    - FoodWatermelon
+    tag:
+    - BalloonMelon
 
 - type: entity
   parent: BaseMobRanchHen
@@ -1853,23 +1394,9 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-balloon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - BalloonMelon
 
 - type: entity
   parent: BaseMobRanchRooster
@@ -1878,308 +1405,222 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-balloon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+  - type: FavoriteFood
+    tag:
+    - BalloonMelon
+
+# Robot Chicken
 
 - type: entity
-  parent: BaseMobRanchChicken
+  abstract: true
+  id: BaseChickenRobot
+  components:
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1
+  - type: BasicEntityAmmoProvider
+    proto: EmpPulse
+    capacity: 1
+    count: 1
+  - type: Gun
+    fireRate: 0.1
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Effects/Lightning/lightningbolt.ogg
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Oil
+        Quantity: 250
+
+- type: entity
+  parent: [ BaseChickenRobot, BaseMobRanchChicken ]
   id: MobChickRobot
   name: robot chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-robot.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobRobotHen
     - MobRobotRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-robot.rsi
   - type: FavoriteFood
-    food:
-    - FoodMeatPlant
+    tag:
+    - SynthMeat
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseChickenRobot, BaseMobRanchHen ]
   id: MobRobotHen
   name: robot hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-robot.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - SynthMeat
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseChickenRobot, BaseMobRangedRoosterRanch ]
   id: MobRobotRooster
   name: robot rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-robot.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
+  - type: FavoriteFood
+    tag:
+    - SynthMeat
+
+# Knight Chicken
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickKnight
-  name: knight chick
+  name: esquire chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-knight.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobKnightHen
     - MobKnightRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-knight.rsi
   - type: FavoriteFood
-    food:
-    - WheatBushel
+    tag:
+    - SteelWheat
 
 - type: entity
   parent: BaseMobRanchHen
   id: MobKnightHen
-  name: knight hen
+  name: Shieldmaidhen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-knight.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - SteelWheat
 
 - type: entity
   parent: BaseMobRanchRooster
   id: MobKnightRooster
-  name: knight rooster
+  name: Fowlcions
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-knight.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
   - type: EggFertilizer
-    specialReplacement: PhoenixEgg
     specialReplacementRequiredEgg: SpicyEgg
+    specialReplacement: PhoenixEgg
+  - type: FavoriteFood
+    tag:
+    - SteelWheat
+
+# Stone Chicken
 
 - type: entity
-  parent: BaseMobRanchChicken
+  abstract: true
+  id: BaseChickenStone
+  components:
+  - type: Damageable
+    damageModifierSet: StoneChicken
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 20
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:SpillBehavior
+        solution: bloodstream
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          GoldOre1Unprocessed:
+            min: 0
+            max: 10
+          SilverOre1Unprocessed:
+            min: 0
+            max: 15
+          UraniumOre1Unprocessed:
+            min: 0
+            max: 3
+          PlasmaOre1Unprocessed:
+            min: 0
+            max: 5
+          DiamondOre1Unprocessed:
+            min: 0
+            max: 3
+          BananiumOre1Unprocessed:
+            min: 0
+            max: 1
+          ArtifactFragmentOre1Unprocessed:
+            min: 0
+            max: 1
+        transferForensics: true
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: [ BaseChickenStone, BaseMobRanchChicken ]
   id: MobChickStone
   name: stone chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-stone.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobStoneHen
     - MobStoneRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-stone.rsi
   - type: FavoriteFood
-    food:
-    - RiceBushel
+    tag:
+    - Rice
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseChickenStone, BaseMobRanchHen ]
   id: MobStoneHen
   name: stone hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-stone.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: PlateableChicken
+  - type: FavoriteFood
+    tag:
+    - Rice
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseChickenStone, BaseMobRanchRooster ]
   id: MobStoneRooster
   name: stone rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-stone.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-  - type: PlateableChicken
   - type: EggFertilizer
-    specialReplacement: CoralEgg
     specialReplacementRequiredEgg: SelkieEgg
+    specialReplacement: CoralEgg
+  - type: PlateableChicken
+  - type: FavoriteFood
+    tag:
+    - Rice
+
+# Cockatrice
 
 - type: entity
   parent: BaseMobRanchChicken
   id: MobChickCockatrice
   name: cockatrice chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-cockatrice.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobCockatriceHen
     - MobCockatriceRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-cockatrice.rsi
   - type: FavoriteFood
-    food:
-    - FoodMeatLizard
+    tag:
+    - LizardTail
 
 - type: entity
   parent: BaseMobRanchHen
@@ -2188,468 +1629,288 @@
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-cockatrice.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+  - type: FavoriteFood
+    tag:
+    - LizardTail
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseMobRanchRooster, SolutionCockatrice ]
   id: MobCockatriceRooster
   name: cockatrice rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-cockatrice.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
   - type: MeleeWeapon
     hidden: true
+    soundHit:
+      path: /Audio/Effects/bite.ogg
     angle: 0
     animation: WeaponArcBite
     damage:
       types:
         Piercing: 6
         Poison: 4
+  - type: MeleeChemicalInjector
+    solution: melee
+    transferAmount: 6
+  - type: FavoriteFood
+    tag:
+    - LizardTail
+
+# Mini has no separate solution entities, so the injectable melee solution lives here
+# and the cockatrice rooster inherits it as a second parent.
+- type: entity
+  abstract: true
+  id: SolutionCockatrice
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 30
+        reagents:
+        - ReagentId: Hephaestium
+          Quantity: 30
+  - type: SolutionRegeneration
+    solution: melee
+    generated:
+      reagents:
+      - ReagentId: Hephaestium
+        Quantity: 1
+
+# Legendary
 
 - type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickVoid
-  name: void chick
+  abstract: true
+  id: BaseChickenLegendary
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-void.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
   - type: MobThresholds
     thresholds:
       0: Alive
-      20: Critical
-      50: Dead
+      200: Critical
+      250: Dead
+
+# Sickle
+
+- type: entity
+  abstract: true
+  parent: BaseChickenLegendary
+  id: BaseChickenSicle
+  components:
   - type: DamageStateVisuals
     states:
       Alive:
-        Base: chick
+        Base: dead
       Critical:
-        Base: chick-dead
+        Base: dead
       Dead:
-        Base: chick-dead
+        Base: dead
+
+- type: entity
+  parent: [ BaseChickenSicle, BaseMobRanchChicken ]
+  id: MobChickSickle
+  name: sickle chick
+  components:
   - type: SpawnEntityOnAgeUp
     entToSpawn:
-    - MobVoidHen
-    - MobVoidRooster
-  - type: FavoriteFood
-    food:
-    - FoodEggplant
+    - MobSickleHen
+    - MobSickleRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-sickle.rsi
 
 - type: entity
-  parent: BaseMobRanchHen
-  id: MobVoidHen
-  name: void hen
+  parent: [ BaseChickenSicle, BaseMobRanchHen ]
+  id: MobSickleHen
+  name: sickle hen
   components:
   - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-void.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
+    sprite: _Mini/Mobs/Ranch/chicken-sickle.rsi
+
+- type: entity
+  parent: [ BaseChickenSicle, BaseMobRanchRooster ]
+  id: MobSickleRooster
+  name: sickle rooster
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-sickle.rsi
+
+# Zappy
+
+- type: entity
+  abstract: true
+  parent: BaseChickenLegendary
+  id: BaseChickenZappy
+  components:
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
   - type: MobThresholds
     thresholds:
       0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
+      300: Dead
+  - type: SpawnLootOnDeath
+    deleteOnDeath: true
+    table:
+      id: TeslaMiniEnergyBall
+  - type: PointLight
+    enabled: true
+    radius: 8
+    energy: 2
+    color: "#4080FF"
 
 - type: entity
-  parent: BaseMobRanchRooster
-  id: MobVoidRooster
-  name: void rooster
+  parent: [ BaseChickenZappy, BaseMobRanchChicken ]
+  id: MobChickZappy
+  name: zappy chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-void.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-
-- type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickDream
-  name: dream chick
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-dream.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
   - type: SpawnEntityOnAgeUp
     entToSpawn:
-    - MobDreamHen
-    - MobDreamRooster
+    - MobZappyHen
+    - MobZappyRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-zappy.rsi
+
+- type: entity
+  parent: [ BaseChickenZappy, BaseMobRanchHen ]
+  id: MobZappyHen
+  name: zappy hen
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-zappy.rsi
+
+- type: entity
+  parent: [ BaseChickenZappy, BaseMobRangedRoosterRanch ]
+  id: MobZappyRooster
+  name: zappy rooster
+  components:
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-zappy.rsi
+  - type: NPCRetaliation
+    attackMemoryLength: 20
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1
+  - type: BasicEntityAmmoProvider
+    proto: ThunderCloud
+    capacity: 1
+    count: 1
+  - type: Gun
+    projectileSpeed: 5
+    fireRate: 0.05
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Effects/Lightning/lightningshock.ogg
+
+# Phoenix
+
+- type: entity
+  abstract: true
+  parent: BaseChickenLegendary
+  id: BaseChickenPhoenix
+  components:
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      300: Dead
+  - type: SpawnLootOnDeath
+    deleteOnDeath: true
+    table: !type:AllSelector
+      children:
+      - id: Ash
+      - id: PhoenixEgg
   - type: FavoriteFood
-    food:
-    - FoodGoldenApple
+    tag:
+    - Chili
 
 - type: entity
-  parent: BaseMobRanchHen
-  id: MobDreamHen
-  name: dream hen
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-dream.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
-
-- type: entity
-  parent: BaseMobRanchRooster
-  id: MobDreamRooster
-  name: dream rooster
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-dream.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-
-- type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickPoultrygeist
-  name: poultrygeist chick
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-poultrygeist.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick-dead
-      Dead:
-        Base: chick-dead
-  - type: SpawnEntityOnAgeUp
-    entToSpawn:
-    - MobPoultrygeistHen
-    - MobPoultrygeistRooster
-  - type: FavoriteFood
-    food:
-    - FoodChiliPepper
-
-- type: entity
-  parent: BaseMobRanchHen
-  id: MobPoultrygeistHen
-  name: poultrygeist hen
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-poultrygeist.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen-dead
-      Dead:
-        Base: hen-dead
-
-- type: entity
-  parent: BaseMobRanchRooster
-  id: MobPoultrygeistRooster
-  name: poultrygeist rooster
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-poultrygeist.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      60: Critical
-      100: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster-dead
-      Dead:
-        Base: rooster-dead
-
-- type: entity
-  parent: BaseMobRanchChicken
+  parent: [ BaseChickenPhoenix, BaseMobRanchChicken ]
   id: MobChickPhoenix
   name: phoenix chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-phoenix.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick
-      Dead:
-        Base: chick
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobPhoenixHen
     - MobPhoenixRooster
-  - type: FavoriteFood
-    food:
-    - FoodChiliPepper
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-phoenix.rsi
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseChickenPhoenix, BaseMobRanchHen ]
   id: MobPhoenixHen
   name: phoenix hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-phoenix.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen
-      Dead:
-        Base: hen
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseChickenPhoenix, BaseMobRanchRooster ]
   id: MobPhoenixRooster
   name: phoenix rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-phoenix.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
+  - type: MeleeWeapon
+    hidden: true
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Piercing: 10
+        Heat: 10
+
+# Dragon
+
+- type: entity
+  abstract: true
+  parent: BaseChickenLegendary
+  id: BaseChickenDragon
+  components:
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
   - type: MobThresholds
     thresholds:
       0: Alive
-      300: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster
-      Dead:
-        Base: rooster
-  - type: SpawnEntitiesOnDeath
-    entities:
-    - Ash
-    - PhoenixEgg
+      400: Dead
+  - type: FavoriteFood
+    tag:
+    - Ore
 
 - type: entity
-  parent: BaseMobRanchChicken
+  parent: [ BaseChickenDragon, BaseMobRanchChicken ]
   id: MobChickDragon
   name: dragon chick
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-dragon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick
-      Dead:
-        Base: chick
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobDragonHen
     - MobDragonRooster
-  - type: FavoriteFood
-    food:
-    - FoodMeat
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-dragon.rsi
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseChickenDragon, BaseMobRanchHen ]
   id: MobDragonHen
   name: dragon hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-dragon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen
-      Dead:
-        Base: hen
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseChickenDragon, BaseMobRangedRoosterRanch ]
   id: MobDragonRooster
   name: dragon rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-dragon.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      400: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster
-      Dead:
-        Base: rooster
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 1
   - type: BasicEntityAmmoProvider
@@ -2664,244 +1925,46 @@
     - SemiAuto
     soundGunshot: /Audio/Magic/fireball.ogg
 
+# Coral Chicken
+
 - type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickCoral
-  name: coral chick
+  abstract: true
+  parent: BaseChickenLegendary
+  id: BaseChickenCoral
   components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-coral.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
   - type: MobThresholds
     thresholds:
       0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick
-      Dead:
-        Base: chick
+      400: Dead
+
+- type: entity
+  parent: [ BaseChickenCoral, BaseMobRanchChicken ]
+  id: MobChickCoral
+  name: coral chick
+  components:
   - type: SpawnEntityOnAgeUp
     entToSpawn:
     - MobCoralHen
     - MobCoralRooster
+  - type: Sprite
+    sprite: _Mini/Mobs/Ranch/chicken-coral.rsi
 
 - type: entity
-  parent: BaseMobRanchHen
+  parent: [ BaseChickenCoral, BaseMobRanchHen ]
   id: MobCoralHen
   name: coral hen
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-coral.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      50: Critical
-      90: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen
-      Dead:
-        Base: hen
 
 - type: entity
-  parent: BaseMobRanchRooster
+  parent: [ BaseChickenCoral, BaseMobRanchRooster ]
   id: MobCoralRooster
   name: coral rooster
   components:
   - type: Sprite
     sprite: _Mini/Mobs/Ranch/chicken-coral.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      400: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster
-      Dead:
-        Base: rooster
-
-- type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickSickle
-  name: sickle chick
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-sickle.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick
-      Dead:
-        Base: chick
-  - type: SpawnEntityOnAgeUp
-    entToSpawn:
-    - MobSickleHen
-    - MobSickleRooster
-
-- type: entity
-  parent: BaseMobRanchHen
-  id: MobSickleHen
-  name: sickle hen
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-sickle.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      200: Critical
-      250: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen
-      Dead:
-        Base: hen
-
-- type: entity
-  parent: BaseMobRanchRooster
-  id: MobSickleRooster
-  name: sickle rooster
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-sickle.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      200: Critical
-      250: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster
-      Dead:
-        Base: rooster
-
-- type: entity
-  parent: BaseMobRanchChicken
-  id: MobChickZappy
-  name: zappy chick
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-zappy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: chick
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      20: Critical
-      50: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: chick
-      Critical:
-        Base: chick
-      Dead:
-        Base: chick
-  - type: SpawnEntityOnAgeUp
-    entToSpawn:
-    - MobZappyHen
-    - MobZappyRooster
-
-- type: entity
-  parent: BaseMobRanchHen
-  id: MobZappyHen
-  name: zappy hen
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-zappy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: hen
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      300: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: hen
-      Critical:
-        Base: hen
-      Dead:
-        Base: hen
-
-- type: entity
-  parent: BaseMobRanchRooster
-  id: MobZappyRooster
-  name: zappy rooster
-  components:
-  - type: Sprite
-    sprite: _Mini/Mobs/Ranch/chicken-zappy.rsi
-    drawdepth: Mobs
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: rooster
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      300: Dead
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: rooster
-      Critical:
-        Base: rooster
-      Dead:
-        Base: rooster
-  - type: MeleeWeapon
-    hidden: true
-    angle: 0
-    animation: WeaponArcBite
-    damage:
-      types:
-        Shock: 10
-

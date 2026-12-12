@@ -19,10 +19,10 @@ public sealed partial class InternalResourcesPrototype : IPrototype
     public LocId? Description;
 
     /// <summary>
-    /// The alert prototype to be shown.
+    /// The alert prototype to be shown, if any.
     /// </summary>
-    [DataField("alert", required: true)]
-    public ProtoId<AlertPrototype> AlertPrototype;
+    [DataField("alert")]
+    public ProtoId<AlertPrototype>? AlertPrototype;
 
     /// <summary>
     /// The thresholds proto used for raising InternalResourcesThresholdMetEvent.
@@ -41,6 +41,12 @@ public sealed partial class InternalResourcesPrototype : IPrototype
     /// </summary>
     [DataField("maxAmount")]
     public float BaseMaxAmount = 100f;
+
+    /// <summary>
+    /// Base resource minimum amount
+    /// </summary>
+    [DataField("baseMinAmount")]
+    public float BaseMinAmount;
 
     /// <summary>
     /// Starting resource amount when added to an entity.

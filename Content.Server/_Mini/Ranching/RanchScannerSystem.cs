@@ -27,14 +27,13 @@ public sealed partial class RanchScannerComponent : Component;
 public sealed partial class RanchScannerSystem : EntitySystem
 {
     private const string TargetColor = "#8FD3FF";
-    private const string EggColor = "#B6E3FF";
 
-    [Dependency] private RanchingEggLayerSystem _layers = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedHappinessSystem _happiness = default!;
 
     /// <summary>
     /// Scanner entity -> the chicken it is watching right now.
@@ -110,124 +109,97 @@ public sealed partial class RanchScannerSystem : EntitySystem
         }
     }
 
-    private RanchScannerState BuildState(EntityUid chicken, HappinessComponent happiness)
+    private RanchScannerState BuildState(EntityUid chicken, HappinessComponent happinessComp)
     {
-        var breed = MetaData(chicken).EntityPrototype is { } proto ? proto.Name : string.Empty;
-
-        var foodNames = new List<string>();
-        var foodColors = new List<string>();
-        if (TryComp<MostRecentlyEatenFoodTagsComponent>(chicken, out var eaten) && eaten.Food.Count > 0)
-        {
-            foreach (var food in eaten.Food.OrderBy(f => f.Id))
-            {
-                if (!_proto.TryIndex(food, out EntityPrototype? foodProto))
-                    continue;
-
-                foodNames.Add(foodProto.Name);
-                foodColors.Add(RanchingFoodColors.Colors.GetValueOrDefault(food.Id, RanchingFoodColors.Fallback));
-            }
-        }
-
-        var egg = string.Empty;
-        if (_layers.TryPreviewEgg(chicken, out var eggProto) && _proto.TryIndex(eggProto, out EntityPrototype? eggIndexed))
-            egg = eggIndexed.Name;
+        var alive = !_mobState.IsDead(chicken);
+        var happiness = _happiness.GetHappiness((chicken, happinessComp)) ?? 0f;
+        var happinessMax = GetHappinessMax(happinessComp);
 
         var years = 0;
         var stage = "adult";
         if (TryComp<AnimalAgeingComponent>(chicken, out var ageing))
         {
             years = ageing.YearsOld;
-            stage = ageing.State.ToString().ToLowerInvariant();
+            stage = ageing.CurrentAgeState.ToString().ToLowerInvariant();
         }
 
         var nextLay = -1;
+        var egg = "";
         if (TryComp<RanchingEggLayerComponent>(chicken, out var layer))
-            nextLay = (int) Math.Max(0, (layer.NextLay - _timing.CurTime).TotalSeconds);
+        {
+            nextLay = Math.Max(0, (int) Math.Ceiling((layer.NextGrowth - _timing.CurTime).TotalSeconds));
+
+            if (layer.EggSpawn is { } eggProto && _proto.TryIndex(eggProto, out var eggEnt))
+                egg = eggEnt.Name;
+        }
+
+        var foodNames = new List<string>();
+        if (TryComp<MostRecentlyEatenFoodTagsComponent>(chicken, out var eaten))
+        {
+            foreach (var tag in eaten.Tag)
+            {
+                foodNames.Add(tag.Id);
+            }
+        }
+
+        var proto = Prototype(chicken);
+        var evolution = BuildEvolution(proto?.ID);
 
         return new RanchScannerState(
             GetNetEntity(chicken),
             Name(chicken),
-            breed,
-            _mobState.IsAlive(chicken),
-            happiness.Value,
-            happiness.Max,
+            proto?.Name ?? "",
+            alive,
+            happiness,
+            happinessMax,
             foodNames,
-            foodColors,
+            new List<string>(),
             egg,
             years,
             stage,
             nextLay,
-            BuildEvolutionTree(chicken));
+            evolution);
+    }
+
+    private float GetHappinessMax(HappinessComponent comp)
+    {
+        return _proto.TryIndex(comp.HappinessResource, out var proto) ? proto.BaseMaxAmount : 1000f;
     }
 
     /// <summary>
-    /// Direct evolutions of this chicken: what it turns into and with what.
+    /// All egg recipes a chicken can lay, with the food they need for it.
     /// </summary>
-    private List<string> BuildEvolutionTree(EntityUid chicken)
+    private List<string> BuildEvolution(string? protoId)
     {
         var lines = new List<string>();
 
-        var protoId = MetaData(chicken).EntityPrototype?.ID;
         if (protoId is null)
             return lines;
 
-        foreach (var recipe in _proto.EnumeratePrototypes<EggRecipePrototype>())
+        foreach (var recipe in _proto.EnumeratePrototypes<EggRecipePrototype>().OrderBy(p => p.HappinessRequired))
         {
-            if (!recipe.RequiredChicken.Contains(protoId))
-                continue;
-
-            if (recipe.NoSpecialFoodRequiredChickens is not null &&
-                recipe.NoSpecialFoodRequiredChickens.Contains(protoId))
+            var accepted = false;
+            foreach (var chicken in recipe.RequiredChicken)
             {
-                continue;
+                if (chicken.Id != protoId)
+                    continue;
+
+                accepted = true;
+                break;
             }
 
-            if (recipe.FoodRequired is not { Count: > 0 })
+            if (!accepted)
                 continue;
 
-            if (HenFromEgg(recipe.Egg.Id) is not { } targetHen)
-                continue;
+            var eggName = _proto.TryIndex(recipe.Egg, out var eggEnt) ? eggEnt.Name : recipe.Egg.Id;
 
-            var foods = recipe.FoodRequired
-                .Where(f => _proto.HasIndex<EntityPrototype>(f))
-                .Select(f => $"[color={ColorFor(f.Id)}]{_proto.Index<EntityPrototype>(f).Name}[/color]");
+            var need = Loc.GetString("ranching-scan-any-egg");
+            if (recipe.FoodTagsRequired is { Count: > 0 } tags)
+                need = string.Join(", ", tags.Select(t => t.Id));
 
-            lines.Add($"\u2022 [color={TargetColor}]{_proto.Index<EntityPrototype>(targetHen).Name}[/color] \u2014 {string.Join(", ", foods)}");
-        }
-
-        // Roosters do not lay eggs, they change what hatches from the egg they sit on.
-        if (TryComp<EggFertilizerComponent>(chicken, out var fertilizer) &&
-            fertilizer.SpecialReplacement is { } replacement &&
-            _proto.TryIndex(replacement, out EntityPrototype? replacementProto))
-        {
-            var need = fertilizer.SpecialReplacementRequiredEgg is { } required &&
-                       _proto.TryIndex(required, out EntityPrototype? requiredProto)
-                ? $"[color={EggColor}]{requiredProto.Name}[/color]"
-                : $"[color={EggColor}]{Loc.GetString("ranching-scan-any-egg")}[/color]";
-
-            lines.Add($"\u2022 [color={TargetColor}]{replacementProto.Name}[/color] \u2014 {need}");
+            lines.Add($"\u2022 [color={TargetColor}]{eggName}[/color] - {need}");
         }
 
         return lines;
-    }
-
-    /// <summary>
-    /// Colour of a food prototype name in the scanner, taken from its sprite.
-    /// </summary>
-    private static string ColorFor(string protoId)
-    {
-        return RanchingFoodColors.Colors.GetValueOrDefault(protoId, RanchingFoodColors.Fallback);
-    }
-
-    /// <summary>
-    /// Egg ids follow our breed naming: WhiteEgg -&gt; MobWhiteHen.
-    /// </summary>
-    private string? HenFromEgg(string eggId)
-    {
-        if (!eggId.EndsWith("Egg"))
-            return null;
-
-        var hen = "Mob" + eggId[..^"Egg".Length] + "Hen";
-        return _proto.HasIndex<EntityPrototype>(hen) ? hen : null;
     }
 }
