@@ -59,38 +59,6 @@
 
 - type: entity
   parent: DonorPetBase
-  id: DonorPetSnail
-  name: donor pet snail
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    sprite: _Mini/DonorPets/snail.rsi
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: icon
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: moving
-    noMovementLayers:
-      movement:
-        state: icon
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: icon
-      Critical:
-        Base: dead
-      Dead:
-        Base: dead
-  - type: InteractionPopup
-    successChance: 1
-    interactSuccessString: petting-success-soft-floofy
-    interactFailureString: petting-failure-generic
-    interactSuccessSpawn: EffectHearts
-
-- type: entity
-  parent: DonorPetBase
   id: DonorPetAnteater
   name: donor pet anteater
   components:
@@ -154,38 +122,6 @@
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/bluejay.rsi
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: icon
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: moving
-    noMovementLayers:
-      movement:
-        state: icon
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: icon
-      Critical:
-        Base: dead
-      Dead:
-        Base: dead
-  - type: InteractionPopup
-    successChance: 1
-    interactSuccessString: petting-success-soft-floofy
-    interactFailureString: petting-failure-generic
-    interactSuccessSpawn: EffectHearts
-
-- type: entity
-  parent: DonorPetBase
-  id: DonorPetBat
-  name: donor pet bat
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    sprite: _Mini/DonorPets/bat.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: icon

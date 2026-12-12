@@ -29,24 +29,16 @@ donor-pet-error-db = Не удалось загрузить выбор пито�
 
 donor-pet-description-none = Питомец для донатеров.
 
-donor-pet-snail-name = Слизень
-donor-pet-snail-desc = Медлительный слизень с домиком на спине.
 donor-pet-anteater-name = Трубконос
 donor-pet-anteater-desc = Любопытный муравьед с очень длинным носом.
 donor-pet-mushroom-name = Грибочек
 donor-pet-mushroom-desc = Маленький гриб на ножках, который семенит за хозяином.
 donor-pet-bluejay-name = Сойка
 donor-pet-bluejay-desc = Яркая сойка, которая не отстаёт от хозяина.
-donor-pet-bat-name = Летучая мышь
-donor-pet-bat-desc = Небольшая летучая мышь, кружит рядом с хозяином.
 
-ent-DonorPetSnail = Слизень
-ent-DonorPetSnail.desc = Медлительный слизень.
 ent-DonorPetAnteater = Трубконос
 ent-DonorPetAnteater.desc = Любопытный муравьед.
 ent-DonorPetMushroom = Грибочек
 ent-DonorPetMushroom.desc = Маленький ходячий гриб.
 ent-DonorPetBluejay = Сойка
 ent-DonorPetBluejay.desc = Яркая лесная птица.
-ent-DonorPetBat = Летучая мышь
-ent-DonorPetBat.desc = Небольшая летучая мышь.

@@ -29,24 +29,16 @@ donor-pet-error-db = Could not load your pet choice.
 
 donor-pet-description-none = A donor pet.
 
-donor-pet-snail-name = Snail
-donor-pet-snail-desc = A slow snail with a shell on its back.
 donor-pet-anteater-name = Snout
 donor-pet-anteater-desc = A curious anteater with a very long nose.
 donor-pet-mushroom-name = Shroomy
 donor-pet-mushroom-desc = A tiny walking mushroom that toddles after its owner.
 donor-pet-bluejay-name = Bluejay
 donor-pet-bluejay-desc = A bright bluejay that never falls behind its owner.
-donor-pet-bat-name = Bat
-donor-pet-bat-desc = A small bat that circles around its owner.
 
-ent-DonorPetSnail = Snail
-ent-DonorPetSnail.desc = A slow snail.
 ent-DonorPetAnteater = Snout
 ent-DonorPetAnteater.desc = A curious anteater.
 ent-DonorPetMushroom = Shroomy
 ent-DonorPetMushroom.desc = A tiny walking mushroom.
 ent-DonorPetBluejay = Bluejay
 ent-DonorPetBluejay.desc = A bright forest bird.
-ent-DonorPetBat = Bat
-ent-DonorPetBat.desc = A small bat.
