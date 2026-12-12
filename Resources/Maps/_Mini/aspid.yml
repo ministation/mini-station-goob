@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Map
@@ -35193,7 +35197,7 @@ entities:
       pos: 8.548315,9.611223
     - type: Physics
       canCollide: False
-- proto: FoodEggChickenFertilized
+- proto: FoodEgg
   entities:
   - uid: 5049
     components:

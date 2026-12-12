@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: entity
   name: random animal spawner
   id: AnimalRandomSpawner
@@ -11,9 +15,9 @@
       prototypes:
         - MobBat
         - MobBee
-        - MobChicken
-        - MobChicken1
-        - MobChicken2
+        - MobWhiteHen
+        - MobBrownHen
+        - MobVoidHen
         - MobCockroach
         - MobMothroach
         - MobDuckMallard
