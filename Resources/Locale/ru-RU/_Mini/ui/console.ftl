@@ -44,6 +44,7 @@ ert-computer-time-until-eval = Осталось { $time } секунд до эв
 ert-computer-evac-centcomm-missing = Ошибка: станция ЦК недоступна для БСС-прыжка.
 ert-computer-evac-started = Инициирован БСС-прыжок к Центральному Командованию.
 ert-computer-evac-failed = Эвакуация не удалась: { $reason }.
+ert-computer-evac-station-blocked = Эвакуация не удалась: консоль установлена на станции, а не на шаттле ОБР.
 
 station-event-response-team-arrival = Отряд быстрого реагирования приступил к выполнению задачи на станции.
 

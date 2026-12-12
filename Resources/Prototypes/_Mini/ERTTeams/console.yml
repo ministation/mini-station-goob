@@ -50,6 +50,7 @@
 - type: entity
   parent: BaseComputerAiAccess
   id: ErtComputerShuttle
+  categories: [ HideSpawnMenu ]
   name: консоль эвакуации ОБР
   description: Запускает БСС-прыжок шаттла ОБР к станции Центрального Командования.
   components:
@@ -93,6 +94,7 @@
 - type: entity
   parent: ErtComputerShuttle
   id: ErtCounterpartyComputerShuttle
+  categories: [ HideSpawnMenu ]
   name: консоль обр контрагентов NanoTrasen
   description: Консоль обр контрагентов NanoTrasen для экстренных команд реагирования.
   components:
@@ -104,6 +106,7 @@
 - type: entity
   parent: BaseComputerCircuitboard
   id: ErtCounterpartyComputerShuttleCircuitboard
+  categories: [ HideSpawnMenu ]
   name: машинная плата консоли обр контрагентов NanoTrasen
   description: Компьютерная печатная плата для консоли обр контрагентов NanoTrasen.
   components:
@@ -115,6 +118,7 @@
 - type: entity
   parent: BaseComputerCircuitboard
   id: ErtComputerShuttleCircuitboard
+  categories: [ HideSpawnMenu ]
   name: машинная плата консоли обр NanoTrasen
   description: Компьютерная печатная плата для консоли обр NanoTrasen.
   components:
