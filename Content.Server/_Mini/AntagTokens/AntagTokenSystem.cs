@@ -796,12 +796,79 @@ public sealed class AntagTokenSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// The coin OOC nick color mechanic was removed. Subscriptions were bought at the pre-rebalance
+    /// price of 40 coins per 30 days, so unused days are refunded at 4/3 coin per day, rounded up.
+    /// </summary>
+    private const string LegacyOocColorPrefix = "ooc-color:";
+    private const string LegacyOocColorExpireKey = "ooc-color-expire";
+
+    private static int Today => (int) (DateTime.UtcNow - DateTime.UnixEpoch).TotalDays;
+
+    /// <summary>
+    /// Remaining refund for the removed coin OOC nick color subscription, 0 if the player never bought one.
+    /// Public for the regression test of the one-off migration.
+    /// </summary>
+    public static int GetLegacyOocColorRefund(List<PlayerAntagToken> tokens, int today)
+    {
+        var expireDay = 0;
+        var hasLegacyRows = false;
+
+        foreach (var token in tokens)
+        {
+            if (token.TokenId == LegacyOocColorExpireKey)
+            {
+                expireDay = token.Amount;
+                hasLegacyRows = true;
+            }
+            else if (token.TokenId.StartsWith(LegacyOocColorPrefix, StringComparison.Ordinal))
+            {
+                hasLegacyRows = true;
+            }
+        }
+
+        if (!hasLegacyRows)
+            return 0;
+
+        var daysLeft = Math.Max(0, expireDay - today);
+        return (daysLeft * 4 + 1) / 3;
+    }
+
+    private async Task<bool> ClearLegacyOocColorRows(NetUserId userId, List<PlayerAntagToken> tokens)
+    {
+        var cleared = true;
+
+        foreach (var token in tokens)
+        {
+            if (token.TokenId != LegacyOocColorExpireKey &&
+                !token.TokenId.StartsWith(LegacyOocColorPrefix, StringComparison.Ordinal))
+                continue;
+
+            try
+            {
+                await _db.SetPlayerAntagTokenAmount(userId.UserId, token.TokenId, 0);
+            }
+            catch (Exception e)
+            {
+                // Keep the rows so the refund is retried on the next login instead of being paid twice.
+                cleared = false;
+                Logger.Error($"Failed to clear legacy OOC color token {token.TokenId} for {userId}: {e}");
+            }
+        }
+
+        return cleared;
+    }
+
     private async Task LoadPlayerData(ICommonSession player, CancellationToken cancel)
     {
         var tokenEntries = await _db.GetPlayerAntagTokens(player.UserId.UserId, cancel);
         var selection = await _db.GetPlayerAntagTokenSelection(player.UserId.UserId, cancel);
 
         var state = BuildPlayerTokenStateFromRows(tokenEntries, selection);
+
+        var oocColorRefund = GetLegacyOocColorRefund(tokenEntries, Today);
+        if (!await ClearLegacyOocColorRows(player.UserId, tokenEntries))
+            oocColorRefund = 0;
 
         var prevMonthlyYear = state.MonthlyYear;
         var prevMonthlyMonth = state.MonthlyMonth;
@@ -833,6 +900,14 @@ public sealed class AntagTokenSystem : EntitySystem
 
             if (balanceRaised)
                 PersistState(player.UserId, state);
+        }
+
+        if (oocColorRefund > 0)
+        {
+            state.Balance += oocColorRefund;
+            PersistState(player.UserId, state);
+            Logger.InfoS("AntagTokens",
+                $"Refunded {oocColorRefund} coins to {player.UserId.UserId} for unused days of the removed coin OOC nick color");
         }
 
         _states[player.UserId] = state;

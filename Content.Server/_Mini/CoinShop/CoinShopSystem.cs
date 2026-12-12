@@ -17,26 +17,18 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._Mini.CoinShop;
 
 /// <summary>
-/// Coin shop: OOC nickname colors and ghost themes.
-/// Ownership is stored in player_antag_token rows (keys "ooc-color:{id}",
-/// "ooc-color:{id}:selected" for the active color and "ooc-color-expire" for the shared term),
-/// spending goes through AntagTokenSystem so the in-memory balance stays authoritative.
+/// Coin shop: ghost themes. Ownership is stored in player_antag_token rows
+/// ("ghost-theme:{id}", "ghost-theme:{id}:selected"), spending goes through
+/// AntagTokenSystem so the in-memory balance stays authoritative.
 /// </summary>
 public sealed class CoinShopSystem : EntitySystem
 {
-    private const int OocColorDays = 30;
-    private const string OocColorKeyPrefix = "ooc-color:";
-    private const string OocColorSelectedSuffix = ":selected";
-    private const string OocColorExpireKey = "ooc-color-expire";
-
     [Dependency] private readonly AntagTokenSystem _antagTokens = default!;
     [Dependency] private readonly CustomGhostSystem _customGhost = default!;
     [Dependency] private readonly IServerDbManager _db = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly UserDbDataManager _userDb = default!;
 
-    private readonly Dictionary<NetUserId, HashSet<string>> _ownedOocColors = new();
-    private readonly Dictionary<NetUserId, string?> _oocColorId = new();
     private readonly Dictionary<NetUserId, HashSet<string>> _ownedGhosts = new();
     private readonly Dictionary<NetUserId, string?> _selectedGhost = new();
 
@@ -47,8 +39,6 @@ public sealed class CoinShopSystem : EntitySystem
         base.Initialize();
 
         SubscribeNetworkEvent<CoinShopOpenRequestEvent>(OnOpen);
-        SubscribeNetworkEvent<CoinShopBuyOocColorRequestEvent>(OnBuyOocColor);
-        SubscribeNetworkEvent<CoinShopSelectOocColorRequestEvent>(OnSelectOocColor);
         SubscribeNetworkEvent<CoinShopBuyGhostRequestEvent>(OnBuyGhost);
         SubscribeNetworkEvent<CoinShopSelectGhostRequestEvent>(OnSelectGhost);
 
@@ -60,144 +50,33 @@ public sealed class CoinShopSystem : EntitySystem
     {
         var tokens = await _db.GetPlayerAntagTokens(player.UserId.UserId, cancel);
 
-        var ownedColors = new HashSet<string>();
-        string? colorId = null;
-        var expireDay = 0;
         var ownedGhosts = new HashSet<string>();
         string? selectedGhost = null;
 
         foreach (var token in tokens)
         {
-            if (token.Amount <= 0)
+            if (token.Amount <= 0 || !token.TokenId.StartsWith(GhostKeyPrefix))
                 continue;
 
-            if (token.TokenId.StartsWith(GhostKeyPrefix))
-            {
-                var ghostId = token.TokenId[GhostKeyPrefix.Length..];
-                if (ghostId.EndsWith(":selected"))
-                    selectedGhost = ghostId[..^":selected".Length];
-                else
-                    ownedGhosts.Add(ghostId);
-                continue;
-            }
-
-            if (token.TokenId.StartsWith(OocColorKeyPrefix))
-            {
-                var key = token.TokenId[OocColorKeyPrefix.Length..];
-                if (key.EndsWith(OocColorSelectedSuffix))
-                    colorId = key[..^OocColorSelectedSuffix.Length];
-                else
-                    ownedColors.Add(key);
-            }
-            else if (token.TokenId == OocColorExpireKey)
-            {
-                expireDay = token.Amount;
-            }
+            var ghostId = token.TokenId[GhostKeyPrefix.Length..];
+            if (ghostId.EndsWith(":selected"))
+                selectedGhost = ghostId[..^":selected".Length];
+            else
+                ownedGhosts.Add(ghostId);
         }
 
-        _ownedOocColors[player.UserId] = ownedColors;
-        _oocColorId[player.UserId] = colorId;
         _ownedGhosts[player.UserId] = ownedGhosts;
         _selectedGhost[player.UserId] = selectedGhost;
-
-        if (expireDay > CoinOocColorCache.Today)
-        {
-            if (colorId != null && _prototypes.TryIndex<CoinOocColorPrototype>(colorId, out var colorProto))
-                CoinOocColorCache.Set(player.UserId, colorProto.Color, expireDay);
-            else
-                CoinOocColorCache.Set(player.UserId, string.Empty, expireDay);
-        }
-        else
-        {
-            CoinOocColorCache.Remove(player.UserId);
-        }
     }
 
     private void OnDisconnect(ICommonSession player)
     {
-        _ownedOocColors.Remove(player.UserId);
-        _oocColorId.Remove(player.UserId);
         _ownedGhosts.Remove(player.UserId);
         _selectedGhost.Remove(player.UserId);
-        CoinOocColorCache.Remove(player.UserId);
     }
 
     private void OnOpen(CoinShopOpenRequestEvent msg, EntitySessionEventArgs args) =>
         SendState(args.SenderSession);
-
-    private async void OnBuyOocColor(CoinShopBuyOocColorRequestEvent msg, EntitySessionEventArgs args)
-    {
-        var userId = args.SenderSession.UserId;
-
-        if (!_prototypes.TryIndex<CoinOocColorPrototype>(msg.ColorId, out var proto) ||
-            !_antagTokens.TrySpendBalance(userId, proto.Price, out _))
-        {
-            SendState(args.SenderSession);
-            return;
-        }
-
-        // Renewal extends from the current expiry; a first purchase (or an expired one) starts fresh.
-        var newExpire = (CoinOocColorCache.TryGetExpire(userId, out var currentExpire) ? currentExpire : CoinOocColorCache.Today)
-            + OocColorDays;
-
-        // Owned colors are never removed - buying another color keeps the previous ones selectable.
-        await _db.SetPlayerAntagTokenAmount(userId.UserId, OocColorKeyPrefix + msg.ColorId, 1);
-        await _db.SetPlayerAntagTokenAmount(userId.UserId, OocColorExpireKey, newExpire);
-        await SelectOocColor(userId, msg.ColorId, newExpire);
-
-        SendState(args.SenderSession);
-    }
-
-    private async void OnSelectOocColor(CoinShopSelectOocColorRequestEvent msg, EntitySessionEventArgs args)
-    {
-        var userId = args.SenderSession.UserId;
-
-        if (msg.ColorId == null)
-        {
-            var oldColorId = _oocColorId.TryGetValue(userId, out var value) ? value : null;
-            if (oldColorId != null)
-                await _db.SetPlayerAntagTokenAmount(userId.UserId, OocColorKeyPrefix + oldColorId + OocColorSelectedSuffix, 0);
-
-            _oocColorId[userId] = null;
-            CoinOocColorCache.RemoveColor(userId);
-            SendState(args.SenderSession);
-            return;
-        }
-
-        // Free switching between colors of an active subscription.
-        if (!IsOocColorOwned(userId, msg.ColorId) ||
-            !CoinOocColorCache.TryGetExpire(userId, out var expire))
-        {
-            SendState(args.SenderSession);
-            return;
-        }
-
-        await SelectOocColor(userId, msg.ColorId, expire);
-        SendState(args.SenderSession);
-    }
-
-    private async Task SelectOocColor(NetUserId userId, string colorId, int expireDay)
-    {
-        var oldColorId = _oocColorId.TryGetValue(userId, out var value) ? value : null;
-        if (oldColorId != null && oldColorId != colorId)
-            await _db.SetPlayerAntagTokenAmount(userId.UserId, OocColorKeyPrefix + oldColorId + OocColorSelectedSuffix, 0);
-
-        await _db.SetPlayerAntagTokenAmount(userId.UserId, OocColorKeyPrefix + colorId + OocColorSelectedSuffix, 1);
-
-        if (!_ownedOocColors.TryGetValue(userId, out var ownedSet))
-        {
-            ownedSet = new HashSet<string>();
-            _ownedOocColors[userId] = ownedSet;
-        }
-        ownedSet.Add(colorId);
-        _oocColorId[userId] = colorId;
-
-        if (_prototypes.TryIndex<CoinOocColorPrototype>(colorId, out var proto))
-            CoinOocColorCache.Set(userId, proto.Color, expireDay);
-    }
-
-    private bool IsOocColorOwned(NetUserId userId, string colorId) =>
-        _ownedOocColors.TryGetValue(userId, out var owned) && owned.Contains(colorId);
 
     private async void OnBuyGhost(CoinShopBuyGhostRequestEvent msg, EntitySessionEventArgs args)
     {
@@ -262,19 +141,6 @@ public sealed class CoinShopSystem : EntitySystem
     {
         var userId = session.UserId;
         var balance = _antagTokens.GetBalance(userId);
-        _oocColorId.TryGetValue(userId, out var colorId);
-        _ownedOocColors.TryGetValue(userId, out var ownedColors);
-        var colorActive = CoinOocColorCache.TryGetExpire(userId, out _);
-
-        var colors = _prototypes.EnumeratePrototypes<CoinOocColorPrototype>()
-            .OrderBy(p => p.Order)
-            .Select(p => new CoinShopColorEntry(
-                p.ID,
-                p.Color,
-                p.Price,
-                colorActive && (ownedColors?.Contains(p.ID) ?? false),
-                colorActive && colorId == p.ID))
-            .ToList();
 
         _ownedGhosts.TryGetValue(userId, out var ghostOwned);
         _selectedGhost.TryGetValue(userId, out var ghostSelected);
@@ -292,6 +158,6 @@ public sealed class CoinShopSystem : EntitySystem
                 p.CustomSpritePath.ToString()))
             .ToList();
 
-        RaiseNetworkEvent(new CoinShopStateEvent(balance, colors, ghosts, ghostSelected), session);
+        RaiseNetworkEvent(new CoinShopStateEvent(balance, ghosts, ghostSelected), session);
     }
 }

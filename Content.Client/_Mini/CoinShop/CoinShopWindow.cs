@@ -38,7 +38,6 @@ public sealed class CoinShopWindow : DefaultWindow
     private readonly Texture _coinTexture;
 
     private Label _balanceValueLabel = null!;
-    private GridContainer _colorGrid = null!;
     private BoxContainer _ghostRow = null!;
 
     public CoinShopWindow(CoinShopSystem system)
@@ -73,8 +72,6 @@ public sealed class CoinShopWindow : DefaultWindow
         masterScroll.AddChild(root);
 
         root.AddChild(BuildHero());
-        root.AddChild(BuildSectionHeader(Loc.GetString("coin-shop-colors-header")));
-        root.AddChild(BuildColorGrid());
         root.AddChild(BuildSectionHeader(Loc.GetString("coin-shop-ghosts-header")));
         root.AddChild(BuildGhostRow());
     }
@@ -181,18 +178,6 @@ public sealed class CoinShopWindow : DefaultWindow
         return scroll;
     }
 
-    private Control BuildColorGrid()
-    {
-        _colorGrid = new GridContainer
-        {
-            Columns = 4,
-            HSeparationOverride = 16,
-            VSeparationOverride = 12,
-            HorizontalExpand = true
-        };
-        return _colorGrid;
-    }
-
     private Control BuildGhostRow()
     {
         _ghostRow = new BoxContainer
@@ -206,10 +191,6 @@ public sealed class CoinShopWindow : DefaultWindow
     public void UpdateState(CoinShopStateEvent state)
     {
         _balanceValueLabel.Text = state.Balance.ToString();
-
-        _colorGrid.RemoveAllChildren();
-        foreach (var entry in state.Colors)
-            _colorGrid.AddChild(CreateColorCard(entry));
 
         _ghostRow.RemoveAllChildren();
         foreach (var entry in state.Ghosts)
@@ -304,76 +285,6 @@ public sealed class CoinShopWindow : DefaultWindow
         return panel;
     }
 
-    private Control CreateColorCard(CoinShopColorEntry entry)
-    {
-        var panel = new PanelContainer
-        {
-            MinSize = new Vector2(220, 200),
-            MaxSize = new Vector2(220, 200),
-            ToolTip = Loc.GetString("coin-shop-color-tooltip"),
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = entry.Active ? SelectedCardColor : CardBackgroundColor,
-                BorderColor = entry.Active ? SelectedBorderColor : Color.Transparent,
-                BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 14,
-                ContentMarginTopOverride = 14,
-                ContentMarginRightOverride = 14,
-                ContentMarginBottomOverride = 14
-            }
-        };
-
-        var root = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            SeparationOverride = 8
-        };
-        panel.AddChild(root);
-
-        // Big color swatch.
-        var swatch = new PanelContainer
-        {
-            MinSize = new Vector2(0, 64),
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.TryFromHex(entry.ColorHex, out var parsed) ? parsed : Color.Gray,
-                BorderColor = Color.FromHex("#121824"),
-                BorderThickness = new Thickness(2)
-            }
-        };
-        root.AddChild(swatch);
-
-        var statusKey = entry.Active
-            ? "coin-shop-color-active"
-            : entry.Owned ? "coin-shop-color-owned" : "coin-shop-color-days";
-
-        root.AddChild(new Label
-        {
-            Text = Loc.GetString(statusKey, ("days", 30)),
-            Modulate = entry.Active ? SelectedBorderColor : SubtitleColor,
-            HorizontalAlignment = HAlignment.Center
-        });
-
-        root.AddChild(new Control { VerticalExpand = true });
-
-        if (entry.Active)
-        {
-            root.AddChild(CreateActionButton("coin-shop-color-disable", 192,
-                () => _system.RequestSelectOocColor(null)));
-            return panel;
-        }
-
-        if (entry.Owned)
-        {
-            root.AddChild(CreateActionButton("coin-shop-color-select", 192,
-                () => _system.RequestSelectOocColor(entry.Id)));
-            return panel;
-        }
-
-        root.AddChild(CreatePriceButton(entry.Price, 192, () => _system.RequestBuyOocColor(entry.Id)));
-
-        return panel;
-    }
 
     private Control BuildPriceRow(int price, bool center)
     {

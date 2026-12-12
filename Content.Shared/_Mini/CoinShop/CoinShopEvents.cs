@@ -11,27 +11,12 @@ public sealed class CoinShopOpenRequestEvent : EntityEventArgs
 }
 
 [Serializable, NetSerializable]
-public sealed class CoinShopBuyOocColorRequestEvent(string colorId) : EntityEventArgs
-{
-    public string ColorId { get; } = colorId;
-}
-
-/// <summary>Switch to an owned OOC color for free (null = disable it).</summary>
-[Serializable, NetSerializable]
-public sealed class CoinShopSelectOocColorRequestEvent(string? colorId) : EntityEventArgs
-{
-    public string? ColorId { get; } = colorId;
-}
-
-[Serializable, NetSerializable]
 public sealed class CoinShopStateEvent(
     int balance,
-    List<CoinShopColorEntry> colors,
     List<CoinShopGhostEntry> ghosts,
     string? selectedGhost) : EntityEventArgs
 {
     public int Balance { get; } = balance;
-    public List<CoinShopColorEntry> Colors { get; } = colors;
     public List<CoinShopGhostEntry> Ghosts { get; } = ghosts;
     public string? SelectedGhost { get; } = selectedGhost;
 }
@@ -66,19 +51,4 @@ public sealed class CoinShopBuyGhostRequestEvent(string themeId) : EntityEventAr
 public sealed class CoinShopSelectGhostRequestEvent(string? themeId) : EntityEventArgs
 {
     public string? ThemeId { get; } = themeId;
-}
-
-[Serializable, NetSerializable]
-public sealed class CoinShopColorEntry(
-    string id,
-    string colorHex,
-    int price,
-    bool owned,
-    bool active)
-{
-    public string Id { get; } = id;
-    public string ColorHex { get; } = colorHex;
-    public int Price { get; } = price;
-    public bool Owned { get; } = owned;
-    public bool Active { get; } = active;
 }

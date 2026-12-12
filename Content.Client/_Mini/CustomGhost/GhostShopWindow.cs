@@ -42,7 +42,6 @@ public sealed class GhostShopWindow : DefaultWindow
     private Label _balanceValueLabel = null!;
     private Label _statusLabel = null!;
     private BoxContainer _themeRow = null!;
-    private BoxContainer _colorRow = null!;
 
     /// <summary>Хэллоуинское наигранное время с сервера, секунды (синхронизируется каждым состоянием).</summary>
     private double _playtimeSeconds;
@@ -85,15 +84,6 @@ public sealed class GhostShopWindow : DefaultWindow
         };
         root.AddChild(_statusLabel);
 
-        // Темы и OOC-цвет ника живут в отдельных вкладках, как достижения в наградах: раньше
-        // обе ленты висели друг под другом, и окно растягивалось на весь экран.
-        var tabs = new TabContainer
-        {
-            VerticalExpand = true,
-            HorizontalExpand = true
-        };
-        root.AddChild(tabs);
-
         _themeRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
@@ -107,24 +97,7 @@ public sealed class GhostShopWindow : DefaultWindow
             VScrollEnabled = false
         };
         themeScroll.AddChild(_themeRow);
-        tabs.AddChild(themeScroll);
-        TabContainer.SetTabTitle(themeScroll, Loc.GetString("ghost-shop-window-subtitle"));
-
-        _colorRow = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 16
-        };
-        var colorScroll = new ScrollContainer
-        {
-            VerticalExpand = true,
-            HorizontalExpand = true,
-            HScrollEnabled = true,
-            VScrollEnabled = false
-        };
-        colorScroll.AddChild(_colorRow);
-        tabs.AddChild(colorScroll);
-        TabContainer.SetTabTitle(colorScroll, Loc.GetString("ghost-shop-color-header"));
+        root.AddChild(themeScroll);
     }
 
     protected override DragMode GetDragModeFor(Vector2 relativeMousePos)
@@ -151,10 +124,6 @@ public sealed class GhostShopWindow : DefaultWindow
         {
             _themeRow.AddChild(CreateThemeCard(entry));
         }
-
-        _colorRow.RemoveAllChildren();
-        foreach (var entry in state.Colors)
-            _colorRow.AddChild(CreateColorCard(entry));
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -183,151 +152,6 @@ public sealed class GhostShopWindow : DefaultWindow
         return ts.TotalHours >= 1
             ? $"{(int) ts.TotalHours}:{ts.Minutes:00}:{ts.Seconds:00}"
             : $"{ts.Minutes}:{ts.Seconds:00}";
-    }
-
-    private Control CreateColorCard(GhostColorEntry entry)
-    {
-        var panel = new PanelContainer
-        {
-            MinSize = new Vector2(200, 190),
-            MaxSize = new Vector2(200, 190),
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = entry.Active ? SelectedCardColor : CardBackgroundColor,
-                BorderColor = entry.Active ? SelectedBorderColor : CardBorderColor,
-                BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 12,
-                ContentMarginTopOverride = 12,
-                ContentMarginRightOverride = 12,
-                ContentMarginBottomOverride = 12
-            }
-        };
-
-        var root = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            SeparationOverride = 6
-        };
-        panel.AddChild(root);
-
-        if (!string.IsNullOrEmpty(entry.Name))
-        {
-            root.AddChild(new Label
-            {
-                Text = entry.Name,
-                StyleClasses = { "LabelHeading" },
-                Modulate = Color.White,
-                HorizontalAlignment = HAlignment.Center
-            });
-        }
-
-        // Живое превью: как ник будет выглядеть в OOC - текст прямо цветом темы.
-        var preview = new PanelContainer
-        {
-            MinSize = new Vector2(0, 44),
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.FromHex("#121824"),
-                BorderColor = Color.TryFromHex(entry.ColorHex, out var border) ? border : Color.Gray,
-                BorderThickness = new Thickness(2),
-                ContentMarginLeftOverride = 8,
-                ContentMarginRightOverride = 8
-            }
-        };
-        preview.AddChild(new Label
-        {
-            Text = Loc.GetString("ghost-shop-color-preview"),
-            Modulate = Color.TryFromHex(entry.ColorHex, out var parsed) ? parsed : Color.Gray,
-            HorizontalAlignment = HAlignment.Center,
-            VerticalAlignment = VAlignment.Center
-        });
-        root.AddChild(preview);
-
-        var status = entry.Active
-            ? Loc.GetString("ghost-shop-color-active-days", ("days", entry.DaysLeft))
-            : entry.Owned ? Loc.GetString("ghost-shop-color-owned") : Loc.GetString("ghost-shop-color-days");
-
-        root.AddChild(new Label
-        {
-            Text = status,
-            Modulate = entry.Active ? SelectedBorderColor : SubtitleColor,
-            HorizontalAlignment = HAlignment.Center
-        });
-
-        if (entry.Active)
-        {
-            root.AddChild(new Control { VerticalExpand = true });
-            return panel;
-        }
-
-        if (entry.Owned)
-        {
-            var selectButton = new Button
-            {
-                MinSize = new Vector2(176, 36),
-                MaxSize = new Vector2(176, 36)
-            };
-
-            var selectContent = new BoxContainer
-            {
-                Orientation = LayoutOrientation.Horizontal,
-                SeparationOverride = 6,
-                HorizontalAlignment = HAlignment.Center,
-                VerticalAlignment = VAlignment.Center
-            };
-
-            selectContent.AddChild(new Label
-            {
-                Text = Loc.GetString("ghost-shop-color-select"),
-                Modulate = Color.White,
-                StyleClasses = { "LabelHeading" },
-                VerticalAlignment = VAlignment.Center
-            });
-
-            selectButton.AddChild(selectContent);
-            selectButton.OnPressed += _ => _system.RequestSelectColor(entry.Id);
-            root.AddChild(selectButton);
-            return panel;
-        }
-
-        root.AddChild(new Control { VerticalExpand = true });
-
-        var button = new Button
-        {
-            MinSize = new Vector2(176, 36),
-            MaxSize = new Vector2(176, 36)
-        };
-
-        var content = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 6,
-            HorizontalAlignment = HAlignment.Center,
-            VerticalAlignment = VAlignment.Center
-        };
-
-        content.AddChild(new Label
-        {
-            Text = entry.Price.ToString(),
-            Modulate = Color.White,
-            StyleClasses = { "LabelHeading" },
-            VerticalAlignment = VAlignment.Center
-        });
-
-        content.AddChild(new TextureRect
-        {
-            Texture = _coinTexture,
-            MinSize = new Vector2(16, 16),
-            MaxSize = new Vector2(16, 16),
-            TextureScale = new Vector2(0.4f, 0.4f),
-            VerticalAlignment = VAlignment.Center
-        });
-
-        button.AddChild(content);
-        button.OnPressed += _ => _system.RequestBuyColor(entry.Id);
-        root.AddChild(button);
-
-        return panel;
     }
 
     private Control BuildHero()

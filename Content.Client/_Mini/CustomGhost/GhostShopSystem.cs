@@ -68,16 +68,6 @@ public sealed class GhostShopSystem : EntitySystem
         RaiseNetworkEvent(new GhostShopSelectRequestEvent(themeId));
     }
 
-    public void RequestBuyColor(string colorId)
-    {
-        RaiseNetworkEvent(new GhostShopBuyColorRequestEvent(colorId));
-    }
-
-    public void RequestSelectColor(string colorId)
-    {
-        RaiseNetworkEvent(new GhostShopSelectColorRequestEvent(colorId));
-    }
-
     public Texture? GetIconTexture(string rsiPath, string state)
     {
         // Theme folders are ordinary RSI directories (meta.json), so take one frame of the requested

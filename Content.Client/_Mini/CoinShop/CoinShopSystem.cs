@@ -36,12 +36,6 @@ public sealed class CoinShopSystem : EntitySystem
         OpenWindow();
     }
 
-    public void RequestBuyOocColor(string colorId) =>
-        RaiseNetworkEvent(new CoinShopBuyOocColorRequestEvent(colorId));
-
-    public void RequestSelectOocColor(string? colorId) =>
-        RaiseNetworkEvent(new CoinShopSelectOocColorRequestEvent(colorId));
-
     public void RequestBuyGhost(string themeId) =>
         RaiseNetworkEvent(new CoinShopBuyGhostRequestEvent(themeId));
 

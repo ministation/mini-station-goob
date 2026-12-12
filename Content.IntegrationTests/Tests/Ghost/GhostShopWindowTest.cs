@@ -18,25 +18,21 @@ using Robust.Shared.Localization;
 namespace Content.IntegrationTests.Tests.Ghost;
 
 /// <summary>
-/// Регрессия на "меню магазина призраков на весь экран": темы и цвет ника теперь в отдельных
-/// вкладках, а окно компактное, карточки его не растягивают.
+/// Регрессия на "меню магазина призраков на весь экран": окно компактное и без вкладок,
+/// карточки тем его не растягивают.
 /// </summary>
 [TestFixture]
 public sealed class GhostShopWindowTest
 {
     [Test]
-    public async Task WindowHasTabsAndIsCompact()
+    public async Task WindowIsCompact()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var shop = pair.Client.System<GhostShopSystem>();
 
         GhostShopWindow window = default!;
-        TabContainer? tabs = null;
-        var titles = new List<string?>();
-        var tabCount = -1;
         Vector2 minSize = default;
-        var themesTabTitle = string.Empty;
-        var colorsTabTitle = string.Empty;
+        var hasTabs = true;
 
         await pair.Client.WaitAssertion(() =>
         {
@@ -50,24 +46,12 @@ public sealed class GhostShopWindowTest
                     new("GhostThemeDefault", "Обычный", "", 10, 0, false, false, "", ""),
                     new("GhostThemePumpkin", "Тыквенный", "", 0, 10, false, false, "", ""),
                 },
-                new List<GhostColorEntry>
-                {
-                    new("GhostColorDefault", "Цвет", "#ffffff", 10, false, false, 0),
-                },
                 null,
                 3600);
 
             window.UpdateState(state);
 
-            tabs = FindTabs(window.Contents);
-            Assert.That(tabs, Is.Not.Null, "в магазине призраков нет вкладок");
-
-            tabCount = tabs!.ChildCount;
-            foreach (var child in tabs.Children)
-                titles.Add(TabContainer.GetTabTitle(child));
-
-            themesTabTitle = Loc.GetString("ghost-shop-window-subtitle");
-            colorsTabTitle = Loc.GetString("ghost-shop-color-header");
+            hasTabs = FindTabs(window.Contents) != null;
             minSize = window.MinSize;
             window.Dispose();
         });
@@ -76,9 +60,7 @@ public sealed class GhostShopWindowTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(tabCount, Is.EqualTo(2), "должно быть две вкладки: темы и цвет ника");
-            Assert.That(titles, Is.EquivalentTo(new[] { themesTabTitle, colorsTabTitle }),
-                "названия вкладок не совпадают");
+            Assert.That(hasTabs, Is.False, "в магазине призраков снова появились вкладки");
             Assert.That(minSize.X, Is.LessThan(900), "окно магазина снова на весь экран по ширине");
             Assert.That(minSize.Y, Is.LessThan(700), "окно магазина снова на весь экран по высоте");
         });
@@ -106,7 +88,6 @@ public sealed class GhostShopWindowTest
                 {
                     new("GhostThemePumpkin", "Тыквенный", "", 0, 10, false, false, "", ""),
                 },
-                new List<GhostColorEntry>(),
                 null,
                 10 * 3600));
 
