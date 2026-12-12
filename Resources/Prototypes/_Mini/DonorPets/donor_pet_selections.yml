@@ -3,65 +3,41 @@
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 - type: donorPet
-  id: DonorPetCorgiChoice
-  pet: DonorPetCorgi
+  id: DonorPetRabbitChoice
+  pet: DonorPetRabbit
   tier: 1
-  name: donor-pet-corgi-name
-  description: donor-pet-corgi-desc
+  name: donor-pet-rabbit-name
+  description: donor-pet-rabbit-desc
   order: 10
 
 - type: donorPet
-  id: DonorPetCatChoice
-  pet: DonorPetCat
+  id: DonorPetAnteaterChoice
+  pet: DonorPetAnteater
   tier: 1
-  name: donor-pet-cat-name
-  description: donor-pet-cat-desc
+  name: donor-pet-anteater-name
+  description: donor-pet-anteater-desc
   order: 20
 
 - type: donorPet
-  id: DonorPetPuppyChoice
-  pet: DonorPetPuppy
-  tier: 1
-  name: donor-pet-puppy-name
-  description: donor-pet-puppy-desc
+  id: DonorPetOctopusChoice
+  pet: DonorPetOctopus
+  tier: 2
+  name: donor-pet-octopus-name
+  description: donor-pet-octopus-desc
   order: 30
 
 - type: donorPet
-  id: DonorPetFoxChoice
-  pet: DonorPetFox
+  id: DonorPetOtterChoice
+  pet: DonorPetOtter
   tier: 2
-  name: donor-pet-fox-name
-  description: donor-pet-fox-desc
+  name: donor-pet-otter-name
+  description: donor-pet-otter-desc
   order: 40
 
 - type: donorPet
-  id: DonorPetParrotChoice
-  pet: DonorPetParrot
-  tier: 2
-  name: donor-pet-parrot-name
-  description: donor-pet-parrot-desc
+  id: DonorPetNavySealChoice
+  pet: DonorPetNavySeal
+  tier: 3
+  name: donor-pet-navy-seal-name
+  description: donor-pet-navy-seal-desc
   order: 50
-
-- type: donorPet
-  id: DonorPetPenguinChoice
-  pet: DonorPetPenguin
-  tier: 2
-  name: donor-pet-penguin-name
-  description: donor-pet-penguin-desc
-  order: 60
-
-- type: donorPet
-  id: DonorPetCalicoChoice
-  pet: DonorPetCalico
-  tier: 3
-  name: donor-pet-calico-name
-  description: donor-pet-calico-desc
-  order: 70
-
-- type: donorPet
-  id: DonorPetMothroachChoice
-  pet: DonorPetMothroach
-  tier: 3
-  name: donor-pet-mothroach-name
-  description: donor-pet-mothroach-desc
-  order: 80

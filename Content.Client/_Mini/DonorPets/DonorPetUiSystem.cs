@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using Content.Shared._Mini.DonorPets;
-using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._Mini.DonorPets;
@@ -20,16 +19,24 @@ public sealed class DonorPetUiSystem : EntitySystem
         SubscribeNetworkEvent<DonorPetStateEvent>(OnState);
     }
 
-    public void OpenWindow()
+    /// <summary>
+    /// Creates the pet window without opening it, so the lobby shop can host its contents in a tab.
+    /// </summary>
+    public DonorPetWindow CreateEmbeddedWindow()
     {
-        if (_window == null)
-        {
-            _window = new DonorPetWindow(this, _prototypes);
-            _window.OnClose += () => _window = null;
-        }
-
-        _window.OpenCentered();
         RaiseNetworkEvent(new DonorPetOpenRequestEvent());
+
+        if (_window is { Disposed: false })
+            return _window;
+
+        _window = new DonorPetWindow(this, _prototypes);
+        return _window;
+    }
+
+    public void ReleaseEmbeddedWindow()
+    {
+        _window?.Dispose();
+        _window = null;
     }
 
     public void SelectPet(string petId)

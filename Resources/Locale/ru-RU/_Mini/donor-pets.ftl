@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
-ui-lobby-pets-button = Питомцы
+shop-window-title = Магазин
+shop-tab-ghosts = Призраки
+shop-tab-antags = Антагонисты
+shop-tab-pets = Питомцы
 
 donor-pet-window-title = Питомцы
 donor-pet-window-subtitle = Личный питомец будет следовать за вами всю смену.
@@ -26,36 +29,24 @@ donor-pet-error-db = Не удалось загрузить выбор пито�
 
 donor-pet-description-none = Питомец для донатеров.
 
-donor-pet-corgi-name = Плюша
-donor-pet-corgi-desc = Спокойный космический корги. Любит сидеть рядом и смотреть, как вы работаете.
-donor-pet-cat-name = Мурзик
-donor-pet-cat-desc = Пушистый наблюдатель. Занимает свободное место и греет его.
-donor-pet-puppy-name = Малыш
-donor-pet-puppy-desc = Маленький корги с большими планами. Держится поближе к хозяину.
-donor-pet-fox-name = Рыжик
-donor-pet-fox-desc = Хитрый рыжий лис. Идёт за вами и делает вид, что так и было задумано.
-donor-pet-parrot-name = Кеша
-donor-pet-parrot-desc = Пернатый спутник. Повторяет самое важное и иногда не очень.
-donor-pet-penguin-name = Пингвинчик
-donor-pet-penguin-desc = Серьёзный малый в строгом фраке. Не отстаёт ни на шаг.
-donor-pet-calico-name = Клякса
-donor-pet-calico-desc = Трёхцветная кошка с характером. Уверена, что это вы за ней ходите.
-donor-pet-mothroach-name = Молька
-donor-pet-mothroach-desc = Редкая домашняя моль. Пушистая, тихая и очень преданная.
+donor-pet-rabbit-name = Пух
+donor-pet-rabbit-desc = Мягкий кролик, который всегда держится рядом.
+donor-pet-anteater-name = Трубконос
+donor-pet-anteater-desc = Любопытный муравьед с очень длинным носом.
+donor-pet-octopus-name = Осьминожка
+donor-pet-octopus-desc = Восемь щупалец, ни одного лишнего.
+donor-pet-otter-name = Выдрик
+donor-pet-otter-desc = Игривая выдра, любит плескаться и путаться под ногами.
+donor-pet-navy-seal-name = Тюлень
+donor-pet-navy-seal-desc = Спокойный морской котик, невозмутимо следует за хозяином.
 
-ent-DonorPetCorgi = Плюша
-ent-DonorPetCorgi.desc = Спокойный космический корги.
-ent-DonorPetCat = Мурзик
-ent-DonorPetCat.desc = Пушистый наблюдатель.
-ent-DonorPetFox = Рыжик
-ent-DonorPetFox.desc = Хитрый рыжий лис.
-ent-DonorPetPenguin = Пингвинчик
-ent-DonorPetPenguin.desc = Серьёзный малый в строгом фраке.
-ent-DonorPetParrot = Кеша
-ent-DonorPetParrot.desc = Пернатый спутник.
-ent-DonorPetCalico = Клякса
-ent-DonorPetCalico.desc = Трёхцветная кошка с характером.
-ent-DonorPetPuppy = Малыш
-ent-DonorPetPuppy.desc = Маленький корги с большими планами.
-ent-DonorPetMothroach = Молька
-ent-DonorPetMothroach.desc = Редкая домашняя моль.
+ent-DonorPetRabbit = Пух
+ent-DonorPetRabbit.desc = Мягкий кролик.
+ent-DonorPetAnteater = Трубконос
+ent-DonorPetAnteater.desc = Любопытный муравьед.
+ent-DonorPetOctopus = Осьминожка
+ent-DonorPetOctopus.desc = Восемь щупалец.
+ent-DonorPetOtter = Выдрик
+ent-DonorPetOtter.desc = Игривая выдра.
+ent-DonorPetNavySeal = Тюлень
+ent-DonorPetNavySeal.desc = Спокойный морской котик.

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Robust.Client;
+using Content.Client._Mini.Shop;
 using Robust.Shared.Localization;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -13,6 +14,7 @@ using System.Numerics;
 using Robust.Client.GameObjects;
 using Robust.Client.Input;
 using Robust.Shared.Enums;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
 namespace Content.Client.Lobby.UI;
@@ -29,6 +31,7 @@ public sealed class ServerListBox : BoxContainer
         new ResPath("/Textures/_Mini/Interface/daily_rewards.rsi"), "clock_animated");
 
     [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
+    [Dependency] private readonly IEntitySystemManager _entitySystems = default!;
     private IGameController _gameController;
     private List<Button> _connectButtons = new();
     private IUriOpener _uriOpener;
@@ -48,9 +51,9 @@ public sealed class ServerListBox : BoxContainer
         _consoleHost.ExecuteCommand("coinshop");
     }
 
-    private void OpenGhostMenu()
+    private void OpenShop()
     {
-        _consoleHost.ExecuteCommand("ghostshop");
+        _entitySystems.GetEntitySystem<ShopUiSystem>().OpenWindow();
     }
 
     public ServerListBox()
@@ -80,9 +83,9 @@ public sealed class ServerListBox : BoxContainer
             OpenDailyRewards));
 
         actionButtonsContainer.AddChild(CreateActionButton(
-            Loc.GetString("server-list-ghosts-button"),
-            new SpriteSpecifier.Texture(new ResPath("/Textures/_Mini/Interface/Ghost.png")),
-            OpenGhostMenu));
+            Loc.GetString("server-list-shop-button"),
+            new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Actions/shop.png")),
+            OpenShop));
 
         AddChild(actionButtonsContainer);
 

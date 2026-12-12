@@ -23,6 +23,6 @@ ui-lobby-rewards-button = Rewards
 ui-lobby-authorization-button = Authorize
 server-list-terminal-button = Terminal
 server-list-rewards-button = Rewards
-server-list-ghosts-button = Ghosts
+server-list-shop-button = Shop
 server-list-connect-button = Join
 server-list-connecting-message = Connecting to another server...

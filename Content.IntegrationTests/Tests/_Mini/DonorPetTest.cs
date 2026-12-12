@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Linq;
+using Content.Client._Mini.AntagTokens;
+using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
+using Content.Client._Mini.Shop;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Mini.DonorPets;
 using Content.Shared.Nutrition.Components;
@@ -87,5 +90,46 @@ public sealed class DonorPetTest
             count += CountPrototypeViews(child);
 
         return count;
+    }
+
+    [Test]
+    public async Task LobbyShopHasOneTabPerShop()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+
+        var tabs = -1;
+        var previews = 0;
+        await client.WaitAssertion(() =>
+        {
+            var ghost = client.System<GhostShopSystem>();
+            var antag = client.System<AntagTokenUiSystem>();
+            var pets = client.System<DonorPetUiSystem>();
+
+            using var window = new ShopWindow(ghost, antag, pets);
+            var tabContainer = FindControl<TabContainer>(window.Contents);
+            tabs = tabContainer?.ChildCount ?? -1;
+            previews = CountPrototypeViews(window.Contents);
+        });
+
+        await pair.CleanReturnAsync();
+
+        Assert.That(tabs, Is.EqualTo(3), "в магазине должны быть вкладки призраков, антагонистов и питомцев");
+        Assert.That(previews, Is.GreaterThan(0), "во вкладке питомцев нет превью");
+    }
+
+    private static T? FindControl<T>(Control control) where T : Control
+    {
+        if (control is T match)
+            return match;
+
+        foreach (var child in control.Children)
+        {
+            var found = FindControl<T>(child);
+            if (found != null)
+                return found;
+        }
+
+        return null;
     }
 }
