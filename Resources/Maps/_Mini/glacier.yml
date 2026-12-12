@@ -239056,8 +239056,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -18.5,1.5
-    - type: DamageOnInteract
-      isDamageActive: False
     - type: ApcPowerReceiver
       powerLoad: 0
   - uid: 24202
@@ -239066,8 +239064,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 20.5,3.5
-    - type: DamageOnInteract
-      isDamageActive: False
     - type: ApcPowerReceiver
       powerLoad: 0
   - uid: 24203
@@ -239076,8 +239072,6 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -15.5,3.5
-    - type: DamageOnInteract
-      isDamageActive: False
     - type: ApcPowerReceiver
       powerLoad: 0
   - uid: 24204
@@ -239086,8 +239080,6 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 28.5,-25.5
-    - type: DamageOnInteract
-      isDamageActive: False
     - type: ApcPowerReceiver
       powerLoad: 0
   - uid: 24205
@@ -239096,8 +239088,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -2.5,33.5
-    - type: DamageOnInteract
-      isDamageActive: False
     - type: ApcPowerReceiver
       powerLoad: 0
   - uid: 24206
@@ -239106,8 +239096,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -11.5,-17.5
-    - type: DamageOnInteract
-      isDamageActive: False
     - type: ApcPowerReceiver
       powerLoad: 0
   - uid: 24207
@@ -239116,8 +239104,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 18.5,24.5
-    - type: DamageOnInteract
-      isDamageActive: False
     - type: ApcPowerReceiver
       powerLoad: 0
 - proto: JetpackBlackFilled

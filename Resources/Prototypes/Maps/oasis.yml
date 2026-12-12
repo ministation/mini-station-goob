@@ -5,7 +5,7 @@
   mapName: 'NTB Оазис'
   mapPath: /Maps/_Goobstation/oasis.yml # Goobstation - SM
   minPlayers: 30 # Goobstation return minPlayers requirement for maps
-  maxPlayers: 85 # Goobstation - Limit mappool to highpop versions of maps only
+  maxPlayers: 80 # Goobstation - Limit mappool to highpop versions of maps only
   stations:
     Oasis:
       stationProto: StandardNanotrasenStation

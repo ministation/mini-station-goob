@@ -150,6 +150,7 @@ namespace Content.IntegrationTests.Tests
             "Serpentcrest",
 			"Shoukou",
             "Snowball",
+            "Submarine",
             "TestTeg",        // Dev map
             "Train",           // Not in pool
             // Goob end
