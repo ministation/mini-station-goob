@@ -58,7 +58,7 @@ public sealed partial class RanchingHappinessSystem : EntitySystem
         var query = EntityQueryEnumerator<HappinessComponent>();
         while (query.MoveNext(out var uid, out var happiness))
         {
-            happiness.Value = Math.Clamp(happiness.Value + happiness.DecayPerSecond * frameTime, -1000f, happiness.Max);
+            happiness.Value = Math.Clamp(happiness.Value + happiness.DecayPerSecond * frameTime, -10f, happiness.Max);
 
             if (!TryComp<UnhappyWhenCrowdedComponent>(uid, out var crowded))
                 continue;
@@ -90,11 +90,11 @@ public sealed partial class RanchingHappinessSystem : EntitySystem
         if (!Resolve(uid, ref happiness))
             return;
 
-        happiness.Value = Math.Clamp(value, -1000f, happiness.Max);
+        happiness.Value = Math.Clamp(value, -10f, happiness.Max);
     }
 
     public void ChangeHappiness(Entity<HappinessComponent> ent, float amount)
     {
-        ent.Comp.Value = Math.Clamp(ent.Comp.Value + amount, -1000f, ent.Comp.Max);
+        ent.Comp.Value = Math.Clamp(ent.Comp.Value + amount, -10f, ent.Comp.Max);
     }
 }

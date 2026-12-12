@@ -22,22 +22,22 @@ public sealed partial class HappinessComponent : Component
     /// Current happiness value. Recipes require a minimum amount of it.
     /// </summary>
     [DataField]
-    public float Value = 20f;
+    public float Value = 2f;
 
     [DataField]
-    public float Max = 1000f;
+    public float Max = 10f;
 
     /// <summary>
     /// Passively applied every second.
     /// </summary>
     [DataField]
-    public float DecayPerSecond = -0.1f;
+    public float DecayPerSecond = -0.01f;
 
     [DataField]
-    public float PetIncrease = 5f;
+    public float PetIncrease = 0.5f;
 
     [DataField]
-    public float DamageDecrease = -10f;
+    public float DamageDecrease = -1f;
 }
 
 /// <summary>
@@ -82,7 +82,7 @@ public sealed partial class UnhappyWhenCrowdedComponent : Component
     public int Range = 3;
 
     [DataField]
-    public float HappinessToDecrease = -5f;
+    public float HappinessToDecrease = -0.5f;
 
     [DataField]
     public ProtoId<TagPrototype> Tag = "Chicken";
@@ -181,16 +181,22 @@ public sealed partial class AnimalAgeingComponent : Component
     public int YearsOld;
 
     [DataField]
-    public TimeSpan AgeTime = TimeSpan.FromSeconds(20);
+    public TimeSpan AgeTime = TimeSpan.FromSeconds(60);
 
     [DataField]
-    public int AdultYear = 3;
+    public int AdultYear = 2;
 
     [DataField]
-    public int SeniorYear = 35;
+    public int SeniorYear = 6;
 
     [DataField]
-    public int DeathYear = 40;
+    public int DeathYearMax = 10;
+
+    [DataField]
+    public int DeathYearMin = 7;
+
+    [DataField]
+    public int DeathYear = 10;
 
     [DataField]
     public AnimalAgeState State = AnimalAgeState.Baby;
@@ -221,7 +227,7 @@ public sealed partial class SpawnEntityOnOldAgeDeathComponent : Component
     public EntProtoId? SadDeathEnt;
 
     [DataField]
-    public float HappinessRequired = 30f;
+    public float HappinessRequired = 3f;
 
     [DataField]
     public float UnHappinessRequired;

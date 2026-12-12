@@ -142,8 +142,8 @@ public sealed partial class RanchScannerSystem : EntitySystem
             Name(chicken),
             breed,
             _mobState.IsAlive(chicken),
-            (int) happiness.Value,
-            (int) happiness.Max,
+            happiness.Value,
+            happiness.Max,
             food,
             egg,
             years,
@@ -153,7 +153,7 @@ public sealed partial class RanchScannerSystem : EntitySystem
     }
 
     /// <summary>
-    /// "brown hen — tomato" lines: what this chicken can turn into and with what.
+    /// "brown hen вЂ” tomato" lines: what this chicken can turn into and with what.
     /// </summary>
     private List<string> BuildEvolutions(EntityUid chicken)
     {
@@ -185,7 +185,7 @@ public sealed partial class RanchScannerSystem : EntitySystem
                 .Where(f => _proto.HasIndex<EntityPrototype>(f))
                 .Select(f => ProtoName(_proto.Index<EntityPrototype>(f)));
 
-            parts.Add($"{targetName} — {string.Join(", ", foods)}");
+            parts.Add($"{targetName} вЂ” {string.Join(", ", foods)}");
         }
 
         // Roosters do not lay eggs, they change what hatches from the egg they sit on.
@@ -198,7 +198,7 @@ public sealed partial class RanchScannerSystem : EntitySystem
                 ? ProtoName(requiredProto)
                 : Loc.GetString("ranching-scan-any-egg");
 
-            parts.Add($"{ProtoName(replacementProto)} — {need}");
+            parts.Add($"{ProtoName(replacementProto)} вЂ” {need}");
         }
 
         return parts;

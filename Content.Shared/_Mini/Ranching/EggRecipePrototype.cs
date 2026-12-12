@@ -36,7 +36,7 @@ public sealed partial class EggRecipePrototype : IPrototype
     /// Minimum happiness required to lay this egg.
     /// </summary>
     [DataField]
-    public int HappinessRequired = 15;
+    public float HappinessRequired = 1.5f;
 
     /// <summary>
     /// Higher weight wins over lower weight recipes with the same requirements.
@@ -73,5 +73,5 @@ public sealed partial class EggRecipePrototype : IPrototype
     /// Per-hen happiness override.
     /// </summary>
     [DataField]
-    public Dictionary<EntProtoId, int>? ChickensRequireDifferentHappiness;
+    public Dictionary<EntProtoId, float>? ChickensRequireDifferentHappiness;
 }

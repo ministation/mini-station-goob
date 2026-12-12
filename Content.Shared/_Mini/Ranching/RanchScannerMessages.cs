@@ -21,8 +21,8 @@ public sealed class RanchScannerState(
     string name,
     string breed,
     bool alive,
-    int happiness,
-    int happinessMax,
+    float happiness,
+    float happinessMax,
     string food,
     string egg,
     int years,
@@ -34,8 +34,8 @@ public sealed class RanchScannerState(
     public readonly string Name = name;
     public readonly string Breed = breed;
     public readonly bool Alive = alive;
-    public readonly int Happiness = happiness;
-    public readonly int HappinessMax = happinessMax;
+    public readonly float Happiness = happiness;
+    public readonly float HappinessMax = happinessMax;
 
     /// <summary>
     /// Localized name of the last meal, empty if it ate nothing.
@@ -56,7 +56,7 @@ public sealed class RanchScannerState(
     public readonly int NextLay = nextLay;
 
     /// <summary>
-    /// Ready to display "evolution" lines: "brown hen — tomato".
+    /// Ready to display "evolution" lines: "brown hen вЂ” tomato".
     /// </summary>
     public readonly List<string> Evolutions = evolutions;
 }

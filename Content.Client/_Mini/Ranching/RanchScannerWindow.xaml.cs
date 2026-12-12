@@ -62,7 +62,7 @@ public sealed class RanchScannerWindow : FancyWindow
         }
 
         _statsGrid.RemoveAllChildren();
-        AddRow(Loc.GetString("ranching-scan-happiness-row"), $"{state.Happiness} / {state.HappinessMax}");
+        AddRow(Loc.GetString("ranching-scan-happiness-row"), $"{state.Happiness:0.0} / {state.HappinessMax:0.0}");
         AddRow(Loc.GetString("ranching-scan-age-row"), state.Years.ToString());
         AddRow(Loc.GetString("ranching-scan-stage-row"),
             Loc.GetString("ranching-scan-stage-" + state.Stage));
@@ -89,7 +89,7 @@ public sealed class RanchScannerWindow : FancyWindow
         var lines = new List<string>();
         foreach (var evolution in state.Evolutions)
         {
-            lines.Add("• " + evolution);
+            lines.Add("вЂў " + evolution);
         }
 
         _evolutionLabel.Text = string.Join("\n", lines);

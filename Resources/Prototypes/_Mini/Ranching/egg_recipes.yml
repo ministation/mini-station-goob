@@ -7,7 +7,7 @@
   egg: WhiteEgg
   requiredChicken:
   - MobWhiteHen
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: BrownEgg
@@ -15,7 +15,7 @@
   requiredChicken:
   - MobWhiteHen
   - MobBrownHen
-  happinessRequired: 50
+  happinessRequired: 5
 
 - type: eggRecipe
   id: IxworthEgg
@@ -27,7 +27,7 @@
   - MobIxworthHen
   foodRequired:
   - FoodTomato
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: SilkieEgg
@@ -39,7 +39,7 @@
   - MobSilkieHen
   foodRequired:
   - FoodApple
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: WhiteSilkieEgg
@@ -51,7 +51,7 @@
   - MobSilkieWhiteHen
   foodRequired:
   - FoodAmbrosiaDeus
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: BlackSilkieEgg
@@ -63,7 +63,7 @@
   - MobSilkieBlackHen
   foodRequired:
   - FoodGoldenApple
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: SelkieEgg
@@ -75,7 +75,7 @@
   - MobSelkieHen
   foodRequired:
   - FoodMeatFish
-  happinessRequired: 20
+  happinessRequired: 2
 
 - type: eggRecipe
   id: SnowEgg
@@ -87,7 +87,7 @@
   - MobSnowHen
   foodRequired:
   - FoodChillyPepper
-  happinessRequired: 20
+  happinessRequired: 2
 
 - type: eggRecipe
   id: SpicyEgg
@@ -99,7 +99,7 @@
   - MobSpicyHen
   foodRequired:
   - FoodChiliPepper
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: PigeonEgg
@@ -112,7 +112,7 @@
   foodRequired:
   - FoodWorldPeas
   weight: 5
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: CandyEgg
@@ -124,7 +124,7 @@
   - MobCandyHen
   foodRequired:
   - Sugarcane
-  happinessRequired: 20
+  happinessRequired: 2
 
 - type: eggRecipe
   id: ClownEgg
@@ -137,14 +137,14 @@
   foodRequired:
   - FoodBanana
   weight: 5
-  happinessRequired: 60
+  happinessRequired: 6
 
 - type: eggRecipe
   id: CluwneEgg
   egg: CluwneEgg
   requiredChicken:
   - MobCluwneHen
-  happinessRequired: -50
+  happinessRequired: -5
 
 - type: eggRecipe
   id: GlassEgg
@@ -156,7 +156,7 @@
   - MobGlassHen
   foodRequired:
   - FoodCorn
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: RaptorEgg
@@ -168,7 +168,7 @@
   - MobRaptorHen
   foodRequired:
   - FoodMeat
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: OnagadoriEgg
@@ -180,7 +180,7 @@
   - MobOnagadoriHen
   foodRequired:
   - FoodPeaPod
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: WizardEgg
@@ -193,7 +193,7 @@
   foodRequired:
   - FoodFlyAmanita
   weight: 5
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: SynthEgg
@@ -206,7 +206,7 @@
   foodRequired:
   - FoodMeatPlant
   weight: 5
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: MimeEgg
@@ -219,7 +219,7 @@
   foodRequired:
   - FoodMimana
   weight: 10
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: BalloonEgg
@@ -231,7 +231,7 @@
   - MobBalloonHen
   foodRequired:
   - FoodWatermelon
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: RobotEgg
@@ -244,7 +244,7 @@
   foodRequired:
   - FoodMeatPlant
   weight: 10
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: KnightEgg
@@ -257,7 +257,7 @@
   foodRequired:
   - WheatBushel
   weight: 10
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: StoneEgg
@@ -270,7 +270,7 @@
   reagentsRequired:
     THC: 0.01
   weight: 10
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: CockatriceEgg
@@ -283,7 +283,7 @@
   foodRequired:
   - FoodMeatLizard
   weight: 10
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: VoidEgg
@@ -295,54 +295,54 @@
   - MobVoidHen
   foodRequired:
   - FoodEggplant
-  happinessRequired: 50
+  happinessRequired: 5
 
 - type: eggRecipe
   id: SickleEgg
   egg: SickleEgg
   requiredChicken:
   - MobSickleHen
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: ZappyEgg
   egg: ZappyEgg
   requiredChicken:
   - MobZappyHen
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: DragonEgg
   egg: DragonEgg
   requiredChicken:
   - MobDragonHen
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: CoralEgg
   egg: CoralEgg
   requiredChicken:
   - MobCoralHen
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: DreamEgg
   egg: DreamEgg
   requiredChicken:
   - MobDreamHen
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: PoultrygeistEgg
   egg: PoultrygeistEgg
   requiredChicken:
   - MobPoultrygeistHen
-  happinessRequired: 15
+  happinessRequired: 1.5
 
 - type: eggRecipe
   id: GoldenEgg
   egg: GoldenEgg
   requiredChicken:
   - MobGoldenHen
-  happinessRequired: 70
+  happinessRequired: 7
 

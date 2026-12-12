@@ -73,7 +73,7 @@
       90: Dead
   - type: RanchingEggLayer
   - type: AnimalAgeing
-    yearsOld: 15
+    yearsOld: 2
     state: Adult
 
 - type: entity
@@ -98,7 +98,7 @@
   - type: GroupRetaliation
     range: 5
   - type: AnimalAgeing
-    yearsOld: 15
+    yearsOld: 2
     state: Adult
 
 - type: entity

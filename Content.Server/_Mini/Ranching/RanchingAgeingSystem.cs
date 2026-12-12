@@ -28,6 +28,10 @@ public sealed partial class RanchingAgeingSystem : EntitySystem
     private void OnMapInit(Entity<AnimalAgeingComponent> ent, ref MapInitEvent args)
     {
         ent.Comp.NextAgeTime = _timing.CurTime + ent.Comp.AgeTime;
+
+        // Every chicken lives a random 7..10 years.
+        if (ent.Comp.DeathYearMin > 0 && ent.Comp.DeathYearMax >= ent.Comp.DeathYearMin)
+            ent.Comp.DeathYear = _random.Next(ent.Comp.DeathYearMin, ent.Comp.DeathYearMax + 1);
     }
 
     public override void Update(float frameTime)
