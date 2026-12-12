@@ -334,7 +334,7 @@ ent-CrateRanchFeed = ящик с кормом для кур
     .desc = Обычная еда, которой кормят кур, и пара яиц для старта фермы.
 
 ent-CrateRanchChickens = ящик с курами
-    .desc = Внутри белая курица и белый петух.
+    .desc = Внутри две белые курицы и белый петух.
 
 ranching-pet-popup = Вы гладите {THE($target)}. {CAPITALIZE($target)} выглядит счастливее.
 ranching-lay-egg-user = {THE($target)} сносит яйцо!

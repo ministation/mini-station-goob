@@ -44,11 +44,12 @@
   parent: CrateLivestock
   id: CrateRanchChickens
   name: ranch chickens crate
-  description: A crate with a white hen and a white rooster.
+  description: A crate with two white hens and a white rooster.
   components:
   - type: EntityTableContainerFill
     containers:
       entity_storage: !type:AllSelector
         children:
+        - id: MobWhiteHen
         - id: MobWhiteHen
         - id: MobWhiteRooster
