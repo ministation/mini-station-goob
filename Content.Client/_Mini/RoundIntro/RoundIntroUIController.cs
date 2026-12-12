@@ -53,6 +53,13 @@ public sealed partial class RoundIntroUIController : UIController, IOnSystemChan
     internal const float PortraitFallbackDelay = 1.50f;
     internal const float HardTimeout = 10.00f;
 
+    // The intro starts in the same frame the client is still loading the map and spawning players.
+    // Animating through that stall is what makes it stutter, so the timeline waits for the frames to
+    // settle down again. The card is already an opaque backdrop here, so the wait is not visible.
+    private const int TimelineWarmupFrames = 3;
+    private const float TimelineWarmupMaxSeconds = 2.0f;
+    private const float TimelineWarmupFrameSeconds = 1f / 20f;
+
     private static readonly SoundPathSpecifier CrewIntroSound = new("/Audio/_Mini/Effects/round_intro_crew.ogg");
 
     private enum IntroPhase : byte
@@ -79,6 +86,9 @@ public sealed partial class RoundIntroUIController : UIController, IOnSystemChan
     private float _totalElapsed;
     private float _preFadeWaitElapsed;
     private float _showElapsed;
+    private float _timelineWarmupElapsed;
+    private int _timelineWarmupFrames;
+    private bool _timelineStarted;
     private bool _portraitAttached;
     private bool _revealTriggered;
     private bool _isLateJoinPreFade;
@@ -215,6 +225,9 @@ public sealed partial class RoundIntroUIController : UIController, IOnSystemChan
         _portraitAttached = false;
         _revealTriggered = false;
         _showElapsed = 0f;
+        _timelineWarmupElapsed = 0f;
+        _timelineWarmupFrames = 0;
+        _timelineStarted = false;
         _isLateJoinPreFade = ev.LateJoin;
         _resumeViewportFramesRemaining = 0;
 
@@ -446,9 +459,28 @@ public sealed partial class RoundIntroUIController : UIController, IOnSystemChan
         if (_state.CurrentState is GameplayState && (card.BackdropAlpha >= 1f || _immediateViewportPause))
             SetViewportRenderPaused(true);
 
-        var clampedDt = Math.Min(dt, RoundIntroCard.MaxAnimationFrameTime);
-        _showElapsed += clampedDt;
-        card.AdvanceTimeline(clampedDt);
+        if (!_timelineStarted)
+        {
+            if (!card.MotionEnabled())
+            {
+                // Nothing animates with reduced motion, so there is nothing to smooth out.
+                _timelineStarted = true;
+            }
+            else
+            {
+                _timelineWarmupElapsed += dt;
+                _timelineWarmupFrames = dt > TimelineWarmupFrameSeconds ? 0 : _timelineWarmupFrames + 1;
+                _timelineStarted = _timelineWarmupFrames >= TimelineWarmupFrames ||
+                                   _timelineWarmupElapsed >= TimelineWarmupMaxSeconds;
+            }
+        }
+
+        if (_timelineStarted)
+        {
+            var clampedDt = Math.Min(dt, RoundIntroCard.MaxAnimationFrameTime);
+            _showElapsed += clampedDt;
+            card.AdvanceTimeline(clampedDt);
+        }
 
         if (!_portraitAttached)
             TryAttachPlayerPortrait(_showElapsed >= PortraitFallbackDelay);
@@ -588,6 +620,9 @@ public sealed partial class RoundIntroUIController : UIController, IOnSystemChan
         _totalElapsed = 0f;
         _preFadeWaitElapsed = 0f;
         _showElapsed = 0f;
+        _timelineWarmupElapsed = 0f;
+        _timelineWarmupFrames = 0;
+        _timelineStarted = false;
         _portraitAttached = false;
         _revealTriggered = false;
         _isLateJoinPreFade = false;

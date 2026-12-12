@@ -852,7 +852,7 @@ public sealed partial class RoundIntroCard : Control
         var heroNorm = Math.Clamp(1f / heroScaleY, 0.78f, 1.30f);
         var heroScale = heroBaseScale * heroNorm * portraitFactor;
 
-        Portrait.Scale = new Vector2(heroScale);
+        SetSpriteScale(Portrait, new Vector2(heroScale));
         Portrait.Modulate = Color.White.WithAlpha(_exitAlpha);
         BeamBackdrop.ShadowAlpha = portraitProgress * _exitAlpha;
 
@@ -924,7 +924,7 @@ public sealed partial class RoundIntroCard : Control
                 }
 
                 var mult = _theme.Figure?.ScaleMultiplier ?? 2.0f;
-                AntagFigure.Scale = new Vector2(heroBaseScale * mult * _figureScale);
+                SetSpriteScale(AntagFigure, new Vector2(heroBaseScale * mult * _figureScale));
                 var tint = Color.InterpolateBetween(Color.White, _theme.BeamCenterColor, 0.35f);
                 AntagFigure.Modulate = tint.WithAlpha(figP * TargetFigureAlpha * _exitAlpha);
             }
@@ -1020,7 +1020,7 @@ public sealed partial class RoundIntroCard : Control
         {
             var mult = _theme.Figure?.ScaleMultiplier ?? 2.0f;
             var figScale = heroBaseScale * mult * _figureScale;
-            AntagFigure.Scale = new Vector2(figScale);
+            SetSpriteScale(AntagFigure, new Vector2(figScale));
             var figBox = MathF.Max(220f, figScale * 48f);
             AntagFigure.Arrange(UIBox2.FromDimensions(
                 new Vector2(w * 0.5f - figBox * 0.5f, h * 0.49f - figBox * 0.5f),
@@ -1092,7 +1092,7 @@ public sealed partial class RoundIntroCard : Control
 
             var maxAllowedViewScale = heroBaseScale * 0.84f / slot.RawScaleY;
             var colViewScale = MathF.Min(slotScale * norm, maxAllowedViewScale);
-            slot.Sprite.Scale = new Vector2(colViewScale);
+            SetSpriteScale(slot.Sprite, new Vector2(colViewScale));
 
             var targetX = width * 0.5f + slot.SideSign * ResolvePairOffset(pair, maxPairUsed, innerX, maxAllowed);
             var centerX = targetX - slot.SideSign * (20f * (1f - slot.WaveProgress));
@@ -1153,6 +1153,18 @@ public sealed partial class RoundIntroCard : Control
     private static float ComputeHeroBaseScale(float viewportHeight)
     {
         return Math.Clamp(viewportHeight * 0.355f / 32f, 3.6f, 14.0f);
+    }
+
+    // SpriteView.Scale has no change check and invalidates measure on every set. Re-assigning the same
+    // value each frame kept the whole card (22 sprite views, labels, title) re-measuring and re-arranging
+    // forever, so only touch it when the value actually moves.
+    private static void SetSpriteScale(SpriteView view, Vector2 scale)
+    {
+        var current = view.Scale;
+        if (MathF.Abs(current.X - scale.X) < 0.0005f && MathF.Abs(current.Y - scale.Y) < 0.0005f)
+            return;
+
+        view.Scale = scale;
     }
 
     private static float ColleagueSlotScale(float heroBaseScale, int pairIndex)
