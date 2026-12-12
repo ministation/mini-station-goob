@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Client._Mini.DonorPets;
 using Content.Client._Mini.Latejoin;
 using Content.Client._Mini.ReadyManifest;
 using Content.Client.Audio;
@@ -91,6 +92,7 @@ namespace Content.Client.Lobby
             Lobby.ReadyButton.OnPressed += OnReadyPressed;
             Lobby.ReadyButton.OnToggled += OnReadyToggled;
             Lobby.ManifestButton.OnPressed += OnManifestPressed;
+            Lobby.PetsButton.OnPressed += OnPetsPressed;
 
             // Lobby.DonateButton.OnPressed += OnDonatePressed;
 
@@ -126,6 +128,7 @@ namespace Content.Client.Lobby
             Lobby!.ReadyButton.OnPressed -= OnReadyPressed;
             Lobby!.ReadyButton.OnToggled -= OnReadyToggled;
             Lobby!.ManifestButton.OnPressed -= OnManifestPressed;
+            Lobby.PetsButton.OnPressed -= OnPetsPressed;
             // Lobby.DonateButton.OnPressed -= OnDonatePressed;
             Lobby = null;
         }
@@ -162,6 +165,11 @@ namespace Content.Client.Lobby
         private void OnManifestPressed(BaseButton.ButtonEventArgs args)
         {
             _entityManager.System<ReadyManifestSystem>().RequestReadyManifest();
+        }
+
+        private void OnPetsPressed(BaseButton.ButtonEventArgs args)
+        {
+            _entityManager.System<DonorPetUiSystem>().OpenWindow();
         }
 
         private void OnKatorgaBanStatusChanged()

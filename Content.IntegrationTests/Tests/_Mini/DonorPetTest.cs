@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+using System.Linq;
+using Content.Client._Mini.DonorPets;
+using Content.Server.Ghost.Roles.Components;
+using Content.Shared._Mini.DonorPets;
+using Content.Shared.Nutrition.Components;
+using NUnit.Framework;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Prototypes;
+
+namespace Content.IntegrationTests.Tests._Mini;
+
+[TestFixture]
+public sealed class DonorPetTest
+{
+    [Test]
+    public async Task DonorPetPrototypesAreValidPets()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+
+        await server.WaitAssertion(() =>
+        {
+            var prototypes = server.ProtoMan;
+            var choices = prototypes.EnumeratePrototypes<DonorPetPrototype>().ToList();
+
+            Assert.That(choices, Is.Not.Empty);
+            Assert.That(choices.Select(choice => choice.Tier).Distinct(), Is.EquivalentTo(new[] { 1, 2, 3 }));
+
+            foreach (var choice in choices)
+            {
+                Assert.That(choice.Tier, Is.InRange(1, 5), choice.ID);
+                Assert.That(choice.Description.Id, Is.Not.Empty, choice.ID);
+                Assert.That(prototypes.HasIndex<EntityPrototype>(choice.Pet), Is.True, choice.ID);
+
+                var pet = server.EntMan.Spawn(choice.Pet);
+                Assert.That(server.EntMan.HasComponent<DonorPetComponent>(pet), Is.True, choice.ID);
+                Assert.That(server.EntMan.HasComponent<ButcherableComponent>(pet), Is.False, choice.ID);
+                Assert.That(server.EntMan.HasComponent<GhostRoleComponent>(pet), Is.False, choice.ID);
+
+                server.EntMan.DeleteEntity(pet);
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task LobbyWindowBuildsPreviewForEveryPet()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var system = client.System<DonorPetUiSystem>();
+
+        var expected = 0;
+        var previews = 0;
+        await client.WaitAssertion(() =>
+        {
+            var prototypes = client.ProtoMan;
+            var choices = prototypes.EnumeratePrototypes<DonorPetPrototype>()
+                .OrderBy(choice => choice.Order)
+                .ThenBy(choice => choice.ID)
+                .ToList();
+
+            expected = choices.Count;
+            var entries = choices.Select(choice => new DonorPetEntry(choice.ID, choice.Tier, true, false)).ToList();
+
+            using var window = new DonorPetWindow(system, prototypes);
+            window.UpdateState(new DonorPetState(3, null, entries));
+
+            previews = CountPrototypeViews(window.Contents);
+            Assert.That(window.MinSize.X, Is.LessThan(1100), "окно не должно растягиваться на весь экран");
+        });
+
+        await pair.CleanReturnAsync();
+
+        Assert.That(previews, Is.EqualTo(expected + 1), "у каждой карточки и у большого превью должен быть свой вид питомца");
+    }
+
+    private static int CountPrototypeViews(Control control)
+    {
+        var count = control is EntityPrototypeView ? 1 : 0;
+        foreach (var child in control.Children)
+            count += CountPrototypeViews(child);
+
+        return count;
+    }
+}

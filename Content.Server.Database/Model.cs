@@ -47,6 +47,7 @@ namespace Content.Server.Database
         public DbSet<DailyQuestProgress> DailyQuestProgresses { get; set; } = default!;
         public DbSet<PlayerAntagToken> PlayerAntagTokens { get; set; } = default!;
         public DbSet<PlayerAntagTokenSelection> PlayerAntagTokenSelections { get; set; } = default!;
+        public DbSet<PlayerDonorPet> PlayerDonorPets { get; set; } = default!;
         public DbSet<PlayerGhostRoleTickets> PlayerGhostRoleTickets { get; set; } = default!;
         public DbSet<AdminHelpRating> AdminHelpRatings { get; set; } = default!;
         public DbSet<UploadedResourceLog> UploadedResourceLog { get; set; } = default!;
@@ -910,6 +911,18 @@ namespace Content.Server.Database
         public string AntagId { get; set; } = string.Empty;
 
         public DateTime SelectedAt { get; set; }
+    }
+
+    [Table("player_donor_pet")]
+    public sealed class PlayerDonorPet
+    {
+        [Required, Key, ForeignKey("player")]
+        public Guid PlayerId { get; set; }
+
+        [Required]
+        public string PetId { get; set; } = string.Empty;
+
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
 
     [Table("player_ghost_role_tickets")]

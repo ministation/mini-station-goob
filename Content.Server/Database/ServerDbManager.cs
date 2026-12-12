@@ -260,6 +260,8 @@ namespace Content.Server.Database
         Task<PlayerAntagTokenSelection?> GetPlayerAntagTokenSelection(Guid playerId, CancellationToken cancel = default);
         Task SetPlayerAntagTokenAmount(Guid playerId, string tokenId, int amount);
         Task SetPlayerAntagTokenSelection(Guid playerId, string tokenId, string antagId);
+        Task<string?> GetPlayerDonorPet(Guid playerId, CancellationToken cancel = default);
+        Task SetPlayerDonorPet(Guid playerId, string? petId);
         Task<PlayerGhostRoleTickets?> GetPlayerGhostRoleTickets(Guid playerId, CancellationToken cancel = default);
         Task UpsertPlayerGhostRoleTickets(PlayerGhostRoleTickets tickets);
         Task ClearPlayerAntagTokenSelection(Guid playerId);
@@ -770,6 +772,18 @@ namespace Content.Server.Database
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.SetPlayerAntagTokenSelection(playerId, tokenId, antagId));
+        }
+
+        public Task<string?> GetPlayerDonorPet(Guid playerId, CancellationToken cancel = default)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetPlayerDonorPet(playerId, cancel));
+        }
+
+        public Task SetPlayerDonorPet(Guid playerId, string? petId)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SetPlayerDonorPet(playerId, petId));
         }
 
         public Task<PlayerGhostRoleTickets?> GetPlayerGhostRoleTickets(Guid playerId, CancellationToken cancel = default)

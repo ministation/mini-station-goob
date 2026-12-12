@@ -1,0 +1,280 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+- type: entity
+  abstract: true
+  parent: SimpleMobBase
+  id: DonorPetBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DonorPet
+  - type: HTN
+    rootTask:
+      task: DonorPetCompound
+    blackboard:
+      IdleRange: !type:Single
+        4
+      FollowRange: !type:Single
+        7
+      FollowCloseRange: !type:Single
+        2
+      MinimumIdleTime: !type:Single
+        3
+      MaximumIdleTime: !type:Single
+        7
+  - type: NpcFactionMember
+    factions:
+    - PetsNT
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-soft-floofy
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+  - type: Grammar
+    attributes:
+      proper: true
+      gender: epicene
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 4.5
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+    - StunImmune
+    - IgnorGrab
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetCorgi
+  name: donor pet corgi
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Pets/corgi.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: corgi
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: corgi
+      Critical:
+        Base: corgi_dead
+      Dead:
+        Base: corgi_dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-dog
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      path: /Audio/Animals/small_dog_bark_happy.ogg
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetCat
+  name: donor pet cat
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Pets/cat.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: cat
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: cat
+      Critical:
+        Base: cat_dead
+      Dead:
+        Base: cat_dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-cat
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      path: /Audio/Animals/cat_meow.ogg
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetFox
+  name: donor pet fox
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Animals/fox.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: fox
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: fox-moving
+    noMovementLayers:
+      movement:
+        state: fox
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: fox
+      Critical:
+        Base: fox_dead
+      Dead:
+        Base: fox_dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-soft-floofy
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      collection: Fox
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetPenguin
+  name: donor pet penguin
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Animals/penguin.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: penguin
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: penguin
+      Critical:
+        Base: penguin_dead
+      Dead:
+        Base: penguin_dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-bird
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetParrot
+  name: donor pet parrot
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Animals/parrot/parrot.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: parrot
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: parrot
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-bird
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetCalico
+  name: donor pet calico cat
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Pets/cat.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: cat2
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: cat2
+      Critical:
+        Base: cat2_dead
+      Dead:
+        Base: cat2_dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-cat
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      path: /Audio/Animals/cat_meow.ogg
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetPuppy
+  name: donor pet puppy
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Pets/corgi.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: puppy
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: puppy
+      Critical:
+        Base: puppy_dead
+      Dead:
+        Base: puppy_dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-dog
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      path: /Audio/Animals/small_dog_bark_happy.ogg
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetMothroach
+  name: donor pet mothroach
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Animals/mothroach/mothroach.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: mothroach
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: mothroach-moving
+    noMovementLayers:
+      movement:
+        state: mothroach
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: mothroach
+      Critical:
+        Base: mothroach_dead
+      Dead:
+        Base: mothroach_dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-soft-floofy
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts

@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+- type: donorPet
+  id: DonorPetCorgiChoice
+  pet: DonorPetCorgi
+  tier: 1
+  name: donor-pet-corgi-name
+  description: donor-pet-corgi-desc
+  order: 10
+
+- type: donorPet
+  id: DonorPetCatChoice
+  pet: DonorPetCat
+  tier: 1
+  name: donor-pet-cat-name
+  description: donor-pet-cat-desc
+  order: 20
+
+- type: donorPet
+  id: DonorPetPuppyChoice
+  pet: DonorPetPuppy
+  tier: 1
+  name: donor-pet-puppy-name
+  description: donor-pet-puppy-desc
+  order: 30
+
+- type: donorPet
+  id: DonorPetFoxChoice
+  pet: DonorPetFox
+  tier: 2
+  name: donor-pet-fox-name
+  description: donor-pet-fox-desc
+  order: 40
+
+- type: donorPet
+  id: DonorPetParrotChoice
+  pet: DonorPetParrot
+  tier: 2
+  name: donor-pet-parrot-name
+  description: donor-pet-parrot-desc
+  order: 50
+
+- type: donorPet
+  id: DonorPetPenguinChoice
+  pet: DonorPetPenguin
+  tier: 2
+  name: donor-pet-penguin-name
+  description: donor-pet-penguin-desc
+  order: 60
+
+- type: donorPet
+  id: DonorPetCalicoChoice
+  pet: DonorPetCalico
+  tier: 3
+  name: donor-pet-calico-name
+  description: donor-pet-calico-desc
+  order: 70
+
+- type: donorPet
+  id: DonorPetMothroachChoice
+  pet: DonorPetMothroach
+  tier: 3
+  name: donor-pet-mothroach-name
+  description: donor-pet-mothroach-desc
+  order: 80
