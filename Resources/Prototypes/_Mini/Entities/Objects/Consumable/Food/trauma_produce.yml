@@ -65,6 +65,13 @@
   parent: FoodProduceBase
   id: FoodPeanut
   components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
   - type: Sprite
     sprite: _Mini/Objects/Specific/Hydroponics/peanut.rsi
   - type: Produce
