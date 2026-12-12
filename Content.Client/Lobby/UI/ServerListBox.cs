@@ -84,7 +84,7 @@ public sealed class ServerListBox : BoxContainer
 
         actionButtonsContainer.AddChild(CreateActionButton(
             Loc.GetString("server-list-shop-button"),
-            new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Actions/shop.png")),
+            new SpriteSpecifier.Texture(new ResPath("/Textures/_Mini/Interface/shop.png")),
             OpenShop));
 
         AddChild(actionButtonsContainer);
