@@ -108,6 +108,12 @@
   - type: ToolTileCompatible # Goobstation
     delay: 2
   - type: Welder
+  # Mini: a lit welder can heat the contents of a chemistry beaker.
+  - type: WelderHeater
+    heatPerUse: 1000 # J; roughly +4.8 K for 50u of water
+    fuelPerUse: 0.5
+    maxTemperature: 500 # K
+    cooldownSeconds: 1
   - type: PointLight
     enabled: false
     radius: 1.5
