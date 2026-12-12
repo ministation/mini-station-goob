@@ -295,18 +295,11 @@
         maxAmount: 4
         maxRange: 5
       spawns:
-      - PresentRandomUnsafe
       - PresentRandom
       - PresentRandomCoal
       - PresentRandomCash
       - ClothingHeadHatSantahat
       - FoodCakeChristmasSlice
-    - settings:
-        minAmount: 1
-        maxAmount: 2
-        maxRange: 6
-      spawns:
-      - PresentRandomInsane
   - type: UseDelay
     delay: 300
 
