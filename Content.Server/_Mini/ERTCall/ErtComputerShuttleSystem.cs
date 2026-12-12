@@ -15,6 +15,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Tag;
 using Content.Server.RoundEnd;
+using Content.Server.Station.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -83,6 +84,13 @@ public sealed class ErtComputerShuttleSystem : EntitySystem
             if (!TryComp(shuttleUid.Value, out ShuttleComponent? shuttleComp))
             {
                 Announce(uid, Loc.GetString("ert-computer-evac-failed", ("reason", "not a shuttle")));
+                continue;
+            }
+
+            // The console belongs on an ERT shuttle; a station grid must never be jumped to CentComm.
+            if (HasComp<BecomesStationComponent>(shuttleUid.Value))
+            {
+                Announce(uid, Loc.GetString("ert-computer-evac-station-blocked"));
                 continue;
             }
 
