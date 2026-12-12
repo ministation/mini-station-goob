@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 #
-# Sprites: SUNRISE (see meta.json next to each RSI).
+# Sprites: SUNRISE (anteater), OpenGameArt (see meta.json next to each RSI).
 
 - type: entity
   abstract: true
@@ -59,12 +59,12 @@
 
 - type: entity
   parent: DonorPetBase
-  id: DonorPetRabbit
-  name: donor pet rabbit
+  id: DonorPetSnail
+  name: donor pet snail
   components:
   - type: Sprite
     drawdepth: Mobs
-    sprite: _Mini/DonorPets/rabbit.rsi
+    sprite: _Mini/DonorPets/snail.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: icon
@@ -116,19 +116,26 @@
 
 - type: entity
   parent: DonorPetBase
-  id: DonorPetOctopus
-  name: donor pet octopus
+  id: DonorPetMushroom
+  name: donor pet mushroom
   components:
   - type: Sprite
     drawdepth: Mobs
-    sprite: _Mini/DonorPets/octopus.rsi
+    sprite: _Mini/DonorPets/mushroom.rsi
     layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: alive
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
   - type: DamageStateVisuals
     states:
       Alive:
-        Base: alive
+        Base: icon
       Critical:
         Base: dead
       Dead:
@@ -141,19 +148,26 @@
 
 - type: entity
   parent: DonorPetBase
-  id: DonorPetOtter
-  name: donor pet otter
+  id: DonorPetBluejay
+  name: donor pet bluejay
   components:
   - type: Sprite
     drawdepth: Mobs
-    sprite: _Mini/DonorPets/otter.rsi
+    sprite: _Mini/DonorPets/bluejay.rsi
     layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: vidra
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
   - type: DamageStateVisuals
     states:
       Alive:
-        Base: vidra
+        Base: icon
       Critical:
         Base: dead
       Dead:
@@ -166,19 +180,26 @@
 
 - type: entity
   parent: DonorPetBase
-  id: DonorPetNavySeal
-  name: donor pet navy seal
+  id: DonorPetBat
+  name: donor pet bat
   components:
   - type: Sprite
     drawdepth: Mobs
-    sprite: _Mini/DonorPets/navy_seal.rsi
+    sprite: _Mini/DonorPets/bat.rsi
     layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
-      state: alive
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
   - type: DamageStateVisuals
     states:
       Alive:
-        Base: alive
+        Base: icon
       Critical:
         Base: dead
       Dead:

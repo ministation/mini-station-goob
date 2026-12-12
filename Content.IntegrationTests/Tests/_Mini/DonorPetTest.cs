@@ -104,7 +104,7 @@ public sealed class DonorPetTest
             owner = entMan.SpawnEntity("MobHuman", map.GridCoords);
             var ownerXform = entMan.GetComponent<TransformComponent>(owner);
 
-            pet = entMan.SpawnEntity("DonorPetRabbit", map.GridCoords);
+            pet = entMan.SpawnEntity("DonorPetSnail", map.GridCoords);
             var comp = entMan.EnsureComponent<DonorPetComponent>(pet);
             comp.Owner = owner;
 

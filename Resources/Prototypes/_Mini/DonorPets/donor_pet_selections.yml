@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 - type: donorPet
-  id: DonorPetRabbitChoice
-  pet: DonorPetRabbit
+  id: DonorPetSnailChoice
+  pet: DonorPetSnail
   tier: 1
-  name: donor-pet-rabbit-name
-  description: donor-pet-rabbit-desc
+  name: donor-pet-snail-name
+  description: donor-pet-snail-desc
   order: 10
 
 - type: donorPet
@@ -19,25 +19,25 @@
   order: 20
 
 - type: donorPet
-  id: DonorPetOctopusChoice
-  pet: DonorPetOctopus
+  id: DonorPetMushroomChoice
+  pet: DonorPetMushroom
   tier: 2
-  name: donor-pet-octopus-name
-  description: donor-pet-octopus-desc
+  name: donor-pet-mushroom-name
+  description: donor-pet-mushroom-desc
   order: 30
 
 - type: donorPet
-  id: DonorPetOtterChoice
-  pet: DonorPetOtter
+  id: DonorPetBluejayChoice
+  pet: DonorPetBluejay
   tier: 2
-  name: donor-pet-otter-name
-  description: donor-pet-otter-desc
+  name: donor-pet-bluejay-name
+  description: donor-pet-bluejay-desc
   order: 40
 
 - type: donorPet
-  id: DonorPetNavySealChoice
-  pet: DonorPetNavySeal
+  id: DonorPetBatChoice
+  pet: DonorPetBat
   tier: 3
-  name: donor-pet-navy-seal-name
-  description: donor-pet-navy-seal-desc
+  name: donor-pet-bat-name
+  description: donor-pet-bat-desc
   order: 50
