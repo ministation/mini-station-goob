@@ -73066,7 +73066,7 @@ entities:
     - type: Transform
       pos: 26.290558,-8.64756
       parent: 2
-- proto: FoodEggChickenFertilized
+- proto: FoodEgg
   entities:
   - uid: 7964
     components:

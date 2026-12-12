@@ -79429,7 +79429,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 133.25186,132.24928
-- proto: FoodEggChickenFertilized
+- proto: FoodEgg
   entities:
   - uid: 5204
     components:

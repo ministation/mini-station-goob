@@ -32,7 +32,7 @@
 
 - type: biomeMarkerLayer
   id: Chickens
-  prototype: MobChicken
+  prototype: MobWhiteHen
   minGroupSize: 1
   maxGroupSize: 2
 

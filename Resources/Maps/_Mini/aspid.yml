@@ -35193,7 +35193,7 @@ entities:
       pos: 8.548315,9.611223
     - type: Physics
       canCollide: False
-- proto: FoodEggChickenFertilized
+- proto: FoodEgg
   entities:
   - uid: 5049
     components:

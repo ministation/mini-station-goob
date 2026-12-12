@@ -83,9 +83,9 @@
   weights:
     MobBat: 1
     MobBee: 1
-    MobChicken: 0.33
-    MobChicken1: 0.33
-    MobChicken2: 0.33
+    MobWhiteHen: 0.33
+    MobBrownHen: 0.33
+    MobVoidHen: 0.33
     MobCockroach: 1
     MobMothroach: 1
     MobDuckMallard: 0.33

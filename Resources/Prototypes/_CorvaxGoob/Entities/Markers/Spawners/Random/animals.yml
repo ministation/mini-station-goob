@@ -11,9 +11,9 @@
       prototypes:
         - MobBat
         - MobBee
-        - MobChicken
-        - MobChicken1
-        - MobChicken2
+        - MobWhiteHen
+        - MobBrownHen
+        - MobVoidHen
         - MobCockroach
         - MobMothroach
         - MobDuckMallard

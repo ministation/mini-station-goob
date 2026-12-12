@@ -10,7 +10,7 @@
 - type: polymorph
   id: Chicken
   configuration:
-    entity: MobChicken
+    entity: MobWhiteHen
     forced: true
     inventory: Drop
 
