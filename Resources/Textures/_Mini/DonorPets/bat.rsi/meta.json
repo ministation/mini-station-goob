@@ -4,8 +4,8 @@
     "x": 32,
     "y": 32
   },
-  "license": "OGA-BY-3.0",
-  "copyright": "bagzie, https://opengameart.org/content/bat-rework",
+  "license": "CC-BY-3.0",
+  "copyright": "bagzie, OGA-BY-3.0, https://opengameart.org/content/bat-rework",
   "states": [
     {
       "name": "icon",
