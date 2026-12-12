@@ -17,7 +17,7 @@ The other six sprites come from OpenGameArt, Arcane, Goobstation and tgstation, 
   https://github.com/tgstation/tgstation/commit/53d1f1477d22a11a99c6c6924977cd431075761b
   Recolored red for Mini Station.
 - goldfish.rsi: goldfish sprite from the Goobstation fishing assets, CC-BY-SA-3.0.
-  The slime shell was drawn for Mini Station.
+  The slime body is from Arcane slimes.rsi, recolored blue and without a face.
 
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.
