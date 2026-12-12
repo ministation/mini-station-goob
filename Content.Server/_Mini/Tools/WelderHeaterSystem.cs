@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
+using Content.Shared._Mini.Tools;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;

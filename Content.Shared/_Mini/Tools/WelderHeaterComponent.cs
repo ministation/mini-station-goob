@@ -2,11 +2,12 @@
 
 using Content.Shared.FixedPoint;
 
-namespace Content.Server._Mini.Tools;
+namespace Content.Shared._Mini.Tools;
 
 /// <summary>
 /// Allows an active welding tool to heat the solution inside a chemistry beaker.
-/// The component is server-only: the client never decides when or how much to heat a solution.
+/// Shared so both the client and the server load the prototype, but all logic runs on the server:
+/// the client never decides when or how much to heat a solution.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WelderHeaterComponent : Component
