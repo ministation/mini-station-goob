@@ -60,6 +60,7 @@ namespace Content.Client.Lobby.UI
             CharacterSetup.OnPressed += _ => SwitchState(LobbyGuiState.CharacterSetup);
             Rules.OnPressed += _ => new RulesAndInfoWindow().Open();
             Guidebook.OnPressed += _ => UserInterfaceManager.GetUIController<GuidebookUIController>().ToggleGuidebook();
+            NewPlayerGuide.OnPressed += _ => UserInterfaceManager.GetUIController<GuidebookUIController>().OpenGuidebook(selected: "FirstRound");
             Changelog.OnPressed += _ => UserInterfaceManager.GetUIController<ChangelogUIController>().ToggleWindow();
         }
 

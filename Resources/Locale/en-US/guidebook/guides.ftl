@@ -102,6 +102,7 @@ guide-entry-service = Service
 
 
 guide-entry-newplayer = New? Start here!
+guide-entry-firstround = First Round
 guide-entry-charactercreation = Creating Characters
 guide-entry-species = Species
 guide-entry-yourfirstcharacter = Your First Character
