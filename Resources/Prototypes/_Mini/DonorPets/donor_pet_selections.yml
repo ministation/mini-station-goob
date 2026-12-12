@@ -43,6 +43,14 @@
   order: 50
 
 - type: donorPet
+  id: DonorPetCrayfishChoice
+  pet: DonorPetCrayfish
+  tier: 2
+  name: donor-pet-crayfish-name
+  description: donor-pet-crayfish-desc
+  order: 55
+
+- type: donorPet
   id: DonorPetGoldfishChoice
   pet: DonorPetGoldfish
   tier: 3

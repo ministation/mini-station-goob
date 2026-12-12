@@ -3,7 +3,7 @@
 Anteater is taken from the SUNRISE Station repository:
 https://github.com/space-sunrise/sunrise-station/tree/master/Resources/Textures/_Sunrise/Mobs/Pets
 
-The other five sprites are taken from OpenGameArt and converted to 32x32 RSI:
+The other six sprites come from OpenGameArt, Arcane, Goobstation and tgstation, and are converted to 32x32 RSI:
 
 - mushroom.rsi: "Mushroom walker" by Sevarihk, CC-BY-4.0
   https://opengameart.org/content/lpc-bears-deer-lions-and-more
@@ -13,8 +13,11 @@ The other five sprites are taken from OpenGameArt and converted to 32x32 RSI:
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/Mobs/Aliens/slimes.rsi/meta.json
 - legion_skull.rsi: legion skull from Arcane (Lavaland mobs), CC-BY-SA-3.0
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/_Lavaland/Mobs/legion.rsi/meta.json
+- crayfish.rsi: crab from tgstation, CC-BY-SA-3.0
+  https://github.com/tgstation/tgstation/commit/53d1f1477d22a11a99c6c6924977cd431075761b
+  Recolored red for Mini Station.
 - goldfish.rsi: goldfish sprite from the Goobstation fishing assets, CC-BY-SA-3.0.
-  The bowl and wheeled cart were drawn for Mini Station.
+  The slime body is from Arcane slimes.rsi, recolored blue and without a face.
 
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.

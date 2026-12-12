@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 #
-# Sprites: SUNRISE (anteater), OpenGameArt (see meta.json next to each RSI).
+# Sprites: SUNRISE (anteater), OpenGameArt, Arcane, Goobstation and tgstation (see meta.json next to each RSI).
 
 - type: entity
   abstract: true
@@ -184,6 +184,37 @@
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/legion_skull.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: icon
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-soft-floofy
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetCrayfish
+  name: donor pet crayfish
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/crayfish.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: icon
