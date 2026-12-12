@@ -29,11 +29,6 @@ public sealed partial class RanchScannerSystem : EntitySystem
     private const string TargetColor = "#8FD3FF";
     private const string EggColor = "#B6E3FF";
 
-    /// <summary>
-    /// How deep the evolution tree is shown (0 = direct evolutions only).
-    /// </summary>
-    private const int TreeDepth = 1;
-
     [Dependency] private RanchingEggLayerSystem _layers = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
@@ -166,7 +161,7 @@ public sealed partial class RanchScannerSystem : EntitySystem
     }
 
     /// <summary>
-    /// The evolution tree of this chicken: what it turns into, and what those turn into.
+    /// Direct evolutions of this chicken: what it turns into and with what.
     /// </summary>
     private List<string> BuildEvolutionTree(EntityUid chicken)
     {
@@ -175,30 +170,6 @@ public sealed partial class RanchScannerSystem : EntitySystem
         var protoId = MetaData(chicken).EntityPrototype?.ID;
         if (protoId is null)
             return lines;
-
-        var visited = new HashSet<string> { protoId };
-        AddEvolutions(protoId, 0, lines, visited);
-
-        // Roosters do not lay eggs, they change what hatches from the egg they sit on.
-        if (TryComp<EggFertilizerComponent>(chicken, out var fertilizer) &&
-            fertilizer.SpecialReplacement is { } replacement &&
-            _proto.TryIndex(replacement, out EntityPrototype? replacementProto))
-        {
-            var need = fertilizer.SpecialReplacementRequiredEgg is { } required &&
-                       _proto.TryIndex(required, out EntityPrototype? requiredProto)
-                ? $"[color={EggColor}]{requiredProto.Name}[/color]"
-                : $"[color={EggColor}]{Loc.GetString("ranching-scan-any-egg")}[/color]";
-
-            lines.Add($"\u2022 [color={TargetColor}]{replacementProto.Name}[/color] \u2014 {need}");
-        }
-
-        return lines;
-    }
-
-    private void AddEvolutions(string protoId, int depth, List<string> lines, HashSet<string> visited)
-    {
-        if (depth > TreeDepth)
-            return;
 
         foreach (var recipe in _proto.EnumeratePrototypes<EggRecipePrototype>())
         {
@@ -221,14 +192,23 @@ public sealed partial class RanchScannerSystem : EntitySystem
                 .Where(f => _proto.HasIndex<EntityPrototype>(f))
                 .Select(f => $"[color={ColorFor(f.Id)}]{_proto.Index<EntityPrototype>(f).Name}[/color]");
 
-            var indent = new string('\u00A0', depth * 3);
-            var bullet = depth == 0 ? "\u2022" : "\u21B3";
-
-            lines.Add($"{indent}{bullet} [color={TargetColor}]{_proto.Index<EntityPrototype>(targetHen).Name}[/color] \u2014 {string.Join(", ", foods)}");
-
-            if (visited.Add(targetHen))
-                AddEvolutions(targetHen, depth + 1, lines, visited);
+            lines.Add($"\u2022 [color={TargetColor}]{_proto.Index<EntityPrototype>(targetHen).Name}[/color] \u2014 {string.Join(", ", foods)}");
         }
+
+        // Roosters do not lay eggs, they change what hatches from the egg they sit on.
+        if (TryComp<EggFertilizerComponent>(chicken, out var fertilizer) &&
+            fertilizer.SpecialReplacement is { } replacement &&
+            _proto.TryIndex(replacement, out EntityPrototype? replacementProto))
+        {
+            var need = fertilizer.SpecialReplacementRequiredEgg is { } required &&
+                       _proto.TryIndex(required, out EntityPrototype? requiredProto)
+                ? $"[color={EggColor}]{requiredProto.Name}[/color]"
+                : $"[color={EggColor}]{Loc.GetString("ranching-scan-any-egg")}[/color]";
+
+            lines.Add($"\u2022 [color={TargetColor}]{replacementProto.Name}[/color] \u2014 {need}");
+        }
+
+        return lines;
     }
 
     /// <summary>
