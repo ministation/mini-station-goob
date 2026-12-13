@@ -11,7 +11,8 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
   https://opengameart.org/content/lpc-birds
 - slime.rsi: Smile slime and face from Arcane (slimes.rsi), CC-BY-SA-3.0
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/Mobs/Aliens/slimes.rsi/meta.json
-- slime_blue.rsi, slime_yellow.rsi, slime_red.rsi, slime_purple.rsi, slime_orange.rsi, slime_pink.rsi:
+- slime_blue.rsi, slime_yellow.rsi, slime_red.rsi, slime_purple.rsi, slime_orange.rsi, slime_pink.rsi,
+  slime_cyan.rsi, slime_teal.rsi, slime_grey.rsi, slime_black.rsi:
   recolors of the smile slime, CC-BY-SA-3.0.
 - legion_skull.rsi: legion skull from Arcane (Lavaland mobs), CC-BY-SA-3.0
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/_Lavaland/Mobs/legion.rsi/meta.json
