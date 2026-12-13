@@ -41,6 +41,7 @@ public sealed class DonorPetWindow : DefaultWindow
     private RichTextLabel _previewDesc = null!;
     private Label _previewTier = null!;
     private Button _previewButton = null!;
+    private DonateLockButton _previewLockButton = null!;
     private Button _removeButton = null!;
     private GridContainer _grid = null!;
     private Label _emptyLabel = null!;
@@ -247,6 +248,13 @@ public sealed class DonorPetWindow : DefaultWindow
         _previewButton.OnPressed += OnPreviewPressed;
         content.AddChild(_previewButton);
 
+        _previewLockButton = new DonateLockButton(new Vector2(240, 38))
+        {
+            Visible = false,
+            HorizontalAlignment = HAlignment.Center,
+        };
+        content.AddChild(_previewLockButton);
+
         return panel;
     }
 
@@ -391,30 +399,35 @@ public sealed class DonorPetWindow : DefaultWindow
             Modulate = entry.Unlocked ? SubtitleColor : LockedColor.WithAlpha(0.8f),
         });
 
-        var button = new Button
+        if (!entry.Unlocked)
         {
-            MinSize = new Vector2(176, 32),
-            MaxSize = new Vector2(176, 32),
-            HorizontalAlignment = HAlignment.Center,
-        };
-
-        if (entry.Selected)
-        {
-            button.Text = Loc.GetString("donor-pet-selected");
-            button.Disabled = true;
-        }
-        else if (!entry.Unlocked)
-        {
-            button.Text = Loc.GetString("donor-pet-locked");
-            button.Disabled = true;
+            content.AddChild(new DonateLockButton(new Vector2(176, 32))
+            {
+                HorizontalAlignment = HAlignment.Center,
+            });
         }
         else
         {
-            button.Text = Loc.GetString("donor-pet-select");
-            button.OnPressed += _ => _system.SelectPet(proto.ID);
-        }
+            var button = new Button
+            {
+                MinSize = new Vector2(176, 32),
+                MaxSize = new Vector2(176, 32),
+                HorizontalAlignment = HAlignment.Center,
+            };
 
-        content.AddChild(button);
+            if (entry.Selected)
+            {
+                button.Text = Loc.GetString("donor-pet-selected");
+                button.Disabled = true;
+            }
+            else
+            {
+                button.Text = Loc.GetString("donor-pet-select");
+                button.OnPressed += _ => _system.SelectPet(proto.ID);
+            }
+
+            content.AddChild(button);
+        }
 
         card.OnMouseEntered += _ =>
         {
@@ -464,6 +477,8 @@ public sealed class DonorPetWindow : DefaultWindow
             _previewName.Text = Loc.GetString("donor-pet-window-none-selected");
             _previewDesc.SetMessage(Loc.GetString("donor-pet-window-preview-hint"), SubtitleColor);
             _previewTier.Text = string.Empty;
+            _previewButton.Visible = true;
+            _previewLockButton.Visible = false;
             _previewButton.Disabled = true;
             _previewButton.Text = Loc.GetString("donor-pet-select");
             return;
@@ -482,9 +497,11 @@ public sealed class DonorPetWindow : DefaultWindow
             ? Loc.GetString("donor-pet-tier-label", ("tier", proto.Tier))
             : Loc.GetString("donor-pet-tier-locked", ("tier", proto.Tier));
 
-        _previewButton.Disabled = !unlocked || selected;
+        _previewLockButton.Visible = !unlocked;
+        _previewButton.Visible = unlocked;
+        _previewButton.Disabled = selected;
         _previewButton.Text = selected
             ? Loc.GetString("donor-pet-selected")
-            : unlocked ? Loc.GetString("donor-pet-select") : Loc.GetString("donor-pet-locked");
+            : Loc.GetString("donor-pet-select");
     }
 }

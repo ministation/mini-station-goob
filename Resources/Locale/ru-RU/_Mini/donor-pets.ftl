@@ -18,7 +18,7 @@ donor-pet-window-empty = Нет доступных питомцев
 donor-pet-window-preview-hint = Наведите на карточку, чтобы рассмотреть питомца.
 donor-pet-select = Выбрать
 donor-pet-selected = Выбрано
-donor-pet-locked = Недоступно
+donor-pet-support-project = Поддержать проект
 donor-pet-tier-label = Уровень { $tier }
 donor-pet-tier-locked = Откроется на уровне { $tier }
 

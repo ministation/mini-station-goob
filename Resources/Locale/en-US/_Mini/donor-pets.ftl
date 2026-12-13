@@ -18,7 +18,7 @@ donor-pet-window-empty = No pets available
 donor-pet-window-preview-hint = Hover a card to preview a pet.
 donor-pet-select = Select
 donor-pet-selected = Selected
-donor-pet-locked = Locked
+donor-pet-support-project = Support the project
 donor-pet-tier-label = Tier { $tier }
 donor-pet-tier-locked = Unlocks at tier { $tier }
 
