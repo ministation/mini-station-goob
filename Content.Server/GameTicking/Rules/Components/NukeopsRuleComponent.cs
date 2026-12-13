@@ -78,29 +78,6 @@ public sealed partial class NukeopsRuleComponent : Component
     [DataField]
     public int MaxOperatives = 5;
 
-    /// <summary>
-    ///     Бонус ТК за объявление войны на одного оперативника при WarTcBonusMinPlayers онлайна.
-    /// </summary>
-    [DataField]
-    public int WarTcBonusMin = 20;
-
-    /// <summary>
-    ///     Бонус ТК за объявление войны на одного оперативника при WarTcBonusMaxPlayers онлайна и выше.
-    /// </summary>
-    [DataField]
-    public int WarTcBonusMax = 60;
-
-    /// <summary>
-    ///     Онлайн, при котором бонус за войну начинает расти.
-    /// </summary>
-    [DataField]
-    public int WarTcBonusMinPlayers = 25;
-
-    /// <summary>
-    ///     Онлайн, при котором бонус за войну достигает максимума.
-    /// </summary>
-    [DataField]
-    public int WarTcBonusMaxPlayers = 50;
     // Mini end
 
     /// <summary>

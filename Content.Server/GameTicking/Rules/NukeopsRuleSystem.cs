@@ -89,17 +89,11 @@ public sealed class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComponent>
     }
 
     /// <summary>
-    /// Бонус ТК за объявление войны на оперативника: растёт с онлайном от
-    /// <see cref="NukeopsRuleComponent.WarTcBonusMin"/> до <see cref="NukeopsRuleComponent.WarTcBonusMax"/>.
+    /// Бонус ТК за объявление войны на оперативника: 10 ТК за каждые 10 игроков онлайна, от 20 до 60.
     /// </summary>
-    public static int GetWarTcBonus(int online, NukeopsRuleComponent rule)
+    public static int GetWarTcBonus(int online)
     {
-        var span = rule.WarTcBonusMaxPlayers - rule.WarTcBonusMinPlayers;
-        if (span <= 0)
-            return rule.WarTcBonusMax;
-
-        var progress = Math.Clamp((online - rule.WarTcBonusMinPlayers) / (float) span, 0f, 1f);
-        return (int) MathF.Round(rule.WarTcBonusMin + (rule.WarTcBonusMax - rule.WarTcBonusMin) * progress);
+        return Math.Clamp(online / 10 * 10, 20, 60);
     }
 
     // Mini end
@@ -431,7 +425,7 @@ public sealed class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComponent>
     private int CalculateBonusTcPerNukie(NukeopsRuleComponent rule) // Goobstation
     {
         // Mini: бонус за войну зависит от онлайна.
-        return GetWarTcBonus(_antag.GetTotalPlayerCount(_playerManager.Sessions), rule);
+        return GetWarTcBonus(_antag.GetTotalPlayerCount(_playerManager.Sessions));
     }
 
     private void SetWinType(Entity<NukeopsRuleComponent> ent, WinType type, bool endRound = true)
