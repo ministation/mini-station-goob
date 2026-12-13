@@ -91,9 +91,9 @@
   parent: BaseMobRanchChicken
   id: BaseMobAdultChickenRanch
   components:
-  - type: AnimalAgeing # Not exactly needed, but probably should do for spawning in
+  - type: AnimalAgeing # Adults spawned from maps, crates and cubes start at the beginning of adulthood.
     currentAgeState: Adult
-    yearsOld: 15
+    yearsOld: 1
   - type: GroupRetaliation
     range: 5
 
