@@ -19,7 +19,7 @@
     - Head
     modifiers:
       coefficients:
-        Holy: 1.25
+        Holy: 1.2
   - type: Tag
     tags:
     - Mask

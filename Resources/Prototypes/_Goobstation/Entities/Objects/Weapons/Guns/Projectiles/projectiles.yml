@@ -173,9 +173,9 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 35 # Damage nerfed slightly to give you a BIT of a chance. You're still fucked though.
-        Blunt: 10
-        Structural: 80
+        Heat: 39 # Damage nerfed slightly to give you a BIT of a chance. You're still fucked though.
+        Blunt: 11
+        Structural: 88
   - type: HitscanBasicVisuals
     muzzleFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
@@ -194,8 +194,8 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 20 # Slightly nerfing damage, otherwise people will bitch about how I'm giving the pulse pistol out like candy
-        Blunt: 5 # Split damage is cool.
+        Heat: 22 # Slightly nerfing damage, otherwise people will bitch about how I'm giving the pulse pistol out like candy
+        Blunt: 6 # Split damage is cool.
   - type: HitscanBasicVisuals
     muzzleFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
@@ -214,8 +214,8 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 30
-        Shock: 10
+        Heat: 33
+        Shock: 11
   - type: HitscanBasicVisuals
     muzzleFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
@@ -234,7 +234,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 17
+        Heat: 19
         Shock: 2 # Lecter is slightly armor-piercing and so is this
   - type: HitscanBasicVisuals
     muzzleFlash:

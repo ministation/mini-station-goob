@@ -1391,7 +1391,7 @@
     impactEffect: BulletImpactEffectOrangeDisabler
     damage:
       types:
-        Heat: 13
+        Heat: 14
 
 - type: entity
   name: wide laser barrage
@@ -1401,7 +1401,7 @@
   components:
   - type: ProjectileSpread
     proto: BulletLaser
-    count: 5 #65 heat damage if you hit all your shots, but wide spread
+    count: 5 #70 heat damage if you hit all your shots, but wide spread
     spread: 30
 
 - type: entity
@@ -1412,7 +1412,7 @@
   components:
   - type: ProjectileSpread
     proto: BulletLaser
-    count: 4 #52 heat damage if you hit all your shots, but narrower spread
+    count: 4 #56 heat damage if you hit all your shots, but narrower spread
     spread: 10
 
 - type: entity
@@ -1444,7 +1444,7 @@
     impactEffect: BulletImpactEffectOrangeDisabler
     damage:
       types:
-        Heat: 30
+        Heat: 33
 
 - type: entity
   name: magnum window-piercing bolt
@@ -1464,7 +1464,7 @@
     impactEffect: BulletImpactEffectOrangeDisabler
     damage:
       types:
-        Heat: 20
+        Heat: 22
   - type: Fixtures
     fixtures:
       projectile:

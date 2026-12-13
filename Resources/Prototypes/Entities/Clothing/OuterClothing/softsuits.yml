@@ -50,8 +50,8 @@
   - type: Clothing
     sprite: Clothing/OuterClothing/Suits/eva_emergency.rsi
   - type: ClothingSpeedModifier
-    walkModifier: 0.7
-    sprintModifier: 0.7
+    walkModifier: 0.75
+    sprintModifier: 0.75
   - type: HeldSpeedModifier
   - type: TemperatureProtection
     heatingCoefficient: 0.75
@@ -80,8 +80,8 @@
   - type: Clothing
     sprite: Clothing/OuterClothing/Suits/eva_prisoner.rsi
   - type: ClothingSpeedModifier
-    walkModifier: 0.7
-    sprintModifier: 0.7
+    walkModifier: 0.75
+    sprintModifier: 0.75
   - type: HeldSpeedModifier
   - type: TemperatureProtection
     heatingCoefficient: 0.75
@@ -105,8 +105,8 @@
   - type: Clothing
     sprite: Clothing/OuterClothing/Suits/ancient_voidsuit.rsi
   - type: ClothingSpeedModifier
-    walkModifier: 0.85
-    sprintModifier: 0.85
+    walkModifier: 0.9
+    sprintModifier: 0.9
   - type: HeldSpeedModifier
 
 #Paramedic Voidsuit
@@ -125,8 +125,8 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: ClothingSpeedModifier
-    walkModifier: 0.9
-    sprintModifier: 0.9
+    walkModifier: 0.95
+    sprintModifier: 0.95
     requireActivated: false
   - type: HeldSpeedModifier
   - type: TemperatureProtection
@@ -152,9 +152,9 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Heat: 0.9
-        Radiation: 0.75
-        Caustic: 0.5
+        Heat: 0.85
+        Radiation: 0.7
+        Caustic: 0.45
   - type: GroupExamine
   - type: StealTarget
     stealGroup: ClothingOuterHardsuitVoidParamed

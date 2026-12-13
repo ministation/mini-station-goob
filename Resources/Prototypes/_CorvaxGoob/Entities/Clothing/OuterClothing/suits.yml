@@ -42,9 +42,9 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.95
-        Slash: 0.95
-        Heat: 0.85
-        Caustic: 0.95
+        Blunt: 0.9
+        Slash: 0.9
+        Heat: 0.8
+        Caustic: 0.9
   - type: FireProtection
     reduction: 0.15

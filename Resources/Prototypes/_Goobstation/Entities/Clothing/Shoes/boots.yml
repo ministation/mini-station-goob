@@ -138,8 +138,8 @@
   - type: Clothing
     sprite: _Goobstation/Clothing/Shoes/Boots/jordans.rsi
   - type: ClothingSpeedModifier
-    walkModifier: 0.9
-    sprintModifier: 0.9
+    walkModifier: 0.95
+    sprintModifier: 0.95
   - type: StaticPrice
     price: 750
   - type: Damageable
@@ -190,8 +190,8 @@
   - type: Clothing
     sprite: _Goobstation/Clothing/Shoes/Boots/jordans.rsi
   - type: ClothingSpeedModifier
-    walkModifier: 0.7
-    sprintModifier: 0.7
+    walkModifier: 0.75
+    sprintModifier: 0.75
   - type: StaticPrice
     price: 1
 
@@ -266,9 +266,9 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.95
-        Slash: 0.95
-        Piercing: 0.95
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
 
 
 - type: entity
@@ -288,9 +288,9 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.95
-        Slash: 0.95
-        Piercing: 0.95
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
 
 - type: entity
   parent: ClothingShoesColorBlack

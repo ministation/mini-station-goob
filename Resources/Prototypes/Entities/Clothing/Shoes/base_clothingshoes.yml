@@ -53,9 +53,9 @@
     - Foot
     modifiers:
       coefficients:
-        Blunt: 0.95
-        Slash: 0.95
-        Piercing: 0.95
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
 
 - type: entity
   abstract: true
@@ -101,9 +101,9 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
 
 - type: entity
   abstract: true

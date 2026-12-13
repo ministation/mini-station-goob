@@ -16,7 +16,7 @@
   - type: Armor
     modifiers:
       coefficients:
-        Slash: 0.95
+        Slash: 0.9
 
 - type: entity
   parent: ClothingHandsBase
@@ -33,7 +33,7 @@
   - type: Armor
     modifiers:
       coefficients:
-        Slash: 0.95
+        Slash: 0.9
 
 - type: entity
   parent: ClothingHandsGlovesCombat

@@ -22,9 +22,9 @@
     - Leg
     modifiers:
       coefficients:
-        Blunt: 0.3
-        Slash: 0.3
-        Piercing: 0.3
+        Blunt: 0.25
+        Slash: 0.25
+        Piercing: 0.25
         Heat: 0
         Cold: 0
         Caustic: 0
@@ -62,9 +62,9 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.3
-        Slash: 0.3
-        Piercing: 0.3
+        Blunt: 0.25
+        Slash: 0.25
+        Piercing: 0.25
         Heat: 0
         Cold: 0
         Caustic: 0
