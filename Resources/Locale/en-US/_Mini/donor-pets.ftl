@@ -4,7 +4,6 @@
 
 shop-window-title = Shop
 shop-tab-ghosts = Ghosts
-shop-tab-antags = Antagonists
 shop-tab-pets = Pets
 
 donor-pet-window-title = Pets

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Numerics;
-using Content.Client._Mini.AntagTokens;
 using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
 using Robust.Client.UserInterface;
@@ -20,14 +19,12 @@ namespace Content.Client._Mini.Shop;
 public sealed class ShopWindow : DefaultWindow
 {
     private readonly GhostShopSystem _ghost;
-    private readonly AntagTokenUiSystem _antag;
     private readonly DonorPetUiSystem _pets;
     private readonly TabContainer _tabs;
 
-    public ShopWindow(GhostShopSystem ghost, AntagTokenUiSystem antag, DonorPetUiSystem pets)
+    public ShopWindow(GhostShopSystem ghost, DonorPetUiSystem pets)
     {
         _ghost = ghost;
-        _antag = antag;
         _pets = pets;
 
         Title = Loc.GetString("shop-window-title");
@@ -36,7 +33,6 @@ public sealed class ShopWindow : DefaultWindow
         SetSize = new Vector2(1000, 700);
 
         var ghostWindow = ghost.CreateEmbeddedWindow();
-        var antagWindow = antag.CreateEmbeddedWindow();
         var petWindow = pets.CreateEmbeddedWindow();
 
         _tabs = new TabContainer
@@ -47,13 +43,11 @@ public sealed class ShopWindow : DefaultWindow
         Contents.AddChild(_tabs);
 
         AddTab(ghostWindow, "shop-tab-ghosts");
-        AddTab(antagWindow, "shop-tab-antags");
         AddTab(petWindow, "shop-tab-pets");
 
         OnClose += () =>
         {
             _ghost.ReleaseEmbeddedWindow();
-            _antag.ReleaseEmbeddedWindow();
             _pets.ReleaseEmbeddedWindow();
         };
     }
@@ -61,7 +55,6 @@ public sealed class ShopWindow : DefaultWindow
     protected override void Dispose(bool disposing)
     {
         _ghost.ReleaseEmbeddedWindow();
-        _antag.ReleaseEmbeddedWindow();
         _pets.ReleaseEmbeddedWindow();
         base.Dispose(disposing);
     }

@@ -4,7 +4,6 @@
 
 shop-window-title = Магазин
 shop-tab-ghosts = Призраки
-shop-tab-antags = Антагонисты
 shop-tab-pets = Питомцы
 
 donor-pet-window-title = Питомцы

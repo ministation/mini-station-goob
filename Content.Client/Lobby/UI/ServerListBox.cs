@@ -73,7 +73,7 @@ public sealed class ServerListBox : BoxContainer
         };
 
         actionButtonsContainer.AddChild(CreateActionButton(
-            Loc.GetString("server-list-terminal-button"),
+            Loc.GetString("server-list-antagonists-button"),
             CoinAnimatedIcon,
             OpenAntagTokens));
 
