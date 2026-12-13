@@ -5,6 +5,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -13,6 +14,8 @@ ENTRY_RE = re.compile(
     r"^\s*[*-]?\s*(add|remove|tweak|fix|upstream|sponsor)\s*:\s*(.+)$",
     re.I,
 )
+IMAGE_RE = re.compile(r"!\[[^\]]*\]\((https?://[^)\s]+)\)")
+MAX_MEDIA_BYTES = 8 * 1024 * 1024
 
 EMOJI = {
     "add": ":new:",
@@ -100,6 +103,76 @@ def build_payload(date_str: str, pr_url: str, author: str, entries: list, role_i
     }
 
 
+def find_media_url(body: str):
+    for url in IMAGE_RE.findall(body or ""):
+        if "img.shields.io" in url:
+            continue
+        return url
+    return None
+
+
+def fetch_media(url: str, user_agent: str):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": user_agent})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            content_type = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            data = resp.read(MAX_MEDIA_BYTES + 1)
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print(f"Media download failed: {e}", file=sys.stderr)
+        return None
+
+    if not data or len(data) > MAX_MEDIA_BYTES:
+        print("Media is empty or too large; sending changelog without it.", file=sys.stderr)
+        return None
+    if not content_type.startswith("image/"):
+        print(f"Media is not an image ({content_type}); sending changelog without it.", file=sys.stderr)
+        return None
+
+    filename = url.split("?")[0].rstrip("/").rsplit("/", 1)[-1] or "media"
+    filename = re.sub(r"[^A-Za-z0-9._-]", "_", filename)[:100]
+    if "." not in filename:
+        filename += ".png"
+    return data, filename, content_type
+
+
+def post_json(webhook: str, payload_obj: dict, user_agent: str):
+    payload = json.dumps(payload_obj).encode("utf-8")
+    req = urllib.request.Request(
+        webhook,
+        data=payload,
+        headers={"Content-Type": "application/json", "User-Agent": user_agent},
+        method="POST",
+    )
+    urllib.request.urlopen(req, timeout=30)
+
+
+def post_with_media(webhook: str, payload_obj: dict, media, user_agent: str):
+    data, filename, content_type = media
+    boundary = "----MiniStationWebhook" + uuid.uuid4().hex
+    payload = json.dumps(payload_obj).encode("utf-8")
+    body = b"".join(
+        [
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\n\r\n".encode("utf-8"),
+            payload,
+            b"\r\n",
+            (
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"{filename}\"\r\n"
+                f"Content-Type: {content_type}\r\n\r\n"
+            ).encode("utf-8"),
+            data,
+            b"\r\n",
+            f"--{boundary}--\r\n".encode("utf-8"),
+        ]
+    )
+    req = urllib.request.Request(
+        webhook,
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}", "User-Agent": user_agent},
+        method="POST",
+    )
+    urllib.request.urlopen(req, timeout=60)
+
+
 def main():
     body = os.environ.get("PR_BODY", "")
     pr_author = os.environ.get("PR_AUTHOR", "unknown")
@@ -119,19 +192,22 @@ def main():
     role_id = (os.environ.get("NOTIFY_ROLE_ID") or "").strip() or ROLE_PING_DEFAULT
     now = datetime.now(timezone.utc)
     date_str = now.strftime("%d/%m/%y")
-    payload_obj = build_payload(date_str, pr_url, display_author, entries, role_id)
-
-    payload = json.dumps(payload_obj).encode("utf-8")
     repo = os.environ.get("GITHUB_REPOSITORY", "github.com")
     ua = f"MiniStation-ChangelogNotify/1.0 (+https://github.com/{repo})"
-    req = urllib.request.Request(
-        webhook,
-        data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": ua},
-        method="POST",
-    )
+    media = None
+    media_url = find_media_url(body)
+    if media_url:
+        media = fetch_media(media_url, ua)
+
+    payload_obj = build_payload(date_str, pr_url, display_author, entries, role_id)
+    if media is not None:
+        payload_obj["embeds"][0]["image"] = {"url": f"attachment://{media[1]}"}
+
     try:
-        urllib.request.urlopen(req, timeout=30)
+        if media is not None:
+            post_with_media(webhook, payload_obj, media, ua)
+        else:
+            post_json(webhook, payload_obj, ua)
     except urllib.error.HTTPError as e:
         print(e.read().decode("utf-8", errors="replace"), file=sys.stderr)
         raise

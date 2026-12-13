@@ -129,8 +129,15 @@
     drawdepth: Mobs
     sprite: _Mini/DonorPets/anteater.rsi
     layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: icon
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
   - type: DamageStateVisuals
     states:
       Alive:
