@@ -202,6 +202,9 @@ def main():
     payload_obj = build_payload(date_str, pr_url, display_author, entries, role_id)
     if media is not None:
         payload_obj["embeds"][0]["image"] = {"url": f"attachment://{media[1]}"}
+        print(f"Attaching media {media[1]} ({len(media[0])} bytes, {media[2]})")
+    else:
+        print("No media image found in the PR body, sending changelog without an attachment.")
 
     try:
         if media is not None:
