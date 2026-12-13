@@ -59,36 +59,49 @@ public sealed partial class NukeopsRuleComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
     public TimeSpan? WarDeclaredTime;
 
+    // Mini start
     /// <summary>
-    ///     This amount of TC will be given to each nukie
+    ///     Сколько реальных игроков онлайн приходится на одного ядерного оперативника.
     /// </summary>
     [DataField]
-    public int WarTcAmountPerNukie = 40;
-
-    // Goobstation start
-    /// <summary>
-    /// The ratio of players per nuclear operative for war declaration scaling.
-    /// Example: A value of 10 means one operative per 10 players.
-    /// </summary>
-    [DataField]
-    public int WarNukiePlayerRatio = 10;
+    public int OperativePlayerRatio = 10;
 
     /// <summary>
-    /// Additional telecrystals granted per player on the server during war.
-    /// Total bonus is divided by number of operatives.
-    /// Mini: keep war grant flat at WarTcAmountPerNukie (40).
+    ///     Минимальное число оперативников за раунд.
     /// </summary>
     [DataField]
-    public int WarTcPerPlayer = 0;
+    public int MinOperatives = 2;
 
     /// <summary>
-    /// Compensation telecrystals granted per missing nuclear operative.
-    /// Total bonus is divided by number of operatives.
-    /// Mini: keep war grant flat at WarTcAmountPerNukie (40).
+    ///     Максимальное число оперативников за раунд.
     /// </summary>
     [DataField]
-    public int WarTcPerNukieMissing = 0;
-    // Goobstation end
+    public int MaxOperatives = 5;
+
+    /// <summary>
+    ///     Бонус ТК за объявление войны на одного оперативника при WarTcBonusMinPlayers онлайна.
+    /// </summary>
+    [DataField]
+    public int WarTcBonusMin = 20;
+
+    /// <summary>
+    ///     Бонус ТК за объявление войны на одного оперативника при WarTcBonusMaxPlayers онлайна и выше.
+    /// </summary>
+    [DataField]
+    public int WarTcBonusMax = 60;
+
+    /// <summary>
+    ///     Онлайн, при котором бонус за войну начинает расти.
+    /// </summary>
+    [DataField]
+    public int WarTcBonusMinPlayers = 25;
+
+    /// <summary>
+    ///     Онлайн, при котором бонус за войну достигает максимума.
+    /// </summary>
+    [DataField]
+    public int WarTcBonusMaxPlayers = 40;
+    // Mini end
 
     /// <summary>
     ///     Delay between war declaration and nuke ops arrival on station map. Gives crew time to prepare
