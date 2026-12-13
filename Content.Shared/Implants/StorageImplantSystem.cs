@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Linq;
 using Content.Shared.Implants.Components;
 using Content.Shared.Storage;
@@ -30,6 +34,11 @@ public sealed class StorageImplantSystem : EntitySystem
         var contained = storageImplant.ContainedEntities.ToArray();
         foreach (var entity in contained)
         {
+            // Contents of a deleted implant are terminating already and get deleted with it, so ejecting them here
+            // only detaches a terminating entity and logs an engine error.
+            if (Terminating(entity))
+                continue;
+
             _transform.DropNextTo(entity, ent.Owner);
         }
     }
