@@ -100,7 +100,7 @@ public sealed partial class NukeopsRuleComponent : Component
     ///     Онлайн, при котором бонус за войну достигает максимума.
     /// </summary>
     [DataField]
-    public int WarTcBonusMaxPlayers = 40;
+    public int WarTcBonusMaxPlayers = 50;
     // Mini end
 
     /// <summary>

@@ -55,10 +55,12 @@ public sealed class NukeOpsTest
             Assert.That(NukeopsRuleSystem.GetOperativeCount(50, rule), Is.EqualTo(5));
             Assert.That(NukeopsRuleSystem.GetOperativeCount(200, rule), Is.EqualTo(5));
 
-            // Бонус ТК за войну: 20 при 25 онлайна, 60 при 40 и выше.
+            // Бонус ТК за войну: 20 при 25 онлайна, 60 при 50 и выше.
             Assert.That(NukeopsRuleSystem.GetWarTcBonus(10, rule), Is.EqualTo(20));
             Assert.That(NukeopsRuleSystem.GetWarTcBonus(25, rule), Is.EqualTo(20));
-            Assert.That(NukeopsRuleSystem.GetWarTcBonus(40, rule), Is.EqualTo(60));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(30, rule), Is.EqualTo(28));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(40, rule), Is.EqualTo(44));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(50, rule), Is.EqualTo(60));
             Assert.That(NukeopsRuleSystem.GetWarTcBonus(80, rule), Is.EqualTo(60));
         });
     }
