@@ -1,0 +1,94 @@
+light_mode unshaded;
+
+uniform highp float uLayer;
+uniform highp float uBackdropAlpha;
+uniform highp vec3 uBeamColor;
+uniform highp vec3 uBeamCenterColor;
+uniform highp float uBeamExpand;
+uniform highp float uBeamIntensity;
+uniform highp float uBeamCenterY;
+uniform highp float uBeamHalfHeight;
+uniform highp float uShadowAlpha;
+uniform highp float uShadowCenterY;
+uniform highp float uTime;
+uniform highp float uResolutionY;
+
+highp float chanToLinear(highp float c)
+{
+    return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4);
+}
+
+highp vec3 toLinear(highp vec3 srgb)
+{
+    return vec3(chanToLinear(srgb.r), chanToLinear(srgb.g), chanToLinear(srgb.b));
+}
+
+void fragment()
+{
+    highp vec2 uv = vec2(UV.x, 1.0 - UV.y);
+    highp vec3 darkBg = toLinear(vec3(2.0 / 255.0, 3.0 / 255.0, 5.0 / 255.0));
+    highp vec3 outerBg = toLinear(vec3(1.0 / 255.0, 1.0 / 255.0, 3.0 / 255.0));
+    highp float alphaClamp = clamp(uBackdropAlpha, 0.0, 1.0);
+
+    if (uLayer < 0.5)
+    {
+        highp vec2 delta = (uv - vec2(0.5, uBeamCenterY)) * vec2(1.10, 1.32);
+        highp float vignette = smoothstep(0.22, 0.96, length(delta));
+        highp vec3 bg = mix(darkBg, outerBg, vignette);
+        COLOR = vec4(bg, alphaClamp);
+    }
+    else if (uLayer < 1.5)
+    {
+        highp float bottomFade = smoothstep(0.62, 0.80, uv.y);
+        highp float sideFade = smoothstep(0.28, 0.46, abs(uv.x - 0.5));
+        highp float topFade = smoothstep(0.14, 0.02, uv.y);
+        highp float maskAlpha = clamp(max(max(bottomFade, sideFade), topFade), 0.0, 1.0) * alphaClamp;
+        COLOR = vec4(darkBg, maskAlpha);
+    }
+    else
+    {
+        highp float ribbonAlpha = 0.0;
+        highp vec3 ribbonRgb = vec3(0.0);
+
+        if (uBeamIntensity > 0.001 && uBeamExpand > 0.001)
+        {
+            highp float dx = abs(uv.x - 0.5) * 2.0;
+            highp float reach = max(0.001, uBeamExpand * 1.18);
+            highp float sweep = 1.0 - smoothstep(max(0.0, reach - 0.18), reach, dx);
+            highp float edgeFade = pow(1.0 - smoothstep(0.06, 0.99, dx), 1.35);
+            highp float horiz = sweep * edgeFade;
+
+            highp float halfH = max(0.04, uBeamHalfHeight);
+            highp float dy = abs(uv.y - uBeamCenterY);
+            highp float aa = clamp(2.5 / max(1.0, uResolutionY), 0.001, 0.008);
+
+            // Crisp horizontal Among Us band with 2-3px antialiased edge and no white rails.
+            highp float ribbonMask = 1.0 - smoothstep(halfH - aa, halfH + aa, dy);
+            highp float outsideDy = max(0.0, dy - halfH);
+            highp float spill = exp(-outsideDy / (halfH * 1.15)) * 0.17 * (1.0 - ribbonMask) * pow(horiz, 1.15);
+
+            // Subtle living haze shimmer inside the beam and initial impact bloom boost.
+            highp float shimmer = 1.0 + 0.055 * sin(uv.x * 9.0 - uTime * 1.35) * cos(uv.y * 16.0 + uTime * 0.75);
+            highp vec3 baseLin = toLinear(uBeamColor);
+            highp vec3 centerLin = toLinear(uBeamCenterColor);
+            highp float centerWeight = pow(1.0 - smoothstep(0.0, 0.72, dx), 1.4) * (1.0 - 0.35 * clamp(dy / halfH, 0.0, 1.0));
+            highp float bloomBoost = 1.0 + max(0.0, uBeamIntensity - 1.0) * 0.75;
+            highp float intensityScale = clamp(uBeamIntensity, 0.0, 1.22);
+
+            ribbonRgb = mix(baseLin, centerLin, centerWeight) * shimmer * bloomBoost;
+            ribbonAlpha = clamp((ribbonMask * 0.78 + spill) * horiz * intensityScale, 0.0, 0.90);
+        }
+
+        // Ground contact shadow ellipse anchoring the character lineup cleanly to a floor plane.
+        highp float sd = length(vec2((uv.x - 0.5) / 0.47, (uv.y - uShadowCenterY) / 0.034));
+        highp float shadowAlpha = (1.0 - smoothstep(0.15, 1.0, sd)) * 0.85 * clamp(uShadowAlpha, 0.0, 1.0);
+        highp vec3 shadowColor = toLinear(vec3(1.0 / 255.0, 1.0 / 255.0, 2.0 / 255.0));
+
+        highp float outA = shadowAlpha + ribbonAlpha * (1.0 - shadowAlpha);
+        highp vec3 outRgb = outA > 0.0001
+            ? (shadowColor * shadowAlpha + ribbonRgb * ribbonAlpha * (1.0 - shadowAlpha)) / outA
+            : vec3(0.0);
+
+        COLOR = vec4(outRgb, outA * alphaClamp);
+    }
+}

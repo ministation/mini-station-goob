@@ -1,0 +1,86 @@
+- type: Tag
+  id: TypanWarArmory
+
+- type: Tag
+  id: TypanRipleyEquipment
+
+- type: Tag
+  id: DeathRipleyEquipment
+
+- type: Tag
+  id: TypanRipleyLArm
+
+- type: Tag
+  id: TypanRipleyRArm
+
+- type: Tag
+  id: TypanRipleyLLeg
+
+- type: Tag
+  id: TypanRipleyRLeg
+
+- type: Tag
+  id: TypanRipleyCentralControlModule
+
+- type: Tag
+  id: TypanRipleyPeripheralsControlModule
+
+- type: Tag
+  id: Typan
+
+- type: Tag
+  id: TypanBorgLArm
+
+- type: Tag
+  id: TypanBorgRArm
+
+- type: Tag
+  id: TypanBorgLLeg
+
+- type: Tag
+  id: TypanBorgRLeg
+
+- type: Tag
+  id: TypanBorgHead
+
+- type: Tag
+  id: TypanBorgTorso
+
+- type: Tag
+  id: MagazineMiniMachineGunBox
+
+- type: Tag
+  id: CartridgeMinigun
+
+- type: Tag
+  id: DockCentcommERT
+
+- type: Tag
+  id: CartridgeSilverSaint
+
+- type: Tag
+  id: MagazineMagnumAntimaterial
+
+- type: Tag
+  id: CartridgeMagnumAntimaterial
+
+- type: Tag
+  id: CartridgeRifleSaint
+
+- type: Tag
+  id: MagazineRifleSaint
+
+- type: Tag
+  id: LightTube
+
+- type: Tag
+  id: ERTUplinkBlue
+
+- type: Tag
+  id: ERTUplinkRed
+
+- type: Tag
+  id: ERTUplinkGamma
+
+- type: Tag
+  id: ForceRecallEquipment

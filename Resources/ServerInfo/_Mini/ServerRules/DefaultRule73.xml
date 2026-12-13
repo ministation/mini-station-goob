@@ -1,0 +1,12 @@
+﻿<Document>
+  <ColorBox Color="#1C1C2866" OutlineColor="#E2E8F022" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#E2E8F0][head=2]7.3. Отсутствие СБ[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Если СБ и главы отсутствуют, вам разрешено защищать станцию в меру сил. Не превращайте это в самоуправство и массовую охоту на подозреваемых.
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

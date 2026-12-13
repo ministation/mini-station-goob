@@ -1,0 +1,14 @@
+﻿<Document>
+  <ColorBox Color="#1C1C2866" OutlineColor="#E2E8F022" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#E2E8F0][head=2]7.4. Доказательства[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Чтобы считать кого-то антагонистом, необходимо доказательство или свидетельство. Подозрения и слухи не являются основанием для убийства.
+
+        Допрос, арест и передача в СБ предпочтительнее самосуда.
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

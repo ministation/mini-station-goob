@@ -1,0 +1,155 @@
+- type: latheRecipe
+  abstract: true
+  parent: BaseStockPartRecipe
+  id: BaseStockPartRecipeT2
+  materials:
+    Steel: 100
+    Plastic: 50
+    Glass: 50
+
+- type: latheRecipe
+  abstract: true
+  parent: BaseStockPartRecipe
+  id: BaseStockPartRecipeT3
+  materials:
+    Steel: 150
+    Plastic: 75
+    Gold: 50
+    Silver: 25
+
+- type: latheRecipe
+  abstract: true
+  parent: BaseStockPartRecipe
+  id: BaseStockPartRecipeT4
+  materials:
+    Steel: 200
+    Plastic: 100
+    Gold: 75
+    Silver: 50
+    Plasma: 50
+
+# Tier 1
+- type: latheRecipe
+  parent: BaseStockPartRecipe
+  id: CapacitorStockPart
+  result: CapacitorStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipe
+  id: ScanningModuleStockPart
+  result: ScanningModuleStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipe
+  id: MicroServoStockPart
+  result: MicroServoStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipe
+  id: MicroLaserStockPart
+  result: MicroLaserStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipe
+  id: MatterBinStockPart
+  result: MatterBinStockPart
+
+# Tier 2
+- type: latheRecipe
+  parent: BaseStockPartRecipeT2
+  id: AdvancedCapacitorStockPart
+  result: AdvancedCapacitorStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT2
+  id: AdvancedScanningModuleStockPart
+  result: AdvancedScanningModuleStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT2
+  id: NanoServoStockPart
+  result: NanoServoStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT2
+  id: HighPowerMicroLaserStockPart
+  result: HighPowerMicroLaserStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT2
+  id: AdvancedMatterBinStockPart
+  result: AdvancedMatterBinStockPart
+
+- type: latheRecipe
+  id: RapidPartExchanger
+  result: RapidPartExchanger
+  categories:
+  - Parts
+  completetime: 2
+  materials:
+    Steel: 500
+    Glass: 250
+
+# Tier 3
+- type: latheRecipe
+  parent: BaseStockPartRecipeT3
+  id: SuperCapacitorStockPart
+  result: SuperCapacitorStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT3
+  id: PhasicScanningModuleStockPart
+  result: PhasicScanningModuleStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT3
+  id: PicoServoStockPart
+  result: PicoServoStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT3
+  id: UltraHighPowerMicroLaserStockPart
+  result: UltraHighPowerMicroLaserStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT3
+  id: SuperMatterBinStockPart
+  result: SuperMatterBinStockPart
+
+# Tier 4
+- type: latheRecipe
+  parent: BaseStockPartRecipeT4
+  id: TriphasicScanningModuleStockPart
+  result: TriphasicScanningModuleStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT4
+  id: FemtoServoStockPart
+  result: FemtoServoStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT4
+  id: BluespaceCapacitorStockPart
+  result: BluespaceCapacitorStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT4
+  id: QuadUltraMicroLaserStockPart
+  result: QuadUltraMicroLaserStockPart
+
+- type: latheRecipe
+  parent: BaseStockPartRecipeT4
+  id: BluespaceMatterBinStockPart
+  result: BluespaceMatterBinStockPart
+
+- type: latheRecipe
+  id: BluespaceRapidPartExchanger
+  result: BluespaceRapidPartExchanger
+  categories:
+  - Parts
+  completetime: 2
+  materials:
+    Steel: 750
+    Glass: 250
+    Silver: 125
+    BSCrystal: 150

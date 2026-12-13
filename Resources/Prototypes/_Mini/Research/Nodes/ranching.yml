@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# Ранчинг в сервисной ветке R&D, слева от «Гидропоники» (0,10).
+# Требует изучения гидропоники и стоит 7500 очков.
+
+- type: technology
+  id: RanchingTech
+  name: research-technology-ranching-name
+  description: research-technology-ranching-desc
+  icon:
+    sprite: _Mini/Structures/Machines/ranchobjects.rsi
+    state: incubator
+  discipline: Service
+  tier: 2
+  pointCosts:
+  - type: General
+    amount: 7500
+  technologyPrerequisites:
+  - Hydroponics
+  recipeUnlocks:
+  - RanchScanner
+  - RanchIncubator
+  position: -1,10

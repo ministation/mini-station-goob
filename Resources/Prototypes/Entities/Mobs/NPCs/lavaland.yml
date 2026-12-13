@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  name: watcher
+  id: MobWatcherBase
+  parent: [ SimpleSpaceMobBase, FlyingMobBase ]
+  abstract: true
+  description: It's like it's staring right through you.
+  components:
+  - type: WeatherImmune # Lavaland change
+  - type: NpcFactionMember
+    factions:
+    - Lavafauna
+  - type: HTN
+    rootTask:
+      task: SimpleRangedHostileCompound
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Aliens/Lavaland/watcher.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: unshaded
+      shader: unshaded
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.30
+        density: 80
+        mask:
+          - FlyingMobMask
+        layer:
+        - FlyingMobLayer
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: base
+        BaseUnshaded: unshaded
+      Dead:
+        Base: dead
+        BaseUnshaded: dead-unshaded
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      140: Dead
+  - type: Butcherable
+    spawned:
+    - id: DiamondOre1
+    - id: MaterialWatcherWing1
+      maxAmount: 2
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1.65 # Lavaland change // Slightly slower than regular walkspeed, makes it not annoying as fuck to catch
+    baseSprintSpeed: 1.65 # Lavaland change
+  - type: BatteryAmmoProvider
+    proto: WatcherBolt
+    fireCost: 50
+  - type: BatterySelfRecharger
+    autoRechargeRate: 50
+  - type: Battery
+    maxCharge: 1000
+    startingCharge: 1000
+  - type: Gun
+    projectileSpeed: 10 # Goob - allows you to actually dodge the projectiles
+    fireRate: 0.2 # Goob - accounts for damage and also to be less annoying
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+  - type: CombatMode
+  - type: InteractionPopup
+    successChance: 0.3
+    interactSuccessString: petting-success-slimes
+    interactFailureString: petting-failure-generic
+    interactSuccessSound:
+      path: /Audio/Animals/lizard_happy.ogg
+  - type: Fauna # Lavaland Change
+  # Mini: TG watcher gaze, used through the same NPC action hook as the goliath tentacle.
+  - type: NPCUseActionOnTarget
+    actionId: ActionWatcherGaze
+  - type: WatcherGaze
+
+- type: entity
+  id: MobWatcherLavaland
+  parent: MobWatcherBase
+  components:
+  # Mini: crusher trophy, TG gates it on the killing blow being a crusher hit.
+  - type: SpawnLootOnDeath
+    specialTable: !type:AllSelector
+      children:
+      - id: LavalandCrusherTrophyWatcherWing
+    weaponWhitelist:
+      components:
+      - MegafaunaWeaponLooter
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: unshaded
+      shader: unshaded
+      color: red
+  - type: PointLight
+    radius: 1
+    energy: 3
+    color: red
+  - type: Butcherable # Lavaland Change
+    spawned:
+    - id: DiamondOre1 # not unprocessed
+    - id: MaterialWatcherWing1
+      maxAmount: 2
+
+- type: entity
+  id: MobWatcherIcewing
+  parent: MobWatcherBase
+  name: icewing watcher
+  components:
+  # Mini: crusher trophy, TG gates it on the killing blow being a crusher hit.
+  - type: SpawnLootOnDeath
+    specialTable: !type:AllSelector
+      children:
+      - id: LavalandCrusherTrophyIceWing
+    weaponWhitelist:
+      components:
+      - MegafaunaWeaponLooter
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: unshaded
+      shader: unshaded
+      color: deepskyblue
+  - type: PointLight
+    radius: 1
+    energy: 3
+    color: deepskyblue
+  - type: BatteryAmmoProvider
+    proto: WatcherBoltIcewing
+    fireCost: 50
+  - type: WatcherGaze
+    gazeType: Ice
+  - type: Butcherable # Lavaland Change
+    spawned:
+    - id: DiamondOre1 # not unprocessed
+    - id: MaterialWatcherIceWing1
+      maxAmount: 2
+
+- type: entity
+  id: MobWatcherMagmawing
+  parent: MobWatcherBase
+  name: magmawing watcher
+  components:
+  # Mini: crusher trophy, TG gates it on the killing blow being a crusher hit.
+  - type: SpawnLootOnDeath
+    specialTable: !type:AllSelector
+      children:
+      - id: LavalandCrusherTrophyMagmaWing
+    weaponWhitelist:
+      components:
+      - MegafaunaWeaponLooter
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: unshaded
+      shader: unshaded
+      color: orangered
+  - type: PointLight
+    radius: 1
+    energy: 3
+    color: orangered
+  - type: BatteryAmmoProvider
+    proto: WatcherBoltMagmawing
+    fireCost: 50
+  - type: WatcherGaze
+    gazeType: Fire
+  - type: Butcherable # Lavaland Change
+    spawned:
+    - id: DiamondOre1 # not unprocessed
+    - id: MaterialWatcherMagmaWing1
+      maxAmount: 2
+
+- type: entity
+  id: MobWatcherPride
+  parent: MobWatcherBase
+  name: pride watcher
+  suffix: Admeme
+  description: This rare subspecies only appears in June.
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: base
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: unshaded
+      shader: unshaded
+  - type: PointLight
+    radius: 1
+    energy: 3
+  - type: RgbLightController
+    layers: [ 1 ]
+
+- type: entity
+  parent: BaseAction
+  id: ActionWatcherGaze
+  name: Disorienting Gaze
+  description: After a short delay, blind and disorient everyone looking at you.
+  components:
+  - type: Action
+    raiseOnUser: true
+    icon:
+      sprite: Mobs/Aliens/Lavaland/watcher.rsi
+      state: base
+    useDelay: 20
+  - type: TargetAction
+    range: 7
+  - type: EntityTargetAction
+    event: !type:WatcherGazeActionEvent

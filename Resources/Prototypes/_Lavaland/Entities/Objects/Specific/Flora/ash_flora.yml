@@ -1,0 +1,469 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Ash flora ported from TG: code/modules/mining/lavaland/ash_flora.dm
+# Sprites are TG icons/obj/mining_zones/ash_flora.dmi converted to RSI, with the
+# TG random variant choice kept through RandomSprite.
+# Each plant is a Gatherable structure: click with an empty hand to collect the
+# produce, with a 10% bonus chance to also get the matching seed pack.
+
+- type: entity
+  name: fire blossom
+  id: FloraAshFireBlossom
+  parent: BaseLavalandFlora
+  description: An odd flower that grows commonly near bodies of lava.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: fireblossom1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        fireblossom1: ""
+        fireblossom2: ""
+  - type: PointLight
+    color: "#e8b923"
+    radius: 1.5
+    energy: 1.2
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshFireBlossom
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandFireBlossomSeeds
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: glowgrowth colony
+  id: FloraAshGlowgrowth
+  parent: BaseLavalandFlora
+  description: A colony of bioluminescent fungi growing on a hot air vent.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: glowgrowth1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        glowgrowth1: ""
+        glowgrowth2: ""
+        glowgrowth3: ""
+  - type: PointLight
+    color: "#67b6a5"
+    radius: 1.7
+    energy: 1.2
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshGlowgrowthSheet
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandGlowgrowthMycelium
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: inozhakust
+  id: FloraAshInozhakust
+  parent: BaseLavalandFlora
+  description: A plant that looks like roots growing into the sky.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: shrub1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        shrub1: ""
+        shrub2: ""
+        shrub3: ""
+        shrub4: ""
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshInozhakustMash
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandInozhakustSeeds
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: plasma flower
+  id: FloraAshPlasmaFlower
+  parent: BaseLavalandFlora
+  description: Vines surrounding a clustered bunch of plasma flowers.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: plasma_flower1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        plasma_flower1: ""
+        plasma_flower2: ""
+  - type: PointLight
+    color: "#a94ce0"
+    radius: 1.5
+    energy: 1.2
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshPlasmaFlower
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandPlasmaFlowerSeeds
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: podsneyzka flower
+  id: FloraAshPodsneyzka
+  parent: BaseLavalandFlora
+  description: A bunch of flowering podsneyzkas whose roots hunt for decomposing corpses.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: flower1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        flower1: ""
+        flower2: ""
+        flower3: ""
+        flower4: ""
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshPodsneyzkaBunch
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandPodsneyzkaSeeds
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: vahrezjia flowers
+  id: FloraAshVahrezjia
+  parent: BaseLavalandFlora
+  description: Bright blue stalks emerging from purple flowery pods.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: flowerpod1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        flowerpod1: ""
+        flowerpod2: ""
+        flowerpod3: ""
+        flowerpod4: ""
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshVahrezjiaStalks
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandVahrezjiaSeeds
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: drake beet
+  id: FloraAshDrakeBeet
+  parent: BaseLavalandFlora
+  description: A mutated beet that vaguely mimics the appearance of a drake.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: drakebeet1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        drakebeet1: ""
+        drakebeet2: ""
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshDrakeBeet
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: star cacti
+  id: FloraAshStarCacti
+  parent: BaseLavalandFlora
+  description: A spikey, round cluster of prickly star cacti.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: cactus1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        cactus1: ""
+        cactus2: ""
+        cactus3: ""
+        cactus4: ""
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshStarCactus
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandStarCactusSeeds
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: large mushrooms
+  id: FloraAshLargeMushrooms
+  parent: BaseLavalandFlora
+  description: A number of large mushrooms, covered in a faint layer of ash and spores.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: l_mushroom1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        l_mushroom1: ""
+        l_mushroom2: ""
+        l_mushroom3: ""
+        l_mushroom4: ""
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshMushroomShavings
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandPolyporeMycelium
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: leafy mushrooms
+  id: FloraAshLeafyMushrooms
+  parent: BaseLavalandFlora
+  description: A number of mushrooms, each surrounding a greenish sporangium.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: s_mushroom1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        s_mushroom1: ""
+        s_mushroom2: ""
+        s_mushroom3: ""
+        s_mushroom4: ""
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshMushroomLeaf
+          amount: !type:RangeNumberSelector
+            range: 1, 4
+        - id: LavalandPorciniMycelium
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: tall mushrooms
+  id: FloraAshTallMushrooms
+  parent: BaseLavalandFlora
+  description: Several mushrooms with a ring of conks at the midpoint of their stems.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: r_mushroom1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        r_mushroom1: ""
+        r_mushroom2: ""
+        r_mushroom3: ""
+        r_mushroom4: ""
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshMushroomCap
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandInocybeMycelium
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: numerous mushrooms
+  id: FloraAshNumerousMushrooms
+  parent: BaseLavalandFlora
+  description: A large number of mushrooms, some with long fleshy stems. They radiate light.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: t_mushroom1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        t_mushroom1: ""
+        t_mushroom2: ""
+        t_mushroom3: ""
+        t_mushroom4: ""
+  - type: PointLight
+    color: "#d8e08a"
+    radius: 1.5
+    energy: 1.5
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshMushroomStem
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandEmberMycelium
+          prob: 0.1
+  - type: LavalandFloraRegrow
+
+- type: entity
+  name: seraka mushrooms
+  id: FloraAshSeraka
+  parent: BaseLavalandFlora
+  description: A cluster of seraka mushrooms, faintly glowing from within.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Decoration/Flora/Plants/seraka_mushroom.rsi
+    layers:
+    - state: seraka_mushroom1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        seraka_mushroom1: ""
+        seraka_mushroom2: ""
+  - type: PointLight
+    color: "#a4c8ff"
+    radius: 1.5
+    energy: 1.2
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshSerakaCap
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandSerakaMycelium
+          prob: 0.1
+  - type: LavalandFloraRegrow
+    harvestedState: seraka_mushroom1p
+
+- type: entity
+  name: fonarstolbe
+  id: FloraAshFonarstolbe
+  parent: BaseLavalandFlora
+  description: A chemotrophic plant with a lantern-like fruit that faintly lights the ash around it.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Flora/ash_flora.rsi
+    layers:
+    - state: flowerpod1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        flowerpod1: ""
+        flowerpod2: ""
+        flowerpod3: ""
+        flowerpod4: ""
+  - type: PointLight
+    color: "#7fb2ff"
+    radius: 1.7
+    energy: 1.4
+  - type: Gatherable
+    toolWhitelist:
+      components:
+      - Hands
+    loot:
+      All: !type:AllSelector
+        children:
+        - id: FoodAshFonarstolbe
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: LavalandFonarstolbeSeeds
+          prob: 0.1
+  - type: LavalandFloraRegrow

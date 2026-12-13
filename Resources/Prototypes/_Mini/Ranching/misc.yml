@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseEnergyBall
+  id: ThunderCloud
+  name: thunder cloud
+  description: A cloud which has a localized thunder storm inside of it, probably due to chicken magic.
+  components:
+  - type: ChasingWalk
+    minSpeed: 2
+    maxSpeed: 3
+    chasingComponent:
+    - type: LightningTarget
+  - type: Fixtures
+    fixtures:
+      TeslaCollider:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        hard: true
+        restitution: 0.8
+        density: 10
+        mask:
+        - None
+        layer:
+        - None
+  - type: TimedDespawn
+    lifetime: 20
+  - type: Sprite
+    drawdepth: Effects
+    sprite: _Mini/Objects/Misc/thunder-cloud.rsi
+    layers:
+    - state: thundercloud
+      shader: unshaded
+  - type: Electrified
+    requirePower: false
+# Egg effect entity from Trauma, used by the robot chicken ammo provider.
+- type: entity
+  id: EmpPulse
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.8
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - shader: unshaded
+      map: ["enum.EffectLayers.Unshaded"]
+      sprite: Effects/emp.rsi
+      state: emp_pulse
+  - type: EffectVisuals
+  - type: AnimationPlayer
+  - type: EmpOnTrigger
+    range: 5
+    energyConsumption: 50
+    disableDuration: 5
+  - type: TriggerOnSpawn

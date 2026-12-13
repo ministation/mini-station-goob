@@ -1,0 +1,12 @@
+﻿<Document>
+  <ColorBox Color="#2A1A2866" OutlineColor="#C084FC33" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#C084FC][head=2]8.1. Эротическое содержание[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Запрещено распространение рисунков, фанфиков и записей с развратным содержанием на бумаге в игре.
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

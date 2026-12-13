@@ -1,0 +1,136 @@
+- type: entity
+  parent: CrateBaseSecure
+  id: CrateBaseBluespace
+  name: bluespace crate
+  description: A large storage container made of a steel alloy and bluespace crystals.
+  components:
+  - type: CargoSellBlacklist
+  - type: Icon
+    sprite: _CorvaxGoob/Bluespace/Crates/limited_secure.rsi
+  - type: Sprite
+    sprite: _CorvaxGoob/Bluespace/Crates/limited_secure.rsi
+  - type: TriggerOnOpen
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          BluespaceLifeline:
+            min: 1
+            max: 1
+
+- type: entity
+  parent: CrateBaseBluespace
+  id: CrateBluespaceIndustrial
+  name: bluespace industrial crate
+  components:
+  - type: Icon
+    sprite: _CorvaxGoob/Bluespace/Crates/industrial_secure.rsi
+  - type: Sprite
+    sprite: _CorvaxGoob/Bluespace/Crates/industrial_secure.rsi
+  - type: AccessReader
+    access: [["Engineering"]]
+
+- type: entity
+  parent: CrateBaseBluespace
+  id: CrateBluespaceTechnological
+  name: bluespace technological crate
+  components:
+  - type: Icon
+    sprite: _CorvaxGoob/Bluespace/Crates/technological_secure.rsi
+  - type: Sprite
+    sprite: _CorvaxGoob/Bluespace/Crates/technological_secure.rsi
+  - type: AccessReader
+    access: [["Research"]]
+
+- type: entity
+  parent: CrateBaseBluespace
+  id: CrateBluespaceBiological
+  name: bluespace biological crate
+  components:
+  - type: Icon
+    sprite: _CorvaxGoob/Bluespace/Crates/biological_secure.rsi
+  - type: Sprite
+    sprite: _CorvaxGoob/Bluespace/Crates/biological_secure.rsi
+  - type: AccessReader
+    access: [["Medical"], ["Service"]]
+
+- type: entity
+  parent: CrateBaseBluespace
+  id: CrateBluespaceDestruction
+  name: bluespace destruction crate
+  components:
+  - type: Icon
+    sprite: _CorvaxGoob/Bluespace/Crates/destruction_secure.rsi
+  - type: Sprite
+    sprite: _CorvaxGoob/Bluespace/Crates/destruction_secure.rsi
+  - type: AccessReader
+    access: [["Armory"]]
+
+- type: entity
+  parent: CrateBaseBluespace
+  id: CrateBluespaceLimited
+  name: bluespace limited crate
+  components:
+  - type: Icon
+    sprite: _CorvaxGoob/Bluespace/Crates/limited_secure.rsi
+  - type: Sprite
+    sprite: _CorvaxGoob/Bluespace/Crates/limited_secure.rsi
+  - type: AccessReader
+    access: [["Command"]]
+
+- type: entity
+  parent: CratePrivateSecure
+  id: CratePrivateCargoSecure
+  components:
+  - type: AccessReader
+    access: [["Cargo"]]
+
+- type: entity
+  parent: CrateGeneric
+  id: CrateHolographic
+  name: holographic crate
+  components:
+  - type: HologramVisuals
+  - type: TriggerOnSpawn
+  - type: TimerTrigger
+    delay: 300
+  - type: DamageOnTrigger
+    damage:
+      types:
+        Blunt: 5000
+    keysIn:
+    - timer
+  - type: StaticPrice
+    price: 0
+  - type: EntityStorage
+    capacity: 5
+  - type: Construction
+    graph: CrateHolographic
+    node: crateholographic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.29"
+        density: 50
+        mask:
+        - ItemMask
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/stealthoff.ogg
+

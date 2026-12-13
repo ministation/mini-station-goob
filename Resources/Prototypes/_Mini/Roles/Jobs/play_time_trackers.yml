@@ -1,0 +1,83 @@
+- type: playTimeTracker
+  id: JobTypanCommander
+
+- type: playTimeTracker
+  id: JobTypanResearchDirector
+
+- type: playTimeTracker
+  id: JobTypanAtmosTech
+
+- type: playTimeTracker
+  id: JobTypanBotanist
+
+- type: playTimeTracker
+  id: JobTypanCargotech
+
+- type: playTimeTracker
+  id: JobTypanChef
+
+- type: playTimeTracker
+  id: JobTypanMedic
+
+- type: playTimeTracker
+  id: JobTypanScience
+
+- type: playTimeTracker
+  id: JobBorgTypan
+
+- type: playTimeTracker
+  id: JobBorgTypanMedic
+
+- type: playTimeTracker
+  id: JobTypanPatrol
+
+- type: playTimeTracker
+  id: JobTypanTechnician
+
+- type: playTimeTracker
+  id: JobTypanTechnicalOperationsSupervisor
+
+- type: playTimeTracker
+  id: JobERTLeaderAmber
+- type: playTimeTracker
+  id: JobERTLeaderRed
+- type: playTimeTracker
+  id: JobERTLeaderGamma
+- type: playTimeTracker
+  id: JobERTSecurityAmber
+- type: playTimeTracker
+  id: JobERTSecurityRed
+- type: playTimeTracker
+  id: JobERTSecurityGamma
+- type: playTimeTracker
+  id: JobERTMedicalAmber
+- type: playTimeTracker
+  id: JobERTMedicalRed
+- type: playTimeTracker
+  id: JobERTMedicalGamma
+- type: playTimeTracker
+  id: JobERTEngineerAmber
+- type: playTimeTracker
+  id: JobERTEngineerRed
+- type: playTimeTracker
+  id: JobERTEngineerGamma
+- type: playTimeTracker
+  id: JobERTJanitorAmber
+- type: playTimeTracker
+  id: JobERTJanitorRed
+- type: playTimeTracker
+  id: JobERTJanitorGamma
+- type: playTimeTracker
+  id: JobERTJuggernautGamma
+
+- type: playTimeTracker
+  id: JobCBURNLeader
+- type: playTimeTracker
+  id: JobCBURNAgent
+
+- type: playTimeTracker
+  id: JobCentralCommandAdministrator
+- type: playTimeTracker
+  id: JobCentralCommandOfficer
+- type: playTimeTracker
+  id: JobCentralCommandOperator

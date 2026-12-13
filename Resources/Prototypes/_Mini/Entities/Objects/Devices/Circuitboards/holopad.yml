@@ -1,0 +1,13 @@
+- type: entity
+  id: TypanHolopadMachineCircuitboard
+  parent: BaseMachineCircuitboardTypan
+  name: кроваво-красный голопад (машинная плата)
+  description: Печатная плата кроваво-красного голопада.
+  components:
+    - type: MachineBoard
+      prototype: HolopadTypan
+      partRequirements: # Mini: Orion MachineParts
+        Servo: 4
+      stackRequirements:
+        Cable: 4
+        Glass: 2

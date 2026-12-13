@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: ore
+  id: OreBSCrystal
+  oreEntity: MaterialBSCrystal1Unprocessed # Lavaland Change
+  minOreYield: 1
+  maxOreYield: 2
+  oreSprite:
+    sprite: _Mini/Structures/Walls/asteroid_rock.rsi
+    state: rock_bluespace_crystal

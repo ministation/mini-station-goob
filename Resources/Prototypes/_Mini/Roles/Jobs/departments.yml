@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: department
+  id: Typan
+  name: department-Typan
+  description: department-Typan-description
+  color: "#9b2d30"
+  antagObjectiveImmune: true # Mini - Taipan staff must not be antag objective targets
+  roles:
+  - TypanCommander
+  - TypanResearchDirector
+  - TypanTechnicalOperationsSupervisor
+  - TypanPatrol
+  - TypanAtmosTech
+  - TypanMedic
+  - TypanScience
+  - TypanCargotech
+  - TypanChef
+  - TypanBotanist
+
+- type: department
+  id: Typan2
+  name: department-Typan2
+  description: department-Typan-Synt-description
+  color: "#9b2d30"
+  antagObjectiveImmune: true # Mini - Taipan staff must not be antag objective targets
+  roles:
+  - TypanBorg
+
+# Visible CentComm department for character job priorities (ОЦК, ОСО, ОСЩ, ПНТ, помощник).
+- type: department
+  id: CentComm
+  name: department-CentComm
+  description: department-CentComm-description
+  color: "#0c344d"
+  weight: 110
+  antagObjectiveImmune: true # Mini - CentComm staff must not be antag objective targets
+  roles:
+  #- CentralCommandOfficial
+  - BlueshieldOfficer
+  - NanotrasenRepresentative
+  - ChiefCentcom
+  - SpecialOfficer
+  - OperatorCentcom
+  - CentralCommandAssistant
+  - MedicCentcom
+  - SecurityOfficerCentcom
+  - OfficerSpecialAssignments
+
+- type: department
+  id: DSO
+  name: department-DSO
+  description: department-DSO-description
+  color: "#0a5fad"
+  primary: false
+  roles:
+  - SpecialOfficer
+  - CBURN
+  - ERTLeader
+  - ERTChaplain
+  - ERTJanitor
+  - ERTMedical
+  - ERTSecurity
+  - ERTEngineer
+  - DeathSquad
+  editorHidden: true
+  weight: 130

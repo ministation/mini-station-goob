@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Content.Corvax.Interfaces.Shared\Content.Corvax.Interfaces.Shared.csproj" />
+  </ItemGroup>
+  <Import Project="..\..\RobustToolbox\Imports\Server.props" />
+  <Import Project="..\..\RobustToolbox\Imports\Shared.props" />
+  <Import Project="..\..\RobustToolbox\MSBuild\Robust.Properties.targets" />
+</Project>

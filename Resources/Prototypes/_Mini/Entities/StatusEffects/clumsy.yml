@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: StatusEffectBase
+  id: StatusEffectClumsyAll
+  name: clumsy
+  components:
+  - type: ClumsyCatchStatusEffect
+    failDamage:
+      types:
+        Blunt: 1
+  - type: ClumsyDefibStatusEffect
+  - type: ClumsyGunStatusEffect
+    failDamage:
+      types:
+        Blunt: 5
+        Piercing: 4
+        Heat: 3
+  - type: ClumsyInjectorStatusEffect
+  - type: ClumsyVaultStatusEffect
+
+- type: entity
+  parent: [ StatusEffectClumsyAll, MobStatusEffectBase ]
+  id: StatusEffectClumsyClown
+
+- type: entity
+  parent: [ StatusEffectClumsyAll, MobStatusEffectDebuff ]
+  id: StatusEffectClumsyCluwne
+  components:
+  - type: ClumsyCatchStatusEffect
+    clumsyChance: &ChanceCluwne 0.75
+    clumsySound: &SoundCluwneHorn
+      collection: CluwneHorn
+  - type: ClumsyDefibStatusEffect
+    clumsyChance: *ChanceCluwne
+    clumsySound: *SoundCluwneHorn
+  - type: ClumsyGunStatusEffect
+    clumsyChance: *ChanceCluwne
+    clumsySound: *SoundCluwneHorn
+  - type: ClumsyInjectorStatusEffect
+    clumsyChance: *ChanceCluwne
+    clumsySound: *SoundCluwneHorn
+  - type: ClumsyVaultStatusEffect
+    clumsyChance: *ChanceCluwne
+    clumsySound: *SoundCluwneHorn

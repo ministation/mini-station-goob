@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Content.Client.Ghost;
+using Content.Client._Mini.TypanWar;
+using Content.Client.UserInterface.Systems.Gameplay;
+using Content.Client.UserInterface.Systems.Ghost.Widgets;
+using Content.Goobstation.Shared.MisandryBox.Thunderdome;
+using Content.Shared._Mini.TypanWar;
+using Content.Shared.Ghost;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controllers;
+using GhostWarpsResponseEvent = Content.Shared.Ghost.SharedGhostSystem.GhostWarpsResponseEvent;
+
+namespace Content.Client.UserInterface.Systems.Ghost;
+
+// TODO hud refactor BEFORE MERGE fix ghost gui being too far up
+public sealed class GhostUIController : UIController, IOnSystemChanged<GhostSystem>
+{
+    [Dependency] private readonly IEntityManager _entManager = default!;
+    [Dependency] private readonly IEntityNetworkManager _net = default!;
+    [UISystemDependency] private readonly GhostSystem? _system = default;
+
+    private GhostGui? Gui => UIManager.GetActiveUIWidgetOrNull<GhostGui>();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        var gameplayStateLoad = UIManager.GetUIController<GameplayStateLoadController>();
+        gameplayStateLoad.OnScreenLoad += OnScreenLoad;
+        gameplayStateLoad.OnScreenUnload += OnScreenUnload;
+
+        // Goobstation - Thunderdome
+        _entManager.EventBus.SubscribeEvent<ThunderdomePlayerCountEvent>
+            (EventSource.Network, this, OnThunderdomePlayerCount);
+    }
+
+    private void OnScreenLoad()
+    {
+        LoadGui();
+    }
+
+    private void OnScreenUnload()
+    {
+        UnloadGui();
+    }
+
+    public void OnSystemLoaded(GhostSystem system)
+    {
+        system.PlayerRemoved += OnPlayerRemoved;
+        system.PlayerUpdated += OnPlayerUpdated;
+        system.PlayerAttached += OnPlayerAttached;
+        system.PlayerDetached += OnPlayerDetached;
+        system.GhostWarpsResponse += OnWarpsResponse;
+        system.GhostRoleCountUpdated += OnRoleCountUpdated;
+    }
+
+    public void OnSystemUnloaded(GhostSystem system)
+    {
+        system.PlayerRemoved -= OnPlayerRemoved;
+        system.PlayerUpdated -= OnPlayerUpdated;
+        system.PlayerAttached -= OnPlayerAttached;
+        system.PlayerDetached -= OnPlayerDetached;
+        system.GhostWarpsResponse -= OnWarpsResponse;
+        system.GhostRoleCountUpdated -= OnRoleCountUpdated;
+    }
+
+    public void UpdateGui()
+    {
+        if (Gui == null)
+        {
+            return;
+        }
+
+        Gui.Visible = _system?.IsGhost ?? false;
+        Gui.Update(_system?.AvailableGhostRoleCount, _system?.Player?.CanReturnToBody, _system?.Player?.CanTakeGhostRoles, _system?.AvailableImportantGhostRoleCount > 0);
+
+        // Mini-station: Typan war ghost HUD restrictions
+        var war = EntityManager.System<TypanWarUiSystem>();
+        Gui.SetWarModeRestrictions(war.Phase is TypanWarPhase.Pending or TypanWarPhase.Active);
+    }
+
+    private void OnPlayerRemoved(GhostComponent component)
+    {
+        Gui?.Hide();
+    }
+
+    private void OnPlayerUpdated(GhostComponent component)
+    {
+        UpdateGui();
+    }
+
+    private void OnPlayerAttached(GhostComponent component)
+    {
+        if (Gui == null)
+            return;
+
+        Gui.Visible = true;
+        UpdateGui();
+    }
+
+    private void OnPlayerDetached()
+    {
+        Gui?.Hide();
+    }
+
+    private void OnWarpsResponse(GhostWarpsResponseEvent msg)
+    {
+        if (Gui?.TargetWindow is not { } window)
+            return;
+
+        // Mini-station: enriched ghost warp panel (players / places / antagonists).
+        // UpdateWarps сам пересобирает открытую панель — второй Populate только жёг кадры.
+        window.UpdateWarps(msg.Players, msg.Places, msg.Antagonists);
+    }
+
+    private void OnRoleCountUpdated(GhostUpdateGhostRoleCountEvent msg)
+    {
+        UpdateGui();
+    }
+
+    private void OnWarpClicked(NetEntity player)
+    {
+        var msg = new GhostWarpToTargetRequestEvent(player);
+        _net.SendSystemNetworkMessage(msg);
+    }
+
+    public void LoadGui()
+    {
+        if (Gui == null)
+            return;
+
+        Gui.RequestWarpsPressed += RequestWarps;
+        Gui.ReturnToBodyPressed += ReturnToBody;
+        Gui.ReturnToRoundPressed += ReturnToRound; // FREAKY EDIT / Mini
+        Gui.GhostRolesPressed += GhostRolesPressed;
+        Gui.ThunderdomePressed += ThunderdomePressed; // Goobstation - Thunderdome
+        Gui.TargetWindow.WarpClicked += OnWarpClicked;
+
+        UpdateGui();
+    }
+
+    public void UnloadGui()
+    {
+        if (Gui == null)
+            return;
+
+        Gui.RequestWarpsPressed -= RequestWarps;
+        Gui.ReturnToBodyPressed -= ReturnToBody;
+        Gui.ReturnToRoundPressed -= ReturnToRound; // FREAKY EDIT / Mini
+        Gui.GhostRolesPressed -= GhostRolesPressed;
+        Gui.ThunderdomePressed -= ThunderdomePressed; // Goobstation - Thunderdome
+        Gui.TargetWindow.WarpClicked -= OnWarpClicked;
+
+        Gui.Hide();
+    }
+
+    private void ReturnToBody()
+    {
+        _system?.ReturnToBody();
+    }
+
+    private void ReturnToRound() // FREAKY EDIT
+    {
+        _system?.ReturnToRound();
+    }
+
+    private void RequestWarps()
+    {
+        _system?.RequestWarps();
+
+        if (Gui?.TargetWindow is not { } window)
+            return;
+
+        // Открываем до пересборки: Populate рисует уже полученные варпы (если они есть в этой
+        // жизни) и никогда не строит кнопки из списка прошлого раунда — раньше панель успевала
+        // показать старые кнопки, клик по ним уходил на удалённые сущности и «телепорт не работал».
+        window.OpenCentered();
+        window.Populate();
+    }
+
+    private void GhostRolesPressed()
+    {
+        _system?.OpenGhostRoles();
+    }
+
+    // Goobstation - Thunderdome
+    private void ThunderdomePressed()
+    {
+        _net.SendSystemNetworkMessage(new ThunderdomeJoinRequestEvent());
+    }
+
+    private void OnThunderdomePlayerCount(ThunderdomePlayerCountEvent ev)
+    {
+        Gui?.UpdateThunderdome(ev.Count);
+    }
+}

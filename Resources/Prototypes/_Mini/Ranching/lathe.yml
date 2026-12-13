@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# Рецепты протолата, открываются исследованием RanchingTech.
+# Цены в юнитах лата: 100 юнитов = 1 лист материала.
+
+- type: latheRecipePack
+  id: RanchingDynamic
+  recipes:
+  - RanchScanner
+  - RanchIncubator
+
+- type: latheRecipe
+  id: RanchScanner
+  result: RanchScanner
+  completetime: 4
+  materials:
+    Steel: 500   # 5 листов
+    Plastic: 200 # 2 листа
+    Glass: 200   # 2 листа
+
+# id сохранён как RanchIncubator: на него ссылается research node RanchingTech,
+# а плата собирается по апстрим-рецепту BaseCircuitboardRecipe.
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: RanchIncubator
+  result: RanchIncubatorCircuitboard
+  icon:
+    sprite: _Mini/Structures/Machines/ranchobjects.rsi
+    state: incubator

@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Base
+- type: entity
+  parent: MarkerBase
+  id: BaseHierophantShape
+  name: hierophant attack spawner
+  categories: [ HideSpawnMenu, Spawner ]
+  abstract: true
+  components:
+  - type: Sprite
+    state: red
+  - type: ShapeSpawner
+    spawn: LavalandHierophantSquare
+
+# Crosses
+- type: entity
+  parent: BaseHierophantShape
+  id: HierophantShapeBlink
+  name: hierophant attack blink spawner
+  categories: [ HideSpawnMenu, Spawner ]
+  components:
+  - type: ShapeSpawner
+    shape: !type:NestedEntityShape
+      id: BoxFilled
+      size: 3
+
+- type: entity
+  parent: HierophantShapeBlink
+  id: HierophantShapeBlinkSafe
+  name: hierophant attack safe blink spawner
+  categories: [ HideSpawnMenu, Spawner ]
+  components:
+  - type: ShapeSpawner
+    spawn: LavalandHierophantSquareSafe
+
+# TG blink blasts deal 30 burn around both teleport ends.
+- type: entity
+  parent: HierophantShapeBlink
+  id: HierophantShapeBlinkStrong
+  name: hierophant attack strong blink spawner
+  categories: [ HideSpawnMenu, Spawner ]
+  components:
+  - type: ShapeSpawner
+    spawn: LavalandHierophantBlinkSquare
+    shape: !type:NestedEntityShape
+      id: BoxFilled
+      size: 3
+
+# Expanding box
+- type: entity
+  parent: MarkerBase
+  id: HierophantShapeBoxExpanding
+  name: hierophant attack box expanding spawner
+  suffix: Anger
+  categories: [ HideSpawnMenu, Spawner ]
+  components:
+  - type: Sprite
+    state: red
+  - type: ShapeSpawner
+    spawn: LavalandHierophantSquare
+    shape: !type:NestedEntityShape
+      id: BoxHollow
+  - type: ShapeSpawnerCounter
+  - type: AngerShapeSpawner
+    counterRange: 3,7 # TG burst_range: 3 + round(anger * 0.08)
+    periodRange: 0.2,0.7
+    inversePeriod: true
+  - type: ExpandingShapeSpawner
+    counterSize: 1
+
+# Sequence crosses
+- type: entity
+  parent: MarkerBase
+  id: HierophantShapeCrossSequence
+  name: hierophant attack cross sequence spawner
+  suffix: Anger
+  categories: [ HideSpawnMenu, Spawner ]
+  components:
+  - type: Sprite
+    state: red
+  - type: ShapeSpawner
+    spawn: LavalandHierophantSquare
+    shape: !type:GroupEntityShape
+      size: 11
+      children:
+      - id: BishopCross
+      - id: RookCross
+#      - id: QueenCross # TODO expand MobPhases for actions, so it can be "upgraded" to also have a chance to spawn a queen cross.
+#        weight: 0.3
+    # TG beam_range: 5 tiles at zero anger, 11 at max anger.
+    angerSizeRange: 5,11
+  - type: ShapeSpawnerCounter
+  - type: AngerShapeSpawner
+    counterRange: 1,7 # TG cross_counter: 1 + round(anger * 0.12)
+    periodRange: 0.7,1.2
+    inversePeriod: true
+    # TG cross_blast_spam holds blinking = TRUE for the whole series, so the boss cannot attack meanwhile.
+    pauseAi: true
+  - type: ExpandingShapeSpawner

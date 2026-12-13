@@ -1,0 +1,157 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  id: ActionColossusBoltsSpread
+  parent: BaseAction
+  name: Bolt Spread
+  description: Fires a spread of armor-piercing bolts at the target.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    priority: -21
+    useDelay: 2
+    itemIconStyle: NoItem
+  - type: TargetAction
+    checkCanAccess: false
+    range: 30
+  - type: WorldTargetAction
+    event: !type:MegafaunaShotActionEvent
+      projectile: LavalandColossusBolt
+      count: 5
+      spread: 35
+      speed: 18
+      pattern: Cone
+
+- type: entity
+  id: ActionColossusBoltsRing
+  parent: BaseAction
+  name: Bolt Ring
+  description: Fires bolts in all directions.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    priority: -21
+    useDelay: 2
+    itemIconStyle: NoItem
+  - type: TargetAction
+    checkCanAccess: false
+    range: 30
+  - type: WorldTargetAction
+    event: !type:MegafaunaShotActionEvent
+      projectile: LavalandColossusBolt
+      count: 8
+      speed: 14
+      pattern: Ring
+
+- type: entity
+  id: ActionColossusBoltsDirShots
+  parent: BaseAction
+  name: Alternating Shots
+  description: Fires alternating waves of death bolts along the diagonals and the cardinals.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    priority: -21
+    useDelay: 3
+    itemIconStyle: NoItem
+  - type: TargetAction
+    checkCanAccess: false
+    range: 30
+  - type: WorldTargetAction
+    event: !type:MegafaunaVolleyActionEvent
+      projectile: LavalandColossusBolt
+      speed: 14
+      volleys: 4
+      interval: 1
+      patterns:
+      - [45, -45, 135, -135] # diagonals
+      - [0, 90, 180, -90] # cardinals
+
+- type: entity
+  id: ActionColossusBoltsSpiral
+  parent: BaseAction
+  name: Bolt Spiral
+  description: Fires a rotating spiral of bolts.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    priority: -21
+    useDelay: 2
+    itemIconStyle: NoItem
+  - type: TargetAction
+    checkCanAccess: false
+    range: 30
+  - type: WorldTargetAction
+    event: !type:MegafaunaShotActionEvent
+      projectile: LavalandColossusBolt
+      speed: 14
+      pattern: Spiral
+      duration: 3
+      interval: 0.2
+      spinSpeed: 90
+
+- type: entity
+  id: ActionColossusCounterSpiral
+  parent: BaseAction
+  name: Counter Spiral
+  description: Fires two counter-rotating spirals of bolts.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    priority: -21
+    useDelay: 2
+    itemIconStyle: NoItem
+  - type: TargetAction
+    checkCanAccess: false
+    range: 30
+  - type: WorldTargetAction
+    event: !type:MegafaunaShotActionEvent
+      projectile: LavalandColossusBolt
+      speed: 14
+      pattern: Spiral
+      duration: 4
+      interval: 0.18
+      spinSpeed: 120
+      spiralCount: 2
+
+- type: entity
+  id: ActionColossusBoltRain
+  parent: BaseAction
+  name: Bolt Rain
+  description: Blankets the arena with death bolts in random directions.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    priority: -21
+    useDelay: 3
+    itemIconStyle: NoItem
+  - type: TargetAction
+    checkCanAccess: false
+    range: 30
+  - type: WorldTargetAction
+    event: !type:MegafaunaShotActionEvent
+      projectile: LavalandColossusBolt
+      count: 12
+      speed: 12
+      pattern: Random
+
+- type: entity
+  id: ActionColossusBoulderToss
+  parent: BaseAction
+  name: Boulder Toss
+  description: Hurls a boulder that smashes through rock, walls and bones.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    priority: -21
+    useDelay: 4.5
+    itemIconStyle: NoItem
+  - type: TargetAction
+    checkCanAccess: false
+    range: 30
+  - type: WorldTargetAction
+    event: !type:MegafaunaShotActionEvent
+      projectile: LavalandColossusBoulder
+      count: 1
+      speed: 9
+      pattern: Cone

@@ -1,0 +1,16 @@
+﻿<Document>
+  <ColorBox Color="#281C1C55" OutlineColor="#F8717133" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#F87171][head=2]2.1. Самооборона[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Доводить до критического состояния можно лишь в случае, если нападавший пытался убить или серьёзно покалечить вас.
+
+        Преднамеренная нейтрализация, несоразмерное применение силы или добивание не считаются самообороной.
+
+        Добивание лежащего игрока: месть, а не защита. Даже несколько лишних ударов после обезвреживания будут расценены как убийство.
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

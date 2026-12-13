@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: MIT
+
+using Content.Shared.Inventory;
+using Robust.Shared.GameStates;
+
+namespace Content.Shared.Radio.Components;
+
+/// <summary>
+/// This component relays radio messages to the parent entity's chat when equipped.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class HeadsetComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public bool Enabled = true;
+
+    [DataField, AutoNetworkedField]
+    public bool IsEquipped = false;
+
+    [DataField, AutoNetworkedField]
+    public SlotFlags RequiredSlot = SlotFlags.EARS;
+
+    [DataField, AutoNetworkedField]
+    public Color Color = Color.FromHex("#cfcfcf");
+
+    public void CopyColorFrom(HeadsetComponent other)
+    {
+        Color = other.Color;
+    }
+
+    public void ResetColorToDefault()
+    {
+        Color = Color.FromHex("#cfcfcf");
+    }
+}

@@ -1,0 +1,372 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Numerics;
+using Content.Server.Shuttles.Components;
+using Content.Server.Station.Events;
+using Content.Shared.CCVar;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Station.Components;
+using Robust.Shared.Collections;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Random;
+using Robust.Shared.Utility;
+using Timer = Robust.Shared.Timing.Timer;
+
+namespace Content.Server.Shuttles.Systems;
+
+public sealed partial class ShuttleSystem
+{
+    // A grid parked on the station map during preload (cargo shuttle, salvage or trade station)
+    // can cover an escape pod's docking spot, so retry for a while in case it moves away.
+    private const int GridFillDockRetries = 10;
+    private static readonly TimeSpan GridFillDockRetryDelay = TimeSpan.FromSeconds(20);
+
+    private void InitializeGridFills()
+    {
+        SubscribeLocalEvent<GridSpawnComponent, StationPostInitEvent>(OnGridSpawnPostInit);
+        SubscribeLocalEvent<StationCargoShuttleComponent, StationPostInitEvent>(OnCargoSpawnPostInit);
+
+        SubscribeLocalEvent<GridFillComponent, MapInitEvent>(OnGridFillMapInit);
+
+        Subs.CVar(_cfg, CCVars.GridFill, OnGridFillChange);
+    }
+
+    private void OnGridFillChange(bool obj)
+    {
+        // If you're doing this on live then god help you,
+        if (obj)
+        {
+            var query = AllEntityQuery<GridSpawnComponent>();
+
+            while (query.MoveNext(out var uid, out var comp))
+            {
+                GridSpawns(uid, comp);
+            }
+
+            var cargoQuery = AllEntityQuery<StationCargoShuttleComponent>();
+
+            while (cargoQuery.MoveNext(out var uid, out var comp))
+            {
+                CargoSpawn(uid, comp);
+            }
+        }
+    }
+
+    private void OnGridSpawnPostInit(EntityUid uid, GridSpawnComponent component, ref StationPostInitEvent args)
+    {
+        GridSpawns(uid, component);
+    }
+
+    private void OnCargoSpawnPostInit(EntityUid uid, StationCargoShuttleComponent component, ref StationPostInitEvent args)
+    {
+        CargoSpawn(uid, component);
+    }
+
+    private void CargoSpawn(EntityUid uid, StationCargoShuttleComponent component)
+    {
+        if (!_cfg.GetCVar(CCVars.GridFill))
+            return;
+
+        var targetGrid = _station.GetLargestGrid(uid);
+
+        if (targetGrid == null)
+            return;
+
+        _mapSystem.CreateMap(out var mapId);
+
+        if (_loader.TryLoadGrid(mapId, component.Path, out var ent))
+        {
+            var moved = false;
+
+            if (HasComp<ShuttleComponent>(ent))
+                moved = TryFTLProximity(ent.Value, targetGrid.Value);
+
+            // If proximity FTL fails (crowded maps like Aspid with preplaced guest grids),
+            // still reparent onto the station map before the temporary map is deleted.
+            if (!moved)
+            {
+                var targetXform = Transform(targetGrid.Value);
+                if (targetXform.MapUid != null)
+                {
+                    var fallback = new EntityCoordinates(targetGrid.Value, new Vector2(64f, 0f));
+                    _transform.SetCoordinates(ent.Value, fallback);
+                    moved = true;
+                    Log.Warning($"Cargo shuttle FTL proximity failed for {ToPrettyString(uid)}; placed via fallback offset.");
+                }
+            }
+
+            if (moved)
+                _station.AddGridToStation(uid, ent.Value);
+            else
+                Log.Error($"Failed to place cargo shuttle for {ToPrettyString(uid)} from {component.Path}");
+        }
+
+        _mapSystem.DeleteMap(mapId);
+    }
+
+    private bool TryDungeonSpawn(Entity<MapGridComponent?> targetGrid, DungeonSpawnGroup group, out EntityUid spawned)
+    {
+        spawned = EntityUid.Invalid;
+
+        if (!_gridQuery.Resolve(targetGrid.Owner, ref targetGrid.Comp))
+        {
+            return false;
+        }
+
+        var dungeonProtoId = _random.Pick(group.Protos);
+
+        if (!_protoManager.Resolve(dungeonProtoId, out var dungeonProto))
+        {
+            return false;
+        }
+
+        var targetPhysics = _physicsQuery.Comp(targetGrid);
+        var spawnCoords = new EntityCoordinates(targetGrid, targetPhysics.LocalCenter);
+
+        if (group.MinimumDistance > 0f)
+        {
+            var distancePadding = MathF.Max(targetGrid.Comp.LocalAABB.Width, targetGrid.Comp.LocalAABB.Height);
+            spawnCoords = spawnCoords.Offset(_random.NextVector2(distancePadding + group.MinimumDistance, distancePadding + group.MaximumDistance));
+        }
+
+        _mapSystem.CreateMap(out var mapId);
+
+        var spawnedGrid = _mapSystem.CreateGridEntity(mapId);
+
+        _transform.SetMapCoordinates(spawnedGrid, new MapCoordinates(Vector2.Zero, mapId));
+        _dungeon.GenerateDungeon(dungeonProto, spawnedGrid.Owner, spawnedGrid.Comp, Vector2i.Zero, _random.Next(), spawnCoords);
+
+        spawned = spawnedGrid.Owner;
+        return true;
+    }
+
+    private bool TryGridSpawn(EntityUid targetGrid, EntityUid stationUid, MapId mapId, GridSpawnGroup group, out EntityUid spawned)
+    {
+        spawned = EntityUid.Invalid;
+
+        if (group.Paths.Count == 0)
+        {
+            Log.Error($"Found no paths for GridSpawn");
+            return false;
+        }
+
+        var paths = new ValueList<ResPath>();
+
+        // Round-robin so we try to avoid dupes where possible.
+        if (paths.Count == 0)
+        {
+            paths.AddRange(group.Paths);
+            _random.Shuffle(paths);
+        }
+
+        var path = paths[^1];
+        paths.RemoveAt(paths.Count - 1);
+
+        if (_loader.TryLoadGrid(mapId, path, out var grid))
+        {
+            if (HasComp<ShuttleComponent>(grid))
+                TryFTLProximity(grid.Value, targetGrid);
+
+            if (group.NameGrid)
+            {
+                var name = path.FilenameWithoutExtension;
+                _metadata.SetEntityName(grid.Value, name);
+            }
+
+            spawned = grid.Value;
+            return true;
+        }
+
+        Log.Error($"Error loading gridspawn for {ToPrettyString(stationUid)} / {path}");
+        return false;
+    }
+
+    private void GridSpawns(EntityUid uid, GridSpawnComponent component)
+    {
+        if (!_cfg.GetCVar(CCVars.GridFill))
+            return;
+
+        var targetGrid = _station.GetLargestGrid(uid);
+
+        if (targetGrid == null)
+            return;
+
+        // Spawn on a dummy map and try to FTL if possible, otherwise dump it.
+        _mapSystem.CreateMap(out var mapId);
+
+        foreach (var group in component.Groups.Values)
+        {
+            var count = _random.Next(group.MinCount, group.MaxCount + 1);
+
+            for (var i = 0; i < count; i++)
+            {
+                EntityUid spawned;
+
+                switch (group)
+                {
+                    case DungeonSpawnGroup dungeon:
+                        if (!TryDungeonSpawn(targetGrid.Value, dungeon, out spawned))
+                            continue;
+
+                        break;
+                    case GridSpawnGroup grid:
+                        if (!TryGridSpawn(targetGrid.Value, uid, mapId, grid, out spawned))
+                            continue;
+
+                        break;
+                    default:
+                        throw new NotImplementedException();
+                }
+
+                if (_protoManager.Resolve(group.NameDataset, out var dataset))
+                {
+                    _metadata.SetEntityName(spawned, _salvage.GetFTLName(dataset, _random.Next()));
+                }
+
+                if (group.Hide)
+                {
+                    var iffComp = EnsureComp<IFFComponent>(spawned);
+                    iffComp.Flags |= IFFFlags.HideLabel;
+                    Dirty(spawned, iffComp);
+                }
+
+                if (group.StationGrid)
+                {
+                    _station.AddGridToStation(uid, spawned);
+                }
+
+                EntityManager.AddComponents(spawned, group.AddComponents);
+            }
+        }
+
+        _mapSystem.DeleteMap(mapId);
+    }
+
+    private void OnGridFillMapInit(EntityUid uid, GridFillComponent component, MapInitEvent args)
+    {
+        if (!_cfg.GetCVar(CCVars.GridFill))
+            return;
+
+        if (TryFillDock(uid, component) == GridFillDockResult.Blocked)
+            RetryGridFillDock(uid, 0);
+    }
+
+    private void RetryGridFillDock(EntityUid uid, int attempt)
+    {
+        if (attempt >= GridFillDockRetries)
+        {
+            if (TryComp<GridFillComponent>(uid, out var failed))
+                Log.Warning($"Could not dock gridfill shuttle for {ToPrettyString(uid)} / {failed.Path}; the docking spot is occupied.");
+
+            return;
+        }
+
+        Timer.Spawn(GridFillDockRetryDelay, () =>
+        {
+            if (TerminatingOrDeleted(uid) || !TryComp<GridFillComponent>(uid, out var component))
+                return;
+
+            if (TryFillDock(uid, component) == GridFillDockResult.Blocked)
+                RetryGridFillDock(uid, attempt + 1);
+        });
+    }
+
+    /// <summary>
+    /// Loads the configured grid and docks it to the airlock if possible.
+    /// </summary>
+    private GridFillDockResult TryFillDock(EntityUid uid, GridFillComponent component)
+    {
+        if (!TryComp<DockingComponent>(uid, out var dock) ||
+            !TryComp(uid, out TransformComponent? xform) ||
+            xform.GridUid == null)
+        {
+            return GridFillDockResult.Failed;
+        }
+
+        // Spawn on a dummy map and try to dock if possible, otherwise dump it.
+        _mapSystem.CreateMap(out var mapId);
+
+        if (!_loader.TryLoadGrid(mapId, component.Path, out var grid))
+        {
+            Log.Error($"Error loading gridfill grid for {ToPrettyString(uid)} / {component.Path}");
+            _mapSystem.DeleteMap(mapId);
+            return GridFillDockResult.Failed;
+        }
+
+        var result = GridFillDockResult.Blocked;
+        var escape = GetSingleDock(grid.Value);
+
+        if (escape == null)
+        {
+            Log.Error($"Gridfill grid {component.Path} for {ToPrettyString(uid)} has no docking port.");
+            result = GridFillDockResult.Failed;
+        }
+        else
+        {
+            var config = _dockSystem.GetDockingConfig(grid.Value, xform.GridUid.Value, escape.Value.Entity, escape.Value.Component, uid, dock);
+
+            if (config != null)
+            {
+                var shuttleXform = Transform(grid.Value);
+                FTLDock((grid.Value, shuttleXform), config);
+
+                if (TryComp<StationMemberComponent>(xform.GridUid, out var stationMember))
+                {
+                    _station.AddGridToStation(stationMember.Station, grid.Value);
+                }
+
+                result = GridFillDockResult.Docked;
+            }
+        }
+
+        if (result == GridFillDockResult.Docked)
+        {
+            foreach (var compReg in component.AddComponents.Values)
+            {
+                var compType = compReg.Component.GetType();
+
+                if (HasComp(grid.Value, compType))
+                    continue;
+
+                var comp = Factory.GetComponent(compType);
+                AddComp(grid.Value, comp, true);
+            }
+        }
+
+        _mapSystem.DeleteMap(mapId);
+        return result;
+    }
+
+    private enum GridFillDockResult : byte
+    {
+        Docked,
+        /// <summary>
+        /// The grid loaded but its docking spot is currently taken, so a later retry may succeed.
+        /// </summary>
+        Blocked,
+        /// <summary>
+        /// The grid or its docking port is missing, which retrying cannot fix.
+        /// </summary>
+        Failed,
+    }
+
+    private (EntityUid Entity, DockingComponent Component)? GetSingleDock(EntityUid uid)
+    {
+        var dockQuery = GetEntityQuery<DockingComponent>();
+        var xformQuery = GetEntityQuery<TransformComponent>();
+        var xform = xformQuery.GetComponent(uid);
+
+        var rator = xform.ChildEnumerator;
+
+        while (rator.MoveNext(out var child))
+        {
+            if (!dockQuery.TryGetComponent(child, out var dock))
+                continue;
+
+            return (child, dock);
+        }
+
+        return null;
+    }
+}

@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: LicenseRef-MiniStation-1.0 -->
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc fishing-catalog-title}">
+  <BoxContainer Orientation="Vertical"
+                MinSize="640 480"
+                Margin="4"
+                SeparationOverride="4">
+    <LineEdit Name="SearchBar" PlaceHolder="{Loc fishing-catalog-search}" />
+    <BoxContainer Orientation="Horizontal"
+                  HorizontalExpand="True"
+                  VerticalExpand="True"
+                  SeparationOverride="6">
+      <ItemList Name="FishList" MinSize="240 0" VerticalExpand="True" />
+      <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+        <RichTextLabel Name="Details" Text="{Loc fishing-catalog-select}" />
+      </ScrollContainer>
+    </BoxContainer>
+  </BoxContainer>
+</DefaultWindow>

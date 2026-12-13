@@ -1,0 +1,160 @@
+- type: entity
+  parent: BaseItem
+  id: BaseComputerCircuitboardTypan
+  name: консольная плата
+  abstract: true
+  suffix: Тайпан
+  components:
+  - type: ComputerBoard
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/module.rsi
+    state: cpu_syndicate
+  - type: Item
+    storedRotation: -90
+  - type: StaticPrice
+    price: 100
+  - type: PhysicalComposition
+    materialComposition:
+      Glass: 230
+    chemicalComposition:
+      Silicon: 20
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: AnalysisComputerCircuitboardTypan
+  name: аналитическая консоль (консольная плата)
+  description: Консольная плата для аналитической консоли.
+  components:
+  - type: ComputerBoard
+    prototype: MiniComputerAnalysisConsole
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: SurveillanceCameraMonitorCircuitboardTypan
+  name: монитор камер слежения (консольная плата)
+  description: Консольная плата для монитора камер слежения.
+  components:
+  - type: ComputerBoard
+    prototype: MiniComputerSurveillanceCameraMonitor
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: CommsComputerCircuitboardTypan
+  name: консоль связи (консольная плата)
+  description: Консольная плата для консоли связи.
+  components:
+  - type: ComputerBoard
+    prototype: ComputerTypanComms
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: CrewMonitoringComputerCircuitboardTypan
+  name: консоль мониторинга экипажа (консольная плата)
+  description: Консольная плата для консоли мониторинга экипажа.
+  components:
+  - type: ComputerBoard
+    prototype: MiniComputerCrewMonitoring
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: IDComputerCircuitboardTypan
+  name: консоль ID карт (консольная плата)
+  description: Консольная плата для консоли ID карт.
+  components:
+  - type: ComputerBoard
+    prototype: MiniSyndieComputerId
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: IFFConsoleCircuitboardTypan
+  name: консоль системы опознавания (консольная плата)
+  description: Позволяет управлять параметрами системы опознавания судна.
+  components:
+  - type: ComputerBoard
+    prototype: SyndicateComputerIFF
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: ResearchComputerCircuitboardTypan
+  name: исследовательская консоль (консольная плата)
+  description: Консольная плата исследовательской консоли.
+  components:
+  - type: ComputerBoard
+    prototype: MiniComputerResearchAndDevelopment
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: RoboticsConsoleCircuitboardTypan
+  name: консоль управления робототехникой (консольная плата)
+  description: Консольная плата для консоли управления робототехникой.
+  components:
+  - type: ComputerBoard
+    prototype: ComputerTypanRoboticsControl
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: ShuttleConsoleCircuitboardTypan
+  name: консоль управления шаттлом (консольная плата)
+  description: Консольная плата для консоли управления шаттлом Синдиката.
+  components:
+  - type: ComputerBoard
+    prototype: SyndicateComputerShuttle
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: CargoShuttleConsoleCircuitboardTypan
+  name: консоль управления грузовым шаттлом (консольная плата)
+  description: Консольная плата для консоли управления грузовым шаттлом.
+  components:
+  - type: ComputerBoard
+    prototype: MiniComputerShuttleCargo
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: XenobiologyBountyComputerCircuitboardTypan
+  name: консоль ксенобиологии (консольная плата)
+  description: Консольная плата для консоли ксенобиологии.
+  components:
+  - type: ComputerBoard
+    prototype: SyndicateComputerXenobiologyBounty
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: RadarConsoleCircuitboardTypan
+  name: консоль масс-сканера (консольная плата)
+  description: Консольная плата для консоли масс-сканера.
+  components:
+  - type: ComputerBoard
+    prototype: SyndicateComputerRadar
+
+- type: entity
+  parent: BaseComputerCircuitboardTypan
+  id: StationAiUploadCircuitboardTypan
+  name: консоль загрузки ИИ (консольная плата)
+  description: Консольная плата для консоли загрузки ИИ.
+  components:
+  - type: ComputerBoard
+    prototype: MiniStationAiUploadComputer
+
+# R&D Network
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: ResearchServerControlConsoleCircuitboard
+  name: R&D server control console board
+  description: A computer printed circuit board for an R&D server control console.
+  components:
+  - type: Sprite
+    state: cpu_science
+  - type: ComputerBoard
+    prototype: ComputerResearchServerControl
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: ComputerIdCircuitboardCentcom
+  name: centcom computer id board
+  description: A computer printed circuit board for an centcom computer id.
+  components:
+    - type: Sprite
+      state: cpuboard
+    - type: ComputerBoard
+      prototype: CentcomComputerId

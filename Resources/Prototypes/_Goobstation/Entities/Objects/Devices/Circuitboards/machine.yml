@@ -1,0 +1,185 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: RoboticArmCircuitboard
+  name: robotic arm machine board
+  description: A machine printed circuit board for a robotic arm.
+  components:
+  - type: Sprite
+    state: engineering
+  - type: MachineBoard
+    prototype: RoboticArm
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 4
+    stackRequirements:
+      Steel: 6
+      Cable: 5
+    tagRequirements:
+      BorgArm:
+        amount: 2
+        defaultPrototype: LeftArmBorg
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: ConstructorCircuitboard
+  name: constructor machine board
+  description: A machine printed circuit board for a constructor.
+  components:
+  - type: Sprite
+    state: engineering
+  - type: MachineBoard
+    prototype: Constructor
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 5
+    stackRequirements:
+      Steel: 10
+      Cable: 5
+    tagRequirements:
+      BorgArm:
+        amount: 4
+        defaultPrototype: LeftArmBorg
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: StorageBinCircuitboard
+  name: storage bin machine board
+  description: A machine printed circuit board for a storage bin fuck.
+  components:
+  - type: MachineBoard
+    prototype: StorageBin
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 4
+    stackRequirements:
+      Steel: 1
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: InteractorCircuitboard
+  name: interactor machine board
+  description: A machine printed circuit board for an interactor.
+  components:
+  - type: Sprite
+    state: engineering
+  - type: MachineBoard
+    prototype: Interactor
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 4
+    stackRequirements:
+      Plastic: 4
+      Cable: 5
+    tagRequirements:
+      BorgArm:
+        amount: 1
+        defaultPrototype: LeftArmBorg
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: VinylPlayerCircuitboard
+  name: vinyl player machine board
+  description: A machine printed circuit board for a vinyl player.
+  components:
+  - type: Sprite
+    state: service
+  - type: MachineBoard
+    prototype: VinylPlayer
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 1
+    stackRequirements:
+      Steel: 1
+      WoodPlank: 3
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: TapeDeckCircuitboard
+  name: tape deck machine board
+  description: A machine printed circuit board for a tape deck.
+  components:
+  - type: Sprite
+    state: service
+  - type: MachineBoard
+    prototype: TapeDeck
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 2
+    stackRequirements:
+      Plastic: 3
+      WoodPlank: 5
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: StationRadioServerCircuitboard
+  name: station radio server machine board
+  description: A machine printed circuit board for a station radio server.
+  components:
+  - type: Sprite
+    state: service
+  - type: MachineBoard
+    prototype: StationRadioServer
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 1
+    stackRequirements:
+      Steel: 10
+      Plastic: 10
+      Plasma: 5
+      CableHV: 4
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: StationRadioRigCircuitboard
+  name: station radio rig machine board
+  description: A machine printed circuit board for a station radio rig.
+  components:
+  - type: Sprite
+    state: service
+  - type: MachineBoard
+    prototype: StationRadioRig
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 3
+    stackRequirements:
+      Steel: 5
+      Glass: 5
+      Cable: 2
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: StationRadioCircuitboard
+  name: station radio machine board
+  description: A machine printed circuit board for a station radio receiver.
+  components:
+  - type: Sprite
+    state: service
+  - type: MachineBoard
+    prototype: StationRadioReceiver
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 1
+    stackRequirements:
+      Cable: 2
+
+- type: entity
+  id: VirologyServerMachineCircuitboard
+  parent: BaseMachineCircuitboard
+  name: virology server machine board
+  description: A machine printed circuit board for a virology server.
+  components:
+    - type: MachineBoard
+      prototype: VirologyServer
+      stackRequirements:
+        Steel: 1
+        Cable: 2
+
+- type: entity  # Food synthesizer
+  parent: BaseMachineCircuitboard
+  id: ServiceEnergyChemMachineCircuitboard
+  name: energy food synthesizer machine board
+  description: A machine printed circuit board for a energy food synthesizer.
+  components:
+  - type: Sprite
+    state: service
+  - type: MachineBoard
+    prototype: ServiceEnergyChemDispenser
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 3
+    tagRequirements:
+      GlassBeaker:
+        amount: 2
+        defaultPrototype: Beaker

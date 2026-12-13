@@ -1,0 +1,39 @@
+- type: ertShuttle
+  id: RevSupShuttle
+  path: /Maps/_Mini/Shuttles/ERT/red.yml
+
+- type: ertShuttle
+  id: CriticalForceShuttle
+  path: /Maps/_Mini/Shuttles/ERT/deathsquad.yml
+
+- type: ertShuttle
+  id: CburnShuttle
+  path: /Maps/_Mini/Shuttles/ERT/cburn.yml
+
+- type: ertShuttle
+  id: BlueShuttle
+  path: /Maps/_Mini/Shuttles/ERT/blue.yml
+
+- type: ertShuttle
+  id: GammaShuttle
+  path: /Maps/_Mini/Shuttles/ERT/gamma.yml
+
+- type: ertShuttle
+  id: RedShuttle
+  path: /Maps/_Mini/Shuttles/ERT/red.yml
+
+- type: ertShuttle
+  id: CentCommOfficialShuttle
+  path: /Maps/_Mini/Shuttles/ERT/official.yml
+
+- type: ertShuttle
+  id: JanitorsShuttle
+  path: /Maps/_Mini/Shuttles/ERT/janitors.yml
+
+- type: ertShuttle
+  id: EngineersShuttle
+  path: /Maps/_Mini/Shuttles/ERT/engineers.yml
+
+- type: ertShuttle
+  id: SierraShuttle
+  path: /Maps/_Mini/Shuttles/ERT/official.yml

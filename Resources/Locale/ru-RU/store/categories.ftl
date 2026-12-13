@@ -1,0 +1,30 @@
+# Uplink
+store-category-debug = Debug категория
+store-category-debug2 = Debug категория 2
+store-category-weapons = Вооружение
+store-category-ammo = Боеприпасы
+store-category-explosives = Взрывчатка
+store-category-chemicals = Химикаты
+store-category-medicine = Медицина
+store-category-deception = Обман
+store-category-disruption = Саботаж
+store-category-allies = Союзники
+store-category-wearables = Экипировка
+store-category-implants = Импланты
+store-category-job = Работа
+store-category-pointless = Безделушки
+store-category-contractor = Наёмник
+store-category-silicon = Синтетики
+store-category-materials = Материалы
+store-discounted-items = Скидки
+# Revenant
+store-category-abilities = Способности
+# Wizard
+store-caregory-spellbook-offensive = Атакующие заклинания
+store-caregory-spellbook-defensive = Защитные заклинания
+store-caregory-spellbook-utility = Вспомогательные заклинания
+store-caregory-spellbook-equipment = Волшебное снаряжение
+store-caregory-spellbook-events = Заклинания событий
+
+store-category-nukie-delivery = Предложения
+

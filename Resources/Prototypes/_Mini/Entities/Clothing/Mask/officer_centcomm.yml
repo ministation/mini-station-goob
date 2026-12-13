@@ -1,0 +1,10 @@
+- type: entity
+  parent: ClothingMaskGasBlueshield
+  id: ClothingMaskGasSecurityOfficerCentcom
+  name: Centcom security officer's gas mask
+  description: A gas mask with a red visor worn by Central Command security officers.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Mask/officer_centcomm.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Mask/officer_centcomm.rsi

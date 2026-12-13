@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+# factions used by ranch chickens
+
+- type: npcFaction
+  id: Chicken
+  hostile:
+  - SimpleHostile
+  - Mouse
+
+- type: npcFaction
+  id: ChickenTamed
+  hostile:
+  - SimpleHostile
+  - Mouse
+
+- type: npcFaction
+  id: Raptor
+  hostile:
+  - Chicken
+  - ChickenTamed
+  - Mouse
+  - SimpleHostile
+
+- type: npcFaction
+  id: RaptorTamed
+  hostile:
+  - Mouse
+  - SimpleHostile

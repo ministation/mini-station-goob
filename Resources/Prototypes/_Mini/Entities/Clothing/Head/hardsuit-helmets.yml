@@ -1,0 +1,320 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitEngineering
+  id: ClothingHeadHelmetHardsuitTypanAtmosphericsEngineer
+  name: шлем скафандра атмосферного инженера
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_atmospherics.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_atmospherics.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+      head-vox:
+      - state: equipped-head-vox
+      - state: equipped-head-unshaded-vox
+        shader: unshaded
+  - type: PointLight
+    color: "#adffe6"
+  - type: PressureProtection
+    highPressureMultiplier: 0.08
+    lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.005
+    coolingCoefficient: 0.005
+  - type: FireProtection
+    reduction: 0.2
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSalvage
+  id: ClothingHeadHelmetHardsuitTypanCargotech
+  name: шлем скафандра карготехника
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_cargotech.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_cargotech.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+      head-vox:
+      - state: equipped-head-vox
+      - state: equipped-head-unshaded-vox
+        shader: unshaded
+  - type: PointLight
+    color: "#a033ff"
+    radius: 7
+    energy: 3
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitEngineering
+  id: ClothingHeadHelmetHardsuitTypanTechnician
+  name: шлем скафандра ремонтника
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_technician.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_technician.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+      head-vox:
+      - state: equipped-head-vox
+      - state: equipped-head-unshaded-vox
+        shader: unshaded
+  - type: PointLight
+    color: "#ffdbad"
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitBrigmedic
+  id: ClothingHeadHelmetHardsuitTypanParamedic
+  name: шлем скафандра парамедика
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_medical.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_medical.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+      head-vox:
+      - state: equipped-head-vox
+      - state: equipped-head-unshaded-vox
+        shader: unshaded
+  - type: PointLight
+    color: "#00FFFF"
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitTypanPatrol
+  name: шлем скафандра рекрута
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_patrol.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_patrol.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+      head-vox:
+      - state: equipped-head-vox
+      - state: equipped-head-unshaded-vox
+        shader: unshaded
+  - type: PointLight
+    color: "#ffeead"
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurityRed
+  id: ClothingHeadHelmetHardsuitTypanCO
+  name: шлем скафандра офицера телекоммуникаций
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_co.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/typan_co.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+      head-vox:
+      - state: equipped-head-vox
+      - state: equipped-head-unshaded-vox
+        shader: unshaded
+  - type: PointLight
+    color: "#ffeead"
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
+  id: ClothingHeadHelmetHardsuitCentcomSecurity
+  name: centcom officer hardsuit helmet
+  description: A modified riot helmet. Oddly comfortable.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/centcom_security.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/centcom_security.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: PointLight
+    color: "#c4ff99"
+  - type: PressureProtection
+    highPressureMultiplier: 0.525
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+
+- type: entity
+  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
+  id: ClothingHeadHelmetHardsuitCentcomPersonnel
+  name: centcom hardsuit helmet
+  description: '"Made in NanoTrasen" is engraved on the side.'
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/centcom_personnel.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/centcom_personnel.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: PointLight
+    color: "#c4ff99"
+  - type: PressureProtection
+    highPressureMultiplier: 0.525
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+
+- type: entity
+  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
+  id: ClothingHeadHelmetHardsuitChiefCentcom
+  name: commanding officer's hardsuit helmet
+  description: Helmet of the boss of bosses' spacesuit.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/centcom_chief.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/centcom_chief.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: PointLight
+    color: cyan
+    radius: 5
+    energy: 4
+  - type: PressureProtection
+    highPressureMultiplier: 0.525
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.85
+        Heat: 0.85
+
+- type: entity
+  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
+  id: ClothingHeadHelmetHardsuitSpecialOfficer
+  name: special officer's hardsuit helmet
+  description: A cool helmet for a cool head.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/special_officer.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/special_officer.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
+  - type: PointLight
+    color: cyan
+    radius: 5
+    energy: 4
+  - type: PressureProtection
+    highPressureMultiplier: 0.525
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.8
+        Heat: 0.85
+
+- type: entity
+  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
+  id: ClothingHeadHelmetCBURNCommander
+  name: CBURN commander's exosuit helmet
+  description: A pressure resistant and fireproof hood worn by special cleanup units.
+  components:
+  - type: Sprite
+    sprite: _Corvax/Clothing/Head/Hardsuits/cburn.rsi
+  - type: PointLight
+    color: orange
+  - type: PressureProtection
+    highPressureMultiplier: 0.08
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.75

@@ -1,0 +1,519 @@
+- type: entity
+  id: AutolatheTypan
+  parent: [BaseLatheLube, BaseSiloUtilizer]
+  name: автолат
+  suffix: Тайпан
+  description: Производит базовые изделия из металла и стекла. Имеет возможность обрабатывать чертежи для печати по новым рецептам.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/autolathe.rsi
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: unlit
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Machine
+    board: AutolatheMachineCircuitboardTypan
+  - type: MaterialStorage
+    connectToSilo: true
+    whitelist:
+      tags:
+        - Sheet
+        - RawMaterial
+        - Ingot
+        - SheetPlasma
+  - type: ResearchClient
+#   isTypan: true
+  - type: Lathe
+    idleState: icon
+    runningState: building
+    unlitIdleState: unlit
+    unlitRunningState: unlit-building
+    staticPacks:
+    - ToolsStatic
+    - PartsStatic
+    - AtmosStatic
+    - CablesStatic
+    - CargoStatic
+    - BasicChemistryStatic
+    - LightsStatic
+    - ServiceStatic
+    - PowerCellsStatic
+    - TypanElectronicsStatic
+  - type: BlueprintReceiver
+    whitelist:
+      tags:
+      - BlueprintAutolathe
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      blueprint: !type:Container
+  - type: EmptyOnMachineDeconstruct
+    containers:
+    - blueprint
+
+
+- type: entity
+  id: AutolatheHyperConvectionTypan
+  parent: [AutolatheTypan, BaseHyperlathe]
+  name: гиперконвекционный автолат
+  suffix: Тайпан
+  description: Экспериментальный автолат, использующий технологию экстремального нагрева для замедленного, но гораздо более экономичного создания предметов.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/autolathe_hypercon.rsi
+  - type: Machine
+    board: AutolatheHyperConvectionMachineCircuitboardTypan
+  - type: ResearchClient
+#   isTypan: true
+
+- type: entity
+  id: ProtolatheTypan
+  parent: [BaseLatheLube, BaseSiloUtilizer]
+  name: протолат
+  suffix: Тайпан
+  description: Преобразует сырьё в продвинутые предметы.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/protolathe.rsi
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: unlit
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Machine
+    board: ProtolatheMachineCircuitboardTypan
+  - type: MaterialStorage
+    connectToSilo: true
+    whitelist:
+      tags:
+        - Sheet
+        - RawMaterial
+        - Ingot
+        - SheetPlasma
+  - type: ResearchClient
+#   isTypan: true
+  - type: Lathe
+    idleState: icon
+    runningState: building
+    unlitIdleState: unlit
+    unlitRunningState: unlit-building
+    dynamicPacks:
+    - FishingDynamic
+    - PartsDynamic
+    - SyndicateAdvancedTools
+    - TypanHardsuits
+    - ScienceEquipment
+    - ScienceExplosives
+    - TypanScienceClothing
+    - PowerCells
+    - ScienceWeapons
+    - Mining
+    - AtmosTools
+    - EngineeringWeapons
+    - Janitor
+    - Instruments
+    - TypanEquipment
+    - SalvageSecurityWeapons
+    # Mini-start: Orion research unlock wiring (no MiniResearchParity on shared fabs)
+    - PartsDynamic
+    - BasicService
+    - AbductorEngineering
+    - AbductorMedical
+    # Mini-end
+
+
+- type: entity
+  id: ProtolatheHyperConvectionTypan
+  parent: [ProtolatheTypan, BaseHyperlathe]
+  name: гиперконвекционный протолат
+  suffix: Тайпан
+  description: Экспериментальный протолат, использующий технологию экстремального нагрева для замедленного, но гораздо более экономичного создания предметов.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/protolathe_hypercon.rsi
+  - type: Machine
+    board: ProtolatheHyperConvectionMachineCircuitboardTypan
+  - type: ResearchClient
+#   isTypan: true
+
+- type: entity
+  id: CircuitImprinterTypan
+  parent: [BaseLatheLube, BaseSiloUtilizer]
+  name: принтер схем
+  suffix: Тайпан
+  description: Печатает платы для машин.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/circuit_imprinter.rsi
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: unlit
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Machine
+    board: CircuitImprinterMachineCircuitboardTypan
+  - type: ResearchClient
+#   isTypan: true
+  - type: Lathe
+    producingSound: /Audio/Machines/circuitprinter.ogg
+    idleState: icon
+    runningState: building
+    staticPacks:
+    - TypanScienceBoardsStatic
+    - MiniFundamentalScienceStatic
+    - TypanServiceBoardsStatic
+    - TypanCargoBoardsStatic
+    - MedicalBoardsStatic
+    - EngineeringBoardsStatic
+    dynamicPacks:
+    - EngineeringBoards
+    - TypanCargoBoards
+    - MedicalBoards
+    - TypanServiceBoards
+    - TypanScienceBoards
+    - TypanMechBoards
+    - TypanShuttleBoards
+    - SalvageSecurityBoards
+    - SecurityBoards
+    - TypanCloning
+  - type: MaterialStorage
+    connectToSilo: true
+    whitelist:
+      tags:
+        - Sheet
+        - RawMaterial
+        - Ingot
+        - SheetPlasma
+  - type: RequireProjectileTarget
+
+
+- type: entity
+  id: CircuitImprinterHyperConvectionTypan
+  parent: [CircuitImprinterTypan, BaseHyperlathe]
+  name: гиперконвекционный принтер схем
+  suffix: Тайпан
+  description: Экспериментальный принтер схем, использующий технологию экстремального нагрева для замедленного, но гораздо более экономичного создания предметов.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/circuit_imprinter_hypercon.rsi
+  - type: Machine
+    board: CircuitImprinterHyperConvectionMachineCircuitboardTypan
+  - type: ResearchClient
+#   isTypan: true
+
+- type: entity
+  id: ExosuitFabricatorTypan
+  parent: [BaseLatheLube, BaseSiloUtilizer]
+  name: фабрикатор экзокостюмов
+  suffix: Тайпан
+  description: Печатает запчасти для создания робототехники и других механизмов.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/exosuit_fabricator.rsi
+    layers:
+    - state: fab-idle
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: fab-load
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: fab-o
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Machine
+    board: ExosuitFabricatorMachineCircuitboardTypan
+  - type: ResearchClient
+#   isTypan: true
+  - type: Lathe
+    idleState: fab-idle
+    runningState: fab-active
+    staticPacks:
+    - TypanRoboticsStatic
+    - BorgModulesStatic
+    - TypanBorgLimbsStatic
+    dynamicPacks:
+    - Robotics
+    - BorgModules
+    - TypanBorgModulesWeaponry
+    - TypanMech
+  - type: MaterialStorage
+    connectToSilo: true
+    whitelist:
+      tags:
+      - Sheet
+      - RawMaterial
+      - Ingot
+      - SheetPlasma
+
+
+- type: entity
+  parent: BaseLathe
+  id: UniformPrinterTypan
+  name: принтер униформы
+  description: Печать новой или запасной униформы.
+  suffix: Тайпан
+  components:
+  - type: Transform
+    noRot: false
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/uniform_printer.rsi
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+  - type: Machine
+    board: UniformPrinterMachineCircuitboardTypan
+  - type: ResearchClient
+#   isTypan: true
+  - type: Lathe
+    producingSound: /Audio/Machines/uniformprinter.ogg
+    idleState: icon
+    runningState: building
+    staticPacks:
+    - TypanClothing
+    - ClothingSyndie
+    - Ties
+    - Scarves
+    - Carpets
+    - Bedsheets
+    dynamicPacks:
+    - TypanSpecialClothing
+    - TypanArmorVest
+  - type: EmagLatheRecipes
+    emagStaticPacks:
+    - ClothingCentComm
+  - type: MaterialStorage
+    connectToSilo: true
+    whitelist:
+      tags:
+      - Sheet
+      - RawMaterial
+      - Ingot
+      - SheetPlasma
+
+
+- type: entity
+  id: BiofabricatorTypan
+  parent: BaseLathe
+  name: фабрикатор биокубов
+  suffix: Тайпан
+  description: Производит кубы животных, используя биомассу
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Structures/Machines/biofabricator.rsi
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+      color: "#ffaa99"
+    - state: unlit
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+      color: "#ffaaaa"
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+      color: "#ffaaaa"
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Machine
+    board: BiofabricatorMachineCircuitboardTypan
+  - type: MaterialStorage
+    connectToSilo: true
+    ignoreColor: true
+    whitelist:
+      tags:
+        - Sheet
+        - RawMaterial
+        - SheetPlasma
+  - type: ResearchClient
+#   isTypan: true
+  - type: Lathe
+    idleState: icon
+    runningState: building
+    staticPacks:
+    - FriendlyCubesStatic
+    dynamicPacks:
+    - HostileCubesStatic
+
+- type: entity
+  id: MedicalTechFabTypan
+  parent: [BaseLatheLube, BaseSiloUtilizer]
+  name: медицинский техфаб
+  suffix: Тайпан
+  description: Печатает инветнарь для медицинского отсека.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/techfab.rsi
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: med
+    - state: unlit
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: ResearchClient
+#   isTypan: true
+  - type: Lathe
+    idleState: icon
+    runningState: icon
+    staticPacks:
+    - TopicalsStatic
+    - ChemistryStatic
+    - TypanMedicalStatic
+    - RollerBedsStatic
+    - MedicalClothingStatic
+    - EmptyMedkitsStatic
+    - TypanSurgeryStatic
+    dynamicPacks:
+    - Chemistry
+    - TypanMedical
+  - type: Machine
+    board: MedicalTechFabCircuitboardTypan
+
+
+- type: entity
+  id: WeaponryTechFabTypan
+  parent: [BaseLatheLube, BaseSiloUtilizer]
+  name: оружейный техфаб
+  suffix: Тайпан
+  description: Печатает инвентарь для охранного отсека.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/techfab.rsi
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: sec
+    - state: unlit
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Machine
+    board: WeaponryTechFabCircuitboardTypan
+  - type: ResearchClient
+#   isTypan: true
+  - type: Lathe
+    idleState: icon
+    runningState: icon
+    staticPacks:
+    - TypanSecurityEquipmentStatic
+    - SecurityAmmoStatic
+    - TypanAmmoStatic
+    - SecurityWeaponsStatic
+    dynamicPacks:
+    - SalvageSecurityBoards
+    - SalvageSecurityWeapons
+    - SecurityEquipment
+    - SecurityExplosives
+    - SecurityAmmo
+    - SecurityDisablers
+    - TypanPistols
+    - TypanWeapons
+    - TypanEnergyWeapons
+    - TypanMelee
+    - TypanGrenades
+    - TypanLightRifleAmmoResearch
+  - type: MaterialStorage
+    connectToSilo: true
+    whitelist:
+      tags:
+        - Sheet
+        - RawMaterial
+        - Ingot
+        - SheetPlasma
+
+
+- type: entity
+  parent: [OreProcessor, BaseSiloUtilizer]
+  id: OreProcessorTypan
+  name: переработчик руды
+  description: Производит металлические листы и слитки из руды.
+  suffix: Тайпан
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/ore_processor.rsi
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: unlit
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Machine
+    board: OreProcessorMachineCircuitboardTypan
+  - type: MaterialStorage
+    ignoreColor: true
+    ignoreMaterialWhiteList: true
+    connectToSilo: true
+    disconnectSiloOffMap: true
+    disallowOreEjection: false
+    whitelist:
+      tags:
+      - Ore
+  - type: MiningPoints
+  - type: MiningPointsLathe
+  - type: Lathe
+    idleState: icon
+    runningState: building
+    defaultProductionAmount: 10
+    outputToStorage: true
+    staticPacks:
+    - TypanOreSmelting
+    - RGlassSmelting
+
+- type: entity
+  parent: [OreProcessorIndustrial, BaseSiloUtilizer]
+  id: OreProcessorIndustrialTypan
+  name: промышленный переработчик руды
+  description: Переработчик руды, разработанный специально для производства металлов в промышленных масштабах.
+  suffix: Тайпан
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Mini/Structures/Machines/Typan/ore_processor_industrial.rsi
+  - type: Machine
+    board: OreProcessorIndustrialMachineCircuitboardTypan
+  - type: Lathe
+    materialUseMultiplier: 0.75
+    timeMultiplier: 0.5
+    outputToStorage: true
+    staticPacks:
+    - TypanOreSmelting
+    - RGlassSmelting
+    - TypanAdvancedSmelting
+  - type: MiningPoints
+  - type: MiningPointsLathe
+  - type: MaterialStorage
+    connectToSilo: true

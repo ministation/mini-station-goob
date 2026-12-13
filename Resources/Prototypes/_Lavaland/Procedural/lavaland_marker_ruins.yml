@@ -1,0 +1,217 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: lavalandMarkerRuin
+  id: NecropolisGate
+  boundary: 16,16
+  spawnedMarker: LavalandNecropolisGateSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 70
+  maxDistance: 120
+
+- type: lavalandMarkerRuin
+  id: BubblegumLair
+  boundary: 12,12
+  spawnedMarker: LavalandBubblegumLairSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 75
+  maxDistance: 120
+
+- type: lavalandMarkerRuin
+  id: DrakeDen
+  boundary: 12,12
+  spawnedMarker: LavalandDrakeDenSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 75
+  maxDistance: 120
+
+- type: lavalandMarkerRuin
+  id: ColossusArena
+  boundary: 14,14
+  spawnedMarker: LavalandColossusArenaSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 85
+  maxDistance: 120
+
+- type: lavalandMarkerRuin
+  id: BloodDrunkDen
+  boundary: 10,10
+  spawnedMarker: LavalandBloodDrunkDenSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 70
+  maxDistance: 120
+
+- type: lavalandMarkerRuin
+  id: EliteTumor
+  boundary: 10,10
+  spawnedMarker: LavalandEliteTumorSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 65
+  maxDistance: 120
+
+- type: lavalandMarkerRuin
+  id: AshwalkerDen
+  boundary: 12,12
+  spawnedMarker: LavalandAshwalkerDenSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 80
+  maxDistance: 120
+
+- type: lavalandMarkerRuin
+  id: SeedVault
+  boundary: 10,10
+  spawnedMarker: LavalandSeedVaultSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 75
+  maxDistance: 120
+
+- type: lavalandMarkerRuin
+  id: WishgranterShrine
+  boundary: 8,8
+  spawnedMarker: LavalandWishgranterSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 65
+  maxDistance: 120
+
+# The three bosses ported from TG's icemoon/icebox. They live on Lavaland here, farther
+# out than the original five so their big labs do not crowd the near ring.
+- type: lavalandMarkerRuin
+  id: ThingArena
+  boundary: 12,12
+  spawnedMarker: LavalandThingArenaSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 150
+  maxDistance: 215
+
+- type: lavalandMarkerRuin
+  id: WendigoArena
+  boundary: 12,12
+  spawnedMarker: LavalandWendigoArenaSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 170
+  maxDistance: 230
+
+- type: lavalandMarkerRuin
+  id: FrostMinerArena
+  boundary: 12,12
+  spawnedMarker: LavalandFrostMinerArenaSpawner
+  priority: -2
+  guaranteed: true
+  minDistance: 190
+  maxDistance: 250
+
+- type: lavalandMarkerRuin
+  id: OreVent
+  boundary: 8,8
+  spawnedMarker: LavalandOreVentSpawner
+  priority: 0
+  spawnAttempts: 16
+  guaranteed: false
+  minDistance: 75
+
+- type: lavalandMarkerRuin
+  id: MiningCache
+  boundary: 3,3
+  spawnedMarker: LavalandMiningCacheSpawner
+  priority: 0
+  spawnAttempts: 6
+  guaranteed: false
+  minDistance: 75
+
+- type: lavalandMarkerRuin
+  id: CommonRuin5x5
+  boundary: 5,5
+  spawnedMarker: LavalandInteriorRoomMarker
+  priority: 0
+
+- type: lavalandMarkerRuin
+  id: MookVillage
+  boundary: 20,20
+  spawnedMarker: LavalandMookVillageSpawner
+  priority: 0
+  spawnAttempts: 16
+  guaranteed: false
+  minDistance: 100
+
+- type: lavalandMarkerRuin
+  id: WatcherGrave
+  boundary: 15,13
+  spawnedMarker: LavalandWatcherGraveSpawner
+  priority: 0
+  spawnAttempts: 8
+  guaranteed: false
+  minDistance: 90
+
+- type: lavalandMarkerRuin
+  id: Crashsite
+  boundary: 25,25
+  spawnedMarker: LavalandCrashsiteSpawner
+  priority: 0
+  spawnAttempts: 16
+  guaranteed: false
+  minDistance: 100
+
+- type: lavalandMarkerRuin
+  id: ElephantGraveyard
+  boundary: 19,19
+  spawnedMarker: LavalandElephantGraveyardSpawner
+  priority: 0
+  spawnAttempts: 16
+  guaranteed: false
+  minDistance: 90
+
+- type: lavalandMarkerRuin
+  id: SurvivalPod
+  boundary: 10,11
+  spawnedMarker: LavalandSurvivalPodSpawner
+  priority: 0
+  spawnAttempts: 8
+  guaranteed: false
+  minDistance: 75
+
+- type: lavalandMarkerRuin
+  id: SlidingPuzzle
+  boundary: 3,3
+  spawnedMarker: LavalandPuzzleRoomSpawner
+  priority: 0
+  spawnAttempts: 8
+  guaranteed: false
+  minDistance: 75
+
+# TG wave 3 ruins rebuilt by hand in Content.Server/_Lavaland/Ruins.
+- type: lavalandMarkerRuin
+  id: LavaPhonebooth
+  boundary: 3,5
+  spawnedMarker: LavalandLavaPhoneboothSpawner
+  priority: 0
+  spawnAttempts: 8
+  guaranteed: false
+  minDistance: 80
+
+- type: lavalandMarkerRuin
+  id: CultAltar
+  boundary: 15,15
+  spawnedMarker: LavalandCultAltarSpawner
+  priority: 0
+  spawnAttempts: 8
+  guaranteed: false
+  minDistance: 90
+
+- type: lavalandMarkerRuin
+  id: StrongStone
+  boundary: 3,3
+  spawnedMarker: LavalandStrongStoneSpawner
+  priority: 0
+  spawnAttempts: 6
+  guaranteed: false
+  minDistance: 80

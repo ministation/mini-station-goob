@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+// SPDX-FileCopyrightText: 2026 Egorik1
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+using Content.Shared._Mini.CoinShop;
+using Content.Shared._Mini.CustomGhost;
+using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
+using Robust.Client.UserInterface;
+using Robust.Shared.Serialization.TypeSerializers.Implementations;
+using Robust.Shared.Utility;
+
+namespace Content.Client._Mini.CoinShop;
+
+public sealed class CoinShopSystem : EntitySystem
+{
+    [Dependency] private readonly IResourceCache _resourceCache = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
+
+    private CoinShopWindow? _window;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeNetworkEvent<CoinShopStateEvent>(OnShopState);
+    }
+
+    public void OpenShop()
+    {
+        RaiseNetworkEvent(new CoinShopOpenRequestEvent());
+        OpenWindow();
+    }
+
+    public void RequestBuyGhost(string themeId) =>
+        RaiseNetworkEvent(new CoinShopBuyGhostRequestEvent(themeId));
+
+    public void RequestSelectGhost(string? themeId) =>
+        RaiseNetworkEvent(new CoinShopSelectGhostRequestEvent(themeId));
+
+    public Texture? GetGhostIcon(string rsiPath)
+    {
+        // Theme folders are ordinary RSI directories: take one frame instead of the raw png, which
+        // would draw the whole sheet (all directions and animation frames) on the shop card.
+        var path = new ResPath(rsiPath);
+        if (_resourceCache.TryGetResource<RSIResource>(SpriteSpecifierSerializer.TextureRoot / path, out var rsi)
+            && rsi.RSI.TryGetState("animated", out _))
+        {
+            return _sprite.Frame0(new SpriteSpecifier.Rsi(path, "animated"));
+        }
+
+        foreach (var suffix in new[] { "/icon.png", "/animated.png", "/ghost.png" })
+        {
+            if (_resourceCache.TryGetResource<TextureResource>(
+                    new ResPath(CustomGhost.GhostShopSystem.ToTexturePath(rsiPath) + suffix), out var res))
+                return res.Texture;
+        }
+
+        return null;
+    }
+
+    private void OpenWindow()
+    {
+        if (_window is { IsOpen: true })
+            return;
+
+        _window?.Close();
+        _window = new CoinShopWindow(this);
+        _window.OpenCentered();
+    }
+
+    private void OnShopState(CoinShopStateEvent ev)
+    {
+        OpenWindow();
+        _window!.UpdateState(ev);
+    }
+}

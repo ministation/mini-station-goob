@@ -1,0 +1,18 @@
+﻿<Document>
+  <ColorBox Color="#281C1C55" OutlineColor="#F8717133" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#F87171][head=2]Правило 5. Ответственная игра за антагониста[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Цель антагониста: сделать раунд интересным, захватывающим и опасным, но в разумных пределах. Антагонист не обязан убивать всех подряд.
+
+        Обязательно ознакомьтесь с разделом «Правила антагонистов» на вики. Незнание не освобождает от ответственности.
+
+        - [textlink="5.1. Цель «Умереть славной смертью»" link="DefaultRule51"]
+        - [textlink="5.2. Взрывчатка" link="DefaultRule52"]
+        - [textlink="5.3. Отказ от роли" link="DefaultRule53"]
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

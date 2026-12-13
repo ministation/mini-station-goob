@@ -1,0 +1,14 @@
+﻿<Document>
+  <ColorBox Color="#1C1C2866" OutlineColor="#E2E8F022" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#E2E8F0][head=2]7.2. Специальные роли[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Капитан или глава не могут создавать «охотников» вне СБ (например, «Охотник на вампиров»).
+
+        Если хотите охотиться на угрозы, вступите в СБ или дождитесь указаний командования.
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

@@ -1,0 +1,706 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# # ERT
+# ## Leader
+# ### Amber
+# - type: entity
+#   id: RandomHumanoidSpawnerERTLeaderAmber
+#   name: ERT leader amber
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: ertleadereva
+#     - type: RandomMetadata
+#       nameSegments:
+#       - NamesFirstERTLeader
+#       - NamesLastERT
+#       nameFormat: name-format-ert
+#     - type: RandomHumanoidSpawner
+#       settings: ERTLeaderAmber
+
+- type: randomHumanoidSettings
+  id: ERTLeaderAmber
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-op-commander-name
+      description: ghost-role-information-op-commander-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTLeaderAmber
+    - type: Loadout
+      prototypes: [ ERTLeaderGearBlue ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-leader
+
+# ### Red
+# - type: entity
+#   id: RandomHumanoidSpawnerERTLeaderRed
+#   parent: RandomHumanoidSpawnerERTLeaderAmber
+#   name: ERT leader red
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: ertleadereva
+#     - type: RandomHumanoidSpawner
+#       settings: ERTLeaderRed
+
+- type: randomHumanoidSettings
+  id: ERTLeaderRed
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-leader-name
+      description: ghost-role-information-ert-leader-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTLeaderRed
+    - type: Loadout
+      prototypes: [ ERTLeaderGearRedLean ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-leader
+
+# ### Gamma
+# - type: entity
+#   id: RandomHumanoidSpawnerERTLeaderGamma
+#   parent: RandomHumanoidSpawnerERTLeaderAmber
+#   name: ERT leader gamma
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: ertleadereva
+#     - type: RandomHumanoidSpawner
+#       settings: ERTLeaderGamma
+
+- type: randomHumanoidSettings
+  id: ERTLeaderGamma
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-leader-name
+      description: ghost-role-information-ert-leader-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTLeaderGamma
+    - type: Loadout
+      prototypes: [ ERTLeaderGearGammaLean ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-leader
+
+# ### CBURN
+# - type: entity
+#   id: RandomHumanoidSpawnerCBURNLeader
+#   parent: RandomHumanoidSpawnerERTLeaderAmber
+#   name: CBURN leader
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: cburn
+#     - type: RandomHumanoidSpawner
+#       settings: CBURNLeader
+
+- type: randomHumanoidSettings
+  id: CBURNLeader
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-cburn-leader-name
+      description: ghost-role-information-cburn-leader-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: CBURNLeader
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-leader
+    - type: Loadout
+      prototypes: [ CBURNLeaderGear ]
+      roleLoadout: [ RoleSurvivalExtended ]
+
+# ## Security
+# ### Amber
+# - type: entity
+#   id: RandomHumanoidSpawnerERTSecurityAmber
+#   parent: RandomHumanoidSpawnerERTLeaderAmber
+#   name: ERT security amber
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: ertsecurity
+#     - type: RandomMetadata
+#       nameSegments:
+#       - NamesFirstERT
+#       - NamesLastERT
+#       nameFormat: name-format-ert
+#     - type: RandomHumanoidSpawner
+#       settings: ERTSecurityAmber
+
+- type: randomHumanoidSettings
+  id: ERTSecurityAmber
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-op-officer-name
+      description: ghost-role-information-op-officer-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTSecurityAmber
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-officer
+    - type: Loadout
+      prototypes: [ ERTSecurityGearBlue ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+
+# ### Red
+# - type: entity
+#   id: RandomHumanoidSpawnerERTSecurityRed
+#   parent: RandomHumanoidSpawnerERTSecurityAmber
+#   name: ERT security red
+#   components:
+#     - type: RandomHumanoidSpawner
+#       settings: ERTSecurityRed
+
+- type: randomHumanoidSettings
+  id: ERTSecurityRed
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-security-name
+      description: ghost-role-information-ert-security-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTSecurityRed
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-officer
+    - type: Loadout
+      prototypes: [ ERTSecurityGearRedLean ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+
+# ### Gamma
+# - type: entity
+#   id: RandomHumanoidSpawnerERTSecurityGamma
+#   parent: RandomHumanoidSpawnerERTSecurityAmber
+#   name: ERT security gamma
+#   components:
+#     - type: RandomHumanoidSpawner
+#       settings: ERTSecurityGamma
+
+- type: randomHumanoidSettings
+  id: ERTSecurityGamma
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-security-name
+      description: ghost-role-information-ert-security-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTSecurityGamma
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-officer
+    - type: Loadout
+      prototypes: [ ERTSecurityGearGammaLean ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+
+# ## Medical
+# ### Amber
+# - type: entity
+#   id: RandomHumanoidSpawnerERTMedicalAmber
+#   parent: RandomHumanoidSpawnerERTLeaderAmber
+#   name: ERT medic amber
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: ertmedical
+#     - type: RandomMetadata
+#       nameSegments:
+#       - NamesFirstERT
+#       - NamesLastERT
+#       nameFormat: name-format-ert
+#     - type: RandomHumanoidSpawner
+#       settings: ERTMedicalAmber
+
+- type: randomHumanoidSettings
+  id: ERTMedicalAmber
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-op-medic-name
+      description: ghost-role-information-op-medic-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTMedicalAmber
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-corpsman
+    - type: Loadout
+      prototypes: [ ERTMedicalGearBlue ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+
+# ### Red
+# - type: entity
+#   id: RandomHumanoidSpawnerERTMedicalRed
+#   parent: RandomHumanoidSpawnerERTMedicalAmber
+#   name: ERT medic red
+#   components:
+#     - type: RandomHumanoidSpawner
+#       settings: ERTMedicalRed
+
+- type: randomHumanoidSettings
+  id: ERTMedicalRed
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-medical-name
+      description: ghost-role-information-ert-medical-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTMedicalRed
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-corpsman
+    - type: Loadout
+      prototypes: [ ERTMedicalGearRedLean ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+
+# ### Gamma
+# - type: entity
+#   id: RandomHumanoidSpawnerERTMedicalGamma
+#   parent: RandomHumanoidSpawnerERTMedicalAmber
+#   name: ERT medic gamma
+#   components:
+#     - type: RandomHumanoidSpawner
+#       settings: ERTMedicalGamma
+
+- type: randomHumanoidSettings
+  id: ERTMedicalGamma
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-medical-name
+      description: ghost-role-information-ert-medical-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTMedicalGamma
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-corpsman
+    - type: Loadout
+      prototypes: [ ERTMedicalGearGammaLean ]
+      roleLoadout: [ RoleSurvivalMilitaryDouble ]
+
+# ## Janitor
+# ### Amber
+# - type: entity
+#   id: RandomHumanoidSpawnerERTJanitorAmber
+#   parent: RandomHumanoidSpawnerERTLeaderAmber
+#   name: ERT janitor amber
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: ertjanitor
+#     - type: RandomMetadata
+#       nameSegments:
+#       - NamesFirstERT
+#       - NamesLastERT
+#       nameFormat: name-format-ert
+#     - type: RandomHumanoidSpawner
+#       settings: ERTJanitorAmber
+
+- type: randomHumanoidSettings
+  id: ERTJanitorAmber
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-janitor-name
+      description: ghost-role-information-ert-janitor-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTJanitorAmber
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-specialist
+    - type: Loadout
+      prototypes: [ ERTJanitorGear ]
+
+# ### Red
+# - type: entity
+#   id: RandomHumanoidSpawnerERTJanitorRed
+#   parent: RandomHumanoidSpawnerERTJanitorAmber
+#   name: ERT janitor red
+#   components:
+#     - type: RandomHumanoidSpawner
+#       settings: ERTJanitorRed
+
+- type: randomHumanoidSettings
+  id: ERTJanitorRed
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-janitor-name
+      description: ghost-role-information-ert-janitor-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTJanitorRed
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-specialist
+    - type: Loadout
+      prototypes: [ ERTJanitorGearEVA ]
+
+# ### Gamma
+# - type: entity
+#   id: RandomHumanoidSpawnerERTJanitorGamma
+#   parent: RandomHumanoidSpawnerERTJanitorAmber
+#   name: ERT janitor gamma
+#   components:
+#     - type: RandomHumanoidSpawner
+#       settings: ERTJanitorGamma
+
+- type: randomHumanoidSettings
+  id: ERTJanitorGamma
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-janitor-name
+      description: ghost-role-information-ert-janitor-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTJanitorGamma
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-specialist
+    - type: Loadout
+      prototypes: [ ERTJanitorGearEVA ]
+
+# ## Engineer
+# ### Amber
+# - type: entity
+#   id: RandomHumanoidSpawnerERTEngineerAmber
+#   parent: RandomHumanoidSpawnerERTLeaderAmber
+#   name: ERT engineer amber
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: ertengineer
+#     - type: RandomMetadata
+#       nameSegments:
+#       - NamesFirstERT
+#       - NamesLastERT
+#       nameFormat: name-format-ert
+#     - type: RandomHumanoidSpawner
+#       settings: ERTEngineerAmber
+
+- type: randomHumanoidSettings
+  id: ERTEngineerAmber
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-engineer-name
+      description: ghost-role-information-ert-engineer-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTEngineerAmber
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-specialist
+    - type: Loadout
+      prototypes: [ ERTEngineerGear ]
+
+# ### Red
+# - type: entity
+#   id: RandomHumanoidSpawnerERTEngineerRed
+#   parent: RandomHumanoidSpawnerERTEngineerAmber
+#   name: ERT engineer red
+#   components:
+#     - type: RandomHumanoidSpawner
+#       settings: ERTEngineerRed
+
+- type: randomHumanoidSettings
+  id: ERTEngineerRed
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-engineer-name
+      description: ghost-role-information-ert-engineer-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTEngineerRed
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-specialist
+    - type: Loadout
+      prototypes: [ ERTEngineerGearEVA ]
+
+# ### Gamma
+# - type: entity
+#   id: RandomHumanoidSpawnerERTEngineerGamma
+#   parent: RandomHumanoidSpawnerERTEngineerAmber
+#   name: ERT engineer gamma
+#   components:
+#     - type: RandomHumanoidSpawner
+#       settings: ERTEngineerGamma
+
+- type: randomHumanoidSettings
+  id: ERTEngineerGamma
+  parent: EventHumanoidERT
+  components:
+    - type: GhostRole
+      name: ghost-role-information-ert-engineer-name
+      description: ghost-role-information-ert-engineer-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: ERTEngineerGamma
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-specialist
+    - type: Loadout
+      prototypes: [ ERTEngineerGearEVA ]
+
+# ## CBURN Agent
+# - type: entity
+#   id: RandomHumanoidSpawnerCBURNAgent
+#   parent: RandomHumanoidSpawnerCBURNLeader
+#   name: CBURN Agent
+#   components:
+#     - type: Sprite
+#       sprite: Markers/jobs.rsi
+#       state: cburn
+#     - type: RandomMetadata
+#       nameSegments:
+#       - NamesFirstERT
+#       - NamesLastERT
+#       nameFormat: name-format-ert
+#     - type: RandomHumanoidSpawner
+#       settings: CBURNAgent
+
+- type: randomHumanoidSettings
+  id: CBURNAgent
+  parent: CentcommHumanoidERT
+  components:
+    - type: AutoImplant
+      implants: [ FreedomImplant, BluespaceLifelineImplant, RadioImplantCentcomm, NutrimentPumpImplant, StypticStimulatorImplant ]
+    - type: Loadout
+      prototypes: [ CBURNAgentGear ]
+      roleLoadout: [ RoleSurvivalEVA ]
+    - type: GhostRole
+      name: ghost-role-information-cburn-agent-name
+      description: ghost-role-information-cburn-agent-description
+      rules: ghost-role-information-nonantagonist-rules
+      skills: # CorvaxGoob-Skills
+      - All
+      raffle:
+        settings: short
+      job: CBURNAgent
+    - type: RandomMetadata
+      nameSegments:
+      - NamesMilitaryLast
+      nameFormat: name-format-ert-officer
+
+# Color-tier spawners (Blue = Amber jobs)
+
+- type: entity
+  id: RandomHumanoidSpawnerERTLeaderBlue
+  name: OP commander
+  suffix: ERTRole, Blue
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertleadereva
+  - type: RandomHumanoidSpawner
+    settings: ERTLeaderAmber
+
+- type: entity
+  id: RandomHumanoidSpawnerERTSecurityBlue
+  name: OP officer
+  suffix: ERTRole, Blue
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertsecurityeva
+  - type: RandomHumanoidSpawner
+    settings: ERTSecurityAmber
+
+- type: entity
+  id: RandomHumanoidSpawnerERTMedicalBlue
+  name: OP medic
+  suffix: ERTRole, Blue
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertmedicaleva
+  - type: RandomHumanoidSpawner
+    settings: ERTMedicalAmber
+
+- type: entity
+  id: RandomHumanoidSpawnerERTLeaderRedTier
+  name: ERT leader
+  suffix: ERTRole, Red
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertleadereva
+  - type: RandomHumanoidSpawner
+    settings: ERTLeaderRed
+
+- type: entity
+  id: RandomHumanoidSpawnerERTSecurityRedTier
+  name: ERT security
+  suffix: ERTRole, Red
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertsecurityeva
+  - type: RandomHumanoidSpawner
+    settings: ERTSecurityRed
+
+- type: entity
+  id: RandomHumanoidSpawnerERTMedicalRedTier
+  name: ERT medic
+  suffix: ERTRole, Red
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertmedicaleva
+  - type: RandomHumanoidSpawner
+    settings: ERTMedicalRed
+
+- type: entity
+  id: RandomHumanoidSpawnerERTLeaderGammaTier
+  name: ERT leader
+  suffix: ERTRole, Gamma
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertleadereva
+  - type: RandomHumanoidSpawner
+    settings: ERTLeaderGamma
+
+- type: entity
+  id: RandomHumanoidSpawnerERTSecurityGammaTier
+  name: ERT security
+  suffix: ERTRole, Gamma
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertsecurityeva
+  - type: RandomHumanoidSpawner
+    settings: ERTSecurityGamma
+
+- type: entity
+  id: RandomHumanoidSpawnerERTMedicalGammaTier
+  name: ERT medic
+  suffix: ERTRole, Gamma
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertmedicaleva
+  - type: RandomHumanoidSpawner
+    settings: ERTMedicalGamma
+
+- type: randomHumanoidSettings
+  id: ERTJuggernautGamma
+  parent: EventHumanoidERT
+  components:
+  - type: GhostRole
+    name: ghost-role-information-ert-juggernaut-name
+    description: ghost-role-information-ert-juggernaut-description
+    rules: ghost-role-information-nonantagonist-rules
+    skills:
+    - All
+    raffle:
+      settings: short
+    job: ERTJuggernautGamma
+  - type: RandomMetadata
+    nameSegments:
+    - NamesMilitaryLast
+    nameFormat: name-format-ert-officer
+  - type: Loadout
+    prototypes: [ ERTJuggernautGearGamma ]
+    roleLoadout: [ RoleSurvivalMilitaryDouble ]
+  - type: AutoImplant
+    implants: [ FreedomImplant, BluespaceLifelineImplant, RadioImplantCentcomm, RadioImplantDSO, NutrimentPumpImplant, StypticStimulatorImplant, DeathRattleImplantCentcomm, MindShieldImplant ]
+
+- type: entity
+  id: RandomHumanoidSpawnerERTJuggernautGamma
+  name: ERT juggernaut
+  suffix: ERTRole, Gamma
+  components:
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+    state: ertsecurityeva
+  - type: RandomHumanoidSpawner
+    settings: ERTJuggernautGamma

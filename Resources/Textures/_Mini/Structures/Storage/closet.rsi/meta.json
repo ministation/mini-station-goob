@@ -1,0 +1,493 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from tgstation at https://github.com/vgstation-coders/vgstation13/commit/02b9f6894af4419c9f7e699a22c402b086d8067e, edited by andrew_fenriz (discord) for Space Station 14 server Мёртвый Космос; Typan red locker states (tac/typan*) moved from Structures/Storage/closet.rsi; Central Command locker states ported from Space Stories 14 (Central Watch) and resprited into Mini closet style based on Structures/Storage/closet.rsi (resprite all by semkagamez (discord), armory bio_sec brigmedic hos sec and warden resprite by pyfya (discord))",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "atmos"
+    },
+    {
+      "name": "atmos_door"
+    },
+    {
+      "name": "chef"
+    },
+    {
+      "name": "chef_door"
+    },
+    {
+      "name": "door_open"
+    },
+    {
+      "name": "ts"
+    },
+    {
+      "name": "ts_door"
+    },
+    {
+      "name": "eng_secure"
+    },
+    {
+      "name": "eng_secure_door"
+    },
+    {
+      "name": "co"
+    },
+    {
+      "name": "co_door"
+    },
+    {
+      "name": "hydro"
+    },
+    {
+      "name": "hydro_door"
+    },
+    {
+      "name": "locked"
+    },
+    {
+      "name": "med_secure"
+    },
+    {
+      "name": "med_secure_door"
+    },
+    {
+      "name": "mining"
+    },
+    {
+      "name": "mining_door"
+    },
+    {
+      "name": "paramed"
+    },
+    {
+      "name": "paramed_door"
+    },
+    {
+      "name": "rd"
+    },
+    {
+      "name": "rd_door"
+    },
+    {
+      "name": "science"
+    },
+    {
+      "name": "science_door"
+    },
+    {
+      "name": "sec"
+    },
+    {
+      "name": "sec_door"
+    },
+    {
+      "name": "secure"
+    },
+    {
+      "name": "secure_door"
+    },
+    {
+      "name": "generic"
+    },
+    {
+      "name": "generic_door"
+    },
+    {
+      "name": "generic_open"
+    },
+    {
+      "name": "shotgun"
+    },
+    {
+      "name": "shotguncase"
+    },
+    {
+      "name": "shotguncase_door"
+    },
+    {
+      "name": "shotguncase_open"
+    },
+    {
+      "name": "sparking",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "unlocked"
+    },
+    {
+      "name": "welded"
+    },
+    {
+      "name": "tac"
+    },
+    {
+      "name": "tac_door"
+    },
+    {
+      "name": "tac_open"
+    },
+    {
+      "name": "typanatm"
+    },
+    {
+      "name": "typanatm_door"
+    },
+    {
+      "name": "typanatm_open"
+    },
+    {
+      "name": "typancargo"
+    },
+    {
+      "name": "typancargo_door"
+    },
+    {
+      "name": "typancargo_open"
+    },
+    {
+      "name": "typanmed"
+    },
+    {
+      "name": "typanmed_door"
+    },
+    {
+      "name": "typan_sci"
+    },
+    {
+      "name": "typan_sci_door"
+    },
+    {
+      "name": "typanbot"
+    },
+    {
+      "name": "typanbot_door"
+    },
+    {
+      "name": "typansteel"
+    },
+    {
+      "name": "typansteel_door"
+    },
+    {
+      "name": "typansteel_open"
+    },
+    {
+      "name": "typanpatrol"
+    },
+    {
+      "name": "typanpatrol_door"
+    },
+    {
+      "name": "typanpatrol_open"
+    },
+    {
+      "name": "typan_cargo"
+    },
+    {
+      "name": "typants"
+    },
+    {
+      "name": "typants_door"
+    },
+    {
+      "name": "typants_open"
+    },
+    {
+      "name": "typanco"
+    },
+    {
+      "name": "typanco_door"
+    },
+    {
+      "name": "typanco_open"
+    },
+    {
+      "name": "typaneng"
+    },
+    {
+      "name": "typaneng_door"
+    },
+    {
+      "name": "typaneng_open"
+    },
+    {
+      "name": "typanbot_open"
+    },
+    {
+      "name": "typanchef"
+    },
+    {
+      "name": "typanchef_door"
+    },
+    {
+      "name": "typanchef_open"
+    },
+    {
+      "name": "typanmedcab"
+    },
+    {
+      "name": "typanmedcab_door"
+    },
+    {
+      "name": "typanmedcab_open"
+    },
+    {
+      "name": "typanmedic"
+    },
+    {
+      "name": "typanmedic_door"
+    },
+    {
+      "name": "typanmedic_open"
+    },
+    {
+      "name": "typanparamed"
+    },
+    {
+      "name": "typanparamed_door"
+    },
+    {
+      "name": "typanparamed_open"
+    },
+    {
+      "name": "typanchem"
+    },
+    {
+      "name": "typanchem_door"
+    },
+    {
+      "name": "typanchem_open"
+    },
+    {
+      "name": "typan_sci_open"
+    },
+    {
+      "name": "typanrd"
+    },
+    {
+      "name": "typanrd_door"
+    },
+    {
+      "name": "typanrd_open"
+    },
+    {
+      "name": "typanmed_open"
+    },
+    {
+      "name": "sparmory"
+    },
+    {
+      "name": "sparmory_door"
+    },
+    {
+      "name": "sparmory_open"
+    },
+    {
+      "name": "hosofsp"
+    },
+    {
+      "name": "hosofsp_door"
+    },
+    {
+      "name": "hosofsp_open"
+    },
+    {
+      "name": "sp"
+    },
+    {
+      "name": "sp_door"
+    },
+    {
+      "name": "sp_open"
+    },
+    {
+      "name": "guardian"
+    },
+    {
+      "name": "guardian_door"
+    },
+    {
+      "name": "guardian_open"
+    },
+    {
+      "name": "bs"
+    },
+    {
+      "name": "bs_door"
+    },
+    {
+      "name": "bs_open"
+    },
+    {
+      "name": "centcomm"
+    },
+    {
+      "name": "centcomm_door"
+    },
+    {
+      "name": "centcomm_open"
+    },
+    {
+      "name": "operator_door"
+    },
+    {
+      "name": "representative_door"
+    },
+    {
+      "name": "OSA"
+    },
+    {
+      "name": "OSA_door"
+    },
+    {
+      "name": "logist"
+    },
+    {
+      "name": "logist_door"
+    },
+    {
+      "name": "accountant"
+    },
+    {
+      "name": "accountant_door"
+    },
+    {
+      "name": "mediccentcom"
+    },
+    {
+      "name": "mediccentcom_door"
+    },
+    {
+      "name": "engineercentcomm"
+    },
+    {
+      "name": "engineercentcomm_door"
+    },
+    {
+      "name": "workercentcomm"
+    },
+    {
+      "name": "workercentcomm_door"
+    },
+    {
+      "name": "securitycentcomm"
+    },
+    {
+      "name": "securitycentcomm_door"
+    },
+    {
+      "name": "headsecuritycentcomm_door"
+    },
+    {
+      "name": "cos"
+    },
+    {
+      "name": "cos_door"
+    },
+    {
+      "name": "cos_open"
+    },
+    {
+      "name": "emergencyresponseunit"
+    },
+    {
+      "name": "emergencyresponseunit_door"
+    },
+    {
+      "name": "emergencyresponseunit_open"
+    },
+    {
+      "name": "ERTchaplain"
+    },
+    {
+      "name": "ERTchaplain_door"
+    },
+    {
+      "name": "ERTengineer"
+    },
+    {
+      "name": "ERTengineer_door"
+    },
+    {
+      "name": "ERTjanitor"
+    },
+    {
+      "name": "ERTjanitor_door"
+    },
+    {
+      "name": "ERTleader"
+    },
+    {
+      "name": "ERTleader_door"
+    },
+    {
+      "name": "ERTmedic"
+    },
+    {
+      "name": "ERTmedic_door"
+    },
+    {
+      "name": "ERTsecurity"
+    },
+    {
+      "name": "ERTsecurity_door"
+    },
+    {
+      "name": "quarantineservice"
+    },
+    {
+      "name": "quarantineservice_door"
+    },
+    {
+      "name": "quarantineservice_open"
+    },
+    {
+      "name": "quarantineservicecommander"
+    },
+    {
+      "name": "quarantineservicecommander_door"
+    },
+    {
+      "name": "DSO"
+    },
+    {
+      "name": "DSO_door"
+    },
+    {
+      "name": "DSO_open"
+    },
+    {
+      "name": "specialofficer_door"
+    },
+    {
+      "name": "magistrate"
+    },
+    {
+      "name": "magistrate_door"
+    },
+    {
+      "name": "magistrate_open"
+    },
+    {
+      "name": "quadrantmanagement"
+    },
+    {
+      "name": "quadrantmanagement_door"
+    },
+    {
+      "name": "quadrantmanagement_open"
+    }
+  ]
+}

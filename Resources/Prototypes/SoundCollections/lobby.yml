@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: soundCollection
+  id: LobbyMusic
+  files:
+#    - /Audio/Lobby/thunderdome.ogg
+#    - /Audio/Lobby/absconditus.ogg
+#    - /Audio/Lobby/space_asshole.ogg
+#    - /Audio/Lobby/endless_space.ogg
+#    - /Audio/Lobby/singuloose.ogg
+#    - /Audio/Lobby/comet_haley.ogg
+#    - /Audio/Lobby/title2.ogg
+#    - /Audio/Lobby/title3.ogg
+#    - /Audio/Lobby/mod.flip-flap.ogg
+#    - /Audio/Lobby/Spac_Stac.ogg
+#    - /Audio/Lobby/pwmur.ogg
+#    - /Audio/Lobby/lasers_rip_apart_the_bulkhead.ogg
+#    - /Audio/Lobby/every_light_is_blinking_at_once.ogg
+#    - /Audio/Lobby/atomicamnesiammx.ogg
+#    # Goobstation - Custom lobby music
+#    - /Audio/Lobby/skubstep.ogg
+#    - /Audio/Lobby/sneedsfeedandseed.ogg
+#    - /Audio/Lobby/clownalwayswins.ogg
+#    - /Audio/Lobby/clownwmv.ogg
+#    - /Audio/Lobby/dawsonschristian.ogg
+#    - /Audio/Lobby/thewizard.ogg
+#    - /Audio/Lobby/skubstub.ogg
+#    - /Audio/Lobby/space_radiation.ogg
+#    - /Audio/Lobby/redsun.ogg
+#    - /Audio/Lobby/chollima.ogg
+#    - /Audio/Lobby/monument.ogg
+#    - /Audio/Lobby/marhaba.ogg
+#    - /Audio/Lobby/the_future_soon.ogg
+#    - /Audio/Lobby/horn.ogg
+#    # Mini - Custom lobby music. Выключена на время сезонных ротаций лобби (см. ниже).
+#    - /Audio/_Mini/Lobby/komarovo.ogg
+#    - /Audio/_Mini/Lobby/tom_tom.ogg
+#    - /Audio/_Mini/Lobby/xed_eyes.ogg
+#    - /Audio/_Mini/Lobby/tancy.ogg
+#    - /Audio/_Mini/Lobby/metamorphosis.ogg
+#    - /Audio/_Mini/Lobby/batarei.ogg
+#    - /Audio/_Mini/Lobby/dispozal_unit.ogg
+#    - /Audio/_Mini/Lobby/dead_blonde.ogg
+#    # Mini - Halloween lobby rotation. Выключена до Хэллоуина: тогда раскомментировать вместо обычной музыки.
+#    - /Audio/_Mini/Lobby/spooky_skeletons.ogg
+#    - /Audio/_Mini/Lobby/danse_macabre.ogg
+#    - /Audio/_Mini/Lobby/hall_of_the_mountain_king.ogg
+#    - /Audio/_Mini/Lobby/toccata_fugue.ogg
+#    - /Audio/_Mini/Lobby/night_on_bald_mountain.ogg
+#    - /Audio/_Mini/Lobby/funeral_marionette.ogg
+#    - /Audio/_Mini/Lobby/sugar_plum_fairy.ogg
+#    - /Audio/_Mini/Lobby/spook_box.ogg
+#    - /Audio/_Mini/Lobby/pop_goes_the_weasel.ogg
+    # Mini - Сезонная ротация лобби Лавалэнда (ад и лава). Выключена на время новогодней ротации.
+#    - /Audio/_Mini/Lobby/volatile_reaction.ogg
+#    - /Audio/_Mini/Lobby/devastation_and_revenge.ogg
+#    - /Audio/_Mini/Lobby/crusade.ogg
+#    - /Audio/_Mini/Lobby/five_armies.ogg
+#    - /Audio/_Mini/Lobby/clash_defiant.ogg
+#    - /Audio/_Mini/Lobby/impact_lento.ogg
+#    - /Audio/_Mini/Lobby/rynos_theme.ogg
+#    - /Audio/_Mini/Lobby/killers.ogg
+#    - /Audio/_Mini/Lobby/curse_of_the_scarab.ogg
+    # Mini - Новогодняя ротация лобби. После сезона вернуть обычную музыку.
+    - /Audio/_Mini/Lobby/disco_avaria_new_year.ogg
+    - /Audio/_Mini/Lobby/jingle_bells.ogg
+    - /Audio/_Mini/Lobby/deck_the_halls.ogg
+    - /Audio/_Mini/Lobby/we_wish_you_a_merry_christmas.ogg
+    - /Audio/_Mini/Lobby/o_christmas_tree.ogg
+    - /Audio/_Mini/Lobby/silent_night.ogg
+    - /Audio/_Mini/Lobby/angels_we_have_heard.ogg
+    - /Audio/_Mini/Lobby/auld_lang_syne.ogg
+
+    # Goobmas
+    - /Audio/_Goobstation/Lobby/jingle_smells.ogg
+    - /Audio/_Goobstation/Lobby/secway_bells.ogg
+    - /Audio/_Goobstation/Lobby/rocking_around.ogg
+    - /Audio/_Goobstation/Lobby/robot_holiday.ogg
+    - /Audio/_Goobstation/Lobby/miniscule_christmas.ogg
+    - /Audio/_Goobstation/Lobby/are_they_clueless_about_christmas.ogg

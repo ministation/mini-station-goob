@@ -1,0 +1,14 @@
+﻿<Document>
+  <ColorBox Color="#281C1C55" OutlineColor="#F8717133" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#F87171][head=2]5.3. Отказ от роли[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Если вы не хотите играть за важную роль в раунде (глава отдела или антагонист) или вам нужно уйти, используйте АХелп для передачи роли.
+
+        Не бросайте роль молча и не выходите в Ghost без предупреждения администрации.
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

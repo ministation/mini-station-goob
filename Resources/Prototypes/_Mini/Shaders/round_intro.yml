@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: shader
+  id: MiniRoundIntroBackdrop
+  kind: source
+  path: "/Textures/_Mini/Shaders/round_intro_backdrop.swsl"

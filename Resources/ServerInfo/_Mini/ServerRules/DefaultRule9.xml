@@ -1,0 +1,15 @@
+﻿<Document>
+  <ColorBox Color="#1C1C2866" OutlineColor="#E2E8F022" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#E2E8F0][head=2]Правило 9. Нечестная игра[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Запрещены любые формы читерства и эксплуатации системы.
+
+        - [textlink="9.1. Экономика" link="DefaultRule91"]
+        - [textlink="9.2. Читы и баги" link="DefaultRule92"]
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

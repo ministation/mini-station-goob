@@ -1,0 +1,203 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: ertTeam
+  id: Cburn
+  name: РХБЗ
+  startAnnouncement: station-event-response-team-arrival-cburn
+  startAudio:
+    path: /Audio/_Mini/Announcements/ERT/spawn.ogg
+  description:
+    Специализированный отряд радиационной, химической и биологической зомби защиты
+    NanoTrasen. Предназначен для локализации утечек опасных веществ,
+    биологических угроз, а также проведения дезинфекции и эвакуации персонала
+    в условиях заражения.
+    6 бойцов РХБЗЗ прибывают на шаттле РХБЗЗ, который оснащён
+    всем необходимым оборудованием для выполнения их миссии.
+    Время прибытия отряда от 10 до 15 минут.
+  sender: ert-responce-cso-sender
+  rule: SpawnCburnShuttle
+  cooldown:
+    min: 15m
+    max: 15m
+  spawnWindow:
+    min: 10m
+    max: 15m
+  price: 4
+  codeBlackList:
+  - gamma
+  spawns:
+    - id: RandomHumanoidSpawnerCBURNUnit
+      amount: 6
+
+- type: ertTeam
+  id: Chaplains
+  name: ОБР экзорцистов
+  startAnnouncement: station-event-response-team-arrival
+  startAudio:
+    path: /Audio/_Mini/Announcements/ERT/spawn.ogg
+  description:
+    Элитный духовный отряд NanoTrasen, специализирующийся на борьбе с космическим культом,
+    оккультными угрозами и нематериальными сущностями. Эти священники прошли специальную
+    подготовку по обнаружению и нейтрализации культистской активности, очищению скверны
+    и защите экипажа от тлетворного влияния Нар-Си, Космобога и Ратвара.
+    Отряд состоит из четырёх священников ОБР, вооружённых благословлённым
+    оружием, кропилами и святой водой. Каждый член отряда владеет искусством
+    изгнания демонов, распознавания культистских символов и проведения экстренных обрядов очищения.
+
+    Время прибытия отряда от 5 до 10 минут. При вызове этого отряда все члены экипажа получают
+    временную защиту от ментальных атак культа.
+  rule: SpawnRedShuttle
+  cooldown:
+    min: 15m
+    max: 15m
+  spawnWindow:
+    min: 5m
+    max: 10m
+  price: 6
+  spawns:
+    - id: RandomHumanoidSpawnerERTChaplainEVA
+      amount: 4
+
+- type: ertTeam
+  id: Blue
+  name: "ОП: отряд поддержки"
+  startAnnouncement: station-event-response-team-arrival
+  startAudio:
+    path: /Audio/_Mini/Announcements/ERT/spawn.ogg
+  description:
+    Отряд поддержки (ОП) NanoTrasen, предназначенный для
+    проведения разведывательных операций и оказания поддержки силам
+    Службы Безопасности в борьбе с незначительными угрозами, в случае
+    если текущий состав слишком мал.
+    5 членов отряда прибывают на шаттле поддержки, который оснащён всем
+    необходимым оборудованием для выполнения их миссии.
+    Время прибытия отряда от 5 до 10 минут.
+  rule: SpawnBlueShuttle
+  cooldown:
+    min: 10m
+    max: 10m
+  spawnWindow:
+    min: 5m
+    max: 10m
+  price: 2
+  codeBlackList:
+  - epsilon
+  - gamma
+  spawns:
+    - id: RandomHumanoidSpawnerERTLeaderBlue
+      amount: 1
+    - id: RandomHumanoidSpawnerERTSecurityBlue
+      amount: 2
+    - id: RandomHumanoidSpawnerERTMedicalBlue
+      amount: 1
+
+- type: ertTeam
+  id: Red
+  name: ОБР Красный
+  startAnnouncement: station-event-response-team-arrival-red
+  startAudio:
+    path: /Audio/_Mini/Announcements/ERT/spawn.ogg
+  description:
+    Отряд специального назначения NanoTrasen, предназначенный для
+    быстрого реагирования на чрезвычайные ситуации и угрозы безопасности на
+    космических станциях и кораблях. Они обучены для выполнения различных
+    задач, включая борьбу с пиратами, спасательные операции и обеспечение
+    безопасности персонала.
+    5 членов отряда прибывают на шаттле типа Красный, который оснащён всем
+    необходимым оборудованием для выполнения их миссии.
+    Время прибытия отряда от 10 до 15 минут.
+  sender: ert-responce-cso-sender
+  rule: SpawnRedShuttle
+  cooldown:
+    min: 10m
+    max: 10m
+  spawnWindow:
+    min: 10m
+    max: 15m
+  codeBlackList:
+  - epsilon
+  - gamma
+  price: 4
+  spawns:
+    - id: RandomHumanoidSpawnerERTLeaderRedTier
+      amount: 1
+    - id: RandomHumanoidSpawnerERTSecurityRedTier
+      amount: 2
+    - id: RandomHumanoidSpawnerERTMedicalRedTier
+      amount: 1
+
+- type: ertTeam
+  id: Gamma
+  name: ОБР Гамма
+  startAnnouncement: station-event-response-team-arrival-gamma
+  startAudio:
+    path: /Audio/_Mini/Announcements/ERT/spawn.ogg
+  description:
+    Отряд специального назначения NanoTrasen, предназначенный для
+    быстрого реагирования на чрезвычайные ситуации и угрозы безопасности на
+    космических станциях и кораблях. Они обучены для выполнения различных
+    задач. В основе их деятельности лежит защита станций от вторжения извне.
+    7 членов отряда и их лидер прибывают на шаттле Гамма, который оснащён всем
+    необходимым оборудованием для выполнения их миссии.
+    Время прибытия отряда 20 минут.
+  rule: SpawnGammaShuttle
+  notification: ert-responce-caused-messager-gamma
+  sender: ert-responce-cso-sender
+  cooldown:
+    min: 20m
+    max: 20m
+  spawnWindow:
+    min: 20m
+    max: 20m
+  price: 8
+  codeBlackList:
+  - epsilon
+  spawns:
+    - id: RandomHumanoidSpawnerERTLeaderGammaTier
+      amount: 1
+    - id: RandomHumanoidSpawnerERTSecurityGammaTier
+      amount: 1
+    - id: RandomHumanoidSpawnerERTJuggernautGamma
+      amount: 1
+    - id: RandomHumanoidSpawnerERTMedicalGammaTier
+      amount: 1
+
+- type: ertTeam
+  id: CentralCommandOfficial
+  name: Оператор ЦК
+  startAnnouncement: station-event-centcomm-official-arrival
+  startAudio:
+    path: /Audio/_Mini/Announcements/ERT/spawn.ogg
+  description:
+    Оператор Центрального Командования NanoTrasen, прибывающий на станцию
+    для решения возникших проблем, которые не могут быть решены обычным способом.
+    Оператор Центрального Командования и 2 офицера ОБР прибывают
+    на шаттле, который оснащён всем необходимым оборудованием
+    для выполнения их миссии.
+    Время прибытия от 5 до 7 минут.
+  notification: ert-responce-caused-messager-official
+  rule: SpawnCentCommOfficialShuttle
+  cancelMessage:
+    Оператор Центрального Командования NanoTrasen не смог прибыть на станцию
+    из-за непредвиденных обстоятельств. Мы приносим извинения за возможные неудобства.
+  cooldown:
+    min: 7m
+    max: 7m
+  spawnWindow:
+    min: 5m
+    max: 7m
+  price: 0
+  codeBlackList:
+  - sierra
+  - red
+  - enigma
+  - delta
+  - epsilon
+  - gamma
+  spawns:
+    - id: RandomHumanoidSpawnerCentralCommandOfficial
+      amount: 1
+    - id: RandomHumanoidSpawnerERTSecurityEVA
+      amount: 2

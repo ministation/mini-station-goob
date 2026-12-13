@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Lavaland ruins are loaded as separate grids.
+# HugeRuins should contain the biggest and most valuable ruins,
+# while SmallRuins should spawn only small and not important ruins.
+
+- type: lavalandRuinPool
+  id: LavalandRuins
+  ruinDistance: 14
+  minDistance: 60
+  maxDistance: 256
+  gridRuins:
+    # Corvax-Goob-start
+    #SyndicateBase: 1
+    CorvaxSyndicateBase: 1
+    CorvaxLavaOutpost: 1
+    CorvaxLavaClownBase: 1
+    CorvaxRatvar: 1
+    #Ratvar: 1
+    CorvaxWeatherStation: 1
+    CorvaxLavaMiningPost: 2
+    CorvaxWarehouse: 2
+    CorvaxSyndicateShuttle: 1
+    CorvaxUnathi: 1
+    CorvaxCrystal: 3
+    CorvaxJadnostRuin: 1
+    # Corvax-Goob-end
+    HierophantArena: 1
+    RougeAI: 1
+    BiodomeBeach: 2
+    BiodomeSnow: 2
+    GolemShuttle: 1
+    ToyShop: 1
+    Chemistry: 1
+    Graveyard: 1
+    Hermit: 2
+    WaffleCo: 1
+    ArrivalsBack: 1
+    ArrivalsFront: 1
+    VulpLab: 1
+    Shelter: 1
+    MiningPost: 3
+    AbductorDebris: 1
+    CultBase: 1
+    Hunter: 1
+    XenoNest: 1
+    Reclaimer: 1
+#WIZDEN RUINS (only peak ones, rest are trash) man
+    CargoWreck: 1
+    Murder: 1
+    EscapePod: 2
+    Desk: 2
+    Generator: 3
+    Mug: 1
+    Temple: 1
+    Envy: 1
+    Gluttony: 1
+    Greed: 1
+    Pride: 1
+    Wrath: 1
+    Sloth: 1
+    PizzaParty: 1
+    Ripley: 1
+  markerRuins:
+    NecropolisGate: 1
+    BubblegumLair: 1
+    DrakeDen: 1
+    ColossusArena: 1
+    BloodDrunkDen: 1
+    EliteTumor: 1
+    AshwalkerDen: 1
+    SeedVault: 1
+    WishgranterShrine: 1
+    ThingArena: 1
+    WendigoArena: 1
+    FrostMinerArena: 1
+    OreVent: 6
+    MiningCache: 3
+    MookVillage: 4
+    SlidingPuzzle: 3
+    WatcherGrave: 3
+    Crashsite: 2
+    ElephantGraveyard: 2
+    SurvivalPod: 3
+    LavaPhonebooth: 3
+    CultAltar: 2
+    StrongStone: 2
+    CommonRuin5x5: 50

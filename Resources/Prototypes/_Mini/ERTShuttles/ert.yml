@@ -1,0 +1,11 @@
+- type: ertShuttle
+  id: Amber
+  path: /Maps/_Mini/Shuttles/ERT/blue.yml
+
+- type: ertShuttle
+  id: Red
+  path: /Maps/_Mini/Shuttles/ERT/red.yml
+
+- type: ertShuttle
+  id: Gamma
+  path: /Maps/_Mini/Shuttles/ERT/gamma.yml

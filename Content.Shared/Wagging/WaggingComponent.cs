@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared.Wagging;
+
+/// <summary>
+/// An emoting wag for markings.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class WaggingComponent : Component
+{
+    [DataField]
+    public EntProtoId Action = "ActionToggleWagging";
+
+    [DataField]
+    public EntityUid? ActionEntity;
+
+    /// <summary>
+    /// Is the entity currently wagging.
+    /// </summary>
+    [DataField]
+    public bool Wagging = false;
+}

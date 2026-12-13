@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: 2026 Goob Station Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// // SPDX-License-Identifier: AGPL-3.0-or-later
+// CorvaxGoob-Footprint-Refactoring
+// using Robust.Shared.Serialization;
+
+namespace Content.Goobstation.Common.Footprints;
+
+
+/// <summary>
+/// Raised on an entity just before it attempts to leave a footprint or interact with a puddle for footprints.
+/// </summary>
+// Slasher
+[ByRefEvent]
+public sealed class FootprintLeaveAttemptEvent(EntityUid uid) : CancellableEntityEventArgs
+{
+    public EntityUid Uid { get; private set; } = uid;
+}

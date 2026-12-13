@@ -1,0 +1,43 @@
+- type: entity
+  name: styptic powder spray bottle
+  id: SprayBottleStypticPowderEmpty
+  suffix: Empty
+  parent: SprayBottle
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Medical/Stypticspray.rsi
+    layers:
+    - state: icon
+    - state: cleaner-fill-1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+  - type: SolutionContainerVisuals
+    maxFillLevels: 1
+    fillBaseName: cleaner-fill-
+    inHandsMaxFillLevels: 0
+    equippedMaxFillLevels: 0
+  - type: Tag
+    tags:
+    - Spray
+
+- type: entity
+  name: silver sulfadiazine spray bottle
+  id: SprayBottleSilverSulfadiazineEmpty
+  suffix: Empty
+  parent: SprayBottle
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Medical/Silverspray.rsi
+    layers:
+    - state: icon
+    - state: cleaner-fill-1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+  - type: SolutionContainerVisuals
+    maxFillLevels: 1
+    fillBaseName: cleaner-fill-
+    inHandsMaxFillLevels: 0
+    equippedMaxFillLevels: 0
+  - type: Tag
+    tags:
+    - Spray

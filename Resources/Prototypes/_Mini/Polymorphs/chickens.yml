@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: polymorph
+  id: ChickenRanchMorph
+  configuration:
+    componentsToTransfer:
+    - component: LanguageKnowledge
+    - component: LanguageSpeaker
+    - component: Grammar
+    - component: NpcFactionMember
+    forced: true
+    transferName: false
+    revertOnCrit: false
+    revertOnDeath: false
+    revertOnDelete: false
+    revertOnEat: false
+    polymorphPopup: null
+    exitPolymorphPopup: null
+
+- type: polymorph
+  id: Cyborg
+  configuration:
+    entity: BorgChassisSelectable
+    forced: true
+    polymorphSound:
+      collection: SiliconScreams

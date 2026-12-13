@@ -1,0 +1,50 @@
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: QuantumServerMachineCircuitboard
+  name: quantum server machine board
+  description: A machine printed circuit board for a quantum server.
+  components:
+  - type: MachineBoard
+    prototype: QuantumServer
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 2
+    stackRequirements:
+      Cable: 5
+      Glass: 4
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: NetpodMachineCircuitboard
+  name: netpod machine board
+  description: A machine printed circuit board for a neural link netpod.
+  components:
+  - type: MachineBoard
+    prototype: Netpod
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 1
+    stackRequirements:
+      Cable: 3
+      Glass: 3
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: ByteforgeMachineCircuitboard
+  name: byteforge machine board
+  description: A machine printed circuit board for a byteforge.
+  components:
+  - type: MachineBoard
+    prototype: Byteforge
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 2
+    stackRequirements:
+      Cable: 4
+      Glass: 4
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: QuantumConsoleCircuitboard
+  name: quantum console board
+  description: A computer printed circuit board for a quantum domain control console.
+  components:
+  - type: ComputerBoard
+    prototype: QuantumConsole

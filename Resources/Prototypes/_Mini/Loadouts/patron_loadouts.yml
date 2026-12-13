@@ -1,0 +1,272 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Donor cosmetics ported from Space Station 14 Arcane, commit 8b910350454e3e29fce64499071df917d73e2cb1.
+# Available to donors through the MiniDonorTier2 sponsor group.
+
+- type: loadout
+  id: BartenderPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformBartender
+
+- type: loadout
+  id: ClownPinkPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformPinkClown
+
+- type: loadout
+  id: JesterCostumePatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformJesterCostume
+
+- type: loadout
+  id: JesterHatPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    head: ClothingHatJester
+
+- type: loadout
+  id: JesterShoesPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    shoes: ClothingShoesJesters
+
+- type: loadout
+  id: BotanistUniformPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformBotanist
+
+- type: loadout
+  id: BotanistHatPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    head: ClothingHatBotanist
+
+- type: loadout
+  id: CookUniformPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformCook
+
+- type: loadout
+  id: RedCookHatPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    head: ClothingHatCookRed
+
+- type: loadout
+  id: CookApronPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    outerClothing: ClothingOuterCookApron
+
+- type: loadout
+  id: FreeClothesPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformFreeClothes
+
+- type: loadout
+  id: CleanerJumpsuitPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    outerClothing: ClothingOuterCleanerJumpsuit
+
+- type: loadout
+  id: DancerDressPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformDancer
+
+- type: loadout
+  id: MusicianJacketPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    outerClothing: ClothingOuterMusicianJacket
+
+- type: loadout
+  id: NunDressPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformNun
+
+- type: loadout
+  id: ApostolCoatPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    outerClothing: ClothingOuterApostolCoat
+
+- type: loadout
+  id: DetectiveJumpsuitMaintainedPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformWellMaintainedDetective
+
+- type: loadout
+  id: TwilightSparklePatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformTwilightSparkle
+
+- type: loadout
+  id: ComfortableUniformPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformComfortableUniform
+
+- type: loadout
+  id: CloakSolemnCapPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    neck: ClothingCloakSolemnCap
+
+- type: loadout
+  id: IanCloakPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    neck: ClothingCloakIan
+
+- type: loadout
+  id: HOSShortDressPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformHOSShortDress
+
+- type: loadout
+  id: HOSCapPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    head: ClothingHatHOSCap
+
+- type: loadout
+  id: LeatherCoatPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    outerClothing: ClothingOuterArmorHoSLeather
+
+- type: loadout
+  id: HOSBlackCloakPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    neck: ClothingCloakHOSBlack
+
+- type: loadout
+  id: SleevelesQMPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformQMSleeveles
+
+- type: loadout
+  id: QMBlackBeretPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    head: ClothingHatQMBlackBeret
+
+- type: loadout
+  id: QMBlackCloakPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    neck: ClothingCloakQMBlack
+
+- type: loadout
+  id: CMOSweaterPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformCMOSweater
+
+- type: loadout
+  id: CMOHatPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    head: ClothingHatCMO
+
+- type: loadout
+  id: CMOHonorableCloakPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    neck: ClothingCloakCMOHonorable
+
+- type: loadout
+  id: DoctorTurtleneckPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformDoctorTurtleneckPatron
+
+- type: loadout
+  id: LabCoatBlackPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    outerClothing: ClothingOuterCoatLabBlack
+
+- type: loadout
+  id: SanitarHatPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    head: ClothingHatSanitar
+
+- type: loadout
+  id: ChemistUniformPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformChemistPatron
+
+- type: loadout
+  id: ParamedicUniformPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    jumpsuit: ClothingUniformParamedicPatron
+
+- type: loadout
+  id: SecurityCloakPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    neck: ClothingCloakSecurityPatron
+
+- type: loadout
+  id: ClothingOuterLightBronnikPatron
+  effects:
+  - !type:SponsorLoadoutEffect
+  equipment:
+    outerClothing: ClothingOuterLightBronnik

@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Content.Shared.CombatMode;
+using Content.Shared.EntityEffects;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Weapons.Melee;
+
+namespace Content.Shared._Trauma.Genetics.EntityEffects;
+
+/// <summary>
+/// Makes the target entity attack a random mob nearby.
+/// </summary>
+public sealed partial class AttackOthers : EntityEffectBase<AttackOthers>
+{
+    /// <summary>
+    /// Try to use the held item instead of a punch attack.
+    /// </summary>
+    [DataField]
+    public bool UseHeld = true;
+
+    public override string? EntityEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
+        => Loc.GetString("entity-effect-guidebook-attack-others", ("chance", Probability), ("useHeld", UseHeld));
+}
+
+public sealed partial class AttackOthersEntityEvent : EntityEffectSystem<CombatModeComponent, AttackOthers>
+{
+    //[Dependency] private SharedCombatModeSystem _combatMode = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    //[Dependency] private SharedMeleeWeaponSystem _melee = default!;
+
+    [Dependency] private EntityQuery<MeleeWeaponComponent> _query = default!;
+
+    protected override void Effect(Entity<CombatModeComponent> ent, ref EntityEffectEvent<AttackOthers> args)
+    {
+        var user = ent.Owner;
+        var weapon = user;
+        if (args.Effect.UseHeld)
+            weapon = _hands.GetActiveItemOrSelf(user);
+
+        if (!_query.TryComp(weapon, out var weaponComp))
+            return;
+
+        
+
+
+    }
+}

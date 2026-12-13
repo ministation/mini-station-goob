@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Кастомные темы призраков, покупаемые за монеты в магазине призраков
+# Price = 0 = обычный призрак (всегда доступен)
+# Price > 0 = покупается в магазине
+# playtimeHours > 0 = покупается за наигранное время, а не за монеты
+# Ценовая политика: единый индекс около +20% к прежним ценам, цены от 15 до 99 кратны 5, от 100 кратны 10.
+
+# Хэллоуинская тема выключена до праздника. Способность "Погасить лампочку"
+# удалена по просьбе владельца, для возврата темы нужна новая способность.
+#- type: customGhost
+#  id: GhostThemePumpkin
+#  name: "Тыквенный призрак"
+#  description: "Дух Хэллоуина. Гасит лампочки."
+#  price: 0
+#  playtimeHours: 10
+#  order: 0
+#  sprite: _Mini/Ghosts/pumpkin_ghost.rsi
+#  alpha: 0.7
+#  ghostName: "Тыквенный призрак"
+#  components:
+#  - type: PumpkinGhost
+#    action: ActionPumpkinBreakLight
+
+- type: customGhost
+  id: GhostThemeDefault
+  name: "Обычный"
+  description: "Обычный призрак"
+  price: 0
+  order: 1
+  sprite: Mobs/Ghosts/ghost_human.rsi
+
+- type: customGhost
+  id: GhostThemeDiscoCat
+  name: "Диско-кот"
+  description: "And i dance-dance-dance..."
+  price: 30
+  order: 2
+  sprite: _Mini/Ghosts/discocat.rsi
+  ghostName: "Диско-кот"
+
+- type: customGhost
+  id: GhostThemeParrot
+  name: "Попугай"
+  description: "Говорящий призрак"
+  price: 60
+  order: 3
+  sprite: _Mini/Ghosts/parrot.rsi
+  ghostName: "Попугай"
+
+- type: customGhost
+  id: GhostThemeWhite
+  name: "Белый"
+  description: "Чистый и холодный"
+  price: 60
+  order: 4
+  sprite: _Mini/Ghosts/white_ghost_human.rsi
+  ghostName: "Белый"
+
+- type: customGhost
+  id: GhostThemeRed
+  name: "Красный"
+  description: "Алый призрак"
+  price: 90
+  order: 5
+  sprite: _Mini/Ghosts/red_ghost_human.rsi
+  ghostName: "Красный"
+
+- type: customGhost
+  id: GhostThemePink
+  name: "Розовый"
+  description: "Нежный розовый дух"
+  price: 90
+  order: 6
+  sprite: _Mini/Ghosts/pink_ghost_human.rsi
+  ghostName: "Розовый"
+
+- type: customGhost
+  id: GhostThemePurple
+  name: "Фиолетовый"
+  description: "Королевский цвет"
+  price: 90
+  order: 7
+  sprite: _Mini/Ghosts/purple_ghost_human.rsi
+  ghostName: "Фиолетовый"
+
+- type: customGhost
+  id: GhostThemeSilver
+  name: "Серебряный"
+  description: "Лунное сияние"
+  price: 120
+  order: 8
+  sprite: _Mini/Ghosts/silver_ghost_human.rsi
+  ghostName: "Серебряный"
+
+- type: customGhost
+  id: GhostThemeGold
+  name: "Золотой"
+  description: "Яркий и дорогой"
+  price: 160
+  order: 9
+  sprite: _Mini/Ghosts/gold_ghost_human.rsi
+  ghostName: "Золотой"
+
+- type: customGhost
+  id: GhostThemePlatinum
+  name: "Платиновый"
+  description: "Элитный дух"
+  price: 200
+  order: 10
+  sprite: _Mini/Ghosts/platinum_ghost_human.rsi
+  ghostName: "Платиновый"
+
+- type: customGhost
+  id: GhostThemeRainbow
+  name: "Радужный"
+  description: "Сияет всеми цветами"
+  price: 250
+  order: 11
+  sprite: _Mini/Ghosts/rainbow.rsi
+  ghostName: "Радужный"
+
+- type: customGhost
+  id: GhostThemeFire
+  name: "Пламя"
+  description: "Горящий призрак"
+  price: 310
+  order: 12
+  sprite: _Mini/Ghosts/fire.rsi
+  ghostName: "Пламя"
+
+- type: customGhost
+  id: GhostThemeBlazeit
+  name: "Огненный"
+  description: "Пылающий дух"
+  price: 380
+  order: 13
+  sprite: _Mini/Ghosts/blazeit.rsi
+  ghostName: "Огненный"

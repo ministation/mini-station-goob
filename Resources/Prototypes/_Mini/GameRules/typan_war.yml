@@ -1,0 +1,56 @@
+- type: entity
+  id: TypanStationWar
+  parent: BaseGameRule
+  components:
+  - type: GameRule
+    minPlayers: 20
+    chaosScore: 900
+  - type: Tag
+    tags:
+    - LoneRunRule
+  - type: TypanStationWarRule
+    announcementDelaySeconds: 15
+    warStartDelaySeconds: 240
+    warDurationSeconds: 2700
+    warMusicDelaySeconds: 90
+    warMusicDurationSeconds: 90
+    warMusicTracks:
+    - /Audio/_Mini/TypanWar/station_war.ogg
+    - /Audio/_Mini/TypanWar/desolation.ogg
+    warMusicTrackDurations:
+    - 90
+    - 90
+    roundEndDelaySeconds: 120
+    minNtAlive: 5
+    minTypanAlive: 5
+    maxFactionRatio: 2
+    prepInsufficientCheckIntervalSeconds: 30
+    warIntelEventDelaySeconds: 900
+    captureZoneActivationDelaySeconds: 0
+    capturePointsToWin: 100
+    capturePointIntervalSeconds: 40
+    tradeZoneSwapScoreThreshold: 50
+    minRespawnSeconds: 10
+    maxRespawnSeconds: 120
+    deathPenaltyStepSeconds: 110
+    dropShuttleRespawnDelaySeconds: 120
+    stationSeparationTiles: 300
+    tradePostMaxDistanceTiles: 500
+    warParallax: TypanWarParallax
+    surfaceParallax: Water
+    dropShuttlePath: /Maps/_Mini/Shuttles/typan_drop_shuttle.yml
+    ntDropShuttlePath: /Maps/_Mini/Shuttles/nt_drop_shuttle.yml
+
+- type: gamePreset
+  id: TypanStationWar
+  alias:
+  - typanwar
+  - typan-station-war
+  name: game-presets-typan-station-war
+  showInVote: true
+  minPlayers: 20
+  description: game-presets-typan-station-war-description
+  rules:
+  - TypanStationWar
+  - SpaceTrafficControlFriendlyEventScheduler
+  - BasicRoundstartVariation

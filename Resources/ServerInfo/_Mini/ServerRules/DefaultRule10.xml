@@ -1,0 +1,16 @@
+﻿<Document>
+  <ColorBox Color="#1C1C2866" OutlineColor="#E2E8F022" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#E2E8F0][head=2]Правило 10. Злоупотребление АХелпом / спам[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Не отвлекайте администрацию понапрасну. Флуд в АХелп отвлекает модераторов. Каждый репорт будет обработан, спам не нужен.
+
+        Спам запрещён в любом виде. Не пишите оффтоп, избегайте неприличных и оскорбительных слов.
+
+        Ведите уважительный диалог. Попытки вывести администратора на конфликт будут пресечены.
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>
