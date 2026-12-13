@@ -18,7 +18,7 @@ marking-AndroidCatTail = Андроид, кошачий хвост
 
 marking-AndroidCatTail-cat_tail = кошачий хвост
 
-marking-AndroidCatTail-cat_tail_led = LED
+marking-AndroidCatTail-cat_tail_led = светодиод
 
 marking-AndroidDefaultHead = Андроид, голова
 
@@ -522,51 +522,51 @@ marking-HumanHairNeru-neru = Неру
 
 marking-HumanHairPinkamina = Пинкамина
 
-marking-HumanHairPinkamina-pinkamina = pinkamina
+marking-HumanHairPinkamina-pinkamina = пинкамина
 
 marking-HumanHairPrincess = Принцесса
 
-marking-HumanHairPrincess-princess = princess
+marking-HumanHairPrincess-princess = принцесса
 
 marking-HumanHairShortMullet = Короткий маллет
 
-marking-HumanHairShortMullet-short_mullet = short mullet
+marking-HumanHairShortMullet-short_mullet = короткий маллет
 
 marking-HumanHairSpider = Паук
 
-marking-HumanHairSpider-spider = spider
+marking-HumanHairSpider-spider = паук
 
 marking-HumanHairTale = Тейл
 
-marking-HumanHairTale-tale = tale
+marking-HumanHairTale-tale = тейл
 
 marking-HumanHairTaleBang = Тейл с чёлкой
 
-marking-HumanHairTaleBang-tale_bang = tale bang
+marking-HumanHairTaleBang-tale_bang = тейл с чёлкой
 
 marking-HumanHairThreeBun = Три пучка
 
-marking-HumanHairThreeBun-hairthreebun = hairthreebun
+marking-HumanHairThreeBun-hairthreebun = три пучка
 
 marking-HumanHairThreeBunAlt = Три пучка (альт.)
 
-marking-HumanHairThreeBunAlt-hairthreebunalt = hairthreebunalt
+marking-HumanHairThreeBunAlt-hairthreebunalt = три пучка, альт.
 
 marking-HumanHairTord = Торд
 
-marking-HumanHairTord-tord = tord
+marking-HumanHairTord-tord = торд
 
 marking-HumanHairTwilight = Твайлайт
 
-marking-HumanHairTwilight-twilight = twilight
+marking-HumanHairTwilight-twilight = твайлайт
 
 marking-HumanHairWolfcutF = Волкат (женский)
 
-marking-HumanHairWolfcutF-wolfcut_f = wolfcut f
+marking-HumanHairWolfcutF-wolfcut_f = волкат (женский)
 
 marking-HumanHairWolfcutM = Волкат (мужской)
 
-marking-HumanHairWolfcutM-wolfcut_m = wolfcut m
+marking-HumanHairWolfcutM-wolfcut_m = волкат (мужской)
 
 marking-IPCChest = Грудь IPC
 
@@ -934,57 +934,57 @@ marking-SnakeHead-snake-snout-teeth = Зубы змеиной морды
 
 marking-SteampunkChest = Грудь, стимпанк
 
-marking-SteampunkChest-staripc_chest = staripc chest
+marking-SteampunkChest-staripc_chest = грудь, стимпанк
 
 marking-SteampunkHead = Голова, стимпанк
 
-marking-SteampunkHead-staripc_head = staripc head
+marking-SteampunkHead-staripc_head = голова, стимпанк
 
 marking-SteampunkLArm = Левая рука, стимпанк
 
-marking-SteampunkLArm-staripc_l_arm = staripc l arm
+marking-SteampunkLArm-staripc_l_arm = левая рука, стимпанк
 
 marking-SteampunkLFoot = Левая стопа, стимпанк
 
-marking-SteampunkLFoot-staripc_l_foot = staripc l foot
+marking-SteampunkLFoot-staripc_l_foot = левая стопа, стимпанк
 
 marking-SteampunkLHand = Левая кисть, стимпанк
 
-marking-SteampunkLHand-staripc_l_hand = staripc l hand
+marking-SteampunkLHand-staripc_l_hand = левая кисть, стимпанк
 
 marking-SteampunkLLeg = Левая нога, стимпанк
 
-marking-SteampunkLLeg-staripc_l_leg = staripc l leg
+marking-SteampunkLLeg-staripc_l_leg = левая нога, стимпанк
 
 marking-SteampunkRArm = Правая рука, стимпанк
 
-marking-SteampunkRArm-staripc_r_arm = staripc r arm
+marking-SteampunkRArm-staripc_r_arm = правая рука, стимпанк
 
 marking-SteampunkRFoot = Правая стопа, стимпанк
 
-marking-SteampunkRFoot-staripc_r_foot = staripc r foot
+marking-SteampunkRFoot-staripc_r_foot = правая стопа, стимпанк
 
 marking-SteampunkRHand = Правая кисть, стимпанк
 
-marking-SteampunkRHand-staripc_r_hand = staripc r hand
+marking-SteampunkRHand-staripc_r_hand = правая кисть, стимпанк
 
 marking-SteampunkRLeg = Правая нога, стимпанк
 
-marking-SteampunkRLeg-staripc_r_leg = staripc r leg
+marking-SteampunkRLeg-staripc_r_leg = правая нога, стимпанк
 
 marking-StegosaurusTail = Хвост стегозавра
 
-marking-StegosaurusTail-stegasaurus-tail = stegasaurus tail
+marking-StegosaurusTail-stegasaurus-tail = хвост стегозавра
 
-marking-StegosaurusTail-stegasaurus-tail-spikes = stegasaurus tail spikes
+marking-StegosaurusTail-stegasaurus-tail-spikes = шипы на хвосте стегозавра
 
-marking-StegosaurusTail-stegasaurus-tail-back-spikes = stegasaurus tail back spikes
+marking-StegosaurusTail-stegasaurus-tail-back-spikes = шипы на верхней части хвоста стегозавра
 
 marking-TRexHead = Голова тираннозавра
 
-marking-TRexHead-t-rex-head = t rex head
+marking-TRexHead-t-rex-head = голова тираннозавра
 
-marking-TRexHead-t-rex-head-eyes = t rex head eyes
+marking-TRexHead-t-rex-head-eyes = глаза тираннозавра
 
 marking-TRexHead-t-rex-head-teeth = зубы головы ти-рекса
 

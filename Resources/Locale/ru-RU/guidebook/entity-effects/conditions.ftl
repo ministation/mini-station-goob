@@ -77,11 +77,11 @@ entity-condition-guidebook-this-reagent = этот реагент
 # Goobstation?
 entity-condition-guidebook-blood-reagent-threshold =
     { $max ->
-        [2147483648] there's at least { NATURALFIXED($min, 2) }u of { $reagent }
+        [2147483648] в кровеносной системе имеется по крайней мере { NATURALFIXED($min, 2) } ед. { $reagent }
        *[other]
             { $min ->
-                [0] there's at most { NATURALFIXED($max, 2) }u of { $reagent }
-               *[other] there's between { NATURALFIXED($min, 2) }u and { NATURALFIXED($max, 2) }u of { $reagent }
+                [0] имеется не более { NATURALFIXED($max, 2) } ед. { $reagent }
+               *[other] имеется между { NATURALFIXED($min, 2) } ед. и { NATURALFIXED($max, 2) } ед. { $reagent }
             }
     }
 

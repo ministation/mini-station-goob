@@ -310,7 +310,7 @@ marking-Hairbeehivegeneric-hairbeehivegeneric = Улей
 
 marking-Hairbeehivev2generic = Улей v2, удлинение
 
-marking-Hairbeehivev2generic-hairbeehivev2generic = hairbeehivev2generic
+marking-Hairbeehivev2generic-hairbeehivev2generic = улей v2, удлинение
 
 marking-Hairbgeneric = Волосы B (удлинение)
 
@@ -434,7 +434,7 @@ marking-Hairhighponytailgeneric-hairhighponytailgeneric = Волосы: высо
 
 marking-Hairhightoptailgeneric = Волосы: высокий верх
 
-marking-Hairhightoptailgeneric-hairhightopgeneric = hairhightopgeneric
+marking-Hairhightoptailgeneric-hairhightopgeneric = волосы: высокий верх
 
 marking-Hairhimecut2generic = Волосы: химэкат v2
 
@@ -446,7 +446,7 @@ marking-Hairhimecutgeneric-hairhimecutgeneric = Волосы: химэкат
 
 marking-Hairhimecutupgeneric = Волосы: химэкат вверх
 
-marking-Hairhimecutupgeneric-hairhimeupgeneric = hairhimeupgeneric
+marking-Hairhimecutupgeneric-hairhimeupgeneric = волосы: химэкат вверх
 
 marking-Hairjensengeneric = Волосы: Дженсен
 
@@ -680,143 +680,143 @@ marking-HarpybatWingsBubber-m_wings_harpybat_behind_tertiary = задние кр
 
 marking-HumanHairAdoringFan = Восторженный фанат
 
-marking-HumanHairAdoringFan-adoringfan = adoringfan
+marking-HumanHairAdoringFan-adoringfan = восторженный фанат
 
 marking-HumanHairAsymBun = Асимметричный пучок
 
-marking-HumanHairAsymBun-asymbun = asymbun
+marking-HumanHairAsymBun-asymbun = асимметричный пучок
 
 marking-HumanHairBabyHair = Детские волосы
 
-marking-HumanHairBabyHair-babyhair = babyhair
+marking-HumanHairBabyHair-babyhair = детские волосы
 
 marking-HumanHairBaldingCurls = Лысеющие кудри
 
-marking-HumanHairBaldingCurls-baldingcurls = baldingcurls
+marking-HumanHairBaldingCurls-baldingcurls = лысеющие кудри
 
 marking-HumanHairBaldingLong = Лысеющие (длинные)
 
-marking-HumanHairBaldingLong-baldinglong = baldinglong
+marking-HumanHairBaldingLong-baldinglong = лысеющие (длинные)
 
 marking-HumanHairBraidMed = Коса (средняя)
 
-marking-HumanHairBraidMed-braidmed = braidmed
+marking-HumanHairBraidMed-braidmed = коса (средняя)
 
 marking-HumanHairChonmage = Тёммагэ
 
-marking-HumanHairChonmage-chonmage = chonmage
+marking-HumanHairChonmage-chonmage = тёммагэ
 
 marking-HumanHairCurlyPerm = Химическая завивка
 
-marking-HumanHairCurlyPerm-curlyperm = curlyperm
+marking-HumanHairCurlyPerm-curlyperm = химическая завивка
 
 marking-HumanHairDrillTail = Хвост-сверло
 
-marking-HumanHairDrillTail-drilltail = drilltail
+marking-HumanHairDrillTail-drilltail = хвост-сверло
 
 marking-HumanHairEyeBangLong = Чёлка на глаз (длинная)
 
-marking-HumanHairEyeBangLong-eyebanglong = eyebanglong
+marking-HumanHairEyeBangLong-eyebanglong = чёлка на глаз (длинная)
 
 marking-HumanHairEyeBangSideTail = Чёлка на глаз (боковой хвост)
 
-marking-HumanHairEyeBangSideTail-eyebangsidetail = eyebangsidetail
+marking-HumanHairEyeBangSideTail-eyebangsidetail = чёлка на глаз (боковой хвост)
 
 marking-HumanHairFadeHighlight = Фейд с прядями
 
-marking-HumanHairFadeHighlight-fadehighlight = fadehighlight
+marking-HumanHairFadeHighlight-fadehighlight = фейд с прядями
 
 marking-HumanHairFriar = Монах
 
-marking-HumanHairFriar-friar = friar
+marking-HumanHairFriar-friar = монах
 
 marking-HumanHairFringeBraid = Чёлка (коса)
 
-marking-HumanHairFringeBraid-fringebraid = fringebraid
+marking-HumanHairFringeBraid-fringebraid = чёлка (коса)
 
 marking-HumanHairFringeRat = Чёлка (низкий хвост)
 
-marking-HumanHairFringeRat-fringerat = fringerat
+marking-HumanHairFringeRat-fringerat = чёлка (низкий хвост)
 
 marking-HumanHairFringeTail = Чёлка (хвост)
 
-marking-HumanHairFringeTail-fringetail = fringetail
+marking-HumanHairFringeTail-fringetail = чёлка (хвост)
 
 marking-HumanHairGuyMullet = Рабочий
 
-marking-HumanHairGuyMullet-guymullet = guymullet
+marking-HumanHairGuyMullet-guymullet = рабочий
 
 marking-HumanHairGuyTied = Рабочий (собранные)
 
-marking-HumanHairGuyTied-guytied = guytied
+marking-HumanHairGuyTied-guytied = рабочий (собранные)
 
 marking-HumanHairIntakeLong = Интейк (длинные)
 
-marking-HumanHairIntakeLong-intakelong = intakelong
+marking-HumanHairIntakeLong-intakelong = интейк (длинные)
 
 marking-HumanHairIntakeShort = Интейк (короткие)
 
-marking-HumanHairIntakeShort-intakeshort = intakeshort
+marking-HumanHairIntakeShort-intakeshort = интейк (короткие)
 
 marking-HumanHairJed = Приятный
 
-marking-HumanHairJed-jed = jed
+marking-HumanHairJed-jed = приятный
 
 marking-HumanHairJedPonytail = Приятный (собранные)
 
-marking-HumanHairJedPonytail-jedponytail = jedponytail
+marking-HumanHairJedPonytail-jedponytail = приятный (собранные)
 
 marking-HumanHairLiberatorLong = Освободитель (длинные)
 
-marking-HumanHairLiberatorLong-liberatorlong = liberatorlong
+marking-HumanHairLiberatorLong-liberatorlong = освободитель (длинные)
 
 marking-HumanHairLiberatorShort = Освободитель (короткие)
 
-marking-HumanHairLiberatorShort-liberatorshort = liberatorshort
+marking-HumanHairLiberatorShort-liberatorshort = освободитель (короткие)
 
 marking-HumanHairLiberatorTied = Освободитель (собранные)
 
-marking-HumanHairLiberatorTied-liberatortied = liberatortied
+marking-HumanHairLiberatorTied-liberatortied = освободитель (собранные)
 
 marking-HumanHairLocsTied = Собранные дреды
 
-marking-HumanHairLocsTied-locstied = locstied
+marking-HumanHairLocsTied-locstied = собранные дреды
 
 marking-HumanHairMidBangs = Скромняга (Смелый)
 
-marking-HumanHairMidBangs-midbangs = midbangs
+marking-HumanHairMidBangs-midbangs = скромняга (смелый)
 
 marking-HumanHairMidPartPonytail = Франтоватый
 
-marking-HumanHairMidPartPonytail-midpartponytail = midpartponytail
+marking-HumanHairMidPartPonytail-midpartponytail = франтоватый
 
 marking-HumanHairMiddlePartShort = Средний пробор (Короткий)
 
-marking-HumanHairMiddlePartShort-middlepartshort = middlepartshort
+marking-HumanHairMiddlePartShort-middlepartshort = средний пробор (короткий)
 
 marking-HumanHairOverEyes = Над глазами
 
-marking-HumanHairOverEyes-overeyes = overeyes
+marking-HumanHairOverEyes-overeyes = над глазами
 
 marking-HumanHairOverEyesTail = Над глазами (Небрежные, до пола)
 
-marking-HumanHairOverEyesTail-overeyestail = overeyestail
+marking-HumanHairOverEyesTail-overeyestail = над глазами (небрежные, до пола)
 
 marking-HumanHairPosterPerson = Человек с плаката
 
-marking-HumanHairPosterPerson-posterperson = posterperson
+marking-HumanHairPosterPerson-posterperson = человек с плаката
 
 marking-HumanHairSideshaveBun = Пучок
 
-marking-HumanHairSideshaveBun-sideshavebun = sideshavebun
+marking-HumanHairSideshaveBun-sideshavebun = пучок
 
 marking-HumanHairSmiler = Весёлый улыбака
 
-marking-HumanHairSmiler-smiler = smiler
+marking-HumanHairSmiler-smiler = весёлый улыбака
 
 marking-HumanHairWavyLong = Волнистые (Длинные)
 
-marking-HumanHairWavyLong-wavylong = wavylong
+marking-HumanHairWavyLong-wavylong = волнистые (длинные)
 
 marking-ImpVoxTailSplit = Парный (Вокс)
 
@@ -824,11 +824,11 @@ marking-ImpVoxTailSplit-voxtailsplit = Парный (Вокс)
 
 marking-InsectWingsBubber = Крылья насекомого
 
-marking-InsectWingsBubber-m_wings_insect_behind = m wings insect behind
+marking-InsectWingsBubber-m_wings_insect_behind = крылья насекомого, сзади
 
 marking-LowJewelTopWingsBubber = Верхние крылья с низким самоцветом
 
-marking-LowJewelTopWingsBubber-m_wings_low_jewel_top_front_primary = m wings low jewel top front primary
+marking-LowJewelTopWingsBubber-m_wings_low_jewel_top_front_primary = верхние крылья с низким самоцветом, спереди (основной)
 
 marking-LowJewelTopWingsBubber-m_wings_low_jewel_top_front_secondary = низкие драгоценные крылья, перед, вторичный
 

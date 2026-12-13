@@ -10,4 +10,4 @@ entity-effect-guidebook-modify-disgust =
                 [1] увеличивает
                *[-1] уменьшает
             }
-    } disgust level by { $amount }
+    } уровень отвращения на { $amount }

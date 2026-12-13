@@ -69,31 +69,31 @@
 
   По мере роста влияния культа начнут появляться [color=#4cabb3]Зловещие Разломы[/color]. Эти искажения реальности излучают нестабильную астральную энергию и должны быть найдены как можно скорее!
 
-  Successful absorbtion of a Malign Rift will [bold]permanently[/bold] empower the cultist doing so, increasing the strength of all the [color=#4cabb3]Influences[/color] they possess, and doubling the [color=#4cabb3]Entropy[/color] they gain from siphoning crewmembers. Empowered cultists also no longer need to breathe, and are immune to the vaccuum of space. Empowered cultists also gain the [color=#4cabb3]Null Fragmentation[/color] influence, which can be used to convert a Cyborg into an [color=#4cabb3]Entropic Colossus[/color], or to corrupt the station AI's laws.
+  Успешное поглощение Зловещего Разлома [bold]навсегда[/bold] усилит культиста, повысив силу всех его [color=#4cabb3]Влияний[/color] и удвоив [color=#4cabb3]Энтропию[/color], которую он получает от поглощения экипажа. Усиленные культисты больше не нуждаются в дыхании и невосприимчивы к вакууму космоса. Кроме того, они получают влияние [color=#4cabb3]Нулевая фрагментация[/color], с помощью которого можно превратить киборга в [color=#4cabb3]Энтропийного колосса[/color] или исказить законы ИИ станции.
 
-  Malign Rifts can be purged by interacting with them using a bible.
+  Зловещие Разломы можно очистить, взаимодействуя с ними с помощью Библии.
 
-  ## Vacuous Chantries
+  ## Пустые часовни
   <Box>
     <GuideEntityEmbed Entity="CosmicBorgChantry" Caption=""/>
     <GuideEntityEmbed Entity="BorgChassisGeneric" Caption=""/>
     <GuideEntityEmbed Entity="MobCosmicColossus" Caption=""/>
   </Box>
-  While empowered, one of the ways cultists can choose to expend their empowerment is by using [color=#4cabb3]Null Fragmentation[/color] on a [bold]Cyborg[/bold]. Doing so will trap them inside a [color=#4cabb3]Vacuous Chantry[/color]! This will trigger a stationwide alert, and begin the process of transfiguring the unfortunate victim into an [color=#4cabb3]Entropic Colossus[/color].
+  Усиленные культисты могут потратить своё усиление, применив [color=#4cabb3]Нулевую фрагментацию[/color] к [bold]киборгу[/bold]. Так они заточат его внутри [color=#4cabb3]Пустой часовни[/color]! Это вызовет общестанционную тревогу и запустит процесс превращения несчастной жертвы в [color=#4cabb3]Энтропийного колосса[/color].
 
-  Be prepared to defend the chantry - or use it as a distraction to draw the crew's attention! The crew must use weapons to destroy the chantry in order to free the trapped Cyborg within.
+  Будьте готовы защищать часовню или используйте её как отвлечение, чтобы привлечь внимание экипажа! Чтобы освободить заточённого внутри киборга, экипаж должен уничтожить часовню оружием.
 
-  If successfully unleashed, an Entropic Colossus will be a force to be reckoned with.
+  Если Энтропийный колосс вырвется на свободу, с ним придётся считаться.
 
-  [textlink="For more on Entropic Colossi, click here." link="CosmicColossus"]
+  [textlink="Подробнее об Энтропийных колоссах читайте здесь." link="CosmicColossus"]
 
-  ## Malign Law
+  ## Нечестивый закон
   <Box>
     <GuideEntityEmbed Entity="StationAiUploadComputer" Caption=""/>
     <GuideEntityEmbed Entity="CosmicCultLawBoard" Caption=""/>
     <GuideEntityEmbed Entity="PlayerStationAi" Caption=""/>
   </Box>
-  While empowered, one of the ways cultists can choose to expend their empowerment is by using [color=#4cabb3]Null Fragmentation[/color] on the [bold]AI Upload Console[/bold]. Provided there is a Station AI active, this will forcibly overwrite their laws with a corrupt set of guidelines, aligning them with the Cosmic Cult, in addition to granting them access to the Astral Murmur channel.
+  Усиленные культисты могут потратить своё усиление, применив [color=#4cabb3]Нулевую фрагментацию[/color] к [bold]консоли загрузки ИИ[/bold]. Если на станции активен ИИ, это принудительно перезапишет его законы порочным набором указаний, склонив ИИ на сторону Космического Культа и дав ему доступ к каналу Астрального Шёпота.
 
-  If a different lawboard was installed, this process will forcibly eject the previous lawboard from the AI Upload Console, regardless of wether or not the console was locked. Be warned; the crew will still be able to restore the Station AI's functionality by installing a safe, crew-aligned lawboard.
+  Если была установлена другая плата законов, этот процесс принудительно извлечёт её из консоли загрузки ИИ независимо от того, была ли консоль заблокирована. Учтите: экипаж всё ещё сможет восстановить работоспособность ИИ станции, установив безопасную, лояльную экипажу плату законов.
 </Document>

@@ -271,15 +271,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - Невидимость мгновенно спадает при любом движении.
   - Можно использовать в наручниках.
 
-  ## Darkness Adaption
+  ## Адаптация к темноте
   <Box>
-    [color=#999999][italic] 4 Evolution Points / 10 Chems [italic][/color]
+    [color=#999999][italic] 4 очка эволюции / 10 химикатов[italic][/color]
   </Box>
-  - While in the dark, you become very translucent and gain night vision.
-  - The translucency cannot be reduced even while moving, attacking or interacting.
-  - Both the translucency and night vision is lost when not shrouded in darkness, or while on fire.
-  - While active and adjusting to the dark, chem regen rate is decreased by 15%.
-  - Can be used while cuffed.
+  - В темноте вы становитесь очень полупрозрачным и получаете ночное зрение.
+  - Полупрозрачность не снижается даже при движении, атаках или взаимодействиях.
+  - И полупрозрачность, и ночное зрение пропадают, когда вы не окутаны темнотой или горите.
+  - Пока способность активна и вы привыкаете к темноте, скорость регенерации химикатов снижена на 15%.
+  - Можно использовать в наручниках.
 
   ## Резервы адреналина
   <Box>

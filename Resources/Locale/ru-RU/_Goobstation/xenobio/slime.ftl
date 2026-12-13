@@ -19,7 +19,7 @@ slime-eat-corpse-fail-not-eatable = {$target} не выглядит съедоб
 
 slime-eat-corpse-fail-not-dead = {$target} должен быть мёртв!
 
-slime-eat-corpse-fail-cluster = Вы слишком тяжёлый, чтобы разрывать трупы!slime-examined-stomach = [color=red]Вы видите, как что-то шевелится внутри![/color]
+slime-eat-corpse-fail-cluster = Вы слишком тяжёлый, чтобы разрывать трупы!
 
 slime-overcrowding-htn-off = Слаймы здесь набиты слишком плотно и впадают в спячку от перенаселения.
 

@@ -2,5 +2,5 @@ ent-SpawnPointGhostBingle = точка появления роли призра�
     .suffix = Bingle
     .desc = { ent-MarkerBase.desc }
 ent-SpawnPointGhostBinglePrime = { ent-SpawnPointGhostBingle }
-    .suffix = Prime
+    .suffix = Прайм
     .desc = { ent-SpawnPointGhostBingle.desc }

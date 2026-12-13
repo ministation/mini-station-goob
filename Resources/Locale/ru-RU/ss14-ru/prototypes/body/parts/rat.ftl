@@ -1,2 +1,2 @@
-ent-ChestRat = rat chest
+ent-ChestRat = грудь крысы
     .desc = { ent-ChestAnimal.desc }

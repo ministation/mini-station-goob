@@ -18,8 +18,8 @@ entity-effect-guidebook-spawn-entity =
         [1] Создаёт
         *[other] создать
     } { $amount ->
-        [1] { INDEFINITE($entname) }
-        *[other] { $amount } { MAKEPLURAL($entname) }
+        [1] { $entname }
+        *[other] { $amount } { $entname }
     }
 
 entity-effect-guidebook-destroy =
@@ -219,24 +219,24 @@ entity-effect-guidebook-knockdown =
     }
 entity-effect-guidebook-set-solution-temperature-effect =
     { $chance ->
-        [1] Sets
-       *[other] set
-    } the solution temperature to exactly { NATURALFIXED($temperature, 2) }k
+        [1] Устанавливает
+       *[other] установить
+    } температуру раствора ровно на { NATURALFIXED($temperature, 2) }k
 entity-effect-guidebook-adjust-solution-temperature-effect =
     { $chance ->
         [1]
             { $deltasign ->
-                [1] Adds
-               *[-1] Removes
+                [1] Нагревает
+               *[-1] Охлаждает
             }
        *[other]
             { $deltasign ->
-                [1] add
-               *[-1] remove
+                [1] нагреть
+               *[-1] охладить
             }
-    } heat from the solution until it reaches { $deltasign ->
-        [1] at most { NATURALFIXED($maxtemp, 2) }k
-       *[-1] at least { NATURALFIXED($mintemp, 2) }k
+    } раствор, пока его температура не достигнет { $deltasign ->
+        [1] не более { NATURALFIXED($maxtemp, 2) }k
+       *[-1] не менее { NATURALFIXED($mintemp, 2) }k
     }
 entity-effect-guidebook-adjust-reagent-reagent =
     { $chance ->
@@ -361,7 +361,7 @@ entity-effect-guidebook-ignite =
     { $chance ->
         [1] Поджигает
         *[other] поджечь
-    } the metabolizer
+    } метаболизирующего
 
 entity-effect-guidebook-make-sentient =
     { $chance ->
@@ -509,15 +509,15 @@ reagent-effect-guidebook-add-to-chemicals =
     { $chance ->
         [1]
             { $deltasign ->
-                [1] Adds
-               *[-1] Removes
+                [1] Добавляет
+               *[-1] Удаляет
             }
        *[other]
             { $deltasign ->
-                [1] add
-               *[-1] remove
+                [1] добавить
+               *[-1] удалить
             }
-    } { NATURALFIXED($amount, 2) }u of { $reagent } { $deltasign ->
-        [1] to
-       *[-1] from
-    } the solution
+    } { NATURALFIXED($amount, 2) } ед. { $reagent } { $deltasign ->
+        [1] в раствор
+       *[-1] из раствора
+    }

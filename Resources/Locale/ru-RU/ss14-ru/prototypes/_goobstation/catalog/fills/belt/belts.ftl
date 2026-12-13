@@ -39,5 +39,5 @@ ent-ClothingBeltMilitaryRigGrenadierFilled = { ent-ClothingBeltMilitaryRigGrenad
     .desc = { ent-ClothingBeltMilitaryRigGrenadier.desc }
 
 ent-ClothingBeltMilitaryWebbingFilled = { ent-ClothingBeltMilitaryWebbing }
-    .suffix = Filled, BSO
+    .suffix = Заполненный, BSO
     .desc = { ent-ClothingBeltMilitaryWebbing.desc }

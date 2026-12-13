@@ -104,55 +104,55 @@ marking-RMCHumanHairChelseaSmallHawk-hair_punk_chelsea_smallhawk = причёс�
 
 marking-RMCHumanHairChelseaSmallHawkFringe = Бритый висок, малый ястреб Челси (чёлка) (RMC)
 
-marking-RMCHumanHairChelseaSmallHawkFringe-hair_punk_chelseafringe_smallhawk = hair punk chelseafringe smallhawk
+marking-RMCHumanHairChelseaSmallHawkFringe-hair_punk_chelseafringe_smallhawk = бритый висок, малый ястреб челси (чёлка)
 
 marking-RMCHumanHairCleancut = Джентльменская стрижка (RMC)
 
-marking-RMCHumanHairCleancut-hair_cleancut = hair cleancut
+marking-RMCHumanHairCleancut-hair_cleancut = джентльменская стрижка
 
 marking-RMCHumanHairCoffeehouse = Кофейная стрижка (RMC)
 
-marking-RMCHumanHairCoffeehouse-hair_coffeehouse = hair coffeehouse
+marking-RMCHumanHairCoffeehouse-hair_coffeehouse = кофейная стрижка
 
 marking-RMCHumanHairCombover = Зачёс на лысину (RMC)
 
-marking-RMCHumanHairCombover-hair_combover = hair combover
+marking-RMCHumanHairCombover-hair_combover = зачёс на лысину
 
 marking-RMCHumanHairCombover2 = Зачёс на лысину 2 (RMC)
 
-marking-RMCHumanHairCombover2-hair_combover2 = hair combover2
+marking-RMCHumanHairCombover2-hair_combover2 = зачёс на лысину 2
 
 marking-RMCHumanHairCornRows = Афрокосички (RMC)
 
-marking-RMCHumanHairCornRows-hair_fcornrows = hair fcornrows
+marking-RMCHumanHairCornRows-hair_fcornrows = афрокосички
 
 marking-RMCHumanHairCrew = Ёжик (RMC)
 
-marking-RMCHumanHairCrew-hair_crewcut = hair crewcut
+marking-RMCHumanHairCrew-hair_crewcut = ёжик
 
 marking-RMCHumanHairCroft = Крофт (RMC)
 
-marking-RMCHumanHairCroft-hair_croft = hair croft
+marking-RMCHumanHairCroft-hair_croft = крофт
 
 marking-RMCHumanHairCurls = Кудри (RMC)
 
-marking-RMCHumanHairCurls-hair_curls = hair curls
+marking-RMCHumanHairCurls-hair_curls = кудри
 
 marking-RMCHumanHairCurlyHair = Кудрявые волосы (RMC)
 
-marking-RMCHumanHairCurlyHair-hair_fcurly = hair fcurly
+marking-RMCHumanHairCurlyHair-hair_fcurly = кудрявые волосы
 
 marking-RMCHumanHairCut = Стрижка (RMC)
 
-marking-RMCHumanHairCut-hair_cuthair = hair cuthair
+marking-RMCHumanHairCut-hair_cuthair = стрижка
 
 marking-RMCHumanHairDandypomp = Денди-помпадур (RMC)
 
-marking-RMCHumanHairDandypomp-hair_dandypompadour = hair dandypompadour
+marking-RMCHumanHairDandypomp-hair_dandypompadour = денди-помпадур
 
 marking-RMCHumanHairDevillock = Дьявольский локон (RMC)
 
-marking-RMCHumanHairDevillock-hair_devilock = hair devilock
+marking-RMCHumanHairDevillock-hair_devilock = дьявольский локон
 
 marking-RMCHumanHairDreadlocks = Дреды (RMC)
 
@@ -208,159 +208,159 @@ marking-RMCHumanHairGantlePonytail-hair_gantleponytail = аккуратный х
 
 marking-RMCHumanHairGelled = Зализанные назад (RMC)
 
-marking-RMCHumanHairGelled-hair_gelled = hair gelled
+marking-RMCHumanHairGelled-hair_gelled = зализанные назад
 
 marking-RMCHumanHairGentle2 = Мягкие 2 (RMC)
 
-marking-RMCHumanHairGentle2-hair_gentle2 = hair gentle2
+marking-RMCHumanHairGentle2-hair_gentle2 = мягкие 2
 
 marking-RMCHumanHairGentlebraid = Мягкая коса (RMC)
 
-marking-RMCHumanHairGentlebraid-hair_braid3 = hair braid3
+marking-RMCHumanHairGentlebraid-hair_braid3 = мягкая коса
 
 marking-RMCHumanHairHalfbang = Косая чёлка (RMC)
 
-marking-RMCHumanHairHalfbang-hair_halfbang = hair halfbang
+marking-RMCHumanHairHalfbang-hair_halfbang = косая чёлка
 
 marking-RMCHumanHairHalfbangAlt = Косая чёлка, альт. (RMC)
 
-marking-RMCHumanHairHalfbangAlt-hair_halfbang_alt = hair halfbang alt
+marking-RMCHumanHairHalfbangAlt-hair_halfbang_alt = косая чёлка, альт.
 
 marking-RMCHumanHairHighAndTight = Короткая армейская (RMC)
 
-marking-RMCHumanHairHighAndTight-hair_mhighandtight = hair mhighandtight
+marking-RMCHumanHairHighAndTight-hair_mhighandtight = короткая армейская
 
 marking-RMCHumanHairHighlight = Высокая и короткая (RMC)
 
-marking-RMCHumanHairHighlight-hair_hightight = hair hightight
+marking-RMCHumanHairHighlight-hair_hightight = высокая и короткая
 
 marking-RMCHumanHairHimecut = Стрижка химэ (RMC)
 
-marking-RMCHumanHairHimecut-hair_himecut = hair himecut
+marking-RMCHumanHairHimecut-hair_himecut = стрижка химэ
 
 marking-RMCHumanHairHitop = Хайтоп (RMC)
 
-marking-RMCHumanHairHitop-hair_hitop = hair hitop
+marking-RMCHumanHairHitop-hair_hitop = хайтоп
 
 marking-RMCHumanHairHolly = Холли (RMC)
 
-marking-RMCHumanHairHolly-hair_holly = hair holly
+marking-RMCHumanHairHolly-hair_holly = холли
 
 marking-RMCHumanHairHollyShaved = Холли с выбритым виском (RMC)
 
-marking-RMCHumanHairHollyShaved-hair_hollyshaved = hair hollyshaved
+marking-RMCHumanHairHollyShaved-hair_hollyshaved = холли с выбритым виском
 
 marking-RMCHumanHairIceman = Айсмен (RMC)
 
-marking-RMCHumanHairIceman-hair_miceman = hair miceman
+marking-RMCHumanHairIceman-hair_miceman = айсмен
 
 marking-RMCHumanHairJoestar = Джостар (RMC)
 
-marking-RMCHumanHairJoestar-hair_joestar = hair joestar
+marking-RMCHumanHairJoestar-hair_joestar = джостар
 
 marking-RMCHumanHairKagami = Хвостики (RMC)
 
-marking-RMCHumanHairKagami-hair_kagami = hair kagami
+marking-RMCHumanHairKagami-hair_kagami = хвостики
 
 marking-RMCHumanHairKusangi = Причёска Кусанаги (RMC)
 
-marking-RMCHumanHairKusangi-hair_kusanagi = hair kusanagi
+marking-RMCHumanHairKusangi-hair_kusanagi = причёска кусанаги
 
 marking-RMCHumanHairLong = Причёска до плеч (RMC)
 
-marking-RMCHumanHairLong-hair_long_shoulder = hair long shoulder
+marking-RMCHumanHairLong-hair_long_shoulder = причёска до плеч
 
 marking-RMCHumanHairLongAlt = Причёска до плеч, альт. (RMC)
 
-marking-RMCHumanHairLongAlt-hair_longfringe = hair longfringe
+marking-RMCHumanHairLongAlt-hair_longfringe = причёска до плеч, альт.
 
 marking-RMCHumanHairLongEmo = Длинная эмо (RMC)
 
-marking-RMCHumanHairLongEmo-hair_emolong = hair emolong
+marking-RMCHumanHairLongEmo-hair_emolong = длинная эмо
 
 marking-RMCHumanHairLongMessy = Длинная небрежная (RMC)
 
-marking-RMCHumanHairLongMessy-hair_longmessy = hair longmessy
+marking-RMCHumanHairLongMessy-hair_longmessy = длинная небрежная
 
 marking-RMCHumanHairLongOvereye = Длинная с чёлкой на глаз (RMC)
 
-marking-RMCHumanHairLongOvereye-hair_longovereye = hair longovereye
+marking-RMCHumanHairLongOvereye-hair_longovereye = длинная с чёлкой на глаз
 
 marking-RMCHumanHairLonger = Длинные волосы (RMC)
 
-marking-RMCHumanHairLonger-hair_vlong = hair vlong
+marking-RMCHumanHairLonger-hair_vlong = длинные волосы
 
 marking-RMCHumanHairLongerAlt = Длинные волосы, альт. (RMC)
 
-marking-RMCHumanHairLongerAlt-hair_vlongfringe = hair vlongfringe
+marking-RMCHumanHairLongerAlt-hair_vlongfringe = длинные волосы, альт.
 
 marking-RMCHumanHairLongest = Очень длинные волосы (RMC)
 
-marking-RMCHumanHairLongest-hair_longest = hair longest
+marking-RMCHumanHairLongest-hair_longest = очень длинные волосы
 
 marking-RMCHumanHairLtRasczak = Лейтенант Ращак (RMC)
 
-marking-RMCHumanHairLtRasczak-hair_mrasczak = hair mrasczak
+marking-RMCHumanHairLtRasczak-hair_mrasczak = лейтенант ращак
 
-marking-RMCHumanHairMahdrills = Drillruru (RMC)
+marking-RMCHumanHairMahdrills = Дрели (RMC)
 
-marking-RMCHumanHairMahdrills-hair_drillruru = hair drillruru
+marking-RMCHumanHairMahdrills-hair_drillruru = дрели
 
 marking-RMCHumanHairMarineBun2 = Пучок морпеха 2 (RMC)
 
-marking-RMCHumanHairMarineBun2-hair_fbun2 = hair fbun2
+marking-RMCHumanHairMarineBun2-hair_fbun2 = пучок морпеха 2
 
 marking-RMCHumanHairMarineFade = Фейд морпеха (RMC)
 
-marking-RMCHumanHairMarineFade-hair_mmarinefade = hair mmarinefade
+marking-RMCHumanHairMarineFade-hair_mmarinefade = фейд морпеха
 
 marking-RMCHumanHairMarineFlatTop = Флэт-топ морпеха (RMC)
 
-marking-RMCHumanHairMarineFlatTop-hair_uflat = hair uflat
+marking-RMCHumanHairMarineFlatTop-hair_uflat = флэт-топ морпеха
 
 marking-RMCHumanHairMarineMohawk = Ирокез морпеха (RMC)
 
-marking-RMCHumanHairMarineMohawk-hair_mmarinemohawk = hair mmarinemohawk
+marking-RMCHumanHairMarineMohawk-hair_mmarinemohawk = ирокез морпеха
 
 marking-RMCHumanHairMediumBraid = Средняя коса (RMC)
 
-marking-RMCHumanHairMediumBraid-hair_shortbraid = hair shortbraid
+marking-RMCHumanHairMediumBraid-hair_shortbraid = средняя коса
 
 marking-RMCHumanHairMohawk = Ирокез (RMC)
 
-marking-RMCHumanHairMohawk-hair_mohawk = hair mohawk
+marking-RMCHumanHairMohawk-hair_mohawk = ирокез
 
 marking-RMCHumanHairMohawkShaved = Выбритый ирокез (RMC)
 
-marking-RMCHumanHairMohawkShaved-hair_mohawkshaved = hair mohawkshaved
+marking-RMCHumanHairMohawkShaved-hair_mohawkshaved = выбритый ирокез
 
 marking-RMCHumanHairMullet = Маллет (RMC)
 
-marking-RMCHumanHairMullet-hair_mmullet = hair mmullet
+marking-RMCHumanHairMullet-hair_mmullet = маллет
 
 marking-RMCHumanHairNitori = Нитори (RMC)
 
-marking-RMCHumanHairNitori-hair_nitori = hair nitori
+marking-RMCHumanHairNitori-hair_nitori = нитори
 
 marking-RMCHumanHairOdango = Оданго (RMC)
 
-marking-RMCHumanHairOdango-hair_odango = hair odango
+marking-RMCHumanHairOdango-hair_odango = оданго
 
 marking-RMCHumanHairOmbre = Омбре (RMC)
 
-marking-RMCHumanHairOmbre-hair_ombre = hair ombre
+marking-RMCHumanHairOmbre-hair_ombre = омбре
 
 marking-RMCHumanHairOxton = Окстон (RMC)
 
-marking-RMCHumanHairOxton-hair_oxton = hair oxton
+marking-RMCHumanHairOxton-hair_oxton = окстон
 
 marking-RMCHumanHairParted = С пробором (RMC)
 
-marking-RMCHumanHairParted-hair_parted = hair parted
+marking-RMCHumanHairParted-hair_parted = с пробором
 
 marking-RMCHumanHairPixieCutLeft = Пикси слева (RMC)
 
-marking-RMCHumanHairPixieCutLeft-hair_fpixieleft = hair fpixieleft
+marking-RMCHumanHairPixieCutLeft-hair_fpixieleft = пикси слева
 
 marking-RMCHumanHairPompadour = Помпадур (RMC)
 
@@ -398,7 +398,7 @@ marking-RMCHumanHairPoofy = Пышные (RMC)
 
 marking-RMCHumanHairPoofy-hair_poofy = волосы, пышные
 
-marking-RMCHumanHairPulatoLong = PulatoLong (RMC)
+marking-RMCHumanHairPulatoLong = Пулатолонг (RMC)
 
 marking-RMCHumanHairPulatoLong-hair_pulatolong = волосы, pulatolong
 
@@ -416,105 +416,105 @@ marking-RMCHumanHairPvtRedding-hair_fredding = волосы, фреддинг
 
 marking-RMCHumanHairPvtVasquez = Рядовой Васкес (RMC)
 
-marking-RMCHumanHairPvtVasquez-hair_fvasquez = hair fvasquez
+marking-RMCHumanHairPvtVasquez-hair_fvasquez = рядовой васкес
 
 marking-RMCHumanHairQuiff = Чуб (RMC)
 
-marking-RMCHumanHairQuiff-hair_quiff = hair quiff
+marking-RMCHumanHairQuiff-hair_quiff = чуб
 
 marking-RMCHumanHairReverseMohawk = Обратный ирокез (RMC)
 
-marking-RMCHumanHairReverseMohawk-hair_reversemohawk = hair reversemohawk
+marking-RMCHumanHairReverseMohawk-hair_reversemohawk = обратный ирокез
 
 marking-RMCHumanHairRowBraid = Коса в ряд (RMC)
 
-marking-RMCHumanHairRowBraid-hair_row_braid = hair row braid
+marking-RMCHumanHairRowBraid-hair_row_braid = коса в ряд
 
 marking-RMCHumanHairRowbun = Пучки в ряд (RMC)
 
-marking-RMCHumanHairRowbun-hair_rowbun = hair rowbun
+marking-RMCHumanHairRowbun-hair_rowbun = пучки в ряд
 
 marking-RMCHumanHairScully2 = Скалли 2 (RMC)
 
-marking-RMCHumanHairScully2-hair_scully2 = hair scully2
+marking-RMCHumanHairScully2-hair_scully2 = скалли 2
 
 marking-RMCHumanHairScully2Alt = Скалли 2, альт. (RMC)
 
-marking-RMCHumanHairScully2Alt-hair_scully2alt = hair scully2alt
+marking-RMCHumanHairScully2Alt-hair_scully2alt = скалли 2, альт.
 
 marking-RMCHumanHairShavedKnot = Выбритый узел (RMC)
 
-marking-RMCHumanHairShavedKnot-hair_shavedknot = hair shavedknot
+marking-RMCHumanHairShavedKnot-hair_shavedknot = выбритый узел
 
 marking-RMCHumanHairShortOvereye = Короткая чёлка на глаз (RMC)
 
-marking-RMCHumanHairShortOvereye-hair_shortovereye = hair shortovereye
+marking-RMCHumanHairShortOvereye-hair_shortovereye = короткая чёлка на глаз
 
 marking-RMCHumanHairShortbangs = Короткая чёлка (RMC)
 
-marking-RMCHumanHairShortbangs-hair_shortbangs = hair shortbangs
+marking-RMCHumanHairShortbangs-hair_shortbangs = короткая чёлка
 
 marking-RMCHumanHairShorthair3 = Короткие волосы 3 (RMC)
 
-marking-RMCHumanHairShorthair3-hair_shorthair3 = hair shorthair3
+marking-RMCHumanHairShorthair3-hair_shorthair3 = короткие волосы 3
 
 marking-RMCHumanHairSidePonytail = Боковой хвост (RMC)
 
-marking-RMCHumanHairSidePonytail-hair_stail = hair stail
+marking-RMCHumanHairSidePonytail-hair_stail = боковой хвост
 
 marking-RMCHumanHairSideUndercut = Боковой андеркат (RMC)
 
-marking-RMCHumanHairSideUndercut-hair_sideundercut = hair sideundercut
+marking-RMCHumanHairSideUndercut-hair_sideundercut = боковой андеркат
 
 marking-RMCHumanHairSideUndercutReverse = Боковой андеркат с прядью (обратный) (RMC)
 
-marking-RMCHumanHairSideUndercutReverse-hair_reversesidehangundercut = hair reversesidehangundercut
+marking-RMCHumanHairSideUndercutReverse-hair_reversesidehangundercut = боковой андеркат с прядью (обратный)
 
 marking-RMCHumanHairSpiky = Взъерошенные (RMC)
 
-marking-RMCHumanHairSpiky-hair_spikey = hair spikey
+marking-RMCHumanHairSpiky-hair_spikey = взъерошенные
 
 marking-RMCHumanHairTaper = Сужение к затылку (RMC)
 
-marking-RMCHumanHairTaper-hair_taper = hair taper
+marking-RMCHumanHairTaper-hair_taper = сужение к затылку
 
 marking-RMCHumanHairUndercutTop = Андеркат, верх (RMC)
 
-marking-RMCHumanHairUndercutTop-hair_undercuttop = hair undercuttop
+marking-RMCHumanHairUndercutTop-hair_undercuttop = андеркат, верх
 
 marking-RMCHumanHairUpdo = Пучок (RMC)
 
-marking-RMCHumanHairUpdo-hair_updo = hair updo
+marking-RMCHumanHairUpdo-hair_updo = пучок
 
 marking-RMCHumanHairVegeta = Вегета (RMC)
 
-marking-RMCHumanHairVegeta-hair_toriyama2 = hair toriyama2
+marking-RMCHumanHairVegeta-hair_toriyama2 = вегета
 
 marking-RMCHumanHairWardaddy = Вардэдди (RMC)
 
-marking-RMCHumanHairWardaddy-hair_mwardaddy = hair mwardaddy
+marking-RMCHumanHairWardaddy-hair_mwardaddy = вардэдди
 
 marking-RMCLizardSnakeTailAnimated = Анимированный змеиный хвост ящера (RMC)
 
-marking-RMCLizardSnakeTailAnimated-m_waggingtail_snaketail = m waggingtail snaketail
+marking-RMCLizardSnakeTailAnimated-m_waggingtail_snaketail = анимированный змеиный хвост ящера
 
 marking-RMCLizardSnakeTailStripeAnimated = Анимированный змеиный хвост с полосой (RMC)
 
-marking-RMCLizardSnakeTailStripeAnimated-m_waggingtail_snakestripe_primary = m waggingtail snakestripe primary
+marking-RMCLizardSnakeTailStripeAnimated-m_waggingtail_snakestripe_primary = анимированный змеиный хвост с полосой (основной)
 
-marking-RMCLizardSnakeTailStripeAnimated-m_waggingtail_snakestripe_secondary = m waggingtail snakestripe secondary
+marking-RMCLizardSnakeTailStripeAnimated-m_waggingtail_snakestripe_secondary = анимированный змеиный хвост с полосой (вторичный)
 
 marking-RMCUndershirtClassic = Бюстгальтер (бежевый, классический)
 
-marking-RMCUndershirtClassic-c_classic = Bra
+marking-RMCUndershirtClassic-c_classic = бюстгальтер
 
 marking-RMCUndershirtRolled = Майка (бежевая, с подвёрнутыми рукавами)
 
-marking-RMCUndershirtRolled-t_rolled_undershirt = Undershirt
+marking-RMCUndershirtRolled-t_rolled_undershirt = майка
 
 marking-RMCUndershirtRolledSleeveless = Майка (бежевая, без рукавов, подвёрнутая)
 
-marking-RMCUndershirtRolledSleeveless-t_rolled_undershirt_sleeveless = Undershirt
+marking-RMCUndershirtRolledSleeveless-t_rolled_undershirt_sleeveless = майка без рукавов
 
 marking-RMCUndershirtSleeveless = Майка (бежевая, без рукавов)
 

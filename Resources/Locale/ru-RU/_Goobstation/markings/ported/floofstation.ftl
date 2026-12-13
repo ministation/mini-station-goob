@@ -572,55 +572,55 @@ marking-HumanHairPolseSpecial-polsespecial = особые Polse
 
 marking-HumanHairSergeantcut = Стрижка сержанта
 
-marking-HumanHairSergeantcut-sergeantcut = sergeantcut
+marking-HumanHairSergeantcut-sergeantcut = стрижка сержанта
 
 marking-HumanHairShavedbun = Бритый свободный пучок
 
-marking-HumanHairShavedbun-loosebunshaved = loosebunshaved
+marking-HumanHairShavedbun-loosebunshaved = бритый свободный пучок
 
 marking-HumanHairShortBedhead = Короткие всклокоченные волосы
 
-marking-HumanHairShortBedhead-short_bedhead = short bedhead
+marking-HumanHairShortBedhead-short_bedhead = короткие всклокоченные волосы
 
 marking-HumanHairShoulderLengthOverEye = До плеч, на глаз
 
-marking-HumanHairShoulderLengthOverEye-shoulderlengthovereye = shoulderlengthovereye
+marking-HumanHairShoulderLengthOverEye-shoulderlengthovereye = до плеч, на глаз
 
 marking-HumanHairSideComb = Зачёс набок
 
-marking-HumanHairSideComb-hair-combedfromside = hair combedfromside
+marking-HumanHairSideComb-hair-combedfromside = зачёс набок
 
 marking-HumanTattooArmImheartmomL = Татуировка «Я люблю маму» (левая рука)
 
-marking-HumanTattooArmImheartmomL-tattoo_arm_imheartmom_l = tattoo arm imheartmom l
+marking-HumanTattooArmImheartmomL-tattoo_arm_imheartmom_l = татуировка «Я люблю маму» (левая рука)
 
 marking-HumanTattooArmImheartmomR = Татуировка «Я люблю маму» (правая рука)
 
-marking-HumanTattooArmImheartmomR-tattoo_arm_imheartmom_r = tattoo arm imheartmom r
+marking-HumanTattooArmImheartmomR-tattoo_arm_imheartmom_r = татуировка «Я люблю маму» (правая рука)
 
 marking-HumanTattooArmlazaL = Татуировка Лаза (левая рука)
 
-marking-HumanTattooArmlazaL-tattooarm-laza_l = tattooarm laza l
+marking-HumanTattooArmlazaL-tattooarm-laza_l = татуировка Лаза (левая рука)
 
 marking-HumanTattooArmlazaR = Татуировка Лаза (правая рука)
 
-marking-HumanTattooArmlazaR-tattooarm-laza_r = tattooarm laza r
+marking-HumanTattooArmlazaR-tattooarm-laza_r = татуировка Лаза (правая рука)
 
 marking-HumanTattooChurchdomes = Татуировка церковных куполов
 
-marking-HumanTattooChurchdomes-tattoo_churchdomes = tattoo churchdomes
+marking-HumanTattooChurchdomes-tattoo_churchdomes = татуировка церковных куполов
 
 marking-HumanTattooElysiumPatriotism = Татуировка Элизиума
 
-marking-HumanTattooElysiumPatriotism-tattoo_elysium_patriotism = tattoo elysium patriotism
+marking-HumanTattooElysiumPatriotism-tattoo_elysium_patriotism = татуировка Элизиума
 
 marking-HumanTattooFullskelet = Татуировка полного скелета
 
-marking-HumanTattooFullskelet-tattoo_fullskelet = tattoo fullskelet
+marking-HumanTattooFullskelet-tattoo_fullskelet = татуировка полного скелета
 
 marking-HumanTattooKarabel = Татуировка Карабель
 
-marking-HumanTattooKarabel-tattoo_karabel = tattoo karabel
+marking-HumanTattooKarabel-tattoo_karabel = татуировка Карабель
 
 marking-HumanTattooKrenelMercenary = Татуировка зубов наёмника
 
@@ -1058,9 +1058,9 @@ marking-TailCatBig-m_tail_catbig_BEHIND = Кошачий хвост, опуще�
 
 marking-TailCatBigWag = Кошачий хвост, опущенный (виляет)
 
-marking-TailCatBigWag-m_waggingtail_catbig_FRONT = m waggingtail catbig FRONT
+marking-TailCatBigWag-m_waggingtail_catbig_FRONT = кошачий хвост, виляющий (спереди)
 
-marking-TailCatBigWag-m_waggingtail_catbig_BEHIND = m waggingtail catbig BEHIND
+marking-TailCatBigWag-m_waggingtail_catbig_BEHIND = кошачий хвост, виляющий (сзади)
 
 marking-TailCheesegal = Хвост сергала (The Den)
 
@@ -1092,13 +1092,13 @@ marking-TailEvolox-m_tail_evolox_BEHIND_secondary = Хвост эволокса 
 
 marking-TailEvoloxWag = Хвост эволокса (виляющий)
 
-marking-TailEvoloxWag-m_waggingtail_evolox_FRONT_primary = m waggingtail evolox FRONT primary
+marking-TailEvoloxWag-m_waggingtail_evolox_FRONT_primary = хвост эволокса, виляющий (спереди, основной)
 
-marking-TailEvoloxWag-m_waggingtail_evolox_FRONT_secondary = m waggingtail evolox FRONT secondary
+marking-TailEvoloxWag-m_waggingtail_evolox_FRONT_secondary = хвост эволокса, виляющий (спереди, вторичный)
 
-marking-TailEvoloxWag-m_waggingtail_evolox_BEHIND_primary = m waggingtail evolox BEHIND primary
+marking-TailEvoloxWag-m_waggingtail_evolox_BEHIND_primary = хвост эволокса, виляющий (сзади, основной)
 
-marking-TailEvoloxWag-m_waggingtail_evolox_BEHIND_secondary = m waggingtail evolox BEHIND secondary
+marking-TailEvoloxWag-m_waggingtail_evolox_BEHIND_secondary = хвост эволокса, виляющий (сзади, вторичный)
 
 marking-TailFennec = Лисий хвост, фенек
 
@@ -1112,13 +1112,13 @@ marking-TailFennec-m_tail_fennec_BEHIND_secondary = Лисий хвост, фе�
 
 marking-TailFennecWag = Лисий хвост, фенек (виляющий)
 
-marking-TailFennecWag-m_waggingtail_fennec_FRONT_primary = m waggingtail fennec FRONT primary
+marking-TailFennecWag-m_waggingtail_fennec_FRONT_primary = лисий хвост, фенек, виляющий (спереди, основной)
 
-marking-TailFennecWag-m_waggingtail_fennec_FRONT_secondary = m waggingtail fennec FRONT secondary
+marking-TailFennecWag-m_waggingtail_fennec_FRONT_secondary = лисий хвост, фенек, виляющий (спереди, вторичный)
 
-marking-TailFennecWag-m_waggingtail_fennec_BEHIND_primary = m waggingtail fennec BEHIND primary
+marking-TailFennecWag-m_waggingtail_fennec_BEHIND_primary = лисий хвост, фенек, виляющий (сзади, основной)
 
-marking-TailFennecWag-m_waggingtail_fennec_BEHIND_secondary = m waggingtail fennec BEHIND secondary
+marking-TailFennecWag-m_waggingtail_fennec_BEHIND_secondary = лисий хвост, фенек, виляющий (сзади, вторичный)
 
 marking-TailFish = Рыбий хвост
 
@@ -1402,13 +1402,13 @@ marking-TailSnakeTail = Ящерица, змеиный
 
 marking-TailSnakeTail-m_tail_snaketail_FRONT = змеиный хвост FRONT
 
-marking-TailSnakeTail-m_tail_snaketail_BEHIND = m tail snaketail BEHIND
+marking-TailSnakeTail-m_tail_snaketail_BEHIND = змеиный хвост (сзади)
 
 marking-TailSnakeTailWag = Ящер, змея (виляет)
 
-marking-TailSnakeTailWag-m_waggingtail_snaketail_FRONT = m waggingtail snaketail FRONT
+marking-TailSnakeTailWag-m_waggingtail_snaketail_FRONT = змеиный хвост, виляющий (спереди)
 
-marking-TailSnakeTailWag-m_waggingtail_snaketail_BEHIND = m waggingtail snaketail BEHIND
+marking-TailSnakeTailWag-m_waggingtail_snaketail_BEHIND = змеиный хвост, виляющий (сзади)
 
 marking-TailSpade = Хвост-лопата
 
@@ -1424,9 +1424,9 @@ marking-TailSpikes-m_tail_spikes_BEHIND = Ящер, шипы
 
 marking-TailSpikesWag = Ящер, шипы (виляет)
 
-marking-TailSpikesWag-m_waggingtail_spikes_FRONT = m waggingtail spikes FRONT
+marking-TailSpikesWag-m_waggingtail_spikes_FRONT = шипастый хвост, виляющий (спереди)
 
-marking-TailSpikesWag-m_waggingtail_spikes_BEHIND = m waggingtail spikes BEHIND
+marking-TailSpikesWag-m_waggingtail_spikes_BEHIND = шипастый хвост, виляющий (сзади)
 
 marking-TailSquirrel = Беличий хвост
 
@@ -1436,9 +1436,9 @@ marking-TailSquirrel-m_tail_squirrel_BEHIND = Беличий хвост
 
 marking-TailSquirrelWag = Беличий хвост (виляет)
 
-marking-TailSquirrelWag-m_waggingtail_squirrel_FRONT = m waggingtail squirrel FRONT
+marking-TailSquirrelWag-m_waggingtail_squirrel_FRONT = беличий хвост, виляющий (спереди)
 
-marking-TailSquirrelWag-m_waggingtail_squirrel_BEHIND = m waggingtail squirrel BEHIND
+marking-TailSquirrelWag-m_waggingtail_squirrel_BEHIND = беличий хвост, виляющий (сзади)
 
 marking-TailStraightTail = Прямой хвост
 
@@ -1448,9 +1448,9 @@ marking-TailStraightTail-m_tail_straighttail_BEHIND_primary = Прямой хв�
 
 marking-TailStraightTailWag = Прямой хвост (виляет)
 
-marking-TailStraightTailWag-m_waggingtail_straighttail_FRONT_primary = m waggingtail straighttail FRONT primary
+marking-TailStraightTailWag-m_waggingtail_straighttail_FRONT_primary = прямой хвост, виляющий (спереди, основной)
 
-marking-TailStraightTailWag-m_waggingtail_straighttail_BEHIND_primary = m waggingtail straighttail BEHIND primary
+marking-TailStraightTailWag-m_waggingtail_straighttail_BEHIND_primary = прямой хвост, виляющий (сзади, основной)
 
 marking-TailStripe = Полосатый пушистый хвост
 
@@ -1478,9 +1478,9 @@ marking-TailThreeCat-m_tail_threecat_BEHIND_primary = Кошачьи, 3 хвос
 
 marking-TailThreeCatWag = Кошачьи, 3 хвоста (виляние)
 
-marking-TailThreeCatWag-m_waggingtail_threecat_FRONT_primary = m waggingtail threecat FRONT primary
+marking-TailThreeCatWag-m_waggingtail_threecat_FRONT_primary = кошачьи, 3 хвоста (виляние, спереди, основной)
 
-marking-TailThreeCatWag-m_waggingtail_threecat_BEHIND_primary = m waggingtail threecat BEHIND primary
+marking-TailThreeCatWag-m_waggingtail_threecat_BEHIND_primary = кошачьи, 3 хвоста (виляние, сзади, основной)
 
 marking-TailTwoCat = Кошачьи, 2 хвоста
 
@@ -1490,9 +1490,9 @@ marking-TailTwoCat-m_tail_twocat_BEHIND_primary = Кошачьи, 2 хвоста
 
 marking-TailTwoCatWag = Кошачьи, 2 хвоста (виляние)
 
-marking-TailTwoCatWag-m_waggingtail_twocat_FRONT_primary = m waggingtail twocat FRONT primary
+marking-TailTwoCatWag-m_waggingtail_twocat_FRONT_primary = кошачьи, 2 хвоста (виляние, спереди, основной)
 
-marking-TailTwoCatWag-m_waggingtail_twocat_BEHIND_primary = m waggingtail twocat BEHIND primary
+marking-TailTwoCatWag-m_waggingtail_twocat_BEHIND_primary = кошачьи, 2 хвоста (виляние, сзади, основной)
 
 marking-TailWah = Хвост красной панды
 

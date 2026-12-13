@@ -1,5 +1,5 @@
 ent-BaseMobCosmicHostile = { ent-BaseSimpleMob }
-    .suffix = Hostile
+    .suffix = Враждебный
     .desc = { ent-BaseSimpleMob.desc }
 ent-MobCosmicCustodianHostile = { ent-BaseMobCosmicHostile }
     .desc = { ent-BaseMobCosmicHostile.desc }

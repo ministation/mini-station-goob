@@ -46,7 +46,7 @@ plant-analyzer-output = {$yield ->
             *[other]{" "}выделяют
         }{" "}[bold]{$gases}[/bold] и
     }{" "}превратятся в{$yield ->
-        [one]{" "}{INDEFINITE($firstProduce)} [color=#a4885c]{$produce}[/color]
+        [one]{" "}[color=#a4885c]{$produce}[/color]
         *[other]{" "}[color=#a4885c]{$producePlural}[/color]
     }.{$chemCount ->
         [0]{$nothing}

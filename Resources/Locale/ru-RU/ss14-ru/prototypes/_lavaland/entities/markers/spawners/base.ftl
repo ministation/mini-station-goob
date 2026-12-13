@@ -1,2 +1,2 @@
-ent-ProximitySpawnerBase = proximity spawner
-    .desc = Spawner that triggers when there is a player nearby.
+ent-ProximitySpawnerBase = спавнер приближения
+    .desc = Спавнер, срабатывающий, когда рядом есть игрок.

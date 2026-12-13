@@ -1,8 +1,9 @@
 guidebook-window-title = Руководство
-guidebook-placeholder-text = Выберите запись.
-guidebook-placeholder-text-2 = Если вы новичок, то начните с записи "Новичок? Вам сюда!".
+guidebook-sections-header = Разделы
+guidebook-placeholder-text = Выберите раздел
+guidebook-placeholder-text-2 = Новичок? Начните с раздела "Новичок? Вам сюда!".
 guidebook-filter-placeholder-text = Фильтр
-guidebook-parser-error = Parser Error
-guidebook-error-message = Error Message
+guidebook-parser-error = Ошибка разбора
+guidebook-error-message = Текст ошибки
 guidebook-monkey-unspin = Отперевернуть обезьяну
 guidebook-monkey-disco = Диско обезьяна

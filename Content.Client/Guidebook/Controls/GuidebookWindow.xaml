@@ -12,41 +12,55 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <controls:FancyWindow xmlns="https://spacestation14.io"
-                xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
                 xmlns:fancyTree="clr-namespace:Content.Client.UserInterface.Controls.FancyTree"
                 xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-                SetSize="1000 700"
-                MinSize="100 200"
+                SetSize="1120 720"
+                MinSize="720 420"
                 Resizable="True"
                 Title="{Loc 'guidebook-window-title'}">
-    <SplitContainer Orientation="Horizontal" HorizontalExpand="True" Name="Split">
-        <!-- Guide select -->
-        <BoxContainer Orientation="Horizontal" Name="TreeBox">
-            <fancyTree:FancyTree Name="Tree" VerticalExpand="True" HorizontalExpand="True" Access="Public"/>
-            <cc:VSeparator StyleClasses="LowDivider" Margin="0 -2"/>
-        </BoxContainer>
-        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
-            <BoxContainer Name="SearchContainer" Visible="False" HorizontalExpand="True">
-                <LineEdit
-                    Name="SearchBar"
-                    PlaceHolder="{Loc 'guidebook-filter-placeholder-text'}"
-                    HorizontalExpand="True"
-                    Margin="0 5 10 5">
-                </LineEdit>
+    <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+        <!-- Mini station edit start: guide-book UI -->
+        <PanelContainer StyleClasses="PanelBackgroundBaseLight" Margin="0 0 0 6">
+            <BoxContainer Orientation="Horizontal" Margin="10 4 10 4" SeparationOverride="8">
+                <Label Name="Breadcrumb" StyleClasses="LabelSubText" VerticalAlignment="Center"
+                       HorizontalExpand="True" ClipText="True"/>
+                <BoxContainer Name="SearchContainer" Visible="False" MinWidth="240" MaxWidth="380">
+                    <LineEdit Name="SearchBar"
+                              PlaceHolder="{Loc 'guidebook-filter-placeholder-text'}"
+                              HorizontalExpand="True"/>
+                </BoxContainer>
+                <Button Name="BackButton" Text="{Loc 'ui-rules-button-back'}" Visible="False"/>
+                <Button Name="HomeButton" Text="{Loc 'ui-rules-button-home'}"/>
             </BoxContainer>
-            <BoxContainer Access="Internal" Name="ReturnContainer" Orientation="Horizontal" HorizontalAlignment="Right" Visible="False">
-                <Button Name="HomeButton" Text="{Loc 'ui-rules-button-home'}" Margin="0 0 10 0"/>
+        </PanelContainer>
+        <!-- Mini station edit end: guide-book UI -->
+        <SplitContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Name="Split">
+            <!-- Guide select -->
+            <BoxContainer Orientation="Horizontal" Name="TreeBox">
+                <PanelContainer StyleClasses="PanelBackgroundBaseDark" MinWidth="260" MaxWidth="340">
+                    <BoxContainer Orientation="Vertical" Margin="6" VerticalExpand="True">
+                        <Label Text="{Loc 'guidebook-sections-header'}" StyleClasses="LabelSubText" Margin="4 2 4 4"/>
+                        <fancyTree:FancyTree Name="Tree" VerticalExpand="True" HorizontalExpand="True" Access="Public"/>
+                    </BoxContainer>
+                </PanelContainer>
             </BoxContainer>
-            <ScrollContainer Name="Scroll" HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
-                <Control>
-                    <BoxContainer Orientation="Vertical" Name="EntryContainer" Margin="5 5 5 5" Visible="False">
-                    </BoxContainer>
-                    <BoxContainer Orientation="Vertical" Name="Placeholder" Margin="5 5 5 5">
-                        <Label HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Loc 'guidebook-placeholder-text'}"/>
-                        <Label HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Loc 'guidebook-placeholder-text-2'}"/>
-                    </BoxContainer>
-                </Control>
-            </ScrollContainer>
-        </BoxContainer>
-    </SplitContainer>
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+                <ScrollContainer Name="Scroll" HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
+                    <Control>
+                        <BoxContainer Orientation="Vertical" Name="EntryContainer" Margin="14 8 18 16" Visible="False">
+                        </BoxContainer>
+                        <!-- Mini station edit start: guide-book UI, landing page -->
+                        <BoxContainer Orientation="Vertical" Name="Placeholder" Margin="18 14 18 18">
+                            <Label Name="PlaceholderTitle" StyleClasses="LabelHeadingBigger"
+                                   Text="{Loc 'guidebook-placeholder-text'}"/>
+                            <Label Name="PlaceholderHint" StyleClasses="LabelSubText" Margin="0 6 0 14"
+                                   Text="{Loc 'guidebook-placeholder-text-2'}"/>
+                            <GridContainer Name="LandingGrid" Columns="2" HorizontalExpand="True"/>
+                        </BoxContainer>
+                        <!-- Mini station edit end: guide-book UI, landing page -->
+                    </Control>
+                </ScrollContainer>
+            </BoxContainer>
+        </SplitContainer>
+    </BoxContainer>
 </controls:FancyWindow>

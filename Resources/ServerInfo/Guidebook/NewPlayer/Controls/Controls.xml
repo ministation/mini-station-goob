@@ -103,8 +103,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Чтобы "использовать" моба (игрока или NPC) [italic]на[/italic] статическом объекте, перетащите его на объект с помощью [color=yellow][bold][keybind="Use"][/bold][/color].
   \n(Не путать с [italic]тянущими[/italic] действиями.)
 
-  Use it to:
-  - [color=cyan]Place[/color] or force a mob (player or NPC) on a chair, bed, into a cryogenic chamber, disposal unit, etc.
+  Используйте его, чтобы:
+  - [color=cyan]Помещать[/color] или принудительно усаживать моба (игрока или NPC) на стул, кровать, в криокамеру, мусорный блок и т. д.
 
   ### Указание
   Используйте [color=yellow][bold][keybind="Point"][/bold][/color], чтобы [color=cyan]указывать[/color] на место в мире, создавая временную стрелку, видимую всем.
@@ -116,21 +116,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - [bold]активационное[/bold] ([color=yellow][bold][keybind="ActivateItemInWorld"][/bold][/color]),
   - [bolditalic]в руках[/bolditalic] ([color=yellow][bold][keybind="ActivateItemInHand"][/bold][/color]),
   - [italic]альтернативное в руках[/italic] ([color=yellow][bold][keybind="AltActivateItemInHand"][/bold][/color]),
-  - клик и перетаскивание (уникально для размещения мобов на объектах).
-
-  - [color=cyan]Pour[/color] the contents of a liquid container (janitorial trolley, bucket, beaker) into another container, a drain, a machine, etc. But first, remember to place the container on the ground — you can't do it from your inventory.
-
-  ### Pointing
-  Use [color=yellow][bold][keybind="Point"][/bold][/color] to [color=cyan]point[/color] at a location in the world, creating a temporary arrow visible to everyone.
-
-  ### Conclusion
-  The main interactions are:
-  - [bolditalic]standard[/bolditalic] ([color=yellow][bold][keybind="Use"][/bold][/color]),
-  - [italic]alternative[/italic] ([color=yellow][bold][keybind="AltActivateItemInWorld"][/bold][/color]),
-  - [bold]activation[/bold] ([color=yellow][bold][keybind="ActivateItemInWorld"][/bold][/color]),
-  - [bolditalic]use-in-hand[/bolditalic] ([color=yellow][bold][keybind="ActivateItemInHand"][/bold][/color]),
-  - [italic]alternative use-in-hand[/italic] ([color=yellow][bold][keybind="AltActivateItemInHand"][/bold][/color]),
-  - click and drag.
+  - клик и перетаскивание (уникально для размещения мобов на объектах),
+  - [color=cyan]Переливать[/color] содержимое ёмкости с жидкостью (уборочная тележка, ведро, мензурка) в другую ёмкость, слив, машину и т. д. Но сначала не забудьте поставить ёмкость на пол: из инвентаря это сделать нельзя.
 
   ## Контекстное меню
   Кликните [color=yellow][bold][keybind="UIRightClick"/][/bold][/color] на любой интерактивной сущности, чтобы открыть [color=cyan]контекстное меню[/color], которое показывает дополнительные доступные действия.
@@ -140,7 +127,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - выбор более точного [bold]количества передачи[/bold] для химикатов,
   - отображение [bold]шагов разборки[/bold] объектов.
 
-  [bold]Items stored in containers are still interactable.[/bold]
+  [bold]Предметы внутри контейнеров всё ещё доступны для взаимодействия.[/bold]
 
   ### Осмотр
   Если вы сомневаетесь в любой сущности, будь то объект или моб, [color=cyan]осмотрите[/color] её с помощью [color=yellow][bold][keybind="ExamineEntity"][/bold][/color].
@@ -175,16 +162,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   [color=cyan]Переставляйте[/color] предметы, перетаскивая их с помощью [color=yellow][bold][keybind="MoveStoredItem"][/bold][/color].  
   При перетаскивании [color=cyan]поворачивайте[/color] их с помощью [color=yellow][bold][keybind="RotateStoredItem"][/bold][/color].
 
-  ### Smart-equipping
-  You can [color=cyan]quick-move[/color] items between your active hand and a corresponding slot. If that slot has a container in it, this action will [color=cyan]quick-store[/color] or [color=cyan]quick-take[/color] the most recent item from that container (signified with a golden star icon in the container).
+  ### Быстрая экипировка
+  Вы можете [color=cyan]быстро перемещать[/color] предметы между активной рукой и соответствующим слотом. Если в этом слоте есть контейнер, действие [color=cyan]быстро положит[/color] или [color=cyan]быстро достанет[/color] самый свежий предмет из него (в контейнере он отмечен золотой звездой).
 
-  - [color=yellow][bold][keybind="SmartEquipBackpack"][/bold][/color] smart-equips the back slot.
-  - [color=yellow][bold][keybind="SmartEquipBelt"][/bold][/color] smart-equips the belt slot.
-  - [color=yellow][bold][keybind="SmartEquipPocket1"][/bold][/color], [color=yellow][bold][keybind="SmartEquipPocket2"][/bold][/color], and [color=yellow][bold][keybind="SmartEquipSuitStorage"][/bold][/color] smart-equip the left pocket, right pocket, and suit storage slots, respectively.
-
-  ### Organizing grid inventories
-  [color=cyan]Rearrange[/color] items by dragging them with [color=yellow][bold][keybind="MoveStoredItem"][/bold][/color].
-  While dragging, [color=cyan]rotate[/color] them with [color=yellow][bold][keybind="RotateStoredItem"][/bold][/color].
+  - [color=yellow][bold][keybind="SmartEquipBackpack"][/bold][/color] быстро экипирует слот спины.
+  - [color=yellow][bold][keybind="SmartEquipBelt"][/bold][/color] быстро экипирует слот пояса.
+  - [color=yellow][bold][keybind="SmartEquipPocket1"][/bold][/color], [color=yellow][bold][keybind="SmartEquipPocket2"][/bold][/color] и [color=yellow][bold][keybind="SmartEquipSuitStorage"][/bold][/color] быстро экипируют левый карман, правый карман и слот хранилища костюма соответственно.
 
   Для подробной информации о управлении обращайтесь к [color=cyan]Вики[/color].
 </Document>

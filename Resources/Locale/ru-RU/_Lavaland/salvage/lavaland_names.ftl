@@ -51,7 +51,7 @@ lavaland-ruin-unathi = Унатхи
 lavaland-ruin-crystal = Лававый кристал
 lavaland-ruin-jadnost = Руины Жадности
 
-lavaland-ruin-reclaimer = NT-Reclaimer
+lavaland-ruin-reclaimer = NT-Утилизатор
 lavaland-ruin-envy = Хранилище Зависти
 lavaland-ruin-gluttony = Хранилище Чревоугодия
 lavaland-ruin-greed = Хранилище Жадности

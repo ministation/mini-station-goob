@@ -1,4 +1,4 @@
-ent-SpawnSupplyEmpty = SpawnSupplyEmpty
+ent-SpawnSupplyEmpty = пустая капсула поставки
     .desc = { "" }
 ent-SpawnSupplypodAnimation = { "" }
     .desc = { "" }

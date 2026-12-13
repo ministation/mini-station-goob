@@ -260,55 +260,55 @@ marking-FacepaintMimeVulpkanin-facepaint_mime = грим мима
 
 marking-FacepaintWhite = Белая раскраска лица
 
-marking-FacepaintWhite-facepaint_white = facepaint white
+marking-FacepaintWhite-facepaint_white = белая раскраска лица
 
 marking-FacepaintWhiteReptilian = Белая раскраска лица
 
-marking-FacepaintWhiteReptilian-facepaint_white = facepaint white
+marking-FacepaintWhiteReptilian-facepaint_white = белая раскраска лица
 
 marking-FacepaintWhiteVulpkanin = Белая раскраска лица
 
-marking-FacepaintWhiteVulpkanin-facepaint_white = facepaint white
+marking-FacepaintWhiteVulpkanin-facepaint_white = белая раскраска лица
 
 marking-IPCsnoutysmile = Улыбка на экране морды
 
-marking-IPCsnoutysmile-ipc_screen_snoutysmile = ipc screen snoutysmile
+marking-IPCsnoutysmile-ipc_screen_snoutysmile = улыбка на экране морды
 
 marking-MothHairHighPonytail = [ Moth ] Кудрявый хвостик
 
-marking-MothHairHighPonytail-highponytail = highponytail
+marking-MothHairHighPonytail-highponytail = кудрявый хвостик
 
 marking-MothHairShortCut = [ Moth ] Короткая стрижка
 
-marking-MothHairShortCut-shortcut = shortcut
+marking-MothHairShortCut-shortcut = короткая стрижка
 
 marking-MothHairShortMessy = [ Moth ] Короткие растрёпанные
 
-marking-MothHairShortMessy-shortmessy = shortmessy
+marking-MothHairShortMessy-shortmessy = короткие растрёпанные
 
 marking-MothHairSidePonytail = [ Moth ] Боковой хвостик
 
-marking-MothHairSidePonytail-sideponytail = sideponytail
+marking-MothHairSidePonytail-sideponytail = боковой хвостик
 
 marking-MothHairSideSwept = [ Moth ] Зачёс набок
 
-marking-MothHairSideSwept-sideswept = sideswept
+marking-MothHairSideSwept-sideswept = зачёс набок
 
 marking-MothHairTuft = [ Moth ] Хохолок
 
-marking-MothHairTuft-tuft = tuft
+marking-MothHairTuft-tuft = хохолок
 
 marking-MothWingsClassicSelene = [ Moth ] Крылья (Селена, классические)
 
-marking-MothWingsClassicSelene-selene = selene
+marking-MothWingsClassicSelene-selene = крылья (Селена, классические)
 
 marking-NFHumanHairBighawk = Ирокез (большой)
 
-marking-NFHumanHairBighawk-nebula-hair-bighawk = nebula hair bighawk
+marking-NFHumanHairBighawk-nebula-hair-bighawk = ирокез (большой)
 
 marking-NFHumanHairChub = Чаб
 
-marking-NFHumanHairChub-goonstation-hair-chub = goonstation hair chub
+marking-NFHumanHairChub-goonstation-hair-chub = чаб
 
 marking-NFHumanHairHalfshavedEmo = Полубритая (Эно)
 
@@ -436,32 +436,32 @@ marking-TailAussieShepWag-m_waggingtail_australianshepherd_FRONT_secondary = В�
 
 marking-synthliz_barless_basic = [IPC] Синтетическая ящерица, морда (Базовая без полос)
 
-marking-synthliz_barless_basic-m_snout_synthliz_barless_basic = m snout synthliz barless basic
+marking-synthliz_barless_basic-m_snout_synthliz_barless_basic = синтетическая ящерица, морда (базовая без полос)
 
 marking-synthliz_basic = [IPC] Синтетическая ящерица, морда (Базовая)
 
-marking-synthliz_basic-m_snout_synthliz_basic = m snout synthliz basic
+marking-synthliz_basic-m_snout_synthliz_basic = синтетическая ящерица, морда (базовая)
 
 marking-synthliz_long = [IPC] Синтетическая ящерица, морда (Длинная)
 
-marking-synthliz_long-m_snout_synthliz_long = m snout synthliz long
+marking-synthliz_long-m_snout_synthliz_long = синтетическая ящерица, морда (длинная)
 
 marking-synthliz_thick = [IPC] Синтетическая ящерица, морда (Толстая)
 
-marking-synthliz_thick-m_snout_synthliz_thick = m snout synthliz thick
+marking-synthliz_thick-m_snout_synthliz_thick = синтетическая ящерица, морда (толстая)
 
 marking-synthliz_thicklong = [IPC] Синтетическая ящерица, морда (Толстая длинная)
 
-marking-synthliz_thicklong-m_snout_synthliz_thicklong = m snout synthliz thicklong
+marking-synthliz_thicklong-m_snout_synthliz_thicklong = синтетическая ящерица, морда (толстая длинная)
 
 marking-wfbangslong = Длинная чёлка
 
-marking-wfbangslong-bangs_long = bangs long
+marking-wfbangslong-bangs_long = длинная чёлка
 
 marking-wfbangsshort = Короткая чёлка
 
-marking-wfbangsshort-bangs_short = bangs short
+marking-wfbangsshort-bangs_short = короткая чёлка
 
 marking-wgbangsmed = Средняя чёлка
 
-marking-wgbangsmed-bangs_medium = bangs medium
+marking-wgbangsmed-bangs_medium = средняя чёлка
