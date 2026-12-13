@@ -8,6 +8,9 @@ using Content.Client._Mini.Shop;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Mini.DonorPets;
 using Content.Shared.Damage.Components;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Nyanotrasen.Holograms;
 using Content.Shared.Nutrition.Components;
 using NUnit.Framework;
 using Robust.Client.UserInterface;
@@ -43,8 +46,8 @@ public sealed class DonorPetTest
 
                 var pet = server.EntMan.Spawn(choice.Pet);
                 Assert.That(server.EntMan.HasComponent<DonorPetComponent>(pet), Is.True, choice.ID);
-                Assert.That(server.EntMan.HasComponent<GodmodeComponent>(pet), Is.True,
-                    $"{choice.ID}: питомец должен переживать космос и урон");
+                Assert.That(server.EntMan.HasComponent<GodmodeComponent>(pet), Is.False,
+                    $"{choice.ID}: питомцы больше не бессмертны");
                 Assert.That(server.EntMan.HasComponent<ButcherableComponent>(pet), Is.False, choice.ID);
                 Assert.That(server.EntMan.HasComponent<GhostRoleComponent>(pet), Is.False, choice.ID);
 
@@ -149,6 +152,39 @@ public sealed class DonorPetTest
         {
             Assert.That(server.EntMan.EntityExists(pet), Is.True,
                 "питомец, заспавненный без владельца, не должен удаляться системой");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DonorPetGlitchesOutAndDisappearsOnDeath()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+        var map = await pair.CreateTestMap();
+
+        EntityUid pet = default;
+        await server.WaitAssertion(() =>
+        {
+            pet = server.EntMan.SpawnEntity("DonorPetMushroom", map.GridCoords);
+            server.System<MobStateSystem>().ChangeMobState(pet, MobState.Dead);
+
+            Assert.That(server.EntMan.HasComponent<HologramVisualsComponent>(pet), Is.True,
+                "смерть питомца должна включать голографический глитч");
+        });
+
+        await server.WaitRunTicks(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.EntMan.EntityExists(pet), Is.True, "глитч должен успеть проиграться");
+        });
+
+        await server.WaitRunTicks(50);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.EntMan.EntityExists(pet), Is.False, "после смерти питомец должен исчезнуть");
         });
 
         await pair.CleanReturnAsync();

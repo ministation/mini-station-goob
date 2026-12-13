@@ -11,12 +11,15 @@ using Content.Server.NPC.Systems;
 using Content.Shared._Mini.DonorPets;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
+using Content.Shared.Mobs;
+using Content.Shared.Nyanotrasen.Holograms;
 using Robust.Server.Player;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Mini.DonorPets;
 
@@ -46,6 +49,7 @@ public sealed class DonorPetSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawnComplete);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
         SubscribeLocalEvent<DonorPetComponent, EntityTerminatingEvent>(OnPetTerminating);
+        SubscribeLocalEvent<DonorPetComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
 
@@ -265,6 +269,42 @@ public sealed class DonorPetSystem : EntitySystem
         }
 
         RemovePet(ev.Player.UserId);
+    }
+
+    private void OnMobStateChanged(EntityUid uid, DonorPetComponent comp, MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Dead || HasComp<HologramVisualsComponent>(uid))
+            return;
+
+        // The holographic shader gives the death glitch before the sprite disappears.
+        EnsureComp<HologramVisualsComponent>(uid);
+
+        // Death is only a timeout: the pet glitches away and comes back to its owner in a minute.
+        Timer.Spawn(TimeSpan.FromSeconds(0.8), () =>
+        {
+            if (!TerminatingOrDeleted(uid))
+                QueueDel(uid);
+        });
+
+        if (_owners.TryGetValue(uid, out var userId))
+            Timer.Spawn(TimeSpan.FromMinutes(1), () => _ = RespawnAfterDeathAsync(userId));
+        else if (_players.TryGetSessionByEntity(comp.Owner, out var session))
+            Timer.Spawn(TimeSpan.FromMinutes(1), () => _ = RespawnAfterDeathAsync(session.UserId));
+    }
+
+    private async Task RespawnAfterDeathAsync(NetUserId userId)
+    {
+        // The owner may have chosen another pet or respawned while the timer was running.
+        if (_active.TryGetValue(userId, out var active) && !TerminatingOrDeleted(active))
+            return;
+
+        if (!_players.TryGetSessionById(userId, out var session) || session.AttachedEntity is not { } mob)
+            return;
+
+        if (HasComp<GhostComponent>(mob))
+            return;
+
+        await RespawnPetAsync(userId, mob);
     }
 
     private void OnPetTerminating(EntityUid uid, DonorPetComponent comp, EntityTerminatingEvent args)
