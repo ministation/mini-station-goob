@@ -2,7 +2,6 @@
 
 using System.Linq;
 using System.Numerics;
-using Content.Client._Mini.AntagTokens;
 using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
 using Content.Client._Mini.Shop;
@@ -175,10 +174,9 @@ public sealed class DonorPetTest
         await client.WaitAssertion(() =>
         {
             var ghost = client.System<GhostShopSystem>();
-            var antag = client.System<AntagTokenUiSystem>();
             var pets = client.System<DonorPetUiSystem>();
 
-            using var window = new ShopWindow(ghost, antag, pets);
+            using var window = new ShopWindow(ghost, pets);
             var tabContainer = FindControl<TabContainer>(window.Contents);
             tabs = tabContainer?.ChildCount ?? -1;
             previews = CountPrototypeViews(window.Contents);
@@ -186,7 +184,7 @@ public sealed class DonorPetTest
 
         await pair.CleanReturnAsync();
 
-        Assert.That(tabs, Is.EqualTo(3), "в магазине должны быть вкладки призраков, антагонистов и питомцев");
+        Assert.That(tabs, Is.EqualTo(2), "в магазине должны быть вкладки призраков и питомцев");
         Assert.That(previews, Is.GreaterThan(0), "во вкладке питомцев нет превью");
     }
 
