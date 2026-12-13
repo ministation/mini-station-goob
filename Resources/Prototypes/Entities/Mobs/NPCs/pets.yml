@@ -896,13 +896,18 @@
   description: This masterpiece has gone through thousands of experiments. But it is the sweetest creature in the world. Smile Slime!
   components:
   - type: Sprite
+    sprite: _Mini/DonorPets/slime.rsi
     layers:
-    - map: [ "enum.DamageStateVisualLayers.Base" ]
-      state: rainbow_baby_slime
-    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
-      state: aslime-_3
-      shader: unshaded
+    - map: [ "enum.DamageStateVisualLayers.Base", "movement" ]
+      state: icon
     - map: [ "head" ]
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
   - type: Inventory
     speciesId: slime
     templateId: head
@@ -928,10 +933,9 @@
   - type: DamageStateVisuals
     states:
       Alive:
-        Base: rainbow_baby_slime
-        BaseUnshaded: aslime-_3
+        Base: icon
       Dead:
-        Base: rainbow_baby_slime_dead
+        Base: dead
   - type: Butcherable
     spawned:
     - id: FoodMeatSlime
