@@ -12,5 +12,3 @@ ent-RancherIDCard = ID-карта ранчера
     .desc = Карта, необходимая для доступа в различные зоны станции.
 ent-SpawnPointRancher = точка спавна ранчера
 ent-LockerRancherFilled = шкаф ранчера
-ent-GuidebookRanchingGuide = полевое руководство по ранчингу
-    .desc = Потрёпанное руководство о том, как разводить кур и поддерживать их настроение.

@@ -203,6 +203,7 @@
   groups:
   - Inventory # CorvaxGoob-loadouts
   - GroupTankHarness
+  - CommonBackpack
   - Glasses
   - Survival
   - Trinkets

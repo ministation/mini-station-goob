@@ -13,5 +13,3 @@ ent-RancherIDCard = rancher ID card
     .desc = A card necessary to access various areas aboard the station.
 ent-SpawnPointRancher = rancher spawn point
 ent-LockerRancherFilled = rancher's locker
-ent-GuidebookRanchingGuide = ranching field manual
-    .desc = A worn manual about raising chickens and keeping them happy.
