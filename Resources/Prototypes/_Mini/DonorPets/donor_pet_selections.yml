@@ -51,6 +51,14 @@
   order: 30
 
 - type: donorPet
+  id: DonorPetRougeChoice
+  pet: DonorPetRouge
+  tier: 4
+  name: donor-pet-rouge-name
+  description: donor-pet-rouge-desc
+  order: 65
+
+- type: donorPet
   id: DonorPetGoldfishChoice
   pet: DonorPetGoldfish
   tier: 5

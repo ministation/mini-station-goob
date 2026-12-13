@@ -3,7 +3,7 @@
 Anteater is taken from the SUNRISE Station repository:
 https://github.com/space-sunrise/sunrise-station/tree/master/Resources/Textures/_Sunrise/Mobs/Pets
 
-The other six sprites come from OpenGameArt, Arcane, Goobstation and tgstation, and are converted to 32x32 RSI:
+The other seven sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead Space 14, and are converted to 32x32 RSI:
 
 - mushroom.rsi: "Mushroom walker" by Sevarihk, CC-BY-4.0
   https://opengameart.org/content/lpc-bears-deer-lions-and-more
@@ -18,6 +18,9 @@ The other six sprites come from OpenGameArt, Arcane, Goobstation and tgstation, 
   Recolored red for Mini Station.
 - goldfish.rsi: goldfish sprite from the Goobstation fishing assets, CC-BY-SA-3.0.
   The slime body is from Arcane slimes.rsi, recolored blue and without a face.
+- rouge.rsi: three-headed snake from Dead Space 14, CC-BY-SA-3.0
+  https://github.com/dead-space-server/dead-space-14/blob/master/Resources/Textures/_DeadSpace/Mobs/Pets/rouge.rsi
+  The original sprite is from Paradise (ss220-space/Paradise, icons/mob/pets.dmi).
 
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.

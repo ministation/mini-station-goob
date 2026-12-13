@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 #
-# Sprites: SUNRISE (anteater), OpenGameArt, Arcane, Goobstation and tgstation (see meta.json next to each RSI).
+# Sprites: SUNRISE (anteater), OpenGameArt, Arcane, Goobstation, tgstation and Dead Space 14 (see meta.json next to each RSI).
 
 - type: entity
   abstract: true
@@ -41,6 +41,38 @@
         - MobMask
         layer:
         - MobLayer
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-soft-floofy
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetRouge
+  name: donor pet rouge
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/rouge.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: snake
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: snake-moving
+    noMovementLayers:
+      movement:
+        state: snake
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: snake
+      Critical:
+        Base: snake-critical
+      Dead:
+        Base: dead
   - type: InteractionPopup
     successChance: 1
     interactSuccessString: petting-success-soft-floofy
