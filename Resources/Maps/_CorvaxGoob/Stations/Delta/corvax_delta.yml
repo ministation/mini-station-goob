@@ -182992,7 +182992,6 @@ entities:
       parent: 2
     - type: ApcPowerReceiver
       powerLoad: 0
-    - type: Timer
   - uid: 26190
     components:
     - type: Transform
@@ -184506,7 +184505,6 @@ entities:
       parent: 2
     - type: ApcPowerReceiver
       powerLoad: 0
-    - type: Timer
   - uid: 26419
     components:
     - type: Transform
@@ -188252,7 +188250,6 @@ entities:
       parent: 2
     - type: ApcPowerReceiver
       powerLoad: 0
-    - type: Timer
   - uid: 26955
     components:
     - type: Transform
