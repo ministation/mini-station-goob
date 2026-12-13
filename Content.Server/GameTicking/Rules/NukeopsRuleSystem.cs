@@ -77,6 +77,27 @@ public sealed class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComponent>
         SubscribeLocalEvent<NukeopsRuleComponent, RuleLoadedGridsEvent>(OnRuleLoadedGrids);
     }
 
+    // Mini start
+    /// <summary>
+    /// Всего оперативников: один на <see cref="NukeopsRuleComponent.OperativePlayerRatio"/> игроков онлайн,
+    /// но не меньше <see cref="NukeopsRuleComponent.MinOperatives"/> и не больше <see cref="NukeopsRuleComponent.MaxOperatives"/>.
+    /// </summary>
+    public static int GetOperativeCount(int online, NukeopsRuleComponent rule)
+    {
+        var ratio = Math.Max(rule.OperativePlayerRatio, 1);
+        return Math.Clamp(online / ratio, rule.MinOperatives, Math.Max(rule.MinOperatives, rule.MaxOperatives));
+    }
+
+    /// <summary>
+    /// Бонус ТК за объявление войны на оперативника: 10 ТК за каждые 10 игроков онлайна, от 20 до 60.
+    /// </summary>
+    public static int GetWarTcBonus(int online)
+    {
+        return Math.Clamp(online / 10 * 10, 20, 60);
+    }
+
+    // Mini end
+
     protected override void Started(EntityUid uid,
         NukeopsRuleComponent component,
         GameRuleComponent gameRule,
@@ -403,16 +424,8 @@ public sealed class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComponent>
 
     private int CalculateBonusTcPerNukie(NukeopsRuleComponent rule) // Goobstation
     {
-        var nukiesCount = EntityQuery<NukeopsRoleComponent>().Count();
-        if (nukiesCount == 0)
-            return rule.WarTcAmountPerNukie;
-        var totalPlayersCount = _antag.GetTotalPlayerCount(_playerManager.Sessions);
-        var playersCount = Math.Max(0, totalPlayersCount - nukiesCount);
-        var maxNukies = totalPlayersCount / rule.WarNukiePlayerRatio;
-        var nukiesMissing = Math.Max(0, maxNukies - nukiesCount);
-        var totalBonus = playersCount * rule.WarTcPerPlayer;
-        totalBonus += nukiesMissing * rule.WarTcPerNukieMissing;
-        return Math.Max(rule.WarTcAmountPerNukie, totalBonus / nukiesCount);
+        // Mini: бонус за войну зависит от онлайна.
+        return GetWarTcBonus(_antag.GetTotalPlayerCount(_playerManager.Sessions));
     }
 
     private void SetWinType(Entity<NukeopsRuleComponent> ent, WinType type, bool endRound = true)

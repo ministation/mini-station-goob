@@ -646,8 +646,6 @@ namespace Content.Server.Voting.Managers
 
             if (preset.ModeTitle == "traitor-title" && playerCount < 7)
                 return false;
-            if (preset.ModeTitle == "nukeops-title" && playerCount < 20)
-                return false;
             if (preset.ModeTitle == "ratvar-righteous-title" && playerCount < 20)
                 return false;
             if (preset.ModeTitle == "cosmiccult-title" && playerCount < 20)

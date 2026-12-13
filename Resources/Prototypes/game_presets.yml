@@ -259,6 +259,7 @@
   name: nukeops-title
   description: nukeops-description
   showInVote: true
+  minPlayers: 25 # Mini: режим не предлагается в голосовании до 25 онлайна
   rules:
     - Nukeops
     - DummyNonAntagChance

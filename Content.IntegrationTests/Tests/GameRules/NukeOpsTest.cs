@@ -6,6 +6,7 @@ using System.Linq;
 using Content.Server.Body.Components;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
+using Content.Server.GameTicking.Rules;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Mind;
 using Content.Server.Roles;
@@ -38,6 +39,32 @@ public sealed class NukeOpsTest
 {
     private static readonly ProtoId<NpcFactionPrototype> SyndicateFaction = "Syndicate";
     private static readonly ProtoId<NpcFactionPrototype> NanotrasenFaction = "NanoTrasen";
+
+    [Test]
+    public static void NukeopCountAndWarTcScaleWithOnline()
+    {
+        var rule = new NukeopsRuleComponent();
+
+        Assert.Multiple(() =>
+        {
+            // 1 оперативник на 10 онлайна, от 2 до 5.
+            Assert.That(NukeopsRuleSystem.GetOperativeCount(4, rule), Is.EqualTo(2));
+            Assert.That(NukeopsRuleSystem.GetOperativeCount(25, rule), Is.EqualTo(2));
+            Assert.That(NukeopsRuleSystem.GetOperativeCount(30, rule), Is.EqualTo(3));
+            Assert.That(NukeopsRuleSystem.GetOperativeCount(40, rule), Is.EqualTo(4));
+            Assert.That(NukeopsRuleSystem.GetOperativeCount(50, rule), Is.EqualTo(5));
+            Assert.That(NukeopsRuleSystem.GetOperativeCount(200, rule), Is.EqualTo(5));
+
+            // Бонус ТК за войну: по 10 ТК за каждые 10 онлайна, от 20 до 60.
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(10), Is.EqualTo(20));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(25), Is.EqualTo(20));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(30), Is.EqualTo(30));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(40), Is.EqualTo(40));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(50), Is.EqualTo(50));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(60), Is.EqualTo(60));
+            Assert.That(NukeopsRuleSystem.GetWarTcBonus(80), Is.EqualTo(60));
+        });
+    }
 
     /// <summary>
     /// Check that a nuke ops game mode can start without issue. I.e., that the nuke station and such all get loaded.
