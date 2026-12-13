@@ -26,6 +26,9 @@
     shoes: ClothingShoesBootsCowboyBrown
     belt: ClothingBeltRancher
     head: ClothingHeadHatRancher
+  storage:
+    back:
+    - ChickenCubeBox
 
 - type: chameleonOutfit
   id: RancherChameleonOutfit

@@ -357,6 +357,12 @@ ent-ThunderCloud = громовая туча
     .desc = Туча, внутри которой бушует локальная гроза. Вероятно, из-за куриной магии.
 ent-RanchIncubatorCircuitboard = инкубатор (машинная плата)
     .desc = Машинная плата для инкубатора.
+ent-ChickenCubeBox = коробка куриных кубиков
+    .desc = Куриные кубики от Drymate. Просто добавьте воды!
+ent-ChickenCubeWrapped = куриный кубик
+    .desc = Разверните, чтобы достать куриный кубик.
+ent-ChickenCube = куриный кубик
+    .desc = Просто добавьте воды!
 
 research-technology-ranching-name = Куриное ранчо
 research-technology-ranching-desc = Ручной сканер кур и инкубатор для высиживания яиц.

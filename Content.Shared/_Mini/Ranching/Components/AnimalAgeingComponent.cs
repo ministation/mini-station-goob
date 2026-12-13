@@ -25,10 +25,10 @@ public sealed partial class AnimalAgeingComponent : Component
 
     /// <summary>
     /// How long the animal lives in real time, from birth to old age death.
-    /// Upstream trauma has 40 years of 20 seconds each, and the total is kept here.
+    /// Mini: 30 minutes instead of the upstream 800 seconds.
     /// </summary>
     [DataField]
-    public TimeSpan Lifespan = TimeSpan.FromSeconds(800);
+    public TimeSpan Lifespan = TimeSpan.FromMinutes(30);
 
     [DataField]
     public int AdultHoodYear = 3;
