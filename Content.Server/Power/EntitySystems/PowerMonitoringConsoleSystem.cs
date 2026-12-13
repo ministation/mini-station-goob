@@ -859,6 +859,10 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
 
     private void UpdateCollectionMasterMetaData(EntityUid master, int childCount)
     {
+        // The master may have already been deleted earlier in the same recursive delete.
+        if (TerminatingOrDeleted(master))
+            return;
+
         var netEntity = GetNetEntity(master);
         var xform = Transform(master);
 

@@ -22,6 +22,8 @@ public sealed class GhostShopSystem : EntitySystem
 
     private GhostShopWindow? _window;
     private float _pollAccumulator;
+    private bool _embedded;
+    private bool _stateRequested;
 
     /// <summary>Пока магазин открыт - перепросить состояние раз в 30 секунд, чтобы таймер
     /// карточки за наигранное время синхронизировался с серверным счётчиком.</summary>
@@ -37,7 +39,7 @@ public sealed class GhostShopSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        if (_window is not { IsOpen: true })
+        if (_embedded || _window is not { IsOpen: true })
             return;
 
         _pollAccumulator += frameTime;
@@ -50,10 +52,45 @@ public sealed class GhostShopSystem : EntitySystem
 
     public void OpenShop()
     {
-        RaiseNetworkEvent(new GhostShopOpenRequestEvent());
-        _window?.Close();
-            _window = new GhostShopWindow(this);
+        if (_embedded)
+        {
+            RaiseNetworkEvent(new GhostShopOpenRequestEvent());
+            return;
+        }
+
+        _embedded = false;
+        _stateRequested = true;
+        _window?.Dispose();
+        _window = new GhostShopWindow(this);
         _window.OpenCentered();
+        RaiseNetworkEvent(new GhostShopOpenRequestEvent());
+    }
+
+    /// <summary>
+    /// Creates the shop window without opening it, so the lobby shop can host its contents in a tab.
+    /// </summary>
+    public GhostShopWindow CreateEmbeddedWindow()
+    {
+        _embedded = true;
+        _stateRequested = true;
+        RaiseNetworkEvent(new GhostShopOpenRequestEvent());
+
+        if (_window is { Disposed: false })
+            return _window;
+
+        _window = new GhostShopWindow(this);
+        return _window;
+    }
+
+    public void ReleaseEmbeddedWindow()
+    {
+        if (!_embedded)
+            return;
+
+        _embedded = false;
+        _stateRequested = false;
+        _window?.Dispose();
+        _window = null;
     }
 
     public void RequestBuy(string themeId)
@@ -98,10 +135,19 @@ public sealed class GhostShopSystem : EntitySystem
 
     private void OnShopState(GhostShopStateEvent ev)
     {
+        if (_embedded)
+        {
+            _window?.UpdateState(ev);
+            return;
+        }
+
         if (_window == null || !_window.IsOpen)
         {
+            if (!_stateRequested)
+                return;
+
             _window?.Close();
-        _window = new GhostShopWindow(this);
+            _window = new GhostShopWindow(this);
             _window.OpenCentered();
         }
 

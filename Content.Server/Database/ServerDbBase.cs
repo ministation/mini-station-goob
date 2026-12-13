@@ -1169,6 +1169,52 @@ ON CONFLICT (player_id, token_id) DO UPDATE SET amount = EXCLUDED.amount
             await db.DbContext.SaveChangesAsync();
         }
 
+        public async Task<string?> GetPlayerDonorPet(Guid playerId, CancellationToken cancel)
+        {
+            await using var db = await GetDb(cancel);
+
+            return await db.DbContext.PlayerDonorPets
+                .Where(p => p.PlayerId == playerId)
+                .Select(p => p.PetId)
+                .SingleOrDefaultAsync(cancel);
+        }
+
+        public async Task SetPlayerDonorPet(Guid playerId, string? petId)
+        {
+            await using var db = await GetDb();
+
+            var existing = await db.DbContext.PlayerDonorPets
+                .SingleOrDefaultAsync(p => p.PlayerId == playerId);
+
+            if (string.IsNullOrEmpty(petId))
+            {
+                if (existing != null)
+                {
+                    db.DbContext.PlayerDonorPets.Remove(existing);
+                    await db.DbContext.SaveChangesAsync();
+                }
+
+                return;
+            }
+
+            if (existing == null)
+            {
+                db.DbContext.PlayerDonorPets.Add(new PlayerDonorPet
+                {
+                    PlayerId = playerId,
+                    PetId = petId,
+                    UpdatedAt = DateTime.UtcNow,
+                });
+            }
+            else
+            {
+                existing.PetId = petId;
+                existing.UpdatedAt = DateTime.UtcNow;
+            }
+
+            await db.DbContext.SaveChangesAsync();
+        }
+
         public async Task<PlayerGhostRoleTickets?> GetPlayerGhostRoleTickets(Guid playerId, CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
