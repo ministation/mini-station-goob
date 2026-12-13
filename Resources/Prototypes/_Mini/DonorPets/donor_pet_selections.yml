@@ -13,7 +13,7 @@
 - type: donorPet
   id: DonorPetMushroomChoice
   pet: DonorPetMushroom
-  tier: 2
+  tier: 1
   name: donor-pet-mushroom-name
   description: donor-pet-mushroom-desc
   order: 20
@@ -21,39 +21,39 @@
 - type: donorPet
   id: DonorPetBluejayChoice
   pet: DonorPetBluejay
-  tier: 3
+  tier: 2
   name: donor-pet-bluejay-name
   description: donor-pet-bluejay-desc
-  order: 30
+  order: 40
 
 - type: donorPet
   id: DonorPetSlimeChoice
   pet: DonorPetSlime
-  tier: 1
+  tier: 3
   name: donor-pet-slime-name
   description: donor-pet-slime-desc
-  order: 40
+  order: 50
 
 - type: donorPet
   id: DonorPetLegionSkullChoice
   pet: DonorPetLegionSkull
-  tier: 2
+  tier: 4
   name: donor-pet-legion-skull-name
   description: donor-pet-legion-skull-desc
-  order: 50
+  order: 60
 
 - type: donorPet
   id: DonorPetCrayfishChoice
   pet: DonorPetCrayfish
-  tier: 2
+  tier: 1
   name: donor-pet-crayfish-name
   description: donor-pet-crayfish-desc
-  order: 55
+  order: 30
 
 - type: donorPet
   id: DonorPetGoldfishChoice
   pet: DonorPetGoldfish
-  tier: 3
+  tier: 5
   name: donor-pet-goldfish-name
   description: donor-pet-goldfish-desc
-  order: 60
+  order: 70

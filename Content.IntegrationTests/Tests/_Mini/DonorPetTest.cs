@@ -33,7 +33,7 @@ public sealed class DonorPetTest
             var choices = prototypes.EnumeratePrototypes<DonorPetPrototype>().ToList();
 
             Assert.That(choices, Is.Not.Empty);
-            Assert.That(choices.Select(choice => choice.Tier).Distinct(), Is.EquivalentTo(new[] { 1, 2, 3 }));
+            Assert.That(choices.Select(choice => choice.Tier).Distinct(), Is.EquivalentTo(new[] { 1, 2, 3, 4, 5 }));
 
             foreach (var choice in choices)
             {
