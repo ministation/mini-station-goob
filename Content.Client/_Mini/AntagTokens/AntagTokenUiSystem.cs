@@ -68,12 +68,12 @@ public sealed class AntagTokenUiSystem : EntitySystem
 
         if (_cachedState != null)
         {
-            _window!.UpdateState(_cachedState);
+            _window?.UpdateState(_cachedState);
             ApplyCooldownDisplayAfterStateUpdate();
         }
         else
         {
-            _window!.SetLoading(true);
+            _window?.SetLoading(true);
         }
 
         RaiseNetworkEvent(new AntagTokenOpenRequestEvent());
@@ -156,12 +156,18 @@ public sealed class AntagTokenUiSystem : EntitySystem
 
         CleanupWindow();
 
-        _window = new AntagTokenWindow();
+        _window = CreateWindow();
         _window.Title = Loc.GetString("antag-token-window-title");
-        _window.OnPurchasePressed += OnPurchasePressed;
-        _window.OnClearPressed += OnClearPressed;
         _window.OnClose += OnClosed;
         _window.OpenCentered();
+    }
+
+    private AntagTokenWindow CreateWindow()
+    {
+        var window = new AntagTokenWindow();
+        window.OnPurchasePressed += OnPurchasePressed;
+        window.OnClearPressed += OnClearPressed;
+        return window;
     }
 
     private void OnPurchasePressed(string roleId)
