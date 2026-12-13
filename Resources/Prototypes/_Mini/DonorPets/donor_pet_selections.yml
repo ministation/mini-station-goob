@@ -27,12 +27,44 @@
   order: 40
 
 - type: donorPet
+  id: DonorPetSlimeRedChoice
+  pet: DonorPetSlimeRed
+  tier: 2
+  name: donor-pet-slime-red-name
+  description: donor-pet-slime-red-desc
+  order: 42
+
+- type: donorPet
+  id: DonorPetSlimePurpleChoice
+  pet: DonorPetSlimePurple
+  tier: 2
+  name: donor-pet-slime-purple-name
+  description: donor-pet-slime-purple-desc
+  order: 44
+
+- type: donorPet
   id: DonorPetSlimeChoice
   pet: DonorPetSlime
   tier: 3
   name: donor-pet-slime-name
   description: donor-pet-slime-desc
   order: 50
+
+- type: donorPet
+  id: DonorPetSlimeOrangeChoice
+  pet: DonorPetSlimeOrange
+  tier: 3
+  name: donor-pet-slime-orange-name
+  description: donor-pet-slime-orange-desc
+  order: 52
+
+- type: donorPet
+  id: DonorPetSlimePinkChoice
+  pet: DonorPetSlimePink
+  tier: 3
+  name: donor-pet-slime-pink-name
+  description: donor-pet-slime-pink-desc
+  order: 54
 
 - type: donorPet
   id: DonorPetLegionSkullChoice
@@ -49,6 +81,22 @@
   name: donor-pet-crayfish-name
   description: donor-pet-crayfish-desc
   order: 30
+
+- type: donorPet
+  id: DonorPetSlimeBlueChoice
+  pet: DonorPetSlimeBlue
+  tier: 1
+  name: donor-pet-slime-blue-name
+  description: donor-pet-slime-blue-desc
+  order: 32
+
+- type: donorPet
+  id: DonorPetSlimeYellowChoice
+  pet: DonorPetSlimeYellow
+  tier: 1
+  name: donor-pet-slime-yellow-name
+  description: donor-pet-slime-yellow-desc
+  order: 34
 
 - type: donorPet
   id: DonorPetRougeChoice

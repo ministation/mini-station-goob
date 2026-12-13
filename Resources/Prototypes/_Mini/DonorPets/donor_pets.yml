@@ -48,6 +48,34 @@
     interactSuccessSpawn: EffectHearts
 
 - type: entity
+  abstract: true
+  parent: DonorPetBase
+  id: DonorPetSlimeBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: icon
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+
+- type: entity
   parent: DonorPetBase
   id: DonorPetRouge
   name: donor pet rouge
@@ -210,6 +238,79 @@
     interactSuccessString: petting-success-soft-floofy
     interactFailureString: petting-failure-generic
     interactSuccessSpawn: EffectHearts
+
+- type: entity
+  parent: DonorPetSlimeBase
+  id: DonorPetSlimeBlue
+  name: donor pet slime blue
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime_blue.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+
+- type: entity
+  parent: DonorPetSlimeBase
+  id: DonorPetSlimeYellow
+  name: donor pet slime yellow
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime_yellow.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+
+- type: entity
+  parent: DonorPetSlimeBase
+  id: DonorPetSlimeRed
+  name: donor pet slime red
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime_red.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+
+- type: entity
+  parent: DonorPetSlimeBase
+  id: DonorPetSlimePurple
+  name: donor pet slime purple
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime_purple.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+
+- type: entity
+  parent: DonorPetSlimeBase
+  id: DonorPetSlimeOrange
+  name: donor pet slime orange
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime_orange.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+
+- type: entity
+  parent: DonorPetSlimeBase
+  id: DonorPetSlimePink
+  name: donor pet slime pink
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime_pink.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+
 - type: entity
   parent: DonorPetBase
   id: DonorPetLegionSkull
