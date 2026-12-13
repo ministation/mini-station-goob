@@ -1,1 +1,0 @@
-stack-ammoniapack = пакет аммиака

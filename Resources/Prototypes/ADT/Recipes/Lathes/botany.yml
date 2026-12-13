@@ -1,9 +1,0 @@
-# Only recipes whose result EntityPrototypes exist in this fork.
-
-- type: latheRecipe
-  id: ADTBotanicalSeedDNADisk
-  result: ADTBotanicalSeedDNADisk
-  completetime: 4
-  materials:
-    Steel: 500
-    Plastic: 100

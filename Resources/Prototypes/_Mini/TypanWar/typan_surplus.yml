@@ -1,9 +1,0 @@
-- type: entity
-  id: CrateTypanSurplusBundle
-  parent: [ CrateSyndicate, BaseSyndicateContraband ]
-  name: Syndicate surplus crate
-  description: A Syndicate-marked field supply crate with independent rolls per item.
-  components:
-  - type: TypanWarSurplusBundle
-    lootTable: TypanWarTypanSurplusLoot
-    faction: Typan

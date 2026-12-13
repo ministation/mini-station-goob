@@ -1,7 +1,0 @@
-- type: latheRecipePack
-  id: Genetics
-  recipes:
-  - XenoCompatibilityImplanter
-  - GeneticsConsoleCircuitboard
-  - GeneticsDisk
-  - HandheldGeneticsScanner

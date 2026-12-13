@@ -1,4 +1,0 @@
-- type: shader
-  id: BorderRadius
-  kind: source
-  path: "/Textures/Shaders/border_radius.swsl"

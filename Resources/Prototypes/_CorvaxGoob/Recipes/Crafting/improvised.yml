@@ -1,7 +1,0 @@
-- type: construction
-  id: makeshiftlaser
-  graph: MakeshiftLaserGraph
-  startNode: start
-  targetNode: laser
-  category: construction-category-weapons
-  objectType: Item

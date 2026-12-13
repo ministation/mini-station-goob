@@ -1,2 +1,0 @@
-ent-SpawnEffectSparks = { "" }
-    .desc = { "" }
