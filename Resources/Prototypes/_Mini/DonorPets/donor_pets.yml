@@ -11,6 +11,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: DonorPet
+  # No gib threshold: death must always play the glitch and respawn instead of leaving gibs.
+  - type: Destructible
+    thresholds: []
   - type: HTN
     rootTask:
       task: DonorPetCompound
