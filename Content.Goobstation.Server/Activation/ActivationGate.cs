@@ -112,18 +112,25 @@ internal static class ActivationGate
             sawmill.Warning($"мини-активация: сервер выключен с сайта Mini Station (файл блокировки {_blockPath}). Урезанный режим: hub.advertise {advertiseBefore} -> false, новые подключения игроков отклоняются.");
             sawmill.Warning($"мини-активация: включить сервер обратно может только владелец машины: удалите файл {MiniActivation.BlockFileName} и перезапустите сервер.");
             IoCManager.Resolve<IConsoleHost>().LocalShell.WriteLine("Сервер выключен с сайта Mini Station. Включить обратно: удалить файл " + MiniActivation.BlockFileName + " и перезапустить сервер.");
-        }
-        else
-        {
-            sawmill.Warning($"мини-активация: релиз не активирован ({_problem}). Урезанный режим: hub.advertise {advertiseBefore} -> false, новые подключения игроков отклоняются.");
-            sawmill.Warning("мини-активация: скачайте mini_activation.json в админке https://ministation.ru (раздел «Серверы»), положите рядом с конфигом или задайте MINI_ACTIVATION и перезапустите сервер.");
-            IoCManager.Resolve<IConsoleHost>().LocalShell.WriteLine("ВНИМАНИЕ: сервер не активирован, игроки не смогут подключиться. Скачайте mini_activation.json в разделе Серверы на https://ministation.ru и перезапустите сервер.");
+
+            IoCManager.Resolve<INetManager>().Connecting += connecting =>
+            {
+                connecting.Deny("Сервер выключен владельцем");
+                return Task.CompletedTask;
+            };
+            return;
         }
 
-        var denyReason = _blocked ? "Сервер выключен владельцем" : "Сервер не активирован, обратитесь к владельцу";
-        IoCManager.Resolve<INetManager>().Connecting += connecting =>
+        sawmill.Warning($"мини-активация: релиз не активирован ({_problem}). Урезанный режим: hub.advertise {advertiseBefore} -> false, подключиться может только один игрок.");
+        sawmill.Warning("мини-активация: скачайте mini_activation.json в админке https://ministation.ru (раздел «Серверы»), положите рядом с конфигом или задайте MINI_ACTIVATION и перезапустите сервер.");
+        IoCManager.Resolve<IConsoleHost>().LocalShell.WriteLine("ВНИМАНИЕ: сервер не активирован, подключиться может только один игрок. Скачайте mini_activation.json в разделе Серверы на https://ministation.ru и перезапустите сервер.");
+
+        // Без активации пускаем одного игрока, чтобы владелец мог зайти на локальный сервер.
+        var net = IoCManager.Resolve<INetManager>();
+        net.Connecting += connecting =>
         {
-            connecting.Deny(denyReason);
+            if (net.ChannelCount >= 1)
+                connecting.Deny("Сервер не активирован, без активации доступен только один игрок, обратитесь к владельцу");
             return Task.CompletedTask;
         };
     }
