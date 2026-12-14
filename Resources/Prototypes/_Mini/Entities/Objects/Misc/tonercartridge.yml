@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseItem
+  id: PrinterTonerCartridge
+  name: toner cartridge
+  description: A sealed cartridge of toner for document printers. Black gold for bureaucrats.
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Misc/tonercartridge.rsi
+    state: icon
+  - type: PhysicalComposition
+    materialComposition:
+      Toner: 100
+  - type: Material
+  - type: Stack
+    stackType: Toner
+    count: 1

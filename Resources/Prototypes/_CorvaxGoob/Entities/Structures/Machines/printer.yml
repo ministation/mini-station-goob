@@ -1,19 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: entity
   parent: [BaseLathe]
   id: PrinterDoc
   name: document printer
-  description: Bureaucratic perfection. Stores the database of all Nanotrasen documents. For rapid pre-filling of documents with your personal details, use the ID card slot. Printing is available provided paper is supplied.
+  description: Bureaucratic perfection. Stores the database of all Nanotrasen documents. For rapid pre-filling of documents with your personal details, use the ID card slot. Printing consumes paper and toner.
   components:
   - type: OreSiloClient
   - type: Sprite
     noRot: true
-    sprite: _CorvaxGoob/Structures/Machines/printer.rsi
+    sprite: _Mini/Structures/Machines/printer.rsi
     layers:
     - state: icon
       map: ["enum.LatheVisualLayers.IsRunning"]
-    - state: idle
-      shader: unshaded
-      map: ["enum.PowerDeviceVisualLayers.Powered"]
     - state: inserting
       map: ["enum.MaterialStorageVisualLayers.Inserting"]
     - state: panel
@@ -22,6 +23,9 @@
     noRot: false
   - type: Machine
     board: PrinterDocMachineCircuitboard
+  - type: GuideHelp
+    guides:
+    - Paperwork
   - type: Lathe
     producingSound: /Audio/Machines/scanning.ogg
     idleState: icon
@@ -45,8 +49,10 @@
   - type: MaterialStorage
     materialWhiteList:
     - Paper
+    - Toner
     storage:
-      Paper: 0
+      Paper: 1000
+      Toner: 50
   - type: DocumentPrinter
   - type: ContainerContainer
     containers:

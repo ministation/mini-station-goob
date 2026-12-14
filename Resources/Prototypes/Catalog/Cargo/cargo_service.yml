@@ -101,6 +101,16 @@
   group: market
 
 - type: cargoProduct
+  id: ServicePrinterSupplies
+  icon:
+    sprite: _Mini/Objects/Misc/tonercartridge.rsi
+    state: icon
+  product: CrateServicePrinterSupplies
+  cost: 600
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: cargoProduct
   id: ServiceFaxMachine
   icon:
     sprite: Structures/Machines/fax_machine.rsi

@@ -397,6 +397,19 @@ namespace Content.Client.Paper.UI
         }
 
         /// <summary>
+        /// Reads the index out of a tag button name like "form_2".
+        /// Tag handlers assign these names in document order, which is more reliable
+        /// than matching button text and lets fields be filled in any order.
+        /// </summary>
+        public static bool TryGetTagIndex(string? buttonName, string prefix, out int index)
+        {
+            index = 0;
+            return buttonName != null
+                && buttonName.StartsWith(prefix, StringComparison.Ordinal)
+                && int.TryParse(buttonName.AsSpan(prefix.Length), out index);
+        }
+
+        /// <summary>
         /// Opens a modal dialog allowing the user to fill in a specific [form] tag.
         /// Creates a popup with text input, OK/Cancel buttons, and handles form submission.
         /// </summary>
@@ -475,7 +488,7 @@ namespace Content.Client.Paper.UI
         /// </summary>
         private Button? FindFormButton(int formIndex)
         {
-            return FindButtonRecursive(WrittenTextLabel, "Fill", formIndex);
+            return FindButtonByIndex(WrittenTextLabel, "form_", formIndex);
         }
 
         /// <summary>
@@ -483,59 +496,22 @@ namespace Content.Client.Paper.UI
         /// </summary>
         private Button? FindCheckButton(int checkIndex)
         {
-            return FindCheckButtonRecursive(WrittenTextLabel, checkIndex);
+            return FindButtonByIndex(WrittenTextLabel, "check_", checkIndex);
         }
 
         /// <summary>
-        /// Finds check buttons (which can have different text: ☐, ✔, ✖).
+        /// Finds a tag button by its handler-assigned name ("form_0", "check_1", ...).
         /// </summary>
-        private Button? FindCheckButtonRecursive(Control control, int targetIndex)
+        private Button? FindButtonByIndex(Control control, string prefix, int targetIndex)
         {
-            var currentIndex = 0;
-            return FindCheckButtonRecursiveHelper(control, targetIndex, ref currentIndex);
-        }
-
-        private Button? FindCheckButtonRecursiveHelper(Control control, int targetIndex, ref int currentIndex)
-        {
-            if (control is Button btn && (btn.Text == "☐" || btn.Text == "✔" || btn.Text == "✖"))
-            {
-                if (currentIndex == targetIndex)
-                    return btn;
-                currentIndex++;
-            }
+            if (control is Button btn
+                && TryGetTagIndex(btn.Name, prefix, out var buttonIndex)
+                && buttonIndex == targetIndex)
+                return btn;
 
             foreach (Control child in control.Children)
             {
-                var result = FindCheckButtonRecursiveHelper(child, targetIndex, ref currentIndex);
-                if (result != null)
-                    return result;
-            }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Recursively searches for a button with specific text and index.
-        /// </summary>
-        private Button? FindButtonRecursive(Control control, string buttonText, int targetIndex)
-        {
-            var currentIndex = 0;
-            return FindButtonRecursiveHelper(control, buttonText, targetIndex, ref currentIndex);
-        }
-
-        private Button? FindButtonRecursiveHelper(Control control, string buttonText, int targetIndex, ref int currentIndex)
-        {
-            if (control is Button btn && btn.Text == buttonText)
-            {
-                if (currentIndex == targetIndex)
-                    return btn;
-                currentIndex++;
-            }
-
-            foreach (Control child in control.Children)
-            {
-                var result = FindButtonRecursiveHelper(child, buttonText, targetIndex, ref currentIndex);
-                if (result != null)
+                if (FindButtonByIndex(child, prefix, targetIndex) is { } result)
                     return result;
             }
 
@@ -588,9 +564,9 @@ namespace Content.Client.Paper.UI
             var vbox = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(10) };
             var hbox = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
 
-            var blankBtn = new Button { Text = "☐ Blank", MinWidth = 80 };
-            var checkBtn = new Button { Text = "✔ Check", MinWidth = 80 };
-            var crossBtn = new Button { Text = "✖ Cross", MinWidth = 80 };
+            var blankBtn = new Button { Text = "☐ " + Loc.GetString("paper-check-dialog-blank"), MinWidth = 80 };
+            var checkBtn = new Button { Text = "✔ " + Loc.GetString("paper-check-dialog-check"), MinWidth = 80 };
+            var crossBtn = new Button { Text = "✖ " + Loc.GetString("paper-check-dialog-cross"), MinWidth = 80 };
 
             blankBtn.OnPressed += _ => {
                 var newText = ReplaceNthCheckTag(_currentRawText, checkIndex, "☐");

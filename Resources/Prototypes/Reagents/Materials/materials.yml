@@ -70,6 +70,20 @@
     flammable: 6
 
 - type: material
+  id: Toner
+  stackEntity: PrinterTonerCartridge
+  name: materials-toner
+  unit: materials-unit-piece
+  icon: { sprite: _Mini/Objects/Misc/tonercartridge.rsi, state: icon }
+  color: "#2a2a33"
+  price: 0.05
+  properties: # CorvaxGoob - Nuclear Reactor
+    electrical: 2
+    hard: 1
+    density: 2
+    flammable: 3
+
+- type: material
   id: Plasma
   stackEntity: SheetPlasma1
   name: materials-plasma

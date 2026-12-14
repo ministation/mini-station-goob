@@ -12,4 +12,7 @@ paper-form-fill-button = Fill
 paper-signature-sign-button = Sign
 paper-form-dialog-ok = OK
 paper-form-dialog-cancel = Cancel
+paper-check-dialog-blank = Blank
+paper-check-dialog-check = Check
+paper-check-dialog-cross = Cross
 paper-signature-unknown = Unknown

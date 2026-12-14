@@ -181,7 +181,7 @@
   parent: CrateGenericSteel
   id: CrateServiceBureaucracy
   name: bureaucracy crate
-  description: Several stacks of paper, a few pens and an office toy. What more could you ask for?
+  description: Several stacks of paper, toner cartridges, a few pens and an office toy. What more could you ask for?
   components:
   - type: EntityTableContainerFill
     containers:
@@ -191,6 +191,10 @@
           amount: 12
         - id: PaperOffice
           amount: 6
+        - id: SheetPaper
+          amount: 2
+        - id: PrinterTonerCartridge
+          amount: 3
         - id: Pen
           amount: 2
         - id: BoxFolderClipboardEmpty
@@ -202,6 +206,21 @@
         - id: NewtonCradle
         - id: BoxEnvelope
         - id: BrbSign
+
+- type: entity
+  parent: CrateGenericSteel
+  id: CrateServicePrinterSupplies
+  name: printer supplies crate
+  description: Four toner cartridges and two stacks of paper. Everything a busy office needs to keep printing.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: PrinterTonerCartridge
+          amount: 4
+        - id: SheetPaper
+          amount: 2
 
 - type: entity
   parent: CrateGenericSteel
