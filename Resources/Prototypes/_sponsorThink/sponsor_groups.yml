@@ -1,6 +1,9 @@
-﻿- type: sponsorGroup
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: sponsorGroup
   id: Sobaka
-  color: "#662311"
   extraCharSlots: 1
   serverPriorityJoin: true
   prototypes:
