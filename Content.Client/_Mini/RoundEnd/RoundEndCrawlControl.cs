@@ -62,9 +62,9 @@ public sealed class RoundEndCrawlControl : Control
 {
     [Dependency] private readonly IResourceCache _resources = default!;
 
-    private static readonly Color TextColor = Color.FromHex("#FFE81F");
+    private static readonly Color TextColor = Color.FromHex("#E8E4DA");
     private static readonly Color ShadowColor = Color.FromHex("#000000");
-    private static readonly Color HintColor = Color.FromHex("#8C8C7A");
+    private static readonly Color HintColor = Color.FromHex("#8F939B");
     private static readonly Color BackColor = Color.FromHex("#020305");
 
     // The text plane is faked in 2D: every line is a copy of the same block scaled about the vanishing

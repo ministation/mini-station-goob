@@ -114,39 +114,57 @@ public sealed class ObjectivesSystem : SharedObjectivesSystem
         }
 
         // convert the data into summary text
+        // crew gets the last word: players who already have a role block are not repeated in the side job block
+        var crewName = Loc.GetString("job-objectives-round-end-crew-name");
+        var groups = new List<(string Faction, string Agent, Dictionary<string, List<(EntityUid, string)>> Summary)>();
         foreach (var (faction, summariesFaction) in summaries)
         {
             foreach (var (agent, summary) in summariesFaction)
+                groups.Add((faction, agent, summary));
+        }
+
+        var shownMinds = new HashSet<EntityUid>();
+        foreach (var (faction, agent, summary) in groups.OrderBy(group => group.Agent == crewName ? 1 : 0))
+        {
+            foreach (var (_, minds) in summary)
+                minds.RemoveAll(pair => shownMinds.Contains(pair.Item1));
+
+            // first get the total number of players that were in these game rules combined
+            var total = 0;
+            var totalInCustody = 0;
+            foreach (var (_, minds) in summary)
             {
-                // first get the total number of players that were in these game rules combined
-                var total = 0;
-                var totalInCustody = 0;
-                foreach (var (_, minds) in summary)
-                {
-                    total += minds.Count;
-                    totalInCustody += minds.Where(pair => IsInCustody(pair.Item1)).Count();
-                }
-
-                var result = new StringBuilder();
-                result.AppendLine(Loc.GetString("objectives-round-end-result", ("count", total), ("agent", faction)));
-                if (agent == Loc.GetString("traitor-round-end-agent-name"))
-                {
-                    result.AppendLine(Loc.GetString("objectives-round-end-result-in-custody", ("count", total), ("custody", totalInCustody), ("agent", faction)));
-                }
-                // next add all the players with its own prepended text
-                foreach (var (prepend, minds) in summary)
-                {
-                    if (prepend != string.Empty)
-                        result.Append(prepend);
-
-                    // add space between the start text and player list
-                    result.AppendLine();
-
-                    AddSummary(result, agent, minds);
-                }
-
-                ev.AddLine(result.AppendLine().ToString());
+                total += minds.Count;
+                totalInCustody += minds.Where(pair => IsInCustody(pair.Item1)).Count();
+                foreach (var (mindId, _) in minds)
+                    shownMinds.Add(mindId);
             }
+
+            if (total == 0)
+                continue;
+
+            var result = new StringBuilder();
+            result.AppendLine(Loc.GetString("objectives-round-end-result", ("count", total), ("agent", faction)));
+            if (totalInCustody > 0 && agent == Loc.GetString("traitor-round-end-agent-name"))
+            {
+                result.AppendLine(Loc.GetString("objectives-round-end-result-in-custody", ("count", total), ("custody", totalInCustody), ("agent", faction)));
+            }
+            // next add all the players with its own prepended text
+            foreach (var (prepend, minds) in summary)
+            {
+                if (minds.Count == 0)
+                    continue;
+
+                if (prepend != string.Empty)
+                    result.Append(prepend);
+
+                // add space between the start text and player list
+                result.AppendLine();
+
+                AddSummary(result, agent, minds);
+            }
+
+            ev.AddLine(result.AppendLine().ToString());
         }
     }
 
@@ -162,7 +180,8 @@ public sealed class ObjectivesSystem : SharedObjectivesSystem
 
             var userid = mind.OriginalOwnerUserId;
             var title = GetTitle((mindId, mind), name);
-            var custody = IsInCustody(mindId, mind) ? Loc.GetString("objectives-in-custody") : string.Empty;
+            var inCustody = IsInCustody(mindId, mind);
+            var playerAgent = agent;
 
             // goobstation - traitor flavor
             // TODO: the entirety of roundend methods are shitcode
@@ -174,34 +193,31 @@ public sealed class ObjectivesSystem : SharedObjectivesSystem
             if (_roles.MindHasRole<TraitorRoleComponent>(mindId, out var traitorRole))
             {
                 var issuer = traitorRole.Value.Comp2.ObjectiveIssuer.Replace(" ", "").ToLower();
-                agent = Loc.GetString($"traitor-{issuer}-roundend");
+                playerAgent = Loc.GetString($"traitor-{issuer}-roundend");
             }
 
             var objectives = mind.Objectives;
+            var agentSummary = new StringBuilder();
             if (objectives.Count == 0)
             {
-                agentSummaries.Add((Loc.GetString("objectives-no-objectives", ("custody", custody), ("title", title), ("agent", agent)), 0f, 0));
+                agentSummary.AppendLine(Loc.GetString("objectives-no-objectives", ("title", title), ("agent", playerAgent)));
+                if (inCustody)
+                    agentSummary.AppendLine(Loc.GetString("objectives-player-in-custody"));
+
+                agentSummaries.Add((agentSummary.ToString(), 0f, 0));
                 continue;
             }
 
             var completedObjectives = 0;
             var totalObjectives = 0;
-            var agentSummary = new StringBuilder();
-            agentSummary.AppendLine(Loc.GetString("objectives-with-objectives", ("custody", custody), ("title", title), ("agent", agent)));
-
-            // Goobstation start
-            var ev = new PrependObjectivesSummaryTextEvent();
-            RaiseLocalEvent(mindId, ref ev);
-            if (ev.Text != string.Empty)
-                agentSummary.AppendLine(ev.Text);
-            // Goobstation end
+            agentSummary.AppendLine(Loc.GetString("objectives-with-objectives", ("title", title), ("agent", playerAgent)));
 
             foreach (var objectiveGroup in objectives.GroupBy(o => Comp<ObjectiveComponent>(o).LocIssuer))
             {
                 //TO DO:
                 //check for the right group here. Getting the target issuer is easy: objectiveGroup.Key
                 //It should be compared to the type of the group's issuer.
-                agentSummary.AppendLine(objectiveGroup.Key);
+                agentSummary.AppendLine(Loc.GetString("objectives-objective-group", ("issuer", objectiveGroup.Key)));
 
                 foreach (var objective in objectiveGroup)
                 {
@@ -210,6 +226,7 @@ public sealed class ObjectivesSystem : SharedObjectivesSystem
                         continue;
 
                     var objectiveTitle = info.Value.Title;
+                    var shortTitle = objectiveTitle.TrimEnd(' ', '.');
                     var progress = info.Value.Progress;
                     var reward = info.Value.ServerCurrency;
                     var rewardPartial = info.Value.PartialCurrency;
@@ -227,16 +244,15 @@ public sealed class ObjectivesSystem : SharedObjectivesSystem
                                     Shared.Database.LogImpact.Low,
                                     $"{username:subject} achieved {progress}% of objective {objectiveTitle}");
 
-                    agentSummary.Append("- ");
                     if (!_showGreentext)
                     {
-                        agentSummary.AppendLine(objectiveTitle);
+                        agentSummary.AppendLine(Loc.GetString("objectives-objective", ("objective", shortTitle)));
                     }
                     else if (progress > 0.99f)
                     {
                         agentSummary.AppendLine(Loc.GetString(
                             "objectives-objective-success",
-                            ("objective", objectiveTitle),
+                            ("objective", shortTitle),
                             ("progress", progress)
                         ));
                         completedObjectives++;
@@ -249,7 +265,7 @@ public sealed class ObjectivesSystem : SharedObjectivesSystem
                     {
                         agentSummary.AppendLine(Loc.GetString(
                             "objectives-objective-partial-success",
-                            ("objective", objectiveTitle),
+                            ("objective", shortTitle),
                             ("progress", progress)
                         ));
                         //Goobstation
@@ -263,7 +279,7 @@ public sealed class ObjectivesSystem : SharedObjectivesSystem
                     {
                         agentSummary.AppendLine(Loc.GetString(
                             "objectives-objective-partial-failure",
-                            ("objective", objectiveTitle),
+                            ("objective", shortTitle),
                             ("progress", progress)
                         ));
                     }
@@ -271,12 +287,22 @@ public sealed class ObjectivesSystem : SharedObjectivesSystem
                     {
                         agentSummary.AppendLine(Loc.GetString(
                             "objectives-objective-fail",
-                            ("objective", objectiveTitle),
+                            ("objective", shortTitle),
                             ("progress", progress)
                         ));
                     }
                 }
             }
+
+            // Goobstation start
+            var ev = new PrependObjectivesSummaryTextEvent();
+            RaiseLocalEvent(mindId, ref ev);
+            if (ev.Text != string.Empty)
+                agentSummary.AppendLine(ev.Text);
+            // Goobstation end
+
+            if (inCustody)
+                agentSummary.AppendLine(Loc.GetString("objectives-player-in-custody"));
 
             var successRate = totalObjectives > 0 ? (float)completedObjectives / totalObjectives : 0f;
             agentSummaries.Add((agentSummary.ToString(), successRate, completedObjectives));

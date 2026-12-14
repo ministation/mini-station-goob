@@ -362,9 +362,9 @@ public sealed class RoundEndCinematicUIController : UIController
 
         var gamemode = CollapseWhitespace(ev.GamemodeTitle);
         var details = Loc.GetString("mini-round-end-cinematic-details",
-            ("round", ev.RoundId.ToString()),
-            ("duration", FormatDuration(ev.RoundDuration)),
-            ("players", ev.PlayerCount.ToString()));
+            ("round", ev.RoundId),
+            ("duration", FormatDurationText(ev.RoundDuration)),
+            ("players", ev.PlayerCount));
 
         var title = headline ?? gamemode;
         if (title.Length == 0)
@@ -372,8 +372,8 @@ public sealed class RoundEndCinematicUIController : UIController
 
         var crawl = new List<List<CrawlRun>>();
         if (gamemode.Length > 0)
-            crawl.Add(Plain(gamemode.ToUpperInvariant()));
-        crawl.Add(Plain(details.ToUpperInvariant()));
+            crawl.Add(Plain(Loc.GetString("mini-round-end-cinematic-gamemode", ("mode", gamemode))));
+        crawl.Add(Plain(details));
         crawl.Add(new List<CrawlRun>());
         crawl.AddRange(textParagraphs);
 
@@ -387,17 +387,17 @@ public sealed class RoundEndCinematicUIController : UIController
                 antags++;
         }
 
-        if (antags > 0 || observers > 0)
+        var statsLines = new List<string>();
+        if (antags > 0)
+            statsLines.Add(Loc.GetString("mini-round-end-cinematic-stats-antags", ("antags", antags)));
+        if (observers > 0)
+            statsLines.Add(Loc.GetString("mini-round-end-cinematic-stats-observers", ("observers", observers)));
+
+        if (statsLines.Count > 0)
         {
             crawl.Add(new List<CrawlRun>());
-            crawl.Add(Plain(Loc.GetString("mini-round-end-cinematic-stats",
-                ("antags", antags.ToString()),
-                ("observers", observers.ToString()),
-                ("players", ev.PlayerCount.ToString())).ToUpperInvariant()));
+            crawl.Add(Plain(string.Join(" ", statsLines)));
         }
-
-        crawl.Add(new List<CrawlRun>());
-        crawl.Add(Plain(Loc.GetString("mini-round-end-cinematic-footer").ToUpperInvariant()));
 
         var crawlText = new List<string>(crawl.Count);
         foreach (var paragraph in crawl)
@@ -420,7 +420,9 @@ public sealed class RoundEndCinematicUIController : UIController
 
     /// <summary>
     ///     Parses the round end text into paragraphs of colored runs: the colors authored in the text are
-    ///     kept, everything else is normalized to upper case with single spaces.
+    ///     kept, the markup is dropped and the whitespace is collapsed. Paragraphs made of item icons (the
+    ///     purchased items listing) are dropped: the crawl cannot draw sprites, so only their decorative
+    ///     brackets would be left on screen as empty square brackets.
     /// </summary>
     private static List<List<CrawlRun>> ParseCrawl(string text)
     {
@@ -430,6 +432,7 @@ public sealed class RoundEndCinematicUIController : UIController
         var colors = new Stack<Color?>();
         Color? runColor = null;
         var pendingSpace = false;
+        var hasIcon = false;
 
         void FlushRun()
         {
@@ -443,9 +446,14 @@ public sealed class RoundEndCinematicUIController : UIController
         void FlushParagraph()
         {
             FlushRun();
-            paragraphs.Add(paragraph);
+            // shortcut: a paragraph mixing icons and text is dropped whole, upgrade if the round end text
+            // ever puts them on one line.
+            if (!hasIcon)
+                paragraphs.Add(paragraph);
+
             paragraph = new List<CrawlRun>();
             pendingSpace = false;
+            hasIcon = false;
         }
 
         void AppendText(string value)
@@ -471,7 +479,7 @@ public sealed class RoundEndCinematicUIController : UIController
                     pendingSpace = false;
                 }
 
-                run.Append(char.ToUpperInvariant(ch));
+                run.Append(ch);
             }
         }
 
@@ -480,6 +488,12 @@ public sealed class RoundEndCinematicUIController : UIController
             if (node.IsPlainText)
             {
                 AppendText(node.Value.StringValue ?? string.Empty);
+                continue;
+            }
+
+            if (!node.Closing && IsIconNode(node))
+            {
+                hasIcon = true;
                 continue;
             }
 
@@ -502,6 +516,11 @@ public sealed class RoundEndCinematicUIController : UIController
 
         FlushParagraph();
         return paragraphs;
+    }
+
+    private static bool IsIconNode(MarkupNode node)
+    {
+        return node.Name is "tex" or "entityTexture" or "icon";
     }
 
     private static Color? ResolveColor(MarkupNode node)
@@ -546,14 +565,21 @@ public sealed class RoundEndCinematicUIController : UIController
         return builder.ToString();
     }
 
-    private static string FormatDuration(TimeSpan duration)
+    private static string FormatDurationText(TimeSpan duration)
     {
         var total = Math.Max(0, (int) duration.TotalSeconds);
         var hours = total / 3600;
         var minutes = total % 3600 / 60;
-        var seconds = total % 60;
-        return hours > 0
-            ? $"{hours}:{minutes:00}:{seconds:00}"
-            : $"{minutes}:{seconds:00}";
+
+        if (hours == 0 && minutes == 0)
+            return Loc.GetString("mini-round-end-cinematic-duration-under-minute");
+
+        if (hours == 0)
+            return Loc.GetString("mini-round-end-cinematic-duration-minutes", ("minutes", minutes));
+
+        if (minutes == 0)
+            return Loc.GetString("mini-round-end-cinematic-duration-hours", ("hours", hours));
+
+        return $"{Loc.GetString("mini-round-end-cinematic-duration-hours", ("hours", hours))} {Loc.GetString("mini-round-end-cinematic-duration-minutes", ("minutes", minutes))}";
     }
 }
