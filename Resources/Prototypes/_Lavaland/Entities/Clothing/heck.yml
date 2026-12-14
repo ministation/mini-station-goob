@@ -17,11 +17,11 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.25
-        Slash: 0.25
-        Piercing: 0.55
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.5
         Heat: 0.0
-        Shock: 0.75
+        Shock: 0.7
         Caustic: 0.0
   - type: ExplosionResistance
     damageCoefficient: 0.5
@@ -47,9 +47,9 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.25
-        Slash: 0.25
-        Piercing: 0.55
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.5
         Heat: 0.0
-        Shock: 0.75
+        Shock: 0.7
         Caustic: 0.0

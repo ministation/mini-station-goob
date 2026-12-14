@@ -25,12 +25,12 @@
     - Foot
     modifiers:
       coefficients:
-        Blunt: 0.3
-        Slash: 0.3
-        Piercing: 0.8
+        Blunt: 0.25
+        Slash: 0.25
+        Piercing: 0.75
         Heat: 0
         Caustic: 0
-        Radiation: 0.45
+        Radiation: 0.4
   - type: ExplosionResistance
     damageCoefficient: 0.3
   - type: FireProtection
@@ -65,9 +65,9 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.3
-        Slash: 0.3
-        Piercing: 0.8
+        Blunt: 0.25
+        Slash: 0.25
+        Piercing: 0.75
         Heat: 0
         Caustic: 0
   - type: FireProtection

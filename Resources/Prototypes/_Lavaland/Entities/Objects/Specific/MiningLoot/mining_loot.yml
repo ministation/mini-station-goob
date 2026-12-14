@@ -154,10 +154,10 @@
     - Hand
     modifiers:
       coefficients:
-        Blunt: 0.55
-        Slash: 0.55
-        Piercing: 0.55
-        Heat: 0.85
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.8
   - type: StaticPrice
     price: 4000
 
@@ -184,12 +184,12 @@
     - Leg
     modifiers:
       coefficients:
-        Blunt: 0.55
-        Slash: 0.55
-        Piercing: 0.55
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
         Heat: 0
         Cold: 0
-        Caustic: 0.15
+        Caustic: 0.1
   - type: StaticPrice
     price: 5000
 
@@ -216,9 +216,9 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.55
-        Slash: 0.55
-        Piercing: 0.55
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
         Heat: 0
         Cold: 0
   - type: StaticPrice

@@ -32,10 +32,10 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.5
-        Slash: 0.5
-        Piercing: 0.5
-        Heat: 0.65
+        Blunt: 0.45
+        Slash: 0.45
+        Piercing: 0.45
+        Heat: 0.6
     # Goob end
   - type: ExplosionResistance
     damageCoefficient: 0.90
@@ -94,10 +94,10 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.75
-        Slash: 0.75
-        Piercing: 0.25
-        Heat: 0.75
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.2
+        Heat: 0.7
     # Goob end
   - type: ExplosionResistance
     damageCoefficient: 0.80
@@ -119,10 +119,10 @@
     # Does not give dismemberment deduction because of reflection. yeah do with it somehow
     modifiers:
       coefficients:
-        Blunt: 0.65
-        Slash: 0.65
-        Piercing: 0.65
-        Heat: 0.2
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.15
   - type: Reflect
     reflectProb: 0.8
     # Goob end
@@ -151,11 +151,11 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.45
-        Slash: 0.45
-        Piercing: 0.55
-        Heat: 0.45
-        Caustic: 0.85
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.5
+        Heat: 0.4
+        Caustic: 0.8
   - type: ExplosionResistance
     damageCoefficient: 0.65
   - type: ClothingSpeedModifier
@@ -187,11 +187,11 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.25
-        Slash: 0.25
-        Piercing: 0.35
-        Heat: 0.25
-        Caustic: 0.7
+        Blunt: 0.3
+        Slash: 0.3
+        Piercing: 0.4
+        Heat: 0.3
+        Caustic: 0.75
   - type: ClothingSpeedModifier
     walkModifier: 1.0
     sprintModifier: 1.0
@@ -333,11 +333,11 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.25
-        Slash: 0.25
-        Piercing: 0.25
-        Heat: 0.25
-        Caustic: 0.25
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.2
+        Heat: 0.2
+        Caustic: 0.2
     # Goob end
   - type: ExplosionResistance
     damageCoefficient: 0.35
@@ -427,11 +427,11 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.3
-        Slash: 0.3
-        Piercing: 0.55
-        Heat: 0.55
-        Caustic: 0.7
+        Blunt: 0.25
+        Slash: 0.25
+        Piercing: 0.5
+        Heat: 0.5
+        Caustic: 0.65
     # Goob  end
   - type: ExplosionResistance
     damageCoefficient: 0.9
@@ -468,10 +468,10 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.25
-        Slash: 0.25
-        Piercing: 0.35
-        Heat: 0.25
+        Blunt: 0.3
+        Slash: 0.3
+        Piercing: 0.4
+        Heat: 0.3
     # Goob end
   - type: GroupExamine
   - type: ModifyDelayedKnockdown # Goobstation
@@ -508,10 +508,10 @@
     modifiers:
       coefficients:
       # CorvaxGoob - heavy armor nerf start
-        Blunt: 0.25
-        Slash: 0.35
-        Piercing: 0.35
-        Heat: 0.75
+        Blunt: 0.2
+        Slash: 0.3
+        Piercing: 0.3
+        Heat: 0.7
         # Radiation: 0
         # Caustic: 0.75
       # CorvaxGoob - heavy armor nerf end
@@ -568,10 +568,10 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.35
-        Slash: 0.35
-        Piercing: 0.35
-        Heat: 0.35
+        Blunt: 0.3
+        Slash: 0.3
+        Piercing: 0.3
+        Heat: 0.3
         Radiation: 0.05
         Caustic: 0.05
   - type: ClothingSpeedModifier # Goobstation
@@ -623,11 +623,11 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.4
-        Slash: 0.4
-        Piercing: 0.4
-        Heat: 0.4
-        Caustic: 0.4
+        Blunt: 0.35
+        Slash: 0.35
+        Piercing: 0.35
+        Heat: 0.35
+        Caustic: 0.35
     # Goob end
   - type: ClothingSpeedModifier
     walkModifier: 0.7
@@ -674,9 +674,9 @@
       NerveDamage: -1
     modifiers:
       coefficients:
-        Blunt: 0.35
-        Slash: 0.65
-        Piercing: 0.2
+        Blunt: 0.3
+        Slash: 0.6
+        Piercing: 0.15
     # Goob end
   - type: ClothingSpeedModifier
     walkModifier: 0.85
@@ -727,10 +727,10 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.25
-        Slash: 0.25
-        Piercing: 0.35
-        Heat: 0.25
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.3
+        Heat: 0.2
     # goob end
   - type: GroupExamine
   - type: ProtectedFromStepTriggers
@@ -760,7 +760,7 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.85
+        Blunt: 0.8
   - type: Construction
     graph: cardArmour
     node: cardarmour

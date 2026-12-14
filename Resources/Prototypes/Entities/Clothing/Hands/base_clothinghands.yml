@@ -40,9 +40,9 @@
     - Hand
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
 
 - type: entity
   abstract: true

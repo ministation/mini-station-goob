@@ -339,10 +339,10 @@
   - type: Armor # Goob
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Shock: 0.7
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Shock: 0.65
 
 # Insulated Gloves (Yellow Gloves)
 # Currently can not be greyscaled without looking like shit.
@@ -384,9 +384,9 @@
   - type: Armor # Goob
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
 
 # Conductive Insulated Gloves
 - type: entity

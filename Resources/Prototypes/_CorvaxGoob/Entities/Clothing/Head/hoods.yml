@@ -11,5 +11,5 @@
   - type: Armor
     modifiers:
       coefficients:
-        Heat: 0.75
-        Cold: 0.75
+        Heat: 0.7
+        Cold: 0.7

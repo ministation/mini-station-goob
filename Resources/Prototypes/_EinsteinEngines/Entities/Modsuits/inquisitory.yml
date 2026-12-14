@@ -75,12 +75,12 @@
         NerveDamage: 1
       modifiers:
         coefficients:
-          Blunt: 0.15
-          Slash: 0.15
-          Piercing: 0.15
-          Heat: 0.15
-          Radiation: 0.15
-          Caustic: 0.15
+          Blunt: 0.1
+          Slash: 0.1
+          Piercing: 0.1
+          Heat: 0.1
+          Radiation: 0.1
+          Caustic: 0.1
     - type: FlashSoundSuppression # Goobstation
       protectionRange: 0
     - type: PointLight
@@ -144,12 +144,12 @@
         NerveDamage: 1
       modifiers:
         coefficients:
-          Blunt: 0.15
-          Slash: 0.15
-          Piercing: 0.15
-          Heat: 0.15
-          Radiation: 0.15
-          Caustic: 0.15
+          Blunt: 0.1
+          Slash: 0.1
+          Piercing: 0.1
+          Heat: 0.1
+          Radiation: 0.1
+          Caustic: 0.1
     - type: ClothingSpeedModifier
       walkModifier: 1
       sprintModifier: 0.8

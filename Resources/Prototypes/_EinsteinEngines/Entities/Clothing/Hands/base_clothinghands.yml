@@ -6,7 +6,7 @@
   - type: Armor
     modifiers:
       coefficients:
-        Caustic: 0.9
+        Caustic: 0.85
   - type: IgniteFromGasImmunity
     parts:
     - LeftHand

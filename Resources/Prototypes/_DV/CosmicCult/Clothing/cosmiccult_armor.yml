@@ -25,15 +25,15 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.75
-        Slash: 0.65
-        Piercing: 0.45
-        Heat: 0.45
-        Caustic: 0.65
-        Holy: 1.2 # Goobstation
+        Blunt: 0.8
+        Slash: 0.7
+        Piercing: 0.5
+        Heat: 0.5
+        Caustic: 0.7
+        Holy: 1.25 # Goobstation
   - type: ClothingSpeedModifier
-    walkModifier: 0.95
-    sprintModifier: 0.95
+    walkModifier: 0.9
+    sprintModifier: 0.9
   - type: HeldSpeedModifier
   - type: ToggleableClothing # Goobstation - Modsuits change
     clothingPrototypes:
@@ -108,12 +108,12 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.45
-        Slash: 0.45
-        Piercing: 0.45
-        Heat: 0.45
-        Radiation: 0.45
-        Caustic: 0.45
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+        Radiation: 0.5
+        Caustic: 0.5
   - type: UnholyItem # Goobstation Shitchap
   - type: FlashSoundSuppression # Goobstation
   - type: EyeProtection

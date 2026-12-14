@@ -35,9 +35,9 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
 
 - type: entity
   parent: ClothingHeadset
@@ -370,7 +370,7 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
   - type: NinjaAppearanceItem
