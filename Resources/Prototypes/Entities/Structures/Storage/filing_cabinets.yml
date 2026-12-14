@@ -28,6 +28,10 @@
       children:
       - id: Pen
     - !type:GroupSelector
+      prob: .25
+      children:
+      - id: PrinterTonerCartridge
+    - !type:GroupSelector
       prob: 0.15
       children:
       - !type:AllSelector

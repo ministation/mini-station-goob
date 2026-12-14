@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/27f6d551510a0e584707c89787f834e1ab521009, printing animation resprited by chuiomoio (discord) for Space Station 14 server Мёртвый Космос.",
+  "copyright": "Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/27f6d551510a0e584707c89787f834e1ab521009, printing animation resprited by chuiomoio (discord) for Space Station 14 server Мёртвый Космос. Maintenance panel overlay drawn from the same sprite for Mini Station.",
   "size": {
     "x": 32,
     "y": 32
@@ -9,6 +9,9 @@
   "states": [
     {
       "name": "icon"
+    },
+    {
+      "name": "panel"
     },
     {
       "name": "building",

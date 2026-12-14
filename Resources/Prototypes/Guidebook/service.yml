@@ -13,6 +13,7 @@
   - Janitorial
   - Painting # Goobstation
   - Ranching # Mini
+  - Paperwork # Mini
 
 - type: guideEntry
   id: Bartender
@@ -34,3 +35,9 @@
   id: Janitorial
   name: guide-entry-janitorial
   text: "/ServerInfo/Guidebook/Service/Janitorial.xml"
+
+- type: guideEntry
+  id: Paperwork
+  name: guide-entry-paperwork
+  text: "/ServerInfo/Guidebook/Service/Paperwork.xml"
+  filterEnabled: True

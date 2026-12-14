@@ -209,6 +209,21 @@
 
 - type: entity
   parent: CrateGenericSteel
+  id: CrateServicePrinterSupplies
+  name: printer supplies crate
+  description: Four toner cartridges and two stacks of paper. Everything a busy office needs to keep printing.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: PrinterTonerCartridge
+          amount: 4
+        - id: SheetPaper
+          amount: 2
+
+- type: entity
+  parent: CrateGenericSteel
   id: CrateServiceFaxMachine
   name: fax machine crate
   description: A fax machine and a screwdriver to set the name with.

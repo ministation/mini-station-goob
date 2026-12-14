@@ -17,10 +17,15 @@
       map: ["enum.LatheVisualLayers.IsRunning"]
     - state: inserting
       map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: Transform
     noRot: false
   - type: Machine
     board: PrinterDocMachineCircuitboard
+  - type: GuideHelp
+    guides:
+    - Paperwork
   - type: Lathe
     producingSound: /Audio/Machines/scanning.ogg
     idleState: icon
@@ -46,8 +51,8 @@
     - Paper
     - Toner
     storage:
-      Paper: 0
-      Toner: 0
+      Paper: 1000
+      Toner: 50
   - type: DocumentPrinter
   - type: ContainerContainer
     containers:
