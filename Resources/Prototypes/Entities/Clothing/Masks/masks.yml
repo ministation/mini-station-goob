@@ -59,10 +59,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Heat: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
   - type: Tag # Goobstation - For survial boxes
     tags:
     - PetWearable
@@ -101,10 +101,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Heat: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
   - type: Tag  # Goobstation - For survial boxes
     tags:
     - PetWearable
@@ -129,7 +129,7 @@
     - Head
     modifiers:
       coefficients:
-        Heat: 0.5
+        Heat: 0.45
   - type: Tag # Goobstation
     tags:
     - HamsterWearable
@@ -181,10 +181,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.8
-        Slash: 0.8
-        Piercing: 0.9
-        Heat: 0.9
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.85
+        Heat: 0.85
   - type: Tag # Goobstation
     tags:
     - HamsterWearable
@@ -248,11 +248,11 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Heat: 0.9
-        Caustic: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
+        Caustic: 0.85
   - type: IngestionBlocker # Goobstation
     blockSmokeIngestion: true # Goobstation
   # Goobstation
@@ -384,10 +384,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.95
-        Slash: 0.95
-        Piercing: 0.95
-        Heat: 0.95
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
   - type: Tag
     tags:
     - ClownMask
@@ -573,10 +573,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.8
-        Slash: 0.8
-        Piercing: 0.9
-        Heat: 0.9
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.85
+        Heat: 0.85
   - type: IngestionBlocker # Goobstation
     blockSmokeIngestion: true
   - type: Hailer # Goobstation - Hailer
@@ -596,10 +596,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.8
-        Slash: 0.8
-        Piercing: 0.8
-        Heat: 0.8
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.75
+        Heat: 0.75
   - type: IngestionBlocker # Goobstation
     blockSmokeIngestion: true
   - type: Tag # Goobstation
@@ -635,10 +635,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Heat: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
   - type: IngestionBlocker # Goobstation
     blockSmokeIngestion: true
 
@@ -662,10 +662,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.75
-        Slash: 0.75
-        Piercing: 0.75
-        Heat: 0.75
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.7
+        Heat: 0.7
   - type: Tag
     tags: # ignore "WhitelistChameleon" tag
     - GasMask # Goobstation
@@ -922,10 +922,10 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.95
-        Slash: 0.95
-        Piercing: 0.95
-        Heat: 0.95
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
 
 - type: entity
   parent: ClothingMaskBase
@@ -973,10 +973,10 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Heat: 0.9
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
   - type: Tag
     tags:
     - IPCMaskWearable # EE - IPCs

@@ -84,14 +84,14 @@
         NerveDamage: 1
       modifiers:
         coefficients:
-          Blunt: 0.1 # Best armor in the game - Yeah no shit.
-          Slash: 0.1
-          Piercing: 0.1
-          Heat: 0.1
-          Cold: 0.1
-          Cellular: 0.1
-          Radiation: 0.1
-          Caustic: 0.1
+          Blunt: 0.05 # Best armor in the game - Yeah no shit.
+          Slash: 0.05
+          Piercing: 0.05
+          Heat: 0.05
+          Cold: 0.05
+          Cellular: 0.05
+          Radiation: 0.05
+          Caustic: 0.05
     - type: FlashSoundSuppression # Goobstation
       protectionRange: 0
     - type: PointLight
@@ -158,14 +158,14 @@
         NerveDamage: 1
       modifiers:
         coefficients:
-          Blunt: 0.1 # Best armor in the game - Yeah no shit.
-          Slash: 0.1
-          Piercing: 0.1
-          Heat: 0.1
-          Cold: 0.1
-          Cellular: 0.1
-          Radiation: 0.1
-          Caustic: 0.1
+          Blunt: 0.05 # Best armor in the game - Yeah no shit.
+          Slash: 0.05
+          Piercing: 0.05
+          Heat: 0.05
+          Cold: 0.05
+          Cellular: 0.05
+          Radiation: 0.05
+          Caustic: 0.05
     - type: ModSuitSealedVisuals
       spriteLayer: sealed
       clothingVisuals:

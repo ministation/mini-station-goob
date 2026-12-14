@@ -146,10 +146,10 @@
     - Head
     modifiers: #equalizes the secvest so head targeting doesnt provide an advantage
       coefficients:
-        Blunt: 0.82 #this turns out them out to be ABOUT equal without being too decimal
-        Slash: 0.82
-        Piercing: 0.82
-        Heat: 0.9 #i didnt precisely tune this because i dont care
+        Blunt: 0.75 #this turns out them out to be ABOUT equal without being too decimal
+        Slash: 0.75
+        Piercing: 0.75
+        Heat: 0.85 #i didnt precisely tune this because i dont care
   - type: Tag
     tags: [] # no whitelist chameleon
   - type: Hailer # needs its own voicelines for thunderdome eventually but for now its good enough

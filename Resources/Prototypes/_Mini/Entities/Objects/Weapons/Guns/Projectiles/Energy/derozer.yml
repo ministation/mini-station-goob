@@ -29,7 +29,7 @@
     impactEffect: BulletImpactEffectOrangeDisabler
     damage:
       types:
-        Heat: 28
+        Heat: 31
 
 - type: entity
   parent: XrayLaser
@@ -40,8 +40,8 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 8
-        Radiation: 8
+        Heat: 9
+        Radiation: 9
 
 - type: entity
   parent: BulletTaser

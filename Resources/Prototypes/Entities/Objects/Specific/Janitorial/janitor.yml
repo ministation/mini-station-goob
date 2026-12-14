@@ -127,8 +127,8 @@
     - Groin
     modifiers:
       coefficients:
-        Blunt: 0.85
-        Slash: 0.85
+        Blunt: 0.8
+        Slash: 0.8
   - type: PhysicalComposition #Goobstation - Recycle update
     materialComposition:
       Plastic: 25

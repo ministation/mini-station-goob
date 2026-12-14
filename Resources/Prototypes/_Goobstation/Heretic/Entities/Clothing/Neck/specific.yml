@@ -17,7 +17,7 @@
   - type: Armor
     modifiers:
       coefficients:
-        Holy: 1.25
+        Holy: 1.2
 
 - type: entity
   parent: ClothingNeckAmberFocus

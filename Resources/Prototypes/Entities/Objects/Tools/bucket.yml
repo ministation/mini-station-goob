@@ -45,7 +45,7 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.95
+        Blunt: 0.9
   - type: StaticPrice # Goobstation
     price: 20
 
