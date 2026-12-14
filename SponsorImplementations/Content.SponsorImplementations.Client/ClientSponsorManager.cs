@@ -1,10 +1,13 @@
-﻿using System.Diagnostics.CodeAnalysis;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Diagnostics.CodeAnalysis;
 using Content.Corvax.Interfaces.Shared;
 using Content.SponsorImplementations.Shared.NetMessages;
 using Robust.Client.UserInterface;
 using Robust.Shared.IoC;
 using Robust.Shared.Log;
-using Robust.Shared.Maths;
 using Robust.Shared.Network;
 
 namespace Content.SponsorImplementations.Client;
@@ -44,11 +47,6 @@ internal sealed class ClientSponsorManager : ISharedSponsorsManager, ISponsorUpd
     {
         prototypes = new List<string>(); //mini
             return false; //mini
-    }
-
-    public bool TryGetServerOocColor(NetUserId userId, [NotNullWhen(true)] out Color? color)
-    {
-        throw new NotImplementedException();
     }
 
     public int GetServerExtraCharSlots(NetUserId userId)

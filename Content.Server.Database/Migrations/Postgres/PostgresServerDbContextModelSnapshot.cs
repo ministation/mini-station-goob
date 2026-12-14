@@ -1656,11 +1656,6 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("uuid")
                         .HasColumnName("player_user_id");
 
-                    b.Property<string>("Color")
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasColumnName("color");
-
                     b.Property<int>("ExtraCharSlots")
                         .HasColumnType("integer")
                         .HasColumnName("extra_char_slots");

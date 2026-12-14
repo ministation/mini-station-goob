@@ -27,7 +27,7 @@ public sealed class AddSponsorCommand: IConsoleCommand
 
     public string Command => "setsponsor";
     public string Description => "Adds sponsor to the server";
-    public string Help => $"Usage: {Command} <target> <server priority join> <extra char slots> <color> Prototypes...";
+    public string Help => $"Usage: {Command} <target> <server priority join> <extra char slots> [Prototypes...]";
 
     public async void Execute(IConsoleShell shell, string arg, string[] args)
     {
@@ -38,7 +38,7 @@ public sealed class AddSponsorCommand: IConsoleCommand
             return;
         }
 
-        if (args.Length < 4)
+        if (args.Length < 3)
         {
             shell.WriteLine(Help);
             return;
@@ -75,21 +75,6 @@ public sealed class AddSponsorCommand: IConsoleCommand
             return;
         }
 
-        var colorStr = argsQueue.Dequeue();
-        var color = oldData?.Color;
-        if (colorStr != "^")
-        {
-            if (Color.TryParse(colorStr, out var colorEns))
-            {
-                color = colorEns;
-            }
-            else
-            {
-                shell.WriteLine("Error parsing color");
-                return;
-            }
-        }
-
         var prototypes = oldData?.Prototypes.ToList() ?? [];
 
         if (argsQueue.TryDequeue(out var result))
@@ -114,7 +99,6 @@ public sealed class AddSponsorCommand: IConsoleCommand
 
         var data = new SponsorData()
         {
-            Color = color,
             ExtraCharSlots = extraSlots,
             Prototypes = prototypes,
             ServerPriorityJoin = serverPriorityJoin,
@@ -150,11 +134,6 @@ public sealed class AddSponsorCommand: IConsoleCommand
         }
 
         if (args.Length == 4)
-        {
-            return CompletionResult.FromHint("color or ^ of no change. Example: #223344 or White");
-        }
-
-        if (args.Length == 5)
         {
             return CompletionResult.FromHintOptions(
                 [

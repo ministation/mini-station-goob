@@ -1,4 +1,8 @@
-﻿using System;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -35,9 +39,6 @@ public partial class ServerDbContext
     {
         public Guid PlayerUserId { get; set; }
         public Player Player { get; set; } = default!;
-
-        [MaxLength(10)]
-        public string? Color { get; set; }
 
         public int ExtraCharSlots { get; set; } = 0;
 

@@ -23,7 +23,6 @@ using Robust.Shared.Replays;
 using Robust.Shared.Utility;
 // using Content.Server._RMC14.LinkAccount; // RMC - Patreon // CorvaxGoob-Coins
 // using Content.Server._RMC14.LinkAccount; CorvaxGoob-Coins
-using Content.Corvax.Interfaces.Shared; // RMC - Patreon
 using Content.Server.Sponsors;
 
 namespace Content.Server.Chat.Managers;
@@ -33,14 +32,6 @@ namespace Content.Server.Chat.Managers;
 /// </summary>
 internal sealed partial class ChatManager : IChatManager
 {
-    private static readonly Dictionary<string, string> PatronOocColors = new()
-    {
-        // I had plans for multiple colors and those went nowhere so...
-        { "nuclear_operative", "#aa00ff" },
-        { "syndicate_agent", "#aa00ff" },
-        { "revolutionary", "#aa00ff" }
-    };
-
     [Dependency] private readonly IReplayRecordingManager _replay = default!;
     [Dependency] private readonly IServerNetManager _netManager = default!;
     [Dependency] private readonly IAdminManager _adminManager = default!;
@@ -50,7 +41,6 @@ internal sealed partial class ChatManager : IChatManager
     [Dependency] private readonly INetConfigurationManager _netConfigManager = default!;
     [Dependency] private readonly IEntityManager _entityManager = default!;
     [Dependency] private readonly PlayerRateLimitManager _rateLimitManager = default!;
-    private ISharedSponsorsManager? _sponsorsManager; // CorvaxGoob-Sponsors
     [Dependency] private readonly ISharedPlayerManager _player = default!;
     [Dependency] private readonly DiscordChatLink _discordLink = default!;
     [Dependency] private readonly ILogManager _logManager = default!;
@@ -71,7 +61,6 @@ internal sealed partial class ChatManager : IChatManager
 
     public void Initialize()
     {
-        IoCManager.Instance!.TryResolveType(out _sponsorsManager); // CorvaxGoob-Sponsors
         _netManager.RegisterNetMessage<MsgChatMessage>();
         _netManager.RegisterNetMessage<MsgDeleteChatMessagesBy>();
 
@@ -292,19 +281,12 @@ internal sealed partial class ChatManager : IChatManager
             colorOverride = prefs.AdminOOCColor;
         }
 
-        
-
-
-        // Mini / CorvaxGoob sponsor nickname colors in OOC (same source as AHelp).
+        // Mini donor nickname colors in OOC (same source as AHelp).
         string? patronColorHex = null;
         var miniSponsor = _entityManager.System<SponsorSystem>().Sponsors
             .FirstOrDefault(d => d.Uid == player.UserId.ToString());
         if (miniSponsor.Level > 0)
             patronColorHex = SponsorColor.GetColorForNickname(miniSponsor.Level);
-        else if (_sponsorsManager != null &&
-                 _sponsorsManager.TryGetServerOocColor(player.UserId, out var oocColor) &&
-                 oocColor != null)
-            patronColorHex = oocColor.Value.ToHex();
 
         if (patronColorHex != null)
         {

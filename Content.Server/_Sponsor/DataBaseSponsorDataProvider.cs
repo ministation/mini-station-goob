@@ -68,7 +68,6 @@ public sealed class DataBaseSponsorDataProvider : ISponsorDataProvider
         return new SponsorData
         {
             Guid = userId,
-            Color = sponsorData?.Color,
             ExtraCharSlots = sponsorData?.ExtraCharSlots ?? 0,
             ServerPriorityJoin = sponsorData?.ServerPriorityJoin ?? false,
             Prototypes = prototypes.Distinct().ToList(),
