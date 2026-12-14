@@ -46,12 +46,12 @@
     - Head
     modifiers:
       coefficients:
-        Blunt: 0.55
-        Slash: 0.55
-        Piercing: 0.55
-        Heat: 0.55
-        Caustic: 0.05
-        Radiation: 0.05
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+        Caustic: 0.1
+        Radiation: 0.1
   - type: ExplosionResistance
     damageCoefficient: 0.8
   - type: GroupExamine
@@ -79,12 +79,12 @@
       NerveDamage: 1
     modifiers:
       coefficients:
-        Blunt: 0.55
-        Slash: 0.55
-        Piercing: 0.55
-        Heat: 0.55
-        Radiation: 0.05
-        Caustic: 0.05
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+        Radiation: 0.1
+        Caustic: 0.1
   - type: ExplosionResistance
     damageCoefficient: 0.25
   - type: GroupExamine
@@ -322,12 +322,12 @@
     - Foot
     modifiers:
       coefficients:
-        Blunt: 0.4
-        Slash: 0.4
-        Piercing: 0.4
-        Heat: 0.4
+        Blunt: 0.45
+        Slash: 0.45
+        Piercing: 0.45
+        Heat: 0.45
         Radiation: 0
-        Caustic: 0.05
+        Caustic: 0.1
   - type: ToggleableClothing
     clothingPrototypes:
       head: ClothingHeadHatOblivionEnforcer

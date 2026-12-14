@@ -27,7 +27,7 @@
   - type: Armor
     modifiers:
       coefficients:
-        Caustic: 0.85
+        Caustic: 0.8
   - type: EyeProtection
   - type: BreathMask
   - type: PressureProtection # Same as EVA helmet

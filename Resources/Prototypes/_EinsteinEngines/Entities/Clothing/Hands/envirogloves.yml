@@ -66,10 +66,10 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.85
-        Slash: 0.85
-        Piercing: 0.85
-        Shock: 0.7
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.8
+        Shock: 0.65
 
 - type: entity
   parent: ClothingHandsGlovesEnviroglovesBase
@@ -701,10 +701,10 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Shock: 0.7
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Shock: 0.65
 
 - type: entity
   parent: [ ClothingHandsGlovesEnviroglovesBase, ClothingHandsGlovesSurgical ]

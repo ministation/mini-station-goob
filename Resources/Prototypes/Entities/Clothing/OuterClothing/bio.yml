@@ -22,7 +22,7 @@
     - Tail
     modifiers:
       coefficients:
-        Caustic: 0.15
+        Caustic: 0.1
       flatReductions:
         Slash: 1 # mice trolled
   - type: ZombificationResistance
@@ -69,7 +69,7 @@
   - type: Armor
     modifiers:
       coefficients:
-        Caustic: 0.35
+        Caustic: 0.3
 
 - type: entity
   parent: ClothingOuterBioGeneral
@@ -105,11 +105,11 @@
     - Tail
     modifiers:
       coefficients:
-        Blunt: 0.65
-        Slash: 0.65
-        Piercing: 0.65
-        Heat: 0.75
-        Caustic: 0.15
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.7
+        Caustic: 0.1
 # CorvaxGoob-changes-start (Duplication of components due to parent problems):
       flatReductions:
         Slash: 1

@@ -36,7 +36,7 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.9
+        Blunt: 0.85
 
 - type: entity
   name: sliced bucket
@@ -69,7 +69,7 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.9
+        Blunt: 0.85
 
 
 - type: entity
@@ -117,11 +117,11 @@
       NerveDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.75
-        Slash: 0.75
-        Piercing: 0.75
-        Heat: 0.75
-        Radiation: 0.75
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.7
+        Heat: 0.7
+        Radiation: 0.7
   - type: HideLayerClothing
     slots:
     - Hair

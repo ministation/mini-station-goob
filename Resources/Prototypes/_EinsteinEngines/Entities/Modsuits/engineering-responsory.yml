@@ -78,12 +78,12 @@
     - type: Armor
       modifiers:
         coefficients:
-          Blunt: 0.7
-          Slash: 0.35 # Goobstation - Solstice: CBURN should protect against zombie attacks # pheenty: why tf is ert engineer inherited from cburn
-          Piercing: 0.6
-          Heat: 0.1
+          Blunt: 0.65
+          Slash: 0.3 # Goobstation - Solstice: CBURN should protect against zombie attacks # pheenty: why tf is ert engineer inherited from cburn
+          Piercing: 0.55
+          Heat: 0.05
           Cold: 0.05
-          Shock: 0.1
+          Shock: 0.05
           Radiation: 0.05
           Caustic: 0.05
     - type: FlashSoundSuppression # Goobstation
@@ -146,12 +146,12 @@
     - type: Armor
       modifiers:
         coefficients:
-          Blunt: 0.65
-          Slash: 0.25 # Goobstation - CBURN should protect against zombie attacks
-          Piercing: 0.55
+          Blunt: 0.6
+          Slash: 0.2 # Goobstation - CBURN should protect against zombie attacks
+          Piercing: 0.5
           Heat: 0.05
           Cold: 0.05
-          Shock: 0.1
+          Shock: 0.05
           Radiation: 0.05
           Caustic: 0.05
     - type: ModSuitSealedVisuals

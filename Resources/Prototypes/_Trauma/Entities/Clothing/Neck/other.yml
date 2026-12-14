@@ -56,10 +56,10 @@
       VeinsDamage: 0
     modifiers:
       coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Heat: 0.9
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
   - type: ExplosionResistance
     damageCoefficient: 0.3
   - type: SurveillanceCamera

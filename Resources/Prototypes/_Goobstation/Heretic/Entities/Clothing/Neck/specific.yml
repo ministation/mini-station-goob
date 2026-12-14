@@ -19,7 +19,7 @@
     priceMultiplier: 0
     modifiers:
       coefficients:
-        Holy: 1.2
+        Holy: 1.25
 
 - type: entity
   parent: ClothingNeckAmberFocus
