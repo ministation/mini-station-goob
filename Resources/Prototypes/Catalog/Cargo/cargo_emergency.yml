@@ -26,7 +26,7 @@
     sprite: Clothing/Mask/breath.rsi
     state: icon
   product: CrateEmergencyInternals
-  cost: 600
+  cost: 700
   category: cargoproduct-category-name-emergency
   group: market
 
@@ -36,7 +36,7 @@
     sprite: Clothing/Mask/breath.rsi
     state: icon
   product: CrateEmergencyInternalsLarge
-  cost: 1200
+  cost: 1300
   category: cargoproduct-category-name-emergency
   group: market
 
@@ -66,7 +66,7 @@
     sprite: Objects/Tanks/red.rsi
     state: icon
   product: CrateNitrogenInternals
-  cost: 400 # Goobstation
+  cost: 450 # Goobstation
   category: cargoproduct-category-name-emergency
   group: market
 
