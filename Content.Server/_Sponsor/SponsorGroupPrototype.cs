@@ -1,4 +1,8 @@
-﻿using Content.SponsorImplementations.Shared;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Content.SponsorImplementations.Shared;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sponsor;
