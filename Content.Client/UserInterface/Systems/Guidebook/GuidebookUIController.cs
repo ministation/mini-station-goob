@@ -160,7 +160,6 @@ public sealed class GuidebookUIController : UIController, IOnStateEntered<LobbyS
 
         if (_guideWindow != null)
         {
-            _guideWindow.ReturnContainer.Visible = false;
             _guideWindow.SaveCurrentPageState(); // Reserve edit: guide-book #323
             _lastEntry = _guideWindow.LastEntry;
         }
@@ -225,9 +224,8 @@ public sealed class GuidebookUIController : UIController, IOnStateEntered<LobbyS
         }
         _guideWindow.UpdateGuides(guides, rootEntries, forceRoot, selected);
 
-        // Expand up to depth-2.
+        // Mini station edit: guide-book UI, tree starts collapsed (expand path on selection).
         _guideWindow.Tree.SetAllExpanded(false);
-        _guideWindow.Tree.SetAllExpanded(true, 1);
 
         _guideWindow.OpenCenteredRight();
     }

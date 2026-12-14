@@ -15,6 +15,6 @@ lathe-category-mechs-gygax = Гигакс
 lathe-category-mechs-durand = Дюранд
 lathe-category-mechs-equipment = Оборудование мехов
 lathe-category-mechs-weapons = Оружие мехов
-lathe-category-modsuit = MOD
+lathe-category-modsuit = Скафандры МОД
 
 lathe-category-modsuit-modules = Модули МОД

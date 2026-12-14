@@ -82,23 +82,23 @@ marking-HeadScarRight-scar-head-r = Шрам на голове
 
 marking-HumanHairCoolSpikes = Крутые шипы
 
-marking-HumanHairCoolSpikes-coolspikes = coolspikes
+marking-HumanHairCoolSpikes-coolspikes = крутые шипы
 
 marking-HumanHairHimecutWithTails = Химэкат с хвостами
 
-marking-HumanHairHimecutWithTails-himecutwithtails = himecutwithtails
+marking-HumanHairHimecutWithTails-himecutwithtails = химэкат с хвостами
 
 marking-HumanHairLongBangs = Длинная чёлка 2
 
-marking-HumanHairLongBangs-longbangs = longbangs
+marking-HumanHairLongBangs-longbangs = длинная чёлка 2
 
 marking-HumanHairReiHair = Рэй
 
-marking-HumanHairReiHair-reihair = reihair
+marking-HumanHairReiHair-reihair = рэй
 
 marking-HumanHairShortFluffy = Короткие пушистые
 
-marking-HumanHairShortFluffy-shortfluffy = shortfluffy
+marking-HumanHairShortFluffy-shortfluffy = короткие пушистые
 
 marking-LegScarLeft = Шрам на ноге (слева)
 

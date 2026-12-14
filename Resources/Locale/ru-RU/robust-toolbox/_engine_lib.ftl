@@ -1,9 +1,5 @@
 # Used internally by the THE() function.
-zzzz-the =
-    { PROPER($ent) ->
-       *[false] the { $ent }
-        [true] { $ent }
-    }
+zzzz-the = { $ent }
 # Used internally by the SUBJECT() function.
 zzzz-subject-pronoun =
     { GENDER($ent) ->
@@ -54,11 +50,8 @@ zzzz-reflexive-pronoun =
        *[neuter] сам
     }
 # Used internally by the CONJUGATE-BE() function.
-zzzz-conjugate-be =
-    { GENDER($ent) ->
-        [epicene] are
-       *[other] is
-    }
+# In Russian there is no copula, so both variants are empty.
+zzzz-conjugate-be = { "" }
 # Used internally by the CONJUGATE-HAVE() function.
 zzzz-conjugate-have =
     { GENDER($ent) ->

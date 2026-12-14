@@ -1,6 +1,6 @@
-ent-WarpPoint = warp point
+ent-WarpPoint = точка переноса
     .desc = { ent-MarkerBase.desc }
-ent-WarpPointBeacon = warp point (beacon)
+ent-WarpPointBeacon = точка переноса (маяк)
     .desc = { ent-WarpPoint.desc }
 ent-WarpPointBombing = warp point
     .suffix = Цель взрыва бомбы ниндзя

@@ -1,6 +1,6 @@
-handheld-grinder-cannot-juice = You cannot juice {THE($item)}!
-handheld-grinder-cannot-grind = You cannot grind {THE($item)}!
+handheld-grinder-cannot-juice = Вы не можете выжать сок из {THE($item)}!
+handheld-grinder-cannot-grind = Вы не можете перемолоть {THE($item)}!
 
-handheld-grinder-default = You finished processing {THE($item)}.
-handheld-grinder-juiced = You finished juicing {THE($item)}.
-handheld-grinder-grinded = You finished grinding {THE($item)}.
+handheld-grinder-default = Вы закончили обрабатывать {THE($item)}.
+handheld-grinder-juiced = Вы закончили выжимать сок из {THE($item)}.
+handheld-grinder-grinded = Вы закончили перемалывать {THE($item)}.

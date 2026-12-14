@@ -28,22 +28,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - Если вы уже зомбированы, единственное лекарство - смерть.
   - Если вы еще не зомбированы, использование [color=#a4885c]Амбузола[/color] остановит инфекцию, чтобы не допустить вашей своевременной гибели, но вы всё равно можете заразиться снова, если будете не слишком осторожны. [color=#a4885c]Амбузол Плюс[/color] будет предотвращать заражение постоянно, только пока вы живы.
 
-  ## Zombie Attributes
-  A zombie can be identified by dark green skin, red eyes, slow movement, rotting smell, and lack of motor functions. They'll drop their headset and gloves upon turning, and cuffs don't work against their vicious bite.
+  ## Особенности зомби
+  Зомби можно узнать по тёмно-зелёной коже, красным глазам, медлительности, запаху гниения и отсутствию моторики. При обращении они роняют гарнитуру и перчатки, а наручники не спасают от их свирепых укусов.
 
-  Zombies are known for their [bold]resilience to slashes, bruises, poison and cold.[/bold] They can survive in a vacuum and do not require food, water, air, or sleep. The undead do, however, [italic]take increased burn and shock damage.[/italic]
+  Зомби известны своей [bold]устойчивостью к режущим и тупым повреждениям, ядам и холоду.[/bold] Они выживают в вакууме и не нуждаются в еде, воде, воздухе и сне. Однако нежить [italic]получает повышенный урон ожогом и электричеством.[/italic]
 
-  ## Survival
-  When the infection sweeps and [color=#cb0000]Security[/color] falls, it's up to the [bold]survivors[/bold] to try and make it to Central Command.
+  ## Выживание
+  Когда инфекция захлёстывает станцию и [color=#cb0000]Служба безопасности[/color] падает, [bold]выжившим[/bold] остаётся лишь попытаться добраться до Центрального Командования.
 
-  [bold]Constructing barricades[/bold] around departments or [bold]bolting doors[/bold] can buy enough time to make weapons, save lives or make a plan.
+  [bold]Возведение баррикад[/bold] вокруг отделов или [bold]заболирование дверей[/bold] может выиграть достаточно времени, чтобы сделать оружие, спасти жизни или продумать план.
 
-  Remember that when it really hits the fan, [italic]you've gotta do what you gotta do[/italic], as long as it's not at the expense of fellow survivors. Scavenge what you need from those who haven't made it.
+  Помните: когда всё летит к чертям, [italic]приходится делать то, что нужно[/italic], если это не идёт в ущерб другим выжившим. Собирайте необходимое у тех, кто не добрался.
 
-  ## Cure
-  [bold][color=red]Slain[/color] zombies can be completely cured using [color=#86caf7]Ambuzol[/color] or [color=#1274b5]Ambuzol Plus[/color].[/bold]
+  ## Излечение
+  [bold][color=red]Убитых[/color] зомби можно полностью вылечить с помощью [color=#86caf7]Амбузола[/color] или [color=#1274b5]Амбузола Плюс[/color].[/bold]
 
-  If someone is infected but has not yet turned into a zombie, [color=#86caf7]Ambuzol[/color] can be used to cure the active infection. [color=#1274b5]Ambuzol Plus[/color] can be used to both cure and completely protect you from re-infection!
+  Если человек заражён, но ещё не превратился в зомби, [color=#86caf7]Амбузол[/color] поможет вылечить активную инфекцию. [color=#1274b5]Амбузол Плюс[/color] не только лечит, но и полностью защищает от повторного заражения!
 
   <Box>
     <GuideReagentEmbed Reagent="Ambuzol"/>

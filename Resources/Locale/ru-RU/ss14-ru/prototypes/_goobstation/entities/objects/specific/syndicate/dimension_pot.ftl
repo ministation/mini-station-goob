@@ -1,3 +1,3 @@
 ent-DimensionPot = { ent-PottedPlantBase }
-    .suffix = Dimension
+    .suffix = Карманное измерение
     .desc = { ent-PottedPlantBase.desc }

@@ -4,9 +4,9 @@
 
 ## When trying to ingest without the required utensil... but you gotta hold it
 
-ingestion-you-need-to-hold-utensil = Вам нужно держать { INDEFINITE($utensil) } { $utensil } чтобы съесть это!
+ingestion-you-need-to-hold-utensil = Вам нужно держать в руке: { $utensil }.
 ingestion-try-use-is-empty = { CAPITALIZE($entity) } пуст!
-ingestion-try-use-wrong-utensil = Вы не можете { $verb } { $food } с { INDEFINITE($utensil) } { $utensil }.
+ingestion-try-use-wrong-utensil = Вы не можете { $verb } { $food }, нужен другой прибор: { $utensil }.
 ingestion-remove-mask = Сначала вам нужно снять { $entity }.
 
 ## Failed Ingestion

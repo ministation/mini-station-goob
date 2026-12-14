@@ -1,38 +1,38 @@
 <Document>
-  # Synths
+  # Синтеты
 
   <Box>
     <GuideEntityEmbed Entity="AppearanceSynth" Caption=""/>
   </Box>
 
-  [color=#ffa500]Warning! This species is not recommended for new players due to major gameplay changes![/color]
+  [color=#ffa500]Внимание! Эта раса не рекомендуется новым игрокам из-за серьёзных изменений в геймплее![/color]
 
-  Synths are a species of artificial humanoids vaguely resembling bipedal lizards, who are maintained through a combination of known complex machinery and organic flesh treatment methods.
+  Синтеты - это раса искусственных гуманоидов, отдалённо напоминающих двуногих ящеров, которые поддерживают жизнедеятельность сочетанием сложных механизмов и методов обработки органической плоти.
 
-  ## Racial Features
+  ## Расовые особенности
 
-  - They can speak and understand Tau-Ceti Basic and Robot Talk.
-  - They rely on an internal power cell, which can be [color=yellow]replaced via surgery[/color] and recharged in any cell recharger. Movement will be [color=yellow]impaired[/color] if it reaches 0% charge.
-  - In addition to an internal power cell, they feature a miniature bioreactor, which processes organic mass to generate power and facilitates autonomous bodily repair. Eating recharges the power cell.
-  - Internal nanites allow them to passively recover from Brute, Burn, and Cellular damage at the cost of satiation. Autonomous repairs are [color=yellow]slow[/color] and will eventually [color=red]starve[/color] the bioreactor if not maintained.
-  - They contain fullerene, a carbon-based, blood-like solution, which assists their internal nanites in performing repairs. Autonomous repairs will [color=yellow]slow down[/color] as fullerene reserves deplete.
-  - Due to its complexity, it is impossible to inject reagents directly into Synth bloodstreams, rendering oral administration [color=yellow]necessary for metabolization[/color]. Needles and hyposprays [color=red]will not work[/color]!
-  - They do not need to breathe, and can eat raw materials such as ore, sheets and rods.
-  - Metabolized Carbon helps restore depleted fullerene. In the event of an emergency, [color=yellow]replacement fullerene packs[/color] can be fabricated at a medical techfab, requiring diamonds.
-  - They receive [color=#8147ff]40% more Shock damage[/color], [color=#B9BF93]25% less Blunt damage[/color], [color=#B9BF93]10% less Slash damage[/color], [color=#ffa500]5% more Piercing damage[/color], [color=#B9BF93]15% less Heat damage[/color], [color=#1e90ff]40% less Cold damage[/color], and [color=#B9BF93]20% less Radiation damage[/color].
-  - Shock damage [color=yellow]recharges their power cell[/color], but [color=red]also inflicts Cellular damage[/color].
-  - EMPs are [color=red]dangerous[/color] but not lethal, capable of [color=yellow]completely depleting their internal power cell[/color] and dealing Shock and Heat damage.
+  - Они могут говорить и понимать Тау-Сети Бейсик и Роборечь.
+  - Они полагаются на внутреннюю энергоячейку, которую можно [color=yellow]заменить хирургическим путём[/color] и зарядить в любом зарядном устройстве для ячеек. Если заряд упадёт до 0%, [color=yellow]подвижность нарушится[/color].
+  - Помимо внутренней энергоячейки, у них есть миниатюрный биореактор, который перерабатывает органическую массу для выработки энергии и обеспечивает автономный ремонт тела. Еда заряжает энергоячейку.
+  - Внутренние наниты позволяют им пассивно восстанавливаться от механических, ожоговых и клеточных повреждений за счёт насыщения. Автономный ремонт [color=yellow]медленный[/color] и со временем [color=red]истощает[/color] биореактор, если его не поддерживать.
+  - Они содержат фуллерен, углеродный раствор, похожий на кровь, который помогает внутренним нанитам выполнять ремонт. Автономный ремонт [color=yellow]замедлится[/color] по мере истощения запасов фуллерена.
+  - Из-за сложности устройства вводить реагенты напрямую в кровоток синтетов невозможно, поэтому для метаболизма [color=yellow]необходим приём внутрь[/color]. Иглы и гипоспреи [color=red]не работают[/color]!
+  - Они не нуждаются в дыхании и могут есть сырьё, такое как руда, листы и стержни.
+  - Метаболизированный углерод помогает восстанавливать истощённый фуллерен. В случае крайней необходимости [color=yellow]сменные фуллереновые наборы[/color] можно изготовить на медицинском техфабе, для чего нужны алмазы.
+  - Они получают [color=#8147ff]на 40% больше урона электричеством[/color], [color=#B9BF93]на 25% меньше урона тупым[/color], [color=#B9BF93]на 10% меньше урона режущим[/color], [color=#ffa500]на 5% больше урона колющим[/color], [color=#B9BF93]на 15% меньше урона теплом[/color], [color=#1e90ff]на 40% меньше урона холодом[/color] и [color=#B9BF93]на 20% меньше урона радиацией[/color].
+  - Урон электричеством [color=yellow]заряжает их энергоячейку[/color], но [color=red]также наносит клеточный урон[/color].
+  - ЭМИ [color=red]опасны[/color], но не смертельны: они способны [color=yellow]полностью разрядить внутреннюю энергоячейку[/color] и нанести урон электричеством и теплом.
 
   <Box>
     <GuideEntityEmbed Entity="OrganSynthBrain" Scale="5" Caption=""/>
   </Box>
 
-  ## Central Computing Unit
+  ## Центральный вычислительный блок
 
-  - Synth CCUs function similarly to positronic brains and can be [color=yellow]directly inserted into a cyborg chassis[/color].
+  - Центральный вычислительный блок (ЦВБ) синтета работает подобно позитронному мозгу и может быть [color=yellow]напрямую установлен в шасси киборга[/color].
 
-  ## Nanites
+  ## Наниты
 
-  - Nanites function as the most effective means of treatment for Synth injuries, despite a [color=red]dangerous OD at >10.5 units[/color], and can be [color=yellow]created via chemistry[/color] using an [color=yellow]electrolysis[/color] machine. [color=red]Warning! Nanites are incredibly lethal to organic species and should be handled with extreme caution![/color]
+  - Наниты являются наиболее эффективным средством лечения повреждений синтетов, несмотря на [color=red]опасную передозировку при >10.5 единиц[/color], и могут быть [color=yellow]созданы в химии[/color] с помощью аппарата [color=yellow]электролиза[/color]. [color=red]Внимание! Наниты чрезвычайно смертельны для органических рас, обращайтесь с ними с крайней осторожностью![/color]
 
 </Document>

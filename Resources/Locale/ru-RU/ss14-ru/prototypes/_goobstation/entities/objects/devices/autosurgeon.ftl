@@ -1,9 +1,9 @@
 ent-BaseAutosurgeon = { ent-BaseStructure }
     .desc = Одноразовая автооперация для замены или улучшения ваших частей кибернетическими имплантами. Разорвите эту станцию и сделайте её частью себя.
 ent-BaseAutosurgeonSingle = { ent-BaseAutosurgeon }
-    .desc = A single-use autosurgeon for replacing or upgrading your parts with cybernetic implants. Rip that station apart and make it a part of you.
+    .desc = Одноразовая автооперация для замены или улучшения ваших частей кибернетическими имплантами. Разорвите эту станцию и сделайте её частью себя.
 ent-BaseAutosurgeonMultiple = { ent-BaseAutosurgeon }
-    .desc = A single-use autosurgeon for replacing or upgrading your parts with cybernetic implants. Rip that station apart and make it a part of you.
+    .desc = Одноразовая автооперация для замены или улучшения ваших частей кибернетическими имплантами. Разорвите эту станцию и сделайте её частью себя.
 ent-BaseAutosurgeonSyndicateSingle = { ent-BaseAutosurgeonSingle }
     .desc = { ent-BaseAutosurgeonSingle.desc }
 ent-BaseAutosurgeonSyndicateMultiple = { ent-BaseAutosurgeonMultiple }

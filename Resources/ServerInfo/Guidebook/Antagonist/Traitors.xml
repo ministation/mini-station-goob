@@ -92,7 +92,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <Box>
     <GuideEntityEmbed Entity="Hypospray" Caption="Гипоспрей Главврача"/>
   </Box>
-  - Stealing the [color=#cb0000]Head of Security[/color]'s [bold]X-01 Multiphase[/bold], or the [color=#cb0000]Warden[/color]'s [bold]energy shotgun[/bold].
+  - Украсть у [color=#cb0000]Главы Службы Безопасности[/color] [bold]X-01 Multiphase[/bold] или у [color=#cb0000]Смотрителя[/color] [bold]энергетический дробовик[/bold].
   <Box>
     <GuideEntityEmbed Entity="WeaponEnergyGunMultiphase" Caption=""/>
     <GuideEntityEmbed Entity="WeaponEnergyShotgun" Caption=""/>

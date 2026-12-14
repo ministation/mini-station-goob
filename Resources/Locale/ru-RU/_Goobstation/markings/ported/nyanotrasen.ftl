@@ -56,12 +56,12 @@ marking-MothWingsWitchking-witchking = Крылья короля ведьм
 
 marking-VoxFacialHairRuffBeard = Пышная борода
 
-marking-VoxFacialHairRuffBeard-vox_ruff_beard_s = vox ruff beard s
+marking-VoxFacialHairRuffBeard-vox_ruff_beard_s = пышная борода
 
 marking-VoxHairCropped = Короткая стрижка вокса
 
-marking-VoxHairCropped-vox_cropped_s = vox cropped s
+marking-VoxHairCropped-vox_cropped_s = короткая стрижка вокса
 
 marking-VoxHairRuffhawk = Ирокез-воротник вокса
 
-marking-VoxHairRuffhawk-vox_ruff_hawk_s = vox ruff hawk s
+marking-VoxHairRuffhawk-vox_ruff_hawk_s = ирокез-воротник вокса

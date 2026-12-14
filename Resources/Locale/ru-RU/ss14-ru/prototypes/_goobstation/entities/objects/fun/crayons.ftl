@@ -1,2 +1,2 @@
-ent-CrayonRainbowLarge = plasmic rainbow crayon
-    .desc = A colourful crayon. Now infinite! (almost)
+ent-CrayonRainbowLarge = плазменный радужный мелок
+    .desc = Красочный мелок. Теперь бесконечный! (почти)

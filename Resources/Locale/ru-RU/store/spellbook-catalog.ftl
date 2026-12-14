@@ -1,7 +1,7 @@
 # Spells
 spellbook-fireball-name = Огненный шар
 spellbook-fireball-desc =
-    Выпускает огненный шар в цель. Настоящий classic.
+    Выпускает огненный шар в цель. Настоящая классика.
     Не требует мантии и шляпы волшебника для произнесения.
 spellbook-blink-name = Прыжок
 spellbook-blink-desc =

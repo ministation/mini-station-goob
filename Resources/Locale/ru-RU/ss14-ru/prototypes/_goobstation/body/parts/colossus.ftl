@@ -1,4 +1,4 @@
-ent-PartColossus = Colossus body part
+ent-PartColossus = часть тела колосса
     .desc = { "" }
-ent-ChestColossus = colossus chest
+ent-ChestColossus = грудь колосса
     .desc = { ent-PartColossus.desc }

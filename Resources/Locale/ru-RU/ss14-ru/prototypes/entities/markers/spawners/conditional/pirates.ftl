@@ -1,4 +1,4 @@
 ent-SpawnPointPirates = спавнер пират
     .desc = { ent-MarkerBase.desc }
-ent-SpawnPointPirateCaptain = Pirate spawn point
+ent-SpawnPointPirateCaptain = точка спавна пиратского капитана
     .desc = { ent-BaseAntagSpawner.desc }

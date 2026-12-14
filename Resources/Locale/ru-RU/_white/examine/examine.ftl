@@ -73,7 +73,7 @@ shoes-examine =
         [empty] [bold]{ $item }[/bold]
        *[other] [enttex id="{ $id }" size={ $size }][bold]{ $item }[/bold]
     } на { POSS-ADJ($ent) } ногах.
-id-card-examine-full = • { CAPITALIZE(POSS-ADJ($wearer)) } ID: [bold]{ $nameAndJob }[/bold].
+id-card-examine-full = • { CAPITALIZE(POSS-ADJ($wearer)) } ID-карта: [bold]{ $nameAndJob }[/bold].
 
 # Selfaware version
 

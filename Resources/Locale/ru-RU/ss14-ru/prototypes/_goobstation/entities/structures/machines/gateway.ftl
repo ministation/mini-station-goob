@@ -1,2 +1,2 @@
-ent-GatewayAntagPlanet = Antag Planet Gateway
-    .desc = Takes you to the Antag Planet, where you can test out different antags and their items.
+ent-GatewayAntagPlanet = врата планеты антагонистов
+    .desc = Переносят вас на планету антагонистов, где можно опробовать различных антагонистов и их снаряжение.

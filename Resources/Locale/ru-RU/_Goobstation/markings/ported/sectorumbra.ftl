@@ -8,7 +8,7 @@ marking-LizardHeadLEDVisor-head_ledvisor_primary = Визор
 
 marking-LizardHeadLEDVisor-head_ledvisor_secondary = Отделка
 
-marking-LizardHeadLEDVisor-head_ledvisor_tertiary = LED
+marking-LizardHeadLEDVisor-head_ledvisor_tertiary = светодиод
 
 marking-LizardSnoutSynth = Лицевая пластина синта-ящерицы
 

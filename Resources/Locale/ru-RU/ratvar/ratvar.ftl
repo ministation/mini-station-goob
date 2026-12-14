@@ -98,7 +98,7 @@ ent-RatvarShardEmp = Электромагнитный импульс
 
 # Mobs
 ent-MobMouseRatvar = Латунная мышь
-    .desc = Squeak!
+    .desc = Писк!
 ent-MobRatvarMarauder = Заводной мародёр
     .desc = Пахнет латунью
 ent-MobRatvarDark = Ратвар

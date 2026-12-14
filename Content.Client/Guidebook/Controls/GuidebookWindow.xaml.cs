@@ -111,6 +111,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Guidebook.Controls;
@@ -129,6 +130,9 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
     private List<ProtoId<GuideEntryPrototype>>? _treeRootEntries;
     private ProtoId<GuideEntryPrototype>? _treeForceRoot;
     private bool _suppressSelectionReload;
+    private readonly Dictionary<ProtoId<GuideEntryPrototype>, ProtoId<GuideEntryPrototype>> _parents = new();
+    private readonly List<ProtoId<GuideEntryPrototype>> _history = new();
+    private bool _suppressHistory;
 // Mini station edit end: guide-book
 
     private readonly ISawmill _sawmill;
@@ -149,11 +153,8 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
         };
 
         // Mini station edit start: guide-book
-        HomeButton.OnPressed += _ =>
-        {
-            if (_currentGuideEntry != null)
-                ShowGuide(_currentGuideEntry, resetState: true); // Reserve edit: guide-book #323
-        };
+        HomeButton.OnPressed += _ => Tree.SetSelectedIndex(null);
+        BackButton.OnPressed += _ => GoBack();
         // Mini station edit end: guide-book
     }
 
@@ -173,7 +174,11 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
             Tree.SetSelectedIndex(index);
         }
         else
+        {
+            _currentGuideEntry = entry;
             ShowGuide(entry);
+            UpdateNavigation();
+        }
     }
 
     // Mini station edit start: guide-book
@@ -193,21 +198,97 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
             // Mini station edit start: guide-book, #323
             if (_suppressSelectionReload
                 || (_currentGuideEntry?.Id == entry.Id && EntryContainer.ChildCount > 0))
-            {
-                ReturnContainer.Visible = entry.RuleEntry;
                 return;
-            }
 
+            // Mini station edit start: guide-book UI
+            if (!_suppressHistory && _currentGuideEntry != null)
+                _history.Add(_currentGuideEntry.Id);
+            // Mini station edit end: guide-book UI
             SaveCurrentPageState();
             _currentGuideEntry = entry;
             ShowGuide(entry);
             // Mini station edit end: guide-book, #323
-
-            ReturnContainer.Visible = entry.RuleEntry; // Reserve edit: guide-book #323
         }
         else
             ClearSelectedGuide();
+
+        UpdateNavigation();
     }
+
+    // Mini station edit start: guide-book UI
+    private void GoBack()
+    {
+        if (_history.Count == 0)
+            return;
+
+        var target = _history[^1];
+        _history.RemoveAt(_history.Count - 1);
+        SelectEntry(target);
+        UpdateNavigation();
+    }
+
+    private void SelectEntry(ProtoId<GuideEntryPrototype> id)
+    {
+        if (!_entries.TryGetValue(id, out var entry))
+            return;
+
+        _suppressHistory = true;
+        try
+        {
+            if (Tree.TryGetIndexFromMetadata(entry, out var index))
+            {
+                Tree.ExpandParentEntries(index.Value);
+                Tree.SetSelectedIndex(index);
+            }
+            else
+            {
+                _currentGuideEntry = entry;
+                ShowGuide(entry);
+            }
+        }
+        finally
+        {
+            _suppressHistory = false;
+        }
+    }
+
+    private void UpdateNavigation()
+    {
+        BackButton.Visible = _history.Count > 0;
+
+        if (_currentGuideEntry == null)
+        {
+            Breadcrumb.Text = string.Empty;
+            return;
+        }
+
+        var path = new List<string>();
+        ProtoId<GuideEntryPrototype> current = _currentGuideEntry.Id;
+        while (_entries.TryGetValue(current, out var entry))
+        {
+            path.Add(Loc.GetString(entry.Name));
+
+            if (!_parents.TryGetValue(current, out current))
+                break;
+        }
+
+        path.Reverse();
+        Breadcrumb.Text = string.Join(" / ", path);
+    }
+
+    private void RebuildParents()
+    {
+        _parents.Clear();
+        foreach (var entry in _entries.Values)
+        {
+            foreach (var child in entry.Children)
+            {
+                if (child != entry.Id)
+                    _parents[child] = entry.Id;
+            }
+        }
+    }
+    // Mini station edit end: guide-book UI
 
     public void ClearSelectedGuide()
     {
@@ -218,6 +299,9 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
         // Mini station edit start: guide-book
         _crossReferences.Clear();
         _currentGuideEntry = null;
+        _history.Clear();
+        Breadcrumb.Text = string.Empty;
+        BackButton.Visible = false;
         // Mini station edit end: guide-book
     }
 
@@ -434,9 +518,9 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
         if (!keepPage)
         {
             _entries = entries;
-            RepopulateTree(rootEntries, forceRoot);
             _treeRootEntries = rootEntries;
             _treeForceRoot = forceRoot;
+            RepopulateTree(rootEntries, forceRoot);
             ClearSelectedGuide();
         }
         else
@@ -444,6 +528,10 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
             _entries = entries;
         }
         // Reserve edit end: guide-book #323
+
+        // Mini station edit start: guide-book UI
+        RebuildParents();
+        // Mini station edit end: guide-book UI
 
         Split.State = SplitContainer.SplitState.Auto;
         if (entries.Count == 1)
@@ -470,7 +558,11 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
         if (selected != null)
         {
             var item = Tree.Items.FirstOrDefault(x => x.Metadata is GuideEntry entry && entry.Id == selected);
-            Tree.SetSelectedIndex(item?.Index);
+            if (item != null)
+            {
+                Tree.ExpandParentEntries(item.Index);
+                Tree.SetSelectedIndex(item.Index);
+            }
         }
     }
 
@@ -529,14 +621,16 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
         if (selected == null || _currentGuideEntry?.Id != selected)
             return;
 
-        ReturnContainer.Visible = _currentGuideEntry.RuleEntry;
-
         if (Tree.SelectedItem?.Metadata is GuideEntry entry && entry.Id == selected)
             return;
 
         var item = Tree.Items.FirstOrDefault(x => x.Metadata is GuideEntry e && e.Id == selected);
         _suppressSelectionReload = true;
-        Tree.SetSelectedIndex(item?.Index);
+        if (item != null)
+        {
+            Tree.ExpandParentEntries(item.Index);
+            Tree.SetSelectedIndex(item.Index);
+        }
         _suppressSelectionReload = false;
     }
     // Reserve edit end: guide-book #323
@@ -585,8 +679,56 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
             AddEntry(entry.Id, parent, addedEntries);
         }
 
-        Tree.SetAllExpanded(true);
+        // Mini station edit start: guide-book UI, collapsed tree
+        Tree.SetAllExpanded(false);
+        BuildLandingCards();
+        // Mini station edit end: guide-book UI, collapsed tree
     }
+
+    // Mini station edit start: guide-book UI, landing page
+    private void BuildLandingCards()
+    {
+        LandingGrid.RemoveAllChildren();
+
+        var core = UserInterfaceManager.GetUIController<InfoUIController>().GetCoreRuleEntry();
+
+        IEnumerable<GuideEntry> roots;
+        if (_treeForceRoot is { } forced && _entries.TryGetValue(forced, out var forcedEntry))
+            roots = forcedEntry.Children
+                .Where(id => _entries.ContainsKey(id))
+                .Select(id => _entries[id]);
+        else
+            roots = GetSortedEntries(_treeRootEntries);
+
+        foreach (var entry in roots)
+        {
+            if (entry.RuleEntry && entry.Id != core.Id)
+                continue;
+
+            var title = new Label
+            {
+                Text = Loc.GetString(entry.Name),
+                StyleClasses = { "LabelBig" },
+                Margin = new Thickness(12, 10),
+                HorizontalExpand = true,
+            };
+
+            var card = new Button
+            {
+                HorizontalExpand = true,
+                MinSize = new Vector2(0, 48),
+            };
+            card.AddStyleClass("ButtonBig");
+            card.AddChild(title);
+
+            var id = entry.Id;
+            card.OnPressed += _ => SelectEntry(id);
+            LandingGrid.AddChild(card);
+        }
+
+        LandingGrid.Visible = LandingGrid.ChildCount > 0;
+    }
+    // Mini station edit end: guide-book UI, landing page
 
     public void RefreshRuleTree()
     {
@@ -601,6 +743,7 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
             var item = Tree.Items.FirstOrDefault(x => x.Metadata is GuideEntry entry && entry.Id == selected);
             if (item != null)
             {
+                Tree.ExpandParentEntries(item.Index);
                 Tree.SetSelectedIndex(item.Index);
                 return;
             }
@@ -608,7 +751,11 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IG
 
         var coreRule = UserInterfaceManager.GetUIController<InfoUIController>().GetCoreRuleEntry();
         var coreItem = Tree.Items.FirstOrDefault(x => x.Metadata is GuideEntry entry && entry.Id == coreRule.Id);
-        Tree.SetSelectedIndex(coreItem?.Index);
+        if (coreItem != null)
+        {
+            Tree.ExpandParentEntries(coreItem.Index);
+            Tree.SetSelectedIndex(coreItem.Index);
+        }
     }
 
     private TreeItem? AddEntry(ProtoId<GuideEntryPrototype> id,
