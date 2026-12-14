@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
 //
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using System.Diagnostics;
 using System.IO;
@@ -464,7 +464,7 @@ public sealed class SiteBridgeSystem : EntitySystem
     private async Task ShutdownAsync(BridgeCommand command)
     {
         var reason = string.IsNullOrWhiteSpace(command.Command)
-            ? "Выключен с сайта Mini Station"
+            ? "Выключен с сайта ТГ Станции"
             : SiteBridgeHelpers.TruncateUtf8(command.Command.Trim(), 200);
         var marker = MiniActivation.RuntimeBlockPath
                      ?? MiniActivation.BlockPath(null, Directory.GetCurrentDirectory());

@@ -59,7 +59,7 @@
         layer:
         - TabletopMachineLayer
   - type: Destructible
-    # mini-station: настенные светильники прочнее в 3 раза (было 50/200)
+    # tgstation: настенные светильники прочнее в 3 раза (было 50/200)
     thresholds:
     - trigger:
         !type:DamageTrigger
@@ -291,7 +291,7 @@
     - type: Damageable
       damageContainer: Inorganic
     - type: Destructible
-      # mini-station: малые светильники прочнее в 3 раза (было 25/100)
+      # tgstation: малые светильники прочнее в 3 раза (было 25/100)
       thresholds:
       - trigger:
           !type:DamageTrigger
@@ -487,7 +487,7 @@
     graph: LightFixture
     node: emergencyLight
   - type: Destructible
-    # mini-station: аварийные светильники прочнее в 3 раза (было 25/100)
+    # tgstation: аварийные светильники прочнее в 3 раза (было 25/100)
     thresholds:
     - trigger:
         !type:DamageTrigger

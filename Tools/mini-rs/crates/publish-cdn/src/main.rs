@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Mini Station contributors
+// SPDX-FileCopyrightText: 2026 tgstation contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Порт Tools/publish_multi_request.py: публикация собранных пакетов в

@@ -9,7 +9,7 @@ using Robust.Shared.Maths;
 namespace Content.Goobstation.Client.VoiceChat.UI;
 
 /// <summary>
-/// Mini Station look for the voice chat UI: dark flat cards, muted purple accent and the same
+/// tgstation look for the voice chat UI: dark flat cards, muted purple accent and the same
 /// palette the rest of the Mini windows (token shop, rewards menu, character menu) use.
 /// </summary>
 public static class VoiceChatStyles

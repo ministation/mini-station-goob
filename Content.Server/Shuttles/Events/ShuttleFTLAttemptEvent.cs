@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Mini Station
+// SPDX-FileCopyrightText: 2026 tgstation
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Content.Server.Shuttles.Events;

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Combined high-pop production preset for Mini Station.
+# Combined high-pop production preset for tgstation.
 # Merge into instance config.toml OR load with:
 #   config.presets=_Mini/mini-highpop
 # (also pair with your main goob/server config).

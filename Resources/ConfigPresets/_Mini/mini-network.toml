@@ -1,4 +1,4 @@
-# Production-oriented network tuning for Mini Station.
+# Production-oriented network tuning for tgstation.
 # Prefer the combined preset: config.presets=_Mini/mini-highpop
 # Or merge this file with mini-server-perf.toml into instance config.toml.
 #

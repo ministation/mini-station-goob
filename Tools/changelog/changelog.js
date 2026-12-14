@@ -87,7 +87,7 @@ async function main() {
     let author = headerMatch[1];
     if (!author) {
         console.log("No author found, setting it to author of the PR\n");
-        author = (user && user.login) || "Mini Station";
+        author = (user && user.login) || "ТГ Станция";
     }
 
     // Get all changes from the body

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+# SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 # Salvage wreck marker. Rolled once per placed marker, so roughly one wreck in
 # three carries a Deca-Code crate and the rest of the time this spot stays empty.

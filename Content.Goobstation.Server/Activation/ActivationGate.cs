@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
 //
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 #if MINI_RELEASE_BUILD
 using System;
@@ -53,7 +53,7 @@ internal static class ActivationGate
         if (MiniActivation.IsBlocked(_blockPath))
         {
             _blocked = true;
-            _problem = "сервер выключен с сайта Mini Station";
+            _problem = "сервер выключен с сайта ТГ Станции";
         }
         else if (path == null)
             _problem = "файл активации не найден";
@@ -109,9 +109,9 @@ internal static class ActivationGate
 
         if (_blocked)
         {
-            sawmill.Warning($"мини-активация: сервер выключен с сайта Mini Station (файл блокировки {_blockPath}). Урезанный режим: hub.advertise {advertiseBefore} -> false, новые подключения игроков отклоняются.");
+            sawmill.Warning($"мини-активация: сервер выключен с сайта ТГ Станции (файл блокировки {_blockPath}). Урезанный режим: hub.advertise {advertiseBefore} -> false, новые подключения игроков отклоняются.");
             sawmill.Warning($"мини-активация: включить сервер обратно может только владелец машины: удалите файл {MiniActivation.BlockFileName} и перезапустите сервер.");
-            IoCManager.Resolve<IConsoleHost>().LocalShell.WriteLine("Сервер выключен с сайта Mini Station. Включить обратно: удалить файл " + MiniActivation.BlockFileName + " и перезапустить сервер.");
+            IoCManager.Resolve<IConsoleHost>().LocalShell.WriteLine("Сервер выключен с сайта ТГ Станции. Включить обратно: удалить файл " + MiniActivation.BlockFileName + " и перезапустить сервер.");
 
             IoCManager.Resolve<INetManager>().Connecting += connecting =>
             {

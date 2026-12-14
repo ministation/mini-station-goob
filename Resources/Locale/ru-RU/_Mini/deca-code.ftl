@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+# SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 deca-code-lock-window-title = Дека-кодовый замок
 deca-code-lock-bomb-warning = Взрывное устройство активируется после { $attempts } неудачных попыток доступа.

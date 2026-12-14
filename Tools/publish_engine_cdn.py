@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish Mini RobustToolbox client builds to cdn.ministation.ru/engine/.
+"""Publish tgstation RobustToolbox client builds to cdn.ministation.ru/engine/.
 
 Run on a machine that can SSH to the CDN host, or run the packaging steps
 locally and pass --from-dir. Updates /var/robust-engine-builds/manifest.json

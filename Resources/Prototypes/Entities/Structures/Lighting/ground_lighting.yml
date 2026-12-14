@@ -43,7 +43,7 @@
     damageContainer: Inorganic
     damageModifierSet: Metallic
   - type: Destructible
-    # mini-station: столбы освещения прочнее в 3 раза (было 100/200)
+    # tgstation: столбы освещения прочнее в 3 раза (было 100/200)
     thresholds:
     - trigger:
         !type:DamageTrigger

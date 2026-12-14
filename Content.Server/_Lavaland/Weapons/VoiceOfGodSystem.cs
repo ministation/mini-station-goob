@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using Content.Shared._Lavaland.Weapons.Voice;
 using Content.Shared.Mobs.Components;

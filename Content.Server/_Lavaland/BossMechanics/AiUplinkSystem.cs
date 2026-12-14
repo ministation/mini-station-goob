@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._EinsteinEngines.Silicon.Components;

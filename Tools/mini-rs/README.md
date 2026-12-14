@@ -1,9 +1,9 @@
-# SPDX-FileCopyrightText: 2026 Mini Station contributors
+# SPDX-FileCopyrightText: 2026 tgstation contributors
 # SPDX-License-Identifier: MIT
 
 # mini-rs
 
-CLI-инструменты CI мини-станции на Rust — порты питоновских скриптов с тем же
+CLI-инструменты CI ТГ Станции на Rust - порты питоновских скриптов с тем же
 контрактом (аргументы, коды выхода, формат `::error`-аннотаций GitHub):
 
 | Крейт | Порт заменяет | Что делает |

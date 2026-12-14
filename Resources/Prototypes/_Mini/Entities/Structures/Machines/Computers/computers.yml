@@ -283,7 +283,7 @@
 
 - type: entity
   parent: StationAiUploadComputer
-  id: MiniStationAiUploadComputer
+  id: TgstationAiUploadComputer
   name: консоль загрузки ИИ
   description: Используется для изменения законов ИИ станции.
   suffix: Тайпан
@@ -426,7 +426,7 @@
     energy: 1.6
     color: "#f4ffad"
 
-# mini-station: терминал арсенала ГСБ — одноразовый выбор между DT-2 «Правосудие» и боксом «Кулак Правосудия»
+# tgstation: терминал арсенала ГСБ - одноразовый выбор между DT-2 «Правосудие» и боксом «Кулак Правосудия»
 - type: entity
   parent: [BaseComputer, BaseSetSelector]
   id: MiniHosArsenalTerminal

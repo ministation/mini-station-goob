@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Биом астероида вокруг каторги. По мотивам gulag_biomes.yml сервера Amour
-# (frosty-dev/ss14-amour), адаптирован под прототипы Mini Station.
+# (frosty-dev/ss14-amour), адаптирован под прототипы ТГ Станции.
 - type: biomeTemplate
   id: KatorgaBiome
   layers:

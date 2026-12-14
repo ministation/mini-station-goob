@@ -12,7 +12,7 @@
   - DragonKungFu
   - HellRip
   - Twilight
-  - HosBoxing # mini-station: бокс ГСБ
+  - HosBoxing # tgstation: бокс ГСБ
   - Mimejutsu #CorvaxGoob
 - type: guideEntry
   id: CQC
@@ -64,7 +64,7 @@
   name: guide-entry-mimejutsu
   text: "/ServerInfo/_CorvaxGoob/Guidebook/MartialArts/Mimejutsu.xml"
 
-- type: guideEntry # mini-station: бокс ГСБ
+- type: guideEntry # tgstation: бокс ГСБ
   id: HosBoxing
   name: guide-entry-hosboxing
   text: "/ServerInfo/_Mini/Guidebook/MartialArts/HosBoxing.xml"

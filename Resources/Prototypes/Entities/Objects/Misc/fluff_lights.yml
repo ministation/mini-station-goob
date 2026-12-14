@@ -231,7 +231,7 @@
     damageContainer: StructuralInorganic
     damageModifierSet: Metallic
   - type: Destructible
-    # mini-station: прожектор прочнее в 3 раза (было 10)
+    # tgstation: прожектор прочнее в 3 раза (было 10)
     thresholds:
     - trigger:
         !type:DamageTrigger

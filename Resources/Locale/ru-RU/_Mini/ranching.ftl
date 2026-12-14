@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+# SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 ent-MobChickWhite = белый цыплёнок
     .desc = С этого яйца начинается любая ферма.

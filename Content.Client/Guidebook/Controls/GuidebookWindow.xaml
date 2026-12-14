@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 Resizable="True"
                 Title="{Loc 'guidebook-window-title'}">
     <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
-        <!-- Mini station edit start: guide-book UI -->
+        <!-- tgstation edit start: guide-book UI -->
         <PanelContainer StyleClasses="PanelBackgroundBaseLight" Margin="0 0 0 6">
             <BoxContainer Orientation="Horizontal" Margin="10 4 10 4" SeparationOverride="8">
                 <Label Name="Breadcrumb" StyleClasses="LabelSubText" VerticalAlignment="Center"
@@ -33,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 <Button Name="HomeButton" Text="{Loc 'ui-rules-button-home'}"/>
             </BoxContainer>
         </PanelContainer>
-        <!-- Mini station edit end: guide-book UI -->
+        <!-- tgstation edit end: guide-book UI -->
         <SplitContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Name="Split">
             <!-- Guide select -->
             <BoxContainer Orientation="Horizontal" Name="TreeBox">
@@ -49,7 +49,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                     <Control>
                         <BoxContainer Orientation="Vertical" Name="EntryContainer" Margin="14 8 18 16" Visible="False">
                         </BoxContainer>
-                        <!-- Mini station edit start: guide-book UI, landing page -->
+                        <!-- tgstation edit start: guide-book UI, landing page -->
                         <BoxContainer Orientation="Vertical" Name="Placeholder" Margin="18 14 18 18">
                             <Label Name="PlaceholderTitle" StyleClasses="LabelHeadingBigger"
                                    Text="{Loc 'guidebook-placeholder-text'}"/>
@@ -57,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                                    Text="{Loc 'guidebook-placeholder-text-2'}"/>
                             <GridContainer Name="LandingGrid" Columns="2" HorizontalExpand="True"/>
                         </BoxContainer>
-                        <!-- Mini station edit end: guide-book UI, landing page -->
+                        <!-- tgstation edit end: guide-book UI, landing page -->
                     </Control>
                 </ScrollContainer>
             </BoxContainer>

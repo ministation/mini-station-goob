@@ -391,7 +391,7 @@
     - id: ComputerCargoRequestSecurityFlatpack # Goobstation
     - id: WantedListCartridge
     - id: DrinkHosFlask
-    #- id: ClothingBeltSheathHeadOfSecurityFilled # mini-station: DT-2 теперь выдаётся только из терминала арсенала ГСБ (MiniHosArsenalTerminal)
+    #- id: ClothingBeltSheathHeadOfSecurityFilled # tgstation: DT-2 теперь выдаётся только из терминала арсенала ГСБ (MiniHosArsenalTerminal)
     - id: MaterialSiloFlatpack # Goob
     - id: SecApartmentTablet # CorvaxGoob-SecApartment
 

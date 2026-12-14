@@ -610,7 +610,7 @@ public sealed class RCDSystem : EntitySystem
                 return false;
             }
 
-            // Mini Station - war capture zones protect floor tiles from RCD deconstruction.
+            // tgstation - war capture zones protect floor tiles from RCD deconstruction.
             var floorEv = new FloorTileAttemptEvent(tile.GridIndices);
             RaiseLocalEvent(tile.GridUid, ref floorEv);
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 // Ported from tgstation/tgstation (code/modules/fishing/fishing_equipment.dm,
 // code/modules/mining/shelters.dm).
 

@@ -365297,7 +365297,7 @@ entities:
       parent: 2
       pos: -55.454735,-82.487236
 
-# mini-station: терминал арсенала ГСБ
+# tgstation: терминал арсенала ГСБ
 - proto: MiniHosArsenalTerminal
   entities:
   - uid: 53240

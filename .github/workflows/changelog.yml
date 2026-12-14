@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # From https://github.com/DeltaV-Station/Delta-v/
 #
-# Адаптация для Mini Station: публичный раннер ubuntu-latest и встроенный github.token.
+# Адаптация для ТГ Станции: публичный раннер ubuntu-latest и встроенный github.token.
 # Раньше workflow стоял на self-hosted, а self-hosted раннеров в репозитории нет,
 # поэтому все запуски висели в очереди; secrets.BOT_TOKEN тоже не был задан.
 # Теперь используется github.token с правами contents: write (как в labels.yml, PR #448).
@@ -37,7 +37,7 @@ env:
   PR_NUMBER: ${{ inputs.pr_number || github.event.number }}
   CHANGELOG_DIR: ${{ vars.CHANGELOG_DIR || 'Resources/Changelog' }}
   CHANGELOG_BRANCH: ${{ vars.CHANGELOG_BRANCH || 'master' }}
-  CHANGELOG_USER: ${{ vars.CHANGELOG_USER || 'Mini Station' }}
+  CHANGELOG_USER: ${{ vars.CHANGELOG_USER || 'ТГ Станция' }}
   CHANGELOG_EMAIL: ${{ vars.CHANGELOG_EMAIL || 'changelog@ministation.ru' }}
   CHANGELOG_MESSAGE: ${{ vars.CHANGELOG_MESSAGE || 'Автообновление чейнджлога' }}
   DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}

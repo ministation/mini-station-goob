@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
 //
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using System.Collections.Immutable;
 using System.Linq;
@@ -67,7 +67,7 @@ namespace Content.Server._Mini.Katorga;
 ///     и сдавая её в приёмник. Перманентные баны отработке не подлежат: их не пускает
 ///     ConnectionManager и система их не рассматривает как отрабатываемые.
 ///     Концепция заимствована у сервера Amour (frosty-dev/ss14-amour, система gulag),
-///     но реализована под бан-систему Mini Station.
+///     но реализована под бан-систему ТГ Станции.
 /// </summary>
 public sealed class KatorgaSystem : EntitySystem
 {

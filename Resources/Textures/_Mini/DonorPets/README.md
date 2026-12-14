@@ -18,7 +18,7 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/_Lavaland/Mobs/legion.rsi/meta.json
 - crayfish.rsi: crab from tgstation, CC-BY-SA-3.0
   https://github.com/tgstation/tgstation/commit/53d1f1477d22a11a99c6c6924977cd431075761b
-  Recolored red for Mini Station.
+  Recolored red for tgstation.
 - goldfish.rsi: goldfish sprite from the Goobstation fishing assets, CC-BY-SA-3.0.
   The slime body is from Arcane slimes.rsi, recolored blue and without a face.
 - rouge.rsi: three-headed snake from Dead Space 14, CC-BY-SA-3.0

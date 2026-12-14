@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
 //
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using System.Collections.Generic;
 using System.Linq;
@@ -50,7 +50,7 @@ public sealed class RoundEndCinematicTest : InteractionTest
             Assert.That(content.Crawl, Does.Contain("В раунде участвовал 1 антагонист. За игрой наблюдал 1 наблюдатель."));
             Assert.That(content.Crawl.Any(line => line.Contains('[') || line.Contains(']')), Is.False);
             Assert.That(content.Crawl.Any(line => line.Contains("x2")), Is.False, "icon listings must be dropped");
-            Assert.That(content.Crawl.Any(line => line.Contains("Mini Station")), Is.False, "the footer must be gone");
+            Assert.That(content.Crawl.Any(line => line.Contains("tgstation")), Is.False, "the footer must be gone");
 
             var crimson = content.StyledCrawl.SelectMany(paragraph => paragraph)
                 .First(run => run.Text.Contains("Синдикат"));

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Mini Station contributors
+// SPDX-FileCopyrightText: 2026 tgstation contributors
 // SPDX-License-Identifier: MIT
 
 // Порт Tools/check_crlf.py: падает, если в индексе git есть текстовые файлы

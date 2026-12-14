@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
 //
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 // SPDX-FileCopyrightText: 2026 Casha
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 using Content.Server.Players.PlayTimeTracking;
 using Content.Shared.CombatMode.Pacification;
 using Content.Shared.GameTicking;

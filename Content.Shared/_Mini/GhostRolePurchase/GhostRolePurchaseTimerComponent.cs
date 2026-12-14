@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Casha
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;

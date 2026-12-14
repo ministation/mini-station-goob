@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 // Mechanics reference: tgstation/tgstation (code/modules/fishing).
 
 using System.Text.Json;
@@ -12,7 +12,7 @@ using Robust.Shared.Utility;
 namespace Content.Server._Mini.Fishing.Sources;
 
 /// <summary>
-/// Mini Station addition: tg has no trophy persistence, so mounted fish are written to a JSON
+/// tgstation addition: tg has no trophy persistence, so mounted fish are written to a JSON
 /// file in user data and restored on freshly spawned mounts after a server restart.
 /// </summary>
 public sealed partial class FishTrophyPersistenceSystem : EntitySystem

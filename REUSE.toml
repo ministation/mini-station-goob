@@ -29,5 +29,5 @@ path = [
   "Resources/ServerInfo/_Mini/**",
 ]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "Мини-станция"
-SPDX-License-Identifier = "LicenseRef-MiniStation-1.0"
+SPDX-FileCopyrightText = "ТГ Станция"
+SPDX-License-Identifier = "LicenseRef-tgstation-1.0"

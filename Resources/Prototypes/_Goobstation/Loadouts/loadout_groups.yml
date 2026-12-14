@@ -37,7 +37,7 @@
   maxLimit: 1
   loadouts:
   - ScientistEnvirohelm
-  # mini-station-edit: RoboticistEnvirohelm moved to its own group
+  # tgstation-edit: RoboticistEnvirohelm moved to its own group
 
 - type: loadoutGroup
   id: ScientistEnvirosuit
@@ -46,7 +46,7 @@
   maxLimit: 1
   loadouts:
   - ScientistEnvirosuit
-  # mini-station-edit: RoboticistEnvirosuit moved to its own group
+  # tgstation-edit: RoboticistEnvirosuit moved to its own group
 
 - type: loadoutGroup
   id: ScientistEnvirogloves
@@ -54,7 +54,7 @@
   minLimit: 1
   maxLimit: 1
   loadouts:
-  # mini-station-edit: RoboticistEnvirogloves moved to its own group
+  # tgstation-edit: RoboticistEnvirogloves moved to its own group
   - WhiteEnvirogloves
 
 # Research Assistant
@@ -1387,7 +1387,7 @@
   loadouts:
   - RoboticistPDA
 
-# mini-station-edit: roboticist plasmaman enviro groups (split off scientist ones)
+# tgstation-edit: roboticist plasmaman enviro groups (split off scientist ones)
 - type: loadoutGroup
   id: RoboticistEnvirohelm
   name: loadout-group-roboticist-envirohelm
