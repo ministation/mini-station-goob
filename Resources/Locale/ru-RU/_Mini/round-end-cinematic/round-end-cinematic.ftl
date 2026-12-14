@@ -4,6 +4,6 @@
 
 mini-round-end-cinematic-round-over = Раунд завершён
 mini-round-end-cinematic-details = Раунд #{ $round } · { $duration } · участников: { $players }
-mini-round-end-cinematic-stats = Антагонистов: { $antags } · Наблюдателей: { $observers } · Всего игроков: { $players }
+mini-round-end-cinematic-stats = Антагонистов: { $antags } · Наблюдателей: { $observers }
 mini-round-end-cinematic-footer = Mini Station
 mini-round-end-cinematic-skip = Нажмите, чтобы пропустить

@@ -420,7 +420,9 @@ public sealed class RoundEndCinematicUIController : UIController
 
     /// <summary>
     ///     Parses the round end text into paragraphs of colored runs: the colors authored in the text are
-    ///     kept, everything else is normalized to upper case with single spaces.
+    ///     kept, the markup is dropped and the whitespace is collapsed. Paragraphs made of item icons (the
+    ///     purchased items listing) are dropped: the crawl cannot draw sprites, so only their decorative
+    ///     brackets would be left on screen as empty square brackets.
     /// </summary>
     private static List<List<CrawlRun>> ParseCrawl(string text)
     {
@@ -430,6 +432,7 @@ public sealed class RoundEndCinematicUIController : UIController
         var colors = new Stack<Color?>();
         Color? runColor = null;
         var pendingSpace = false;
+        var hasIcon = false;
 
         void FlushRun()
         {
@@ -443,9 +446,14 @@ public sealed class RoundEndCinematicUIController : UIController
         void FlushParagraph()
         {
             FlushRun();
-            paragraphs.Add(paragraph);
+            // shortcut: a paragraph mixing icons and text is dropped whole, upgrade if the round end text
+            // ever puts them on one line.
+            if (!hasIcon)
+                paragraphs.Add(paragraph);
+
             paragraph = new List<CrawlRun>();
             pendingSpace = false;
+            hasIcon = false;
         }
 
         void AppendText(string value)
@@ -471,7 +479,7 @@ public sealed class RoundEndCinematicUIController : UIController
                     pendingSpace = false;
                 }
 
-                run.Append(char.ToUpperInvariant(ch));
+                run.Append(ch);
             }
         }
 
@@ -480,6 +488,12 @@ public sealed class RoundEndCinematicUIController : UIController
             if (node.IsPlainText)
             {
                 AppendText(node.Value.StringValue ?? string.Empty);
+                continue;
+            }
+
+            if (!node.Closing && IsIconNode(node))
+            {
+                hasIcon = true;
                 continue;
             }
 
@@ -502,6 +516,11 @@ public sealed class RoundEndCinematicUIController : UIController
 
         FlushParagraph();
         return paragraphs;
+    }
+
+    private static bool IsIconNode(MarkupNode node)
+    {
+        return node.Name is "tex" or "entityTexture" or "icon";
     }
 
     private static Color? ResolveColor(MarkupNode node)

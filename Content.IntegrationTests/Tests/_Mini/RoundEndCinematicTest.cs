@@ -25,7 +25,7 @@ public sealed class RoundEndCinematicTest : InteractionTest
     };
 
     [Test]
-    public async Task BuildContentStripsMarkupAndUppercasesText()
+    public async Task BuildContentStripsMarkupAndIconListings()
     {
         RoundEndCinematicUIController.CinematicContent content = default;
         await Client.WaitPost(() =>
@@ -38,12 +38,14 @@ public sealed class RoundEndCinematicTest : InteractionTest
             Assert.That(content.Title, Is.EqualTo("СИНДИКАТ ВЫПОЛНИЛ ЦЕЛЬ"));
             Assert.That(content.Subtitle, Is.EqualTo("СЕКРЕТ"));
             Assert.That(content.Detail, Does.Contain("1234"));
-            Assert.That(content.Crawl, Does.Contain("СИНДИКАТ ВЫПОЛНИЛ ЦЕЛЬ"));
-            Assert.That(content.Crawl, Does.Contain("СТАНЦИЯ ПОТЕРЯНА"));
-            Assert.That(content.Crawl.Any(line => line.Contains('[')), Is.False);
+            Assert.That(content.Crawl, Does.Contain("Синдикат выполнил цель"));
+            Assert.That(content.Crawl, Does.Contain("Станция потеряна"), "the crawl must keep the authored case");
+            Assert.That(content.Crawl.Any(line => line.Contains('[') || line.Contains(']')), Is.False);
+            Assert.That(content.Crawl.Any(line => line.Contains("x2")), Is.False, "icon listings must be dropped");
+            Assert.That(content.Crawl, Does.Contain("(Used 25 TC)"));
 
             var crimson = content.StyledCrawl.SelectMany(paragraph => paragraph)
-                .First(run => run.Text.Contains("СИНДИКАТ"));
+                .First(run => run.Text.Contains("Синдикат"));
             Assert.That(crimson.Color, Is.EqualTo(Color.Red), "authored colors must be kept");
         });
     }
@@ -77,8 +79,8 @@ public sealed class RoundEndCinematicTest : InteractionTest
         Assert.Multiple(() =>
         {
             Assert.That(started, Is.True, "the cinematic did not start");
-            Assert.That(paragraphs, Does.Contain("СИНДИКАТ ВЫПОЛНИЛ ЦЕЛЬ"));
-            Assert.That(crawlLines, Has.Some.Contains("СИНДИКАТ"));
+            Assert.That(paragraphs, Does.Contain("Синдикат выполнил цель"));
+            Assert.That(crawlLines, Has.Some.Contains("Синдикат"));
             Assert.That(finished, Is.True, "the cinematic did not clean up");
         });
     }
@@ -93,7 +95,9 @@ public sealed class RoundEndCinematicTest : InteractionTest
     {
         return new RoundEndMessageEvent(
             "Секрет",
-            "\n[color=red]Синдикат выполнил цель[/color]\n[bold]Станция потеряна[/bold]",
+            "\n[color=red]Синдикат выполнил цель[/color]\n[bold]Станция потеряна[/bold]" +
+            "\n(Used 25 TC)\n\n[font size=30]\\[[tex path=\"/Textures/Objects/Gun.rsi\" state=\"icon\" " +
+            "tooltip=\"Пистолет - 25 TC\"]x2\\][/font]",
             TimeSpan.FromMinutes(42),
             1234,
             2,

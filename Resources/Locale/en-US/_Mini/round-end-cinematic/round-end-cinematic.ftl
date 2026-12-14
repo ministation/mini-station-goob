@@ -4,6 +4,6 @@
 
 mini-round-end-cinematic-round-over = Round over
 mini-round-end-cinematic-details = Round #{ $round } · { $duration } · { $players } players
-mini-round-end-cinematic-stats = Antagonists: { $antags } · Observers: { $observers } · Players: { $players }
+mini-round-end-cinematic-stats = Antagonists: { $antags } · Observers: { $observers }
 mini-round-end-cinematic-footer = Mini Station
 mini-round-end-cinematic-skip = Click anywhere to skip
