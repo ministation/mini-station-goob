@@ -37,16 +37,16 @@ public sealed class NinjaGearTest
     /// </summary>
     private static readonly (string Slot, string Prototype, float Coefficient)[] ArmoredParts = new[]
     {
-        ("outerClothing", "ClothingOuterSuitSpaceNinja", 0.8f),
-        ("head", "ClothingHeadHelmetSpaceNinja", 0.8f),
-        ("eyes", "ClothingEyesVisorNinja", 0.9f),
-        ("mask", "ClothingMaskNinja", 0.9f),
-        ("gloves", "ClothingHandsGlovesSpaceNinja", 0.9f),
-        ("shoes", "ClothingShoesSpaceNinja", 0.9f),
-        ("jumpsuit", "ClothingUniformJumpsuitNinja", 0.95f),
-        ("neck", "ClothingNeckScarfNinja", 0.95f),
-        ("ears", "ClothingHeadsetNinja", 0.95f),
-        ("belt", "ClothingBeltNinjaSheath", 0.95f),
+        ("outerClothing", "ClothingOuterSuitSpaceNinja", 0.75f),
+        ("head", "ClothingHeadHelmetSpaceNinja", 0.75f),
+        ("eyes", "ClothingEyesVisorNinja", 0.85f),
+        ("mask", "ClothingMaskNinja", 0.85f),
+        ("gloves", "ClothingHandsGlovesSpaceNinja", 0.85f),
+        ("shoes", "ClothingShoesSpaceNinja", 0.85f),
+        ("jumpsuit", "ClothingUniformJumpsuitNinja", 0.9f),
+        ("neck", "ClothingNeckScarfNinja", 0.9f),
+        ("ears", "ClothingHeadsetNinja", 0.9f),
+        ("belt", "ClothingBeltNinjaSheath", 0.9f),
     };
 
     /// <summary>
@@ -219,14 +219,14 @@ public sealed class NinjaGearTest
                 Assert.That(aggregate, Is.LessThan(0.7f),
                     "The full kit must not exceed the planned total armor budget");
 
-                // The suit covers the chest for 0.8 and the jumpsuit for 0.95: 20 * 0.8 * 0.95 = 15.2.
+                // The suit covers the chest for 0.75 and the jumpsuit for 0.9: 20 * 0.75 * 0.9 = 13.5.
                 Assert.That(nakedChest, Is.EqualTo(20f).Within(0.5f), "The naked chest took unexpected damage");
-                Assert.That(armoredChest, Is.EqualTo(20f * 0.8f * 0.95f).Within(0.6f),
+                Assert.That(armoredChest, Is.EqualTo(20f * 0.75f * 0.9f).Within(0.6f),
                     "The chest damage was not reduced by the suit and the jumpsuit");
 
-                // Head: helmet 0.8, visor 0.9, mask 0.9, headset 0.95 and scarf 0.95.
+                // Head: helmet 0.75, visor 0.85, mask 0.85, headset 0.9 and scarf 0.9.
                 Assert.That(nakedHead, Is.EqualTo(20f).Within(0.5f), "The naked head took unexpected damage");
-                Assert.That(armoredHead, Is.EqualTo(20f * 0.8f * 0.9f * 0.9f * 0.95f * 0.95f).Within(0.6f),
+                Assert.That(armoredHead, Is.EqualTo(20f * 0.75f * 0.85f * 0.85f * 0.9f * 0.9f).Within(0.6f),
                     "The head damage was not reduced by the helmet, visor, mask, headset and scarf");
                 Assert.That(armoredChest, Is.LessThan(nakedChest), "The full kit did not reduce chest damage");
                 Assert.That(armoredHead, Is.LessThan(nakedHead), "The full kit did not reduce head damage");
