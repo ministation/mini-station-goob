@@ -50,7 +50,6 @@ public partial class ServerDbBase
 
         return new SponsorData()
         {
-            Color = ColorHelper.TryParse(data),
             Guid = netUserId,
             ExtraCharSlots = data.ExtraCharSlots,
             ServerPriorityJoin = data.ServerPriorityJoin,
@@ -69,7 +68,6 @@ public partial class ServerDbBase
 
         return data.Select(sponsorDataRaw => new SponsorData()
         {
-            Color = ColorHelper.TryParse(sponsorDataRaw),
             Guid = sponsorDataRaw.PlayerUserId,
             ExtraCharSlots = sponsorDataRaw.ExtraCharSlots,
             ServerPriorityJoin = sponsorDataRaw.ServerPriorityJoin,
@@ -105,7 +103,6 @@ public partial class ServerDbBase
 
         db.DbContext.SponsorsList.Add(new ServerDbContext.SponsorDataRaw()
         {
-            Color = sponsorData.Color?.ToHex(),
             PlayerUserId = netUserId,
             ExtraCharSlots = sponsorData.ExtraCharSlots,
             ServerPriorityJoin = sponsorData.ServerPriorityJoin,
@@ -118,21 +115,5 @@ public partial class ServerDbBase
         }));
 
         await db.DbContext.SaveChangesAsync(cancel);
-    }
-}
-
-
-public static class ColorHelper
-{
-    public static Color? TryParse(ServerDbContext.SponsorDataRaw data)
-    {
-        Color? trueColor = null;
-
-        if (data.Color != null && Color.TryParse(data.Color, out var parsedColor))
-        {
-            trueColor = parsedColor;
-        }
-
-        return trueColor;
     }
 }

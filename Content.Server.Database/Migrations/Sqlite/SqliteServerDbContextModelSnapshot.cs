@@ -1564,11 +1564,6 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("player_user_id");
 
-                    b.Property<string>("Color")
-                        .HasMaxLength(10)
-                        .HasColumnType("TEXT")
-                        .HasColumnName("color");
-
                     b.Property<int>("ExtraCharSlots")
                         .HasColumnType("INTEGER")
                         .HasColumnName("extra_char_slots");

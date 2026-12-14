@@ -36,9 +36,6 @@ public partial class ServerDbContext
         public Guid PlayerUserId { get; set; }
         public Player Player { get; set; } = default!;
 
-        [MaxLength(10)]
-        public string? Color { get; set; }
-
         public int ExtraCharSlots { get; set; } = 0;
 
         public bool ServerPriorityJoin { get; set; } = false;
