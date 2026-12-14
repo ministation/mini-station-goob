@@ -20,6 +20,7 @@ materials-plasma = плазма
 materials-plastic = пластик
 materials-wood = дерево
 materials-paper = бумага
+materials-toner = тонер
 materials-uranium = уран
 materials-bananium = бананиум
 materials-meat = мясо

@@ -12,4 +12,7 @@ paper-form-fill-button = Заполнить
 paper-signature-sign-button = Подписать
 paper-form-dialog-ok = ОК
 paper-form-dialog-cancel = Отменить
+paper-check-dialog-blank = Пусто
+paper-check-dialog-check = Галочка
+paper-check-dialog-cross = Крестик
 paper-signature-unknown = Неизвестно

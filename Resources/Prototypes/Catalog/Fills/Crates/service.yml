@@ -181,7 +181,7 @@
   parent: CrateGenericSteel
   id: CrateServiceBureaucracy
   name: bureaucracy crate
-  description: Several stacks of paper, a few pens and an office toy. What more could you ask for?
+  description: Several stacks of paper, toner cartridges, a few pens and an office toy. What more could you ask for?
   components:
   - type: EntityTableContainerFill
     containers:
@@ -191,6 +191,10 @@
           amount: 12
         - id: PaperOffice
           amount: 6
+        - id: SheetPaper
+          amount: 2
+        - id: PrinterTonerCartridge
+          amount: 3
         - id: Pen
           amount: 2
         - id: BoxFolderClipboardEmpty

@@ -7,6 +7,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentReportOnEliminationOfViolationsRecipe
@@ -17,6 +18,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentReporDepartmentRecipe
@@ -27,6 +29,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentReportEmployeePerformanceRecipe
@@ -37,6 +40,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentReportOnTheChaptersMeetingRecipe
@@ -47,6 +51,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentInternalAffairsAgentsReportRecipe
@@ -57,6 +62,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentConditionReportRecipe
@@ -67,6 +73,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentReportStudyObjectRecipe
@@ -77,6 +84,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentExperimentReportRecipe
@@ -87,6 +95,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentDisposalReportRecipe
@@ -97,6 +106,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentApplicationAppointmentInterimRecipe
@@ -107,6 +117,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentApplicationEmploymentRecipe
@@ -117,6 +128,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentLetterResignationRecipe
@@ -127,6 +139,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentApplicationAccessRecipe
@@ -137,6 +150,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentApplicationEquipmentRecipe
@@ -147,6 +161,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentAppealRecipe
@@ -157,6 +172,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentEvacuationShuttleRequestRecipe
@@ -167,6 +183,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentShuttleRegistrationRequestRecipe
@@ -177,6 +194,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestCallMembersCentralCommitteeDSORecipe
@@ -187,6 +205,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestRequestToEstablishThreatLevelRecipe
@@ -197,6 +216,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestChangeSalaryRecipe
@@ -207,6 +227,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestForNonlistedEmploymentRecipe
@@ -217,6 +238,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestForPromotionRecipe
@@ -227,6 +249,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestDocumentsRecipe
@@ -237,6 +260,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestEuthanasiaRecipe
@@ -247,6 +271,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestConstructionWorkRecipe
@@ -257,6 +282,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentRequestModernizationRecipe
@@ -267,6 +293,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentComplaintViolationLaborRulesRecipe
@@ -277,6 +304,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentComplaintOffenseRecipe
@@ -287,6 +315,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentPermissionEquipmentRecipe
@@ -297,6 +326,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentPermissionToTravelInCaseOfThreatRecipe
@@ -307,6 +337,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentSearchPermissionRecipe
@@ -317,6 +348,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentPermissionToCarryWeaponsRecipe
@@ -327,6 +359,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentPrescriptionDrugAuthorizationRecipe
@@ -337,6 +370,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentPermissionDisposeBodyRecipe
@@ -347,6 +381,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentConstructionPermitRecipe
@@ -357,6 +392,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentPermissionToExtendMarriageRecipe
@@ -367,6 +403,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderDismissalRecipe
@@ -377,6 +414,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderDeprivationAccessRecipe
@@ -387,6 +425,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderEncouragementRecipe
@@ -397,6 +436,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderParolePrisonerRecipe
@@ -407,6 +447,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderRecognizingSentienceCreatureRecipe
@@ -417,6 +458,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderMedicalInterventionRecipe
@@ -427,6 +469,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentProductManufacturingOrderRecipe
@@ -437,6 +480,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderPurchaseResourcesEquipmentRecipe
@@ -447,6 +491,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderingSpecialEquipmentRecipe
@@ -457,6 +502,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentOrderPurchaseWeaponsRecipe
@@ -467,6 +513,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentCertificateRecipe
@@ -477,6 +524,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentCertificateAdvancedTrainingRecipe
@@ -487,6 +535,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentCertificateOffenseRecipe
@@ -497,6 +546,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentDeathCertificateRecipe
@@ -507,6 +557,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentMarriageCertificateRecipe
@@ -517,6 +568,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentDivorceCertificateRecipe
@@ -527,6 +579,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentClosingIndictmentRecipe
@@ -537,6 +590,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentSentenceRecipe
@@ -547,6 +601,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentJudgmentRecipe
@@ -557,6 +612,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentStatementHealtheRecipe
@@ -567,6 +623,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentDecisionToStartTrialRecipe
@@ -577,6 +634,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentErrorLoadingFormHeaderRecipe
@@ -587,6 +645,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentNoticeOfLiquidationRecipe
@@ -597,6 +656,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentBusinessDealRecipe
@@ -607,6 +667,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentNoteBeginningMilitaryActionsRecipe
@@ -617,6 +678,7 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5
 
 - type: latheRecipe
   id: PrintedDocumentReportAccomplishmentGoalsRecipe
@@ -627,3 +689,4 @@
   applyMaterialDiscount: false
   materials:
     Paper: 100
+    Toner: 5

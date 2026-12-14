@@ -21,6 +21,7 @@ materials-plasma = plasma
 materials-plastic = plastic
 materials-wood = wood
 materials-paper = paper
+materials-toner = toner
 materials-uranium = uranium
 materials-bananium = bananium
 materials-meat = meat

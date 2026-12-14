@@ -1,4 +1,4 @@
-﻿using Content.Client.UserInterface.RichText;
+using Content.Client.UserInterface.RichText;
 using Robust.Client.UserInterface.RichText;
 
 namespace Content.Client.RichText;
@@ -14,12 +14,14 @@ public static class UserFormattableTags
     /// </summary>
     public static readonly Type[] BaseAllowedTags =
     [
-        typeof(BoldItalicTag),
-        typeof(BoldTag),
+        // These are the Content handlers that override the engine ones by name:
+        // the allowed list is compared by exact type, so it has to name them.
+        typeof(UiBoldItalicTag),
+        typeof(UiBoldTag),
         typeof(BulletTag),
         typeof(ColorTag),
         typeof(HeadingTag),
-        typeof(ItalicTag),
+        typeof(UiItalicTag),
         typeof(MonoTag),
         // Starlight paperwork edit
         typeof(FormTagHandler), //

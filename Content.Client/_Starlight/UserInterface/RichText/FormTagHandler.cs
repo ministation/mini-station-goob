@@ -35,44 +35,6 @@ public sealed class FormTagHandler : IMarkupTagHandler
     public static void ResetFormCounter() => _formCounter = 0;
 
     /// <summary>
-    /// Counts form buttons before the clicked button to determine which [form] tag it represents.
-    /// </summary>
-    private static int CountFormButtonsBefore(Control clickedButton)
-    {
-        var count = 0;
-        var root = clickedButton;
-
-        // Find the root container
-        while (root.Parent != null)
-            root = root.Parent;
-
-        // Count form buttons in document order
-        var found = false;
-        CountFormButtonsRecursive(root, clickedButton, ref count, ref found);
-        return found ? count : 0;
-    }
-
-    private static void CountFormButtonsRecursive(Control control, Control target, ref int count, ref bool found)
-    {
-        if (found) return;
-
-        if (control is Button btn && btn.Text == Loc.GetString("paper-form-fill-button"))
-        {
-            if (control == target)
-            {
-                found = true;
-                return;
-            }
-            count++;
-        }
-
-        foreach (Control child in control.Children)
-        {
-            CountFormButtonsRecursive(child, target, ref count, ref found);
-        }
-    }
-
-    /// <summary>
     /// Caches form tag positions to avoid recalculating on every render.
     /// </summary>
     public static void SetFormText(string text)
@@ -103,7 +65,7 @@ public sealed class FormTagHandler : IMarkupTagHandler
     {
         var btn = new Button
         {
-            Text = "Fill",
+            Text = Loc.GetString("paper-form-fill-button"),
             MinSize = new Vector2(32, FontLineHeight + 2),
             MaxSize = new Vector2(32, FontLineHeight + 2),
             Margin = new Thickness(1, 0, 1, 0),
@@ -123,9 +85,10 @@ public sealed class FormTagHandler : IMarkupTagHandler
 
             if (parent is PaperWindow paperWindow)
             {
-                // Count buttons to determine which [form] tag this represents
-                var buttonIndex = CountFormButtonsBefore(btn);
-                paperWindow.OpenFormDialog(buttonIndex);
+                // Use the handler-assigned index, so fields can be filled in any order
+                // instead of always targeting the first unfilled one.
+                if (PaperWindow.TryGetTagIndex(btn.Name, "form_", out var formIndex))
+                    paperWindow.OpenFormDialog(formIndex);
             }
         };
 

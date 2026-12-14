@@ -28,44 +28,6 @@ public sealed class CheckTagHandler : IMarkupTagHandler
     /// </summary>
     public static void ResetCheckCounter() => _checkCounter = 0;
 
-    /// <summary>
-    /// Counts check buttons before the clicked button to determine which [check] tag it represents.
-    /// </summary>
-    private static int CountCheckButtonsBefore(Control clickedButton)
-    {
-        var count = 0;
-        var root = clickedButton;
-
-        // Find the root container
-        while (root.Parent != null)
-            root = root.Parent;
-
-        // Count check buttons in document order
-        var found = false;
-        CountCheckButtonsRecursive(root, clickedButton, ref count, ref found);
-        return found ? count : 0;
-    }
-
-    private static void CountCheckButtonsRecursive(Control control, Control target, ref int count, ref bool found)
-    {
-        if (found) return;
-
-        if (control is Button btn && (btn.Text == "☐" || btn.Text == "✔" || btn.Text == "✖"))
-        {
-            if (control == target)
-            {
-                found = true;
-                return;
-            }
-            count++;
-        }
-
-        foreach (Control child in control.Children)
-        {
-            CountCheckButtonsRecursive(child, target, ref count, ref found);
-        }
-    }
-
     public void PushDrawContext(MarkupNode node, MarkupDrawingContext context) { }
     public void PopDrawContext(MarkupNode node, MarkupDrawingContext context) { }
     public string TextBefore(MarkupNode node) => "";
@@ -98,9 +60,9 @@ public sealed class CheckTagHandler : IMarkupTagHandler
 
             if (parent is PaperWindow paperWindow)
             {
-                // Count buttons to determine which [check] tag this represents
-                var buttonIndex = CountCheckButtonsBefore(btn);
-                paperWindow.OpenCheckDialog(buttonIndex);
+                // Use the handler-assigned index, so boxes can be toggled in any order.
+                if (PaperWindow.TryGetTagIndex(btn.Name, "check_", out var checkIndex))
+                    paperWindow.OpenCheckDialog(checkIndex);
             }
         };
 

@@ -2,22 +2,17 @@
   parent: [BaseLathe]
   id: PrinterDoc
   name: document printer
-  description: Bureaucratic perfection. Stores the database of all Nanotrasen documents. For rapid pre-filling of documents with your personal details, use the ID card slot. Printing is available provided paper is supplied.
+  description: Bureaucratic perfection. Stores the database of all Nanotrasen documents. For rapid pre-filling of documents with your personal details, use the ID card slot. Printing consumes paper and toner.
   components:
   - type: OreSiloClient
   - type: Sprite
     noRot: true
-    sprite: _CorvaxGoob/Structures/Machines/printer.rsi
+    sprite: _Mini/Structures/Machines/printer.rsi
     layers:
     - state: icon
       map: ["enum.LatheVisualLayers.IsRunning"]
-    - state: idle
-      shader: unshaded
-      map: ["enum.PowerDeviceVisualLayers.Powered"]
     - state: inserting
       map: ["enum.MaterialStorageVisualLayers.Inserting"]
-    - state: panel
-      map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: Transform
     noRot: false
   - type: Machine
@@ -45,8 +40,10 @@
   - type: MaterialStorage
     materialWhiteList:
     - Paper
+    - Toner
     storage:
       Paper: 0
+      Toner: 0
   - type: DocumentPrinter
   - type: ContainerContainer
     containers:
