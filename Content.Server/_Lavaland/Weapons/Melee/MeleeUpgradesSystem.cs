@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 ﻿using Content.Server._Lavaland.Weapons.Melee.Components;
 using Content.Shared._Lavaland.Weapons.Melee;

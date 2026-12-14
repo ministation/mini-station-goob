@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Mini Station contributors
+// SPDX-FileCopyrightText: 2026 tgstation contributors
 // SPDX-License-Identifier: MIT
 
 // Порт проверки схем yamale (PaulRitter/yaml-schema-validator) для CI:

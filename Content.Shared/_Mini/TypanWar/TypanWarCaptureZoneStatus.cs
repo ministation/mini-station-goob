@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Egorik1
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+# SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 ent-RanchScanner = ranch scanner
     .desc = Scans a chicken and shows its mood, last meal, the egg it will lay next and its age.

@@ -1,5 +1,5 @@
-// SPDX-FileCopyrightText: 2025 Mini Station
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-FileCopyrightText: 2025 tgstation
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using System.Linq;
 using Content.Server._Mini.TypanWar;

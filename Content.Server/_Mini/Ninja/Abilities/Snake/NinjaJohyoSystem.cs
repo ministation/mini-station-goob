@@ -1,5 +1,5 @@
-// SPDX-FileCopyrightText: 2026 Mini Station
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-FileCopyrightText: 2026 tgstation
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using Content.Server.Chat.Systems;
 using Content.Shared._Mini.Ninja.Abilities.Snake;

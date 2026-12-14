@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Casha
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.Administration;

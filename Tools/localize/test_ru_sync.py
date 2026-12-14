@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Mini Station contributors
+# SPDX-FileCopyrightText: 2026 tgstation contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Юнит-тесты Tools/localize/ru_sync.py (stdlib unittest, без сети)."""
 

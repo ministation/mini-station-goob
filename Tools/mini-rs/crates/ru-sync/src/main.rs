@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Mini Station contributors
+// SPDX-FileCopyrightText: 2026 tgstation contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Порт режима --check Tools/localize/ru_sync.py: сверяет ключи en-US и ru-RU.

@@ -1,6 +1,6 @@
 <--
 
-# SPDX-FileCopyrightText: 2025 The mini-station-goob contributors
+# SPDX-FileCopyrightText: 2025 The tgstation contributors
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
