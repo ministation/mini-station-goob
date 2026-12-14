@@ -15,3 +15,12 @@
     state: paper
   spawn: SheetPrinter1
   maxCount: 30
+
+- type: stack
+  id: Toner
+  name: ent-PrinterTonerCartridge
+  icon:
+    sprite: _Mini/Objects/Misc/tonercartridge.rsi
+    state: icon
+  spawn: PrinterTonerCartridge
+  maxCount: 10

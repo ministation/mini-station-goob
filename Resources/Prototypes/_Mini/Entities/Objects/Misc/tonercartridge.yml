@@ -13,3 +13,6 @@
     materialComposition:
       Toner: 100
   - type: Material
+  - type: Stack
+    stackType: Toner
+    count: 1
