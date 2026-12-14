@@ -400874,7 +400874,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -47.451004,-13.97839
 
-# mini-station: терминал арсенала ГСБ
+# tgstation: терминал арсенала ГСБ
 - proto: MiniHosArsenalTerminal
   entities:
   - uid: 58667

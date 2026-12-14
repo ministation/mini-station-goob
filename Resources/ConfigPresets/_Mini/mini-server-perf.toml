@@ -1,4 +1,4 @@
-# Cheap server CPU wins for Mini Station (pair with mini-network.toml).
+# Cheap server CPU wins for tgstation (pair with mini-network.toml).
 # Prefer the combined preset: config.presets=_Mini/mini-highpop
 # Or merge with mini-network.toml into instance config.toml.
 #

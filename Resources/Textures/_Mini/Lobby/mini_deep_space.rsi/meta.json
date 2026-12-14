@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Procedurally generated for Mini Station (Tools/generate_lobby_space_rsi.py)",
+    "copyright": "Procedurally generated for tgstation (Tools/generate_lobby_space_rsi.py)",
     "size": {
         "x": 320,
         "y": 180

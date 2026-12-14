@@ -353,7 +353,7 @@ def write_meta() -> None:
     meta = {
         "version": 1,
         "license": "CC-BY-SA-3.0",
-        "copyright": "Mini Station lobby — Mars scene animation",
+        "copyright": "tgstation lobby - Mars scene animation",
         "size": {"x": FRAME_W, "y": FRAME_H},
         "states": [{"name": "1", "delays": [[FRAME_DELAY] * FRAME_COUNT]}],
     }

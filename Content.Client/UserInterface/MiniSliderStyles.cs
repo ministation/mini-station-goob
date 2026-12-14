@@ -7,7 +7,7 @@ using Robust.Shared.Maths;
 namespace Content.Client.UserInterface;
 
 /// <summary>
-/// Shared pixel-art slider textures and stylesheet boxes for Mini Station.
+/// Shared pixel-art slider textures and stylesheet boxes for tgstation.
 /// </summary>
 public static class MiniSliderStyles
 {

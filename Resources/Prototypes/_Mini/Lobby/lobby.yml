@@ -1,4 +1,4 @@
-# Mini Station - Mars lobby background (space-hole is defined in _OS/Lobby/lobby.yml)
+# tgstation - Mars lobby background (space-hole is defined in _OS/Lobby/lobby.yml)
 
 - type: animatedLobbyScreen
   id: MiniMarsLobbyScreen

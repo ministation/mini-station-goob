@@ -6,7 +6,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.ContextMenu.UI;
 using Content.Client.Examine;
-// Mini station edit: guide-book
+// tgstation edit: guide-book
 using Content.Client.Guidebook;
 using Content.Client.Guidebook.Richtext;
 using Content.Client.Verbs.UI;
@@ -19,7 +19,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
-// Mini station edit: guide-book
+// tgstation edit: guide-book
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -30,7 +30,7 @@ namespace Content.Client.Guidebook.Controls;
 ///     examination, interactions, and captions.
 /// </summary>
 [GenerateTypedNameReferences]
-// Mini station edit start: guide-book
+// tgstation edit start: guide-book
 public sealed partial class GuideEntityEmbed : BoxContainer, IDocumentTag, IGuidebookEntryAnchor
 {
     [Dependency] private readonly IEntityManager _entityManager = default!;
@@ -47,7 +47,7 @@ public sealed partial class GuideEntityEmbed : BoxContainer, IDocumentTag, IGuid
     public bool Interactive;
 
     private bool _registerAsGuideAnchor = true;
-// Mini station edit end: guide-book
+// tgstation edit end: guide-book
 
     public Entity<SpriteComponent>? Sprite => View.Entity == null || View.Sprite == null
         ? null
@@ -69,7 +69,7 @@ public sealed partial class GuideEntityEmbed : BoxContainer, IDocumentTag, IGuid
         MouseFilter = MouseFilterMode.Stop;
     }
 
-    // Mini station edit start: guide-book
+    // tgstation edit start: guide-book
     public GuideEntityEmbed(string proto, bool caption, bool interactive, bool registerAsGuideAnchor = true) : this()
     {
         Interactive = interactive;
@@ -91,7 +91,7 @@ public sealed partial class GuideEntityEmbed : BoxContainer, IDocumentTag, IGuid
         if (_prototype.TryIndex<EntityPrototype>(protoId, out var entityProto))
             AnchorPrototype = entityProto;
     }
-    // Mini station edit end: guide-book
+    // tgstation edit end: guide-book
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
@@ -166,7 +166,7 @@ public sealed partial class GuideEntityEmbed : BoxContainer, IDocumentTag, IGuid
             return false;
         }
 
-        // Mini station edit: guide-book
+        // tgstation edit: guide-book
         BindEntityPrototype(proto);
 
         var ent = _entityManager.SpawnEntity(proto, MapCoordinates.Nullspace);

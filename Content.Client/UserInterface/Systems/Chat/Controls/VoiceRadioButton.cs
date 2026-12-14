@@ -219,7 +219,7 @@ public sealed class VoiceRadioPopup : Popup
         body.AddChild(_hearRow);
         body.AddChild(volumeRow);
 
-        // Mini Station look: dark flat panel with the muted purple accent the rest of the Mini UI uses.
+        // tgstation look: dark flat panel with the muted purple accent the rest of the Mini UI uses.
         _panel = new PanelContainer
         {
             PanelOverride = new StyleBoxFlat

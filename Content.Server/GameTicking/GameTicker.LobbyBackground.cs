@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.GameTicking;
 
-// Mini Station - lobby background selection
+// tgstation - lobby background selection
 public sealed partial class GameTicker
 {
     private static readonly string[] MiniLobbyBackgroundPaths =

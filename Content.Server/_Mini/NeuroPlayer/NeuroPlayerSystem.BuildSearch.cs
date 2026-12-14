@@ -396,7 +396,7 @@ public sealed partial class NeuroPlayerSystem
         for (var hop = 0; hop <= MaxRedirectHops; hop++)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, current);
-            request.Headers.UserAgent.ParseAdd("MiniStation-AhelpBot/1.0 (ahelp assistant)");
+            request.Headers.UserAgent.ParseAdd("tgstation-AhelpBot/1.0 (ahelp assistant)");
             request.Headers.TryAddWithoutValidation("Accept-Language", "ru,en;q=0.5");
 
             using var response = await WebHttpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);

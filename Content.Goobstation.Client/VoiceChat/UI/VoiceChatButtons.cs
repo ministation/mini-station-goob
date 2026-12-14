@@ -25,7 +25,7 @@ public abstract partial class VoiceIconButton : Button
     [Dependency] protected VoiceChatManager Voice = default!;
     [Dependency] protected IEntitySystemManager Systems = default!;
 
-    // Mini Station palette, shared with the rest of the voice chat UI.
+    // tgstation palette, shared with the rest of the voice chat UI.
     protected static readonly Color OfflineColor = VoiceChatStyles.Offline;
     protected static readonly Color IdleColor = VoiceChatStyles.Idle;
     protected static readonly Color LiveColor = VoiceChatStyles.Live;

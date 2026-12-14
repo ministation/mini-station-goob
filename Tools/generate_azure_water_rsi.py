@@ -50,7 +50,7 @@ WATER_HUE_MAX = 250.0
 WATER_SAT_MIN = 0.12
 
 COPYRIGHT = (
-    "Created by vladimir.s (CC-BY-SA-4.0); azure recolor for Mini Station, "
+    "Created by vladimir.s (CC-BY-SA-4.0); azure recolor for tgstation, "
     "derived from Tiles/TileEntities/liquid-water.rsi"
 )
 

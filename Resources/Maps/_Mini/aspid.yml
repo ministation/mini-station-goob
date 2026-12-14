@@ -51297,7 +51297,7 @@ entities:
       pos: 37.611553,-16.465855
     - type: Physics
       canCollide: False
-- proto: MiniStationAiUploadComputer
+- proto: TgstationAiUploadComputer
   entities:
   - uid: 7176
     components:
@@ -75355,7 +75355,7 @@ entities:
     - type: Physics
       canCollide: False
 
-# mini-station: терминал арсенала ГСБ
+# tgstation: терминал арсенала ГСБ
 - proto: MiniHosArsenalTerminal
   entities:
   - uid: 11192

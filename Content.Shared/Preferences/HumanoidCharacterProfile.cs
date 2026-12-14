@@ -624,7 +624,7 @@ namespace Content.Shared.Preferences
                 _ => Gender.Epicene // Invalid enum values.
             };
 
-            // Mini Station IntegrationTests fix Start
+            // tgstation IntegrationTests fix Start
             var maxNameLength = configManager.GetCVar(CCVars.MaxNameLength);
             var restrictedNames = configManager.GetCVar(CCVars.RestrictedNames);
             var icNameCase = configManager.GetCVar(CCVars.ICNameCase);
@@ -653,7 +653,7 @@ namespace Content.Shared.Preferences
 
                 return sanitized;
             }
-            // Mini Station IntegrationTests fix End
+            // tgstation IntegrationTests fix End
 
             string flavortext;
             var maxFlavorTextLength = configManager.GetCVar(CCVars.MaxFlavorTextLength);

@@ -1,1 +1,1 @@
-changelog-tab-title-Mini = Mini
+changelog-tab-title-Mini = tgstation

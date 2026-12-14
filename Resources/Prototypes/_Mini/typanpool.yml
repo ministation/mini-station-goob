@@ -8,7 +8,7 @@
   maps:
     - Empty
 
-# Mini station maps (CorvaxGoob copies under Maps/_Mini)
+# tgstation maps (CorvaxGoob copies under Maps/_Mini)
 - type: additionalMap
   id: MiniAmber
   maps:

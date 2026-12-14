@@ -203,7 +203,7 @@ public sealed class BossHudControl : PanelContainer
 
 /// <summary>
 /// Red health bar with a grey armor tail: dim track, a left to right red fill and the
-/// armor as a grey segment after it, same track texture as the other mini station HUD bars.
+/// armor as a grey segment after it, same track texture as the other tgstation HUD bars.
 /// </summary>
 public sealed class BossHudBarControl : Control
 {

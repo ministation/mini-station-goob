@@ -16,7 +16,7 @@ namespace Content.Tests.Server._Mini;
 [TestFixture]
 public sealed class MiniActivationTest
 {
-    private const string Payload = "{\"v\":1,\"kind\":\"mini-release\",\"issued_at\":\"2026-11-14T18:00:00Z\",\"note\":\"Mini Station release\"}";
+    private const string Payload = "{\"v\":1,\"kind\":\"mini-release\",\"issued_at\":\"2026-11-14T18:00:00Z\",\"note\":\"tgstation release\"}";
 
     private ECDsa _key = null!;
     private string _publicKey = string.Empty;
@@ -65,7 +65,7 @@ public sealed class MiniActivationTest
     public void TamperedPayloadFails()
     {
         var signature = Sign(Payload);
-        var tampered = Payload.Replace("Mini Station release", "Mini Station release!");
+        var tampered = Payload.Replace("tgstation release", "tgstation release!");
         Assert.That(MiniActivation.Verify(tampered, signature, _publicKey, out _), Is.False);
     }
 

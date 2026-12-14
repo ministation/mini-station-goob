@@ -5,7 +5,7 @@
     "y": 32
   },
   "license": "CC-BY-SA-4.0",
-  "copyright": "Created by vladimir.s (CC-BY-SA-4.0); azure recolor for Mini Station, derived from Tiles/TileEntities/liquid-water.rsi",
+  "copyright": "Created by vladimir.s (CC-BY-SA-4.0); azure recolor for tgstation, derived from Tiles/TileEntities/liquid-water.rsi",
   "states": [
     {
       "name": "full"

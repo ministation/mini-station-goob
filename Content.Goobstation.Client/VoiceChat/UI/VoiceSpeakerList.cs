@@ -183,7 +183,7 @@ public sealed class VoiceSpeakerEntry : Control
     private const float FadeTime = 0.4f;
     private const float MinVisibility = 0.01f;
 
-    // Mini Station look: dark flat card with a thin border and a route-colored accent bar.
+    // tgstation look: dark flat card with a thin border and a route-colored accent bar.
     private static readonly Color Background = VoiceChatStyles.CardBackground.WithAlpha(0.8f);
     private static readonly Color Border = VoiceChatStyles.CardBorder;
 

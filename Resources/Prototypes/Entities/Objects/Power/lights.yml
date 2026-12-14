@@ -26,7 +26,7 @@
       types:
         Blunt: 5
   - type: Destructible
-    # mini-station: лампы прочнее в 3 раза (было 5/10/100)
+    # tgstation: лампы прочнее в 3 раза (было 5/10/100)
     thresholds:
     - trigger:
         !type:DamageTrigger
@@ -88,7 +88,7 @@
   - type: LightBulb
     bulb: Tube
   - type: Destructible
-    # mini-station: трубки прочнее в 3 раза (было 5/10/100)
+    # tgstation: трубки прочнее в 3 раза (было 5/10/100)
     thresholds:
     - trigger:
         !type:DamageTrigger
@@ -121,7 +121,7 @@
         acts: [ "Destruction" ]
   - type: Tag
     tags:
-    - LightTube # mini-station - add tag for auto-cleaning system
+    - LightTube # tgstation - add tag for auto-cleaning system
     - Trash
 
 # Lighting color values gathered from

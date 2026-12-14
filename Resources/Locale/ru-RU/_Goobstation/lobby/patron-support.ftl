@@ -1,6 +1,6 @@
-patron-support-window-title = Поддержите Мини-станцию
+patron-support-window-title = Поддержите ТГ Станцию
 patron-support-window-header = Благодарим вас за то, что играете на нашем сервере!
-patron-support-window-description1 = Если вам по-настоящему нравится играть на Мини-станции, просим поддержать нас на странице донатов.
+patron-support-window-description1 = Если вам по-настоящему нравится играть на ТГ Станции, просим поддержать нас на странице донатов.
 patron-support-window-description2 = Ваша помощь поможет нам оплачивать серверное содержание, TTS-озвучку и улучшать существующий контент!
 
 patron-support-window-tiers-header = Уровни поддержки и награды

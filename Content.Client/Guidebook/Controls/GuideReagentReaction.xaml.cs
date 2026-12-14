@@ -61,7 +61,7 @@ public sealed partial class GuideReagentReaction : BoxContainer, ISearchableCont
         SetMixingCategory(mixingCategories, prototype, sysMan);
     }
 
-    // Mini station edit start: guide-book
+    // tgstation edit start: guide-book
     public GuideReagentReaction(
         ReactionPrototype prototype,
         EntProtoId outputEntity,
@@ -102,7 +102,7 @@ public sealed partial class GuideReagentReaction : BoxContainer, ISearchableCont
 
         SetMixingCategory(mixingCategories, prototype, sysMan);
     }
-    // Mini station edit end: guide-book
+    // tgstation edit end: guide-book
 
     public GuideReagentReaction(EntityPrototype prototype,
         Solution solution,

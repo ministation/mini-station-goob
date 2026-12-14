@@ -24,7 +24,7 @@ public static class MiniActivation
     public const string ArgDataDir = "--data-dir";
     public const string ArgConfigFile = "--config-file";
     public const string EnvPath = "MINI_ACTIVATION";
-    /// <summary>Файл блокировки: сервер выключен с сайта Mini Station и стартует урезанно.</summary>
+    /// <summary>Файл блокировки: сервер выключен с сайта ТГ Станции и стартует урезанно.</summary>
     public const string BlockFileName = "mini_blocked";
     public const int PayloadVersion = 1;
     public const string PayloadKind = "mini-release";

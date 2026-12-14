@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Mini Station contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Синхронизация русской локализации Mini Station с апстримом Goob-Station.
+"""Синхронизация русской локализации ТГ Станции с апстримом Goob-Station.
 
 Инструмент решает две задачи.
 
@@ -1043,7 +1043,7 @@ def unit_is_complete(unit: TranslationUnit, results: dict[str, str]) -> bool:
 
 SYSTEM_PROMPT = (
     "Ты профессиональный переводчик игровой локализации Space Station 14 "
-    "(форк Mini Station, русский язык). Ты переводишь строки интерфейса, "
+    "(форк ТГ Станции, русский язык). Ты переводишь строки интерфейса, "
     "сообщения и описания с английского на русский. Пиши так, как пишут "
     "в русской локализации SS14: естественно, кратко, без канцелярита. "
     "Обращайся к игроку на \"вы\"."
@@ -1324,7 +1324,7 @@ def error_summary_line() -> str:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Проверка и перевод недостающих строк русской локализации Mini Station."
+            "Проверка и перевод недостающих строк русской локализации ТГ Станции."
         )
     )
     mode = parser.add_mutually_exclusive_group(required=True)

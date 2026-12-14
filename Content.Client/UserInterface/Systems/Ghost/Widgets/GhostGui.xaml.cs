@@ -37,7 +37,7 @@ public sealed partial class GhostGui : UIWidget
         GhostRolesButton.OnPressed += _ => GhostRolesPressed?.Invoke();
         GhostRolesButton.OnPressed += _ => ClearImportantHighlight();
         ThunderdomeButton.OnPressed += _ => ThunderdomePressed?.Invoke(); // Goobstation - Thunderdome
-        AntagTokensButton.OnPressed += _ => OpenAntagTokens(); // Mini-station
+        AntagTokensButton.OnPressed += _ => OpenAntagTokens(); // tgstation
     }
 
     public void Hide()
@@ -77,7 +77,7 @@ public sealed partial class GhostGui : UIWidget
         GhostRolesButton.StyleClasses.Remove(StyleBase.ButtonCaution);
     }
 
-    // Mini-station: hide ghost-role / antag / thunderdome during Typan war
+    // tgstation: hide ghost-role / antag / thunderdome during Typan war
     public void SetWarModeRestrictions(bool active)
     {
         GhostRolesButton.Visible = !active;

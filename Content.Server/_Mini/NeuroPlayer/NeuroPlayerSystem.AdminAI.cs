@@ -928,7 +928,7 @@ public sealed partial class NeuroPlayerSystem
         var maxHours = Math.Max(1, _ahelpMaxBanHours);
 
         var prompt = new StringBuilder();
-        prompt.AppendLine($"Ты - «{_ahelpName}», ИИ-администратор сервера «Мини-Станция»: русский МРП-сервер по Space Station 14 (форк Goob-Station с мини-картами).");
+        prompt.AppendLine($"Ты - «{_ahelpName}», ИИ-администратор сервера «ТГ Станция»: русский МРП-сервер по Space Station 14 (форк Goob-Station с мини-картами).");
         prompt.AppendLine("Ты ведешь админ-хелп (ahelp) и подменяешь живого администратора, пока его нет за клавиатурой.");
         prompt.AppendLine();
         prompt.AppendLine("Обязанности:");

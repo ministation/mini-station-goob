@@ -21,7 +21,7 @@ concurrency:
 env:
   GITHUB_TOKEN: ${{ github.token }}
   CHANGELOG_BRANCH: ${{ vars.CHANGELOG_BRANCH || 'master' }}
-  CHANGELOG_USER: ${{ vars.CHANGELOG_USER || 'Mini Station' }}
+  CHANGELOG_USER: ${{ vars.CHANGELOG_USER || 'ТГ Станция' }}
   CHANGELOG_EMAIL: ${{ vars.CHANGELOG_EMAIL || 'changelog@ministation.ru' }}
   CHANGELOG_MESSAGE: ${{ vars.CHANGELOG_MESSAGE || 'Автообновление чейнджлога' }}
   # batch_changelog.js ждёт путь к файлу Gooblog, а repo variable CHANGELOG_DIR

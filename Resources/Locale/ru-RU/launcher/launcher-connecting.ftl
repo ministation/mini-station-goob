@@ -1,6 +1,6 @@
 ### Connecting dialog when you start up the game
 
-connecting-title = Мини-станция
+connecting-title = ТГ Станция
 connecting-exit = Выйти
 connecting-retry = Повторить
 connecting-reconnect = Переподключиться
@@ -11,7 +11,7 @@ connecting-in-progress = Подключение к серверу...
 connecting-disconnected = Отключены от сервера:
 connecting-tip = Не умирай!
 connecting-window-tip = Совет { $numberTip }
-connecting-version = Mini
+connecting-version = ТГ
 connecting-fail-reason =
     Не удалось подключиться:
     { $reason }

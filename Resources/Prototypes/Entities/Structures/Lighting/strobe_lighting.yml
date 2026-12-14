@@ -57,7 +57,7 @@
     damageContainer: Inorganic
     damageModifierSet: Metallic
   - type: Destructible
-    # mini-station: стробные светильники прочнее в 3 раза (было 25/100)
+    # tgstation: стробные светильники прочнее в 3 раза (было 25/100)
     thresholds:
     - trigger:
         !type:DamageTrigger

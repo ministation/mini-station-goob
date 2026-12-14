@@ -61,7 +61,7 @@ public sealed partial class BorgSelectTypeMenu : FancyWindow
         // Goobstation-End: Customizable borgs sprites
     }
 
-    // Ministation-Start: Typan Borg Selection and Mimicry
+    // tgstation-Start: Typan Borg Selection and Mimicry
     private IEnumerable<BorgTypePrototype> GetAvailableBorgTypes(EntityUid owner)
     {
         if (_entityManager.TryGetComponent(owner, out BorgSwitchableTypeComponent? switchableType) &&
@@ -90,7 +90,7 @@ public sealed partial class BorgSelectTypeMenu : FancyWindow
             yield return prototype;
         }
     }
-    // Ministation-End: Typan Borg Selection and Mimicry
+    // tgstation-End: Typan Borg Selection and Mimicry
 
     private void UpdateInformation(BorgTypePrototype prototype)
     {
