@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Shared._Mini.DonorPets;
@@ -12,6 +14,7 @@ using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Client._Mini.DonorPets;
 
@@ -39,15 +42,17 @@ public sealed class DonorPetWindow : DefaultWindow
     private EntityPrototypeView _previewView = null!;
     private Label _previewName = null!;
     private RichTextLabel _previewDesc = null!;
-    private Label _previewTier = null!;
     private Button _previewButton = null!;
     private DonateLockButton _previewLockButton = null!;
     private Button _removeButton = null!;
     private GridContainer _grid = null!;
     private Label _emptyLabel = null!;
+    private ScrollContainer? _scroll;
 
     private DonorPetState? _state;
     private string? _previewPetId;
+    private readonly List<PetCard> _cards = new();
+    private PetCard? _hoveredCard;
 
     public DonorPetWindow(DonorPetUiSystem system, IPrototypeManager prototypes)
     {
@@ -58,12 +63,13 @@ public sealed class DonorPetWindow : DefaultWindow
         MinSize = new Vector2(1000, 650);
         SetSize = new Vector2(1000, 700);
 
-        var root = new BoxContainer
+        var root = new HoverRoot
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             SeparationOverride = 10,
             Margin = new Thickness(16, 12),
         };
+        root.OnFrame = UpdateHover;
 
         var backdrop = new PanelContainer
         {
@@ -232,13 +238,6 @@ public sealed class DonorPetWindow : DefaultWindow
         };
         content.AddChild(_previewDesc);
 
-        _previewTier = new Label
-        {
-            HorizontalAlignment = HAlignment.Center,
-            Modulate = AccentColor,
-        };
-        content.AddChild(_previewTier);
-
         _previewButton = new Button
         {
             MinSize = new Vector2(240, 38),
@@ -276,14 +275,14 @@ public sealed class DonorPetWindow : DefaultWindow
             },
         };
 
-        var scroll = new ScrollContainer
+        _scroll = new ScrollContainer
         {
             HorizontalExpand = true,
             VerticalExpand = true,
             HScrollEnabled = false,
             VScrollEnabled = true,
         };
-        panel.AddChild(scroll);
+        panel.AddChild(_scroll);
 
         var scrollContent = new BoxContainer
         {
@@ -291,7 +290,7 @@ public sealed class DonorPetWindow : DefaultWindow
             HorizontalExpand = true,
             SeparationOverride = 8,
         };
-        scroll.AddChild(scrollContent);
+        _scroll.AddChild(scrollContent);
 
         _grid = new GridContainer
         {
@@ -317,7 +316,7 @@ public sealed class DonorPetWindow : DefaultWindow
         _state = state;
 
         _levelLabel.Text = state.DonorLevel > 0
-            ? Loc.GetString("donor-pet-window-level", ("level", state.DonorLevel))
+            ? Loc.GetString("donor-pet-window-level", ("tier", GetTierName(state.DonorLevel)))
             : Loc.GetString("donor-pet-window-no-donor");
 
         _statusLabel.Visible = !string.IsNullOrEmpty(state.Error);
@@ -333,6 +332,8 @@ public sealed class DonorPetWindow : DefaultWindow
             : Loc.GetString("donor-pet-window-none-selected");
         _removeButton.Visible = selectedProto != null;
 
+        _cards.Clear();
+        _hoveredCard = null;
         _grid.RemoveAllChildren();
         foreach (var entry in state.Pets)
         {
@@ -351,6 +352,49 @@ public sealed class DonorPetWindow : DefaultWindow
             _previewPetId = fallback;
 
         ShowPreview(_previewPetId);
+    }
+
+    /// <summary>
+    /// Tracks the card under the cursor: the hovered card reveals its required support tier, and the
+    /// preview follows the cursor even when it sits over a button inside the card.
+    /// </summary>
+    private void UpdateHover()
+    {
+        if (_state == null || _cards.Count == 0 || _scroll is not { } scroll)
+            return;
+
+        var mouse = UserInterfaceManager.MousePositionScaled.Position;
+        PetCard? hovered = null;
+        if (scroll.GlobalRect.Contains(mouse))
+        {
+            foreach (var card in _cards)
+            {
+                if (card.Card.GlobalRect.Contains(mouse))
+                {
+                    hovered = card;
+                    break;
+                }
+            }
+        }
+
+        if (ReferenceEquals(hovered, _hoveredCard))
+            return;
+
+        SetCardHover(_hoveredCard, false);
+        _hoveredCard = hovered;
+        SetCardHover(_hoveredCard, true);
+
+        if (_hoveredCard != null)
+            ShowPreview(_hoveredCard.Proto.ID);
+    }
+
+    private void SetCardHover(PetCard? card, bool hover)
+    {
+        if (card == null)
+            return;
+
+        card.Card.PanelOverride = MakeCardStyle(card.Selected, hover);
+        card.Requirement.Modulate = (card.Unlocked ? AccentColor : LockedColor).WithAlpha(hover ? 1f : 0f);
     }
 
     private Control CreateCard(DonorPetPrototype proto, DonorPetEntry entry)
@@ -392,12 +436,15 @@ public sealed class DonorPetWindow : DefaultWindow
             ClipText = true,
         });
 
-        content.AddChild(new Label
+        // Only the hovered card shows which support tier it needs; the rest of the time cards stay clean.
+        var requirement = new Label
         {
-            Text = Loc.GetString("donor-pet-tier-label", ("tier", proto.Tier)),
+            Text = Loc.GetString("donor-pet-requires", ("tier", GetTierName(proto.Tier))),
             HorizontalAlignment = HAlignment.Center,
-            Modulate = entry.Unlocked ? SubtitleColor : LockedColor.WithAlpha(0.8f),
-        });
+            Modulate = (entry.Unlocked ? AccentColor : LockedColor).WithAlpha(0f),
+            ClipText = true,
+        };
+        content.AddChild(requirement);
 
         if (!entry.Unlocked)
         {
@@ -429,17 +476,14 @@ public sealed class DonorPetWindow : DefaultWindow
             content.AddChild(button);
         }
 
-        card.OnMouseEntered += _ =>
+        _cards.Add(new PetCard
         {
-            if (!selected)
-                card.PanelOverride = MakeCardStyle(false, true);
-            ShowPreview(proto.ID);
-        };
-        card.OnMouseExited += _ =>
-        {
-            if (!selected)
-                card.PanelOverride = MakeCardStyle(false, false);
-        };
+            Card = card,
+            Requirement = requirement,
+            Proto = proto,
+            Unlocked = entry.Unlocked,
+            Selected = selected,
+        });
 
         return card;
     }
@@ -476,7 +520,6 @@ public sealed class DonorPetWindow : DefaultWindow
             _previewView.SetPrototype(null);
             _previewName.Text = Loc.GetString("donor-pet-window-none-selected");
             _previewDesc.SetMessage(Loc.GetString("donor-pet-window-preview-hint"), SubtitleColor);
-            _previewTier.Text = string.Empty;
             _previewButton.Visible = true;
             _previewLockButton.Visible = false;
             _previewButton.Disabled = true;
@@ -493,15 +536,41 @@ public sealed class DonorPetWindow : DefaultWindow
         var unlocked = entry?.Unlocked == true;
         var selected = entry?.Selected == true;
 
-        _previewTier.Text = unlocked
-            ? Loc.GetString("donor-pet-tier-label", ("tier", proto.Tier))
-            : Loc.GetString("donor-pet-tier-locked", ("tier", proto.Tier));
-
         _previewLockButton.Visible = !unlocked;
         _previewButton.Visible = unlocked;
         _previewButton.Disabled = selected;
         _previewButton.Text = selected
             ? Loc.GetString("donor-pet-selected")
             : Loc.GetString("donor-pet-select");
+    }
+
+    private static string GetTierName(int tier)
+    {
+        var clamped = Math.Clamp(tier, 1, 5);
+        return Loc.GetString($"donor-pet-tier-{clamped}");
+    }
+
+    private sealed class PetCard
+    {
+        public PanelContainer Card = null!;
+        public Label Requirement = null!;
+        public DonorPetPrototype Proto = null!;
+        public bool Unlocked;
+        public bool Selected;
+    }
+
+    /// <summary>
+    /// The window itself is not in the control tree when embedded as a shop tab, so the visible root
+    /// owns the per-frame hover check.
+    /// </summary>
+    private sealed class HoverRoot : BoxContainer
+    {
+        public Action? OnFrame;
+
+        protected override void FrameUpdate(FrameEventArgs args)
+        {
+            base.FrameUpdate(args);
+            OnFrame?.Invoke();
+        }
     }
 }

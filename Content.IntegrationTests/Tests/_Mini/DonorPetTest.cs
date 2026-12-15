@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client._Mini.CustomGhost;
@@ -16,6 +17,7 @@ using NUnit.Framework;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Mini;
@@ -29,6 +31,7 @@ public sealed class DonorPetTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         await server.WaitIdleAsync();
+        var locMan = server.ResolveDependency<ILocalizationManager>();
 
         await server.WaitAssertion(() =>
         {
@@ -37,11 +40,16 @@ public sealed class DonorPetTest
 
             Assert.That(choices, Is.Not.Empty);
             Assert.That(choices.Select(choice => choice.Tier).Distinct(), Is.EquivalentTo(new[] { 1, 2, 3, 4, 5 }));
+            Assert.That(locMan.HasString("donor-pet-requires"), Is.True, "нет строки требования уровня для карточки");
+
+            for (var tier = 1; tier <= 5; tier++)
+                Assert.That(locMan.HasString($"donor-pet-tier-{tier}"), Is.True, $"нет названия уровня поддержки {tier}");
 
             foreach (var choice in choices)
             {
                 Assert.That(choice.Tier, Is.InRange(1, 5), choice.ID);
-                Assert.That(choice.Description.Id, Is.Not.Empty, choice.ID);
+                Assert.That(locMan.HasString(choice.Name.Id), Is.True, $"нет имени питомца {choice.ID}");
+                Assert.That(locMan.HasString(choice.Description.Id), Is.True, $"нет описания питомца {choice.ID}");
                 Assert.That(prototypes.HasIndex<EntityPrototype>(choice.Pet), Is.True, choice.ID);
 
                 var pet = server.EntMan.Spawn(choice.Pet);
@@ -67,6 +75,8 @@ public sealed class DonorPetTest
 
         var expected = 0;
         var previews = 0;
+        var requirementLabels = 0;
+        var hiddenRequirements = 0;
         await client.WaitAssertion(() =>
         {
             var prototypes = client.ProtoMan;
@@ -82,12 +92,23 @@ public sealed class DonorPetTest
             window.UpdateState(new DonorPetState(3, null, entries));
 
             previews = CountPrototypeViews(window.Contents);
+            var requirementTexts = choices
+                .Select(choice => Loc.GetString("donor-pet-requires",
+                    ("tier", Loc.GetString($"donor-pet-tier-{choice.Tier}"))))
+                .ToHashSet();
+            var labels = new List<Label>();
+            CollectLabels(window.Contents, labels);
+            var requirements = labels.Where(label => requirementTexts.Contains(label.Text)).ToList();
+            requirementLabels = requirements.Count;
+            hiddenRequirements = requirements.Count(label => label.Modulate.A == 0f);
             Assert.That(window.MinSize.X, Is.LessThan(1100), "окно не должно растягиваться на весь экран");
         });
 
         await pair.CleanReturnAsync();
 
         Assert.That(previews, Is.EqualTo(expected + 1), "у каждой карточки и у большого превью должен быть свой вид питомца");
+        Assert.That(requirementLabels, Is.EqualTo(expected), "у каждой карточки должна быть строка требуемого уровня поддержки");
+        Assert.That(hiddenRequirements, Is.EqualTo(expected), "требование уровня должно быть скрыто до наведения на карточку");
     }
 
     [Test]
@@ -197,6 +218,15 @@ public sealed class DonorPetTest
             count += CountPrototypeViews(child);
 
         return count;
+    }
+
+    private static void CollectLabels(Control control, List<Label> labels)
+    {
+        if (control is Label label)
+            labels.Add(label);
+
+        foreach (var child in control.Children)
+            CollectLabels(child, labels);
     }
 
     [Test]
