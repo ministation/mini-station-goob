@@ -82,6 +82,10 @@ public sealed class SharpSystem : EntitySystem
             return false;
         }
 
+        // Users without a DoAfterComponent (e.g. guardians) cannot run the butcher do-after; starting it would only log an invalid user error.
+        if (!HasComp<DoAfterComponent>(user))
+            return false;
+
         if (!sharp.Butchering.Add(target))
             return false;
 
