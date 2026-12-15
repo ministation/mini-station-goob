@@ -369,18 +369,6 @@
 
 - type: entity
   parent: DonorPetSlimeBase
-  id: DonorPetSlimeRainbow
-  name: donor pet slime rainbow
-  components:
-  - type: Sprite
-    drawdepth: Mobs
-    sprite: _Mini/DonorPets/slime_rainbow.rsi
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: icon
-
-- type: entity
-  parent: DonorPetSlimeBase
   id: DonorPetSlimeCosmic
   name: donor pet slime cosmic
   components:

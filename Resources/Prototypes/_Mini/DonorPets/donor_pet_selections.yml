@@ -37,10 +37,10 @@
 - type: donorPet
   id: DonorPetSlimePurpleChoice
   pet: DonorPetSlimePurple
-  tier: 5
+  tier: 2
   name: donor-pet-slime-purple-name
   description: donor-pet-slime-purple-desc
-  order: 72
+  order: 44
 
 - type: donorPet
   id: DonorPetSlimeTealChoice
@@ -88,7 +88,7 @@
   tier: 5
   name: donor-pet-slime-black-name
   description: donor-pet-slime-black-desc
-  order: 74
+  order: 72
 
 - type: donorPet
   id: DonorPetLegionSkullChoice
@@ -147,20 +147,12 @@
   order: 70
 
 - type: donorPet
-  id: DonorPetSlimeRainbowChoice
-  pet: DonorPetSlimeRainbow
-  tier: 5
-  name: donor-pet-slime-rainbow-name
-  description: donor-pet-slime-rainbow-desc
-  order: 76
-
-- type: donorPet
   id: DonorPetSlimeCosmicChoice
   pet: DonorPetSlimeCosmic
   tier: 5
   name: donor-pet-slime-cosmic-name
   description: donor-pet-slime-cosmic-desc
-  order: 78
+  order: 74
 
 - type: donorPet
   id: DonorPetSlimeGoldChoice
@@ -168,4 +160,4 @@
   tier: 5
   name: donor-pet-slime-gold-name
   description: donor-pet-slime-gold-desc
-  order: 80
+  order: 76
