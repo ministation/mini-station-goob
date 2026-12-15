@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Casha
 // SPDX-License-Identifier: LicenseRef-tgstation-1.0
 using System.Numerics;
+using Content.Client.Stylesheets;
 using Content.Client.UserInterface;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -17,7 +18,7 @@ public static class CharacterMenuCardStyle
     public const float CompactCardHeight = 108f;
     public const float TitleLineHeight = 18f;
     public const float BodyLineHeight = 16f;
-    public const float IconSize = 20f;
+    public const float IconSize = 32f;
 
     public static readonly Color AccentColor = Color.FromHex("#9a8fb5");
     public static readonly Color ClaimReadyColor = Color.FromHex("#6b9e7a");
@@ -64,7 +65,7 @@ public static class CharacterMenuCardStyle
             MinSize = new Vector2(0, TitleLineHeight),
             VerticalAlignment = Control.VAlignment.Center,
         };
-        marquee.SetStyleClass("LabelSubText");
+        marquee.SetStyleClass(StyleClass.FontBold);
         return marquee;
     }
 

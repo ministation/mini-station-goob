@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Roundstart spy rule.
+# Spawns through the GameDirector crew-antag pools and the SecretPlus
+# Low/Mid/High antag tables wherever Traitor can appear.
+# Also admin-spawnable with: addgamerule SpyRule
+# Note: the player must have the "Spy" antagonist preference enabled.
+- type: entity
+  parent: BaseGameRule
+  id: SpyRule
+  components:
+  - type: SpyRule
+    blockedListings:
+    # Permanently removed from all spy pools.
+    - UplinkC20R
+    - UplinkBulldog
+    - UplinkEstoc
+    - UplinkWSPR
+    - UplinkBowHardlight
+    - UplinkFireAxeFlaming
+    - UplinkWeaponRifleBurner
+    - UplinkMysteriousScroll
+    - UplinkPistolAnaconda
+    - UplinkCapoeiraManual
+    - UplinkDualettaBundle
+    - UplinkDislippler
+    - UplinkFlashbangPen
+    - UplinkUplinkImplanter
+    - UplinkEnergyDomePersonalSyndie
+    - UplinkAutosurgeonSmartLink
+    - UplinkAutosurgeonRecoilAbsorber
+    - UplinkAutosurgeonJumpstarter
+    - UplinkAutosurgeonBerserkerHeart
+    - UplinkAutosurgeonSandevistan
+    - UplinkAutosurgeonStatvekaSandevistan
+    # Previously removed bundles and heavy gear.
+    - UplinkGrenadeLauncherBundle
+    - UplinkL6Saw
+    - UplinkSurplusBundle
+    - UplinkClothingOuterHardsuitJuggernaut
+    - UplinkUndeterminedBundle
+    - UplinkClothingDreadnought
+    - UplinkWeaponShotgunHeavy
+    - UplinkSuperSurplusBundle
+    - UplinkDarkGygax
+  - type: Store
+    categories:
+    - UplinkWeaponry
+    - UplinkExplosives
+    - UplinkWearables
+    - UplinkChemicals
+    - UplinkDeception
+    - UplinkDisruption
+    - UplinkImplants
+    - UplinkAllies
+    currencyWhitelist:
+    - Telecrystal
+    balance:
+      Telecrystal: 0
+  - type: GameRule
+    minPlayers: 20 # Mini: roundstart spy only appears from 20 players
+  - type: AntagSelection
+    agentName: spy-round-end-agent-name
+    selectionTime: IntraPlayerSpawn
+    definitions:
+    - prefRoles: [ Spy ]
+      max: 1
+      playerRatio: 7
+      chaosScore: 150 # Mini: SecretPlus cost, same as Traitor
+      lateJoinAdditional: true
+      multiAntagSetting: NotExclusive
+      mindRoles:
+      - MindRoleSpy
+  # 3 random roleplay prompts...
+  - type: AntagObjectives
+    objectives:
+    - SpyRandomObjective
+    - SpyRandomObjective
+    - SpyRandomObjective
+  # ...and 1 real objective.
+  - type: AntagRandomObjectives
+    maxDifficulty: 10
+    sets:
+    - groups: SpyObjectiveGroups
+      maxPicks: 1

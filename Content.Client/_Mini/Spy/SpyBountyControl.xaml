@@ -1,0 +1,54 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+<Control xmlns="https://spacestation14.io" HorizontalExpand="True">
+    <PanelContainer StyleClasses="BackgroundPanel" Margin="5" HorizontalExpand="True">
+        <BoxContainer Margin="4" Orientation="Vertical" SeparationOverride="2">
+            <Label Name="BountyName" HorizontalExpand="True" StyleClasses="FontBold" />
+
+            <BoxContainer HorizontalExpand="True" Margin="0 2" Orientation="Horizontal">
+                <PanelContainer StyleClasses="LowDivider" Margin="5 0" SetWidth="1" />
+                <TextureRect
+                    Name="BountyTexture"
+                    Margin="0,0,8,0"
+                    MinSize="48 48"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Stretch="KeepAspectCentered" />
+                <RichTextLabel
+                    Name="BountyDescription"
+                    HorizontalExpand="True"
+                    VerticalAlignment="Top"
+                    StyleClasses="LabelSubText" />
+            </BoxContainer>
+
+            <Collapsible>
+                <CollapsibleHeading Name="BountyReward" />
+                <CollapsibleBody Margin="10 0 0 0">
+                    <BoxContainer HorizontalExpand="True" Orientation="Horizontal">
+                        <PanelContainer StyleClasses="LowDivider" Margin="5 0" SetWidth="1" />
+                        <TextureRect
+                            Name="BountyRewardTexture"
+                            Margin="0,0,8,0"
+                            MinSize="48 48"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Stretch="KeepAspectCentered" />
+                        <RichTextLabel
+                            Name="BountyRewardDescription"
+                            HorizontalExpand="True"
+                            VerticalAlignment="Top"
+                            StyleClasses="LabelSubText" />
+                    </BoxContainer>
+                </CollapsibleBody>
+            </Collapsible>
+        </BoxContainer>
+    </PanelContainer>
+
+    <PanelContainer StyleClasses="BackgroundDark" HorizontalExpand="True" VerticalExpand="True"
+                    Margin="5" Name="BlockedPanel" Visible="False">
+        <Label HorizontalAlignment="Center" VerticalAlignment="Center"
+               Name="BlockedLabel" Text="{Loc 'spy-uplink-claimed'}" />
+    </PanelContainer>
+</Control>

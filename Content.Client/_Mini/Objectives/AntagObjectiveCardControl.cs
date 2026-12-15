@@ -5,6 +5,7 @@
 using System;
 using System.Numerics;
 using Content.Client._Mini.UserInterface;
+using Content.Client.Stylesheets;
 using Content.Client.UserInterface;
 using Content.Shared.Objectives;
 using Robust.Client.Graphics;
@@ -110,7 +111,18 @@ public sealed class AntagObjectiveCardControl : BoxContainer
         header.AddChild(CharacterMenuCardStyle.CreateTitleMarqueeHost(info.Title));
 
         if (!string.IsNullOrWhiteSpace(info.Description))
-            column.AddChild(CharacterMenuCardStyle.CreateBodyMarqueeHost(info.Description));
+        {
+            // RichTextLabel wraps by itself, unlike Label in this fork. This keeps long
+            // spy prompts readable and lets the card grow vertically above the progress bar.
+            var description = new RichTextLabel
+            {
+                HorizontalExpand = true,
+                VerticalAlignment = VAlignment.Top,
+                StyleClasses = { StyleClass.LabelSubText },
+            };
+            description.SetMessage(info.Description);
+            column.AddChild(description);
+        }
 
         _progressBar.Value = Math.Clamp(info.Progress, 0f, 1f);
         _progressLabel.Text = FormatProgress(info.Progress);
@@ -171,7 +183,14 @@ public sealed class AntagObjectiveCardControl : BoxContainer
         RemoveAllChildren();
 
         var panel = CreateBriefingPanel();
-        panel.AddChild(CharacterMenuCardStyle.CreateBriefingMarqueeHost(briefing));
+        var label = new RichTextLabel
+        {
+            HorizontalExpand = true,
+            VerticalAlignment = VAlignment.Top,
+            Modulate = CharacterMenuCardStyle.BriefingTextColor,
+        };
+        label.SetMessage(briefing);
+        panel.AddChild(label);
         AddChild(panel);
     }
 
@@ -193,7 +212,6 @@ public sealed class AntagObjectiveCardControl : BoxContainer
     {
         HorizontalExpand = true,
         VerticalExpand = false,
-        RectClipContent = true,
         MinSize = minHeight > 0 ? new Vector2(0, minHeight) : default,
         PanelOverride = CharacterMenuCardStyle.CreateObjectivePanelStyle(complete),
     };
@@ -202,7 +220,6 @@ public sealed class AntagObjectiveCardControl : BoxContainer
     {
         HorizontalExpand = true,
         VerticalExpand = false,
-        RectClipContent = true,
         PanelOverride = new StyleBoxFlat
         {
             BackgroundColor = CharacterMenuCardStyle.CardBackgroundColor.WithAlpha(0.55f),

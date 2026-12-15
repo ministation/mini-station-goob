@@ -5,6 +5,7 @@
   rules:
     Thief: 1
     Traitor: 2
+    SpyRule: 2 # Mini: roundstart spy, same threat as Traitor
     Changeling: 3
     Heretic: 3
     Devil: 2
@@ -70,6 +71,9 @@
   rules:
   - id: Traitor
     weight: 5
+  - id: SpyRule
+    weight: 5 # Mini: follow Traitor's roundstart presence
+    max: 1
   - id: Changeling
     weight: 2
   - id: Heretic
@@ -83,6 +87,9 @@
   rules:
   - id: Traitor
     weight: 3
+  - id: SpyRule
+    weight: 3 # Mini: follow Traitor's roundstart presence
+    max: 1
   - id: Thief
     weight: 1
   - id: Changeling

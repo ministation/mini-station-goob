@@ -31,6 +31,9 @@ public sealed class LabelSheetlet : Sheetlet<PalettedStylesheet>
                 .Font(sheet.BaseFont.GetFont(10))
                 .FontColor(Color.DarkGray),
             E<Label>()
+                .Class(StyleClass.FontBold)
+                .Prop(Label.StylePropertyFont, sheet.BaseFont.GetFont(12, FontKind.Bold)),
+            E<Label>()
                 .Class(StyleClass.LabelKeyText)
                 .Font(sheet.BaseFont.GetFont(12, FontKind.Bold))
                 .FontColor(sheet.HighlightPalette.Text),
