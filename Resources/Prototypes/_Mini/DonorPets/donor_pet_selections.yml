@@ -85,10 +85,10 @@
 - type: donorPet
   id: DonorPetSlimeBlackChoice
   pet: DonorPetSlimeBlack
-  tier: 3
+  tier: 5
   name: donor-pet-slime-black-name
   description: donor-pet-slime-black-desc
-  order: 56
+  order: 72
 
 - type: donorPet
   id: DonorPetLegionSkullChoice
@@ -145,3 +145,19 @@
   name: donor-pet-goldfish-name
   description: donor-pet-goldfish-desc
   order: 70
+
+- type: donorPet
+  id: DonorPetSlimeCosmicChoice
+  pet: DonorPetSlimeCosmic
+  tier: 5
+  name: donor-pet-slime-cosmic-name
+  description: donor-pet-slime-cosmic-desc
+  order: 74
+
+- type: donorPet
+  id: DonorPetSlimeGoldChoice
+  pet: DonorPetSlimeGold
+  tier: 5
+  name: donor-pet-slime-gold-name
+  description: donor-pet-slime-gold-desc
+  order: 76

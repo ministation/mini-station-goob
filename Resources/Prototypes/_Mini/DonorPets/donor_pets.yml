@@ -368,6 +368,30 @@
       state: icon
 
 - type: entity
+  parent: DonorPetSlimeBase
+  id: DonorPetSlimeCosmic
+  name: donor pet slime cosmic
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime_cosmic.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+
+- type: entity
+  parent: DonorPetSlimeBase
+  id: DonorPetSlimeGold
+  name: donor pet slime gold
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/slime_gold.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+
+- type: entity
   parent: DonorPetBase
   id: DonorPetLegionSkull
   name: donor pet legion skull
