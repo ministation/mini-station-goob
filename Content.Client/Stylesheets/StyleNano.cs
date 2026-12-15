@@ -1494,6 +1494,13 @@ namespace Content.Client.Stylesheets
                     new StyleProperty( Control.StylePropertyModulateSelf, NanoGold)
                 }),
 
+                // Subtext that needs to stay readable on the dark glass panels.
+                new StyleRule(new SelectorElement(typeof(RichTextLabel), new[] {StyleClassLabelSubText}, null, null), new[]
+                {
+                    new StyleProperty("font", notoSans12),
+                    new StyleProperty(Control.StylePropertyModulateSelf, Color.FromHex("#AEB6C4")),
+                }),
+
                 // alert tooltip
                 new StyleRule(new SelectorElement(typeof(RichTextLabel), new[] {StyleClassTooltipAlertTitle}, null, null), new[]
                 {
@@ -1634,6 +1641,12 @@ namespace Content.Client.Stylesheets
                 {
                     new StyleProperty(Label.StylePropertyFont, notoSans10),
                     new StyleProperty(Label.StylePropertyFontColor, Color.DarkGray),
+                }),
+
+                // Bold Label
+                new StyleRule(new SelectorElement(typeof(Label), new[] {StyleClass.FontBold}, null, null), new[]
+                {
+                    new StyleProperty(Label.StylePropertyFont, notoSansBold12),
                 }),
 
                 // Label Key

@@ -7,6 +7,7 @@ using Content.Goobstation.Server.Changeling.GameTicking.Rules;
 using Content.Goobstation.Server.Devil.GameTicking.Rules;
 using Content.Goobstation.Shared.Gangwars.Components;
 using Content.Goobstation.Server.Shadowling.Rules;
+using Content.Shared._Mini.Spy;
 using Content.Server.Administration.Managers;
 using Content.Server.Antag;
 using Content.Server.RPSX.GameTicking.Rules.Ratvar;
@@ -162,6 +163,23 @@ public sealed partial class GoobAdminVerbSystem
             Message = string.Join(": ", bloodBrotherName, Loc.GetString("admin-verb-make-blood-brother")),
         };
         args.Verbs.Add(bloodBrother);
+
+        // Spy
+        Verb spy = new()
+        {
+            Text = Loc.GetString("admin-verb-text-make-spy"),
+            Category = VerbCategory.Antag,
+            Icon = new SpriteSpecifier.Rsi(
+                new ResPath("/Textures/_ShitChap/Objects/Weapons/Nullrod/atheist.rsi"),
+                "icon"),
+            Act = () =>
+            {
+                _antag.ForceMakeAntag<SpyRuleComponent>(targetPlayer, "SpyRule");
+            },
+            Impact = LogImpact.High,
+            Message = Loc.GetString("admin-verb-make-spy"),
+        };
+        args.Verbs.Add(spy);
     }
 
     public bool AntagVerbAllowed(GetVerbsEvent<Verb> args, [NotNullWhen(true)] out ICommonSession? target)
