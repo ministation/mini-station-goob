@@ -26,6 +26,18 @@
         {
             "name": "miner_moving",
             "directions": 4
+        },
+        {
+            "name": "engineer_e",
+            "directions": 4
+        },
+        {
+            "name": "engineer_e_r",
+            "directions": 4
+        },
+        {
+            "name": "engineer_l",
+            "directions": 4
         }
     ]
 }
