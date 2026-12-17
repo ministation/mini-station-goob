@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq;
 using Content.Goobstation.Server.StationEvents.Components;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
@@ -14,18 +15,6 @@ namespace Content.Goobstation.Server.StationEvents.GameDirector;
 
 public sealed partial class GameDirectorSystem
 {
-    private int EstimateRoundstartPlayers(int connected)
-    {
-        var ready = 0;
-        foreach (var status in GameTicker.PlayerGameStatuses.Values)
-        {
-            if (status == PlayerGameStatus.ReadyToPlay)
-                ready++;
-        }
-
-        return ready > 0 ? ready + _event.PlayerCountBias : connected;
-    }
-
     private void PlanRoundstart(GameDirectorComponent scheduler, StoryPrototype story, int players)
     {
         scheduler.RoundstartPopulation = players;
@@ -36,7 +25,7 @@ public sealed partial class GameDirectorSystem
             return;
         }
 
-        var budget = MathF.Max(scheduler.ThreatPerPlayer * story.Threat * scale * players, scheduler.MinRoundstartThreat);
+        var budget = MathF.Max(scheduler.ThreatPerPlayer * StoryThreat(scheduler, story) * scale * players, scheduler.MinRoundstartThreat);
         var remaining = budget;
         var chosen = new List<EntProtoId>();
         var now = _timing.CurTime;
@@ -79,31 +68,32 @@ public sealed partial class GameDirectorSystem
 
     private void OnRulePlayerSpawning(RulePlayerSpawningEvent args)
     {
-        var players = args.PlayerPool.Count + _event.PlayerCountBias;
-        if (players <= 0)
+        var ready = args.PlayerPool.Count + _event.PlayerCountBias;
+        if (ready <= 0)
             return;
 
         var query = QueryActiveRules();
         while (query.MoveNext(out _, out _, out var scheduler, out _))
         {
-            if (scheduler.RoundstartPopulation <= 0)
+            var purchases = scheduler.Purchases
+                .Where(p => p.Roundstart && HasComp<AntagSelectionComponent>(p.Rule))
+                .ToList();
+
+            var total = purchases.Sum(p => p.Count);
+            var cap = Math.Max(1, (int) MathF.Floor(ready * scheduler.MaxRoundstartAntagShare));
+            if (total <= cap)
                 continue;
 
-            var scale = (float) players / scheduler.RoundstartPopulation;
-            scheduler.RoundstartPopulation = players;
-
-            foreach (var purchase in scheduler.Purchases)
+            var scale = (float) cap / total;
+            foreach (var purchase in purchases)
             {
-                if (!purchase.Roundstart || !TryComp<AntagSelectionComponent>(purchase.Rule, out var selection))
-                    continue;
-
                 var count = Math.Clamp((int) MathF.Round(purchase.Count * scale), purchase.MinCount, purchase.MaxCount);
                 if (count == purchase.Count)
                     continue;
 
-                ApplyAntagCount((purchase.Rule, selection), count);
+                ApplyAntagCount((purchase.Rule, Comp<AntagSelectionComponent>(purchase.Rule)), count);
                 RoundstartAntagsSelectedTotal.WithLabels(purchase.Proto).Set(count);
-                LogMessage($"Roundstart antag {purchase.Proto} adjusted from x{purchase.Count} to x{count} for {players} ready players", false);
+                LogMessage($"Roundstart antag {purchase.Proto} capped from x{purchase.Count} to x{count} for {ready} ready players", false);
                 purchase.Count = count;
             }
         }

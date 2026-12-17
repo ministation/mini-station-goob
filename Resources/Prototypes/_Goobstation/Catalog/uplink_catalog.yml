@@ -2036,7 +2036,7 @@
   id: UplinkModsuitModuleArmorBooster
   productEntity: ModsuitModuleArmorBooster
   cost:
-    Telecrystal: 8 # Mini: goob/5, was 40
+    Telecrystal: 4 # Mini: goob/5, was 20
   categories:
   - UplinkWearables
 
@@ -2044,7 +2044,7 @@
   id: UplinkModsuitModuleEnergyShield
   productEntity: ModsuitModuleEnergyShield
   cost:
-    Telecrystal: 8 # Mini: goob/5, was 40
+    Telecrystal: 4 # Mini: goob/5, was 20
   categories:
   - UplinkWearables
 
@@ -2052,7 +2052,7 @@
   id: UplinkModsuitModuleNoSlip
   productEntity: ModsuitModuleNoSlip
   cost:
-    Telecrystal: 3 # Mini: goob/5, was 15
+    Telecrystal: 2 # Mini: goob/5, was 10
   categories:
   - UplinkWearables
 
@@ -2060,7 +2060,7 @@
   id: UplinkModsuitModulePlateCompression
   productEntity: ModsuitModulePlateCompression
   cost:
-    Telecrystal: 2 # Mini: goob/5, was 10
+    Telecrystal: 1 # Mini: goob/5, was 5
   categories:
   - UplinkWearables
 
@@ -2068,7 +2068,7 @@
   id: UplinkModsuitModuleChameleon
   productEntity: ModsuitModuleChameleon
   cost:
-    Telecrystal: 2 # Mini: goob/5, was 10
+    Telecrystal: 1 # Mini: goob/5, was 5
   categories:
   - UplinkWearables
 
@@ -2076,7 +2076,7 @@
   id: UplinkModsuitModuleEmpPulse
   productEntity: ModsuitModuleEmpPulse
   cost:
-    Telecrystal: 7 # Mini: goob/5, was 35
+    Telecrystal: 5 # Mini: goob/5, was 25
   categories:
   - UplinkWearables
 
@@ -2084,7 +2084,7 @@
   id: UplinkModsuitModuleCloak
   productEntity: ModsuitModuleCloak
   cost:
-    Telecrystal: 8 # Mini: goob/5, was 40
+    Telecrystal: 5 # Mini: goob/5, was 25
   categories:
   - UplinkWearables
 
@@ -2092,7 +2092,7 @@
   id: UplinkModsuitModuleAdrenalineBoost
   productEntity: ModsuitModuleAdrenalineBoost
   cost:
-    Telecrystal: 7 # Mini: goob/5, was 35
+    Telecrystal: 5 # Mini: goob/5, was 25
   categories:
   - UplinkWearables
 
@@ -2108,7 +2108,7 @@
   id: UplinkModsuitModuleInfiltrator
   productEntity: ModsuitModuleInfiltrator
   cost:
-    Telecrystal: 3 # Mini: goob/5, was 15
+    Telecrystal: 1 # Mini: goob/5, was 5
   categories:
   - UplinkWearables
 
@@ -2116,7 +2116,7 @@
   id: UplinkModsuitModulePowerKick
   productEntity: ModsuitModulePowerKick
   cost:
-    Telecrystal: 6 # Mini: goob/5, was 30
+    Telecrystal: 4 # Mini: goob/5, was 20
   categories:
   - UplinkWearables
 
@@ -2124,7 +2124,7 @@
   id: UplinkModsuitModuleMedbeam
   productEntity: ModsuitModuleMedbeam
   cost:
-    Telecrystal: 24 # Mini: goob/5, was 120
+    Telecrystal: 20 # Mini: goob/5, was 100
   categories:
   - UplinkWearables
 
@@ -2132,7 +2132,7 @@
   id: UplinkModsuitModuleJetpack
   productEntity: ModsuitModuleJetpack
   cost:
-    Telecrystal: 2 # Mini: goob/5, was 10
+    Telecrystal: 1 # Mini: goob/5, was 5
   categories:
   - UplinkWearables
 
@@ -2140,7 +2140,7 @@
   id: UplinkModsuitModuleJetpackAdvanced
   productEntity: ModsuitModuleJetpackAdvanced
   cost:
-    Telecrystal: 3 # Mini: goob/5, was 15
+    Telecrystal: 2 # Mini: goob/5, was 10
   categories:
   - UplinkWearables
 
@@ -2172,7 +2172,7 @@
   id: UplinkModsuitModuleEmpShieldAdvanced
   productEntity: ModsuitModuleEmpShieldAdvanced
   cost:
-    Telecrystal: 3 # Mini: goob/5, was 15
+    Telecrystal: 2 # Mini: goob/5, was 10
   categories:
   - UplinkWearables
 
@@ -2204,7 +2204,7 @@
   id: UplinkModsuitModuleNightVisor
   productEntity: ModsuitModuleNightVisor
   cost:
-    Telecrystal: 2 # Mini: goob/5, was 10
+    Telecrystal: 1 # Mini: goob/5, was 5
   categories:
   - UplinkWearables
 
@@ -2212,7 +2212,7 @@
   id: UplinkModsuitModuleThermalVisor
   productEntity: ModsuitModuleThermalVisor
   cost:
-    Telecrystal: 3 # Mini: goob/5, was 15
+    Telecrystal: 2 # Mini: goob/5, was 10
   categories:
   - UplinkWearables
 
@@ -2228,7 +2228,7 @@
   id: UplinkModsuitModuleJumpJet
   productEntity: ModsuitModuleJumpJet
   cost:
-    Telecrystal: 2 # Mini: goob/5, was 10
+    Telecrystal: 1 # Mini: goob/5, was 5
   categories:
   - UplinkWearables
 
@@ -2236,7 +2236,7 @@
   id: UplinkModsuitSyndicate
   productEntity: ClothingModsuitSyndicateFilled
   cost:
-    Telecrystal: 12 # Mini: goob/5, was 60
+    Telecrystal: 11 # Mini: goob/5, was 55
   categories:
   - UplinkWearables
   conditions:
@@ -2249,7 +2249,7 @@
   id: UplinkModsuitSyndicateElite
   productEntity: ClothingModsuitSyndicateEliteFilled
   cost:
-    Telecrystal: 18 # Mini: goob/5, was 90
+    Telecrystal: 16 # Mini: goob/5, was 80
   categories:
   - UplinkWearables
   conditions:

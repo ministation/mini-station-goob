@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Goob Station Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Goobstation.Server.Devil.Contract;
 using Content.Goobstation.Shared.Slasher.Components;
 using Content.Goobstation.Shared.Slasher;
@@ -5,6 +9,7 @@ using Content.Goobstation.Shared.Slasher.Objectives;
 using Content.Goobstation.Shared.Slasher.Systems;
 using Content.Server.AlertLevel;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Audio;
 using Content.Server.Chat.Systems;
 using Content.Server.Ghost;
 using Content.Server.Light.EntitySystems;
@@ -24,6 +29,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
 using Content.Shared.Weather;
+using Content.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -59,6 +65,7 @@ public sealed partial class SlasherSoulStealSystem : EntitySystem
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private StationSystem _stationSystem = default!;
     [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private ServerGlobalSoundSystem _globalSound = default!;
     [Dependency] private AlertLevelSystem _alertLevel = default!;
     [Dependency] private SharedWeatherSystem _weather = default!;
     [Dependency] private IPrototypeManager _protoMan = default!;
@@ -259,7 +266,7 @@ public sealed partial class SlasherSoulStealSystem : EntitySystem
                     announcementSound: null,
                     colorOverride: Color.Red);
 
-                _audio.PlayGlobal(comp.AscendanceSound, _stationSystem.GetInOwningStation(station.Value), true);
+                _globalSound.DispatchEventMusic(_stationSystem.GetInOwningStation(station.Value), comp.AscendanceSound, StationEventMusicType.SlasherAscendance);
             }
         }
 
