@@ -9,6 +9,7 @@ using Content.Shared.Gravity;
 using Content.Shared.Physics;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Projectiles;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -42,6 +43,7 @@ namespace Content.Shared.Throwing
             SubscribeLocalEvent<ThrownItemComponent, PreventCollideEvent>(PreventCollision);
             SubscribeLocalEvent<ThrownItemComponent, ThrowEvent>(ThrowItem);
             SubscribeLocalEvent<EntityTerminatingEvent>(OnThrowerTerminating); // Goob - don't network a thrower that is being deleted
+            SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization); // Goob - don't serialize a thrower the save skips
 
             SubscribeLocalEvent<PullStartedMessage>(HandlePullStarted);
         }
@@ -128,6 +130,59 @@ namespace Content.Shared.Throwing
                 predicted.Thrower = null;
                 Dirty(uid, predicted);
             }
+        }
+
+        // Goob - a thrown item must not keep a reference to a thrower that the save skips, otherwise
+        // entity_serializer logs "Encountered a reference to a missing entity" and writes "invalid".
+        // Non-savable entities (player mobs and ghosts use "save: false") are skipped by map saving.
+        private void OnBeforeSerialization(BeforeSerializationEvent ev)
+        {
+            var query = EntityQueryEnumerator<ThrownItemComponent>();
+            while (query.MoveNext(out var uid, out var thrown))
+            {
+                if (thrown.Thrower is not { } thrower ||
+                    !IsSaved(uid, ev.Entities) ||
+                    IsSaved(thrower, ev.Entities))
+                    continue;
+
+                thrown.Thrower = null;
+                Dirty(uid, thrown);
+            }
+
+            var predictedQuery = EntityQueryEnumerator<PredictedThrownItemComponent>();
+            while (predictedQuery.MoveNext(out var uid, out var predicted))
+            {
+                if (predicted.Thrower is not { } thrower ||
+                    !IsSaved(uid, ev.Entities) ||
+                    IsSaved(thrower, ev.Entities))
+                    continue;
+
+                predicted.Thrower = null;
+                Dirty(uid, predicted);
+            }
+        }
+
+        /// <summary>
+        /// Whether the entity will be written by the current save: it is savable and is one of the save
+        /// roots or one of their transform children.
+        /// </summary>
+        private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+        {
+            while (uid.IsValid())
+            {
+                if (!TryComp(uid, out MetaDataComponent? meta) || meta.EntityPrototype?.MapSavable == false)
+                    return false;
+
+                if (roots.Contains(uid))
+                    return true;
+
+                if (!TryComp(uid, out TransformComponent? xform))
+                    return false;
+
+                uid = xform.ParentUid;
+            }
+
+            return false;
         }
 
         public void StopThrow(EntityUid uid, ThrownItemComponent thrownItemComponent)
