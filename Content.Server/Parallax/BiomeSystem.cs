@@ -23,6 +23,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Console;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
@@ -92,6 +93,7 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
         Subs.CVar(_configManager, CVars.NetMaxUpdateRange, SetLoadRange, true);
         InitializeCommands();
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(ProtoReload);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
     }
 
     private void ProtoReload(PrototypesReloadedEventArgs obj)
@@ -1014,6 +1016,68 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
         {
             component.ModifiedTiles[chunk] = modified;
         }
+    }
+
+    #endregion
+
+    #region Save
+
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = AllEntityQuery<BiomeComponent>();
+        while (query.MoveNext(out var uid, out var biome))
+        {
+            if (!IsSaved(uid, ev.Entities))
+                continue;
+
+            foreach (var (chunk, loadedEntities) in biome.LoadedEntities)
+            {
+                List<EntityUid>? toRemove = null;
+
+                foreach (var (ent, tile) in loadedEntities)
+                {
+                    if (IsSaved(ent, ev.Entities))
+                        continue;
+
+                    // Entries this save will not write must be dropped: deleted EntityUids
+                    // serialize as "invalid", and two of them in the same chunk fail the save
+                    // with a duplicate YAML mapping key.
+                    // Mark the tile as modified just like UnloadChunk does for deleted entities.
+                    biome.ModifiedTiles.GetOrNew(chunk).Add(tile);
+                    toRemove ??= new List<EntityUid>();
+                    toRemove.Add(ent);
+                }
+
+                if (toRemove == null)
+                    continue;
+
+                foreach (var ent in toRemove)
+                    loadedEntities.Remove(ent);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="uid"/> will be written by the current save: it is savable and is one
+    /// of the save roots or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) || meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     #endregion
