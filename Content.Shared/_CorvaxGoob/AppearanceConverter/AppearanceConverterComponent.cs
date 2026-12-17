@@ -116,8 +116,8 @@ public struct TransformProfile
 /// <summary>
 /// Кусок от <see cref="TransformProfile"/>, содержащий в себе только ту часть, которая передаётся в интерфейс игрока.
 /// </summary>
-[Serializable, NetSerializable]
-public struct AppearanceConverterVisualTransformProfile
+[Serializable, NetSerializable, DataRecord]
+public partial struct AppearanceConverterVisualTransformProfile
 {
     public string Name;
 

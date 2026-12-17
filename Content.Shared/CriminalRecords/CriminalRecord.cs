@@ -42,5 +42,5 @@ public sealed partial record CriminalRecord
 /// <summary>
 /// A line of criminal activity and the time it was added at.
 /// </summary>
-[Serializable, NetSerializable]
-public record struct CrimeHistory(TimeSpan AddTime, string Crime, string? InitiatorName, string? Articles = null, int? Duration = null, SecurityStatus? Status = null); // CorvaxGoob-SecurityFeatures
+[Serializable, NetSerializable, DataRecord]
+public partial record struct CrimeHistory(TimeSpan AddTime, string Crime, string? InitiatorName, string? Articles = null, int? Duration = null, SecurityStatus? Status = null); // CorvaxGoob-SecurityFeatures
