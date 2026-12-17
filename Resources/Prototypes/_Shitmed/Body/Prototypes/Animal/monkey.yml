@@ -12,7 +12,7 @@
       organs:
         brain: OrganAnimalBrain
         eyes: OrganAnimalEyes
-        tongue: OrganHumanTongue
+        tongue: OrganAnimalTongue
     chest:
       part: ChestMonkey
       connections:
