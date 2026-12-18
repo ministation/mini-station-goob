@@ -211,7 +211,8 @@ public partial class TraumaSystem
     /// </summary>
     public void UpdateBodyBoneAlert(EntityUid body, BodyComponent? bodyComp = null)
     {
-        if (!Resolve(body, ref bodyComp))
+        // BodyComponent may already be gone when the body's parts are removed.
+        if (!Resolve(body, ref bodyComp, false))
             return;
 
         bool hasBrokenBones = false;
