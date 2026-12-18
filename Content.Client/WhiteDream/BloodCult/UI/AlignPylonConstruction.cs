@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Shared.WhiteDream.BloodCult.Components;
 using Robust.Client.Placement;
 using Robust.Client.Placement.Modes;
@@ -14,7 +14,7 @@ public sealed class AlignPylonConstruction : SnapgridCenter
 
     private const float PylonLookupRange = 10;
 
-    public AlignPylonConstruction(PlacementManager pMan) : base(pMan)
+    public AlignPylonConstruction(PlacementSystem pMan) : base(pMan)
     {
         IoCManager.InjectDependencies(this);
         _lookup = _entityManager.System<EntityLookupSystem>();

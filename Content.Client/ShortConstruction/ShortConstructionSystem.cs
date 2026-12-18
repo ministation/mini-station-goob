@@ -1,4 +1,4 @@
-﻿using Content.Client.Construction;
+using Content.Client.Construction;
 // using Content.Client.WhiteDream.BloodCult.UI;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared._White.RadialSelector;
@@ -13,7 +13,7 @@ namespace Content.Client.ShortConstruction;
 public sealed class ShortConstructionSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly IPlacementManager _placement = default!;
+    [Dependency] private readonly PlacementSystem _placement = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
     [Dependency] private readonly ConstructionSystem _construction = default!;

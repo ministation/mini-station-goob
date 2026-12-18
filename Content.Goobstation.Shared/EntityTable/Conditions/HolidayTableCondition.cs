@@ -2,32 +2,38 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-using System.Linq;
-using Content.Server.Holiday;
 using Content.Shared.EntityTable.EntitySelectors;
-using Content.Shared.GameTicking;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.EntityTable.Conditions;
 
 /// <summary>
-/// Condition that passes only if the current round time falls between the minimum and maximum time values.
+/// Raised to ask whether a holiday is currently active. Handled on the server.
+/// </summary>
+[ByRefEvent]
+public record struct HolidayCheckEvent(string Holiday)
+{
+    public bool IsHoliday;
+}
+
+/// <summary>
+/// Condition that passes only if one of the listed holidays is currently active.
 /// </summary>
 public sealed partial class HolidayTableCondition : EntityTableCondition
 {
     [DataField]
-    public List<ProtoId<HolidayPrototype>> Holidays = [];
+    public List<string> Holidays = [];
 
     protected override bool EvaluateImplementation(EntityTableSelector root,
         IEntityManager entMan,
         IPrototypeManager proto,
         EntityTableContext ctx)
     {
-        var holidaySys = entMan.System<HolidaySystem>();
-
         foreach (var holiday in Holidays)
         {
-            if (holidaySys.IsCurrentlyHoliday(holiday.Id))
+            var ev = new HolidayCheckEvent(holiday);
+            entMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
+            if (ev.IsHoliday)
                 return true;
         }
 

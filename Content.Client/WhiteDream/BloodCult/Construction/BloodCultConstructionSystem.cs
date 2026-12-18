@@ -12,7 +12,7 @@ public sealed class BloodCultConstructionSystem : EntitySystem
 {
     [Dependency] private readonly ConstructionSystem _construction = default!;
     [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly IPlacementManager _placement = default!;
+    [Dependency] private readonly PlacementSystem _placement = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
     public override void Initialize()
