@@ -138,7 +138,7 @@ public sealed class ClumsySystem : EntitySystem
         _audio.PlayPredicted(ent.Comp.GunShootFailSound, ent, ent);
         _audio.PlayPredicted(ent.Comp.ClumsySound, ent, ent);
 
-        _popup.PopupClient(Loc.GetString(ent.Comp.GunFailedMessage), ent, ent); // Trauma - PopupClient
+        _popup.PopupClient(Loc.GetString(ent.Comp.GunFailedMessage, ("gun", args.Gun)), ent, ent); // Trauma - PopupClient
         args.Cancel();
     }
 
