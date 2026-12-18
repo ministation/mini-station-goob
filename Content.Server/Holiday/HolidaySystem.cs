@@ -4,6 +4,7 @@ using System.Linq;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
 using Content.Shared.CCVar;
+using Content.Shared.EntityTable.Conditions;
 using Content.Shared.Holiday;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
@@ -28,6 +29,7 @@ namespace Content.Server.Holiday
             Subs.CVar(_configManager, CCVars.HolidaysEnabled, OnHolidaysEnableChange);
             SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
             SubscribeLocalEvent<HolidayVisualsComponent, ComponentInit>(OnVisualsInit);
+            SubscribeLocalEvent<HolidayCheckEvent>(OnHolidayCheck);
         }
 
         public void RefreshCurrentHolidays()
@@ -80,6 +82,11 @@ namespace Content.Server.Holiday
                 return false;
 
             return _currentHolidays.Contains(prototype);
+        }
+
+        private void OnHolidayCheck(ref HolidayCheckEvent args)
+        {
+            args.IsHoliday = IsCurrentlyHoliday(args.Holiday);
         }
 
         private void OnHolidaysEnableChange(bool enabled)

@@ -1,4 +1,8 @@
-﻿using System.Linq;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Linq;
 using Content.Shared.WhiteDream.BloodCult.Components;
 using Robust.Client.Placement;
 using Robust.Client.Placement.Modes;
@@ -14,7 +18,7 @@ public sealed class AlignPylonConstruction : SnapgridCenter
 
     private const float PylonLookupRange = 10;
 
-    public AlignPylonConstruction(PlacementManager pMan) : base(pMan)
+    public AlignPylonConstruction(PlacementSystem pMan) : base(pMan)
     {
         IoCManager.InjectDependencies(this);
         _lookup = _entityManager.System<EntityLookupSystem>();
