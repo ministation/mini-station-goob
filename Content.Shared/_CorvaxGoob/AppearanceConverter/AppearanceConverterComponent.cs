@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Chat.TypingIndicator;
 using Content.Shared.DisplacementMap;
@@ -116,8 +120,8 @@ public struct TransformProfile
 /// <summary>
 /// Кусок от <see cref="TransformProfile"/>, содержащий в себе только ту часть, которая передаётся в интерфейс игрока.
 /// </summary>
-[Serializable, NetSerializable]
-public struct AppearanceConverterVisualTransformProfile
+[Serializable, NetSerializable, DataRecord]
+public partial struct AppearanceConverterVisualTransformProfile
 {
     public string Name;
 
