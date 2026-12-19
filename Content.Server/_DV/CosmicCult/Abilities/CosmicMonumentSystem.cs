@@ -57,9 +57,9 @@ public sealed class CosmicMonumentSystem : EntitySystem
 
         cult.Comp.MonumentPlaced = true;
         var leadQuery = EntityQueryEnumerator<CosmicCultLeadComponent>(); // If there are ever multiple leaders for some reason, they all use the action once it's used.
-        while (leadQuery.MoveNext(out var lead, out var leadComp))
+        while (leadQuery.MoveNext(out _, out var leadComp))
         {
-            _actions.RemoveAction(lead, leadComp.CosmicMonumentPlaceActionEntity);
+            _actions.RemoveAction(leadComp.CosmicMonumentPlaceActionEntity);
         }
 
         Spawn(MonumentCollider, pos);
@@ -77,9 +77,9 @@ public sealed class CosmicMonumentSystem : EntitySystem
         args.Handled = true;
         cult.Comp.MonumentMoved = true;
         var leadQuery = EntityQueryEnumerator<CosmicCultLeadComponent>(); // If there are ever multiple leaders for some reason, they all use the action once it's used.
-        while (leadQuery.MoveNext(out var lead, out var leadComp))
+        while (leadQuery.MoveNext(out _, out var leadComp))
         {
-            _actions.RemoveAction(lead, leadComp.CosmicMonumentMoveActionEntity);
+            _actions.RemoveAction(leadComp.CosmicMonumentMoveActionEntity);
         }
 
         //delete all old monument colliders for 100% safety
