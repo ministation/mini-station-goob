@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from CEV-Eris at commit https://github.com/discordia-space/CEV-Eris/commit/14517938186858388656a6aee14bf47af9e9649f - then modified by brainfood1183 (github); docking revision for Mini Station (DeepSeek), 2026: closed art adapted from Standard/centcomm and Glass/centcomm closed sprites (Made for Space Station 14 server tgstation), full RSI frames rebuilt for Mini Station; straight frame rails, recessed panels and two docking arrows, original open frame.",
+  "copyright": "Taken from CEV-Eris at commit https://github.com/discordia-space/CEV-Eris/commit/14517938186858388656a6aee14bf47af9e9649f - then modified by brainfood1183 (github); docking revision for Mini Station (DeepSeek), 2026: closed art adapted from Standard/centcomm and Glass/centcomm closed sprites (Made for Space Station 14 server tgstation), full RSI frames rebuilt for Mini Station; straight frame rails, recessed panels and two docking arrows, rectangular opening with two sliding leaves.",
   "size": {
     "x": 32,
     "y": 32
