@@ -4,6 +4,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -108,7 +109,8 @@ def build_payload(date_str: str, pr_url: str, author: str, entries: list, role_i
 
 def find_media_url(body: str):
     for url in IMAGE_RE.findall(body or ""):
-        if "img.shields.io" in url:
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+        if host == "img.shields.io":
             continue
         return url
     return None
