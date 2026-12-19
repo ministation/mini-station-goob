@@ -8,6 +8,11 @@
   description: It looks so much like jelly. I wonder what it tastes like?
   components:
   - type: VentCrawler # goobstation - Ventcrawl
+  - type: Jiggle # Goobstation
+    stiffness: 150
+    damping: 4
+    inertia: 6
+    drag: 0.3
   - type: Sprite
     drawdepth: Mobs
     sprite: Mobs/Aliens/slimes.rsi
@@ -162,10 +167,17 @@
   id: MobAdultSlimesBlue
   parent: MobAdultSlimes
   components:
+  - type: Sprite
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: blue_adult_slime
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: aslime-mischievous
   - type: DamageStateVisuals
     states:
       Alive:
         Base: blue_adult_slime
+        BaseUnshaded: aslime-mischievous
       Dead:
         Base: blue_adult_slime_dead
 
@@ -175,6 +187,12 @@
   id: MobAdultSlimesBlueAngry
   suffix: Angry
   components:
+    - type: Sprite
+      layers:
+      - map: [ "enum.DamageStateVisualLayers.Base" ]
+        state: blue_adult_slime
+      - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+        state: aslime-angry
     - type: NpcFactionMember
       factions:
         - SimpleHostile
@@ -185,6 +203,13 @@
       - MindRoleGhostRoleTeamAntagonist
       raffle:
         settings: short
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: blue_adult_slime
+          BaseUnshaded: aslime-angry
+        Dead:
+          Base: blue_adult_slime_dead
 # Mini-start
     - type: GhostPanelAntagonistMarker
       name: ghost-panel-antagonist-slime-name
@@ -201,10 +226,13 @@
       layers:
       - map: [ "enum.DamageStateVisualLayers.Base" ]
         state: green_adult_slime
+      - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+        state: aslime-mischievous
     - type: DamageStateVisuals
       states:
         Alive:
           Base: green_adult_slime
+          BaseUnshaded: aslime-mischievous
         Dead:
           Base: green_adult_slime_dead
     - type: MeleeWeapon
@@ -221,6 +249,12 @@
   id: MobAdultSlimesGreenAngry
   suffix: Angry
   components:
+    - type: Sprite
+      layers:
+      - map: [ "enum.DamageStateVisualLayers.Base" ]
+        state: green_adult_slime
+      - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+        state: aslime-angry
     - type: NpcFactionMember
       factions:
         - SimpleHostile
@@ -231,6 +265,13 @@
       - MindRoleGhostRoleTeamAntagonist
       raffle:
         settings: short
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: green_adult_slime
+          BaseUnshaded: aslime-angry
+        Dead:
+          Base: green_adult_slime_dead
 # Mini-start
     - type: GhostPanelAntagonistMarker
       name: ghost-panel-antagonist-slime-name
@@ -247,10 +288,13 @@
       layers:
       - map: [ "enum.DamageStateVisualLayers.Base" ]
         state: yellow_adult_slime
+      - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+        state: aslime-mischievous
     - type: DamageStateVisuals
       states:
         Alive:
           Base: yellow_adult_slime
+          BaseUnshaded: aslime-mischievous
         Dead:
           Base: yellow_adult_slime_dead
     - type: MeleeWeapon
@@ -266,6 +310,12 @@
   id: MobAdultSlimesYellowAngry
   suffix: Angry
   components:
+    - type: Sprite
+      layers:
+      - map: [ "enum.DamageStateVisualLayers.Base" ]
+        state: yellow_adult_slime
+      - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+        state: aslime-angry
     - type: NpcFactionMember
       factions:
         - SimpleHostile
@@ -276,6 +326,13 @@
       - MindRoleGhostRoleTeamAntagonist
       raffle:
         settings: short
+    - type: DamageStateVisuals
+      states:
+        Alive:
+          Base: yellow_adult_slime
+          BaseUnshaded: aslime-angry
+        Dead:
+          Base: yellow_adult_slime_dead
 # Mini-start
     - type: GhostPanelAntagonistMarker
       name: ghost-panel-antagonist-slime-name
