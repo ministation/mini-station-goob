@@ -28,9 +28,9 @@ public sealed class ShopWindow : DefaultWindow
         _pets = pets;
 
         Title = Loc.GetString("shop-window-title");
-        MinSize = new Vector2(1000, 650);
+        MinSize = new Vector2(1000, 560);
         MaxSize = new Vector2(1000, float.PositiveInfinity);
-        SetSize = new Vector2(1000, 700);
+        SetSize = new Vector2(1000, 580);
 
         var ghostWindow = ghost.CreateEmbeddedWindow();
         var petWindow = pets.CreateEmbeddedWindow();

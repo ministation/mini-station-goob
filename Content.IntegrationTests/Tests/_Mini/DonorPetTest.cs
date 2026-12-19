@@ -77,6 +77,7 @@ public sealed class DonorPetTest
         var previews = 0;
         var requirementLabels = 0;
         var hiddenRequirements = 0;
+        var horizontalScroll = false;
         await client.WaitAssertion(() =>
         {
             var prototypes = client.ProtoMan;
@@ -92,6 +93,8 @@ public sealed class DonorPetTest
             window.UpdateState(new DonorPetState(3, null, entries));
 
             previews = CountPrototypeViews(window.Contents);
+            horizontalScroll = FindControl<ScrollContainer>(window.Contents) is
+                { HScrollEnabled: true, VScrollEnabled: false };
             var requirementTexts = choices
                 .Select(choice => Loc.GetString("donor-pet-requires",
                     ("tier", Loc.GetString($"donor-pet-tier-{choice.Tier}"))))
@@ -102,6 +105,7 @@ public sealed class DonorPetTest
             requirementLabels = requirements.Count;
             hiddenRequirements = requirements.Count(label => label.Modulate.A == 0f);
             Assert.That(window.MinSize.X, Is.LessThan(1100), "окно не должно растягиваться на весь экран");
+            Assert.That(window.MinSize.Y, Is.LessThan(700), "окно не должно быть слишком высоким");
         });
 
         await pair.CleanReturnAsync();
@@ -109,6 +113,40 @@ public sealed class DonorPetTest
         Assert.That(previews, Is.EqualTo(expected + 1), "у каждой карточки и у большого превью должен быть свой вид питомца");
         Assert.That(requirementLabels, Is.EqualTo(expected), "у каждой карточки должна быть строка требуемого уровня поддержки");
         Assert.That(hiddenRequirements, Is.EqualTo(expected), "требование уровня должно быть скрыто до наведения на карточку");
+        Assert.That(horizontalScroll, Is.True, "карточки питомцев должны листаться по горизонтали");
+    }
+
+    [Test]
+    public async Task LobbyPetCardsAreAnimated()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var system = client.System<DonorPetUiSystem>();
+
+        var views = 0;
+        var animated = 0;
+        var enlarged = 0;
+        await client.WaitAssertion(() =>
+        {
+            var prototypes = client.ProtoMan;
+            var choices = prototypes.EnumeratePrototypes<DonorPetPrototype>()
+                .OrderBy(choice => choice.Order)
+                .ThenBy(choice => choice.ID)
+                .ToList();
+            var entries = choices.Select(choice => new DonorPetEntry(choice.ID, choice.Tier, true, false)).ToList();
+
+            using var window = new DonorPetWindow(system, prototypes);
+            window.UpdateState(new DonorPetState(3, null, entries));
+            window.OpenCentered();
+            CollectPetViews(window.Contents, ref views, ref animated, ref enlarged);
+            window.Close();
+        });
+
+        await pair.CleanReturnAsync();
+
+        Assert.That(views, Is.GreaterThan(0), "в окне питомцев должны быть превью");
+        Assert.That(enlarged, Is.EqualTo(views), "спрайты питомцев должны заполнять карточку и превью");
+        Assert.That(animated, Is.EqualTo(views), "карточки и превью питомцев должны проигрывать анимацию движения");
     }
 
     [Test]
@@ -220,6 +258,24 @@ public sealed class DonorPetTest
         return count;
     }
 
+    private static void CollectPetViews(Control control, ref int views, ref int animated, ref int enlarged)
+    {
+        if (control is AnimatedPetView view)
+        {
+            views++;
+            if (view.Stretch == SpriteView.StretchMode.Fill)
+                enlarged++;
+            if (view.Entity is { } entity
+                && entity.Comp1.LayerData.Any(layer => layer.State == "moving" || layer.State == "snake-moving"))
+            {
+                animated++;
+            }
+        }
+
+        foreach (var child in control.Children)
+            CollectPetViews(child, ref views, ref animated, ref enlarged);
+    }
+
     private static void CollectLabels(Control control, List<Label> labels)
     {
         if (control is Label label)
@@ -246,6 +302,8 @@ public sealed class DonorPetTest
             var tabContainer = FindControl<TabContainer>(window.Contents);
             tabs = tabContainer?.ChildCount ?? -1;
             previews = CountPrototypeViews(window.Contents);
+            Assert.That(window.MinSize.Y, Is.LessThan(700), "окно магазина не должно быть слишком высоким");
+            Assert.That(window.SetSize.Y, Is.LessThan(700), "окно магазина не должно быть слишком высоким");
         });
 
         await pair.CleanReturnAsync();
