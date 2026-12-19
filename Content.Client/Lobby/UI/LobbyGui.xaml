@@ -71,6 +71,7 @@
                                 <Label Name="StartTime" MaxWidth="250" Access="Public" Align="Center" FontColorOverride="{x:Static maths:Color.DarkGray}" StyleClasses="LabelBig" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </controls:StripeBack>
                             <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public" Visible="True" Margin="0 0 0 2"/>
+                            <Button Name="NewPlayerGuide" Access="Public" StyleClasses="ButtonColorGreen" Text="{Loc 'ui-lobby-new-player-guide-button'}" HorizontalAlignment="Stretch" MinSize="250 48" MaxSize="280 48"/>
                             <Button Name="ReadyButton" Access="Public" ToggleMode="True" Text="{Loc 'ui-lobby-ready-up-button'}" HorizontalAlignment="Stretch" MinSize="250 48" MaxSize="280 48"/>
                             <!-- Manifest (pre-round) / Observe (in-round): same fixed slot, only one visible -->
                             <BoxContainer Orientation="Vertical" MinSize="250 48" MaxSize="280 48" HorizontalExpand="True" HorizontalAlignment="Stretch">
