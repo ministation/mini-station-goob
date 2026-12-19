@@ -2,6 +2,9 @@
 //
 // SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Content.Client.Resources;
 using Content.Shared._Mini.CustomGhost;
@@ -22,15 +25,20 @@ namespace Content.Client._Mini.CustomGhost;
 public sealed class GhostShopWindow : DefaultWindow
 {
     private static readonly Color WindowBackgroundColor = Color.FromHex("#0e0c14");
-    private static readonly Color HeroPanelColor = Color.FromHex("#1a1622").WithAlpha(0.9f);
+    private static readonly Color HeroPanelColor = Color.FromHex("#1a1622").WithAlpha(0.95f);
     private static readonly Color AccentColor = Color.FromHex("#8c7da8");
     private static readonly Color SubtitleColor = Color.FromHex("#8b949e");
-    private static readonly Color CardBackgroundColor = Color.FromHex("#1e1a26").WithAlpha(0.8f);
-    private static readonly Color CardBorderColor = Color.Transparent;
-    private static readonly Color SelectedCardColor = Color.FromHex("#1e4d3a").WithAlpha(0.7f);
-    private static readonly Color SelectedBorderColor = Color.FromHex("#3fb950").WithAlpha(0.8f);
+    private static readonly Color CardBackgroundColor = Color.FromHex("#1e1a26").WithAlpha(0.9f);
+    private static readonly Color CardHoverColor = Color.FromHex("#262133").WithAlpha(0.95f);
+    private static readonly Color SelectedCardColor = Color.FromHex("#1e4d3a").WithAlpha(0.75f);
+    private static readonly Color SelectedBorderColor = Color.FromHex("#3fb950").WithAlpha(0.85f);
 
     private const string CoinIconPath = "/Textures/_Mini/Interface/Coin.png";
+
+    private const float CardWidth = 180f;
+    private const float CardIconHeight = 88f;
+    private const float PreviewIconHeight = 200f;
+    private const float PreviewPanelWidth = 290f;
 
     /// <summary>Иконка идущих часов для таймера тем за наигранное время.</summary>
     private static readonly SpriteSpecifier ClockIcon = new SpriteSpecifier.Rsi(
@@ -40,8 +48,19 @@ public sealed class GhostShopWindow : DefaultWindow
     private readonly Texture _coinTexture;
 
     private Label _balanceValueLabel = null!;
+    private Label _selectedLabel = null!;
     private Label _statusLabel = null!;
-    private BoxContainer _themeRow = null!;
+    private PanelContainer _previewIconHost = null!;
+    private Label _previewName = null!;
+    private RichTextLabel _previewDesc = null!;
+    private CenterContainer _previewActionHost = null!;
+    private BoxContainer _cardsRow = null!;
+    private ScrollContainer _scroll = null!;
+
+    private GhostShopStateEvent? _state;
+    private string? _previewThemeId;
+    private readonly List<ThemeCard> _cards = new();
+    private ThemeCard? _hoveredCard;
 
     /// <summary>Хэллоуинское наигранное время с сервера, секунды (синхронизируется каждым состоянием).</summary>
     private double _playtimeSeconds;
@@ -49,27 +68,34 @@ public sealed class GhostShopWindow : DefaultWindow
 
     /// <summary>Метка таймера в карточке темы за наигранное время -> сколько всего секунд нужно набрать.</summary>
     private readonly List<(Label Label, double RequiredSeconds)> _timerLabels = new();
+    private Label? _previewTimerLabel;
+    private double _previewTimerSeconds;
 
     public GhostShopWindow(GhostShopSystem system)
     {
         _system = system;
         _coinTexture = IoCManager.Resolve<IResourceCache>().GetTexture(CoinIconPath);
 
-        Title = "Магазин призраков";
-        MinSize = new Vector2(820, 500);
-        MaxSize = new Vector2(820, float.PositiveInfinity);
+        Title = Loc.GetString("ghost-shop-window-subtitle");
+        MinSize = new Vector2(820, 520);
+        MaxSize = new Vector2(1000, float.PositiveInfinity);
         SetSize = new Vector2(820, 560);
 
-        var root = new BoxContainer
+        var root = new HoverRoot
         {
             Orientation = LayoutOrientation.Vertical,
             SeparationOverride = 10,
-            Margin = new Thickness(16, 12)
+            Margin = new Thickness(16, 10),
+        };
+        root.OnFrame = args =>
+        {
+            UpdateHover();
+            UpdateTimers(args.DeltaSeconds);
         };
 
         var backdrop = new PanelContainer
         {
-            PanelOverride = new StyleBoxFlat { BackgroundColor = WindowBackgroundColor }
+            PanelOverride = new StyleBoxFlat { BackgroundColor = WindowBackgroundColor },
         };
         Contents.AddChild(backdrop);
         backdrop.AddChild(root);
@@ -80,24 +106,20 @@ public sealed class GhostShopWindow : DefaultWindow
         {
             Visible = false,
             Margin = new Thickness(4, 0, 0, 0),
-            Modulate = Color.FromHex("#f0883e")
+            Modulate = Color.FromHex("#f0883e"),
         };
         root.AddChild(_statusLabel);
 
-        _themeRow = new BoxContainer
+        var body = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 16
-        };
-        var themeScroll = new ScrollContainer
-        {
+            SeparationOverride = 14,
             VerticalExpand = true,
-            HorizontalExpand = true,
-            HScrollEnabled = true,
-            VScrollEnabled = false
         };
-        themeScroll.AddChild(_themeRow);
-        root.AddChild(themeScroll);
+        root.AddChild(body);
+
+        body.AddChild(BuildPreview());
+        body.AddChild(BuildCards());
     }
 
     protected override DragMode GetDragModeFor(Vector2 relativeMousePos)
@@ -110,6 +132,7 @@ public sealed class GhostShopWindow : DefaultWindow
 
     public void UpdateState(GhostShopStateEvent state)
     {
+        _state = state;
         _balanceValueLabel.Text = state.Balance.ToString();
 
         _statusLabel.Visible = !string.IsNullOrEmpty(state.Error);
@@ -119,30 +142,472 @@ public sealed class GhostShopWindow : DefaultWindow
         _playtimeSeconds = state.PlaytimeSeconds;
         _timerLabels.Clear();
 
-        _themeRow.RemoveAllChildren();
+        var selected = state.Themes.FirstOrDefault(theme => theme.Selected) ?? state.Themes.FirstOrDefault();
+        _selectedLabel.Text = selected != null
+            ? Loc.GetString("ghost-shop-selected", ("name", selected.Name))
+            : string.Empty;
+
+        _cards.Clear();
+        _hoveredCard = null;
+        _cardsRow.RemoveAllChildren();
         foreach (var entry in state.Themes)
+            _cardsRow.AddChild(CreateThemeCard(entry));
+
+        if (_previewThemeId == null || state.Themes.All(theme => theme.Id != _previewThemeId))
+            _previewThemeId = selected?.Id;
+
+        ShowPreview(_previewThemeId);
+    }
+
+    private Control BuildHero()
+    {
+        var panel = new PanelContainer
         {
-            _themeRow.AddChild(CreateThemeCard(entry));
+            PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = HeroPanelColor,
+                BorderColor = AccentColor.WithAlpha(0.25f),
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                ContentMarginLeftOverride = 20,
+                ContentMarginTopOverride = 12,
+                ContentMarginRightOverride = 20,
+                ContentMarginBottomOverride = 12,
+            },
+        };
+
+        var content = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+        };
+        panel.AddChild(content);
+
+        var titleRow = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            SeparationOverride = 16,
+        };
+        content.AddChild(titleRow);
+
+        titleRow.AddChild(new Label
+        {
+            Text = Loc.GetString("ghost-shop-window-subtitle"),
+            StyleClasses = { "LabelBig" },
+            Modulate = Color.White,
+            HorizontalExpand = true,
+        });
+
+        var balanceBox = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            SeparationOverride = 6,
+            VerticalAlignment = VAlignment.Center,
+        };
+        balanceBox.AddChild(new Label
+        {
+            Text = Loc.GetString("ghost-shop-balance-label"),
+            Modulate = SubtitleColor,
+        });
+
+        _balanceValueLabel = new Label
+        {
+            Modulate = AccentColor,
+        };
+        balanceBox.AddChild(_balanceValueLabel);
+
+        balanceBox.AddChild(new TextureRect
+        {
+            Texture = _coinTexture,
+            MinSize = new Vector2(16, 16),
+            MaxSize = new Vector2(16, 16),
+            TextureScale = new Vector2(0.3f, 0.3f),
+            VerticalAlignment = VAlignment.Center,
+        });
+        titleRow.AddChild(balanceBox);
+
+        content.AddChild(new Label
+        {
+            Text = Loc.GetString("ghost-shop-hero-subtitle"),
+            Modulate = SubtitleColor,
+        });
+
+        var selectedRow = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            Margin = new Thickness(0, 4, 0, 0),
+        };
+        content.AddChild(selectedRow);
+
+        _selectedLabel = new Label
+        {
+            Modulate = Color.White,
+            VerticalAlignment = VAlignment.Center,
+        };
+        selectedRow.AddChild(_selectedLabel);
+
+        return panel;
+    }
+
+    private Control BuildPreview()
+    {
+        var panel = new PanelContainer
+        {
+            MinSize = new Vector2(PreviewPanelWidth, 0),
+            MaxSize = new Vector2(PreviewPanelWidth, float.PositiveInfinity),
+            PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = CardBackgroundColor,
+                BorderColor = AccentColor.WithAlpha(0.3f),
+                BorderThickness = new Thickness(1),
+                ContentMarginLeftOverride = 16,
+                ContentMarginTopOverride = 16,
+                ContentMarginRightOverride = 16,
+                ContentMarginBottomOverride = 16,
+            },
+        };
+
+        var content = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            SeparationOverride = 8,
+        };
+        panel.AddChild(content);
+
+        _previewIconHost = CreateIconSlot(PreviewIconHeight);
+        content.AddChild(_previewIconHost);
+
+        _previewName = new Label
+        {
+            StyleClasses = { "LabelHeading" },
+            HorizontalAlignment = HAlignment.Center,
+            Modulate = Color.White,
+            ClipText = true,
+        };
+        content.AddChild(_previewName);
+
+        _previewDesc = new RichTextLabel
+        {
+            HorizontalAlignment = HAlignment.Center,
+            Modulate = SubtitleColor,
+            VerticalExpand = true,
+        };
+        content.AddChild(_previewDesc);
+
+        _previewActionHost = new CenterContainer();
+        content.AddChild(_previewActionHost);
+
+        return panel;
+    }
+
+    private Control BuildCards()
+    {
+        var panel = new PanelContainer
+        {
+            HorizontalExpand = true,
+            VerticalAlignment = VAlignment.Top,
+            PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = Color.FromHex("#121018").WithAlpha(0.55f),
+                BorderColor = AccentColor.WithAlpha(0.15f),
+                BorderThickness = new Thickness(1),
+                ContentMarginLeftOverride = 10,
+                ContentMarginTopOverride = 10,
+                ContentMarginRightOverride = 4,
+                ContentMarginBottomOverride = 8,
+            },
+        };
+
+        _scroll = new ScrollContainer
+        {
+            HorizontalExpand = true,
+            VerticalExpand = true,
+            ReturnMeasure = true,
+            HScrollEnabled = true,
+            VScrollEnabled = false,
+        };
+        panel.AddChild(_scroll);
+
+        _cardsRow = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            SeparationOverride = 10,
+            VerticalAlignment = VAlignment.Top,
+        };
+        _scroll.AddChild(_cardsRow);
+
+        return panel;
+    }
+
+    private static PanelContainer CreateIconSlot(float height)
+    {
+        return new PanelContainer
+        {
+            MinSize = new Vector2(0, height),
+            HorizontalAlignment = HAlignment.Stretch,
+            PanelOverride = new StyleBoxFlat { BackgroundColor = Color.Transparent },
+        };
+    }
+
+    private void SetIcon(PanelContainer slot, GhostThemeEntry entry)
+    {
+        slot.RemoveAllChildren();
+
+        var specifier = _system.GetIconSpecifier(entry.IconRsiPath, entry.IconRsiState);
+        if (specifier == null)
+        {
+            slot.AddChild(new Label
+            {
+                Text = "?",
+                Modulate = Color.White,
+                HorizontalAlignment = HAlignment.Center,
+                VerticalAlignment = VAlignment.Center,
+            });
+            return;
+        }
+
+        var icon = new AnimatedTextureRect
+        {
+            HorizontalAlignment = HAlignment.Stretch,
+            VerticalAlignment = VAlignment.Stretch,
+        };
+        icon.DisplayRect.Stretch = TextureRect.StretchMode.KeepAspectCentered;
+        icon.SetFromSpriteSpecifier(specifier);
+        slot.AddChild(icon);
+    }
+
+    /// <summary>Идущие часы (RSI-анимация 64 px), ужатые до размера строки кнопки.</summary>
+    private static Control CreateClockIcon()
+    {
+        var slot = new Control
+        {
+            MinSize = new Vector2(16, 16),
+            MaxSize = new Vector2(16, 16),
+            VerticalAlignment = VAlignment.Center,
+        };
+
+        var clock = new AnimatedTextureRect
+        {
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
+        };
+        clock.SetFromSpriteSpecifier(ClockIcon);
+        clock.DisplayRect.TextureScale = new Vector2(0.25f, 0.25f);
+        slot.AddChild(clock);
+        return slot;
+    }
+
+    private static Label CreateButtonLabel(string text, Color color)
+    {
+        return new Label
+        {
+            Text = text,
+            Modulate = color,
+            StyleClasses = { "LabelHeading" },
+            VerticalAlignment = VAlignment.Center,
+            MouseFilter = MouseFilterMode.Ignore,
+        };
+    }
+
+    /// <summary>Общая кнопка действия для карточки и превью: одна и та же логика покупки, выбора и таймера.</summary>
+    private Button CreateActionButton(GhostThemeEntry entry, Vector2 size, bool preview)
+    {
+        var button = new Button
+        {
+            MinSize = size,
+            MaxSize = size,
+        };
+        button.Label.Visible = false;
+
+        var content = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            SeparationOverride = 8,
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
+            MouseFilter = MouseFilterMode.Ignore,
+        };
+
+        if (entry.Owned && entry.Selected)
+        {
+            button.Disabled = true;
+            content.AddChild(CreateButtonLabel(Loc.GetString("ghost-shop-btn-selected"), Color.White));
+        }
+        else if (entry.Owned)
+        {
+            button.OnPressed += _ => _system.RequestSelect(entry.Id);
+            content.AddChild(CreateButtonLabel(Loc.GetString("ghost-shop-btn-select"), Color.White));
+        }
+        else if (entry.PlaytimeHours > 0)
+        {
+            // Тема за наигранное время: пока часы не набраны - тикающий таймер остатка,
+            // после набора - кнопка "Собрать". Монеты не участвуют.
+            var requiredSeconds = entry.PlaytimeHours * 3600.0;
+            var remaining = requiredSeconds - _playtimeSeconds;
+
+            if (remaining > 0)
+            {
+                button.Disabled = true;
+                content.AddChild(CreateClockIcon());
+                var timerLabel = CreateButtonLabel(FormatPlaytimeLeft(remaining), Color.White);
+                content.AddChild(timerLabel);
+
+                if (preview)
+                {
+                    _previewTimerLabel = timerLabel;
+                    _previewTimerSeconds = requiredSeconds;
+                }
+                else
+                {
+                    _timerLabels.Add((timerLabel, requiredSeconds));
+                }
+            }
+            else
+            {
+                button.OnPressed += _ =>
+                {
+                    button.Disabled = true;
+                    _system.RequestBuy(entry.Id);
+                };
+                content.AddChild(CreateButtonLabel(Loc.GetString("ghost-shop-btn-claim"), SelectedBorderColor));
+            }
+        }
+        else
+        {
+            button.OnPressed += _ =>
+            {
+                button.Disabled = true;
+                _system.RequestBuy(entry.Id);
+            };
+            content.AddChild(CreateButtonLabel(entry.Price.ToString(), Color.White));
+            content.AddChild(new TextureRect
+            {
+                Texture = _coinTexture,
+                MinSize = new Vector2(16, 16),
+                MaxSize = new Vector2(16, 16),
+                TextureScale = new Vector2(0.4f, 0.4f),
+                Stretch = TextureRect.StretchMode.KeepCentered,
+                VerticalAlignment = VAlignment.Center,
+                MouseFilter = MouseFilterMode.Ignore,
+            });
+        }
+
+        button.AddChild(content);
+        return button;
+    }
+
+    private Control CreateThemeCard(GhostThemeEntry entry)
+    {
+        var card = new PanelContainer
+        {
+            MinSize = new Vector2(CardWidth, 0),
+            MaxSize = new Vector2(CardWidth, float.PositiveInfinity),
+            VerticalAlignment = VAlignment.Top,
+        };
+        card.PanelOverride = MakeCardStyle(entry.Selected, false);
+
+        var content = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            SeparationOverride = 6,
+        };
+        card.AddChild(content);
+
+        var iconSlot = CreateIconSlot(CardIconHeight);
+        SetIcon(iconSlot, entry);
+        content.AddChild(iconSlot);
+
+        content.AddChild(new Label
+        {
+            Text = entry.Name,
+            StyleClasses = { "LabelHeading" },
+            Modulate = Color.White,
+            HorizontalAlignment = HAlignment.Center,
+            ClipText = true,
+            MaxWidth = CardWidth - 16,
+        });
+
+        var button = CreateActionButton(entry, new Vector2(156, 30), preview: false);
+        button.HorizontalAlignment = HAlignment.Center;
+        content.AddChild(button);
+
+        _cards.Add(new ThemeCard
+        {
+            Card = card,
+            Entry = entry,
+        });
+
+        return card;
+    }
+
+    private static StyleBoxFlat MakeCardStyle(bool selected, bool hover)
+    {
+        return new StyleBoxFlat
+        {
+            BackgroundColor = selected ? SelectedCardColor : hover ? CardHoverColor : CardBackgroundColor,
+            BorderColor = selected ? SelectedBorderColor : Color.Transparent,
+            BorderThickness = new Thickness(2),
+            ContentMarginLeftOverride = 8,
+            ContentMarginTopOverride = 8,
+            ContentMarginRightOverride = 8,
+            ContentMarginBottomOverride = 8,
+        };
+    }
+
+    private void UpdateHover()
+    {
+        if (_state == null || _cards.Count == 0)
+            return;
+
+        var mouse = UserInterfaceManager.MousePositionScaled.Position;
+        ThemeCard? hovered = null;
+        if (_scroll.GlobalRect.Contains(mouse))
+        {
+            foreach (var card in _cards)
+            {
+                if (card.Card.GlobalRect.Contains(mouse))
+                {
+                    hovered = card;
+                    break;
+                }
+            }
+        }
+
+        if (ReferenceEquals(hovered, _hoveredCard))
+            return;
+
+        if (_hoveredCard != null)
+            _hoveredCard.Card.PanelOverride = MakeCardStyle(_hoveredCard.Entry.Selected, false);
+
+        _hoveredCard = hovered;
+
+        if (_hoveredCard != null)
+        {
+            _hoveredCard.Card.PanelOverride = MakeCardStyle(_hoveredCard.Entry.Selected, true);
+            ShowPreview(_hoveredCard.Entry.Id);
         }
     }
 
-    protected override void FrameUpdate(FrameEventArgs args)
+    private void ShowPreview(string? themeId)
     {
-        base.FrameUpdate(args);
+        _previewTimerLabel = null;
+        _previewTimerSeconds = 0;
+        _previewActionHost.RemoveAllChildren();
+        _previewIconHost.RemoveAllChildren();
 
-        if (_timerLabels.Count == 0)
+        var entry = themeId != null ? _state?.Themes.FirstOrDefault(theme => theme.Id == themeId) : null;
+        if (entry == null)
+        {
+            _previewThemeId = null;
+            _previewName.Text = string.Empty;
+            _previewDesc.SetMessage(string.Empty, SubtitleColor);
             return;
+        }
 
-        // Таймер тикает раз в секунду; истина приходит с сервера при каждом обновлении окна.
-        _tickAccumulator += args.DeltaSeconds;
-        if (_tickAccumulator < 1)
-            return;
-
-        _tickAccumulator -= 1;
-        _playtimeSeconds = Math.Max(0, _playtimeSeconds - 1);
-
-        foreach (var (label, required) in _timerLabels)
-            label.Text = FormatPlaytimeLeft(required - _playtimeSeconds);
+        _previewThemeId = entry.Id;
+        SetIcon(_previewIconHost, entry);
+        _previewName.Text = entry.Name;
+        _previewDesc.SetMessage(entry.Description, SubtitleColor);
+        _previewActionHost.AddChild(CreateActionButton(entry, new Vector2(240, 34), preview: true));
     }
 
     /// <summary>Таймер без подписи: 10:00:00, рядом в карточке идут часы.</summary>
@@ -154,280 +619,47 @@ public sealed class GhostShopWindow : DefaultWindow
             : $"{ts.Minutes}:{ts.Seconds:00}";
     }
 
-    private Control BuildHero()
+    /// <summary>
+    /// Тикает локальный таймер раз в секунду; истина приходит с сервера при каждом обновлении окна.
+    /// Обновляет и карточки, и превью: сама вкладка встраивается в общее окно и не получает FrameUpdate.
+    /// </summary>
+    private void UpdateTimers(double deltaSeconds)
     {
-        var panel = new PanelContainer
-        {
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = HeroPanelColor,
-                BorderColor = AccentColor.WithAlpha(0.2f),
-                BorderThickness = new Thickness(0, 0, 0, 1),
-                ContentMarginLeftOverride = 20,
-                ContentMarginTopOverride = 20,
-                ContentMarginRightOverride = 20,
-                ContentMarginBottomOverride = 20
-            }
-        };
+        if (_timerLabels.Count == 0 && _previewTimerLabel == null)
+            return;
 
-        var content = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 20
-        };
-        panel.AddChild(content);
+        _tickAccumulator += deltaSeconds;
+        if (_tickAccumulator < 1)
+            return;
 
-        var left = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            SeparationOverride = 8,
-            HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Center
-        };
-        content.AddChild(left);
+        _tickAccumulator -= 1;
+        _playtimeSeconds = Math.Max(0, _playtimeSeconds - 1);
 
-        var infoRow = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 24
-        };
-        left.AddChild(infoRow);
+        foreach (var (label, required) in _timerLabels)
+            label.Text = FormatPlaytimeLeft(required - _playtimeSeconds);
 
-        var balanceBox = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 6
-        };
-        balanceBox.AddChild(new Label
-        {
-            Text = Loc.GetString("ghost-shop-balance-label"),
-            Modulate = Color.FromHex("#8b949e")
-        });
-
-        _balanceValueLabel = new Label
-        {
-            Modulate = AccentColor
-        };
-        balanceBox.AddChild(_balanceValueLabel);
-
-        balanceBox.AddChild(new TextureRect
-        {
-            Texture = _coinTexture,
-            MinSize = new Vector2(16, 16),
-            MaxSize = new Vector2(16, 16),
-            TextureScale = new Vector2(0.3f, 0.3f),
-            VerticalAlignment = VAlignment.Center
-        });
-
-        infoRow.AddChild(balanceBox);
-
-        return panel;
+        if (_previewTimerLabel != null)
+            _previewTimerLabel.Text = FormatPlaytimeLeft(_previewTimerSeconds - _playtimeSeconds);
     }
 
-    /// <summary>Идущие часы (RSI-анимация 64 px), ужатые до размера строки кнопки.</summary>
-    private static Control CreateClockIcon()
+    private sealed class ThemeCard
     {
-        var slot = new Control
-        {
-            MinSize = new Vector2(16, 16),
-            MaxSize = new Vector2(16, 16),
-            VerticalAlignment = VAlignment.Center
-        };
-
-        var clock = new AnimatedTextureRect
-        {
-            HorizontalAlignment = HAlignment.Center,
-            VerticalAlignment = VAlignment.Center
-        };
-        clock.SetFromSpriteSpecifier(ClockIcon);
-        clock.DisplayRect.TextureScale = new Vector2(0.25f, 0.25f);
-        slot.AddChild(clock);
-        return slot;
+        public PanelContainer Card = null!;
+        public GhostThemeEntry Entry = null!;
     }
 
-    private Control CreateThemeCard(GhostThemeEntry entry)
+    /// <summary>
+    /// The window itself is not in the control tree when embedded as a shop tab, so the visible root
+    /// owns the per-frame hover and timer checks.
+    /// </summary>
+    private sealed class HoverRoot : BoxContainer
     {
-        var panel = new PanelContainer
-        {
-            MinSize = new Vector2(290, 0),
-            MaxSize = new Vector2(290, float.PositiveInfinity),
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = entry.Selected ? SelectedCardColor : CardBackgroundColor,
-                BorderColor = entry.Selected ? SelectedBorderColor : CardBorderColor,
-                BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 16,
-                ContentMarginTopOverride = 16,
-                ContentMarginRightOverride = 16,
-                ContentMarginBottomOverride = 16
-            }
-        };
+        public Action<FrameEventArgs>? OnFrame;
 
-        var root = new BoxContainer
+        protected override void FrameUpdate(FrameEventArgs args)
         {
-            Orientation = LayoutOrientation.Vertical,
-            SeparationOverride = 8
-        };
-        panel.AddChild(root);
-
-        var imageBox = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            HorizontalAlignment = HAlignment.Center,
-            VerticalAlignment = VAlignment.Center,
-            MinSize = new Vector2(0, 140)
-        };
-        root.AddChild(imageBox);
-
-        if (!string.IsNullOrEmpty(entry.IconRsiPath) && !string.IsNullOrEmpty(entry.IconRsiState))
-        {
-            var tex = _system.GetIconTexture(entry.IconRsiPath, entry.IconRsiState);
-            if (tex != null)
-            {
-                imageBox.AddChild(new TextureRect
-                {
-                    Texture = tex,
-                    MinSize = new Vector2(96, 96),
-                    MaxSize = new Vector2(96, 96),
-                    Stretch = TextureRect.StretchMode.KeepAspectCentered
-                });
-            }
-            else
-            {
-                imageBox.AddChild(new Label { Text = "?", Modulate = Color.White });
-            }
+            base.FrameUpdate(args);
+            OnFrame?.Invoke(args);
         }
-        else
-        {
-            imageBox.AddChild(new Label { Text = "?", Modulate = Color.White });
-        }
-
-        root.AddChild(new Label
-        {
-            Text = entry.Name,
-            StyleClasses = { "LabelHeading" },
-            Modulate = Color.White,
-            HorizontalAlignment = HAlignment.Center,
-            MaxWidth = 268
-        });
-
-        if (!string.IsNullOrEmpty(entry.Description))
-        {
-            root.AddChild(new Label
-            {
-                Text = entry.Description,
-                Modulate = AccentColor,
-                HorizontalAlignment = HAlignment.Center,
-                MaxWidth = 268
-            });
-        }
-
-        root.AddChild(new Control { VerticalExpand = true });
-
-        var actionButton = new Button
-        {
-            MinSize = new Vector2(268, 40),
-            MaxSize = new Vector2(268, 40),
-        };
-
-        var buttonContent = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 8,
-            HorizontalAlignment = HAlignment.Center,
-            VerticalAlignment = VAlignment.Center
-        };
-
-        if (entry.Owned && entry.Selected)
-        {
-            actionButton.Disabled = true;
-            buttonContent.AddChild(new Label
-            {
-                Text = Loc.GetString("ghost-shop-btn-selected"),
-                Modulate = Color.White,
-                StyleClasses = { "LabelHeading" },
-                VerticalAlignment = VAlignment.Center
-            });
-        }
-        else if (entry.Owned && !entry.Selected)
-        {
-            actionButton.OnPressed += _ => _system.RequestSelect(entry.Id);
-            buttonContent.AddChild(new Label
-            {
-                Text = Loc.GetString("ghost-shop-btn-select"),
-                Modulate = Color.White,
-                StyleClasses = { "LabelHeading" },
-                VerticalAlignment = VAlignment.Center
-            });
-        }
-        else
-        {
-            if (entry.PlaytimeHours > 0)
-            {
-                // Тема за наигранное время: пока часы не набраны - тикающий таймер остатка,
-                // после набора - кнопка "Собрать". Монеты не участвуют.
-                var requiredSeconds = entry.PlaytimeHours * 3600.0;
-                var remaining = requiredSeconds - _playtimeSeconds;
-
-                if (remaining > 0)
-                {
-                    actionButton.Disabled = true;
-                    buttonContent.AddChild(CreateClockIcon());
-                    var timerLabel = new Label
-                    {
-                        Text = FormatPlaytimeLeft(remaining),
-                        Modulate = Color.White,
-                        StyleClasses = { "LabelHeading" },
-                        VerticalAlignment = VAlignment.Center
-                    };
-                    _timerLabels.Add((timerLabel, requiredSeconds));
-                    buttonContent.AddChild(timerLabel);
-                }
-                else
-                {
-                    actionButton.OnPressed += _ =>
-                    {
-                        actionButton.Disabled = true;
-                        _system.RequestBuy(entry.Id);
-                    };
-                    buttonContent.AddChild(new Label
-                    {
-                        Text = Loc.GetString("ghost-shop-btn-claim"),
-                        Modulate = SelectedBorderColor,
-                        StyleClasses = { "LabelHeading" },
-                        VerticalAlignment = VAlignment.Center
-                    });
-                }
-            }
-            else
-            {
-                actionButton.OnPressed += _ =>
-                {
-                    actionButton.Disabled = true;
-                    _system.RequestBuy(entry.Id);
-                };
-                buttonContent.AddChild(new Label
-                {
-                    Text = entry.Price.ToString(),
-                    Modulate = Color.White,
-                    StyleClasses = { "LabelHeading" },
-                    VerticalAlignment = VAlignment.Center
-                });
-                buttonContent.AddChild(new TextureRect
-                {
-                    Texture = _coinTexture,
-                    MinSize = new Vector2(16, 16),
-                    MaxSize = new Vector2(16, 16),
-                    TextureScale = new Vector2(0.4f, 0.4f),
-                    Stretch = TextureRect.StretchMode.KeepCentered,
-                    VerticalAlignment = VAlignment.Center
-                });
-            }
-        }
-
-        actionButton.AddChild(buttonContent);
-        root.AddChild(actionButton);
-
-        return panel;
     }
 }

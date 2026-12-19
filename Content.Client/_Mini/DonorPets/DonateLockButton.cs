@@ -10,20 +10,22 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
 using Robust.Shared.IoC;
 using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 
 namespace Content.Client._Mini.DonorPets;
 
 /// <summary>
-/// Locked pet slot: a padlock instead of the select button, and a donate button on hover.
+/// Locked pet action: a regular button with the padlock centered in it; hovering swaps the padlock for the donate label.
 /// </summary>
-public sealed class DonateLockButton : Control
+public sealed class DonateLockButton : Button
 {
     private readonly RoleLockIcon _lockIcon;
-    private readonly Button _donateButton;
+    private readonly Label _donateLabel;
     private readonly IUserInterfaceManager _ui;
     private readonly IUriOpener _uriOpener;
     private readonly IConfigurationManager _cfg;
+    private bool _hovered;
 
     public DonateLockButton(Vector2 size)
     {
@@ -33,10 +35,9 @@ public sealed class DonateLockButton : Control
 
         MinSize = size;
         MaxSize = size;
-        MouseFilter = MouseFilterMode.Pass;
+        Label.Visible = false;
 
-        // The whole button slot is the hover target, not just the padlock pixels.
-        OnMouseEntered += _ => ShowDonateButton();
+        var content = new CenterContainer { MouseFilter = MouseFilterMode.Ignore };
 
         _lockIcon = new RoleLockIcon(MathF.Min(size.X, size.Y) - 8f)
         {
@@ -44,45 +45,45 @@ public sealed class DonateLockButton : Control
             VerticalAlignment = VAlignment.Center,
             MouseFilter = MouseFilterMode.Ignore,
         };
+        content.AddChild(_lockIcon);
 
-        var lockLayer = new CenterContainer();
-        lockLayer.AddChild(_lockIcon);
-        AddChild(lockLayer);
-
-        _donateButton = new Button
+        _donateLabel = new Label
         {
             Text = Loc.GetString("donor-pet-support-project"),
+            Modulate = Color.White,
+            StyleClasses = { "LabelHeading" },
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
             Visible = false,
-            MinSize = size,
-            MaxSize = size,
+            MouseFilter = MouseFilterMode.Ignore,
         };
-        _donateButton.OnPressed += _ =>
+        content.AddChild(_donateLabel);
+        AddChild(content);
+
+        OnMouseEntered += _ => SetHovered(true);
+        OnPressed += _ =>
         {
             var url = _cfg.GetCVar(MiniCCVars.InfoLinksDonate);
             if (!string.IsNullOrWhiteSpace(url))
                 _uriOpener.OpenUri(url);
         };
-        AddChild(_donateButton);
     }
 
-    private void ShowDonateButton()
+    private void SetHovered(bool hovered)
     {
-        _lockIcon.Visible = false;
-        _donateButton.Visible = true;
+        if (_hovered == hovered)
+            return;
+
+        _hovered = hovered;
+        _lockIcon.Visible = !hovered;
+        _donateLabel.Visible = hovered;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
 
-        if (!_donateButton.Visible)
-            return;
-
-        // The cursor crosses from the padlock to the button, so check the whole slot.
-        if (GlobalRect.Contains(_ui.MousePositionScaled.Position))
-            return;
-
-        _donateButton.Visible = false;
-        _lockIcon.Visible = true;
+        if (_hovered && !GlobalRect.Contains(_ui.MousePositionScaled.Position))
+            SetHovered(false);
     }
 }

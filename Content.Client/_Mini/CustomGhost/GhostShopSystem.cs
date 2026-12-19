@@ -127,6 +127,19 @@ public sealed class GhostShopSystem : EntitySystem
         return null;
     }
 
+    /// <summary>
+    /// RSI specifier for an animated theme icon, or null when the theme has no usable RSI state.
+    /// </summary>
+    public SpriteSpecifier? GetIconSpecifier(string rsiPath, string state)
+    {
+        var path = new ResPath(rsiPath);
+        var texturePath = SpriteSpecifierSerializer.TextureRoot / path;
+        if (!_resourceCache.TryGetResource<RSIResource>(texturePath, out var rsi) || !rsi.RSI.TryGetState(state, out _))
+            return null;
+
+        return new SpriteSpecifier.Rsi(texturePath, state);
+    }
+
     public static string ToTexturePath(string rsiPath)
     {
         var rooted = rsiPath.StartsWith('/') ? rsiPath : "/" + rsiPath;

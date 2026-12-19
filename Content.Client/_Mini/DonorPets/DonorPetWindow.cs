@@ -33,21 +33,26 @@ public sealed class DonorPetWindow : DefaultWindow
     private static readonly Color SelectedBorderColor = Color.FromHex("#3fb950").WithAlpha(0.85f);
     private static readonly Color LockedColor = Color.FromHex("#c95151");
 
+    private const float CardWidth = 200f;
+    private const float CardSpriteHeight = 150f;
+    private const float PreviewSpriteHeight = 200f;
+    private const float PreviewPanelWidth = 290f;
+
     private readonly DonorPetUiSystem _system;
     private readonly IPrototypeManager _prototypes;
 
     private Label _levelLabel = null!;
     private Label _selectedLabel = null!;
     private Label _statusLabel = null!;
-    private EntityPrototypeView _previewView = null!;
+    private AnimatedPetView _previewView = null!;
     private Label _previewName = null!;
     private RichTextLabel _previewDesc = null!;
     private Button _previewButton = null!;
     private DonateLockButton _previewLockButton = null!;
     private Button _removeButton = null!;
-    private GridContainer _grid = null!;
+    private BoxContainer _cardsRow = null!;
     private Label _emptyLabel = null!;
-    private ScrollContainer? _scroll;
+    private ScrollContainer _scroll = null!;
 
     private DonorPetState? _state;
     private string? _previewPetId;
@@ -60,14 +65,14 @@ public sealed class DonorPetWindow : DefaultWindow
         _prototypes = prototypes;
 
         Title = Loc.GetString("donor-pet-window-title");
-        MinSize = new Vector2(1000, 650);
-        SetSize = new Vector2(1000, 700);
+        MinSize = new Vector2(1000, 560);
+        SetSize = new Vector2(1000, 580);
 
         var root = new HoverRoot
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             SeparationOverride = 10,
-            Margin = new Thickness(16, 12),
+            Margin = new Thickness(16, 10),
         };
         root.OnFrame = UpdateHover;
 
@@ -97,7 +102,7 @@ public sealed class DonorPetWindow : DefaultWindow
         root.AddChild(body);
 
         body.AddChild(BuildPreview());
-        body.AddChild(BuildGrid());
+        body.AddChild(BuildCards());
     }
 
     protected override DragMode GetDragModeFor(Vector2 relativeMousePos)
@@ -119,16 +124,16 @@ public sealed class DonorPetWindow : DefaultWindow
                 BorderColor = AccentColor.WithAlpha(0.25f),
                 BorderThickness = new Thickness(0, 0, 0, 1),
                 ContentMarginLeftOverride = 20,
-                ContentMarginTopOverride = 18,
+                ContentMarginTopOverride = 12,
                 ContentMarginRightOverride = 20,
-                ContentMarginBottomOverride = 18,
+                ContentMarginBottomOverride = 12,
             },
         };
 
         var content = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 6,
+            SeparationOverride = 4,
         };
         panel.AddChild(content);
 
@@ -164,7 +169,7 @@ public sealed class DonorPetWindow : DefaultWindow
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
             SeparationOverride = 10,
-            Margin = new Thickness(0, 8, 0, 0),
+            Margin = new Thickness(0, 4, 0, 0),
         };
         content.AddChild(selectedRow);
 
@@ -180,7 +185,7 @@ public sealed class DonorPetWindow : DefaultWindow
         _removeButton = new Button
         {
             Text = Loc.GetString("donor-pet-window-remove"),
-            MinSize = new Vector2(170, 32),
+            MinSize = new Vector2(160, 28),
         };
         _removeButton.OnPressed += _ => _system.SelectPet(string.Empty);
         selectedRow.AddChild(_removeButton);
@@ -192,8 +197,8 @@ public sealed class DonorPetWindow : DefaultWindow
     {
         var panel = new PanelContainer
         {
-            MinSize = new Vector2(300, 0),
-            MaxSize = new Vector2(300, float.PositiveInfinity),
+            MinSize = new Vector2(PreviewPanelWidth, 0),
+            MaxSize = new Vector2(PreviewPanelWidth, float.PositiveInfinity),
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = CardBackgroundColor,
@@ -213,12 +218,11 @@ public sealed class DonorPetWindow : DefaultWindow
         };
         panel.AddChild(content);
 
-        _previewView = new EntityPrototypeView
+        _previewView = new AnimatedPetView
         {
-            MinSize = new Vector2(0, 220),
-            SetSize = new Vector2(260, 220),
-            Stretch = SpriteView.StretchMode.Fit,
-            HorizontalAlignment = HAlignment.Center,
+            MinSize = new Vector2(0, PreviewSpriteHeight),
+            HorizontalAlignment = HAlignment.Stretch,
+            VerticalAlignment = VAlignment.Center,
         };
         content.AddChild(_previewView);
 
@@ -227,6 +231,7 @@ public sealed class DonorPetWindow : DefaultWindow
             StyleClasses = { "LabelHeading" },
             HorizontalAlignment = HAlignment.Center,
             Modulate = Color.White,
+            ClipText = true,
         };
         content.AddChild(_previewName);
 
@@ -238,16 +243,12 @@ public sealed class DonorPetWindow : DefaultWindow
         };
         content.AddChild(_previewDesc);
 
-        _previewButton = new Button
-        {
-            MinSize = new Vector2(240, 38),
-            MaxSize = new Vector2(240, 38),
-            HorizontalAlignment = HAlignment.Center,
-        };
+        _previewButton = CreateActionButton(Loc.GetString("donor-pet-select"), new Vector2(240, 34));
+        _previewButton.HorizontalAlignment = HAlignment.Center;
         _previewButton.OnPressed += OnPreviewPressed;
         content.AddChild(_previewButton);
 
-        _previewLockButton = new DonateLockButton(new Vector2(240, 38))
+        _previewLockButton = new DonateLockButton(new Vector2(240, 34))
         {
             Visible = false,
             HorizontalAlignment = HAlignment.Center,
@@ -257,21 +258,21 @@ public sealed class DonorPetWindow : DefaultWindow
         return panel;
     }
 
-    private Control BuildGrid()
+    private Control BuildCards()
     {
         var panel = new PanelContainer
         {
             HorizontalExpand = true,
-            VerticalExpand = true,
+            VerticalAlignment = VAlignment.Top,
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = Color.FromHex("#121018").WithAlpha(0.55f),
                 BorderColor = AccentColor.WithAlpha(0.15f),
                 BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 12,
-                ContentMarginTopOverride = 12,
+                ContentMarginLeftOverride = 10,
+                ContentMarginTopOverride = 10,
                 ContentMarginRightOverride = 4,
-                ContentMarginBottomOverride = 12,
+                ContentMarginBottomOverride = 8,
             },
         };
 
@@ -279,8 +280,9 @@ public sealed class DonorPetWindow : DefaultWindow
         {
             HorizontalExpand = true,
             VerticalExpand = true,
-            HScrollEnabled = false,
-            VScrollEnabled = true,
+            ReturnMeasure = true,
+            HScrollEnabled = true,
+            VScrollEnabled = false,
         };
         panel.AddChild(_scroll);
 
@@ -292,12 +294,13 @@ public sealed class DonorPetWindow : DefaultWindow
         };
         _scroll.AddChild(scrollContent);
 
-        _grid = new GridContainer
+        _cardsRow = new BoxContainer
         {
-            Columns = 3,
-            HorizontalExpand = true,
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 10,
+            VerticalAlignment = VAlignment.Top,
         };
-        scrollContent.AddChild(_grid);
+        scrollContent.AddChild(_cardsRow);
 
         _emptyLabel = new Label
         {
@@ -309,6 +312,19 @@ public sealed class DonorPetWindow : DefaultWindow
         scrollContent.AddChild(_emptyLabel);
 
         return panel;
+    }
+
+    private static Button CreateActionButton(string text, Vector2 size)
+    {
+        var button = new Button
+        {
+            MinSize = size,
+            MaxSize = size,
+            Text = text,
+        };
+        button.Label.StyleClasses.Add("LabelHeading");
+        button.Label.Modulate = Color.White;
+        return button;
     }
 
     public void UpdateState(DonorPetState state)
@@ -334,11 +350,11 @@ public sealed class DonorPetWindow : DefaultWindow
 
         _cards.Clear();
         _hoveredCard = null;
-        _grid.RemoveAllChildren();
+        _cardsRow.RemoveAllChildren();
         foreach (var entry in state.Pets)
         {
             if (_prototypes.TryIndex<DonorPetPrototype>(entry.Id, out var petProto))
-                _grid.AddChild(CreateCard(petProto, entry));
+                _cardsRow.AddChild(CreateCard(petProto, entry));
         }
 
         _emptyLabel.Visible = state.Pets.Count == 0;
@@ -360,12 +376,12 @@ public sealed class DonorPetWindow : DefaultWindow
     /// </summary>
     private void UpdateHover()
     {
-        if (_state == null || _cards.Count == 0 || _scroll is not { } scroll)
+        if (_state == null || _cards.Count == 0)
             return;
 
         var mouse = UserInterfaceManager.MousePositionScaled.Position;
         PetCard? hovered = null;
-        if (scroll.GlobalRect.Contains(mouse))
+        if (_scroll.GlobalRect.Contains(mouse))
         {
             foreach (var card in _cards)
             {
@@ -403,9 +419,8 @@ public sealed class DonorPetWindow : DefaultWindow
 
         var card = new PanelContainer
         {
-            MinSize = new Vector2(200, 0),
-            MaxSize = new Vector2(200, float.PositiveInfinity),
-            Margin = new Thickness(0, 0, 8, 8),
+            MinSize = new Vector2(CardWidth, 0),
+            MaxSize = new Vector2(CardWidth, float.PositiveInfinity),
         };
         card.PanelOverride = MakeCardStyle(selected, false);
 
@@ -416,15 +431,14 @@ public sealed class DonorPetWindow : DefaultWindow
         };
         card.AddChild(content);
 
-        var view = new EntityPrototypeView
+        var view = new AnimatedPetView
         {
-            MinSize = new Vector2(0, 120),
-            SetSize = new Vector2(170, 120),
-            Stretch = SpriteView.StretchMode.Fit,
-            HorizontalAlignment = HAlignment.Center,
+            MinSize = new Vector2(0, CardSpriteHeight),
+            HorizontalAlignment = HAlignment.Stretch,
+            VerticalAlignment = VAlignment.Center,
             Modulate = entry.Unlocked ? Color.White : Color.White.WithAlpha(0.35f),
         };
-        view.SetPrototype(proto.Pet);
+        view.SetAnimatedPrototype(proto.Pet);
         content.AddChild(view);
 
         content.AddChild(new Label
@@ -434,6 +448,7 @@ public sealed class DonorPetWindow : DefaultWindow
             HorizontalAlignment = HAlignment.Center,
             Modulate = entry.Unlocked ? Color.White : Color.White.WithAlpha(0.6f),
             ClipText = true,
+            MaxWidth = CardWidth - 16,
         });
 
         // Only the hovered card shows which support tier it needs; the rest of the time cards stay clean.
@@ -443,33 +458,30 @@ public sealed class DonorPetWindow : DefaultWindow
             HorizontalAlignment = HAlignment.Center,
             Modulate = (entry.Unlocked ? AccentColor : LockedColor).WithAlpha(0f),
             ClipText = true,
+            MaxWidth = CardWidth - 16,
         };
         content.AddChild(requirement);
 
         if (!entry.Unlocked)
         {
-            content.AddChild(new DonateLockButton(new Vector2(176, 32))
+            content.AddChild(new DonateLockButton(new Vector2(176, 30))
             {
                 HorizontalAlignment = HAlignment.Center,
             });
         }
         else
         {
-            var button = new Button
-            {
-                MinSize = new Vector2(176, 32),
-                MaxSize = new Vector2(176, 32),
-                HorizontalAlignment = HAlignment.Center,
-            };
+            var button = CreateActionButton(
+                entry.Selected ? Loc.GetString("donor-pet-selected") : Loc.GetString("donor-pet-select"),
+                new Vector2(176, 30));
+            button.HorizontalAlignment = HAlignment.Center;
 
             if (entry.Selected)
             {
-                button.Text = Loc.GetString("donor-pet-selected");
                 button.Disabled = true;
             }
             else
             {
-                button.Text = Loc.GetString("donor-pet-select");
                 button.OnPressed += _ => _system.SelectPet(proto.ID);
             }
 
@@ -495,10 +507,10 @@ public sealed class DonorPetWindow : DefaultWindow
             BackgroundColor = selected ? SelectedCardColor : hover ? CardHoverColor : CardBackgroundColor,
             BorderColor = selected ? SelectedBorderColor : Color.Transparent,
             BorderThickness = new Thickness(2),
-            ContentMarginLeftOverride = 10,
-            ContentMarginTopOverride = 10,
-            ContentMarginRightOverride = 10,
-            ContentMarginBottomOverride = 10,
+            ContentMarginLeftOverride = 8,
+            ContentMarginTopOverride = 8,
+            ContentMarginRightOverride = 8,
+            ContentMarginBottomOverride = 8,
         };
     }
 
@@ -517,7 +529,7 @@ public sealed class DonorPetWindow : DefaultWindow
         if (petId == null || _state == null || !_prototypes.TryIndex<DonorPetPrototype>(petId, out var proto))
         {
             _previewPetId = null;
-            _previewView.SetPrototype(null);
+            _previewView.SetAnimatedPrototype(null);
             _previewName.Text = Loc.GetString("donor-pet-window-none-selected");
             _previewDesc.SetMessage(Loc.GetString("donor-pet-window-preview-hint"), SubtitleColor);
             _previewButton.Visible = true;
@@ -528,7 +540,7 @@ public sealed class DonorPetWindow : DefaultWindow
         }
 
         _previewPetId = petId;
-        _previewView.SetPrototype(proto.Pet);
+        _previewView.SetAnimatedPrototype(proto.Pet);
         _previewName.Text = Loc.GetString(proto.Name);
         _previewDesc.SetMessage(Loc.GetString(proto.Description), SubtitleColor);
 
