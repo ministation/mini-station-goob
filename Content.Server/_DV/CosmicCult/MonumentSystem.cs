@@ -475,9 +475,9 @@ public sealed class MonumentSystem : SharedMonumentSystem
         var leaderQuery = EntityQueryEnumerator<CosmicCultLeadComponent>();
         while (leaderQuery.MoveNext(out var leader, out var leaderComp))
         {
-            _actions.RemoveAction(leader, leaderComp.CosmicMonumentMoveActionEntity);
+            _actions.RemoveAction(leaderComp.CosmicMonumentMoveActionEntity);
             if (TryComp<PolymorphedEntityComponent>(leader, out var polyComp) && TryComp<CosmicCultLeadComponent>(polyComp.Parent, out var polyLeaderComp))
-                _actions.RemoveAction(polyComp.Parent.Value, polyLeaderComp.CosmicMonumentMoveActionEntity);
+                _actions.RemoveAction(polyLeaderComp.CosmicMonumentMoveActionEntity);
         }
 
         Dirty(uid);

@@ -365,8 +365,9 @@ public sealed partial class CosmicCultSystem
     {
         if (TerminatingOrDeleted(ent))
             return;
-        _actions.RemoveAction(ent.Owner, ent.Comp.CosmicMonumentPlaceActionEntity);
-        _actions.RemoveAction(ent.Owner, ent.Comp.CosmicMonumentMoveActionEntity);
+        // The actions may already be detached if they were used or removed earlier; remove them from their actual owner.
+        _actions.RemoveAction(ent.Comp.CosmicMonumentPlaceActionEntity);
+        _actions.RemoveAction(ent.Comp.CosmicMonumentMoveActionEntity);
     }
     #endregion
 
