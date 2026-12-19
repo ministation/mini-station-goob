@@ -34,10 +34,12 @@
     bumpOpen: false
     clickOpen: true
     canCrush: false
-    closeTimeOne: 0.2
+    # Local material door frames are 6 x 0.2s = 1.2s (Arcane's 0.6s preset is for its 0.49s frames),
+    # so both transitions use two 0.6s phases to line up collision and completion with the frames.
+    closeTimeOne: 0.6
     closeTimeTwo: 0.6
     openTimeOne: 0.6
-    openTimeTwo: 0.2
+    openTimeTwo: 0.6
     openingAnimationTime: 1.2
     closingAnimationTime: 1.2
     openSound:

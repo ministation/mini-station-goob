@@ -170,11 +170,15 @@ public abstract partial class SharedDoorSystem : EntitySystem
         switch (state)
         {
             case DoorState.Opening:
+                // Reversing from a partially closed door must run the partial open phase again to clear collision.
+                door.Partial = false;
                 _activeDoors.Add((uid, door));
                 door.NextStateChange = GameTiming.CurTime + door.OpenTimeOne;
                 break;
 
             case DoorState.Closing:
+                // Reversing from a partially open door must run the partial close phase again to enable collision.
+                door.Partial = false;
                 _activeDoors.Add((uid, door));
                 door.NextStateChange = GameTiming.CurTime + door.CloseTimeOne;
                 break;
@@ -391,7 +395,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
 
         SetCollidable(uid, false, door);
         door.Partial = true;
-        door.NextStateChange = GameTiming.CurTime + door.CloseTimeTwo;
+        door.NextStateChange = GameTiming.CurTime + door.OpenTimeTwo; // Arcane port: the opening phase uses OpenTimeTwo.
         _activeDoors.Add((uid, door));
         Dirty(uid, door);
 
@@ -486,14 +490,8 @@ public abstract partial class SharedDoorSystem : EntitySystem
         // Make sure no entity walked into the airlock when it started closing.
         if (!CanClose(uid, door, partial: true))
         {
-            door.NextStateChange = GameTiming.CurTime + door.OpenTimeTwo;
-            door.State = DoorState.Open;
-            AppearanceSystem.SetData(uid, DoorVisuals.State, DoorState.Open);
-            Dirty(uid, door);
-
-            // Goobstation - Door close fix
-            door.Partial = false;
-
+            // Goobstation - Door close fix: reopen and retry closing later instead of getting stuck on the obstacle.
+            ReverseClosing(uid, door, collisionEnabled: false);
             return false;
         }
 
@@ -506,6 +504,38 @@ public abstract partial class SharedDoorSystem : EntitySystem
         // the door closed.
         Crush(uid, door, physics);
         return true;
+    }
+
+    /// <summary>
+    /// Reopens a closing door that is blocked by an entity in the doorway, then retries closing after
+    /// <see cref="DoorComponent.OpenTimeTwo"/>. Used both when the obstacle is found at partial close and when an
+    /// entity ends up inside the doorway right before the door would finish closing.
+    /// </summary>
+    private void ReverseClosing(EntityUid uid, DoorComponent door, bool collisionEnabled)
+    {
+        if (collisionEnabled)
+            SetCollidable(uid, false, door);
+
+        SetState(uid, DoorState.Open, door);
+        door.NextStateChange = GameTiming.CurTime + door.OpenTimeTwo;
+        _activeDoors.Add((uid, door));
+        Dirty(uid, door);
+    }
+
+    /// <summary>
+    /// Checks only for physical entities in the doorway, ignoring access, bolt and jack cancellations from
+    /// <see cref="BeforeDoorClosedEvent"/>.
+    /// </summary>
+    private bool HasPhysicalObstacle(EntityUid uid, DoorComponent door)
+    {
+        if (!door.PerformCollisionCheck)
+            return false;
+
+        // Hacked doors and windoors with safety disabled close regardless of who is standing in the doorway.
+        if (TryComp<AirlockComponent>(uid, out var airlock) && !airlock.Safety)
+            return false;
+
+        return GetColliding(uid).Any();
     }
     #endregion
 
@@ -805,7 +835,18 @@ public abstract partial class SharedDoorSystem : EntitySystem
             case DoorState.Closing:
                 // Either fully or partially close this door.
                 if (door.Partial)
+                {
+                    // Something may have entered the doorway while the door was closing; reopen instead of closing on it.
+                    // Only physical obstacles count here: bolt and jack cancellations belong to the start of closing
+                    // and must not reopen a door that is already almost closed.
+                    if (HasPhysicalObstacle(ent, door))
+                    {
+                        ReverseClosing(ent, door, collisionEnabled: true);
+                        break;
+                    }
+
                     SetState(ent, DoorState.Closed, door);
+                }
                 else
                     OnPartialClose(ent, door);
 
