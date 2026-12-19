@@ -30,24 +30,7 @@ public sealed partial class CargoSystem
         }
     };
 
-    private static readonly Animation CargoTelepadIdleAnimation = new()
-    {
-        Length = TimeSpan.FromSeconds(0.8),
-        AnimationTracks =
-        {
-            new AnimationTrackSpriteFlick
-            {
-                LayerKey = CargoTelepadLayers.Beam,
-                KeyFrames =
-                {
-                    new AnimationTrackSpriteFlick.KeyFrame(new RSI.StateId("idle"), 0f)
-                }
-            }
-        }
-    };
-
     private const string TelepadBeamKey = "cargo-telepad-beam";
-    private const string TelepadIdleKey = "cargo-telepad-idle";
 
     private void InitializeCargoTelepad()
     {
@@ -62,6 +45,9 @@ public sealed partial class CargoSystem
 
     private void OnCargoAnimComplete(EntityUid uid, CargoTelepadComponent component, AnimationCompletedEvent args)
     {
+        if (args.Key != TelepadBeamKey)
+            return;
+
         OnChangeData(uid);
     }
 
@@ -78,23 +64,23 @@ public sealed partial class CargoSystem
         switch (state)
         {
             case CargoTelepadState.Teleporting:
-                _player.Stop((uid, player), TelepadIdleKey);
+                _sprite.LayerSetVisible((uid, sprite), CargoTelepadLayers.Beam, true);
                 if (!_player.HasRunningAnimation(uid, TelepadBeamKey))
                     _player.Play((uid, player), CargoTelepadBeamAnimation, TelepadBeamKey);
                 break;
             case CargoTelepadState.Unpowered:
                 _sprite.LayerSetVisible((uid, sprite), CargoTelepadLayers.Beam, false);
                 _player.Stop(uid, player, TelepadBeamKey);
-                _player.Stop(uid, player, TelepadIdleKey);
                 break;
             default:
                 _sprite.LayerSetVisible((uid, sprite), CargoTelepadLayers.Beam, true);
 
-                if (_player.HasRunningAnimation(uid, player, TelepadIdleKey) ||
-                    _player.HasRunningAnimation(uid, player, TelepadBeamKey))
+                if (_player.HasRunningAnimation(uid, player, TelepadBeamKey))
                     return;
 
-                _player.Play((uid, player), CargoTelepadIdleAnimation, TelepadIdleKey);
+                // Idle uses the RSI frame delays directly, so pads with different idle lengths (e.g. Typan) loop correctly.
+                _sprite.LayerSetRsiState((uid, sprite), CargoTelepadLayers.Beam, new RSI.StateId("idle"));
+                _sprite.LayerSetAutoAnimated((uid, sprite), CargoTelepadLayers.Beam, true);
                 break;
         }
     }
