@@ -16,10 +16,16 @@ public sealed class DoorSystem : SharedDoorSystem
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
 
+    // Last door state that was actually applied to the sprite. Appearance updates also fire for power, lights and
+    // paint, and those must not restart an already running flick.
+    private readonly Dictionary<EntityUid, DoorState> _lastStates = new();
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<DoorComponent, AppearanceChangeEvent>(OnAppearanceChange);
+        SubscribeLocalEvent<DoorComponent, AnimationCompletedEvent>(OnAnimationCompleted);
+        SubscribeLocalEvent<DoorComponent, ComponentShutdown>(OnDoorShutdown);
     }
 
     protected override void OnComponentInit(Entity<DoorComponent> ent, ref ComponentInit args)
@@ -91,55 +97,96 @@ public sealed class DoorSystem : SharedDoorSystem
         if (AppearanceSystem.TryGetData<string>(entity, PaintableVisuals.Prototype, out var prototype, args.Component))
             UpdateSpriteLayers((entity.Owner, args.Sprite), prototype);
 
-        if (_animationSystem.HasRunningAnimation(entity, DoorComponent.AnimationKey))
-            _animationSystem.Stop(entity.Owner, DoorComponent.AnimationKey);
-
         // We are checking beforehand since some doors may not have an emagging visual layer, and we don't want LayerSetVisible to throw an error.
         if (_sprite.TryGetLayer(entity.Owner, DoorVisualLayers.BaseEmagging, out var _, false))
             _sprite.LayerSetVisible(entity.Owner, DoorVisualLayers.BaseEmagging, state == DoorState.Emagging);
 
-        UpdateAppearanceForDoorState(entity, args.Sprite, state);
+        var stateChanged = !_lastStates.TryGetValue(entity, out var lastState) || lastState != state;
+        _lastStates[entity] = state;
+
+        // Stop the old flick only on a real state change, so a reversal cancels it while repeated notifications of the
+        // same state do not restart it from frame zero.
+        if (stateChanged && _animationSystem.HasRunningAnimation(entity, DoorComponent.AnimationKey))
+            _animationSystem.Stop(entity.Owner, DoorComponent.AnimationKey);
+
+        UpdateAppearanceForDoorState(entity, args.Sprite, state, stateChanged);
     }
 
-    private void UpdateAppearanceForDoorState(Entity<DoorComponent> entity, SpriteComponent sprite, DoorState state)
+    private void OnDoorShutdown(Entity<DoorComponent> ent, ref ComponentShutdown args)
+    {
+        _lastStates.Remove(ent);
+    }
+
+    private void OnAnimationCompleted(Entity<DoorComponent> ent, ref AnimationCompletedEvent args)
+    {
+        // Stopped flicks are followed by the new state's appearance update, so only a natural finish settles the layers.
+        if (!args.Finished || args.Key != DoorComponent.AnimationKey)
+            return;
+
+        if (!TryComp<SpriteComponent>(ent, out var sprite))
+            return;
+
+        switch (ent.Comp.State)
+        {
+            case DoorState.Open:
+                SetStableLayers(ent, sprite, ent.Comp.OpenSpriteStates);
+                break;
+            case DoorState.Closed:
+                SetStableLayers(ent, sprite, ent.Comp.ClosedSpriteStates);
+                break;
+        }
+    }
+
+    private void SetStableLayers(Entity<DoorComponent> entity, SpriteComponent sprite, List<(DoorVisualLayers, string)> states)
+    {
+        foreach (var (layer, layerState) in states)
+        {
+            // A flick disables AutoAnimated on its layer and leaves it off, so restore it for stable open/closed states.
+            _sprite.LayerSetAutoAnimated((entity.Owner, sprite), layer, true);
+            _sprite.LayerSetRsiState((entity.Owner, sprite), layer, layerState);
+        }
+    }
+
+    private void UpdateAppearanceForDoorState(Entity<DoorComponent> entity, SpriteComponent sprite, DoorState state, bool stateChanged)
     {
         _sprite.SetDrawDepth((entity.Owner, sprite), state is DoorState.Open ? entity.Comp.OpenDrawDepth : entity.Comp.ClosedDrawDepth);
 
         switch (state)
         {
             case DoorState.Open:
-                foreach (var (layer, layerState) in entity.Comp.OpenSpriteStates)
-                {
-                    _sprite.LayerSetRsiState((entity.Owner, sprite), layer, layerState);
-                }
-
+                SetStableLayers(entity, sprite, entity.Comp.OpenSpriteStates);
                 return;
             case DoorState.Closed:
-                foreach (var (layer, layerState) in entity.Comp.ClosedSpriteStates)
-                {
-                    _sprite.LayerSetRsiState((entity.Owner, sprite), layer, layerState);
-                }
-
+                SetStableLayers(entity, sprite, entity.Comp.ClosedSpriteStates);
                 return;
             case DoorState.Opening:
-                if (entity.Comp.OpeningAnimationTime == TimeSpan.Zero)
+                if (!stateChanged || entity.Comp.OpeningAnimationTime == TimeSpan.Zero ||
+                    _animationSystem.HasRunningAnimation(entity, DoorComponent.AnimationKey))
                     return;
 
                 _animationSystem.Play(entity, (Animation)entity.Comp.OpeningAnimation, DoorComponent.AnimationKey);
 
                 return;
             case DoorState.Closing:
-                if (entity.Comp.ClosingAnimationTime == TimeSpan.Zero || entity.Comp.CurrentlyCrushing.Count != 0)
+                if (!stateChanged || entity.Comp.ClosingAnimationTime == TimeSpan.Zero ||
+                    entity.Comp.CurrentlyCrushing.Count != 0 ||
+                    _animationSystem.HasRunningAnimation(entity, DoorComponent.AnimationKey))
                     return;
 
                 _animationSystem.Play(entity, (Animation)entity.Comp.ClosingAnimation, DoorComponent.AnimationKey);
 
                 return;
             case DoorState.Denying:
+                if (!stateChanged || _animationSystem.HasRunningAnimation(entity, DoorComponent.AnimationKey))
+                    return;
+
                 _animationSystem.Play(entity, (Animation)entity.Comp.DenyingAnimation, DoorComponent.AnimationKey);
 
                 return;
             case DoorState.Emagging:
+                if (!stateChanged || _animationSystem.HasRunningAnimation(entity, DoorComponent.AnimationKey))
+                    return;
+
                 // We are checking beforehand since some doors may not have an emagging visual layer.
                 if (_sprite.TryGetLayer(entity.Owner, DoorVisualLayers.BaseEmagging, out var _, false))
                     _animationSystem.Play(entity, (Animation)entity.Comp.EmaggingAnimation, DoorComponent.AnimationKey);

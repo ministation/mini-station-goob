@@ -63,6 +63,9 @@
   - type: Wires
     layoutId: Docking
   - type: Door
+    # Docking doors keep their own 0.8s timings instead of inheriting the new airlock base ones.
+    openTimeOne: 0.4
+    closeTimeOne: 0.4
     closeTimeTwo: 0.4
     openTimeTwo: 0.4
     crushDamage:

@@ -131,6 +131,14 @@
       "name": "junk-medkit-2"
     },
     {
+      "name": "medkit-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "medkit-inhand-right",
+      "directions": 4
+    },
+    {
       "name": "junk-mop-bucket"
     },
     {

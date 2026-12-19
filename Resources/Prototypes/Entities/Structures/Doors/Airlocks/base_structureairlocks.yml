@@ -73,6 +73,11 @@
   - type: AccessReader
     containerAccessProvider: board
   - type: Door
+    # Arcane port: match the 0.61s opening/closing frames: passable at 0.2s, solid at 0.3s, both complete at 0.6s.
+    openTimeOne: 0.2
+    openTimeTwo: 0.4
+    closeTimeOne: 0.3
+    closeTimeTwo: 0.3
     crushDamage:
       types:
         Blunt: 15

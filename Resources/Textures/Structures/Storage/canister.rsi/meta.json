@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from https://github.com/ParadiseSS13/Paradise/ with darkblue-1, green-1, green, greenys-1, greenys, water_vapor-1, and water_vapor modified by damoggen",
+  "copyright": "Taken from https://github.com/ParadiseSS13/Paradise/ with darkblue-1, green-1, green, greenys-1, greenys, water_vapor-1, and water_vapor modified by damoggen. New canisters and overlays by AftrLite (GitHub), taken from Arcane https://github.com/ArcaneSS14/arcane-new (commit 96c26a259): originally from ImpStation https://github.com/impstation/imp-station-14/commit/667fc33a23eda72bd028d315c2c533876f70f951, inspired by CEV-Eris sprites at https://github.com/discordia-space/CEV-Eris/commit/476e374cea95ff5e8b1603c48342bf700e2cd7af; paper label sprites by Entings (GitHub). Mini Station resprite (code-drawn) in the Arcane canister style for Mini Station, 2026: states antinob, antinob-1, darkpurple, darkpurple-1, h2, h2-1, halon, halon-1, helium, helium-1, nob, nob-1, proto_nitrate, proto_nitrate-1, zauker, zauker-1. License: CC-BY-SA-3.0.",
   "size": {
     "x": 32,
     "y": 32
@@ -32,8 +32,12 @@
       "name": "can-o0",
       "delays": [
         [
-          0.2,
-          0.2
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
         ]
       ]
     },
