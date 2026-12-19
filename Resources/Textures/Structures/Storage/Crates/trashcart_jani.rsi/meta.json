@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Modified from https://github.com/tgstation/tgstation/commit/571e401e19514e8b0216e2efbbc95302007bfe9c by potato1234x (Github) for SS14. Mini Station resprite (code-drawn) for Mini Station, 2026: states icon, base, closed, open, welded, locked, unlocked. License: CC-BY-SA-3.0. Preserved original states: sparking.",
+  "copyright": "Modified from https://github.com/tgstation/tgstation/commit/571e401e19514e8b0216e2efbbc95302007bfe9c by potato1234x (Github) for SS14",
   "size": {
     "x": 32,
     "y": 32
