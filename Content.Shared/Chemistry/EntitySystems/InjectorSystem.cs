@@ -211,6 +211,10 @@ public sealed partial class InjectorSystem : EntitySystem
             || !GetMobsDoAfterTime(injector, user, target, out var doAfterTime, out var amount)) // Get the DoAfter time.
             return false;
 
+        // Users without a DoAfterComponent (e.g. guardians) cannot run the injector do-after; starting it would only log an invalid user error.
+        if (!HasComp<DoAfterComponent>(user))
+            return false;
+
         if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, doAfterTime, new InjectorDoAfterEvent(), injector.Owner, target: target, used: injector.Owner)
         {
             BreakOnMove = true,
@@ -327,6 +331,10 @@ public sealed partial class InjectorSystem : EntitySystem
     private bool TryContainerDoAfter(Entity<InjectorComponent> injector, EntityUid user, EntityUid target)
     {
         if (!GetContainerDoAfterTime(injector, user, target, out var doAfterTime))
+            return false;
+
+        // Users without a DoAfterComponent (e.g. guardians) cannot run the injector do-after; starting it would only log an invalid user error.
+        if (!HasComp<DoAfterComponent>(user))
             return false;
 
         return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, doAfterTime, new InjectorDoAfterEvent(), injector.Owner, target: target, used: injector.Owner)
