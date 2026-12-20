@@ -42,7 +42,7 @@ public sealed class PayrollEmployee(int id, string name, string job, int rate, b
 [Serializable, NetSerializable]
 public sealed class PayrollStateEvent(
     NetEntity pda, PayrollAction view, int credits, int telecrystals, int salary, bool isTaipan,
-    int shiftRate, int revision, List<PayrollEmployee> employees, string message) : EntityEventArgs
+    int shiftRate, int revision, List<PayrollEmployee> employees, string message, int hourlyRate = 0) : EntityEventArgs
 {
     public NetEntity Pda { get; } = pda;
     public PayrollAction View { get; } = view;
@@ -54,4 +54,5 @@ public sealed class PayrollStateEvent(
     public int Revision { get; } = revision;
     public List<PayrollEmployee> Employees { get; } = employees;
     public string Message { get; } = message;
+    public int HourlyRate { get; } = hourlyRate;
 }

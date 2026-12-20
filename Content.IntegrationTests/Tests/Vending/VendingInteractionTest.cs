@@ -162,13 +162,19 @@ public sealed class VendingInteractionTest : InteractionTest
         Assert.Multiple(() =>
         {
             Assert.That(vendingSystem.GetVendPrice("InteractionTestVendingInventory", VendedItemProtoId),
-                Is.EqualTo(VendingMachineSystem.RegularVendPrice), "Regular item should cost 5 credits.");
+                Is.EqualTo(VendingMachineSystem.DefaultVendPrice), "Unlisted pack should use the default price.");
             Assert.That(vendingSystem.GetVendPrice("GetmoreChocolateCorpInventory", "FoodSnackChocolate"),
-                Is.EqualTo(VendingMachineSystem.RegularVendPrice), "Food should cost 5 credits.");
+                Is.EqualTo(45), "Getmore snacks should follow the cargo restock crate price.");
             Assert.That(vendingSystem.GetVendPrice("ClothesMateInventory", "ClothingUniformJumpsuitColorGrey"),
-                Is.EqualTo(VendingMachineSystem.ClothingVendPrice), "Clothing should cost 10 credits.");
+                Is.EqualTo(10), "ClothesMate clothing should follow the cargo restock crate price.");
             Assert.That(vendingSystem.GetVendPrice("ClothesMateInventory", "ClothingRandomSpawner"),
-                Is.EqualTo(VendingMachineSystem.ClothingVendPrice), "Clothing spawners should cost 10 credits.");
+                Is.EqualTo(10), "Clothing spawners should follow the pack price.");
+            Assert.That(vendingSystem.GetVendPrice("HappyHonkDispenserInventory", "FoodBurgerBigBite"),
+                Is.EqualTo(110), "Prepared meals should be priced above snacks.");
+            Assert.That(vendingSystem.GetVendPrice("ChemVendInventory", "Beaker"),
+                Is.EqualTo(120), "Chemistry supplies should follow the cargo crate price.");
+            Assert.That(vendingSystem.GetVendPrice("RobustSoftdrinksInventory", "DrinkColaCan"),
+                Is.EqualTo(5), "Soft drinks should stay cheap.");
             Assert.That(vendingSystem.GetVendPrice("AmmoVendInventory", "MagazineBoxCaselessRifle"),
                 Is.EqualTo(0), "Security gear should stay free.");
             Assert.That(vendingSystem.GetVendPrice("SecTechInventory", "SecurityWhistle"),

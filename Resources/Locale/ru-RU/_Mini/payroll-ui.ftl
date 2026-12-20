@@ -18,7 +18,10 @@ payroll-credits = Кредиты:
 payroll-telecrystals = Телекристаллы:
 payroll-tc-amount = { $amount } ТК
 payroll-salary = К выплате сейчас:
-payroll-bank-help = Выплата в конце смены за активное время. Наличные можно внести в консоль снабжения.
+payroll-rate-label = Ставка:
+payroll-rate-per-hour = кр/ч
+payroll-tc-rate = 1 ТК за 30 минут, максимум 2 ТК за смену
+payroll-bank-help = Ставка зависит от должности. Выплата в конце смены за активное время. Наличные можно внести в консоль снабжения.
 
 payroll-withdraw-credits = Снять кредиты:
 payroll-withdraw-telecrystals = Снять ТК:

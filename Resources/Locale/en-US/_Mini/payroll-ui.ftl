@@ -18,7 +18,10 @@ payroll-credits = Credits:
 payroll-telecrystals = Telecrystals:
 payroll-tc-amount = { $amount } TC
 payroll-salary = Payout now:
-payroll-bank-help = Paid at round end for active time. Cash can be deposited at a cargo console.
+payroll-rate-label = Rate:
+payroll-rate-per-hour = cr/h
+payroll-tc-rate = 1 TC per 30 minutes, up to 2 TC per shift
+payroll-bank-help = The rate depends on your job. Paid at round end for active time. Cash can be deposited at a cargo console.
 
 payroll-withdraw-credits = Withdraw credits:
 payroll-withdraw-telecrystals = Withdraw TC:

@@ -100,7 +100,7 @@ public sealed partial class PayrollSystem
 
             RaiseNetworkEvent(new PayrollStateEvent(msg.Pda, view, balance.Value.Credits,
                 balance.Value.Telecrystals, Salary(employee), employee.Taipan,
-                employee.Managed ? _shiftRate : 100, _revision, [], result), session);
+                employee.Managed ? _shiftRate : 100, _revision, [], result, employee.HourlyRate), session);
         }
         catch (Exception ex)
         {

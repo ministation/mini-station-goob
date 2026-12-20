@@ -48,6 +48,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     private readonly BoxContainer _telecrystalsRow;
     private readonly Label _telecrystalsValue;
     private readonly BoxContainer _salaryAmount;
+    private readonly BoxContainer _rateRow;
     private readonly RichTextLabel _message;
     private readonly SpinBox _creditsInput;
     private readonly Button _withdrawCredits;
@@ -163,6 +164,13 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         };
         salaryRow.AddChild(_salaryAmount);
         AddChild(salaryRow);
+        _rateRow = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            SeparationOverride = 6,
+            VerticalAlignment = VAlignment.Center,
+        };
+        AddChild(_rateRow);
         AddChild(new Label
         {
             Text = Loc.GetString("payroll-bank-help"),
@@ -264,6 +272,30 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             _salaryAmount.AddChild(PayrollControls.TcAmount(state.Salary));
         else
             _salaryAmount.AddChild(PayrollControls.CreditAmount(state.Salary));
+        _rateRow.RemoveAllChildren();
+        if (_isTaipan)
+            _rateRow.AddChild(new Label
+            {
+                Text = Loc.GetString("payroll-tc-rate"),
+                Modulate = SubtitleColor,
+                VerticalAlignment = VAlignment.Center,
+            });
+        else
+        {
+            _rateRow.AddChild(new Label
+            {
+                Text = Loc.GetString("payroll-rate-label"),
+                Modulate = SubtitleColor,
+                VerticalAlignment = VAlignment.Center,
+            });
+            _rateRow.AddChild(PayrollControls.CreditAmount(state.HourlyRate));
+            _rateRow.AddChild(new Label
+            {
+                Text = Loc.GetString("payroll-rate-per-hour"),
+                Modulate = SubtitleColor,
+                VerticalAlignment = VAlignment.Center,
+            });
+        }
 
         UpdateData();
 
@@ -333,7 +365,8 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         {
             _creditsValue.Text = "?";
             _telecrystalsValue.Text = "?";
-            _salaryAmount.RemoveAllChildren();
+        _salaryAmount.RemoveAllChildren();
+        _rateRow.RemoveAllChildren();
             _salaryAmount.AddChild(new Label
             {
                 Text = "?",
@@ -342,6 +375,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             });
         }
 
+        _rateRow.Visible = _hasData;
         _telecrystalsRow.Visible = _hasData && _showTelecrystals;
         _telecrystalsWithdraw.Visible = _hasData && _showTelecrystals;
         _withdrawCredits.Disabled = !_hasData;

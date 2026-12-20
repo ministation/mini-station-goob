@@ -12,19 +12,42 @@ public sealed class PayrollRulesTest
     [Test]
     public void SalaryCalculationMatchesShiftRules()
     {
-        // Regular crew: 120 credits/hour, no pay for under 10 active minutes, capped at 2 hours.
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(9.5), false, 100, 100), Is.Zero);
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(10), false, 100, 100), Is.EqualTo(20));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 100, 100), Is.EqualTo(120));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), false, 100, 100), Is.EqualTo(240));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 150, 100), Is.EqualTo(180));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 100, 75), Is.EqualTo(90));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 50, 50), Is.EqualTo(30));
+        // Regular crew: paid from their job rate, no pay for under 10 active minutes, capped at 2 hours.
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(9.5), false, 400, 100, 100), Is.Zero);
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(10), false, 400, 100, 100), Is.EqualTo(66));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 400, 100, 100), Is.EqualTo(400));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), false, 400, 100, 100), Is.EqualTo(800));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 400, 150, 100), Is.EqualTo(600));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 400, 100, 75), Is.EqualTo(300));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 400, 50, 50), Is.EqualTo(100));
+
+        // Captain is the top of the salary scale.
+        Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(PayrollJobGrades.CaptainHourlyRate));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 1000, 100, 100), Is.EqualTo(1000));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(10), false, 1000, 100, 100), Is.EqualTo(166));
 
         // Typan: 1 telecrystal per 30 active minutes, at most 2 per shift, regardless of money multipliers.
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(29), true, 100, 100), Is.Zero);
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(30), true, 100, 100), Is.EqualTo(1));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), true, 150, 50), Is.EqualTo(2));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), true, 100, 100), Is.EqualTo(2));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(29), true, 0, 100, 100), Is.Zero);
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(30), true, 0, 100, 100), Is.EqualTo(1));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), true, 0, 150, 50), Is.EqualTo(2));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), true, 0, 100, 100), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void JobGradesFollowRankAndDepartment()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(1000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfSecurity"), Is.EqualTo(750));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfPersonnel"), Is.EqualTo(700));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Warden"), Is.EqualTo(500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(400));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(350));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(250));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(200));
+            Assert.That(PayrollJobGrades.GetHourlyRate("TypanCommander"), Is.Zero);
+            Assert.That(PayrollJobGrades.GetHourlyRate("UnlistedEventJob"), Is.EqualTo(PayrollJobGrades.DefaultHourlyRate));
+        });
     }
 }

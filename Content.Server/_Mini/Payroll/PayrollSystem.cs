@@ -54,6 +54,7 @@ public sealed partial class PayrollSystem : EntitySystem
         public readonly string Name = name;
         public readonly bool Taipan = job.ID.StartsWith("Typan", StringComparison.Ordinal);
         public readonly bool Corporate = corporate;
+        public readonly int HourlyRate = PayrollJobGrades.GetHourlyRate(job.ID);
         public bool Managed => !Taipan && !Corporate;
         public TimeSpan Worked;
         public int Rate = 100;
@@ -177,17 +178,25 @@ public sealed partial class PayrollSystem : EntitySystem
         }
     }
 
-    internal static int CalculateSalary(TimeSpan worked, bool taipan, int rate, int shiftRate)
+    internal static int CalculateSalary(TimeSpan worked, bool taipan, int hourlyRate, int rate, int shiftRate)
     {
         var minutes = Math.Clamp((int) worked.TotalMinutes, 0, 120);
         if (taipan)
-            return Math.Min(2, minutes / 30);
+            return Math.Min(2, minutes * PayrollJobGrades.TaipanTcPerHour / 60);
 
-        return minutes < 10 ? 0 : minutes * 2 * rate * shiftRate / 10000;
+        return minutes < 10 ? 0 : CalculateCredits(minutes, hourlyRate, rate, shiftRate);
+    }
+
+    private static int CalculateCredits(int minutes, int hourlyRate, int rate, int shiftRate)
+    {
+        // 60 minutes, 100% personal and 100% shift: minutes * hourlyRate / 60.
+        var value = (long) minutes * hourlyRate * rate * shiftRate / 600000;
+        return (int) Math.Clamp(value, 0, int.MaxValue);
     }
 
     private int Salary(Employee employee) => employee.Dismissed ? 0 :
-        CalculateSalary(employee.Worked, employee.Taipan, employee.Rate, employee.Managed ? _shiftRate : 100);
+        CalculateSalary(employee.Worked, employee.Taipan, employee.HourlyRate, employee.Rate,
+            employee.Managed ? _shiftRate : 100);
 
     private void OnRoundEnd(RoundEndedEvent ev)
     {
