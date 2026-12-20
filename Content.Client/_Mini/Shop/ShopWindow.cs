@@ -55,6 +55,7 @@ public sealed class ShopWindow : DefaultWindow
         if (payroll != null)
         {
             _balances = new PayrollBalancesWidget(payroll);
+            ghostWindow.BalanceBox.Visible = false;
             root.AddChild(_balances);
         }
 

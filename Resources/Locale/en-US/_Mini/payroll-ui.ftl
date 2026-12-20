@@ -33,6 +33,7 @@ payroll-deposit = Deposit
 payroll-amount-invalid = Enter an amount from 1 to 1000.
 payroll-tc-amount-invalid = Enter an amount from 1 to 5 TC.
 payroll-exchange-buy = Buy
+payroll-exchange-price = Buy for { $cost } coins
 payroll-exchange-tc = TC:
 payroll-exchange-credits-tooltip = 1 coin = 100 cr
 payroll-exchange-tc-tooltip = 1 TC = 10 coins

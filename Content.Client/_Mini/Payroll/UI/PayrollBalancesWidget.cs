@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Client._Mini.AntagTokens;
 using Content.Client.Resources;
 using Content.Shared._Mini.Payroll;
 using Robust.Client.Graphics;
@@ -25,6 +26,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
     private static readonly Color ValueColor = Color.FromHex("#c9d1d9");
 
     private readonly PayrollUiSystem _system;
+    private readonly AntagTokenUiSystem _tokens = IoCManager.Resolve<IEntityManager>().System<AntagTokenUiSystem>();
     private readonly Label _credits;
     private readonly Label _telecrystals;
     private readonly Label _coins;
@@ -205,6 +207,11 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
             ToolTip = Loc.GetString("payroll-exchange-tc-tooltip"),
         };
         _buyTc.OnPressed += _ => OnBuyTelecrystals();
+        _creditsInput.ValueChanged += _ => UpdatePrices();
+        _tcInput.ValueChanged += _ => UpdatePrices();
+        _creditsInput.LineEditControl.OnTextChanged += _ => UpdatePrices();
+        _tcInput.LineEditControl.OnTextChanged += _ => UpdatePrices();
+        UpdatePrices();
         exchangeRow.AddChild(_buyTc);
         root.AddChild(exchangeRow);
 
@@ -220,6 +227,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
             return;
 
         _active = true;
+        _tokens.BalanceChanged += OnBalanceChanged;
         if (!_hasData)
             ShowLoading();
         _system.Open(this);
@@ -231,6 +239,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
             return;
 
         _active = false;
+        _tokens.BalanceChanged -= OnBalanceChanged;
         _system.Detach(this);
     }
 
@@ -277,12 +286,27 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && _active)
-        {
-            _active = false;
-            _system.Detach(this);
-        }
+        if (disposing)
+            Deactivate();
         base.Dispose(disposing);
+    }
+
+    private void OnBalanceChanged(int coins)
+    {
+        if (_hasData)
+            _coins.Text = coins.ToString();
+    }
+
+    private void UpdatePrices()
+    {
+        _buyCredits.Text = int.TryParse(_creditsInput.LineEditControl.Text, out var credits) &&
+            PayrollExchange.TryCreditsCost(credits, out var cost)
+            ? Loc.GetString("payroll-exchange-price", ("cost", cost))
+            : Loc.GetString("payroll-exchange-buy");
+        _buyTc.Text = int.TryParse(_tcInput.LineEditControl.Text, out var tc) &&
+            PayrollExchange.TryTelecrystalsCost(tc, out cost)
+            ? Loc.GetString("payroll-exchange-price", ("cost", cost))
+            : Loc.GetString("payroll-exchange-buy");
     }
 
     private void OnRefresh()

@@ -48,6 +48,7 @@ public sealed class GhostShopWindow : DefaultWindow
     private readonly Texture _coinTexture;
 
     private Label _balanceValueLabel = null!;
+    internal BoxContainer BalanceBox { get; private set; } = null!;
     private Label _selectedLabel = null!;
     private Label _statusLabel = null!;
     private PanelContainer _previewIconHost = null!;
@@ -224,6 +225,7 @@ public sealed class GhostShopWindow : DefaultWindow
             VerticalAlignment = VAlignment.Center,
         });
         titleRow.AddChild(balanceBox);
+        BalanceBox = balanceBox;
 
         content.AddChild(new Label
         {

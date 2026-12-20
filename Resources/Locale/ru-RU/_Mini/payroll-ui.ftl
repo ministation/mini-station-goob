@@ -33,6 +33,7 @@ payroll-deposit = Положить
 payroll-amount-invalid = Укажите сумму от 1 до 1000.
 payroll-tc-amount-invalid = Укажите количество от 1 до 5 ТК.
 payroll-exchange-buy = Купить
+payroll-exchange-price = Купить за { $cost } мон.
 payroll-exchange-tc = ТК:
 payroll-exchange-credits-tooltip = 1 монетка = 100 кр
 payroll-exchange-tc-tooltip = 1 ТК = 10 монеток
