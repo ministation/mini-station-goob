@@ -34,14 +34,11 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.
 
-All slime variants above (the eleven recolors and the two new level 5 pets) were resprited
-for Mini Station as smaller versions of the current R&D Smile slime: each uses the
-rainbow_baby_slime body silhouette and aslime-_3 face, recolored into the variant palette
-(body about 19x16 inside a 32x32 cell instead of the old 23x20). The icon state shows four
-directions, moving uses four frames at 0.15s taken from the R&D Smile squash/stretch poses
-(rest, squeeze, stretch, squeeze), and dead uses the squashed R&D Smile dead pose in the
-variant palette. The gold variant adds a golden crown and twinkling sparkles on top of the
-body; the cosmic variant adds a nebula gradient and twinkling stars, with starry eyes.
+All 13 pet slimes were redrawn by hand on a pixel grid, using the R&D Smile slime
+(rainbow_baby_slime and aslime-_3) as a reference. The resting body is 19x16 in a
+32x32 cell. Each direction has four moving frames at 0.15s (rest, squash, rebound,
+stretch), with a fixed baseline. The single dead pose has crossed eyes. Gold keeps
+its crown and sparkles; cosmic keeps its nebula and stars.
 goldfish.rsi is not changed here; its prototype only gains the Jiggle component.
 
 The RSI schema (RobustToolbox/Schemas/rsi.json) accepts only the Creative Commons
