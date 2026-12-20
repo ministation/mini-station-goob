@@ -34,11 +34,11 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.
 
-All 13 pet slimes were redrawn by hand on a pixel grid, using the R&D Smile slime
-(rainbow_baby_slime and aslime-_3) as a reference. The resting body is 19x16 in a
-32x32 cell. Each direction has four moving frames at 0.15s (rest, squash, rebound,
-stretch), with a fixed baseline. The single dead pose has crossed eyes. Gold keeps
-its crown and sparkles; cosmic keeps its nebula and stars.
+All 13 pet slimes use the R&D Smile silhouettes (rainbow_baby_slime frames
+0, 10, 13 and 16 and rainbow_baby_slime_dead) and adapted aslime-_3 faces.
+The resting body is 19x16 in a 32x32 cell. Each direction has four frames
+at 0.15s with a fixed baseline. The back and dead poses have no face.
+Gold keeps its crown and sparkles; cosmic keeps its nebula and stars.
 goldfish.rsi is not changed here; its prototype only gains the Jiggle component.
 
 The RSI schema (RobustToolbox/Schemas/rsi.json) accepts only the Creative Commons
