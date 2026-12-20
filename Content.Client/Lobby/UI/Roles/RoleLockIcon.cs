@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Numerics;
 using Content.Client.Resources;
 using Robust.Client.Graphics;
@@ -46,8 +50,15 @@ public sealed class RoleLockIcon : Control
         AddChild(center);
     }
 
-    public void SetRequirements(FormattedMessage requirements)
+    public void SetRequirements(FormattedMessage requirements, bool showTooltip = true)
     {
+        if (!showTooltip)
+        {
+            HideTooltip();
+            TooltipSupplier = null;
+            return;
+        }
+
         var tooltip = new Tooltip();
         tooltip.SetMessage(requirements);
         TooltipSupplier = _ => tooltip;
