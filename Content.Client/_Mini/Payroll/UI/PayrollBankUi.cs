@@ -52,6 +52,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     private readonly RichTextLabel _message;
     private readonly SpinBox _creditsInput;
     private readonly Button _withdrawCredits;
+    private readonly Button _depositCredits;
     private readonly BoxContainer _telecrystalsWithdraw;
     private readonly SpinBox _telecrystalsInput;
     private readonly Button _withdrawTelecrystals;
@@ -204,6 +205,28 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         withdrawRow.AddChild(_withdrawCredits);
         AddChild(withdrawRow);
 
+        var depositRow = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            SeparationOverride = 8,
+            VerticalAlignment = VAlignment.Center,
+        };
+        depositRow.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-deposit-credits"),
+            HorizontalExpand = true,
+            VerticalAlignment = VAlignment.Center,
+        });
+        _depositCredits = new Button
+        {
+            Text = Loc.GetString("payroll-deposit"),
+            MinSize = new Vector2(96, 28),
+            VerticalAlignment = VAlignment.Center,
+        };
+        _depositCredits.OnPressed += _ => OnDepositCredits();
+        depositRow.AddChild(_depositCredits);
+        AddChild(depositRow);
+
         _telecrystalsWithdraw = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
@@ -349,6 +372,14 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _system.RequestAction(Pda, PayrollAction.WithdrawTelecrystals, value: amount);
     }
 
+    private void OnDepositCredits()
+    {
+        if (!_hasData)
+            return;
+
+        _system.RequestAction(Pda, PayrollAction.DepositCredits);
+    }
+
     private void SetLoading()
     {
         _hasData = false;
@@ -379,6 +410,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _telecrystalsRow.Visible = _hasData && _showTelecrystals;
         _telecrystalsWithdraw.Visible = _hasData && _showTelecrystals;
         _withdrawCredits.Disabled = !_hasData;
+        _depositCredits.Disabled = !_hasData;
         _withdrawTelecrystals.Disabled = !_hasData || !_showTelecrystals;
         SetInputEnabled(_creditsInput, _hasData);
         SetInputEnabled(_telecrystalsInput, _hasData && _showTelecrystals);

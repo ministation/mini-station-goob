@@ -16,19 +16,28 @@ payroll-loading = Loading...
 
 payroll-credits = Credits:
 payroll-telecrystals = Telecrystals:
+payroll-coins = Coins:
 payroll-tc-amount = { $amount } TC
 payroll-salary = Payout now:
 payroll-rate-label = Rate:
 payroll-rate-per-hour = cr/h
 payroll-tc-rate = 1 TC per 30 minutes, up to 2 TC per shift
-payroll-bank-help = The rate depends on your job. Paid at round end for active time. Cash can be deposited at a cargo console.
+payroll-bank-help = The rate depends on your job. Paid at round end for active time. Cash can be deposited to your account or at a cargo console.
 
 payroll-withdraw-credits = Withdraw credits:
 payroll-withdraw-telecrystals = Withdraw TC:
 payroll-withdraw = Withdraw
 payroll-withdraw-tc = Withdraw TC
+payroll-deposit-credits = Deposit cash:
+payroll-deposit = Deposit
 payroll-amount-invalid = Enter an amount from 1 to 1000.
 payroll-tc-amount-invalid = Enter an amount from 1 to 5 TC.
+payroll-exchange-buy = Buy
+payroll-exchange-tc = TC:
+payroll-exchange-credits-tooltip = 1 coin = 100 cr
+payroll-exchange-tc-tooltip = 1 TC = 10 coins
+payroll-exchange-credits-invalid = Enter an amount from 100 to 100000 cr, in steps of 100.
+payroll-exchange-tc-invalid = Enter an amount from 1 to 100 TC.
 
 payroll-shift-rate = Crew multiplier:
 payroll-employees = Crew

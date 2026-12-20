@@ -72,17 +72,17 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
 
         foreach (var weh in component.Inventory)
         {
-            inventory[weh.Key] = CopyEntry(component.PackPrototypeId, weh.Key, weh.Value);
+            inventory[weh.Key] = CopyEntry(entity.Owner, component.PackPrototypeId, weh.Key, weh.Value);
         }
 
         foreach (var weh in component.EmaggedInventory)
         {
-            emaggedInventory[weh.Key] = CopyEntry(component.PackPrototypeId, weh.Key, weh.Value);
+            emaggedInventory[weh.Key] = CopyEntry(entity.Owner, component.PackPrototypeId, weh.Key, weh.Value);
         }
 
         foreach (var weh in component.ContrabandInventory)
         {
-            contrabandInventory[weh.Key] = CopyEntry(component.PackPrototypeId, weh.Key, weh.Value);
+            contrabandInventory[weh.Key] = CopyEntry(entity.Owner, component.PackPrototypeId, weh.Key, weh.Value);
         }
 
         args.State = new VendingMachineComponentState()
@@ -102,19 +102,19 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
     /// Copies an inventory entry and backfills <see cref="VendingMachineInventoryEntry.ID"/>
     /// from the dictionary key when maps/states omit or mis-tag it (e.g. legacy <c>iD</c>).
     /// </summary>
-    private VendingMachineInventoryEntry CopyEntry(string packId, string key, VendingMachineInventoryEntry entry)
+    private VendingMachineInventoryEntry CopyEntry(EntityUid machine, string packId, string key, VendingMachineInventoryEntry entry)
     {
         var copy = new VendingMachineInventoryEntry(entry);
         if (string.IsNullOrEmpty(copy.ID))
             copy.ID = key;
-        copy.Price = GetVendPrice(packId, copy.ID);
+        copy.Price = GetVendPrice(packId, copy.ID, machine);
         return copy;
     }
 
     /// <summary>
     /// Credit price of an item from the given inventory pack. Pricing is implemented on the server.
     /// </summary>
-    public virtual int GetVendPrice(string packId, string itemId) => 0;
+    public virtual int GetVendPrice(string packId, string itemId, EntityUid? machine = null) => 0;
 
     public override void Update(float frameTime)
     {

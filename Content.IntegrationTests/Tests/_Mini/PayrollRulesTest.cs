@@ -2,6 +2,7 @@
 
 using System;
 using Content.Server._Mini.Payroll;
+using Content.Shared._Mini.Payroll;
 using NUnit.Framework;
 
 namespace Content.IntegrationTests.Tests._Mini;
@@ -63,6 +64,30 @@ public sealed class PayrollRulesTest
                     Is.InRange(PayrollJobGrades.CentralCommandMinHourlyRate,
                         PayrollJobGrades.CentralCommandMaxHourlyRate), job);
             }
+        });
+    }
+
+    [Test]
+    public void ExchangeRulesMatchRates()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PayrollExchange.TryCreditsCost(100, out var coins), Is.True);
+            Assert.That(coins, Is.EqualTo(1));
+            Assert.That(PayrollExchange.TryCreditsCost(1000, out coins), Is.True);
+            Assert.That(coins, Is.EqualTo(10));
+            Assert.That(PayrollExchange.TryCreditsCost(150, out _), Is.False);
+            Assert.That(PayrollExchange.TryCreditsCost(0, out _), Is.False);
+            Assert.That(PayrollExchange.TryCreditsCost(PayrollExchange.MaxCredits, out coins), Is.True);
+            Assert.That(coins, Is.EqualTo(PayrollExchange.MaxCredits / PayrollExchange.CreditsPerCoin));
+            Assert.That(PayrollExchange.TryCreditsCost(PayrollExchange.MaxCredits + 100, out _), Is.False);
+
+            Assert.That(PayrollExchange.TryTelecrystalsCost(1, out coins), Is.True);
+            Assert.That(coins, Is.EqualTo(PayrollExchange.CoinsPerTelecrystal));
+            Assert.That(PayrollExchange.TryTelecrystalsCost(PayrollExchange.MaxTelecrystals, out coins), Is.True);
+            Assert.That(coins, Is.EqualTo(PayrollExchange.MaxTelecrystals * PayrollExchange.CoinsPerTelecrystal));
+            Assert.That(PayrollExchange.TryTelecrystalsCost(0, out _), Is.False);
+            Assert.That(PayrollExchange.TryTelecrystalsCost(PayrollExchange.MaxTelecrystals + 1, out _), Is.False);
         });
     }
 }

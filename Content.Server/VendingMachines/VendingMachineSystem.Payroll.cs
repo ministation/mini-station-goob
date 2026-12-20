@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server._Mini.Payroll;
+using Content.Shared._Mini.Typan;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Prototypes;
+using Content.Shared.Station;
 using Content.Shared.VendingMachines;
 
 namespace Content.Server.VendingMachines;
@@ -12,6 +14,7 @@ public sealed partial class VendingMachineSystem
 {
     [Dependency] private readonly PayrollSystem _payroll = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly SharedStationSystem _station = default!;
     [Dependency] private readonly IComponentFactory _componentFactory = default!;
 
     public const int DefaultVendPrice = 60;
@@ -127,8 +130,11 @@ public sealed partial class VendingMachineSystem
         "CigaretteMachineInventoryDeluxe", // NTR and Blueshield corporate store
     };
 
-    public override int GetVendPrice(string packId, string itemId)
+    public override int GetVendPrice(string packId, string itemId, EntityUid? machine = null)
     {
+        if (machine != null && IsTypanMachine(machine.Value))
+            return 0;
+
         if (ExemptVendingPacks.Contains(packId))
             return 0;
 
@@ -146,6 +152,11 @@ public sealed partial class VendingMachineSystem
         return DefaultVendPrice;
     }
 
+    public bool IsTypanMachine(EntityUid machine)
+    {
+        return _station.GetOwningStation(machine) is { } station && HasComp<TypanStationComponent>(station);
+    }
+
     public override void AuthorizedVend(EntityUid uid, EntityUid sender, InventoryType type, string itemId, VendingMachineComponent component)
     {
         if (!IsAuthorized(uid, sender, component))
@@ -158,7 +169,7 @@ public sealed partial class VendingMachineSystem
         if (entry == null)
             return;
 
-        var price = GetVendPrice(component.PackPrototypeId, entry.ID);
+        var price = GetVendPrice(component.PackPrototypeId, entry.ID, uid);
         if (price <= 0)
         {
             TryEjectVendorItem(uid, type, itemId, component.CanShoot, sender, component);

@@ -216,7 +216,7 @@ public sealed partial class PayrollSystem : EntitySystem
         try
         {
             if (await _db.ChangePayrollBalance(user.UserId, taipan, amount, round) != null)
-                Notify(user, Loc.GetString(taipan ? "payroll-paid-tc" : "payroll-paid"));
+                NotifyPaid(user, taipan, amount);
         }
         catch (Exception ex)
         {

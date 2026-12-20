@@ -125,7 +125,8 @@ public sealed class PayrollUiSystem : EntitySystem
 
     private static PayrollAction ViewOf(PayrollAction action) => action switch
     {
-        PayrollAction.WithdrawCredits or PayrollAction.WithdrawTelecrystals => PayrollAction.Bank,
+        PayrollAction.WithdrawCredits or PayrollAction.WithdrawTelecrystals or PayrollAction.DepositCredits => PayrollAction.Bank,
+        PayrollAction.ExchangeCredits or PayrollAction.ExchangeTelecrystals => PayrollAction.Shop,
         PayrollAction.SetRate or PayrollAction.SetShiftRate or PayrollAction.Dismiss => PayrollAction.Management,
         _ => action,
     };
