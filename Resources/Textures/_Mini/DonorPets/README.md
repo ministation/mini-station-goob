@@ -34,8 +34,10 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.
 
-All 13 pet slimes use the R&D Smile silhouettes (rainbow_baby_slime frames
+All 13 pet slimes adapt the shading and silhouettes of Smile from arcane-new
+(rainbow_baby_slime frames
 0, 10, 13 and 16 and rainbow_baby_slime_dead) and adapted aslime-_3 faces.
+The body is translucent, with a more transparent belly and solid facial details.
 The resting body is 19x16 in a 32x32 cell. Each direction has four frames
 at 0.15s with a fixed baseline. The back and dead poses have no face.
 Gold keeps its crown and sparkles; cosmic keeps its nebula and stars.
