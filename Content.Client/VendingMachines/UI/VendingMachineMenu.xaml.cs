@@ -75,10 +75,10 @@ namespace Content.Client.VendingMachines.UI
 
         private void GenerateButton(ListData data, ListContainerButton button)
         {
-            if (data is not VendorItemsListData { ItemProtoID: var protoID, ItemText: var text })
+            if (data is not VendorItemsListData { ItemProtoID: var protoID, ItemText: var text, Price: var price })
                 return;
 
-            var item = new VendingMachineItem(protoID, text);
+            var item = new VendingMachineItem(protoID, text, price);
             _listItems[protoID] = (button, item);
             button.AddChild(item);
             // Row style (dark base + hover/pressed) comes from the ListContainerButton
@@ -139,14 +139,16 @@ namespace Content.Client.VendingMachines.UI
 
                 var itemName = Identity.Name(dummy, _entityManager);
                 var itemText = $"{itemName} [{entry.Amount}]";
+                var displayText = entry.Price > 0 ? $"{itemText}  {entry.Price}" : itemText;
                 _amounts[entry.ID] = entry.Amount;
 
-                if (itemText.Length > longestEntry.Length)
-                    longestEntry = itemText;
+                if (displayText.Length > longestEntry.Length)
+                    longestEntry = displayText;
 
                 listData.Add(new VendorItemsListData(prototype.ID, i)
                 {
                     ItemText = itemText,
+                    Price = entry.Price,
                 });
             }
 
@@ -175,6 +177,7 @@ namespace Content.Client.VendingMachines.UI
                 var text = GetItemText(dummy, amount);
 
                 button.Item.SetText(text);
+                button.Item.SetPrice(entry.Price);
                 button.Button.Disabled = !enabled || amount == 0;
             }
         }
@@ -195,5 +198,6 @@ namespace Content.Client.VendingMachines.UI
     public record VendorItemsListData(EntProtoId ItemProtoID, int ItemIndex) : ListData
     {
         public string ItemText = string.Empty;
+        public int Price;
     }
 }

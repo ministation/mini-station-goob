@@ -31,7 +31,26 @@
   equipment:
     shoes: ClothingShoesBootsJack
 
-# Loadout Groups
+# Specialty
+- type: loadout
+  id: TypanCargoLabeler
+  equipment:
+    pocket2: HandLabeler
+
+- type: loadout
+  id: TypanCargoMining
+  dummyEntity: OreBag
+  equipment:
+    belt: OreBag
+    pocket2: HandheldGPSBasic
+
+- type: loadoutGroup
+  id: TypanCargoKit
+  name: loadout-group-typan-specialty
+  loadouts:
+  - TypanCargoLabeler
+  - TypanCargoMining
+
 - type: loadoutGroup
   id: TypanCargotechUniform
   name: loadout-group-typan-cargotech-uniform

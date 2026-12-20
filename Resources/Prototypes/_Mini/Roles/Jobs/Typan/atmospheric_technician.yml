@@ -5,8 +5,11 @@
   description: job-description-typan-atmos-tech
   startingGear: TypanAtmosTech
   icon: "JobIconSyndicateAtmos"
-  supervisors: job-supervisors-typan-telecommunications-officer
+  supervisors: job-supervisors-typan-technical-supervisor
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Atmospherics
   requirements:
     - !type:DepartmentTimeRequirement
       department: Engineering
@@ -34,3 +37,4 @@
     eyes: ClothingEyesHudTypanDiagnostic
     ears: ClothingHeadsetAltTypan
     id: SyndiPDAEng
+    gloves: ClothingHandsGlovesColorYellow

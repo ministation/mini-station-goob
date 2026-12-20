@@ -3,11 +3,25 @@
   id: TypanGhostLogistics
   text: station-goal-typan-ghost-logistics
   stamp: RubberStampSyndicate
+  spawns: [HandLabeler]
 
 - type: stationGoal
   id: TypanSilentResearch
   text: station-goal-typan-silent-research
   stamp: RubberStampSyndicate
+  spawns: [NodeScanner]
+
+- type: stationGoal
+  id: TypanRescueDrill
+  text: station-goal-typan-rescue-drill
+  stamp: RubberStampSyndicate
+  spawns: [EmergencyRollerBedSpawnFolded]
+
+- type: stationGoal
+  id: TypanFieldRations
+  text: station-goal-typan-field-rations
+  stamp: RubberStampSyndicate
+  spawns: [PlantAnalyzer]
 
 - type: stationGoal
   id: TypanDeepCover

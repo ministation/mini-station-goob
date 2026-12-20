@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System;
+using Content.Server._Mini.Payroll;
+using Content.Shared._Mini.Payroll;
+using NUnit.Framework;
+
+namespace Content.IntegrationTests.Tests._Mini;
+
+[TestFixture]
+public sealed class PayrollRulesTest
+{
+    [Test]
+    public void SalaryCalculationMatchesShiftRules()
+    {
+        // Regular crew: paid from their job rate, no pay for under 10 active minutes, capped at 2 hours.
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(9.5), false, 400, 100, 100), Is.Zero);
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(10), false, 400, 100, 100), Is.EqualTo(66));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 400, 100, 100), Is.EqualTo(400));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), false, 400, 100, 100), Is.EqualTo(800));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 400, 150, 100), Is.EqualTo(600));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 400, 100, 75), Is.EqualTo(300));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 400, 50, 50), Is.EqualTo(100));
+
+        // Captain is the top of the salary scale.
+        Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(PayrollJobGrades.CaptainHourlyRate));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 1000, 100, 100), Is.EqualTo(1000));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(10), false, 1000, 100, 100), Is.EqualTo(166));
+
+        // Typan: 1 telecrystal per 30 active minutes, at most 2 per shift, regardless of money multipliers.
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(29), true, 0, 100, 100), Is.Zero);
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(30), true, 0, 100, 100), Is.EqualTo(1));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), true, 0, 150, 50), Is.EqualTo(2));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), true, 0, 100, 100), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void JobGradesFollowRankAndDepartment()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(1000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfSecurity"), Is.EqualTo(750));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfPersonnel"), Is.EqualTo(700));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Warden"), Is.EqualTo(500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(400));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(350));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(250));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(200));
+            Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(3000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(2000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(2600));
+            Assert.That(PayrollJobGrades.GetHourlyRate("TypanCommander"), Is.Zero);
+            Assert.That(PayrollJobGrades.GetHourlyRate("UnlistedEventJob"), Is.EqualTo(PayrollJobGrades.DefaultHourlyRate));
+
+            foreach (var job in new[]
+                     {
+                         "ChiefCentcom", "OperatorCentcom", "SpecialOfficer", "OfficerSpecialAssignments",
+                         "BlueshieldOfficer", "NanotrasenRepresentative", "CentralCommandAssistant",
+                         "MedicCentcom", "SecurityOfficerCentcom",
+                     })
+            {
+                Assert.That(PayrollJobGrades.GetHourlyRate(job),
+                    Is.InRange(PayrollJobGrades.CentralCommandMinHourlyRate,
+                        PayrollJobGrades.CentralCommandMaxHourlyRate), job);
+            }
+        });
+    }
+
+    [Test]
+    public void ExchangeRulesMatchRates()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PayrollExchange.TryCreditsCost(100, out var coins), Is.True);
+            Assert.That(coins, Is.EqualTo(1));
+            Assert.That(PayrollExchange.TryCreditsCost(1000, out coins), Is.True);
+            Assert.That(coins, Is.EqualTo(10));
+            Assert.That(PayrollExchange.TryCreditsCost(150, out _), Is.False);
+            Assert.That(PayrollExchange.TryCreditsCost(0, out _), Is.False);
+            Assert.That(PayrollExchange.TryCreditsCost(PayrollExchange.MaxCredits, out coins), Is.True);
+            Assert.That(coins, Is.EqualTo(PayrollExchange.MaxCredits / PayrollExchange.CreditsPerCoin));
+            Assert.That(PayrollExchange.TryCreditsCost(PayrollExchange.MaxCredits + 100, out _), Is.False);
+
+            Assert.That(PayrollExchange.TryTelecrystalsCost(1, out coins), Is.True);
+            Assert.That(coins, Is.EqualTo(PayrollExchange.CoinsPerTelecrystal));
+            Assert.That(PayrollExchange.TryTelecrystalsCost(PayrollExchange.MaxTelecrystals, out coins), Is.True);
+            Assert.That(coins, Is.EqualTo(PayrollExchange.MaxTelecrystals * PayrollExchange.CoinsPerTelecrystal));
+            Assert.That(PayrollExchange.TryTelecrystalsCost(0, out _), Is.False);
+            Assert.That(PayrollExchange.TryTelecrystalsCost(PayrollExchange.MaxTelecrystals + 1, out _), Is.False);
+        });
+    }
+
+    [Test]
+    public void BankActionsMatchJobSide()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PayrollExchange.IsTypanJob("TypanCommander"), Is.True);
+            Assert.That(PayrollExchange.IsTypanJob("TypanTechnician"), Is.True);
+            Assert.That(PayrollExchange.IsTypanJob("CargoTechnician"), Is.False);
+            Assert.That(PayrollExchange.IsTypanJob("OperatorCentcom"), Is.False);
+            Assert.That(PayrollExchange.IsTypanJob(""), Is.False);
+
+            // Station roles use only the credit bank.
+            Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.WithdrawCredits), Is.True);
+            Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.DepositCredits), Is.True);
+            Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.WithdrawTelecrystals), Is.False);
+
+            // Taipan roles use only the telecrystal bank.
+            Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.WithdrawCredits), Is.False);
+            Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.DepositCredits), Is.False);
+            Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.WithdrawTelecrystals), Is.True);
+
+            // Opening views and non-bank actions are not tied to the bank side.
+            foreach (var action in new[]
+                     {
+                         PayrollAction.Shop, PayrollAction.Bank, PayrollAction.Management,
+                         PayrollAction.ExchangeCredits, PayrollAction.ExchangeTelecrystals,
+                         PayrollAction.SetRate, PayrollAction.SetShiftRate, PayrollAction.Dismiss,
+                     })
+            {
+                Assert.That(PayrollExchange.IsBankActionAllowed(false, action), Is.True, $"station {action}");
+                Assert.That(PayrollExchange.IsBankActionAllowed(true, action), Is.True, $"taipan {action}");
+            }
+        });
+    }
+
+    [Test]
+    public void WithdrawLimitsStayWithinBankRules()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.EqualTo(1000));
+            Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.EqualTo(5));
+            Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.InRange(1, PayrollExchange.MaxCredits));
+            Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.InRange(1, PayrollExchange.MaxTelecrystals));
+
+            // Station jobs have a credit rate; Taipan jobs are paid in TC and have no credit rate.
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(350));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(200));
+            foreach (var job in new[] { "TypanCommander", "TypanTechnician" })
+            {
+                Assert.That(PayrollExchange.IsTypanJob(job), Is.True, job);
+                Assert.That(PayrollJobGrades.GetHourlyRate(job), Is.Zero, job);
+            }
+
+            // The bank state contract carries the job icon and base rate for management windows.
+            var employee = new PayrollEmployee(7, "Alexandra Longsurname", "CargoTechnician", 125, false,
+                "JobIconCargoTechnician", 350);
+            Assert.That(employee.JobIcon, Is.EqualTo("JobIconCargoTechnician"));
+            Assert.That(employee.HourlyRate, Is.EqualTo(350));
+        });
+    }
+}

@@ -2,6 +2,7 @@
   id: JobChiefCentcom
   groups:
   - CentCommHeadCommandBack
+  - CentCommChiefSupplies
   - CentCommOfficerEyes
   - CentCommOfficerEars
   - CentCommOfficerShoes
@@ -13,6 +14,7 @@
   id: JobSpecialOfficer
   groups:
   - CentCommHeadCommandBack
+  - CentCommFieldSupplies
   - CentCommOfficerEyes
   - CentCommOfficerEars
   - SecurityBelt
@@ -25,6 +27,7 @@
   - CentCommOfficerHead
   - CentCommOfficerJumpsuit
   - CentCommOfficerBack
+  - CentCommOperatorSupplies
   - CentCommOfficerEyes
   - CentCommOfficerEars
   - CentCommOfficerGloves
@@ -66,6 +69,52 @@
   - Survival
   - GroupSpeciesBreathTool
 
+# Ghost spawners equip startingGear before the backpack, so fill it in roleLoadout.
+- type: loadoutGroup
+  id: CentCommChiefSupplies
+  name: job-name-chief-centcom
+  hidden: true
+  loadouts:
+  - CentCommChiefSupplies
+
+- type: loadout
+  id: CentCommChiefSupplies
+  storage:
+    back:
+    - BoxFolderCentComThreePapers
+    - RubberStampApproved
+    - RubberStampDenied
+    - Flash
+
+- type: loadoutGroup
+  id: CentCommOperatorSupplies
+  name: job-name-operator-centcom
+  hidden: true
+  loadouts:
+  - CentCommOperatorSupplies
+
+- type: loadout
+  id: CentCommOperatorSupplies
+  storage:
+    back:
+    - HandheldFaxOfficial
+    - BoxFolderCentComThreePapers
+    - Flash
+
+- type: loadoutGroup
+  id: CentCommFieldSupplies
+  name: job-name-special-officer
+  hidden: true
+  loadouts:
+  - CentCommFieldSupplies
+
+- type: loadout
+  id: CentCommFieldSupplies
+  storage:
+    back:
+    - HandheldStationMap
+    - HandheldGPSBasic
+    - Flare
 
 - type: loadoutGroup
   id: CentCommHeadCommandBack

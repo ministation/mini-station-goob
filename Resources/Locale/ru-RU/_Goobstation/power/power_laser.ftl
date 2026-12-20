@@ -1,6 +1,6 @@
 ptl-examine-status = Входной контур [color=yellow]{$input}[/color], лазер [color=red]{$output}[/color].
 ptl-examine-charge = В резерве хранится [color=cyan]{POWERJOULES($charge)}[/color].
-ptl-examine-earnings = Неотправленные кредиты: [color=yellow]{$unsent}[/color]. Всего заработано: [color=yellow]{$total} кредитов[/color]. Продано энергии: [color=cyan]{POWERJOULES($energy)}[/color].
+ptl-examine-earnings = Неотправленные кредиты: [color=yellow]{$unsent}[/color] [credit/]. Всего заработано: [color=yellow]{$total}[/color] [credit/]. Продано энергии: [color=cyan]{POWERJOULES($energy)}[/color].
 
 ptl-enabled = включен
 ptl-disabled = выключен
@@ -35,5 +35,5 @@ ptl-ui-offline = Не в сети
 
 ptl-ui-earnings = Заработано кредитов
 ptl-ui-energy-sold = Продано энергии
-ptl-ui-credits = {$amount} кредитов
+ptl-ui-credits = { $amount }
 ptl-ui-energy = {POWERJOULES($amount)}

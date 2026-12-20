@@ -5,8 +5,11 @@
   description: job-description-typan-cargotech
   startingGear: TypanCargotech
   icon: "JobIconTypanCargotech"
-  supervisors: job-supervisors-typan-telecommunications-officer
+  supervisors: job-supervisors-typan-technical-supervisor
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Cargo
   requirements:
     - !type:DepartmentTimeRequirement
       department: Cargo
@@ -34,4 +37,4 @@
     eyes: ClothingEyesHudTypanDiagnostic
     ears: ClothingHeadsetAltTypan
     id: SyndiPDACargo
-
+    pocket1: AppraisalTool

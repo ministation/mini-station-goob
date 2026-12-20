@@ -1,4 +1,8 @@
 job-supervisors-centcom = Central Command
+job-supervisors-typan-syndicate = Syndicate command
+job-supervisors-typan-telecommunications-officer = the telecommunications officer
+job-supervisors-typan-rd = the research director
+job-supervisors-typan-technical-supervisor = the technical operations supervisor
 job-supervisors-captain = the Captain
 job-supervisors-hop = the Head of Personnel
 job-supervisors-hos = the Head of Security

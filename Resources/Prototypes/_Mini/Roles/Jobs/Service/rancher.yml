@@ -29,6 +29,11 @@
   storage:
     back:
     - ChickenCubeBox
+    belt:
+    - RancherEggCarton
+    - SprayBottleWater
+    - FoodApple
+    - FoodTomato
 
 - type: chameleonOutfit
   id: RancherChameleonOutfit

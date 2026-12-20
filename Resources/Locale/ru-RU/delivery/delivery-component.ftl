@@ -21,7 +21,7 @@ delivery-opened-others =
 delivery-unlock-verb = Разблокировать
 delivery-open-verb = Вскрыть
 
-delivery-earnings-examine = Доставка этого принесёт станции [color=yellow]{ $spesos }[/color] кредитов.
+delivery-earnings-examine = Доставка этого принесёт станции [color=yellow]{ $spesos }[/color] [credit/].
 
 delivery-slice-verb = Вскрыть
 

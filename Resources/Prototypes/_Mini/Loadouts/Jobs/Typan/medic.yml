@@ -31,7 +31,26 @@
   equipment:
     shoes: ClothingShoesBootsWinterSyndicate
 
-# Loadout Groups
+# Specialty
+- type: loadout
+  id: TypanMedicStretcher
+  storage:
+    back:
+    - EmergencyRollerBedSpawnFolded
+
+- type: loadout
+  id: TypanMedicSyringes
+  storage:
+    back:
+    - BoxSyringe
+
+- type: loadoutGroup
+  id: TypanMedicKit
+  name: loadout-group-typan-specialty
+  loadouts:
+  - TypanMedicStretcher
+  - TypanMedicSyringes
+
 - type: loadoutGroup
   id: TypanMedicUniform
   name: loadout-group-typan-medic-uniform
@@ -39,6 +58,8 @@
   loadouts:
   - TypanMedicJumpsuit
   - TypanMedicJumpskirt
+  - TypanParamedicJumpsuit
+  - TypanParamedicJumpskirt
 
 - type: loadoutGroup
   id: TypanMedicOuterClothing

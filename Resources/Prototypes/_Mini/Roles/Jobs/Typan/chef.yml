@@ -7,6 +7,9 @@
   icon: "JobIconTypanChef"
   supervisors: job-supervisors-typan-telecommunications-officer
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Chef
   requirements:
     - !type:DepartmentTimeRequirement
       department: Civilian
@@ -31,3 +34,8 @@
   equipment:
     ears: ClothingHeadsetAltTypan
     id: SyndiPDAChef
+    belt: ClothingBeltChefFilled
+    pocket1: HandLabeler
+  storage:
+    back:
+    - KitchenKnife

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
+using Content.Client._Mini.Payroll.UI;
 using Content.Client._Mini.Shop;
 using Content.Goobstation.Shared.Jiggle;
 using Content.Server.Ghost.Roles.Components;
@@ -335,14 +336,24 @@ public sealed class DonorPetTest
 
         var tabs = -1;
         var previews = 0;
+        var bankIsTab = false;
+        var bankTabTitle = string.Empty;
+        var expectedBankTitle = string.Empty;
         await client.WaitAssertion(() =>
         {
             var ghost = client.System<GhostShopSystem>();
             var pets = client.System<DonorPetUiSystem>();
 
-            using var window = new ShopWindow(ghost, pets);
+            using var window = new ShopWindow(ghost, pets, client.System<PayrollUiSystem>());
             var tabContainer = FindControl<TabContainer>(window.Contents);
-            tabs = tabContainer?.ChildCount ?? -1;
+            Assert.That(tabContainer, Is.Not.Null);
+            tabs = tabContainer!.ChildCount;
+            var balances = FindControl<PayrollBalancesWidget>(window.Contents);
+            Assert.That(balances, Is.Not.Null);
+            bankIsTab = tabs == 3 && object.ReferenceEquals(tabContainer.GetChild(2), balances);
+            if (tabs > 2)
+                bankTabTitle = tabContainer.GetActualTabTitle(2);
+            expectedBankTitle = Loc.GetString("shop-tab-bank");
             previews = CountPrototypeViews(window.Contents);
             Assert.That(window.MinSize.Y, Is.LessThan(700), "окно магазина не должно быть слишком высоким");
             Assert.That(window.SetSize.Y, Is.LessThan(700), "окно магазина не должно быть слишком высоким");
@@ -350,7 +361,9 @@ public sealed class DonorPetTest
 
         await pair.CleanReturnAsync();
 
-        Assert.That(tabs, Is.EqualTo(2), "в магазине должны быть вкладки призраков и питомцев");
+        Assert.That(tabs, Is.EqualTo(3), "в магазине должны быть вкладки призраков, питомцев и банка");
+        Assert.That(bankIsTab, Is.True, "балансы должны быть страницей вкладки Банк, а не верхней панелью");
+        Assert.That(bankTabTitle, Is.EqualTo(expectedBankTitle), "третья вкладка магазина должна называться Банк");
         Assert.That(previews, Is.GreaterThan(0), "во вкладке питомцев нет превью");
     }
 

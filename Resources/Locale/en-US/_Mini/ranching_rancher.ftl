@@ -13,3 +13,7 @@ ent-RancherIDCard = rancher ID card
     .desc = A card necessary to access various areas aboard the station.
 ent-SpawnPointRancher = rancher spawn point
 ent-LockerRancherFilled = rancher's locker
+ent-RancherEggCarton = rancher's egg carton
+    .desc = Holds a dozen eggs. Comes with two white eggs for breeding.
+
+loadout-group-rancher-outerclothing = Rancher outer clothing

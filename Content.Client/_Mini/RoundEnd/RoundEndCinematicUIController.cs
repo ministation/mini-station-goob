@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using System.Text;
+using Content.Client._Mini.Payroll;
 using Content.Client._Mini.RoundIntro;
 using Content.Client.Gameplay;
 using Content.Shared.CCVar;
@@ -510,6 +511,13 @@ public sealed class RoundEndCinematicUIController : UIController
             if (!node.Closing && IsIconNode(node))
             {
                 hasIcon = true;
+                continue;
+            }
+
+            // The crawl draws text only, so keep a readable currency sign instead of the inline icon.
+            if (!node.Closing && node.Name == CreditTag.TagName)
+            {
+                AppendText("$");
                 continue;
             }
 

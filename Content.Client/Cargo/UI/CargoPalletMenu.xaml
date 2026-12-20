@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT
         <BoxContainer Orientation="Horizontal">
             <Label Text="{Loc 'cargo-pallet-menu-appraisal-label'}"
                    StyleClasses="LabelKeyText" />
-            <Label Name="AppraisalLabel"
+            <RichTextLabel Name="AppraisalLabel"
                    Text="{Loc 'cargo-pallet-menu-no-goods-text'}" />
         </BoxContainer>
         <BoxContainer Orientation="Horizontal">

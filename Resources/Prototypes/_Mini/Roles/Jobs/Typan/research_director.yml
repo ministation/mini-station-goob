@@ -7,6 +7,9 @@
   icon: "JobIconSyndicateRD"
   supervisors: job-supervisors-typan-syndicate
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Science
   weight: 10
   requirements:
     - !type:DepartmentTimeRequirement
@@ -45,3 +48,6 @@
     eyes: ClothingEyesHudTypanResearch
     ears: ClothingHeadsetAltTypan
     id: SyndiPDARD
+    belt: ClothingBeltScience
+    pocket1: NetworkConfigurator
+    pocket2: BoxFolderClipboardThreePapers

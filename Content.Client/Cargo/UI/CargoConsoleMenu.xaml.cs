@@ -37,6 +37,8 @@ namespace Content.Client.Cargo.UI
         // CorvaxGoob-CargoFeatures
         private TimeSpan _nextAccountsPopulateTime = TimeSpan.Zero;
         private readonly TimeSpan _accountPopulateInterval = TimeSpan.FromSeconds(5);
+        private int _lastBalance = int.MinValue;
+        private double _lastTransferLimit = double.NaN;
         // CorvaxGoob-CargoFeatures-End
 
         public event Action<ButtonEventArgs>? OnItemSelected;
@@ -437,9 +439,20 @@ namespace Content.Client.Cargo.UI
             }
 
             var balance = _cargoSystem.GetBalanceFromAccount((_station.Value, bankAccount), orderConsole.Account);
-            PointsLabel.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", balance));
-            PointsLabelFundsTransfer.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", balance)); // Goobstation
-            TransferLimitLabel.Text = Loc.GetString("cargo-console-menu-account-action-transfer-limit-amount", ("amount", Math.Floor(balance * orderConsole.TransferLimit))); // Goobstation
+            if (balance != _lastBalance)
+            {
+                _lastBalance = balance;
+                var balanceText = Loc.GetString("cargo-console-menu-points-amount", ("amount", balance));
+                PointsLabel.Text = balanceText;
+                PointsLabelFundsTransfer.Text = balanceText; // Goobstation
+            }
+
+            var transferLimit = Math.Floor(balance * orderConsole.TransferLimit);
+            if (!transferLimit.Equals(_lastTransferLimit))
+            {
+                _lastTransferLimit = transferLimit;
+                TransferLimitLabel.Text = Loc.GetString("cargo-console-menu-account-action-transfer-limit-amount", ("amount", transferLimit)); // Goobstation
+            }
 
             UnlimitedNotifier.Visible = orderConsole.TransferUnbounded;
             AccountActionButton.Disabled = TransferSpinBox.Value <= 0 ||

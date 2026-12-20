@@ -1,3 +1,11 @@
+job-name-typan-atmos-tech = Syndicate atmospheric technician
+job-name-typan-botanist = Syndicate botanist
+job-name-typan-cargotech = Syndicate cargo technician
+job-name-typan-chef = Syndicate chef
+job-name-typan-medic = Syndicate medic
+job-name-typan-rd = Syndicate research director
+job-name-typan-science = Syndicate scientist
+job-name-typan-command = Telecommunications officer
 job-name-typan-patrol = Syndicate patrol
 job-name-typan-borg = Syndicate cyborg
 job-name-typan-technical-supervisor = Technical Operations Supervisor

@@ -1,0 +1,340 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Threading.Tasks;
+using Content.Server._Mini.AntagTokens;
+using Content.Shared.Cargo.Components;
+using Content.Shared.Popups;
+using Content.Shared.Stacks;
+using Content.Shared._Mini.Payroll;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
+
+namespace Content.Server._Mini.Payroll;
+
+public sealed partial class PayrollSystem
+{
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedStackSystem _stacks = default!;
+    [Dependency] private readonly AntagTokenSystem _antagTokens = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+
+    private static readonly SoundPathSpecifier PayrollPaidSound = new("/Audio/Machines/beep.ogg");
+
+    private readonly HashSet<NetUserId> _spending = new();
+    private readonly Dictionary<(NetUserId, PayrollAction), TimeSpan> _nextRequest = new();
+
+    private async void OnRequest(PayrollRequestEvent msg, EntitySessionEventArgs args)
+    {
+        var session = args.SenderSession;
+        var user = session.UserId;
+        var view = msg.Action switch
+        {
+            PayrollAction.WithdrawCredits or PayrollAction.WithdrawTelecrystals or PayrollAction.DepositCredits => PayrollAction.Bank,
+            PayrollAction.ExchangeCredits or PayrollAction.ExchangeTelecrystals => PayrollAction.Shop,
+            PayrollAction.SetRate or PayrollAction.SetShiftRate or PayrollAction.Dismiss => PayrollAction.Management,
+            _ => msg.Action,
+        };
+        if (view is not (PayrollAction.Shop or PayrollAction.Bank or PayrollAction.Management))
+            return;
+
+        var key = (user, view);
+        if (_nextRequest.GetValueOrDefault(key) > _timing.RealTime)
+            return;
+        _nextRequest[key] = _timing.RealTime + TimeSpan.FromMilliseconds(300);
+
+        void Deny(string reason)
+        {
+            if (_players.TryGetSessionById(user, out var current) && current == session)
+                RaiseNetworkEvent(new PayrollStateEvent(msg.Pda, view, -1, -1, -1, false, -1, -1, [], Loc.GetString(reason)), session);
+        }
+
+        async Task SendShop(string message)
+        {
+            try
+            {
+                if (await _db.ChangePayrollBalance(user.UserId, false, 0) is { } wallet &&
+                    _players.TryGetSessionById(user, out var current) && current == session)
+                {
+                    RaiseNetworkEvent(new PayrollStateEvent(msg.Pda, PayrollAction.Shop, wallet.Credits,
+                        wallet.Telecrystals, 0, false, 0, 0, [], message, 0, _antagTokens.GetBalance(user)), session);
+                }
+                else
+                    Deny("payroll-unavailable");
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Payroll shop failed for {user}: {ex}");
+                Deny("payroll-unavailable");
+            }
+        }
+
+        try
+        {
+            if (view == PayrollAction.Shop)
+            {
+                if (msg.Action is PayrollAction.ExchangeCredits or PayrollAction.ExchangeTelecrystals)
+                    await SendShop(await Exchange(session, msg));
+                else
+                    await SendShop(string.Empty);
+                return;
+            }
+
+            if (view == PayrollAction.Management)
+            {
+                if (!_crew.TryGetValue(user, out var employee) || !HasAccess(session, employee, msg.Pda))
+                    Deny("payroll-denied");
+                else if (!IsManager(employee.Job.ID) || !_jobs.MindHasJobWithId(_minds.GetMind(user), employee.Job.ID))
+                    Deny("payroll-denied");
+                else
+                    Manage(session, msg, employee);
+                return;
+            }
+
+            // The bank is player-bound: any live body holding or wearing a PDA with the bank program can use it.
+            if (session.AttachedEntity is not { } mob || !HasBankPda(session, mob, msg.Pda))
+            {
+                Deny("payroll-denied");
+                return;
+            }
+
+            var isTaipan = BankIsTaipan(mob, user);
+            if (!PayrollExchange.IsBankActionAllowed(isTaipan, msg.Action))
+            {
+                Deny("payroll-wrong-bank");
+                return;
+            }
+
+            var result = string.Empty;
+            if (msg.Action == PayrollAction.DepositCredits)
+            {
+                var (error, amount) = await DepositCash(session, mob, msg.Pda);
+                result = error.Length != 0 ? error : Loc.GetString("payroll-deposited", ("amount", amount));
+            }
+            else if (msg.Action != PayrollAction.Bank)
+            {
+                var tc = msg.Action == PayrollAction.WithdrawTelecrystals;
+                var remaining = tc
+                    ? PayrollExchange.MaxTelecrystalsPerShift - _tcWithdrawn.GetValueOrDefault(user)
+                    : PayrollExchange.MaxCreditsWithdraw;
+                if (msg.Value <= 0 || msg.Value > remaining)
+                    result = Loc.GetString("payroll-limit");
+                else if (!_hands.TryGetEmptyHand(mob, out _))
+                    result = Loc.GetString("payroll-hand");
+                else
+                {
+                    result = await Spend(session, mob, tc, msg.Value, () =>
+                        CanUseBank(session, mob, msg.Pda, msg.Action) && Dispense(mob, tc, msg.Value));
+                    if (result.Length == 0)
+                    {
+                        if (tc)
+                            _tcWithdrawn[user] = _tcWithdrawn.GetValueOrDefault(user) + msg.Value;
+                        result = Loc.GetString("payroll-withdrawn");
+                    }
+                }
+            }
+
+            var balance = await _db.ChangePayrollBalance(user.UserId, false, 0);
+            if (balance == null || !HasBankPda(session, mob, msg.Pda))
+            {
+                Deny("payroll-denied");
+                return;
+            }
+
+            var crew = _crew.GetValueOrDefault(user);
+            if (crew != null && crew.Mob != mob)
+                crew = null;
+
+            var currentJob = CurrentJobId(mob);
+            var isTaipanNow = currentJob is { } jobId
+                ? PayrollExchange.IsTypanJob(jobId.Id)
+                : crew?.Taipan ?? false;
+            var hourlyRate = crew?.HourlyRate ??
+                (currentJob is { } job ? PayrollJobGrades.GetHourlyRate(job.Id) : 0);
+            RaiseNetworkEvent(new PayrollStateEvent(msg.Pda, PayrollAction.Bank,
+                isTaipanNow ? 0 : balance.Value.Credits,
+                isTaipanNow ? balance.Value.Telecrystals : 0,
+                crew != null ? Salary(crew) : 0,
+                isTaipanNow,
+                crew?.Managed == true ? _shiftRate : 100,
+                _revision, [], result,
+                hourlyRate: hourlyRate,
+                tcRemaining: Math.Max(0, PayrollExchange.MaxTelecrystalsPerShift - _tcWithdrawn.GetValueOrDefault(user))), session);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Payroll {msg.Action} failed for {user}: {ex}");
+            Deny("payroll-unavailable");
+        }
+    }
+
+    private async Task<string> Exchange(ICommonSession session, PayrollRequestEvent msg)
+    {
+        var user = session.UserId;
+        var tc = msg.Action == PayrollAction.ExchangeTelecrystals;
+        int coins;
+        if (!(tc ? PayrollExchange.TryTelecrystalsCost(msg.Value, out coins) : PayrollExchange.TryCreditsCost(msg.Value, out coins)))
+            return Loc.GetString("payroll-exchange-invalid");
+
+        if (!_spending.Add(user))
+            return Loc.GetString("payroll-busy");
+
+        try
+        {
+            if (!_antagTokens.TrySpendBalance(user, coins, out var tokenError))
+                return tokenError ?? Loc.GetString("payroll-not-enough-coins");
+
+            var refund = true;
+            try
+            {
+                if (await _db.ChangePayrollBalance(user.UserId, tc, msg.Value) == null)
+                    return Loc.GetString("payroll-unavailable");
+
+                refund = false;
+                return Loc.GetString(tc ? "payroll-bought-tc" : "payroll-bought-credits",
+                    ("amount", msg.Value), ("coins", coins));
+            }
+            finally
+            {
+                if (refund)
+                    _antagTokens.PayBalance(user, coins);
+            }
+        }
+        finally
+        {
+            _spending.Remove(user);
+        }
+    }
+
+    private async Task<(string Error, int Amount)> DepositCash(ICommonSession session, EntityUid mob, NetEntity pda)
+    {
+        var user = session.UserId;
+        if (!Controls(session, mob) || !_blocker.CanInteract(mob, null))
+            return (Loc.GetString("payroll-denied"), 0);
+
+        var cash = EntityUid.Invalid;
+        foreach (var held in _hands.EnumerateHeld(mob))
+        {
+            if (HasComp<CashComponent>(held) && TryComp<StackComponent>(held, out var stack) && stack.Count > 0)
+            {
+                cash = held;
+                break;
+            }
+        }
+
+        if (cash == EntityUid.Invalid)
+            return (Loc.GetString("payroll-no-cash"), 0);
+
+        if (!_spending.Add(user))
+            return (Loc.GetString("payroll-busy"), 0);
+
+        try
+        {
+            var amount = _stacks.GetCount(cash);
+            if (amount <= 0)
+                return (Loc.GetString("payroll-no-cash"), 0);
+
+            if (await _db.ChangePayrollBalance(user.UserId, false, amount) == null)
+                return (Loc.GetString("payroll-unavailable"), 0);
+
+            var consumed = false;
+            try
+            {
+                consumed = CanUseBank(session, mob, pda, PayrollAction.DepositCredits) &&
+                    Exists(cash) && _hands.IsHolding(mob, cash) &&
+                    _stacks.GetCount(cash) == amount;
+                if (consumed)
+                    QueueDel(cash);
+
+                return consumed
+                    ? (string.Empty, amount)
+                    : (Loc.GetString("payroll-cancelled"), 0);
+            }
+            finally
+            {
+                if (!consumed && await _db.ChangePayrollBalance(user.UserId, false, -amount) == null)
+                    throw new InvalidOperationException($"Deposit refund failed for {user}: {amount}");
+            }
+        }
+        finally
+        {
+            _spending.Remove(user);
+        }
+    }
+
+    private void NotifyPaid(NetUserId user, bool taipan, int amount)
+    {
+        if (!_players.TryGetSessionById(user, out var session))
+            return;
+
+        _chat.DispatchServerMessage(session, Loc.GetString(taipan ? "payroll-paid-tc" : "payroll-paid",
+            ("amount", amount)), suppressLog: true);
+        _popup.PopupCursor(Loc.GetString(taipan ? "payroll-paid-tc-popup" : "payroll-paid-popup",
+            ("amount", amount)), session, PopupType.Large);
+        _audio.PlayGlobal(PayrollPaidSound, session, AudioParams.Default.WithVolume(-4f));
+    }
+
+    private bool Dispense(EntityUid actor, bool tc, int amount)
+    {
+        var cash = Spawn(tc ? "Telecrystal1" : "SpaceCash", Transform(actor).Coordinates);
+        _stacks.SetCount((cash, null), amount);
+        if (_stacks.GetCount(cash) == amount && _hands.TryPickupAnyHand(actor, cash))
+            return true;
+
+        QueueDel(cash);
+        return false;
+    }
+
+    public async void TryPurchase(EntityUid actor, int credits, Func<bool> deliver)
+    {
+        if (credits <= 0 || !TryComp<ActorComponent>(actor, out var component))
+            return;
+
+        var session = component.PlayerSession;
+        try
+        {
+            var error = await Spend(session, actor, false, credits, deliver);
+            if (error.Length != 0 && session.AttachedEntity == actor)
+                _popup.PopupEntity(error, actor, actor);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Vending purchase failed for {session.UserId}: {ex}");
+            if (session.AttachedEntity == actor)
+                _popup.PopupEntity(Loc.GetString("payroll-unavailable"), actor, actor);
+        }
+    }
+
+    private async Task<string> Spend(ICommonSession session, EntityUid actor, bool tc, int amount, Func<bool> deliver)
+    {
+        var user = session.UserId;
+        if (!Controls(session, actor) || !_blocker.CanInteract(actor, null))
+            return Loc.GetString("payroll-denied");
+        if (!_spending.Add(user))
+            return Loc.GetString("payroll-busy");
+
+        try
+        {
+            if (await _db.ChangePayrollBalance(user.UserId, tc, -amount) == null)
+                return Loc.GetString("payroll-insufficient");
+
+            // The buyer, PDA or vendor can change while the database commits.
+            var delivered = false;
+            try
+            {
+                delivered = Controls(session, actor) && _blocker.CanInteract(actor, null) && deliver();
+                return delivered ? string.Empty : Loc.GetString("payroll-cancelled");
+            }
+            finally
+            {
+                if (!delivered && await _db.ChangePayrollBalance(user.UserId, tc, amount) == null)
+                    throw new InvalidOperationException($"Refund failed for {user}: {amount}, TC={tc}");
+            }
+        }
+        finally
+        {
+            _spending.Remove(user);
+        }
+    }
+}

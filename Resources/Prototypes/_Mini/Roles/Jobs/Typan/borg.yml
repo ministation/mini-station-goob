@@ -1,12 +1,15 @@
 - type: job
   id: TypanBorg
   name: job-name-typan-borg
-  description: job-description-borg
+  description: job-description-typan-borg
   playTimeTracker: JobBorgTypan
   requirements:
     - !type:OverallPlaytimeRequirement
       time: 36000 # 10 hrs
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Cyborgs
   icon: JobIconTypanBorg
   supervisors: job-supervisors-typan-syndicate
   jobEntity: PlayerBorgTypanBattery

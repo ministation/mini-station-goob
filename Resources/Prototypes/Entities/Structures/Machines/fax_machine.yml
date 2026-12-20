@@ -96,7 +96,7 @@
         map: [ "base" ]
         color: "#a3a3a3"
   - type: FaxMachine
-    name: "РўР°Р№РїР°РЅ"
+    name: "Тайпан"
     receiveStationGoal: true
     responsePings: false
     notifyAdmins: true

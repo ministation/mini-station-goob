@@ -9,7 +9,7 @@ data-siphon-activated-announcement = Внимание! Обнаружен сиг
 pirate-siphon-deactivated-full = ЛИМИТ АКТИВОВ ДОСТИГНУТ. Невозможно откачать больше активов. Механизм остановлен. Спасибо, что используете сифон данных от Donk. Co.!
 pirate-siphon-deactivated-broken = ДОСТИГНУТ КРИТИЧЕСКИЙ УРОВЕНЬ ПОВРЕЖДЕНИЙ. Принудительная утилизация активов неизбежна, пожалуйста, отойдите от механизма экстренной утилизации.
 pirate-siphon-deactivated-announcement = Источник сигнала кражи данных потерян! Пожалуйста, убедитесь, что системы станции работают в нормальном режиме. И не допускайте появления подобных сигналов на наших радарах!
-pirate-siphon-examine = Сифон содержит [color=yellow]{ $num }[/color] / [color=yellow]{ $max_num } кредитов[/color].
+pirate-siphon-examine = Сифон содержит [color=yellow]{ $num }[/color] / [color=yellow]{ $max_num }[/color] [credit/].
 pirate-siphon-activate-1 = ШАТТЛ ВСТАНЕТ НА ЯКОРЬ! Подтвердите действие.
 pirate-siphon-activate-2 = ВЕСЬ СЕКТОР БУДЕТ ПРИВЕДЁН В БОЕГОВУЮ ГОТОВНОСТЬ!! Подтвердите действие.
 pirate-siphon-nosignal = Сигналы не обнаружены.

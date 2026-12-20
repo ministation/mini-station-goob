@@ -7,6 +7,10 @@
   icon: "JobIconSyndicateScience"
   supervisors: job-supervisors-typan-rd
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - AnomalousResearch
+  - Xenoarchaeology
   requirements:
     - !type:DepartmentTimeRequirement
       department: Science
@@ -33,3 +37,4 @@
     eyes: ClothingEyesHudTypanResearch
     ears: ClothingHeadsetAltTypan
     id: SyndiPDAScience
+    belt: ClothingBeltScience

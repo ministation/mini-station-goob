@@ -5,7 +5,7 @@
 # Donor cosmetics ported from Space Station 14 Arcane.
 # Source: Space Station 14 Arcane, commit 8b910350454e3e29fce64499071df917d73e2cb1
 # Sprites keep their original license and copyright in each RSI meta.json.
-# Cosmetic only: no armor, contraband or gameplay components are copied.
+# Protective variants use the same protection as the regular job loadouts.
 
 - type: entity
   parent: ClothingUniformBase
@@ -140,7 +140,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/cleaner.rsi
 
 - type: entity
-  parent: ClothingOuterBase
+  parent: ClothingOuterWinterCoat
   id: ClothingOuterCleanerJumpsuit
   categories: [ HideSpawnMenu ]
   name: cleaner jumpsuit
@@ -150,6 +150,15 @@
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/cleaner_overall.rsi
   - type: Clothing
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/cleaner_overall.rsi
+  # Match ClothingOuterWinterJani without its hood and custom sprite layers.
+  - type: Armor
+    coverage: [Other, Chest, Groin]
+    modifiers:
+      coefficients:
+        Slash: 0.8
+        Heat: 0.7
+        Caustic: 0.7
+    priceMultiplier: 0.15
 
 - type: entity
   parent: ClothingUniformBase
@@ -164,7 +173,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/dancer.rsi
 
 - type: entity
-  parent: ClothingOuterBase
+  parent: ClothingOuterWinterMusician
   id: ClothingOuterMusicianJacket
   categories: [ HideSpawnMenu ]
   name: musician jacket
@@ -272,7 +281,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/HOS_short_dress.rsi
 
 - type: entity
-  parent: ClothingHeadBase
+  parent: ClothingHeadHatHoshat
   id: ClothingHatHOSCap
   categories: [ HideSpawnMenu ]
   name: HOS' cap.
@@ -284,7 +293,7 @@
     sprite: _Mini/Clothing/Patron/Head/Sponsor/HOS_cap.rsi
 
 - type: entity
-  parent: ClothingOuterBase
+  parent: ClothingOuterCoatHoSTrench
   id: ClothingOuterArmorHoSLeather
   categories: [ HideSpawnMenu ]
   name: leather coat
@@ -392,7 +401,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/doctor_turtleneck.rsi
 
 - type: entity
-  parent: ClothingOuterBase
+  parent: ClothingOuterStorageBase
   id: ClothingOuterCoatLabBlack
   categories: [ HideSpawnMenu ]
   name: black lab coat
@@ -402,6 +411,17 @@
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/black_robe.rsi
   - type: Clothing
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/black_robe.rsi
+  # Match ClothingOuterCoatLab without folding: this RSI has no open states.
+  - type: Armor
+    coverage:
+    - Chest
+    - Groin
+    - Tail
+    - Arm
+    - Leg
+    modifiers:
+      coefficients:
+        Caustic: 0.55
 
 - type: entity
   parent: ClothingHeadBase
@@ -452,11 +472,11 @@
     sprite: _Mini/Clothing/Patron/Neck/Sponsor/sec.rsi
 
 - type: entity
-  parent: ClothingOuterBase
+  parent: ClothingOuterArmorBasic
   id: ClothingOuterLightBronnik
   categories: [ HideSpawnMenu ]
   name: lightweight patrol vest
-  description: A cosmetic vest for everyday station patrols.
+  description: A Type I armored vest for everyday station patrols.
   components:
   - type: Sprite
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/light_bronnik.rsi

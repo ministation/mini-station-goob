@@ -18,6 +18,7 @@ using Content.Shared.UserInterface;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameStates;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -40,6 +41,7 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
     [Dependency] protected readonly SharedUserInterfaceSystem UISystem = default!;
     [Dependency] protected readonly IRobustRandom Randomizer = default!;
     [Dependency] private readonly EmagSystem _emag = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     public override void Initialize()
     {
@@ -70,17 +72,17 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
 
         foreach (var weh in component.Inventory)
         {
-            inventory[weh.Key] = CopyEntry(weh.Key, weh.Value);
+            inventory[weh.Key] = CopyEntry(entity.Owner, component.PackPrototypeId, weh.Key, weh.Value);
         }
 
         foreach (var weh in component.EmaggedInventory)
         {
-            emaggedInventory[weh.Key] = CopyEntry(weh.Key, weh.Value);
+            emaggedInventory[weh.Key] = CopyEntry(entity.Owner, component.PackPrototypeId, weh.Key, weh.Value);
         }
 
         foreach (var weh in component.ContrabandInventory)
         {
-            contrabandInventory[weh.Key] = CopyEntry(weh.Key, weh.Value);
+            contrabandInventory[weh.Key] = CopyEntry(entity.Owner, component.PackPrototypeId, weh.Key, weh.Value);
         }
 
         args.State = new VendingMachineComponentState()
@@ -100,13 +102,19 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
     /// Copies an inventory entry and backfills <see cref="VendingMachineInventoryEntry.ID"/>
     /// from the dictionary key when maps/states omit or mis-tag it (e.g. legacy <c>iD</c>).
     /// </summary>
-    private static VendingMachineInventoryEntry CopyEntry(string key, VendingMachineInventoryEntry entry)
+    private VendingMachineInventoryEntry CopyEntry(EntityUid machine, string packId, string key, VendingMachineInventoryEntry entry)
     {
         var copy = new VendingMachineInventoryEntry(entry);
         if (string.IsNullOrEmpty(copy.ID))
             copy.ID = key;
+        copy.Price = GetVendPrice(packId, copy.ID, machine);
         return copy;
     }
+
+    /// <summary>
+    /// Credit price of an item from the given inventory pack. Pricing is implemented on the server.
+    /// </summary>
+    public virtual int GetVendPrice(string packId, string itemId, EntityUid? machine = null) => 0;
 
     public override void Update(float frameTime)
     {
@@ -153,7 +161,8 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
 
     private void OnInventoryEjectMessage(Entity<VendingMachineComponent> entity, ref VendingMachineEjectMessage args)
     {
-        if (!_receiver.IsPowered(entity.Owner) || Deleted(entity))
+        // Purchases are validated and charged on the server only.
+        if (!_net.IsServer || !_receiver.IsPowered(entity.Owner) || Deleted(entity))
             return;
 
         if (args.Actor is not { Valid: true } actor)
@@ -207,7 +216,7 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
     /// <param name="uid"></param>
     /// <param name="sender">Entity trying to use the vending machine</param>
     /// <param name="vendComponent"></param>
-    public bool IsAuthorized(EntityUid uid, EntityUid sender, VendingMachineComponent? vendComponent = null)
+    public bool IsAuthorized(EntityUid uid, EntityUid sender, VendingMachineComponent? vendComponent = null, bool notify = true)
     {
         if (!Resolve(uid, ref vendComponent))
             return false;
@@ -218,7 +227,8 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
         if (_accessReader.IsAllowed(sender, uid, accessReader) || HasComp<EmaggedComponent>(uid))
             return true;
 
-        Popup.PopupClient(Loc.GetString("vending-machine-component-try-eject-access-denied"), uid, sender);
+        if (notify)
+            Popup.PopupEntity(Loc.GetString("vending-machine-component-try-eject-access-denied"), uid, sender);
         Deny((uid, vendComponent), sender);
         return false;
     }
@@ -238,31 +248,30 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
     }
 
     /// <summary>
-    /// Tries to eject the provided item. Will do nothing if the vending machine is incapable of ejecting, already ejecting
-    /// or the item doesn't exist in its inventory.
+    /// Checks whether the machine can vend the requested item right now and returns its inventory entry.
     /// </summary>
-    /// <param name="uid"></param>
-    /// <param name="type">The type of inventory the item is from</param>
-    /// <param name="itemId">The prototype ID of the item</param>
-    /// <param name="throwItem">Whether the item should be thrown in a random direction after ejection</param>
-    /// <param name="vendComponent"></param>
-    public void TryEjectVendorItem(EntityUid uid, InventoryType type, string itemId, bool throwItem, EntityUid? user = null, VendingMachineComponent? vendComponent = null)
+    public VendingMachineInventoryEntry? ValidateVend(
+        EntityUid uid,
+        InventoryType type,
+        string itemId,
+        EntityUid? user = null,
+        VendingMachineComponent? vendComponent = null,
+        bool notify = true)
     {
         if (!Resolve(uid, ref vendComponent))
-            return;
+            return null;
 
         if (vendComponent.Ejecting || vendComponent.Broken || !_receiver.IsPowered(uid))
-        {
-            return;
-        }
+            return null;
 
         var entry = GetEntry(uid, itemId, type, vendComponent);
 
-        if (string.IsNullOrEmpty(entry?.ID))
+        if (entry == null || string.IsNullOrEmpty(entry.ID) || !PrototypeManager.HasIndex<EntityPrototype>(entry.ID))
         {
-            Popup.PopupClient(Loc.GetString("vending-machine-component-try-eject-invalid-item"), uid);
-            Deny((uid, vendComponent));
-            return;
+            if (notify && user is { } invalidUser)
+                Popup.PopupEntity(Loc.GetString("vending-machine-component-try-eject-invalid-item"), uid, invalidUser);
+            Deny((uid, vendComponent), user);
+            return null;
         }
 
         // Synchronize returned-item stock before the availability check.
@@ -278,10 +287,35 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
             }
             // CorvaxGoob End
 
-            Popup.PopupClient(Loc.GetString("vending-machine-component-try-eject-out-of-stock"), uid);
-            Deny((uid, vendComponent));
-            return;
+            if (notify && user is { } stockUser)
+                Popup.PopupEntity(Loc.GetString("vending-machine-component-try-eject-out-of-stock"), uid, stockUser);
+            Deny((uid, vendComponent), user);
+            return null;
         }
+
+        return entry;
+    }
+
+    /// <summary>
+    /// Tries to eject the provided item. Will do nothing if the vending machine is incapable of ejecting, already ejecting
+    /// or the item doesn't exist in its inventory.
+    /// </summary>
+    /// <param name="uid"></param>
+    /// <param name="type">The type of inventory the item is from</param>
+    /// <param name="itemId">The prototype ID of the item</param>
+    /// <param name="throwItem">Whether the item should be thrown in a random direction after ejection</param>
+    /// <param name="user">The entity that requested the vend, if any.</param>
+    /// <param name="vendComponent"></param>
+    /// <param name="notify">Whether to show validation popups to the user.</param>
+    /// <returns>True if ejection was started.</returns>
+    public bool TryEjectVendorItem(EntityUid uid, InventoryType type, string itemId, bool throwItem, EntityUid? user = null, VendingMachineComponent? vendComponent = null, bool notify = true)
+    {
+        if (!Resolve(uid, ref vendComponent))
+            return false;
+
+        var entry = ValidateVend(uid, type, itemId, user, vendComponent, notify);
+        if (entry == null)
+            return false;
 
         // Start Ejecting, and prevent users from ordering while anim playing
         vendComponent.EjectEnd = Timing.CurTime + vendComponent.EjectDelay;
@@ -295,7 +329,8 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
         Dirty(uid, vendComponent);
         UpdateUI((uid, vendComponent));
         TryUpdateVisualState((uid, vendComponent));
-        Audio.PlayPredicted(vendComponent.SoundVend, uid, user);
+        Audio.PlayPvs(vendComponent.SoundVend, uid);
+        return true;
     }
 
     public void Deny(Entity<VendingMachineComponent?> entity, EntityUid? user = null)
@@ -307,7 +342,7 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
             return;
 
         entity.Comp.DenyEnd = Timing.CurTime + entity.Comp.DenyDelay;
-        Audio.PlayPredicted(entity.Comp.SoundDeny, entity.Owner, user, AudioParams.Default.WithVolume(-2f));
+        Audio.PlayPvs(entity.Comp.SoundDeny, entity.Owner, AudioParams.Default.WithVolume(-2f));
         TryUpdateVisualState(entity);
         Dirty(entity);
     }
@@ -358,7 +393,7 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
     /// <param name="type">The type of inventory the item is from</param>
     /// <param name="itemId">The prototype ID of the item</param>
     /// <param name="component"></param>
-    public void AuthorizedVend(EntityUid uid, EntityUid sender, InventoryType type, string itemId, VendingMachineComponent component)
+    public virtual void AuthorizedVend(EntityUid uid, EntityUid sender, InventoryType type, string itemId, VendingMachineComponent component)
     {
         if (IsAuthorized(uid, sender, component))
         {

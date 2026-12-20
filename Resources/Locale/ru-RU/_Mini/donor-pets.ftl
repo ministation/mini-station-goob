@@ -5,6 +5,7 @@
 shop-window-title = Магазин
 shop-tab-ghosts = Призраки
 shop-tab-pets = Питомцы
+shop-tab-bank = Банк
 
 donor-pet-window-title = Питомцы
 donor-pet-window-subtitle = Личный питомец будет следовать за вами всю смену.

@@ -102,7 +102,7 @@ namespace Content.Server.VendingMachines
             Dirty(uid, component);
             UpdateUI((uid, component));
 
-            Popup.PopupEntity(Loc.GetString("vending-machine-component-return-success",
+            Popup.PopupEntity(Loc.GetString("vending-payroll-return-no-refund",
                 ("item", used),
                 ("target", uid)), user, user);
             return true;
@@ -325,7 +325,7 @@ namespace Content.Server.VendingMachines
             }
 
             // Use normal vending-machine deny feedback for unauthorized users.
-            if (!IsAuthorized(uid, user, component))
+            if (!IsAuthorized(uid, user, component, notify: false))
             {
                 Popup.PopupEntity(Loc.GetString("vending-machine-component-try-eject-access-denied"), uid, user, PopupType.MediumCaution);
 

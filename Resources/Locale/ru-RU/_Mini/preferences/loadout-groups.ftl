@@ -14,6 +14,7 @@ loadout-group-centcomm-assistant-neck = Стажер ЦК, шея
 loadout-group-centcomm-assistant-eyes = Стажер ЦК, глаза
 
 # Typan
+loadout-group-typan-specialty = Снаряжение по специализации
 # Atmospherics Engineer
 loadout-group-typan-atmospherics-engineer-uniform = Атмосферный техник, комбинезон
 

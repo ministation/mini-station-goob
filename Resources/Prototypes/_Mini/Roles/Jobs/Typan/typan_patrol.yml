@@ -7,6 +7,9 @@
   icon: "JobIconSyndicateOfficer"
   supervisors: job-supervisors-typan-syndicate
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Security
   requirements:
     - !type:DepartmentTimeRequirement
       department: Typan
@@ -43,6 +46,7 @@
     ears: ClothingHeadsetAltTypan
     id: SyndiPDAOff
     pocket1: WeaponPistolViper
+    pocket2: FlashlightSeclite
     mask: ClothingMaskGasSyndicate
     eyes: ClothingEyesHudTypanPatrol
   storage:
@@ -51,4 +55,3 @@
     - MagazinePistolIncendiary
     - Zipties
     - Zipties
-

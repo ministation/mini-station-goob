@@ -48,12 +48,11 @@
     ears: ClothingHeadsetCentCom
     belt: BoxFolderCentComClipboard
     pocket1: PenCentcom
-    pocket2: RubberStampCentcom
+    pocket2: HandLabeler
   storage:
     back:
     - BoxFolderCentComThreePapers
     - Flash
-    - TelephoneCentComm
 
 - type: chameleonOutfit
   id: CentralCommandAssistantOutfit

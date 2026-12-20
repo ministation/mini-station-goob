@@ -17,4 +17,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             SizeFlagsStretchRatio="3"
             HorizontalExpand="True"
             ClipText="True"/>
+    <Label Name="PriceLabel"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            Visible="False"/>
 </BoxContainer>

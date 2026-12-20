@@ -1,19 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Linq;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.VendingMachines;
+using Content.Shared._Mini.Typan;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Station.Components;
 using Content.Shared.VendingMachines;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests.Vending;
 
 public sealed class VendingInteractionTest : InteractionTest
 {
     private const string VendingMachineProtoId = "InteractionTestVendingMachine";
+
+    private const string FreeVendingMachineProtoId = "InteractionTestFreeVendingMachine";
 
     private const string VendedItemProtoId = "InteractionTestItem";
 
@@ -64,6 +76,16 @@ public sealed class VendingInteractionTest : InteractionTest
     ejectDelay: 0 # no delay to speed up tests
   - type: Sprite
     sprite: error.rsi
+
+- type: entity
+  id: {FreeVendingMachineProtoId}
+  parent: VendingMachine
+  components:
+  - type: VendingMachine
+    pack: AmmoVendInventory # exempt pack: special-role gear stays free
+    ejectDelay: 0
+  - type: Sprite
+    sprite: error.rsi
 ";
 
     [Test]
@@ -105,15 +127,17 @@ public sealed class VendingInteractionTest : InteractionTest
     [Test]
     public async Task DispenseItemTest()
     {
-        await SpawnTarget(VendingMachineProtoId);
+        await SpawnTarget(FreeVendingMachineProtoId);
         var vendorEnt = SEntMan.GetEntity(Target.Value);
 
         var vendingSystem = SEntMan.System<VendingMachineSystem>();
         var items = vendingSystem.GetAllInventory(vendorEnt);
 
         // Verify initial item count
-        Assert.That(items, Is.Not.Empty, $"{VendingMachineProtoId} spawned with no items.");
-        Assert.That(items.First().Amount, Is.EqualTo(5), $"{VendingMachineProtoId} spawned with unexpected item count.");
+        Assert.That(items, Is.Not.Empty, $"{FreeVendingMachineProtoId} spawned with no items.");
+
+        var item = items.First(o => o.Amount > 0);
+        var initialAmount = item.Amount;
 
         // Power the vending machine
         await SpawnEntity("APCBasic", SEntMan.GetCoordinates(TargetCoords));
@@ -124,16 +148,145 @@ public sealed class VendingInteractionTest : InteractionTest
         Assert.That(IsUiOpen(VendingMachineUiKey.Key), "BUI failed to open.");
 
         // Request an item be dispensed
-        var ev = new VendingMachineEjectMessage(InventoryType.Regular, VendedItemProtoId);
+        var ev = new VendingMachineEjectMessage(InventoryType.Regular, item.ID);
         await SendBui(VendingMachineUiKey.Key, ev);
 
         // Make sure the stock decreased
-        Assert.That(items.First().Amount, Is.EqualTo(4), "Stocked item count did not decrease.");
-        // Make sure the dispensed item was spawned in to the world
-        await AssertEntityLookup(
-            ("APCBasic", 1),
-            (VendedItemProtoId, 1)
-        );
+        var after = vendingSystem.GetAllInventory(vendorEnt).First(o => o.ID == item.ID);
+        Assert.That(after.Amount, Is.EqualTo(initialAmount - 1), "Stocked item count did not decrease.");
+        Assert.That(CountEntities(item.ID), Is.EqualTo(1), "Dispensed item was not spawned.");
+    }
+
+    [Test]
+    public async Task TypanStationMachinesAreFreeTest()
+    {
+        Assert.That(ProtoMan.Index<EntityPrototype>("StandardTypanStation").Components.ContainsKey("TypanStation"),
+            Is.True, "StandardTypanStation should carry the TypanStation marker.");
+
+        await SpawnTarget(VendingMachineProtoId);
+        var vendorEnt = SEntMan.GetEntity(Target.Value);
+        var vendingSystem = SEntMan.System<VendingMachineSystem>();
+        var vendingComp = SEntMan.GetComponent<VendingMachineComponent>(vendorEnt);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(vendingSystem.IsTypanMachine(vendorEnt), Is.False, "Machine without a station should not be Typan.");
+            Assert.That(vendingSystem.GetVendPrice("GetmoreChocolateCorpInventory", "FoodSnackChocolate", vendorEnt),
+                Is.EqualTo(45), "Machine without a station should keep the regular price.");
+        });
+
+        EntityUid typanStation = default;
+        EntityUid regularStation = default;
+        await Server.WaitPost(() =>
+        {
+            typanStation = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.EnsureComponent<StationDataComponent>(typanStation);
+            SEntMan.EnsureComponent<TypanStationComponent>(typanStation);
+
+            regularStation = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.EnsureComponent<StationDataComponent>(regularStation);
+
+            SEntMan.EnsureComponent<StationMemberComponent>(MapData.Grid.Owner).Station = typanStation;
+        });
+
+        var typanState = (VendingMachineComponentState?) SEntMan.GetComponentState(
+            SEntMan.EventBus, vendingComp, null, GameTick.Zero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(vendingSystem.IsTypanMachine(vendorEnt), Is.True, "Machine on a Typan station should be detected.");
+            Assert.That(vendingSystem.GetVendPrice("GetmoreChocolateCorpInventory", "FoodSnackChocolate", vendorEnt),
+                Is.EqualTo(0), "Typan station snack machines should be free.");
+            Assert.That(vendingSystem.GetVendPrice("RobustSoftdrinksInventory", "DrinkColaCan", vendorEnt),
+                Is.EqualTo(0), "Typan station drink machines should be free.");
+            Assert.That(vendingSystem.GetVendPrice("InteractionTestVendingInventory", VendedItemProtoId, vendorEnt),
+                Is.EqualTo(0), "Typan station unlisted packs should be free.");
+            Assert.That(vendingSystem.GetVendPrice("AmmoVendInventory", "MagazineBoxCaselessRifle", vendorEnt),
+                Is.EqualTo(0), "Typan station exempt packs should stay free.");
+            Assert.That(typanState?.Inventory[VendedItemProtoId].Price, Is.EqualTo(0),
+                "Client state should expose free prices on a Typan station.");
+        });
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.EnsureComponent<StationMemberComponent>(MapData.Grid.Owner).Station = regularStation;
+        });
+
+        var regularState = (VendingMachineComponentState?) SEntMan.GetComponentState(
+            SEntMan.EventBus, vendingComp, null, GameTick.Zero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(vendingSystem.IsTypanMachine(vendorEnt), Is.False, "Station without the marker should not be Typan.");
+            Assert.That(vendingSystem.GetVendPrice("GetmoreChocolateCorpInventory", "FoodSnackChocolate", vendorEnt),
+                Is.EqualTo(45), "Other stations should keep regular prices.");
+            Assert.That(vendingSystem.GetVendPrice("InteractionTestVendingInventory", VendedItemProtoId, vendorEnt),
+                Is.EqualTo(VendingMachineSystem.DefaultVendPrice), "Other stations should keep the default price.");
+            Assert.That(vendingSystem.GetVendPrice("AmmoVendInventory", "MagazineBoxCaselessRifle", vendorEnt),
+                Is.EqualTo(0), "Exempt packs should stay free everywhere.");
+            Assert.That(regularState?.Inventory[VendedItemProtoId].Price,
+                Is.EqualTo(VendingMachineSystem.DefaultVendPrice), "Client state should expose regular prices off Typan.");
+        });
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.RemoveComponent<StationMemberComponent>(MapData.Grid.Owner);
+            SEntMan.DeleteEntity(typanStation);
+            SEntMan.DeleteEntity(regularStation);
+        });
+    }
+
+    [Test]
+    public async Task PriceRulesTest()
+    {
+        await SpawnTarget(VendingMachineProtoId);
+        var vendingSystem = SEntMan.System<VendingMachineSystem>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(vendingSystem.GetVendPrice("InteractionTestVendingInventory", VendedItemProtoId),
+                Is.EqualTo(VendingMachineSystem.DefaultVendPrice), "Unlisted pack should use the default price.");
+            Assert.That(vendingSystem.GetVendPrice("GetmoreChocolateCorpInventory", "FoodSnackChocolate"),
+                Is.EqualTo(45), "Getmore snacks should follow the cargo restock crate price.");
+            Assert.That(vendingSystem.GetVendPrice("ClothesMateInventory", "ClothingUniformJumpsuitColorGrey"),
+                Is.EqualTo(10), "ClothesMate clothing should follow the cargo restock crate price.");
+            Assert.That(vendingSystem.GetVendPrice("ClothesMateInventory", "ClothingRandomSpawner"),
+                Is.EqualTo(10), "Clothing spawners should follow the pack price.");
+            Assert.That(vendingSystem.GetVendPrice("HappyHonkDispenserInventory", "FoodBurgerBigBite"),
+                Is.EqualTo(110), "Prepared meals should be priced above snacks.");
+            Assert.That(vendingSystem.GetVendPrice("ChemVendInventory", "Beaker"),
+                Is.EqualTo(120), "Chemistry supplies should follow the cargo crate price.");
+            Assert.That(vendingSystem.GetVendPrice("RobustSoftdrinksInventory", "DrinkColaCan"),
+                Is.EqualTo(5), "Soft drinks should stay cheap.");
+            Assert.That(vendingSystem.GetVendPrice("AmmoVendInventory", "MagazineBoxCaselessRifle"),
+                Is.EqualTo(0), "Security gear should stay free.");
+            Assert.That(vendingSystem.GetVendPrice("SecTechInventory", "SecurityWhistle"),
+                Is.EqualTo(0), "Security gear should stay free.");
+            Assert.That(vendingSystem.GetVendPrice("CentDrobeInventory", "ClothingUniformJumpsuitCentcomOfficer"),
+                Is.EqualTo(0), "CentComm gear should stay free.");
+            Assert.That(vendingSystem.GetVendPrice("PTechInventory", "Paper"),
+                Is.EqualTo(0), "Command service machine should stay free.");
+        });
+    }
+
+    [Test]
+    public async Task PaidMachineDoesNotDispenseWithoutAccountTest()
+    {
+        await SpawnTarget(VendingMachineProtoId);
+        var vendorEnt = SEntMan.GetEntity(Target.Value);
+        var vendingSystem = SEntMan.System<VendingMachineSystem>();
+
+        var hasActor = false;
+        await Server.WaitPost(() =>
+        {
+            hasActor = SEntMan.HasComponent<ActorComponent>(SPlayer);
+            var component = SEntMan.GetComponent<VendingMachineComponent>(vendorEnt);
+            vendingSystem.AuthorizedVend(vendorEnt, SPlayer, InventoryType.Regular, VendedItemProtoId, component);
+        });
+        Assert.That(hasActor, "Test player must have an actor component.");
+        await RunTicks(15);
+
+        var items = vendingSystem.GetAllInventory(vendorEnt);
+        Assert.That(items.First().Amount, Is.EqualTo(5), "Paid machine dispensed without a payroll account.");
+        Assert.That(CountEntities(VendedItemProtoId), Is.EqualTo(0), "Paid machine spawned an item without payment.");
     }
 
     [Test]
@@ -205,5 +358,18 @@ public sealed class VendingInteractionTest : InteractionTest
         await Server.WaitPost(() => damageableSys.TryChangeDamage(SEntMan.GetEntity(Target).Value, damage, ignoreResistances: true));
         await RunTicks(5);
         Assert.That(damageableComp.Damage.GetTotal(), Is.GreaterThan(FixedPoint2.Zero), $"{VendingMachineProtoId} did not take damage.");
+    }
+
+    private int CountEntities(string protoId)
+    {
+        var count = 0;
+        var query = SEntMan.EntityQueryEnumerator<MetaDataComponent>();
+        while (query.MoveNext(out _, out var meta))
+        {
+            if (!meta.Deleted && meta.EntityPrototype?.ID == protoId)
+                count++;
+        }
+
+        return count;
     }
 }

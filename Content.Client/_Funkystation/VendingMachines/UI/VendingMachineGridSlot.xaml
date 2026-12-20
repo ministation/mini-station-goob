@@ -10,6 +10,11 @@
         <PanelContainer Name="AmountBadge" StyleClasses="StripeBack">
             <Label Name="AmountLabel" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </PanelContainer>
+        <PanelContainer Name="PriceBadge" StyleClasses="StripeBack" Visible="False">
+            <BoxContainer Name="PriceRow" Orientation="Horizontal" SeparationOverride="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Label Name="PriceLabel" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </BoxContainer>
+        </PanelContainer>
 
         <PanelContainer Name="SoldOverlay" Visible="False">
             <PanelContainer.PanelOverride>

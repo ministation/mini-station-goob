@@ -307,6 +307,8 @@ public sealed class TypanWarRespawnSystem : EntitySystem
 
         // Force-leave returnable ghosts so OwnedEntity actually moves off the corpse.
         _mind.TransferTo(mindId.Value, mob, ghostCheckOverride: true, mind: mind);
+        if (mind.UserId is { } user)
+            EntityManager.System<Payroll.PayrollSystem>().OnWarRespawn(user, mob);
         Del(uid);
 
         CleanupPendingCorpses(combat, mindId.Value);

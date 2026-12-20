@@ -42,7 +42,26 @@
   equipment:
     shoes: ClothingShoesBootsJack
 
-# Loadout Groups
+# Specialty
+- type: loadout
+  id: TypanAnomalyScanner
+  storage:
+    back:
+    - AnomalyScanner
+
+- type: loadout
+  id: TypanNodeScanner
+  storage:
+    back:
+    - NodeScanner
+
+- type: loadoutGroup
+  id: TypanResearchScanner
+  name: loadout-group-typan-specialty
+  loadouts:
+  - TypanAnomalyScanner
+  - TypanNodeScanner
+
 - type: loadoutGroup
   id: TypanResearcherUniform
   name: loadout-group-typan-researcher-uniform

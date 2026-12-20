@@ -7,6 +7,9 @@
   startingGear: SpecialOfficerGear
   icon: "JobIconSpecialOfficer"
   supervisors: job-supervisors-admiralty
+  guides:
+  - SOPCentcomm
+  - Security
   canBeAntag: false
   skills:
   - All
@@ -40,6 +43,8 @@
     id: SpecialOfficerPDA
     outerClothing: ClothingOuterArmorBulletproof
     neck: ClothingNeckCloakSpecialOfficer
+    pocket1: RubberStampSpecialOfficer
+    pocket2: TelephoneCentComm
 
 - type: chameleonOutfit
   id: SpecialOfficerChameleonOutfit

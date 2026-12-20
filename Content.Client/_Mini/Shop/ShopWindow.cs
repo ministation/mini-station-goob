@@ -5,6 +5,7 @@
 using System.Numerics;
 using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
+using Content.Client._Mini.Payroll.UI;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -21,16 +22,17 @@ public sealed class ShopWindow : DefaultWindow
     private readonly GhostShopSystem _ghost;
     private readonly DonorPetUiSystem _pets;
     private readonly TabContainer _tabs;
+    private readonly PayrollBalancesWidget? _balances;
 
-    public ShopWindow(GhostShopSystem ghost, DonorPetUiSystem pets)
+    public ShopWindow(GhostShopSystem ghost, DonorPetUiSystem pets, PayrollUiSystem? payroll = null)
     {
         _ghost = ghost;
         _pets = pets;
 
         Title = Loc.GetString("shop-window-title");
-        MinSize = new Vector2(1000, 560);
+        MinSize = new Vector2(1000, 640);
         MaxSize = new Vector2(1000, float.PositiveInfinity);
-        SetSize = new Vector2(1000, 580);
+        SetSize = new Vector2(1000, 660);
 
         var ghostWindow = ghost.CreateEmbeddedWindow();
         var petWindow = pets.CreateEmbeddedWindow();
@@ -40,13 +42,40 @@ public sealed class ShopWindow : DefaultWindow
             HorizontalExpand = true,
             VerticalExpand = true,
         };
-        Contents.AddChild(_tabs);
+
+        var root = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            VerticalExpand = true,
+            SeparationOverride = 8,
+        };
+        Contents.AddChild(root);
+
+        // The single account balance lives in the Bank tab; never duplicate it in the ghost shop header.
+        ghostWindow.BalanceBox.Visible = false;
+
+        if (payroll != null)
+        {
+            _balances = new PayrollBalancesWidget(payroll);
+            _balances.HorizontalExpand = true;
+            _balances.VerticalExpand = true;
+        }
+
+        root.AddChild(_tabs);
 
         AddTab(ghostWindow, "shop-tab-ghosts");
         AddTab(petWindow, "shop-tab-pets");
+        if (_balances != null)
+        {
+            _tabs.AddChild(_balances);
+            TabContainer.SetTabTitle(_balances, Loc.GetString("shop-tab-bank"));
+        }
 
+        OnOpen += () => _balances?.Activate();
         OnClose += () =>
         {
+            _balances?.Deactivate();
             _ghost.ReleaseEmbeddedWindow();
             _pets.ReleaseEmbeddedWindow();
         };
@@ -54,6 +83,8 @@ public sealed class ShopWindow : DefaultWindow
 
     protected override void Dispose(bool disposing)
     {
+        if (disposing)
+            _balances?.Dispose();
         _ghost.ReleaseEmbeddedWindow();
         _pets.ReleaseEmbeddedWindow();
         base.Dispose(disposing);

@@ -19,7 +19,7 @@ SPDX-License-Identifier: MIT
             <PanelContainer StyleClasses="WindowHeadingBackground" />
 
             <BoxContainer Margin="6 2">
-                <Label Name="Title"
+                <RichTextLabel Name="Title"
                        Access="Public"
                        MaxHeight="28"
                        StyleClasses="LabelKeyText"/>
