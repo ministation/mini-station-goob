@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.Client._Mini.RoundEnd;
 using Content.Client.Gameplay;
+using Content.Client.Lobby;
 using Content.Client.RoundEnd;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared.CCVar;
@@ -220,7 +221,7 @@ public sealed class RoundEndCinematicTest : InteractionTest
         {
             await Client.WaitPost(() =>
             {
-                state.RequestStateChange<DefaultState>();
+                state.RequestStateChange<LobbyState>();
                 handler!.Disabled(null);
                 controller.FrameUpdate(new FrameEventArgs(0f));
                 activeAfterStateChange = controller.IsActive;
@@ -246,7 +247,7 @@ public sealed class RoundEndCinematicTest : InteractionTest
         var closedByF9Again = false;
 
         var wasReducedMotion = Client.CfgMan.GetCVar(CCVars.ReducedMotion);
-        var wasRoundEndCinematic = Client.CfgMan.GetCVar(CCVars.RoundEndCinematic);
+        var wasRoundEndCinematic = Server.CfgMan.GetCVar(CCVars.RoundEndCinematic);
 
         try
         {
@@ -254,7 +255,7 @@ public sealed class RoundEndCinematicTest : InteractionTest
             {
                 Client.CfgMan.SetCVar(CCVars.ReducedMotion, true);
                 handler = InputManager.GetInputCommand(ContentKeyFunctions.ToggleRoundEndSummaryWindow);
-                UiMan.GetUIController<RoundEndSummaryUIController>().OpenRoundEndSummaryWindow(MakeEvent(roundId: 4321));
+                UiMan.GetUIController<RoundEndSummaryUIController>().OpenRoundEndSummaryWindow(MakeSummaryEvent(roundId: 4321));
                 openedWithReducedMotion = TryFindWindow<RoundEndSummaryWindow>(out window);
             });
 
@@ -272,8 +273,15 @@ public sealed class RoundEndCinematicTest : InteractionTest
                     window.Close();
 
                 Client.CfgMan.SetCVar(CCVars.ReducedMotion, false);
-                Client.CfgMan.SetCVar(CCVars.RoundEndCinematic, false);
-                UiMan.GetUIController<RoundEndSummaryUIController>().OpenRoundEndSummaryWindow(MakeEvent(roundId: 4322));
+            });
+
+            // RoundEndCinematic is a replicated server CVar, so the client has to wait for the sync.
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.RoundEndCinematic, false));
+            await Pair.RunTicksSync(5);
+
+            await Client.WaitPost(() =>
+            {
+                UiMan.GetUIController<RoundEndSummaryUIController>().OpenRoundEndSummaryWindow(MakeSummaryEvent(roundId: 4322));
                 openedWithCinematicOff = TryFindWindow<RoundEndSummaryWindow>(out var newWindow);
                 if (openedWithCinematicOff)
                     window = newWindow;
@@ -291,8 +299,10 @@ public sealed class RoundEndCinematicTest : InteractionTest
                 if (window is { IsOpen: true })
                     window.Close();
                 Client.CfgMan.SetCVar(CCVars.ReducedMotion, wasReducedMotion);
-                Client.CfgMan.SetCVar(CCVars.RoundEndCinematic, wasRoundEndCinematic);
             });
+
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.RoundEndCinematic, wasRoundEndCinematic));
+            await Pair.RunTicksSync(5);
         }
 
         Assert.Multiple(() =>
@@ -313,6 +323,18 @@ public sealed class RoundEndCinematicTest : InteractionTest
     {
         for (var i = 0; i < 600 && controller.IsActive; i++)
             controller.FrameUpdate(new FrameEventArgs(0.25f));
+    }
+
+    private static RoundEndMessageEvent MakeSummaryEvent(int roundId)
+    {
+        return new RoundEndMessageEvent(
+            "Секрет",
+            "Раунд окончен.",
+            TimeSpan.FromMinutes(42),
+            roundId,
+            2,
+            Array.Empty<RoundEndMessageEvent.RoundEndPlayerInfo>(),
+            null);
     }
 
     private static RoundEndMessageEvent MakeEvent(int roundId = 1234)
