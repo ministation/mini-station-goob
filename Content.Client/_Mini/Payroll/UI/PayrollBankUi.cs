@@ -141,7 +141,23 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _message = new RichTextLabel { HorizontalExpand = true };
         AddChild(_message);
 
-        var balanceCard = PayrollControls.Card();
+        var body = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
+            SeparationOverride = 10,
+        };
+        AddChild(body);
+
+        var leftColumn = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 10,
+        };
+        body.AddChild(leftColumn);
+
+        var balanceCard = PayrollControls.Card(12f);
         var balanceBody = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
@@ -160,25 +176,25 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             SeparationOverride = 8,
             VerticalAlignment = VAlignment.Center,
         };
+        _balanceValue = new Label
+        {
+            Name = "BalanceValue",
+            Text = "?",
+            StyleClasses = { "LabelHeadingBigger" },
+            FontColorOverride = Color.White,
+            VerticalAlignment = VAlignment.Center,
+        };
         _balanceIconHost = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             VerticalAlignment = VAlignment.Center,
         };
-        _balanceValue = new Label
-        {
-            Name = "BalanceValue",
-            Text = "?",
-            StyleClasses = { "LabelBig" },
-            Modulate = Color.White,
-            VerticalAlignment = VAlignment.Center,
-        };
         balanceRow.AddChild(_balanceValue);
         balanceRow.AddChild(_balanceIconHost);
         balanceBody.AddChild(balanceRow);
-        AddChild(balanceCard);
+        leftColumn.AddChild(balanceCard);
 
-        var salaryCard = PayrollControls.Card();
+        var salaryCard = PayrollControls.Card(12f);
         var salaryBody = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
@@ -201,7 +217,8 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         {
             Name = "SalaryValue",
             Text = "?",
-            Modulate = PayrollControls.ValueColor,
+            StyleClasses = { "LabelHeadingBigger" },
+            FontColorOverride = Color.White,
             VerticalAlignment = VAlignment.Center,
         };
         salaryRow.AddChild(_salaryValue);
@@ -227,67 +244,69 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             Visible = false,
         };
         salaryBody.AddChild(_shiftRateValue);
-        AddChild(salaryCard);
+        leftColumn.AddChild(salaryCard);
 
-        var actionsCard = PayrollControls.Card();
-        var actionsRoot = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            HorizontalExpand = true,
-            SeparationOverride = 6,
-        };
-        actionsCard.AddChild(actionsRoot);
+        // Withdraw and deposit share one actions card on the right.
+        var actionsCard = PayrollControls.Card(12f);
+        actionsCard.VerticalExpand = true;
         _actionsBody = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
-            SeparationOverride = 6,
+            VerticalExpand = true,
         };
-        actionsRoot.AddChild(_actionsBody);
-        AddChild(actionsCard);
+        actionsCard.AddChild(_actionsBody);
+        body.AddChild(actionsCard);
 
         // Station actions: credits only.
         _creditsActions = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
+            SeparationOverride = 14,
+        };
+        var withdrawColumn = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
             SeparationOverride = 6,
         };
+        withdrawColumn.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-withdraw-credits"),
+            VerticalAlignment = VAlignment.Center,
+        });
         var withdrawRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
             SeparationOverride = 8,
             VerticalAlignment = VAlignment.Center,
         };
-        withdrawRow.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-withdraw-credits"),
-            HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Center,
-        });
         _creditsInput = CreateAmountInput(1, PayrollExchange.MaxCreditsWithdraw, 100);
+        _creditsInput.HorizontalExpand = true;
         withdrawRow.AddChild(_creditsInput);
         _withdrawCredits = new Button
         {
             Name = "WithdrawCreditsButton",
             Text = Loc.GetString("payroll-withdraw"),
-            MinSize = new Vector2(96, 28),
+            MinSize = new Vector2(84, 28),
             VerticalAlignment = VAlignment.Center,
         };
         _withdrawCredits.OnPressed += _ => OnWithdrawCredits();
         withdrawRow.AddChild(_withdrawCredits);
-        _creditsActions.AddChild(withdrawRow);
+        withdrawColumn.AddChild(withdrawRow);
+        _creditsActions.AddChild(withdrawColumn);
 
-        var depositRow = new BoxContainer
+        var depositColumn = new BoxContainer
         {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 8,
-            VerticalAlignment = VAlignment.Center,
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 6,
         };
-        depositRow.AddChild(new Label
+        depositColumn.AddChild(new Label
         {
             Text = Loc.GetString("payroll-deposit-credits"),
-            HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         });
         _depositCredits = new Button
@@ -295,11 +314,12 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             Name = "DepositCreditsButton",
             Text = Loc.GetString("payroll-deposit"),
             MinSize = new Vector2(96, 28),
+            HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         };
         _depositCredits.OnPressed += _ => OnDepositCredits();
-        depositRow.AddChild(_depositCredits);
-        _creditsActions.AddChild(depositRow);
+        depositColumn.AddChild(_depositCredits);
+        _creditsActions.AddChild(depositColumn);
 
         // Taipan actions: telecrystals only.
         _telecrystalActions = new BoxContainer
@@ -308,30 +328,38 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             HorizontalExpand = true,
             SeparationOverride = 6,
         };
+        var withdrawTcGroup = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 6,
+        };
+        withdrawTcGroup.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-withdraw-telecrystals"),
+            VerticalAlignment = VAlignment.Center,
+        });
         var withdrawTcRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
             SeparationOverride = 8,
             VerticalAlignment = VAlignment.Center,
         };
-        withdrawTcRow.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-withdraw-telecrystals"),
-            HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Center,
-        });
         _telecrystalInput = CreateAmountInput(1, PayrollExchange.MaxTelecrystalsPerShift, 1);
+        _telecrystalInput.HorizontalExpand = true;
         withdrawTcRow.AddChild(_telecrystalInput);
         _withdrawTelecrystals = new Button
         {
             Name = "WithdrawTelecrystalsButton",
             Text = Loc.GetString("payroll-withdraw-tc"),
-            MinSize = new Vector2(96, 28),
+            MinSize = new Vector2(84, 28),
             VerticalAlignment = VAlignment.Center,
         };
         _withdrawTelecrystals.OnPressed += _ => OnWithdrawTelecrystals();
         withdrawTcRow.AddChild(_withdrawTelecrystals);
-        _telecrystalActions.AddChild(withdrawTcRow);
+        withdrawTcGroup.AddChild(withdrawTcRow);
+        _telecrystalActions.AddChild(withdrawTcGroup);
 
         SetLoading();
     }
@@ -385,7 +413,9 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             : string.Empty;
 
         _actionsBody.RemoveAllChildren();
+        _actionsBody.AddChild(new Control { VerticalExpand = true });
         _actionsBody.AddChild(_isTaipan ? _telecrystalActions : _creditsActions);
+        _actionsBody.AddChild(new Control { VerticalExpand = true });
         UpdateActions();
 
         if (string.IsNullOrEmpty(state.Message))
@@ -503,7 +533,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     {
         var input = new SpinBox
         {
-            MinSize = new Vector2(120, 28),
+            MinSize = new Vector2(104, 28),
             IsValid = value => value >= min && value <= max,
         };
         var validAmount = input.LineEditControl.IsValid!;
