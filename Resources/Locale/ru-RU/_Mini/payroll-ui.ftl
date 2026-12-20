@@ -19,7 +19,6 @@ payroll-telecrystals = Телекристаллы
 payroll-coins = Монетки
 payroll-salary = Заработано за смену
 payroll-balance-title = Баланс
-payroll-bank-rate = Ставка: { $rate } кр/ч
 payroll-bank-shift-rate = Общая ставка: { $rate }%
 payroll-bank-station-badge = Банк станции
 payroll-bank-taipan-badge = Банк ТК

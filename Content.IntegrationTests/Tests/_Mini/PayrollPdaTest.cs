@@ -95,8 +95,8 @@ public sealed class PayrollPdaTest
                 "в банке Тайпана не должно быть внесения наличных");
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "TcLimit"), Is.False,
                 "в банке Тайпана не должно быть поясняющей подписи лимита ТК");
-            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "RateValue" && l.Text.Length > 0),
-                Is.False, "в банке Тайпана не должно быть поясняющей ставки ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "RateValue"), Is.False,
+                "в банке не должно быть подписи ставки кр/ч");
             bank.Clear();
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Text == "7"), Is.False,
                 "очистка должна убрать баланс ТК");

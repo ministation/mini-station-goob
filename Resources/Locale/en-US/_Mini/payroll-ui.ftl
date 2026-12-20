@@ -19,7 +19,6 @@ payroll-telecrystals = Telecrystals
 payroll-coins = Coins
 payroll-salary = Earned this shift
 payroll-balance-title = Balance
-payroll-bank-rate = Rate: { $rate } cr/h
 payroll-bank-shift-rate = Crew multiplier: { $rate }%
 payroll-bank-station-badge = Station bank
 payroll-bank-taipan-badge = TC bank

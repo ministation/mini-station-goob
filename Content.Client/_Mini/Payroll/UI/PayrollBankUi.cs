@@ -56,7 +56,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     private readonly CreditIcon _creditSalaryIcon;
     private readonly TelecrystalIcon _telecrystalSalaryIcon;
     private readonly Label _salaryValue;
-    private readonly Label _rateValue;
     private readonly Label _shiftRateValue;
     private readonly BoxContainer _actionsBody;
     private readonly BoxContainer _creditsActions;
@@ -221,13 +220,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         };
         salaryRow.AddChild(_salaryIconHost);
         salaryBody.AddChild(salaryRow);
-        _rateValue = new Label
-        {
-            Name = "RateValue",
-            Modulate = PayrollControls.SubtitleColor,
-            VerticalAlignment = VAlignment.Center,
-        };
-        salaryBody.AddChild(_rateValue);
         _shiftRateValue = new Label
         {
             Name = "ShiftRateValue",
@@ -381,10 +373,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _salaryIconHost.RemoveAllChildren();
         _salaryIconHost.AddChild(_isTaipan ? _telecrystalSalaryIcon : _creditSalaryIcon);
 
-        _rateValue.Visible = !_isTaipan;
-        _rateValue.Text = _isTaipan
-            ? string.Empty
-            : Loc.GetString("payroll-bank-rate", ("rate", state.HourlyRate));
         _shiftRateValue.Visible = !_isTaipan && state.ShiftRate != 100;
         _shiftRateValue.Text = _shiftRateValue.Visible
             ? Loc.GetString("payroll-bank-shift-rate", ("rate", state.ShiftRate))
@@ -474,8 +462,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _balanceValue.Text = "?";
         _salaryValue.Text = "?";
         _salaryIconHost.RemoveAllChildren();
-        _rateValue.Visible = false;
-        _rateValue.Text = string.Empty;
         _shiftRateValue.Text = string.Empty;
         _shiftRateValue.Visible = false;
         _actionsBody.RemoveAllChildren();
