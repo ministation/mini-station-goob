@@ -33,9 +33,10 @@ public sealed class DonorPetWindow : DefaultWindow
     private static readonly Color SelectedBorderColor = Color.FromHex("#3fb950").WithAlpha(0.85f);
     private static readonly Color LockedColor = Color.FromHex("#c95151");
 
-    private const float CardWidth = 200f;
-    private const float CardSpriteHeight = 150f;
-    private const float PreviewSpriteHeight = 200f;
+    private const float CardWidth = 220f;
+    private const float CardHeight = 260f;
+    private const float CardImageSize = 140f;
+    private const float PreviewImageSize = 200f;
     private const float PreviewPanelWidth = 290f;
 
     private readonly DonorPetUiSystem _system;
@@ -220,16 +221,18 @@ public sealed class DonorPetWindow : DefaultWindow
 
         _previewView = new AnimatedPetView
         {
-            MinSize = new Vector2(0, PreviewSpriteHeight),
-            HorizontalAlignment = HAlignment.Stretch,
+            MinSize = new Vector2(PreviewImageSize, PreviewImageSize),
+            MaxSize = new Vector2(PreviewImageSize, PreviewImageSize),
+            HorizontalAlignment = HAlignment.Center,
             VerticalAlignment = VAlignment.Center,
         };
         content.AddChild(_previewView);
 
         _previewName = new Label
         {
-            StyleClasses = { "LabelHeading" },
-            HorizontalAlignment = HAlignment.Center,
+            StyleClasses = { "FontBold" },
+            HorizontalAlignment = HAlignment.Stretch,
+            Align = Label.AlignMode.Center,
             Modulate = Color.White,
             ClipText = true,
         };
@@ -269,10 +272,10 @@ public sealed class DonorPetWindow : DefaultWindow
                 BackgroundColor = Color.FromHex("#121018").WithAlpha(0.55f),
                 BorderColor = AccentColor.WithAlpha(0.15f),
                 BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 10,
-                ContentMarginTopOverride = 10,
-                ContentMarginRightOverride = 4,
-                ContentMarginBottomOverride = 8,
+                ContentMarginLeftOverride = 12,
+                ContentMarginTopOverride = 12,
+                ContentMarginRightOverride = 8,
+                ContentMarginBottomOverride = 12,
             },
         };
 
@@ -331,9 +334,10 @@ public sealed class DonorPetWindow : DefaultWindow
     {
         _state = state;
 
+        _levelLabel.Visible = state.DonorLevel > 0;
         _levelLabel.Text = state.DonorLevel > 0
             ? Loc.GetString("donor-pet-window-level", ("tier", GetTierName(state.DonorLevel)))
-            : Loc.GetString("donor-pet-window-no-donor");
+            : string.Empty;
 
         _statusLabel.Visible = !string.IsNullOrEmpty(state.Error);
         _statusLabel.Text = state.Error ?? string.Empty;
@@ -413,8 +417,9 @@ public sealed class DonorPetWindow : DefaultWindow
 
         var card = new PanelContainer
         {
-            MinSize = new Vector2(CardWidth, 0),
-            MaxSize = new Vector2(CardWidth, float.PositiveInfinity),
+            MinSize = new Vector2(CardWidth, CardHeight),
+            MaxSize = new Vector2(CardWidth, CardHeight),
+            VerticalAlignment = VAlignment.Top,
         };
         card.PanelOverride = MakeCardStyle(selected, false);
 
@@ -427,8 +432,9 @@ public sealed class DonorPetWindow : DefaultWindow
 
         var view = new AnimatedPetView
         {
-            MinSize = new Vector2(0, CardSpriteHeight),
-            HorizontalAlignment = HAlignment.Stretch,
+            MinSize = new Vector2(CardImageSize, CardImageSize),
+            MaxSize = new Vector2(CardImageSize, CardImageSize),
+            HorizontalAlignment = HAlignment.Center,
             VerticalAlignment = VAlignment.Center,
             Modulate = entry.Unlocked ? Color.White : Color.White.WithAlpha(0.35f),
         };
@@ -438,8 +444,9 @@ public sealed class DonorPetWindow : DefaultWindow
         content.AddChild(new Label
         {
             Text = Loc.GetString(proto.Name),
-            StyleClasses = { "LabelHeading" },
-            HorizontalAlignment = HAlignment.Center,
+            StyleClasses = { "FontBold" },
+            HorizontalAlignment = HAlignment.Stretch,
+            Align = Label.AlignMode.Center,
             Modulate = entry.Unlocked ? Color.White : Color.White.WithAlpha(0.6f),
             ClipText = true,
             MaxWidth = CardWidth - 16,
@@ -449,12 +456,17 @@ public sealed class DonorPetWindow : DefaultWindow
         var requirement = new Label
         {
             Text = Loc.GetString("donor-pet-requires", ("tier", GetTierName(proto.Tier))),
-            HorizontalAlignment = HAlignment.Center,
+            StyleClasses = { "LabelSmall" },
+            HorizontalAlignment = HAlignment.Stretch,
+            Align = Label.AlignMode.Center,
             Modulate = (entry.Unlocked ? AccentColor : LockedColor).WithAlpha(0f),
             ClipText = true,
             MaxWidth = CardWidth - 16,
         };
         content.AddChild(requirement);
+
+        // Прижимает кнопку к низу карточки, чтобы карточки призраков и питомцев были одной высоты и стиля.
+        content.AddChild(new Control { VerticalExpand = true });
 
         if (!entry.Unlocked)
         {

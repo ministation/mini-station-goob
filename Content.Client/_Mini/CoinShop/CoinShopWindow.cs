@@ -260,8 +260,9 @@ public sealed class CoinShopWindow : DefaultWindow
             Text = entry.Name,
             StyleClasses = { "LabelHeading" },
             Modulate = Color.White,
-            HorizontalAlignment = HAlignment.Center,
-            MaxWidth = 268,
+            HorizontalAlignment = HAlignment.Stretch,
+            Align = Label.AlignMode.Center,
+            MaxWidth = 258,
             ClipText = true,
             ToolTip = entry.Description,
         });
