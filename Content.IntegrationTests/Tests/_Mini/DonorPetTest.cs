@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -9,6 +10,7 @@ using Content.Client._Mini.Payroll.UI;
 using Content.Client._Mini.Shop;
 using Content.Goobstation.Shared.Jiggle;
 using Content.Server.Ghost.Roles.Components;
+using Content.Shared._Mini.CustomGhost;
 using Content.Shared._Mini.DonorPets;
 using Content.Shared.Damage.Components;
 using Content.Shared.Mobs;
@@ -365,6 +367,150 @@ public sealed class DonorPetTest
         Assert.That(bankIsTab, Is.True, "балансы должны быть страницей вкладки Банк, а не верхней панелью");
         Assert.That(bankTabTitle, Is.EqualTo(expectedBankTitle), "третья вкладка магазина должна называться Банк");
         Assert.That(previews, Is.GreaterThan(0), "во вкладке питомцев нет превью");
+    }
+
+    [Test]
+    public async Task ShopCardsUseOneStyleAndShowNames()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var ghostSystem = client.System<GhostShopSystem>();
+        var petSystem = client.System<DonorPetUiSystem>();
+
+        const string ghostName = "Обычный";
+        var expectedPets = 0;
+        var firstPetName = string.Empty;
+        var ghostNameWidths = new List<float>();
+        var petNameWidths = new List<float>();
+        var ghostCardSize = Vector2.Zero;
+        var petCardSizes = new List<Vector2>();
+        var petCardCount = 0;
+        var visibleDonorLabels = 0;
+        var clippedLabels = new List<string>();
+        var donorWordsInErrors = 0;
+
+        GhostShopWindow ghostWindow = default!;
+        DonorPetWindow petWindow = default!;
+
+        await client.WaitAssertion(() =>
+        {
+            ghostWindow = new GhostShopWindow(ghostSystem);
+            ghostWindow.UpdateState(new GhostShopStateEvent(
+                100,
+                new List<GhostThemeEntry>
+                {
+                    new("GhostThemeDefault", ghostName, "Обычный призрак", 0, 0, true, true, "Mobs/Ghosts/ghost_human.rsi", "animated"),
+                    new("GhostThemePink", "Розовый", "Нежный розовый дух", 90, 0, false, false, "_Mini/Ghosts/pink_ghost_human.rsi", "animated"),
+                },
+                null,
+                0));
+            ghostWindow.OpenCentered();
+
+            var prototypes = client.ProtoMan;
+            var choices = prototypes.EnumeratePrototypes<DonorPetPrototype>()
+                .OrderBy(choice => choice.Order)
+                .ThenBy(choice => choice.ID)
+                .ToList();
+            expectedPets = choices.Count;
+            firstPetName = Loc.GetString(choices[0].Name);
+            var entries = choices.Select(choice => new DonorPetEntry(choice.ID, choice.Tier, false, false)).ToList();
+
+            petWindow = new DonorPetWindow(petSystem, prototypes);
+            petWindow.UpdateState(new DonorPetState(0, null, entries));
+            petWindow.OpenCentered();
+        });
+
+        await client.WaitRunTicks(5);
+
+        await client.WaitAssertion(() =>
+        {
+            var ghostLabels = new List<Label>();
+            CollectLabels(ghostWindow.Contents, ghostLabels);
+            ghostNameWidths = ghostLabels
+                .Where(label => label.Text == ghostName && label.ClipText)
+                .Select(label => label.Size.X)
+                .ToList();
+
+            var ghostCards = new List<PanelContainer>();
+            CollectCards(ghostWindow.Contents, ghostCards);
+            Assert.That(ghostCards, Is.Not.Empty, "в окне призраков не найдены карточки");
+            ghostCardSize = ghostCards[0].MinSize;
+
+            var petLabels = new List<Label>();
+            CollectLabels(petWindow.Contents, petLabels);
+            petNameWidths = petLabels
+                .Where(label => label.Text == firstPetName && label.ClipText)
+                .Select(label => label.Size.X)
+                .ToList();
+            visibleDonorLabels = petLabels.Count(label =>
+                label.Visible &&
+                (label.Text.Contains("донатер", StringComparison.OrdinalIgnoreCase) ||
+                 label.Text.Contains("donor", StringComparison.OrdinalIgnoreCase)));
+            donorWordsInErrors = new[]
+            {
+                Loc.GetString("donor-pet-error-no-donor"),
+                Loc.GetString("donor-pet-description-none"),
+            }.Count(text =>
+                text.Contains("донатер", StringComparison.OrdinalIgnoreCase) ||
+                text.Contains("donor", StringComparison.OrdinalIgnoreCase));
+
+            var petCards = new List<PanelContainer>();
+            CollectCards(petWindow.Contents, petCards);
+            Assert.That(petCards, Is.Not.Empty, "в окне питомцев не найдены карточки");
+            petCardCount = petCards.Count;
+            petCardSizes = petCards.Select(card => card.MinSize).Distinct().ToList();
+
+            // Проверяем, что ни одно имя или требование не обрезается по ширине карточки/превью.
+            foreach (var label in ghostLabels.Concat(petLabels).Where(label => label.ClipText && label.Text.Length > 0))
+            {
+                var wasClip = label.ClipText;
+                var wasMax = label.MaxWidth;
+                label.ClipText = false;
+                label.MaxWidth = float.PositiveInfinity;
+                label.Measure(new Vector2(1000, 500));
+                if (label.DesiredSize.X > label.Size.X + 0.5f)
+                    clippedLabels.Add($"{label.Text} ({label.DesiredSize.X:0.#} > {label.Size.X:0.#})");
+                label.ClipText = wasClip;
+                label.MaxWidth = wasMax;
+            }
+
+            ghostWindow.Close();
+            ghostWindow.Dispose();
+            petWindow.Close();
+            petWindow.Dispose();
+        });
+
+        await pair.CleanReturnAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ghostCardSize.X, Is.GreaterThanOrEqualTo(210f), "карточки призраков слишком узкие");
+            Assert.That(ghostCardSize.Y, Is.InRange(200f, 300f), "карточки призраков должны быть компактными по высоте");
+            Assert.That(petCardSizes, Is.EqualTo(new List<Vector2> { ghostCardSize }),
+                "карточки питомцев должны быть того же размера и стиля, что и карточки призраков");
+            Assert.That(petCardCount, Is.EqualTo(expectedPets), "в окне питомцев должны быть карточки всех питомцев");
+            Assert.That(ghostNameWidths.Count, Is.GreaterThanOrEqualTo(2), "у призраков нет подписей в превью и на карточке");
+            Assert.That(ghostNameWidths.All(width => width > 0f), Is.True, "названия призраков не видны");
+            Assert.That(petNameWidths.Count, Is.GreaterThanOrEqualTo(2), "у питомцев нет подписей в превью и на карточке");
+            Assert.That(petNameWidths.All(width => width > 0f), Is.True, "названия питомцев не видны");
+            Assert.That(clippedLabels, Is.Empty, "подписи на карточках обрезаны: " + string.Join("; ", clippedLabels));
+            Assert.That(visibleDonorLabels, Is.Zero, "надпись про питомцев для донатеров должна быть убрана");
+            Assert.That(donorWordsInErrors, Is.Zero, "тексты про питомцев всё ещё упоминают донатеров");
+        });
+    }
+
+    private static void CollectCards(Control control, List<PanelContainer> cards)
+    {
+        if (control is PanelContainer panel &&
+            panel.MinSize == panel.MaxSize &&
+            panel.MinSize.X >= 210f &&
+            panel.MinSize.Y >= 200f)
+        {
+            cards.Add(panel);
+        }
+
+        foreach (var child in control.Children)
+            CollectCards(child, cards);
     }
 
     private static T? FindControl<T>(Control control) where T : Control

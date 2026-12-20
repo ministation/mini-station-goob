@@ -10,7 +10,6 @@ shop-tab-bank = Банк
 donor-pet-window-title = Питомцы
 donor-pet-window-subtitle = Личный питомец будет следовать за вами всю смену.
 donor-pet-window-level = Уровень поддержки: { $tier }
-donor-pet-window-no-donor = Питомцы доступны донатерам.
 donor-pet-window-selected = Ваш питомец: { $name }
 donor-pet-window-none-selected = Питомец не выбран
 donor-pet-window-remove = Убрать питомца
@@ -26,12 +25,12 @@ donor-pet-tier-3 = Золотой унати
 donor-pet-tier-4 = Магический унати
 donor-pet-tier-5 = Гига унати
 
-donor-pet-error-no-donor = Питомцы доступны только донатерам.
+donor-pet-error-no-donor = Не удалось выбрать питомца.
 donor-pet-error-unknown = Такого питомца нет.
 donor-pet-error-tier = Этот питомец открывается на другом уровне поддержки.
 donor-pet-error-db = Не удалось загрузить выбор питомца.
 
-donor-pet-description-none = Питомец для донатеров.
+donor-pet-description-none = Питомец.
 
 donor-pet-anteater-name = Трубконос
 donor-pet-anteater-desc = Любопытный муравьед с очень длинным носом.
@@ -65,7 +64,7 @@ donor-pet-slime-cosmic-name = Космический слайм
 donor-pet-slime-cosmic-desc = Внутри целая галактика со звёздами. Летит за хозяином.
 donor-pet-slime-gold-name = Золотой слайм
 donor-pet-slime-gold-desc = Королевский слайм в короне. Блестит и скачет за хозяином.
-donor-pet-legion-skull-name = Маленький череп легиона
+donor-pet-legion-skull-name = Череп легиона
 donor-pet-legion-skull-desc = Мрачный череп, который парит рядом с хозяином.
 donor-pet-rouge-name = Руж
 donor-pet-rouge-desc = Трёхглавый змей. Целых три головы, чтобы их гладить.

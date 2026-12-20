@@ -36,8 +36,9 @@ public sealed class GhostShopWindow : DefaultWindow
     private const string CoinIconPath = "/Textures/_Mini/Interface/Coin.png";
 
     private const float CardWidth = 220f;
-    private const float CardIconHeight = 120f;
-    private const float PreviewIconHeight = 200f;
+    private const float CardHeight = 260f;
+    private const float CardIconSize = 140f;
+    private const float PreviewIconSize = 200f;
     private const float PreviewPanelWidth = 290f;
 
     /// <summary>Иконка идущих часов для таймера тем за наигранное время.</summary>
@@ -271,13 +272,14 @@ public sealed class GhostShopWindow : DefaultWindow
         };
         panel.AddChild(content);
 
-        _previewIconHost = CreateIconSlot(PreviewIconHeight);
+        _previewIconHost = CreateIconSlot(PreviewIconSize);
         content.AddChild(_previewIconHost);
 
         _previewName = new Label
         {
-            StyleClasses = { "LabelHeading" },
-            HorizontalAlignment = HAlignment.Center,
+            StyleClasses = { "FontBold" },
+            HorizontalAlignment = HAlignment.Stretch,
+            Align = Label.AlignMode.Center,
             Modulate = Color.White,
             ClipText = true,
         };
@@ -287,6 +289,7 @@ public sealed class GhostShopWindow : DefaultWindow
         {
             HorizontalAlignment = HAlignment.Center,
             Modulate = SubtitleColor,
+            VerticalExpand = true,
         };
         content.AddChild(_previewDesc);
 
@@ -301,16 +304,16 @@ public sealed class GhostShopWindow : DefaultWindow
         var panel = new PanelContainer
         {
             HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Stretch,
+            VerticalAlignment = VAlignment.Top,
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = Color.FromHex("#121018").WithAlpha(0.55f),
                 BorderColor = AccentColor.WithAlpha(0.15f),
                 BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 10,
-                ContentMarginTopOverride = 10,
-                ContentMarginRightOverride = 4,
-                ContentMarginBottomOverride = 8,
+                ContentMarginLeftOverride = 12,
+                ContentMarginTopOverride = 12,
+                ContentMarginRightOverride = 8,
+                ContentMarginBottomOverride = 12,
             },
         };
 
@@ -328,20 +331,21 @@ public sealed class GhostShopWindow : DefaultWindow
         {
             Orientation = LayoutOrientation.Horizontal,
             SeparationOverride = 10,
-            VerticalAlignment = VAlignment.Stretch,
+            VerticalAlignment = VAlignment.Top,
         };
         _scroll.AddChild(_cardsRow);
 
         return panel;
     }
 
-    private static PanelContainer CreateIconSlot(float height)
+    private static PanelContainer CreateIconSlot(float size)
     {
         return new PanelContainer
         {
-            MinSize = new Vector2(0, height),
-            HorizontalAlignment = HAlignment.Stretch,
-            VerticalExpand = true,
+            MinSize = new Vector2(size, size),
+            MaxSize = new Vector2(size, size),
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
             PanelOverride = new StyleBoxFlat { BackgroundColor = Color.Transparent },
         };
     }
@@ -497,9 +501,9 @@ public sealed class GhostShopWindow : DefaultWindow
     {
         var card = new PanelContainer
         {
-            MinSize = new Vector2(CardWidth, 0),
-            MaxSize = new Vector2(CardWidth, float.PositiveInfinity),
-            VerticalAlignment = VAlignment.Stretch,
+            MinSize = new Vector2(CardWidth, CardHeight),
+            MaxSize = new Vector2(CardWidth, CardHeight),
+            VerticalAlignment = VAlignment.Top,
         };
         card.PanelOverride = MakeCardStyle(entry.Selected, false);
 
@@ -510,21 +514,25 @@ public sealed class GhostShopWindow : DefaultWindow
         };
         card.AddChild(content);
 
-        var iconSlot = CreateIconSlot(CardIconHeight);
+        var iconSlot = CreateIconSlot(CardIconSize);
         SetIcon(iconSlot, entry);
         content.AddChild(iconSlot);
 
         content.AddChild(new Label
         {
             Text = entry.Name,
-            StyleClasses = { "LabelHeading" },
+            StyleClasses = { "FontBold" },
             Modulate = Color.White,
-            HorizontalAlignment = HAlignment.Center,
+            HorizontalAlignment = HAlignment.Stretch,
+            Align = Label.AlignMode.Center,
             ClipText = true,
             MaxWidth = CardWidth - 16,
         });
 
-        var button = CreateActionButton(entry, new Vector2(156, 30), preview: false);
+        // Прижимает кнопку к низу карточки, чтобы карточки призраков и питомцев были одной высоты и стиля.
+        content.AddChild(new Control { VerticalExpand = true });
+
+        var button = CreateActionButton(entry, new Vector2(176, 30), preview: false);
         button.HorizontalAlignment = HAlignment.Center;
         content.AddChild(button);
 

@@ -10,7 +10,6 @@ shop-tab-bank = Bank
 donor-pet-window-title = Pets
 donor-pet-window-subtitle = A personal pet will follow you through the whole shift.
 donor-pet-window-level = Support level: { $tier }
-donor-pet-window-no-donor = Pets are available to donors.
 donor-pet-window-selected = Your pet: { $name }
 donor-pet-window-none-selected = No pet selected
 donor-pet-window-remove = Remove pet
@@ -26,12 +25,12 @@ donor-pet-tier-3 = Golden Unathi
 donor-pet-tier-4 = Magic Unathi
 donor-pet-tier-5 = Giga Unathi
 
-donor-pet-error-no-donor = Pets are available to donors only.
+donor-pet-error-no-donor = Could not select that pet.
 donor-pet-error-unknown = That pet does not exist.
 donor-pet-error-tier = This pet unlocks at another support tier.
 donor-pet-error-db = Could not load your pet choice.
 
-donor-pet-description-none = A donor pet.
+donor-pet-description-none = A pet.
 
 donor-pet-anteater-name = Snout
 donor-pet-anteater-desc = A curious anteater with a very long nose.
@@ -65,7 +64,7 @@ donor-pet-slime-cosmic-name = Cosmic Slime
 donor-pet-slime-cosmic-desc = A whole galaxy with stars inside. Floats after its owner.
 donor-pet-slime-gold-name = Golden Slime
 donor-pet-slime-gold-desc = A royal slime in a crown. Gleams and bounces after its owner.
-donor-pet-legion-skull-name = Little Legion Skull
+donor-pet-legion-skull-name = Legion Skull
 donor-pet-legion-skull-desc = A gloomy skull that floats beside its owner.
 donor-pet-rouge-name = Rouge
 donor-pet-rouge-desc = A three-headed snake. Three heads to pet.
