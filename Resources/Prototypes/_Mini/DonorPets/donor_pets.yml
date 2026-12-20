@@ -49,6 +49,70 @@
     interactSuccessSpawn: EffectHearts
 
 - type: entity
+  parent: DonorPetBase
+  id: DonorPetTreeFrog
+  name: donor pet tree frog
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/tree_frog.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: icon
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-soft-floofy
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+
+- type: entity
+  parent: DonorPetBase
+  id: DonorPetAxolotl
+  name: donor pet axolotl
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _Mini/DonorPets/axolotl.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: icon
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: moving
+    noMovementLayers:
+      movement:
+        state: icon
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: icon
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: InteractionPopup
+    successChance: 1
+    interactSuccessString: petting-success-soft-floofy
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+
+- type: entity
   abstract: true
   parent: DonorPetBase
   id: DonorPetSlimeBase
