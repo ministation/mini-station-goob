@@ -93,10 +93,10 @@ public sealed class PayrollPdaTest
             Assert.That(bankChildren.OfType<Label>().Any(l =>
                 l.Text == Loc.GetString("payroll-deposit-credits")), Is.False,
                 "в банке Тайпана не должно быть внесения наличных");
-            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "TcLimit" &&
-                l.Text == Loc.GetString("payroll-tc-limit",
-                    ("remaining", 2), ("max", PayrollExchange.MaxTelecrystalsPerShift))), Is.True,
-                "в банке Тайпана должен быть остаток лимита ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "TcLimit"), Is.False,
+                "в банке Тайпана не должно быть поясняющей подписи лимита ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "RateValue" && l.Text.Length > 0),
+                Is.False, "в банке Тайпана не должно быть поясняющей ставки ТК");
             bank.Clear();
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Text == "7"), Is.False,
                 "очистка должна убрать баланс ТК");

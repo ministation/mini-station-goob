@@ -61,7 +61,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     private readonly BoxContainer _actionsBody;
     private readonly BoxContainer _creditsActions;
     private readonly BoxContainer _telecrystalActions;
-    private readonly Label _tcLimit;
     private readonly RichTextLabel _message;
     private readonly SpinBox _creditsInput;
     private readonly Button _withdrawCredits;
@@ -333,13 +332,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _withdrawTelecrystals.OnPressed += _ => OnWithdrawTelecrystals();
         withdrawTcRow.AddChild(_withdrawTelecrystals);
         _telecrystalActions.AddChild(withdrawTcRow);
-        _tcLimit = new Label
-        {
-            Name = "TcLimit",
-            Modulate = PayrollControls.SubtitleColor,
-            HorizontalExpand = true,
-        };
-        _telecrystalActions.AddChild(_tcLimit);
 
         SetLoading();
     }
@@ -383,8 +375,9 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _salaryIconHost.RemoveAllChildren();
         _salaryIconHost.AddChild(_isTaipan ? _telecrystalSalaryIcon : _creditSalaryIcon);
 
+        _rateValue.Visible = !_isTaipan;
         _rateValue.Text = _isTaipan
-            ? Loc.GetString("payroll-tc-rate")
+            ? string.Empty
             : Loc.GetString("payroll-bank-rate", ("rate", state.HourlyRate));
         _shiftRateValue.Visible = !_isTaipan && state.ShiftRate != 100;
         _shiftRateValue.Text = _shiftRateValue.Visible
@@ -475,11 +468,11 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _balanceValue.Text = "?";
         _salaryValue.Text = "?";
         _salaryIconHost.RemoveAllChildren();
+        _rateValue.Visible = false;
         _rateValue.Text = string.Empty;
         _shiftRateValue.Text = string.Empty;
         _shiftRateValue.Visible = false;
         _actionsBody.RemoveAllChildren();
-        _tcLimit.Text = string.Empty;
         UpdateActions();
     }
 
@@ -492,15 +485,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         var canWithdrawTc = _hasData && _isTaipan && _tcRemaining > 0;
         _withdrawTelecrystals.Disabled = !canWithdrawTc;
         SetInputEnabled(_telecrystalInput, canWithdrawTc);
-        if (_isTaipan)
-        {
-            _tcLimit.Text = Loc.GetString("payroll-tc-limit",
-                ("remaining", _tcRemaining), ("max", PayrollExchange.MaxTelecrystalsPerShift));
-        }
-        else
-        {
-            _tcLimit.Text = string.Empty;
-        }
     }
 
     private void ShowMessage(string text)

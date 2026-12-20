@@ -21,7 +21,6 @@ payroll-salary = Earned this shift
 payroll-balance-title = Balance
 payroll-bank-rate = Rate: { $rate } cr/h
 payroll-bank-shift-rate = Crew multiplier: { $rate }%
-payroll-tc-rate = 1 TC per 30 minutes, up to 2 TC per shift
 payroll-bank-station-badge = Station bank
 payroll-bank-taipan-badge = TC bank
 
