@@ -141,30 +141,23 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _message = new RichTextLabel { HorizontalExpand = true };
         AddChild(_message);
 
-        var body = new BoxContainer
+        // Summary card: balance and earned this shift side by side.
+        var summaryCard = PayrollControls.Card(12f);
+        var summaryRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
-            SeparationOverride = 10,
+            SeparationOverride = 0,
         };
-        AddChild(body);
+        summaryCard.AddChild(summaryRow);
+        AddChild(summaryCard);
 
-        var leftColumn = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            HorizontalExpand = true,
-            SeparationOverride = 10,
-        };
-        body.AddChild(leftColumn);
-
-        var balanceCard = PayrollControls.Card(12f);
         var balanceBody = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
             SeparationOverride = 4,
         };
-        balanceCard.AddChild(balanceBody);
         balanceBody.AddChild(new Label
         {
             Text = Loc.GetString("payroll-balance-title"),
@@ -192,16 +185,15 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         balanceRow.AddChild(_balanceValue);
         balanceRow.AddChild(_balanceIconHost);
         balanceBody.AddChild(balanceRow);
-        leftColumn.AddChild(balanceCard);
+        summaryRow.AddChild(balanceBody);
+        summaryRow.AddChild(PayrollControls.VerticalDivider());
 
-        var salaryCard = PayrollControls.Card(12f);
         var salaryBody = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
             SeparationOverride = 4,
         };
-        salaryCard.AddChild(salaryBody);
         salaryBody.AddChild(new Label
         {
             Text = Loc.GetString("payroll-salary"),
@@ -244,26 +236,24 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             Visible = false,
         };
         salaryBody.AddChild(_shiftRateValue);
-        leftColumn.AddChild(salaryCard);
+        summaryRow.AddChild(salaryBody);
 
-        // Withdraw and deposit share one actions card on the right.
+        // Actions card: withdraw and deposit side by side for station roles.
         var actionsCard = PayrollControls.Card(12f);
-        actionsCard.VerticalExpand = true;
         _actionsBody = new BoxContainer
         {
-            Orientation = LayoutOrientation.Vertical,
+            Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
-            VerticalExpand = true,
         };
         actionsCard.AddChild(_actionsBody);
-        body.AddChild(actionsCard);
+        AddChild(actionsCard);
 
         // Station actions: credits only.
         _creditsActions = new BoxContainer
         {
-            Orientation = LayoutOrientation.Vertical,
+            Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
-            SeparationOverride = 14,
+            SeparationOverride = 0,
         };
         var withdrawColumn = new BoxContainer
         {
@@ -297,6 +287,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         withdrawRow.AddChild(_withdrawCredits);
         withdrawColumn.AddChild(withdrawRow);
         _creditsActions.AddChild(withdrawColumn);
+        _creditsActions.AddChild(PayrollControls.VerticalDivider());
 
         var depositColumn = new BoxContainer
         {
@@ -321,34 +312,23 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         depositColumn.AddChild(_depositCredits);
         _creditsActions.AddChild(depositColumn);
 
-        // Taipan actions: telecrystals only.
+        // Taipan actions: telecrystals only, one full-width row.
         _telecrystalActions = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            HorizontalExpand = true,
-            SeparationOverride = 6,
-        };
-        var withdrawTcGroup = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            HorizontalExpand = true,
-            SeparationOverride = 6,
-        };
-        withdrawTcGroup.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-withdraw-telecrystals"),
-            VerticalAlignment = VAlignment.Center,
-        });
-        var withdrawTcRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
             SeparationOverride = 8,
             VerticalAlignment = VAlignment.Center,
         };
+        _telecrystalActions.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-withdraw-telecrystals"),
+            HorizontalExpand = true,
+            VerticalAlignment = VAlignment.Center,
+        });
         _telecrystalInput = CreateAmountInput(1, PayrollExchange.MaxTelecrystalsPerShift, 1);
-        _telecrystalInput.HorizontalExpand = true;
-        withdrawTcRow.AddChild(_telecrystalInput);
+        _telecrystalInput.MinSize = new Vector2(140, 28);
+        _telecrystalActions.AddChild(_telecrystalInput);
         _withdrawTelecrystals = new Button
         {
             Name = "WithdrawTelecrystalsButton",
@@ -357,9 +337,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             VerticalAlignment = VAlignment.Center,
         };
         _withdrawTelecrystals.OnPressed += _ => OnWithdrawTelecrystals();
-        withdrawTcRow.AddChild(_withdrawTelecrystals);
-        withdrawTcGroup.AddChild(withdrawTcRow);
-        _telecrystalActions.AddChild(withdrawTcGroup);
+        _telecrystalActions.AddChild(_withdrawTelecrystals);
 
         SetLoading();
     }
@@ -413,9 +391,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             : string.Empty;
 
         _actionsBody.RemoveAllChildren();
-        _actionsBody.AddChild(new Control { VerticalExpand = true });
         _actionsBody.AddChild(_isTaipan ? _telecrystalActions : _creditsActions);
-        _actionsBody.AddChild(new Control { VerticalExpand = true });
         UpdateActions();
 
         if (string.IsNullOrEmpty(state.Message))

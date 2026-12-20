@@ -1,3 +1,4 @@
+using System.Numerics;
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Client._Mini.Payroll;
@@ -21,6 +22,14 @@ internal static class PayrollControls
     public static readonly Color CardBackground = Color.FromHex("#1a1622");
     public static readonly Color CardBorder = Color.FromHex("#8c7da8").WithAlpha(0.25f);
     public static readonly Color AccentColor = Color.FromHex("#8c7da8");
+
+    public static PanelContainer VerticalDivider() => new()
+    {
+        MinSize = new Vector2(1, 0),
+        VerticalExpand = true,
+        Margin = new Thickness(12, 0),
+        PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#3d354d") },
+    };
 
     public static PanelContainer Card(float margin = 10f) => new()
     {
