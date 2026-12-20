@@ -55,6 +55,8 @@ public sealed class UiFontStackManagerTest : ContentUnitTest
         _prototypes.ResolveResults();
 
         _cfg = IoCManager.Resolve<IConfigurationManager>();
+        // ui.font_style is CLIENTONLY; server-side unit tests do not register it automatically.
+        _cfg.RegisterCVar<string>(CCVars.UiFontStyle.Name, "Cozette");
         _fonts = (UiFontStackManager) IoCManager.Resolve<IUiFontStackManager>();
         _fonts.Initialize();
     }
