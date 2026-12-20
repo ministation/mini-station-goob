@@ -6,8 +6,8 @@
   parent: JobIcon
   id: JobIconSpy
   icon:
-    sprite: /Textures/_ShitChap/Objects/Weapons/Nullrod/atheist.rsi
-    state: icon
+    sprite: /Textures/_Mini/Interface/Misc/antag_icons.rsi
+    state: spy
   jobName: roles-antag-spy-name
   allowSelection: false
 

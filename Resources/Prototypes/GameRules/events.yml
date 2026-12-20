@@ -33,8 +33,6 @@
     - id: MalignRiftSpawn # DeltaV
     - id: FloorGoblinMidRound # Goobstation
     - id: ClownGoblinMigration # Goobstation - New Midrounds
-    - !type:NestedSelector # Goobstation
-      tableId: FestiveEventTable
 
 - type: entityTable
   id: BasicAntagEventsTable
