@@ -600,7 +600,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
                         return false;
 
                     animation = weapon.DisarmAnimation; // WWDP
-                    DoLungeAnimation(user, weaponUid, weapon.Angle, TransformSystem.ToMapCoordinates(GetCoordinates(attack.Coordinates)), weapon.Range, animation, spriteRotation, weapon.FlipAnimation); // Goobstation - Edit
+                    if (ResolveAttackCoordinates(user, attack.Coordinates) is { } disarmCoords)
+                        DoLungeAnimation(user, weaponUid, weapon.Angle, TransformSystem.ToMapCoordinates(disarmCoords), weapon.Range, animation, spriteRotation, weapon.FlipAnimation); // Goobstation - Edit
                     break;
                 case HeavyAttackEvent heavy:
                     if (!DoHeavyAttack(user, heavy, weaponUid, weapon, session))
@@ -608,7 +609,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
 
                     animation = weapon.WideAnimation;
                     spriteRotation = weapon.WideAnimationRotation;
-                    DoLungeAnimation(user, weaponUid, weapon.Angle, TransformSystem.ToMapCoordinates(GetCoordinates(attack.Coordinates)), weapon.Range, animation, spriteRotation, weapon.FlipAnimation); // Goobstation - Edit
+                    if (ResolveAttackCoordinates(user, attack.Coordinates) is { } heavyCoords)
+                        DoLungeAnimation(user, weaponUid, weapon.Angle, TransformSystem.ToMapCoordinates(heavyCoords), weapon.Range, animation, spriteRotation, weapon.FlipAnimation); // Goobstation - Edit
                     break;
                 default:
                     throw new NotImplementedException();
@@ -624,6 +626,21 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         return true;
     }
 
+    /// <summary>
+    /// Resolves client-supplied attack coordinates. The client may still reference an entity or grid that was
+    /// deleted before the attack event was handled; fall back to the attacker so the swing still happens
+    /// instead of logging an engine error.
+    /// </summary>
+    private EntityCoordinates? ResolveAttackCoordinates(EntityUid user, NetCoordinates coordinates)
+    {
+        var coords = GetCoordinates(coordinates);
+
+        if (coords.IsValid(EntityManager) && TryComp<TransformComponent>(coords.EntityId, out _))
+            return coords;
+
+        return TryComp<TransformComponent>(user, out var userXform) ? userXform.Coordinates : null;
+    }
+
     public abstract bool InRange(EntityUid user, EntityUid target, float range, ICommonSession? session); // Goob edit
 
     // Goob edit
@@ -631,7 +648,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
     {
         // If I do not come back later to fix Light Attacks being Heavy Attacks you can throw me in the spider pit -Errant
         var damage = GetDamage(meleeUid, user, component) * GetHeavyDamageModifier(meleeUid, user, component);
-        var coords = GetCoordinates(ev.Coordinates); // Goobstation
+        if (ResolveAttackCoordinates(user, ev.Coordinates) is not { } coords)
+            return;
         var weapon = GetEntity(ev.Weapon); // Goobstation - Edit
         var target = GetEntity(ev.Target);
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
@@ -665,10 +683,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
                     LogImpact.Low,
                     $"{ToPrettyString(user):actor} melee attacked (light) using {ToPrettyString(meleeUid):tool} and missed");
             }
-            var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, null, GetCoordinates(ev.Coordinates)); // Goob edit
+            var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, null, coords); // Goob edit
             RaiseLocalEvent(meleeUid, missEvent, true); // Goob station - broadcast
             _meleeSound.PlaySwingSound(user, meleeUid, component);
-            DoLungeAnimation(user, weapon, component.Angle, TransformSystem.ToMapCoordinates(ev.Coordinates), rangeEv.Range, component.MissAnimation, component.AnimationRotation, component.FlipAnimation); // Goobstation - Edit
+            DoLungeAnimation(user, weapon, component.Angle, TransformSystem.ToMapCoordinates(coords), rangeEv.Range, component.MissAnimation, component.AnimationRotation, component.FlipAnimation); // Goobstation - Edit
             return;
         }
 
@@ -682,7 +700,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
 
         // Raise event before doing damage so we can cancel damage if the event is handled
-        var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null, GetCoordinates(ev.Coordinates)); // Goob edit
+        var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null, coords); // Goob edit
         RaiseLocalEvent(meleeUid, hitEvent, true); // Goob station - broadcast
 
         if (hitEvent.Handled)
@@ -766,12 +784,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         if (!TryComp(user, out TransformComponent? userXform))
             return false;
 
-        var attackCoords = GetCoordinates(ev.Coordinates);
-
-        // the client may still reference an entity that has already been deleted;
-        // fall back to the user so the swing still happens instead of silently disappearing
-        if (!TryComp<TransformComponent>(attackCoords.EntityId, out _))
-            attackCoords = userXform.Coordinates;
+        if (ResolveAttackCoordinates(user, ev.Coordinates) is not { } attackCoords)
+            return false;
 
         var targetMap = TransformSystem.ToMapCoordinates(attackCoords);
 
@@ -800,7 +814,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
                     LogImpact.Low,
                     $"{ToPrettyString(user):actor} melee attacked (heavy) using {ToPrettyString(meleeUid):tool} and missed");
             }
-            var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, direction, GetCoordinates(ev.Coordinates)); // Goob edit
+            var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, direction, attackCoords); // Goob edit
             RaiseLocalEvent(meleeUid, missEvent, true); // Goob station - broadcast
 
             // immediate audio feedback
@@ -869,7 +883,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
 
         // Raise event before doing damage so we can cancel damage if the event is handled
-        var hitEvent = new MeleeHitEvent(targets, user, meleeUid, damage, direction, GetCoordinates(ev.Coordinates)); // Goob edit
+        var hitEvent = new MeleeHitEvent(targets, user, meleeUid, damage, direction, attackCoords); // Goob edit
         RaiseLocalEvent(meleeUid, hitEvent, true); // Goob station - broadcast
 
         if (hitEvent.Handled)
@@ -905,7 +919,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
                 continue;
             }
 
-            var attackedEvent = new AttackedEvent(meleeUid, user, GetCoordinates(ev.Coordinates));
+            var attackedEvent = new AttackedEvent(meleeUid, user, attackCoords);
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
             // Goob start - shitmed
