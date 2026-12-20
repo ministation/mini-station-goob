@@ -122,6 +122,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _bankBadgeLabel = new Label
         {
             Name = "BankBadge",
+            StyleClasses = { "LabelBig" },
             VerticalAlignment = VAlignment.Center,
             Modulate = Color.FromHex("#d7cff0"),
         };
@@ -130,7 +131,8 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         var refresh = new Button
         {
             Text = Loc.GetString("payroll-refresh"),
-            MinSize = new Vector2(96, 28),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(112, 32),
             VerticalAlignment = VAlignment.Center,
         };
         refresh.OnPressed += _ => OnRefresh();
@@ -141,14 +143,24 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         AddChild(_message);
 
         // Summary card: balance and earned this shift side by side.
-        var summaryCard = PayrollControls.Card(12f);
+        var summaryCard = PayrollControls.Card(14f);
+        summaryCard.VerticalExpand = true;
+        var summaryColumn = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        summaryColumn.AddChild(new Control { VerticalExpand = true });
         var summaryRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
             SeparationOverride = 0,
         };
-        summaryCard.AddChild(summaryRow);
+        summaryColumn.AddChild(summaryRow);
+        summaryColumn.AddChild(new Control { VerticalExpand = true });
+        summaryCard.AddChild(summaryColumn);
         AddChild(summaryCard);
 
         var balanceBody = new BoxContainer
@@ -160,6 +172,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         balanceBody.AddChild(new Label
         {
             Text = Loc.GetString("payroll-balance-title"),
+            StyleClasses = { "LabelBig" },
             Modulate = PayrollControls.SubtitleColor,
         });
         var balanceRow = new BoxContainer
@@ -196,6 +209,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         salaryBody.AddChild(new Label
         {
             Text = Loc.GetString("payroll-salary"),
+            StyleClasses = { "LabelBig" },
             Modulate = PayrollControls.SubtitleColor,
         });
         var salaryRow = new BoxContainer
@@ -223,6 +237,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _shiftRateValue = new Label
         {
             Name = "ShiftRateValue",
+            StyleClasses = { "LabelBig" },
             Modulate = PayrollControls.SubtitleColor,
             VerticalAlignment = VAlignment.Center,
             Visible = false,
@@ -231,13 +246,23 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         summaryRow.AddChild(salaryBody);
 
         // Actions card: withdraw and deposit side by side for station roles.
-        var actionsCard = PayrollControls.Card(12f);
+        var actionsCard = PayrollControls.Card(14f);
+        actionsCard.VerticalExpand = true;
+        var actionsColumn = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        actionsColumn.AddChild(new Control { VerticalExpand = true });
         _actionsBody = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
         };
-        actionsCard.AddChild(_actionsBody);
+        actionsColumn.AddChild(_actionsBody);
+        actionsColumn.AddChild(new Control { VerticalExpand = true });
+        actionsCard.AddChild(actionsColumn);
         AddChild(actionsCard);
 
         // Station actions: credits only.
@@ -256,6 +281,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         withdrawColumn.AddChild(new Label
         {
             Text = Loc.GetString("payroll-withdraw-credits"),
+            StyleClasses = { "LabelBig" },
             VerticalAlignment = VAlignment.Center,
         });
         var withdrawRow = new BoxContainer
@@ -272,7 +298,8 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         {
             Name = "WithdrawCreditsButton",
             Text = Loc.GetString("payroll-withdraw"),
-            MinSize = new Vector2(84, 28),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(96, 32),
             VerticalAlignment = VAlignment.Center,
         };
         _withdrawCredits.OnPressed += _ => OnWithdrawCredits();
@@ -290,13 +317,15 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         depositColumn.AddChild(new Label
         {
             Text = Loc.GetString("payroll-deposit-credits"),
+            StyleClasses = { "LabelBig" },
             VerticalAlignment = VAlignment.Center,
         });
         _depositCredits = new Button
         {
             Name = "DepositCreditsButton",
             Text = Loc.GetString("payroll-deposit"),
-            MinSize = new Vector2(96, 28),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(112, 32),
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         };
@@ -315,17 +344,19 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _telecrystalActions.AddChild(new Label
         {
             Text = Loc.GetString("payroll-withdraw-telecrystals"),
+            StyleClasses = { "LabelBig" },
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         });
         _telecrystalInput = CreateAmountInput(1, PayrollExchange.MaxTelecrystalsPerShift, 1);
-        _telecrystalInput.MinSize = new Vector2(140, 28);
+        _telecrystalInput.MinSize = new Vector2(140, 32);
         _telecrystalActions.AddChild(_telecrystalInput);
         _withdrawTelecrystals = new Button
         {
             Name = "WithdrawTelecrystalsButton",
             Text = Loc.GetString("payroll-withdraw-tc"),
-            MinSize = new Vector2(84, 28),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(104, 32),
             VerticalAlignment = VAlignment.Center,
         };
         _withdrawTelecrystals.OnPressed += _ => OnWithdrawTelecrystals();
@@ -495,7 +526,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     {
         var input = new SpinBox
         {
-            MinSize = new Vector2(104, 28),
+            MinSize = new Vector2(104, 32),
             IsValid = value => value >= min && value <= max,
         };
         var validAmount = input.LineEditControl.IsValid!;

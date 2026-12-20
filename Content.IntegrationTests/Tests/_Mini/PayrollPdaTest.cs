@@ -55,7 +55,9 @@ public sealed class PayrollPdaTest
             var bankChildren = Descendants(bank);
             bank.ApplyState(new PayrollStateEvent(NetEntity.Invalid, PayrollAction.Bank,
                 12345, 0, 1500, false, 100, 1, [], "", 400, 0, 0));
-            Measure(bank, new Vector2(500, 500));
+            Measure(bank, new Vector2(534, 330));
+            Assert.That(bank.DesiredSize.X, Is.LessThanOrEqualTo(534), "банк должен помещаться в ширину окна КПК");
+            Assert.That(bank.DesiredSize.Y, Is.LessThanOrEqualTo(330), "банк должен помещаться в высоту окна КПК");
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Text == "12345"), Is.True,
                 "баланс станции должен показывать кредиты");
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankBadge" &&
@@ -77,7 +79,9 @@ public sealed class PayrollPdaTest
             // Taipan bank: telecrystals only.
             bank.ApplyState(new PayrollStateEvent(NetEntity.Invalid, PayrollAction.Bank,
                 0, 7, 3, true, 100, 2, [], "", 0, 0, 2));
-            Measure(bank, new Vector2(500, 500));
+            Measure(bank, new Vector2(534, 330));
+            Assert.That(bank.DesiredSize.X, Is.LessThanOrEqualTo(534), "банк должен помещаться в ширину окна КПК");
+            Assert.That(bank.DesiredSize.Y, Is.LessThanOrEqualTo(330), "банк должен помещаться в высоту окна КПК");
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BalanceValue" && l.Text == "7"),
                 Is.True, "баланс Тайпана должен показывать ТК");
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankBadge" &&
@@ -109,13 +113,17 @@ public sealed class PayrollPdaTest
                 NetEntity.Invalid, PayrollAction.Management, 0, 0, 0, false, 100, 3,
                 [new PayrollEmployee(1, "Alexandra Longsurname", "Engineer", 75, false, "JobIconStationEngineer", 400)],
                 ""));
-            Measure(management, new Vector2(500, 500));
+            Measure(management, new Vector2(534, 330));
+            Assert.That(management.DesiredSize.X, Is.LessThanOrEqualTo(534), "управление должно помещаться в ширину окна КПК");
+            Assert.That(management.DesiredSize.Y, Is.LessThanOrEqualTo(330), "управление должно помещаться в высоту окна КПК");
             Assert.That(managementChildren.OfType<OptionButton>().Single().SelectedId, Is.EqualTo(75));
             Assert.That(managementChildren.OfType<TextureRect>().Count(t => t.Name == "JobIcon"),
                 Is.EqualTo(1), "в строке сотрудника должна быть иконка должности");
             Assert.That(managementChildren.OfType<Label>().Any(l =>
-                l.Text == Loc.GetString("payroll-rate-effective", ("base", 400), ("final", 300))), Is.True,
-                "должна показываться базовая и итоговая ставка");
+                l.Name == "RateValue" && l.Text == Loc.GetString("payroll-job-rate",
+                    ("job", "Engineer"),
+                    ("rate", Loc.GetString("payroll-rate-effective", ("base", 400), ("final", 300))))), Is.True,
+                "должны показываться должность, базовая и итоговая ставка");
             Assert.That(managementChildren.OfType<Label>().Any(l =>
                 l.Text == Loc.GetString("payroll-employees-count", ("count", 1))), Is.True,
                 "должен быть счётчик сотрудников");

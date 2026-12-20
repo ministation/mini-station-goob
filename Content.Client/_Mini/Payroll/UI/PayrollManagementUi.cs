@@ -97,7 +97,8 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         var refresh = new Button
         {
             Text = Loc.GetString("payroll-refresh"),
-            MinSize = new Vector2(96, 28),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(112, 32),
             VerticalAlignment = VAlignment.Center,
         };
         refresh.OnPressed += _ => OnRefresh();
@@ -148,7 +149,8 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         {
             Name = "ConfirmButton",
             Text = Loc.GetString("payroll-confirm"),
-            MinSize = new Vector2(100, 28),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(120, 32),
             VerticalAlignment = VAlignment.Center,
         };
         confirm.OnPressed += _ => OnConfirm();
@@ -157,7 +159,8 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         {
             Name = "CancelButton",
             Text = Loc.GetString("payroll-cancel"),
-            MinSize = new Vector2(88, 28),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(96, 32),
             VerticalAlignment = VAlignment.Center,
         };
         cancel.OnPressed += _ => HideConfirm();
@@ -178,6 +181,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         shiftRow.AddChild(new Label
         {
             Text = Loc.GetString("payroll-shift-rate"),
+            StyleClasses = { "LabelBig" },
             Modulate = PayrollControls.SubtitleColor,
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
@@ -185,8 +189,9 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         _shiftRateValue = new Label
         {
             Text = "?",
+            StyleClasses = { "LabelBig" },
             Modulate = PayrollControls.ValueColor,
-            MinWidth = 48,
+            MinWidth = 52,
             VerticalAlignment = VAlignment.Center,
         };
         shiftRow.AddChild(_shiftRateValue);
@@ -196,7 +201,8 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             var button = new Button
             {
                 Text = $"{rate}%",
-                MinSize = new Vector2(56, 28),
+                StyleClasses = { "ButtonBig" },
+                MinSize = new Vector2(64, 32),
                 VerticalAlignment = VAlignment.Center,
             };
             button.OnPressed += _ => OnShiftRatePressed(rateValue);
@@ -396,7 +402,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
 
     private Control BuildEmployeeRow(PayrollEmployee employee)
     {
-        var card = PayrollControls.Card(8f);
+        var card = PayrollControls.Card(6f);
         card.Modulate = employee.Dismissed ? Color.White.WithAlpha(0.55f) : Color.White;
 
         var row = new BoxContainer
@@ -420,23 +426,18 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         {
             Text = employee.Name,
             ToolTip = employee.Name,
+            StyleClasses = { "LabelBig" },
             MouseFilter = MouseFilterMode.Pass,
             ClipText = true,
             HorizontalExpand = true,
         });
-        info.AddChild(new Label
-        {
-            Text = employee.Job,
-            ToolTip = employee.Job,
-            MouseFilter = MouseFilterMode.Pass,
-            Modulate = PayrollControls.SubtitleColor,
-            ClipText = true,
-            HorizontalExpand = true,
-        });
+        var jobRate = Loc.GetString("payroll-job-rate", ("job", employee.Job), ("rate", FormatRate(employee)));
         info.AddChild(new Label
         {
             Name = "RateValue",
-            Text = FormatRate(employee),
+            Text = jobRate,
+            ToolTip = jobRate,
+            MouseFilter = MouseFilterMode.Pass,
             Modulate = PayrollControls.SubtitleColor,
             ClipText = true,
             HorizontalExpand = true,
@@ -446,7 +447,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         var rates = new OptionButton
         {
             Name = "RateSelect",
-            MinSize = new Vector2(76, 28),
+            MinSize = new Vector2(80, 32),
             VerticalAlignment = VAlignment.Center,
         };
         foreach (var rate in RateOptions)
@@ -464,8 +465,9 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             row.AddChild(new Label
             {
                 Text = Loc.GetString("payroll-dismissed"),
+                StyleClasses = { "LabelBig" },
                 Modulate = PayrollControls.SubtitleColor,
-                MinSize = new Vector2(96, 28),
+                MinSize = new Vector2(104, 32),
                 HorizontalAlignment = HAlignment.Center,
                 VerticalAlignment = VAlignment.Center,
             });
@@ -476,7 +478,8 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             {
                 Name = "DismissButton",
                 Text = Loc.GetString("payroll-dismiss"),
-                MinSize = new Vector2(96, 28),
+                StyleClasses = { "ButtonBig" },
+                MinSize = new Vector2(104, 32),
                 VerticalAlignment = VAlignment.Center,
             };
             dismiss.OnPressed += _ => AskDismiss(employee);

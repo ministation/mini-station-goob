@@ -49,6 +49,7 @@ payroll-employees-count = Crew: { $count }
 payroll-no-employees = No crew to manage.
 payroll-rate-hourly = { $rate } cr/h
 payroll-rate-effective = { $base } cr/h → { $final } cr/h
+payroll-job-rate = { $job } · { $rate }
 payroll-dismiss = Dismiss
 payroll-dismissed = Dismissed
 payroll-confirm-title = Confirmation

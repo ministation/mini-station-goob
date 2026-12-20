@@ -13,7 +13,7 @@ namespace Content.Client._Mini.Payroll.UI;
 internal static class PayrollControls
 {
     public const float CurrencyIconSize = 24f;
-    public const float BalanceIconSize = 28f;
+    public const float BalanceIconSize = 32f;
     public const float JobIconSize = 24f;
 
     public static readonly Color SubtitleColor = Color.FromHex("#8b949e");

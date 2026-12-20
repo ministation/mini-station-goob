@@ -49,6 +49,7 @@ payroll-employees-count = Сотрудники: { $count }
 payroll-no-employees = Нет сотрудников для управления.
 payroll-rate-hourly = { $rate } кр/ч
 payroll-rate-effective = { $base } кр/ч → { $final } кр/ч
+payroll-job-rate = { $job } · { $rate }
 payroll-dismiss = Уволить
 payroll-dismissed = Уволен
 payroll-confirm-title = Подтверждение
