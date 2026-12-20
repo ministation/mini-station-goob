@@ -3,17 +3,50 @@
 using System.Linq;
 using Content.Server._Mini.AntagTokens;
 using Content.Server._Sponsor;
+using Content.Shared.Armor;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Preferences.Loadouts.Effects;
 using Content.SponsorImplementations.Server;
 using NUnit.Framework;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Mini;
 
 [TestFixture]
 public sealed class DonorCustomizationTest
 {
+    [Test]
+    public async Task DonorGearMatchesStandardProtection()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            ArmorComponent Armor(string id) =>
+                (ArmorComponent) server.ProtoMan.Index<EntityPrototype>(id).Components["Armor"].Component;
+
+            foreach (var (donor, standard) in new[]
+            {
+                ("ClothingHatHOSCap", "ClothingHeadHatHoshat"),
+                ("ClothingOuterArmorHoSLeather", "ClothingOuterCoatHoSTrench"),
+                ("ClothingOuterLightBronnik", "ClothingOuterArmorBasic"),
+                ("ClothingOuterCoatLabBlack", "ClothingOuterCoatLab"),
+                ("ClothingOuterCleanerJumpsuit", "ClothingOuterWinterJani"),
+                ("ClothingOuterMusicianJacket", "ClothingOuterWinterMusician"),
+            })
+            {
+                var actual = Armor(donor);
+                var expected = Armor(standard);
+                Assert.That(actual.ArmorCoverage, Is.EquivalentTo(expected.ArmorCoverage), donor);
+                Assert.That(actual.TraumaDeductions, Is.EqualTo(expected.TraumaDeductions), donor);
+                Assert.That(actual.Modifiers.Coefficients, Is.EqualTo(expected.Modifiers.Coefficients), donor);
+                Assert.That(actual.Modifiers.FlatReduction, Is.EqualTo(expected.Modifiers.FlatReduction), donor);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task DonorLoadoutsFollowMiniSponsorLevel()
     {

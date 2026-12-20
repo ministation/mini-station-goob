@@ -8,6 +8,10 @@
   icon: "JobIconTypanTechnicalOperationsSupervisor"
   supervisors: job-supervisors-typan-syndicate
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Engineering
+  - Cargo
   weight: 10
   requirements:
   - !type:RoleTimeRequirement
@@ -45,6 +49,9 @@
   equipment:
     ears: ClothingHeadsetAltTypan
     id: SyndiPDATOS
+    eyes: ClothingEyesHudTypanDiagnostic
+    pocket1: NetworkConfigurator
+    pocket2: HandheldStationMap
 
 - type: chameleonOutfit
   id: TypanTechnicalOperationsSupervisorChameleonOutfit

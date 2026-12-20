@@ -24,6 +24,9 @@
   startingGear: SecurityOfficerCentcomGear
   icon: "JobIconSecurityOfficerCentcom"
   supervisors: job-supervisors-centcom
+  guides:
+  - Security
+  - SOPCentcomm
   access:
   - Security
   - Brig
@@ -49,6 +52,8 @@
     mask: ClothingMaskGasSecurityOfficerCentcom
     gloves: ClothingHandsGlovesCombat
     id: SecurityOfficerCentcomPDA
+    pocket1: FlashlightSeclite
+    pocket2: Flash
 
 - type: chameleonOutfit
   id: SecurityOfficerCentcomChameleonOutfit

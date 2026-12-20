@@ -7,7 +7,7 @@ job-name-typan-rd = директор исследований
 job-name-typan-science = учёный Синдиката
 job-name-typan-patrol = патрульный Синдиката
 job-name-typan-command = офицер телекоммуникаций
-job-name-typan-borg = киборг синдиката
+job-name-typan-borg = киборг Синдиката
 job-name-typan-technical-supervisor = руководитель техобеспечения
 JobTypanAtmosTech = атмостех Синдиката
 JobTypanBotanist = ботаник Синдиката
@@ -17,7 +17,8 @@ JobTypanMedic = медик Синдиката
 JobTypanResearchDirector = директор исследований
 JobTypanScience = учёный Синдиката
 JobTypanPatrol = патрульный Синдиката
-JobTypanCommand = офицер телекоммуникаций
+JobTypanCommander = офицер телекоммуникаций
+JobBorgTypan = киборг Синдиката
 JobTypanTechnicalOperationsSupervisor = руководитель техобеспечения
 
 # Juridical-Jobs

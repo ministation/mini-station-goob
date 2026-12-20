@@ -7,6 +7,9 @@
   icon: "JobIconTypanBotanist"
   supervisors: job-supervisors-typan-telecommunications-officer
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Botany
   requirements:
     - !type:DepartmentTimeRequirement
       department: Civilian
@@ -31,3 +34,6 @@
     ears: ClothingHeadsetAltTypan
     id: SyndiPDABotan
     belt: TypanPlantBag
+    gloves: ClothingHandsGlovesLeather
+    pocket1: PlantAnalyzer
+    pocket2: HydroponicsToolClippers

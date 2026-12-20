@@ -13,6 +13,10 @@
   startingGear: OperatorCentcomGear
   icon: "JobIconCentcom"
   supervisors: job-supervisors-chief-centcom
+  guides:
+  - CentralCommandOfficial
+  - SOPCentcomm
+  - Writing
   accessGroups:
   - AllAccess
   access:
@@ -36,11 +40,8 @@
   equipment:
     id: OperatorCentcomPDA
     belt: BoxFolderCentComClipboard
-  storage:
-    back:
-    - BoxFolderCentComThreePapers
-    - Flash
-    - TelephoneCentComm
+    pocket1: RubberStampCentcom
+    pocket2: TelephoneCentComm
 
 - type: chameleonOutfit
   id: OperatorCentcomChameleonOutfit

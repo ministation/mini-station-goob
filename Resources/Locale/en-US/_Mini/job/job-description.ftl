@@ -1,2 +1,12 @@
-job-description-typan-technical-supervisor = Coordinate the station's technical services. Keep life support, power, and logistics running.
+job-description-typan-atmos-tech = Check power and air in each section. Seal leaks and coordinate repairs with the technical supervisor.
+job-description-typan-botanist = Ask the kitchen what it needs, grow the crops and save seeds for the next harvest.
+job-description-typan-cargotech = Take department orders. Label deliveries at the warehouse or collect ore and supply materials for production.
+job-description-typan-chef = Plan crops with the botanist. Feed the crew and pack labelled rations for field teams.
+job-description-typan-medic = Check medical supplies. Choose a roller bed for rescues or a box of syringes for infirmary duty.
+job-description-typan-rd = Assign scientists to artifacts and anomalies. Ask departments which technologies to prioritize.
+job-description-typan-science = Pick a node or anomaly scanner, run experiments and report your findings to the research director.
+job-description-typan-patrol = Check the docks, guard the base and escort personnel. Stay in the sector unless the shift objective explicitly permits departure.
+job-description-typan-command = Read the fax, assign leads and collect reports. Authorize departures only when the order permits them.
+job-description-typan-technical-supervisor = Coordinate engineering and cargo. Check station power, atmosphere and material reserves.
+job-description-typan-borg = Follow Syndicate laws. Pick a module for the shift objective and help an understaffed department.
 job-description-cburn-agent = A highly trained CentComm agent specializing in biological threats.

@@ -13,6 +13,9 @@
   startingGear: SpecialAssignmentsGear
   icon: "JobIconSpecialAssignments"
   supervisors: job-supervisors-quadrant-management
+  guides:
+  - SOPCentcomm
+  - Cargo
   access:
   - Cargo
   - Salvage
@@ -44,11 +47,13 @@
     jumpsuit: ClothingUniformJumpsuitSpecialAssignments
     shoes: ClothingShoesBootsJackFilled
     id: SpecialAssignmentsPDA
+    belt: BoxFolderCentComClipboard
+    pocket1: RubberStampSpecialAssignments
+    pocket2: HandLabeler
   storage:
     back:
     - BoxFolderCentComThreePapers
     - Flash
-    - TelephoneCentComm
 
 - type: chameleonOutfit
   id: OfficerSpecialAssignmentsChameleonOutfit

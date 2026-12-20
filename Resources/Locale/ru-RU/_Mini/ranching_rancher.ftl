@@ -12,3 +12,7 @@ ent-RancherIDCard = ID-карта животновода
     .desc = Карта, необходимая для доступа в различные зоны станции.
 ent-SpawnPointRancher = точка спавна животновода
 ent-LockerRancherFilled = шкаф животновода
+ent-RancherEggCarton = лоток для куриных яиц
+    .desc = Вмещает дюжину яиц. В комплекте два белых яйца для разведения кур.
+
+loadout-group-rancher-outerclothing = Животновод, верхняя одежда

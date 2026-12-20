@@ -39,6 +39,8 @@
   loadouts:
   - TypanAtmosphericsEngineerJumpsuit
   - TypanAtmosphericsEngineerJumpskirt
+  - TypanTechnicianJumpsuit
+  - TypanTechnicianJumpskirt
 
 - type: loadoutGroup
   id: TypanAtmosphericsEngineerOuterClothing

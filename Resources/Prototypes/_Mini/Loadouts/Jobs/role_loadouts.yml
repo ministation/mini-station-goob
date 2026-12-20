@@ -11,6 +11,7 @@
   - Glasses
   - TypanAtmosphericsEngineerShoes
   - TypanAtmosphericsEngineerOuterClothing
+  - AtmosphericTechnicianBelt
   - Survival
   - Trinkets
   - GroupSpeciesBreathTool
@@ -39,6 +40,7 @@
   - Glasses
   - TypanCargotechShoes
   - TypanCargotechOuterClothing
+  - TypanCargoKit
   - Survival
   - Trinkets
   - GroupSpeciesBreathTool
@@ -67,6 +69,7 @@
   - Glasses
   - TypanMedicShoes
   - TypanMedicOuterClothing
+  - TypanMedicKit
   - Survival
   - Trinkets
   - GroupSpeciesBreathTool
@@ -82,6 +85,7 @@
   - TypanResearchDirectorShoes
   - TypanResearchDirectorGloves
   - TypanResearchDirectorOuterClothing
+  - TypanResearchScanner
   - Survival
   - Trinkets
   - GroupSpeciesBreathTool
@@ -97,6 +101,7 @@
   - TypanResearcherShoes
   - TypanResearcherGloves
   - TypanResearcherOuterClothing
+  - TypanResearchScanner
   - Survival
   - Trinkets
   - GroupSpeciesBreathTool
@@ -147,6 +152,7 @@
   - TypanTechnicalOperationsSupervisorOuterClothing
   - TypanTechnicalOperationsSupervisorGloves
   - TypanTechnicalOperationsSupervisorNeck
+  - AtmosphericTechnicianBelt
   - Survival
   - Trinkets
   - GroupSpeciesBreathTool
@@ -208,6 +214,7 @@
   - Inventory # CorvaxGoob-loadouts
   - GroupTankHarness
   - CommonBackpack
+  - RancherOuterClothing
   - Glasses
   - Survival
   - Trinkets
@@ -215,3 +222,11 @@
   - BotanistEnvirohelm
   - BotanistEnvirosuit
   - BotanistEnvirogloves
+
+- type: loadoutGroup
+  id: RancherOuterClothing
+  name: loadout-group-rancher-outerclothing
+  minLimit: 0
+  loadouts:
+  - BotanistApron
+  - BotanistWintercoat

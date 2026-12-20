@@ -13,6 +13,9 @@
   startingGear: ChiefCentcomGear
   icon: "JobIconChiefCentcom"
   supervisors: job-supervisors-quadrant-management
+  guides:
+  - SOPCentcomm
+  - Writing
   accessGroups:
   - AllAccess
   access:
@@ -42,11 +45,8 @@
     id: ChiefCentcomPDA
     neck: ClothingNeckCloakChiefCentcom
     belt: ClothingBeltSheathFilled
-  storage:
-    back:
-    - BoxFolderCentComThreePapers
-    - Flash
-    - TelephoneCentComm
+    pocket1: RubberStampChiefCentcom
+    pocket2: TelephoneCentComm
 
 - type: chameleonOutfit
   id: ChiefCentcomChameleonOutfit

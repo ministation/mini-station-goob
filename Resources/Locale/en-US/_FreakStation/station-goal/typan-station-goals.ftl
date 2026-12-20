@@ -1,41 +1,46 @@
+station-goal-typan-ghost-logistics-card-title = Special task «Ghost Logistics»
+station-goal-typan-ghost-logistics-card-desc = Set up two caches in separate rooms. Each needs a crowbar, flashlight, bandage and meal. Stay in the sector.
 station-goal-typan-ghost-logistics =
-    Syndicate command directive.
-    Site: { $station }.
+    Syndicate command directive. Site: { $station }.
 
-    Special task "Ghost Logistics".
-    Objective: establish a stable supply line for Typan under a legal civilian trade cover.
+    {"[bold]"}{ station-goal-typan-ghost-logistics-card-title }{"[/bold]"}
+    { station-goal-typan-ghost-logistics-card-desc }
 
-    Tasks:
-    - Complete at least 3 neutral cargo deliveries without combat incidents.
-    - Build a reserve of materials and medicine for autonomous station operation.
-    - Prepare 2 emergency cache points marked as civilian cargo.
+    Cargo supplies the tools. Medical and kitchen staff pack bandages and food. Label both kits as civilian freight.
+    Give patrol a route description. If no one is on patrol, walk the route yourself. File a confidential inventory with both locations.
 
-    Requirements:
-    - No open Syndicate symbols or overt weapon display in public areas.
-    - All labels and paperwork must look commercial.
-    - If compromised, shut down the route and switch channels immediately.
-
-    Base secrecy has absolute priority.
-
+station-goal-typan-silent-research-card-title = Special task «Silent R&D»
+station-goal-typan-silent-research-card-desc = Study two artifact nodes or stabilize an anomaly. Research one new technology and demonstrate a working sample to the requesting department. Stay in the sector.
 station-goal-typan-silent-research =
-    Syndicate command directive.
-    Site: { $station }.
+    Syndicate command directive. Site: { $station }.
 
-    Special task "Silent R&D".
-    Objective: increase Typan scientific output and transfer results in encrypted form.
+    {"[bold]"}{ station-goal-typan-silent-research-card-title }{"[/bold]"}
+    { station-goal-typan-silent-research-card-desc }
 
-    Tasks:
-    - Accumulate at least 5000 research points.
-    - Prepare a set of technology disks for transfer to the handler.
-    - Priority tracks: power, encrypted communication, materials, medicine.
-    - Send short progress reports via secure fax channel.
+    The research director takes a request from another department. The lab records results and cargo supplies materials for fabrication.
+    Record the technology, the trial result and the name of the employee who accepted the sample.
 
-    Requirements:
-    - Do not expose the real source of research or internal station structure.
-    - Avoid loud operations that trigger active investigations.
-    - If compromised, destroy operational records and rotate communication channels.
+station-goal-typan-rescue-drill-card-title = Special task «Countdown»
+station-goal-typan-rescue-drill-card-desc = Run two evacuation drills from different rooms to medical. Take a different route on the second run. Stay in the sector.
+station-goal-typan-rescue-drill =
+    Syndicate command directive. Site: { $station }.
 
-    Base secrecy has absolute priority.
+    {"[bold]"}{ station-goal-typan-rescue-drill-card-title }{"[/bold]"}
+    { station-goal-typan-rescue-drill-card-desc }
+
+    Patrol locates a volunteer and medical transports them by roller bed and scans them. If nobody volunteers, run the drill with an empty roller bed.
+    Do not injure the volunteer or disable station systems. Time both runs and record the faster route.
+
+station-goal-typan-field-rations-card-title = Special task «Field Rations»
+station-goal-typan-field-rations-card-desc = Grow two edible crops. Pack three labelled rations, each with a dish made from the harvest and a drink. Stay in the sector.
+station-goal-typan-field-rations =
+    Syndicate command directive. Site: { $station }.
+
+    {"[bold]"}{ station-goal-typan-field-rations-card-title }{"[/bold]"}
+    { station-goal-typan-field-rations-card-desc }
+
+    Botany saves seeds for the next crop. The cook prepares two different dishes and labels the ingredients on the packages.
+    Give one ration to a crew member for tasting and store the other two. File the menu and feedback.
 
 station-goal-typan-deep-cover =
     Syndicate command directive.

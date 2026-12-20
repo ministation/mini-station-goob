@@ -21,6 +21,9 @@
   startingGear: MedicCentcomGear
   icon: "JobIconMedicCentcom"
   supervisors: job-supervisors-centcom
+  guides:
+  - MedicalDoctor
+  - SOPCentcomm
   access:
   - Chemistry
   - Medical
@@ -40,6 +43,7 @@
     gloves: ClothingHandsGlovesNitrile
     id: MedicCentcomPDA
     belt: ClothingBeltMedicalFilled
+    pocket1: HandheldHealthAnalyzer
 
 - type: chameleonOutfit
   id: MedicCentcomChameleonOutfit

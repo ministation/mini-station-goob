@@ -7,6 +7,9 @@
   icon: "JobIconSyndicateFormal"
   supervisors: job-supervisors-typan-syndicate
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - Writing
   weight: 20
   skills: # CorvaxGoob-Skills
   - All
@@ -51,3 +54,4 @@
     back:
     - AccessConfiguratorTypan
     - RubberStampSyndicate
+    - BoxFolderClipboardThreePapers

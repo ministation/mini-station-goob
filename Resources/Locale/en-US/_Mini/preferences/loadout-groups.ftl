@@ -14,6 +14,7 @@ loadout-group-centcomm-assistant-neck = CentComm Intern neck
 loadout-group-centcomm-assistant-eyes = CentComm Intern eyes
 
 # Typan
+loadout-group-typan-specialty = Specialist equipment
 # Atmospherics Engineer
 loadout-group-typan-atmospherics-engineer-uniform = Atmos. Tech Uniform
 

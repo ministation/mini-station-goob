@@ -7,6 +7,9 @@
   icon: "JobIconSyndicateParamedic"
   supervisors: job-supervisors-typan-telecommunications-officer
   canBeAntag: false
+  guides:
+  - DefaultTypanRuleset
+  - MedicalDoctor
   requirements:
     - !type:DepartmentTimeRequirement
       department: Medical
@@ -23,7 +26,6 @@
   special:
   - !type:AddComponentSpecial
     components:
-    - type: CommandStaff
     #start-_CorvaxNext: surgery
     #- type: CPRTraining
     - type: SurgerySpeedModifier
@@ -42,3 +44,5 @@
     id: MedicalPDASyndi
     belt: ClothingBeltMedicalFilled
     pocket1: SyndiHypo
+    pocket2: HandheldHealthAnalyzer
+    gloves: ClothingHandsGlovesNitrile
