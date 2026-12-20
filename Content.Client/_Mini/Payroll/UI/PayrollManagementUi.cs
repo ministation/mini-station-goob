@@ -53,7 +53,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
     private readonly RichTextLabel _message;
     private readonly BoxContainer _employees;
     private readonly PanelContainer _confirmPanel;
-    private readonly Label _confirmLabel;
+    private readonly RichTextLabel _confirmLabel;
 
     private bool _hasData;
     private int _shiftRate;
@@ -116,19 +116,19 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
                 ContentMarginBottomOverride = 6,
             },
         };
+        var confirmation = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            SeparationOverride = 6,
+        };
+        _confirmLabel = new RichTextLabel { HorizontalExpand = true };
+        confirmation.AddChild(_confirmLabel);
         var confirmRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             SeparationOverride = 8,
-            VerticalAlignment = VAlignment.Center,
+            HorizontalAlignment = HAlignment.Right,
         };
-        _confirmLabel = new Label
-        {
-            HorizontalExpand = true,
-            ClipText = true,
-            VerticalAlignment = VAlignment.Center,
-        };
-        confirmRow.AddChild(_confirmLabel);
         var confirm = new Button
         {
             Text = Loc.GetString("payroll-confirm"),
@@ -145,7 +145,8 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         };
         cancel.OnPressed += _ => HideConfirm();
         confirmRow.AddChild(cancel);
-        _confirmPanel.AddChild(confirmRow);
+        confirmation.AddChild(confirmRow);
+        _confirmPanel.AddChild(confirmation);
         AddChild(_confirmPanel);
 
         var shiftRow = new BoxContainer
@@ -309,7 +310,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         _confirmKind = kind;
         _confirmTarget = target;
         _confirmValue = value;
-        _confirmLabel.Text = text;
+        _confirmLabel.SetMessage(text);
         _confirmPanel.Visible = true;
     }
 
@@ -394,12 +395,16 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         info.AddChild(new Label
         {
             Text = employee.Name,
+            ToolTip = employee.Name,
+            MouseFilter = MouseFilterMode.Pass,
             ClipText = true,
             HorizontalExpand = true,
         });
         info.AddChild(new Label
         {
             Text = employee.Job,
+            ToolTip = employee.Job,
+            MouseFilter = MouseFilterMode.Pass,
             Modulate = SubtitleColor,
             ClipText = true,
             HorizontalExpand = true,

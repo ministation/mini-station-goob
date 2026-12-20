@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
+using Content.Client._Mini.Payroll.UI;
 using Content.Client._Mini.Shop;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Mini.DonorPets;
@@ -298,7 +299,8 @@ public sealed class DonorPetTest
             var ghost = client.System<GhostShopSystem>();
             var pets = client.System<DonorPetUiSystem>();
 
-            using var window = new ShopWindow(ghost, pets);
+            using var window = new ShopWindow(ghost, pets, client.System<PayrollUiSystem>());
+            Assert.That(FindControl<PayrollBalancesWidget>(window.Contents), Is.Not.Null);
             var tabContainer = FindControl<TabContainer>(window.Contents);
             tabs = tabContainer?.ChildCount ?? -1;
             previews = CountPrototypeViews(window.Contents);

@@ -16,7 +16,7 @@ namespace Content.Client._Mini.Payroll.UI;
 /// </summary>
 public sealed partial class PayrollBankUi : UIFragment
 {
-    private PayrollBankView? _view;
+    private ScrollContainer? _view;
 
     public override Control GetUIFragmentRoot() => _view!;
 
@@ -27,7 +27,12 @@ public sealed partial class PayrollBankUi : UIFragment
         var system = entMan.System<PayrollUiSystem>();
         var pda = entMan.GetNetEntity(userInterface.Owner);
         var view = new PayrollBankView(system, pda);
-        _view = view;
+        _view = new ScrollContainer
+        {
+            HScrollEnabled = false,
+            VerticalExpand = true,
+            Children = { view },
+        };
         system.Open(view);
     }
 
@@ -172,12 +177,9 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             VerticalAlignment = VAlignment.Center,
         };
         AddChild(_rateRow);
-        AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-bank-help"),
-            Modulate = SubtitleColor,
-            HorizontalExpand = true,
-        });
+        var help = new RichTextLabel { HorizontalExpand = true };
+        help.SetMessage(Loc.GetString("payroll-bank-help"), SubtitleColor);
+        AddChild(help);
 
         AddChild(PayrollControls.Divider());
 
@@ -396,8 +398,8 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         {
             _creditsValue.Text = "?";
             _telecrystalsValue.Text = "?";
-        _salaryAmount.RemoveAllChildren();
-        _rateRow.RemoveAllChildren();
+            _salaryAmount.RemoveAllChildren();
+            _rateRow.RemoveAllChildren();
             _salaryAmount.AddChild(new Label
             {
                 Text = "?",
@@ -435,6 +437,8 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             MinSize = new Vector2(120, 28),
             IsValid = value => value >= min && value <= max,
         };
+        var validAmount = input.LineEditControl.IsValid!;
+        input.LineEditControl.IsValid = text => text.Length == 0 || validAmount(text);
         input.Value = initial;
         input.InitDefaultButtons();
         return input;
