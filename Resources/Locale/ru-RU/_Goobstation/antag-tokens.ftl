@@ -50,6 +50,9 @@ antag-store-role-thief-description = Недорогая роль на старт
 antag-store-role-agent-name = Агент
 antag-store-role-agent-description = Классический предатель, выбирается заранее из лобби. Доступен в лёгком, среднем, выживании, хаосе и предателях.
 
+antag-store-role-spy-name = Шпион
+antag-store-role-spy-description = Раундстартовый агент с заказами на кражу. Появляется от 20 игроков, не больше одного за раунд.
+
 antag-store-role-ninja-name = Ниндзя
 antag-store-role-ninja-description = Вызов события ниндзя. Роль-призрак достанется только вам. Доступно в среднем и выживании.
 
@@ -79,6 +82,9 @@ antag-store-role-cosmic-cult-description = Очередь на космичес�
 
 antag-store-role-devil-name = Дьявол
 antag-store-role-devil-description = Очередь на дьявола. Выбирается заранее в лобби. Доступен в лёгком и выживании.
+
+antag-store-role-blood-brother-name = Кровный брат
+antag-store-role-blood-brother-description = Раундстартовый основатель тайного братства. Вербуйте экипаж вспышкой и делите общие цели.
 
 antag-store-role-blob-name = Блоб
 antag-store-role-blob-description = Запускает событие блоба и закрепляет гост-роль за покупателем. Блоб и выживание.
@@ -114,7 +120,7 @@ antag-store-role-clone-name = Клон
 antag-store-role-clone-description = Гост роль парадоксального клона.
 
 antag-store-role-rat-king-name = Крысиный король
-antag-store-role-rat-king-description = Гост роль крысинного короля. Выдаётся мнгновенно после покупки.
+antag-store-role-rat-king-description = Гост роль крысинного короля. Выдаётся мгновенно после покупки.
 
 antag-store-role-wraith-name = Привидение
 antag-store-role-wraith-description = Гост роль привидения.

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original pixel art for the Mini Station spy antag icon, drawn in code, 2026-12-19, DeepSeek",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "spy"
+    }
+  ]
+}

@@ -88,6 +88,18 @@
       tagLocKey: antag-token-window-tag-queue
       requiresPreRoundLobby: true
 
+    - id: spy
+      nameLocKey: antag-store-role-spy-name
+      descriptionLocKey: antag-store-role-spy-description
+      cost: 6
+      iconPath: /Textures/_Mini/Interface/Antags/spy.png
+      mode: LobbyDeposit
+      antagId: Spy
+      gameRuleId: SpyRule
+      tagLocKey: antag-token-window-tag-queue
+      minimumPlayers: 20
+      requiresPreRoundLobby: true
+
     - id: devil
       nameLocKey: antag-store-role-devil-name
       descriptionLocKey: antag-store-role-devil-description
@@ -100,6 +112,19 @@
       minimumPlayers: 10
       requiresPreRoundLobby: true
       jobBlacklist: [Chaplain]
+
+    - id: blood_brother
+      nameLocKey: antag-store-role-blood-brother-name
+      descriptionLocKey: antag-store-role-blood-brother-description
+      cost: 5
+      iconPath: /Textures/_Mini/Interface/Antags/blood_brother.png
+      mode: LobbyDeposit
+      antagId: BloodBrother
+      gameRuleId: BloodBrothers
+      tagLocKey: antag-token-window-tag-queue
+      minimumPlayers: 15
+      requiresPreRoundLobby: true
+      speciesBlacklist: [Abductor]
 
     - id: rat_king
       nameLocKey: antag-store-role-rat-king-name
@@ -117,7 +142,7 @@
 
     - id: borer
       nameLocKey: cortical-borer-ghostrole-name
-      descriptionLocKey: antag-store-role-rat-king-description
+      descriptionLocKey: cortical-borer-ghostrole-desc
       cost: 6
       iconPath: /Textures/_Mini/Interface/Antags/borer.png
       mode: GhostRule

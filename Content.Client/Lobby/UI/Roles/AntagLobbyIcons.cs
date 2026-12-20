@@ -48,7 +48,7 @@ public static class AntagLobbyIcons
 
     /// <summary>
     /// Resolves the icon configured on the antag prototype itself (a jobIcon prototype).
-    /// Blood Brother and other antags without an antag-token listing use this path.
+    /// Antags without an antag-token listing use this path.
     /// </summary>
     public static bool TryResolvePrototypeIcon(AntagPrototype antag, out SpriteSpecifier sprite)
     {
