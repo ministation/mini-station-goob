@@ -4,14 +4,17 @@ namespace Content.Server._Mini.Payroll;
 
 /// <summary>
 /// Hourly credit rates by job. The scale is based on the cargo catalog: a regular
-/// crate costs 750-4000 credits, the Captain earns 1000 per hour, and junior or
-/// service roles stay below the specialist rate. Taipan jobs are paid in TC by
+/// crate costs 750-4000 credits, the Captain earns 1000 per hour, Central Command
+/// staff earn 2000-3000 per hour, and junior or service roles stay below the
+/// specialist rate. Taipan jobs are paid in TC by
 /// <see cref="PayrollSystem"/> and therefore have no credit rate.
 /// </summary>
 public static class PayrollJobGrades
 {
     public const int DefaultHourlyRate = 300;
     public const int CaptainHourlyRate = 1000;
+    public const int CentralCommandMinHourlyRate = 2000;
+    public const int CentralCommandMaxHourlyRate = 3000;
     public const int TaipanTcPerHour = 2;
 
     private static readonly Dictionary<string, int> HourlyRates = new()
@@ -82,60 +85,60 @@ public static class PayrollJobGrades
         ["Magistrate"] = 650,
 
         // Central Command and corporate roles
-        ["BlueshieldOfficer"] = 900,
-        ["NanotrasenRepresentative"] = 900,
-        ["ChiefCentcom"] = CaptainHourlyRate,
-        ["OperatorCentcom"] = 800,
-        ["CentralCommandAssistant"] = 400,
-        ["CentralCommandOfficial"] = 800,
-        ["CentralCommandAdministrator"] = 800,
-        ["CentralCommandOfficer"] = 800,
-        ["CentralCommandOperator"] = 500,
-        ["MedicCentcom"] = 700,
-        ["SecurityOfficerCentcom"] = 700,
-        ["OfficerSpecialAssignments"] = 750,
-        ["SpecialOfficer"] = 850,
-        ["SpecialOperationsOfficer"] = 800,
-        ["Diplomat"] = 800,
-        ["GovernmentMan"] = 800,
-        ["NavyCaptain"] = 900,
-        ["NavyOfficer"] = 600,
-        ["NavyOfficerUndercover"] = 600,
-        ["NanotrasenCareerTrainer"] = 500,
-        ["CommandMaid"] = 350,
+        ["BlueshieldOfficer"] = 2500,
+        ["NanotrasenRepresentative"] = 2500,
+        ["ChiefCentcom"] = 3000,
+        ["OperatorCentcom"] = 2600,
+        ["CentralCommandAssistant"] = 2000,
+        ["CentralCommandOfficial"] = 2800,
+        ["CentralCommandAdministrator"] = 2800,
+        ["CentralCommandOfficer"] = 2600,
+        ["CentralCommandOperator"] = 2200,
+        ["MedicCentcom"] = 2200,
+        ["SecurityOfficerCentcom"] = 2200,
+        ["OfficerSpecialAssignments"] = 2400,
+        ["SpecialOfficer"] = 2800,
+        ["SpecialOperationsOfficer"] = 2800,
+        ["Diplomat"] = 2800,
+        ["GovernmentMan"] = 2800,
+        ["NavyCaptain"] = 3000,
+        ["NavyOfficer"] = 2400,
+        ["NavyOfficerUndercover"] = 2400,
+        ["NanotrasenCareerTrainer"] = 2200,
+        ["CommandMaid"] = 2000,
 
         // Emergency response and other special roles
-        ["ERTLeader"] = 800,
-        ["ERTLeaderAmber"] = 800,
-        ["ERTLeaderRed"] = 800,
-        ["ERTLeaderGamma"] = 800,
-        ["ERTSecurity"] = 650,
-        ["ERTSecurityAmber"] = 650,
-        ["ERTSecurityRed"] = 650,
-        ["ERTSecurityGamma"] = 650,
-        ["ERTMedical"] = 650,
-        ["ERTMedicalAmber"] = 650,
-        ["ERTMedicalRed"] = 650,
-        ["ERTMedicalGamma"] = 650,
-        ["ERTEngineer"] = 650,
-        ["ERTEngineerAmber"] = 650,
-        ["ERTEngineerRed"] = 650,
-        ["ERTEngineerGamma"] = 650,
-        ["ERTJanitor"] = 500,
-        ["ERTJanitorAmber"] = 500,
-        ["ERTJanitorRed"] = 500,
-        ["ERTJanitorGamma"] = 500,
-        ["ERTChaplain"] = 600,
-        ["ERTJuggernautGamma"] = 750,
-        ["CBURN"] = 700,
-        ["CBURNLeader"] = 800,
-        ["CBURNAgent"] = 700,
-        ["CBURNCommander"] = 800,
-        ["DeathSquad"] = 900,
-        ["HecuOperative"] = 750,
-        ["MercenaryCaptain"] = 700,
-        ["OuterCommander"] = 700,
-        ["Inspector"] = 500,
+        ["ERTLeader"] = 2800,
+        ["ERTLeaderAmber"] = 2800,
+        ["ERTLeaderRed"] = 2800,
+        ["ERTLeaderGamma"] = 2800,
+        ["ERTSecurity"] = 2400,
+        ["ERTSecurityAmber"] = 2400,
+        ["ERTSecurityRed"] = 2400,
+        ["ERTSecurityGamma"] = 2400,
+        ["ERTMedical"] = 2400,
+        ["ERTMedicalAmber"] = 2400,
+        ["ERTMedicalRed"] = 2400,
+        ["ERTMedicalGamma"] = 2400,
+        ["ERTEngineer"] = 2400,
+        ["ERTEngineerAmber"] = 2400,
+        ["ERTEngineerRed"] = 2400,
+        ["ERTEngineerGamma"] = 2400,
+        ["ERTJanitor"] = 2000,
+        ["ERTJanitorAmber"] = 2000,
+        ["ERTJanitorRed"] = 2000,
+        ["ERTJanitorGamma"] = 2000,
+        ["ERTChaplain"] = 2200,
+        ["ERTJuggernautGamma"] = 2800,
+        ["CBURN"] = 2400,
+        ["CBURNLeader"] = 3000,
+        ["CBURNAgent"] = 2400,
+        ["CBURNCommander"] = 3000,
+        ["DeathSquad"] = 3000,
+        ["HecuOperative"] = 2500,
+        ["MercenaryCaptain"] = 2500,
+        ["OuterCommander"] = 2500,
+        ["Inspector"] = 2200,
         ["KatorgaFreeman"] = 150,
         ["KatorgaMiner"] = 200,
 

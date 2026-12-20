@@ -46,8 +46,23 @@ public sealed class PayrollRulesTest
             Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(350));
             Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(250));
             Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(200));
+            Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(3000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(2000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(2600));
             Assert.That(PayrollJobGrades.GetHourlyRate("TypanCommander"), Is.Zero);
             Assert.That(PayrollJobGrades.GetHourlyRate("UnlistedEventJob"), Is.EqualTo(PayrollJobGrades.DefaultHourlyRate));
+
+            foreach (var job in new[]
+                     {
+                         "ChiefCentcom", "OperatorCentcom", "SpecialOfficer", "OfficerSpecialAssignments",
+                         "BlueshieldOfficer", "NanotrasenRepresentative", "CentralCommandAssistant",
+                         "MedicCentcom", "SecurityOfficerCentcom",
+                     })
+            {
+                Assert.That(PayrollJobGrades.GetHourlyRate(job),
+                    Is.InRange(PayrollJobGrades.CentralCommandMinHourlyRate,
+                        PayrollJobGrades.CentralCommandMaxHourlyRate), job);
+            }
         });
     }
 }
