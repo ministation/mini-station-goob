@@ -3,7 +3,6 @@
 
 using System.Collections.Generic;
 using Content.Server._Mini.AntagTokens;
-using Content.Server.GameTicking.Events;
 using Content.Shared.Players.PlayTimeTracking;
 using Content.Shared.Roles;
 using Robust.Server.Player;
@@ -26,7 +25,6 @@ public sealed class JobUnlockSystem : EntitySystem
     {
         base.Initialize();
         _net.RegisterNetMessage<MsgJobUnlocks>();
-        SubscribeLocalEvent<GetDisallowedJobsEvent>(OnGetDisallowedJobs);
     }
 
     public void SendJobUnlocksIfOnline(NetUserId userId)
@@ -40,11 +38,5 @@ public sealed class JobUnlockSystem : EntitySystem
         };
 
         _net.ServerSendMessage(msg, session.Channel);
-    }
-
-    private void OnGetDisallowedJobs(ref GetDisallowedJobsEvent ev)
-    {
-        foreach (var jobId in _antagTokens.GetJobUnlocks(ev.Player.UserId))
-            ev.Jobs.Remove(jobId);
     }
 }

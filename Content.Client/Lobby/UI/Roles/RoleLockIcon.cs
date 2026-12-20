@@ -46,8 +46,15 @@ public sealed class RoleLockIcon : Control
         AddChild(center);
     }
 
-    public void SetRequirements(FormattedMessage requirements)
+    public void SetRequirements(FormattedMessage requirements, bool showTooltip = true)
     {
+        if (!showTooltip)
+        {
+            HideTooltip();
+            TooltipSupplier = null;
+            return;
+        }
+
         var tooltip = new Tooltip();
         tooltip.SetMessage(requirements);
         TooltipSupplier = _ => tooltip;
