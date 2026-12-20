@@ -54,6 +54,11 @@
   id: DonorPetSlimeBase
   categories: [ HideSpawnMenu ]
   components:
+  - type: Jiggle
+    stiffness: 150
+    damping: 4
+    inertia: 6
+    drag: 0.3
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime.rsi
@@ -220,6 +225,11 @@
   id: DonorPetSlime
   name: donor pet slime
   components:
+  - type: Jiggle
+    stiffness: 150
+    damping: 4
+    inertia: 6
+    drag: 0.3
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime.rsi
@@ -458,6 +468,11 @@
   id: DonorPetGoldfish
   name: donor pet goldfish
   components:
+  - type: Jiggle
+    stiffness: 150
+    damping: 4
+    inertia: 6
+    drag: 0.3
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/goldfish.rsi

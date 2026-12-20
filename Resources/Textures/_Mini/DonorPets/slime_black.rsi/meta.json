@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Smile slime and face from Arcane (slimes.rsi), https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/Mobs/Aliens/slimes.rsi/meta.json, CC-BY-SA-3.0. Taken from tgstation at https://github.com/tgstation/tgstation/blob/832cecdbb1118fc8b45fbc1d41a1a928d5be2eef/icons/mob/simple/slimes.dmi, aslime-_3 from Orion-Station. Recolored and restyled for tgstation.",
+  "copyright": "Small pet slime resprite built from the R&D Smile slime: rainbow_baby_slime body and aslime-_3 face from Mobs/Aliens/slimes.rsi. rainbow_baby_slime from Arcane (https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/Mobs/Aliens/slimes.rsi/meta.json), originally tgstation (https://github.com/tgstation/tgstation/blob/832cecdbb1118fc8b45fbc1d41a1a928d5be2eef/icons/mob/simple/slimes.dmi); aslime-_3 from Orion-Station. CC-BY-SA-3.0. Recolored into the violet-blue obsidian palette for Mini Station.",
   "size": {
     "x": 32,
     "y": 32
