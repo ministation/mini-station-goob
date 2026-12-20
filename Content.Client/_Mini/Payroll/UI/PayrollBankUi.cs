@@ -139,10 +139,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         header.AddChild(refresh);
         AddChild(header);
 
-        var note = new RichTextLabel { HorizontalExpand = true };
-        note.SetMessage(Loc.GetString("payroll-bank-note"), PayrollControls.SubtitleColor);
-        AddChild(note);
-
         _message = new RichTextLabel { HorizontalExpand = true };
         AddChild(_message);
 
@@ -242,11 +238,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             SeparationOverride = 6,
         };
         actionsCard.AddChild(actionsRoot);
-        actionsRoot.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-actions-title"),
-            Modulate = PayrollControls.SubtitleColor,
-        });
         _actionsBody = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,

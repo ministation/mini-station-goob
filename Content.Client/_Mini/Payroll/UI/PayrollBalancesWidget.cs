@@ -83,13 +83,6 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
             StyleClasses = { "LabelBig" },
             VerticalAlignment = VAlignment.Center,
         });
-        header.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-balances-note"),
-            Modulate = PayrollControls.SubtitleColor,
-            HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Center,
-        });
         var refresh = new Button
         {
             Text = Loc.GetString("payroll-refresh"),

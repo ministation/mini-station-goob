@@ -11,7 +11,6 @@ payroll-management-program-name = Управление ЦК
 payroll-bank-header = Личный счёт
 payroll-management-header = Управление ставками
 payroll-balances-header = Личный счёт
-payroll-balances-note = Счёт игрока. Кредиты для станции, ТК для Тайпана.
 payroll-refresh = Обновить
 payroll-loading = Загрузка...
 
@@ -19,7 +18,6 @@ payroll-credits = Кредиты
 payroll-telecrystals = Телекристаллы
 payroll-coins = Монетки
 payroll-salary = Заработано за смену
-payroll-bank-note = Счёт игрока, общий для всех персонажей.
 payroll-balance-title = Баланс
 payroll-bank-rate = Ставка: { $rate } кр/ч
 payroll-bank-shift-rate = Общая ставка: { $rate }%
@@ -27,7 +25,6 @@ payroll-tc-rate = 1 ТК за 30 минут, максимум 2 ТК за сме
 payroll-bank-station-badge = Банк станции
 payroll-bank-taipan-badge = Банк ТК
 
-payroll-actions-title = Действия
 payroll-withdraw-credits = Снять кредиты
 payroll-withdraw-telecrystals = Снять ТК
 payroll-withdraw = Снять

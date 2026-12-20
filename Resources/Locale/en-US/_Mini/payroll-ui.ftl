@@ -11,7 +11,6 @@ payroll-management-program-name = CC Management
 payroll-bank-header = Personal account
 payroll-management-header = Payroll management
 payroll-balances-header = Personal account
-payroll-balances-note = Player account. Credits for station roles, TC for Taipan.
 payroll-refresh = Refresh
 payroll-loading = Loading...
 
@@ -19,7 +18,6 @@ payroll-credits = Credits
 payroll-telecrystals = Telecrystals
 payroll-coins = Coins
 payroll-salary = Earned this shift
-payroll-bank-note = Player account shared by all characters.
 payroll-balance-title = Balance
 payroll-bank-rate = Rate: { $rate } cr/h
 payroll-bank-shift-rate = Crew multiplier: { $rate }%
@@ -27,7 +25,6 @@ payroll-tc-rate = 1 TC per 30 minutes, up to 2 TC per shift
 payroll-bank-station-badge = Station bank
 payroll-bank-taipan-badge = TC bank
 
-payroll-actions-title = Actions
 payroll-withdraw-credits = Withdraw credits
 payroll-withdraw-telecrystals = Withdraw TC
 payroll-withdraw = Withdraw
