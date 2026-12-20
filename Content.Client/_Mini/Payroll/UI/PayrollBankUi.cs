@@ -166,7 +166,6 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             Orientation = LayoutOrientation.Horizontal,
             VerticalAlignment = VAlignment.Center,
         };
-        balanceRow.AddChild(_balanceIconHost);
         _balanceValue = new Label
         {
             Name = "BalanceValue",
@@ -176,6 +175,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             VerticalAlignment = VAlignment.Center,
         };
         balanceRow.AddChild(_balanceValue);
+        balanceRow.AddChild(_balanceIconHost);
         balanceBody.AddChild(balanceRow);
         AddChild(balanceCard);
 
