@@ -31,6 +31,8 @@ public static class AntagTokenCatalog
 
     public const string ThiefRole = "thief";
     public const string AgentRole = "agent";
+    public const string SpyRole = "spy";
+    public const string BloodBrotherRole = "blood_brother";
     public const string NinjaRole = "ninja";
     public const string DragonRole = "dragon";
     public const string AbductorRole = "abductor";
@@ -96,7 +98,7 @@ public static class AntagTokenCatalog
         if (mode == AntagPurchaseMode.GhostRule)
             return true;
 
-        return roleId is ThiefRole or AgentRole;
+        return roleId is ThiefRole or AgentRole or SpyRole;
     }
 
     /// <summary>

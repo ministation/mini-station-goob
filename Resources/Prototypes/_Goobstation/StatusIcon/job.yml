@@ -22,6 +22,6 @@
   parent: JobIcon
   id: JobIconBloodBrother
   icon:
-    sprite: /Textures/_Goobstation/Interface/Misc/blood_brother_icons32.rsi
-    state: heart_32
+    sprite: /Textures/_Mini/Interface/Misc/antag_icons.rsi
+    state: bloodbrother
   jobName: job-name-blood-brother

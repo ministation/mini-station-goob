@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Spy and blood brother antag preview icons taken from tgstation at commit 483a16c98a18a5290b3815ef166a7301e8b2f0a1 (code/modules/unit_tests/screenshots/screenshot_antag_icons_spy.png and screenshot_antag_icons_bloodbrother.png), adapted for Mini Station",
+  "size": {
+    "x": 96,
+    "y": 96
+  },
+  "states": [
+    {
+      "name": "spy"
+    },
+    {
+      "name": "bloodbrother"
+    }
+  ]
+}

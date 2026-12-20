@@ -50,6 +50,9 @@ antag-store-role-thief-description = Cheap roundstart role and the entry point i
 antag-store-role-agent-name = Agent
 antag-store-role-agent-description = Classic traitor access, chosen in advance from the lobby. Available in calm, medium, survival, chaos, and traitor modes.
 
+antag-store-role-spy-name = Spy
+antag-store-role-spy-description = Roundstart steal-and-bounty agent. Appears from 20 players; one per round.
+
 antag-store-role-ninja-name = Ninja
 antag-store-role-ninja-description = Starts a dedicated ninja event with an exclusive ghost role for the buyer. Medium and survival modes.
 
@@ -79,6 +82,9 @@ antag-store-role-cosmic-cult-description = Roundstart deposit for Cosmic Cultist
 
 antag-store-role-devil-name = Devil
 antag-store-role-devil-description = Roundstart deposit for Devil. Available in calm and survival modes.
+
+antag-store-role-blood-brother-name = Blood Brother
+antag-store-role-blood-brother-description = Roundstart founder of a blood brother conspiracy. Recruit crew with a flash and share objectives.
 
 antag-store-role-blob-name = Blob
 antag-store-role-blob-description = Starts the blob event and locks the resulting ghost role to the buyer. Blob and survival.
@@ -118,6 +124,18 @@ antag-store-role-rat-king-description = A Rat King ghost role. Granted instantly
 
 antag-store-role-wraith-name = Wraith
 antag-store-role-wraith-description = A Wraith ghost role.
+
+antag-store-role-hastur-name = King in Yellow
+antag-store-role-hastur-description = A King in Yellow ghost role.
+
+antag-store-role-vox-name = Vox Raider
+antag-store-role-vox-description = A Vox Raider ghost role.
+
+antag-store-role-ratvar-cult-name = Ratvar Righteous
+antag-store-role-ratvar-cult-description = Roundstart queue for the Ratvar cult event.
+
+antag-store-role-blood-cult-name = Blood Cultist
+antag-store-role-blood-cult-description = Roundstart queue for the Blood Cult event.
 
 # Server (AntagTokenSystem)
 antag-tokens-online-reward = You received {$amount} ticket(s) for {$hours} hours on the server!

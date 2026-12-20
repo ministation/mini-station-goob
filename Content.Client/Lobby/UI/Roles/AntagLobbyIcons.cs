@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared._Mini.AntagTokens;
 using Content.Shared.Roles;
 using Content.Shared.StatusIcon;
@@ -48,7 +52,7 @@ public static class AntagLobbyIcons
 
     /// <summary>
     /// Resolves the icon configured on the antag prototype itself (a jobIcon prototype).
-    /// Blood Brother and other antags without an antag-token listing use this path.
+    /// Antags without an antag-token listing use this path.
     /// </summary>
     public static bool TryResolvePrototypeIcon(AntagPrototype antag, out SpriteSpecifier sprite)
     {
