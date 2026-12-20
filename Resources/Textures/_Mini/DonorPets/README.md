@@ -34,12 +34,10 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.
 
-All 13 pet slimes adapt the shading and silhouettes of Smile from arcane-new
-(rainbow_baby_slime frames
-0, 10, 13 and 16 and rainbow_baby_slime_dead) and adapted aslime-_3 faces.
-The body is translucent, with a more transparent belly and solid facial details.
-The resting body is 19x16 in a 32x32 cell. Each direction has four frames
-at 0.15s with a fixed baseline. The back and dead poses have no face.
+All 13 pet slimes use the 18 rainbow_baby_slime frames from arcane-new at
+0.1s per frame, both at rest and in motion. Each 32x32 frame uses the original
+aslime-_3 face at its original coordinates, composited over the translucent
+recolored body. The back and rainbow_baby_slime_dead poses have no face.
 Gold keeps its crown and sparkles; cosmic keeps its nebula and stars.
 goldfish.rsi is not changed here; its prototype only gains the Jiggle component.
 
