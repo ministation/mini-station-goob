@@ -9,16 +9,17 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
   https://opengameart.org/content/lpc-bears-deer-lions-and-more
 - bluejay.rsi: "[LPC] Birds" by bluecarrot16, commissioned by castelonia, OGA-BY-3.0
   https://opengameart.org/content/lpc-birds
-- slime.rsi: Smile slime and face from Arcane (slimes.rsi), CC-BY-SA-3.0
+- slime.rsi: small resprite built from the R&D Smile slime (Mobs/Aliens/slimes.rsi):
+  rainbow_baby_slime body and aslime-_3 face, CC-BY-SA-3.0.
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/Mobs/Aliens/slimes.rsi/meta.json
 - slime_blue.rsi, slime_yellow.rsi, slime_red.rsi, slime_purple.rsi, slime_orange.rsi, slime_pink.rsi,
   slime_cyan.rsi, slime_teal.rsi, slime_grey.rsi, slime_black.rsi:
-  recolors of the smile slime, CC-BY-SA-3.0.
+  recolors of the same R&D Smile body and face, CC-BY-SA-3.0.
   The grey variant is restyled as cool silver and the black one as violet-blue obsidian.
 - slime_cosmic.rsi, slime_gold.rsi:
-  tgstation derivatives of the same Arcane smile slime, CC-BY-SA-3.0: cosmic indigo with
-  nebula and twinkling stars, and gold with sparkles and a golden crown. Shape, face and
-  animation timing are kept from the smile slime.
+  derivatives of the same R&D Smile sprite, CC-BY-SA-3.0: cosmic indigo with a nebula gradient,
+  twinkling stars and starry eyes; gold with a golden crown and twinkling sparkles. Shape, face
+  placement, four directions and animation timing are kept from the R&D Smile slime.
 - legion_skull.rsi: legion skull from Arcane (Lavaland mobs), CC-BY-SA-3.0
   https://github.com/ArcaneSS14/arcane-new/blob/master/Resources/Textures/_Lavaland/Mobs/legion.rsi/meta.json
 - crayfish.rsi: crab from tgstation, CC-BY-SA-3.0
@@ -33,9 +34,15 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.
 
-All slime variants above (the eleven recolors and the two new level 5 pets) were repainted
-for tgstation: richer palettes with hue-shifted shadows, colored dark contours and soft
-highlights, while the original Arcane smile slime body, face and timing remain the base.
+All slime variants above (the eleven recolors and the two new level 5 pets) were resprited
+for Mini Station as smaller versions of the current R&D Smile slime: each uses the
+rainbow_baby_slime body silhouette and aslime-_3 face, recolored into the variant palette
+(body about 19x16 inside a 32x32 cell instead of the old 23x20). The icon state shows four
+directions, moving uses four frames at 0.15s taken from the R&D Smile squash/stretch poses
+(rest, squeeze, stretch, squeeze), and dead uses the squashed R&D Smile dead pose in the
+variant palette. The gold variant adds a golden crown and twinkling sparkles on top of the
+body; the cosmic variant adds a nebula gradient and twinkling stars, with starry eyes.
+goldfish.rsi is not changed here; its prototype only gains the Jiggle component.
 
 The RSI schema (RobustToolbox/Schemas/rsi.json) accepts only the Creative Commons
 licenses listed there. The bluejay is therefore declared as CC-BY-3.0 (OGA-BY-3.0

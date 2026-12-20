@@ -525,9 +525,6 @@ public sealed partial class GoobCVars
     public static readonly CVarDef<float> VoiceChatWhisperThreshold =
         CVarDef.Create("voice.whisper_threshold", 5f, CVar.SERVERONLY | CVar.ARCHIVE, "How many dB below a speaker's normal loudness counts as whispering.");
 
-    public static readonly CVarDef<bool> VoiceChatJoinPrompt =
-        CVarDef.Create("voice.join_prompt", true, CVar.CLIENTONLY | CVar.ARCHIVE, "Offer to open voice chat when joining a server that has it.");
-
     public static readonly CVarDef<bool> VoiceChatSpeakerList =
         CVarDef.Create("voice.speaker_list", true, CVar.CLIENTONLY | CVar.ARCHIVE, "Show the list of players you can currently hear on voice chat.");
 

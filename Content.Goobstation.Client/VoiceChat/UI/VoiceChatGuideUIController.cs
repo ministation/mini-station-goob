@@ -1,17 +1,18 @@
-using Content.Goobstation.Common.CCVar;
+// SPDX-FileCopyrightText: 2026 Goob Station Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Robust.Client.UserInterface.Controllers;
-using Robust.Shared.Configuration;
 
 namespace Content.Goobstation.Client.VoiceChat.UI;
 
 public sealed partial class VoiceChatGuideUIController : UIController
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private VoiceChatManager _voice = default!;
 
     private VoiceChatGuideWindow? _window;
 
-    public bool Open(bool prompt = false)
+    public bool Open()
     {
         if (!_voice.RequestLink())
             return false;
@@ -22,26 +23,15 @@ public sealed partial class VoiceChatGuideUIController : UIController
             return true;
         }
 
-        var window = new VoiceChatGuideWindow(prompt);
+        var window = new VoiceChatGuideWindow();
         window.OnClose += () =>
         {
             if (_window == window)
                 _window = null;
         };
-        window.NeverAskPressed += () =>
-        {
-            _cfg.SetCVar(GoobCVars.VoiceChatJoinPrompt, false);
-            _cfg.SaveToFile();
-        };
 
         _window = window;
         window.OpenCentered();
         return true;
-    }
-
-    public void Close()
-    {
-        _window?.Close();
-        _window = null;
     }
 }

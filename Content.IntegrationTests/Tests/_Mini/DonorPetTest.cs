@@ -6,6 +6,7 @@ using System.Numerics;
 using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
 using Content.Client._Mini.Shop;
+using Content.Goobstation.Shared.Jiggle;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Mini.DonorPets;
 using Content.Shared.Damage.Components;
@@ -247,6 +248,47 @@ public sealed class DonorPetTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SlimePetsAndGoldfishJiggle()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+
+        var slimePets = 0;
+        var plainPets = 0;
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var choices = server.ProtoMan.EnumeratePrototypes<DonorPetPrototype>().ToList();
+            foreach (var choice in choices)
+            {
+                var petId = choice.Pet.Id;
+                var isSlime = petId.StartsWith("DonorPetSlime") || petId == "DonorPetGoldfish";
+                var pet = entMan.Spawn(choice.Pet);
+                var hasJiggle = entMan.TryGetComponent<JiggleComponent>(pet, out var jiggle);
+                Assert.That(hasJiggle, Is.EqualTo(isSlime),
+                    $"{petId}: Jiggle должен быть у всех слаймов и золотой рыбки и отсутствовать у остальных питомцев");
+                if (isSlime)
+                {
+                    slimePets++;
+                    Assert.That(jiggle!.Stiffness, Is.EqualTo(150f).Within(0.001f), petId);
+                    Assert.That(jiggle.Damping, Is.EqualTo(4f).Within(0.001f), petId);
+                    Assert.That(jiggle.Inertia, Is.EqualTo(6f).Within(0.001f), petId);
+                    Assert.That(jiggle.Drag, Is.EqualTo(0.3f).Within(0.001f), petId);
+                }
+                else
+                    plainPets++;
+
+                entMan.DeleteEntity(pet);
+            }
+        });
+
+        await pair.CleanReturnAsync();
+        Assert.That(slimePets, Is.EqualTo(14), "13 слаймов и золотая рыбка должны быть в списке питомцев");
+        Assert.That(plainPets, Is.GreaterThan(0), "остальные питомцы не должны получать Jiggle");
     }
 
     private static int CountPrototypeViews(Control control)

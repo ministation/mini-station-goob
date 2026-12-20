@@ -83,9 +83,6 @@ voice-verb-mute = Mute
 voice-verb-unmute = Unmute
 voice-verb-volume = Volume {$percent}%
 
-voice-prompt-later = Not now
-voice-prompt-never = Don't ask again
-
 voice-speaker-unknown = Unknown
 voice-route-radio = Radio
 voice-route-telephone = Phone

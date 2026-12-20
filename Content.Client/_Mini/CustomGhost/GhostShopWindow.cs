@@ -35,8 +35,8 @@ public sealed class GhostShopWindow : DefaultWindow
 
     private const string CoinIconPath = "/Textures/_Mini/Interface/Coin.png";
 
-    private const float CardWidth = 180f;
-    private const float CardIconHeight = 88f;
+    private const float CardWidth = 220f;
+    private const float CardIconHeight = 120f;
     private const float PreviewIconHeight = 200f;
     private const float PreviewPanelWidth = 290f;
 
@@ -58,7 +58,6 @@ public sealed class GhostShopWindow : DefaultWindow
     private ScrollContainer _scroll = null!;
 
     private GhostShopStateEvent? _state;
-    private string? _previewThemeId;
     private readonly List<ThemeCard> _cards = new();
     private ThemeCard? _hoveredCard;
 
@@ -153,10 +152,7 @@ public sealed class GhostShopWindow : DefaultWindow
         foreach (var entry in state.Themes)
             _cardsRow.AddChild(CreateThemeCard(entry));
 
-        if (_previewThemeId == null || state.Themes.All(theme => theme.Id != _previewThemeId))
-            _previewThemeId = selected?.Id;
-
-        ShowPreview(_previewThemeId);
+        ShowPreview(selected?.Id);
     }
 
     private Control BuildHero()
@@ -289,7 +285,6 @@ public sealed class GhostShopWindow : DefaultWindow
         {
             HorizontalAlignment = HAlignment.Center,
             Modulate = SubtitleColor,
-            VerticalExpand = true,
         };
         content.AddChild(_previewDesc);
 
@@ -304,7 +299,7 @@ public sealed class GhostShopWindow : DefaultWindow
         var panel = new PanelContainer
         {
             HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Top,
+            VerticalAlignment = VAlignment.Stretch,
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = Color.FromHex("#121018").WithAlpha(0.55f),
@@ -331,7 +326,7 @@ public sealed class GhostShopWindow : DefaultWindow
         {
             Orientation = LayoutOrientation.Horizontal,
             SeparationOverride = 10,
-            VerticalAlignment = VAlignment.Top,
+            VerticalAlignment = VAlignment.Stretch,
         };
         _scroll.AddChild(_cardsRow);
 
@@ -344,6 +339,7 @@ public sealed class GhostShopWindow : DefaultWindow
         {
             MinSize = new Vector2(0, height),
             HorizontalAlignment = HAlignment.Stretch,
+            VerticalExpand = true,
             PanelOverride = new StyleBoxFlat { BackgroundColor = Color.Transparent },
         };
     }
@@ -501,7 +497,7 @@ public sealed class GhostShopWindow : DefaultWindow
         {
             MinSize = new Vector2(CardWidth, 0),
             MaxSize = new Vector2(CardWidth, float.PositiveInfinity),
-            VerticalAlignment = VAlignment.Top,
+            VerticalAlignment = VAlignment.Stretch,
         };
         card.PanelOverride = MakeCardStyle(entry.Selected, false);
 
@@ -583,7 +579,6 @@ public sealed class GhostShopWindow : DefaultWindow
         if (_hoveredCard != null)
         {
             _hoveredCard.Card.PanelOverride = MakeCardStyle(_hoveredCard.Entry.Selected, true);
-            ShowPreview(_hoveredCard.Entry.Id);
         }
     }
 
@@ -597,13 +592,11 @@ public sealed class GhostShopWindow : DefaultWindow
         var entry = themeId != null ? _state?.Themes.FirstOrDefault(theme => theme.Id == themeId) : null;
         if (entry == null)
         {
-            _previewThemeId = null;
             _previewName.Text = string.Empty;
             _previewDesc.SetMessage(string.Empty, SubtitleColor);
             return;
         }
 
-        _previewThemeId = entry.Id;
         SetIcon(_previewIconHost, entry);
         _previewName.Text = entry.Name;
         _previewDesc.SetMessage(entry.Description, SubtitleColor);
