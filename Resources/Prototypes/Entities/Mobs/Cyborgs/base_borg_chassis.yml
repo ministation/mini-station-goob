@@ -107,6 +107,9 @@
     disableExplosionRecursion: true
     canBeStripped: false
   - type: ComplexInteraction
+  - type: EntitySkills # CorvaxGoob-Skills - all borgs have all skills, like the Borg job
+    skills:
+    - All
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
     channels:
@@ -659,6 +662,3 @@
   - type: Xenoborg
   - type: BypassLock
     bypassDelay: 15 # We don't want people to easily be able to remove xenoborg brains.
-  - type: EntitySkills # CorvaxGoob-Skills — same as station Borg job
-    skills:
-    - All

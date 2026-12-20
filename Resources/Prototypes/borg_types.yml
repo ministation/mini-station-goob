@@ -107,7 +107,6 @@
   inventoryTemplateId: borgTall
   spriteBodyState: miner
   spriteBodyMovementState: miner_moving
-  # Mini: mining borg uses engineer light states; Omu miner RSI mirrors them as engineer_*
   spriteHasMindState: engineer_e
   spriteNoMindState: engineer_e_r
   spriteToggleLightState: engineer_l
