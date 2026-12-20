@@ -83,9 +83,6 @@ voice-verb-mute = Заглушить
 voice-verb-unmute = Снять заглушение
 voice-verb-volume = Громкость {$percent}%
 
-voice-prompt-later = Не сейчас
-voice-prompt-never = Больше не спрашивать
-
 voice-speaker-unknown = Неизвестно
 voice-route-radio = Рация
 voice-route-telephone = Телефон

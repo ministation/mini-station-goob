@@ -17,9 +17,7 @@ public sealed partial class VoiceChatGuideWindow : DefaultWindow
 
     private static readonly string[] Sections = { "talking", "radio", "station", "controls", "rules" };
 
-    public event Action? NeverAskPressed;
-
-    public VoiceChatGuideWindow(bool prompt)
+    public VoiceChatGuideWindow()
     {
         IoCManager.InjectDependencies(this);
 
@@ -91,9 +89,7 @@ public sealed partial class VoiceChatGuideWindow : DefaultWindow
 
         root.AddChild(VoiceChatStyles.CardHost(new VoiceChatConnectPanel()));
 
-        var close = VoiceChatStyles.Button(
-            Loc.GetString(prompt ? "voice-prompt-later" : "voice-link-close"),
-            accent: !prompt);
+        var close = VoiceChatStyles.Button(Loc.GetString("voice-link-close"), accent: true);
         close.OnPressed += _ => Close();
 
         var buttons = new BoxContainer
@@ -104,17 +100,6 @@ public sealed partial class VoiceChatGuideWindow : DefaultWindow
             Margin = new Thickness(0, 4, 0, 0),
         };
         buttons.AddChild(close);
-
-        if (prompt)
-        {
-            var never = VoiceChatStyles.Button(Loc.GetString("voice-prompt-never"));
-            never.OnPressed += _ =>
-            {
-                NeverAskPressed?.Invoke();
-                Close();
-            };
-            buttons.AddChild(never);
-        }
 
         root.AddChild(buttons);
     }
