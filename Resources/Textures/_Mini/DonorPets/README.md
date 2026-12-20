@@ -38,7 +38,7 @@ All 13 pet slimes use the 18 rainbow_baby_slime frames from arcane-new at
 0.1s per frame, both at rest and in motion. Each 32x32 frame uses the original
 aslime-_3 face at its original coordinates, composited over the translucent
 recolored body. The back and rainbow_baby_slime_dead poses have no face.
-Gold keeps its crown; cosmic keeps its nebula and stars.
+Gold keeps its crown; cosmic has a nebula and a single four-pointed star.
 goldfish.rsi is not changed here; its prototype only gains the Jiggle component.
 
 The RSI schema (RobustToolbox/Schemas/rsi.json) accepts only the Creative Commons
