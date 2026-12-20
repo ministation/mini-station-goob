@@ -360,19 +360,16 @@ public sealed class DonorPetWindow : DefaultWindow
         _emptyLabel.Visible = state.Pets.Count == 0;
         _emptyLabel.Text = Loc.GetString("donor-pet-window-empty");
 
-        var fallback = state.SelectedPetId
-                       ?? state.Pets.FirstOrDefault(p => p.Unlocked)?.Id
-                       ?? state.Pets.FirstOrDefault()?.Id;
+        var selectedPreview = state.SelectedPetId
+                              ?? state.Pets.FirstOrDefault(p => p.Unlocked)?.Id
+                              ?? state.Pets.FirstOrDefault()?.Id;
 
-        if (_previewPetId == null || state.Pets.All(p => p.Id != _previewPetId))
-            _previewPetId = fallback;
-
-        ShowPreview(_previewPetId);
+        ShowPreview(selectedPreview);
     }
 
     /// <summary>
-    /// Tracks the card under the cursor: the hovered card reveals its required support tier, and the
-    /// preview follows the cursor even when it sits over a button inside the card.
+    /// Tracks the card under the cursor: the hovered card reveals its required support tier.
+    /// The side preview always stays on the selected pet.
     /// </summary>
     private void UpdateHover()
     {
@@ -399,9 +396,6 @@ public sealed class DonorPetWindow : DefaultWindow
         SetCardHover(_hoveredCard, false);
         _hoveredCard = hovered;
         SetCardHover(_hoveredCard, true);
-
-        if (_hoveredCard != null)
-            ShowPreview(_hoveredCard.Proto.ID);
     }
 
     private void SetCardHover(PetCard? card, bool hover)

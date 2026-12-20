@@ -37,7 +37,14 @@ public sealed class DonateLockButton : Button
         MaxSize = size;
         Label.Visible = false;
 
-        var content = new CenterContainer { MouseFilter = MouseFilterMode.Ignore };
+        // Button растягивает ребёнка на весь content box, поэтому CenterContainer тоже надо
+        // явно центрировать: со Stretch он сначала сдвигает замочек сам, а потом Button сдвигает его ещё раз.
+        var content = new CenterContainer
+        {
+            MouseFilter = MouseFilterMode.Ignore,
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
+        };
 
         _lockIcon = new RoleLockIcon(MathF.Min(size.X, size.Y) - 8f)
         {
@@ -51,7 +58,6 @@ public sealed class DonateLockButton : Button
         {
             Text = Loc.GetString("donor-pet-support-project"),
             Modulate = Color.White,
-            StyleClasses = { "LabelHeading" },
             HorizontalAlignment = HAlignment.Center,
             VerticalAlignment = VAlignment.Center,
             Visible = false,
