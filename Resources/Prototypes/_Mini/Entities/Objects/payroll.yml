@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BasePDACartridge
+  id: PayrollBankCartridge
+  name: payroll bank cartridge
+  description: "A personal bank program: balance, payout and withdrawals."
+  components:
+  - type: Sprite
+    state: cart-y
+  - type: UIFragment
+    ui: !type:PayrollBankUi
+  - type: Cartridge
+    programName: payroll-bank-program-name
+    icon:
+      sprite: _Mini/Interface/Misc/program_icons.rsi
+      state: nt_bank
+  - type: PayrollBankCartridge
+
+- type: entity
+  parent: BasePDACartridge
+  id: PayrollManagementCartridge
+  name: payroll management cartridge
+  description: A Central Command program for managing station payroll.
+  components:
+  - type: Sprite
+    state: cart-ord
+  - type: UIFragment
+    ui: !type:PayrollManagementUi
+  - type: Cartridge
+    programName: payroll-management-program-name
+    icon:
+      sprite: Interface/Misc/program_icons.rsi
+      state: crew_manifest
+  - type: PayrollManagementCartridge

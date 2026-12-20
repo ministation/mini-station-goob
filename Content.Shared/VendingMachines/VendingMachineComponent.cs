@@ -214,6 +214,12 @@ namespace Content.Shared.VendingMachines
         [DataField]
         public uint Amount;
 
+        /// <summary>
+        /// Credit price shown by the client and charged by the server. Zero means the machine is exempt from payment.
+        /// </summary>
+        [DataField]
+        public int Price;
+
         public VendingMachineInventoryEntry(InventoryType type, string id, uint amount)
         {
             Type = type;
@@ -226,6 +232,7 @@ namespace Content.Shared.VendingMachines
             Type = entry.Type;
             ID = entry.ID;
             Amount = entry.Amount;
+            Price = entry.Price;
         }
     }
 

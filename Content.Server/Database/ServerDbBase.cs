@@ -1269,6 +1269,103 @@ ON CONFLICT (player_id, token_id) DO UPDATE SET amount = EXCLUDED.amount
             await db.DbContext.SaveChangesAsync();
         }
 
+        private const string PayrollCreditsTokenId = "payroll:credits";
+        private const string PayrollTelecrystalsTokenId = "payroll:telecrystals";
+        private const string PayrollRoundTokenId = "payroll:round";
+        private const int PayrollInitialCredits = 100;
+
+        public async Task<(int Credits, int Telecrystals)?> ChangePayrollBalance(
+            Guid playerId,
+            bool telecrystals,
+            int delta,
+            int? payrollRound = null)
+        {
+            await using var db = await GetDb();
+            await using var tx = await db.DbContext.Database.BeginTransactionAsync();
+
+            // Reserve the wallet rows in player_antag_token. The credits row doubles as the
+            // per-player lock anchor and is kept at zero once spent, so the starting grant
+            // cannot be repeated by the next call.
+            await db.DbContext.Database.ExecuteSqlAsync($"""
+INSERT INTO player_antag_token (player_id, token_id, amount)
+VALUES ({playerId}, 'payroll:credits', 100),
+       ({playerId}, 'payroll:telecrystals', 0)
+ON CONFLICT (player_id, token_id) DO NOTHING
+""");
+
+            // PostgreSQL: a no-op UPDATE takes the row lock that serializes calls per player
+            // (INSERT ... ON CONFLICT DO NOTHING does not lock an existing row). SQLite already
+            // holds a database-wide write lock for the whole transaction (BEGIN IMMEDIATE).
+            await db.DbContext.Database.ExecuteSqlAsync($"""
+UPDATE player_antag_token SET amount = amount
+WHERE player_id = {playerId} AND token_id = 'payroll:credits'
+""");
+
+            var rows = await db.DbContext.PlayerAntagTokens
+                .AsNoTracking()
+                .Where(p => p.PlayerId == playerId &&
+                    (p.TokenId == PayrollCreditsTokenId ||
+                     p.TokenId == PayrollTelecrystalsTokenId ||
+                     p.TokenId == PayrollRoundTokenId))
+                .Select(p => new { p.TokenId, p.Amount })
+                .ToListAsync();
+
+            var credits = PayrollInitialCredits;
+            var telecrystalsBalance = 0;
+            int? lastRound = null;
+            foreach (var row in rows)
+            {
+                switch (row.TokenId)
+                {
+                    case PayrollCreditsTokenId:
+                        credits = Math.Max(0, row.Amount);
+                        break;
+                    case PayrollTelecrystalsTokenId:
+                        telecrystalsBalance = Math.Max(0, row.Amount);
+                        break;
+                    case PayrollRoundTokenId:
+                        lastRound = row.Amount;
+                        break;
+                }
+            }
+
+            if (payrollRound is { } round && lastRound is { } last && round <= last)
+                return null;
+
+            var current = telecrystals ? telecrystalsBalance : credits;
+            var updated = (long) current + delta;
+            if (updated < 0 || updated > int.MaxValue)
+                return null;
+
+            if (delta == 0)
+            {
+                await tx.CommitAsync();
+                return (credits, telecrystalsBalance);
+            }
+
+            var next = (int) updated;
+            var tokenId = telecrystals ? PayrollTelecrystalsTokenId : PayrollCreditsTokenId;
+            await db.DbContext.Database.ExecuteSqlAsync($"""
+UPDATE player_antag_token SET amount = {next}
+WHERE player_id = {playerId} AND token_id = {tokenId}
+""");
+
+            if (payrollRound is { } paidRound)
+            {
+                await db.DbContext.Database.ExecuteSqlAsync($"""
+INSERT INTO player_antag_token (player_id, token_id, amount)
+VALUES ({playerId}, 'payroll:round', {paidRound})
+ON CONFLICT (player_id, token_id) DO UPDATE SET amount = EXCLUDED.amount
+""");
+            }
+
+            await tx.CommitAsync();
+
+            return telecrystals
+                ? (credits, next)
+                : (next, telecrystalsBalance);
+        }
+
         #endregion
 
         #region Player Records

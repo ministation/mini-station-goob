@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+ent-PayrollBankCartridge = картридж банка
+    .desc = Личный банковский счёт: баланс, выплата и снятие средств.
+ent-PayrollManagementCartridge = картридж управления ЦК
+    .desc = Программа Центрального Командования для управления зарплатами станции.
+
+payroll-bank-program-name = Банк
+payroll-management-program-name = Управление ЦК
+
+payroll-bank-header = Личный счёт
+payroll-management-header = Управление ставками
+payroll-balances-header = Личный счёт:
+payroll-refresh = Обновить
+payroll-loading = Загрузка...
+
+payroll-credits = Кредиты:
+payroll-telecrystals = Телекристаллы:
+payroll-tc-amount = { $amount } ТК
+payroll-salary = К выплате сейчас:
+payroll-bank-help = Выплата в конце смены за активное время. Наличные можно внести в консоль снабжения.
+
+payroll-withdraw-credits = Снять кредиты:
+payroll-withdraw-telecrystals = Снять ТК:
+payroll-withdraw = Снять
+payroll-withdraw-tc = Снять ТК
+payroll-amount-invalid = Укажите сумму от 1 до 1000.
+payroll-tc-amount-invalid = Укажите количество от 1 до 5 ТК.
+
+payroll-shift-rate = Общая ставка:
+payroll-employees = Сотрудники
+payroll-no-employees = Нет сотрудников для управления.
+payroll-dismiss = Уволить
+payroll-dismissed = Уволен
+payroll-confirm = Подтвердить
+payroll-cancel = Отмена
+payroll-confirm-dismiss = Уволить { $name }?
+payroll-confirm-shift = Снизить общую ставку до { $rate }%?

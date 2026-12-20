@@ -1,6 +1,6 @@
 ptl-examine-status = The input circuit is [color=yellow]{$input}[/color] and the laser is [color=red]{$output}[/color].
 ptl-examine-charge = It holds [color=cyan]{POWERJOULES($charge)}[/color] in reserve.
-ptl-examine-earnings = It has [color=yellow]{$unsent} unsent credits[/color], has earned [color=yellow]{$total} credits[/color] in total and sold [color=cyan]{POWERJOULES($energy)}[/color].
+ptl-examine-earnings = It has [color=yellow]{$unsent}[/color] [credit/] unsent, has earned [color=yellow]{$total}[/color] [credit/] in total and sold [color=cyan]{POWERJOULES($energy)}[/color].
 
 ptl-enabled = enabled
 ptl-disabled = disabled
@@ -35,5 +35,5 @@ ptl-ui-offline = Offline
 
 ptl-ui-earnings = Earned credits
 ptl-ui-energy-sold = Energy sold
-ptl-ui-credits = {$amount} spesos
+ptl-ui-credits = {$amount}
 ptl-ui-energy = {POWERJOULES($amount)}

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+ent-PayrollBankCartridge = payroll bank cartridge
+    .desc = A personal bank program: balance, payout and withdrawals.
+ent-PayrollManagementCartridge = payroll management cartridge
+    .desc = A Central Command program for managing station payroll.
+
+payroll-bank-program-name = Bank
+payroll-management-program-name = CC Management
+
+payroll-bank-header = Personal account
+payroll-management-header = Payroll management
+payroll-balances-header = Personal account:
+payroll-refresh = Refresh
+payroll-loading = Loading...
+
+payroll-credits = Credits:
+payroll-telecrystals = Telecrystals:
+payroll-tc-amount = { $amount } TC
+payroll-salary = Payout now:
+payroll-bank-help = Paid at round end for active time. Cash can be deposited at a cargo console.
+
+payroll-withdraw-credits = Withdraw credits:
+payroll-withdraw-telecrystals = Withdraw TC:
+payroll-withdraw = Withdraw
+payroll-withdraw-tc = Withdraw TC
+payroll-amount-invalid = Enter an amount from 1 to 1000.
+payroll-tc-amount-invalid = Enter an amount from 1 to 5 TC.
+
+payroll-shift-rate = Crew multiplier:
+payroll-employees = Crew
+payroll-no-employees = No crew to manage.
+payroll-dismiss = Dismiss
+payroll-dismissed = Dismissed
+payroll-confirm = Confirm
+payroll-cancel = Cancel
+payroll-confirm-dismiss = Dismiss { $name }?
+payroll-confirm-shift = Lower the crew multiplier to { $rate }%?

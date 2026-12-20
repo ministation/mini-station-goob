@@ -5,7 +5,7 @@ pirate-siphon-deactivated-full = RESOURCE CAPACITY FULL. Unable to siphon any mo
 pirate-siphon-deactivated-broken = CRITICAL DAMAGE THRESHOLD REACHED. Forced resource disposal imminent, please step aside from the emergency disposal mechanism.
 pirate-siphon-deactivated-announcement = Data theft signal source has been lost! Please ensure station systems are operating in normal mode. And do not let any more such signals show up on our radars!
 
-pirate-siphon-examine = The siphon has [color=yellow]{$num}[/color] / [color=yellow]{$max_num} spesos[/color] stored.
+pirate-siphon-examine = The siphon has [color=yellow]{$num}[/color] / [color=yellow]{$max_num}[/color] [credit/] stored.
 
 pirate-siphon-activate-1 = SHUTTLE WILL BE ANCHORED! Confirm action.
 pirate-siphon-activate-2 = THE ENTIRE SECTOR WILL BE ALERTED!! Confirm action.

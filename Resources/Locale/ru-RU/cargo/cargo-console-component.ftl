@@ -9,7 +9,7 @@ cargo-console-menu-account-name-format = [bold][color={ $color }]{ $name }[/colo
 cargo-console-menu-shuttle-name-label = Название шаттла:{ " " }
 cargo-console-menu-shuttle-name-none-text = Нет
 cargo-console-menu-points-label = Баланс:{ " " }
-cargo-console-menu-points-amount = ${ $amount }
+cargo-console-menu-points-amount = { $amount } [credit/]
 cargo-console-menu-shuttle-status-label = Статус шаттла:{ " " }
 cargo-console-menu-shuttle-status-away-text = Отбыл
 cargo-console-menu-order-capacity-label = Объём заказов:{ " " }
@@ -20,7 +20,7 @@ cargo-console-menu-search-bar-placeholder = Поиск
 cargo-console-menu-requests-label = Запросы
 cargo-console-menu-orders-label = Заказы
 cargo-console-menu-order-reason-description = Причина: { $reason }
-cargo-console-menu-order-row-title = { $productName } (x{ $orderAmount } за { $orderPrice }$)
+cargo-console-menu-order-row-title = { $productName } (x{ $orderAmount } за { $orderPrice } [credit/])
 cargo-console-menu-populate-categories-all-text = Все
 cargo-console-menu-order-row-product-description = Причина: { $orderReason }
 cargo-console-menu-order-row-button-approve = Одобрить
@@ -29,12 +29,12 @@ cargo-console-menu-order-row-alerts-reason-absent = Причина не указ
 cargo-console-menu-order-row-alerts-requester-unknown = Неизвестно
 cargo-console-menu-populate-orders-cargo-order-row-product-name-text = Заказ от { $orderRequester } со счёта [color={ $accountColor }]{ $account }[/color]
 cargo-console-menu-tab-title-orders = Заказы
-cargo-console-menu-account-action-transfer-limit-amount = ${ $amount }
+cargo-console-menu-account-action-transfer-limit-amount = { $amount } [credit/]
 cargo-console-menu-tab-title-funds = Переводы
 cargo-console-menu-account-action-transfer-limit = Лимит перевода:
 cargo-console-menu-account-action-transfer-limit-unlimited-notifier = [color=gold](Безлимитно)[/color]
 cargo-console-menu-account-action-select = [bold]Действие аккаунта:[/bold]
-cargo-console-menu-account-action-amount = [bold]Сумма:[/bold] $
+cargo-console-menu-account-action-amount = [bold]Сумма:[/bold]
 cargo-console-menu-account-action-button = Перевести
 cargo-console-menu-toggle-account-lock-button = Переключить лимит перевода
 cargo-console-menu-account-action-option-withdraw = Обналичить
@@ -48,9 +48,9 @@ cargo-console-snip-snip = Заказ урезан до вместимости
 cargo-console-insufficient-funds = Недостаточно средств (требуется { $cost })
 cargo-console-unfulfilled = Нет места для выполнения заказа
 cargo-console-trade-station = Отправлено на { $destination }
-cargo-console-unlock-approved-order-broadcast = [bold]Заказ на { $productName } x{ $orderAmount }[/bold], стоимостью [bold]{ $cost }[/bold], был одобрен [bold]{ $approver }[/bold]
-cargo-console-fund-withdraw-broadcast = [bold]{ $name } снял { $amount } кредитов с { $name1 } \[{ $code1 }\]
-cargo-console-fund-transfer-broadcast = [bold]{ $name } перевёл { $amount } кредитов { $name1 } \[{ $code1 }\] на { $name2 } \[{ $code2 }\][/bold]
+cargo-console-unlock-approved-order-broadcast = [bold]Заказ на { $productName } x{ $orderAmount }[/bold], стоимостью [bold]{ $cost }[/bold] [credit/], был одобрен [bold]{ $approver }[/bold]
+cargo-console-fund-withdraw-broadcast = [bold]{ $name } снял { $amount } [credit/] с { $name1 } \[{ $code1 }\]
+cargo-console-fund-transfer-broadcast = [bold]{ $name } перевёл { $amount } [credit/] { $name1 } \[{ $code1 }\] на { $name2 } \[{ $code2 }\][/bold]
 cargo-console-fund-transfer-user-unknown = Неизвестно
 cargo-console-paper-reason-default = Отсутствует
 # GoobStation - cooldown on Cargo Orders (specifically gamba)

@@ -2,6 +2,7 @@
 
 using Content.Client.Message;
 using Content.Client.UserInterface.RichText;
+using Content.Client._Mini.Payroll;
 // Goob Station - End of Round Screen
 using Content.Client.Stylesheets;
 using Content.Goobstation.UIKit.UserInterface.RichText;
@@ -37,6 +38,7 @@ namespace Content.Client.RoundEnd
             typeof(TextureTag),
             typeof(EntityTextureTag),
             typeof(IconTag),
+            typeof(CreditTag),
         ];
 
         private readonly IFileDialogManager _fileDialogManager; // CorvaxGoob-PhotoCamera
@@ -403,7 +405,7 @@ namespace Content.Client.RoundEnd
             var StationReportLabel = new RichTextLabel();
             var StationReportmessage = new FormattedMessage();
             StationReportmessage.AddMarkupPermissive(stationReportText);
-            StationReportLabel.SetMessage(StationReportmessage);
+            StationReportLabel.SetMessage(StationReportmessage, RoundEndSummaryTags);
             StationReportContainer.AddChild(StationReportLabel);
 
 

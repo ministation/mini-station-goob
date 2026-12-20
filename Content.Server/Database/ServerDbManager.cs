@@ -265,6 +265,14 @@ namespace Content.Server.Database
         Task<PlayerGhostRoleTickets?> GetPlayerGhostRoleTickets(Guid playerId, CancellationToken cancel = default);
         Task UpsertPlayerGhostRoleTickets(PlayerGhostRoleTickets tickets);
         Task ClearPlayerAntagTokenSelection(Guid playerId);
+        /// <summary>
+        /// Atomically reads or changes a player's payroll wallet (credits or telecrystals).
+        /// Delta 0 returns the current balance. Negative deltas fail when funds are insufficient and
+        /// positive deltas fail on overflow. When <paramref name="payrollRound"/> is set, the call is
+        /// refused if the last recorded payout was in the same or a newer round; otherwise a successful
+        /// balance change records the requested round. Returns null on refusal.
+        /// </summary>
+        Task<(int Credits, int Telecrystals)?> ChangePayrollBalance(Guid playerId, bool telecrystals, int delta, int? payrollRound = null);
         Task<bool> HasAdminHelpRatingSince(Guid playerUserId, DateTime sinceUtc, CancellationToken cancel = default);
         Task<int> GetAdminHelpRatingCountSince(Guid playerUserId, DateTime sinceUtc, CancellationToken cancel = default);
         Task<bool> HasPlayerRatedAdminToday(Guid playerUserId, Guid adminUserId, DateTime sinceUtc, CancellationToken cancel = default);
@@ -802,6 +810,12 @@ namespace Content.Server.Database
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.ClearPlayerAntagTokenSelection(playerId));
+        }
+
+        public Task<(int Credits, int Telecrystals)?> ChangePayrollBalance(Guid playerId, bool telecrystals, int delta, int? payrollRound = null)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.ChangePayrollBalance(playerId, telecrystals, delta, payrollRound));
         }
 
         public Task<bool> HasAdminHelpRatingSince(Guid playerUserId, DateTime sinceUtc, CancellationToken cancel = default)

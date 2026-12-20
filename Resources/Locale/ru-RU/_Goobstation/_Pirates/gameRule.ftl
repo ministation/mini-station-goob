@@ -15,7 +15,7 @@ antag-pirate-briefing =
 antag-pirate-briefing-short =
     Вы — пират.
     Защищайте корабль, выкачивайте кредиты со станции и грабьте её ради ещё большей добычи!
-pirate-roundend-append = Пиратская команда ограбила станцию на сумму в [color=yellow]{ $num }[/color] кредитов!
-pirate-roundend-append-siphon = [color=green]Пиратам удалось выкачать[/color] [color=yellow]{ $num }[/color] [color=green]кредитов со станции![/color]
+pirate-roundend-append = Пиратская команда ограбила станцию на сумму в [color=yellow]{ $num }[/color] [credit/]!
+pirate-roundend-append-siphon = [color=green]Пиратам удалось выкачать[/color] [color=yellow]{ $num }[/color] [credit/] [color=green]со станции![/color]
 pirate-roundend-append-lose = [color=red]Пираты потеряли свой банк данных![/color]
 pirate-roundend-list = Пиратами были:

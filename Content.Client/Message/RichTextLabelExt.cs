@@ -1,12 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System;
+using Content.Client._Mini.Payroll;
 using Robust.Client.UserInterface.Controls;
+using Robust.Client.UserInterface.RichText;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Message;
 
 public static class RichTextLabelExt
 {
+    // Mirrors RichTextLabel's default whitelist plus Mini's inline credit icon.
+    private static readonly Type[] AllowedTags =
+    [
+        typeof(BoldItalicTag),
+        typeof(BoldTag),
+        typeof(BulletTag),
+        typeof(ColorTag),
+        typeof(HeadingTag),
+        typeof(ItalicTag),
+        typeof(CreditTag),
+    ];
 
 
      /// <summary>
@@ -17,7 +31,7 @@ public static class RichTextLabelExt
      /// </remarks>
     public static RichTextLabel SetMarkup(this RichTextLabel label, string markup)
     {
-        label.SetMessage(FormattedMessage.FromMarkupOrThrow(markup));
+        label.SetMessage(FormattedMessage.FromMarkupOrThrow(markup), AllowedTags);
         return label;
     }
 
@@ -27,7 +41,7 @@ public static class RichTextLabelExt
      /// </summary>
     public static RichTextLabel SetMarkupPermissive(this RichTextLabel label, string markup)
     {
-        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup));
+        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup), AllowedTags);
         return label;
     }
 }

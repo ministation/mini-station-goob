@@ -1,6 +1,7 @@
 <controls:FancyWindow
     xmlns="https://spacestation14.io"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls;assembly=Content.Client"
+    xmlns:payroll="clr-namespace:Content.Client._Mini.Payroll;assembly=Content.Client"
     MinSize="440 360"
     SetSize="460 660"
     Title="{Loc 'ptl-ui-title'}">
@@ -66,6 +67,7 @@
             <BoxContainer Orientation="Horizontal">
                 <Label Text="{Loc 'ptl-ui-earnings'}" HorizontalExpand="True" />
                 <Label Name="EarningsLabel" FontColorOverride="#7ec850" />
+                <payroll:CreditIcon Margin="4 0 0 0" />
             </BoxContainer>
             <BoxContainer Orientation="Horizontal">
                 <Label Text="{Loc 'ptl-ui-energy-sold'}" HorizontalExpand="True" />

@@ -4,6 +4,7 @@
 
 using System.Linq;
 using System.Numerics;
+using Content.Client._Mini.Payroll;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
@@ -44,6 +45,7 @@ public sealed partial class VendingMachineGridSlot : PanelContainer
     private readonly StyleBoxFlat _exactMatchStyle = new() { BackgroundColor = new Color(40, 70, 40), BorderColor = new Color(100, 255, 100), BorderThickness = new Thickness(2) };
 
     public bool SoldOut { get; private set; }
+    public int Price { get; private set; }
 
     public VendingMachineGridSlot()
     {
@@ -68,11 +70,15 @@ public sealed partial class VendingMachineGridSlot : PanelContainer
         AmountBadge.SetSize = new Vector2(BadgeSize, BadgeSize);
         LayoutContainer.SetPosition(AmountBadge, new Vector2(SlotSize - BadgeSize - 2f, SlotSize - BadgeSize - 2f));
 
+        PriceRow.AddChild(new CreditIcon { VerticalAlignment = VAlignment.Center });
+        PriceBadge.SetSize = new Vector2(52f, BadgeSize);
+        LayoutContainer.SetPosition(PriceBadge, new Vector2(2f, SlotSize - BadgeSize - 2f));
+
         SoldOverlay.SetSize = new Vector2(SlotSize, 22f);
         LayoutContainer.SetPosition(SoldOverlay, new Vector2(0f, (SlotSize - 22f) / 2f));
     }
 
-    public void SetItem(EntProtoId protoId, string code, uint amount, bool soldOut)
+    public void SetItem(EntProtoId protoId, string code, uint amount, bool soldOut, int price)
     {
         CodeLabel.Text = code;
         _protoId = protoId;
@@ -85,6 +91,7 @@ public sealed partial class VendingMachineGridSlot : PanelContainer
             ToolTip = GetItemText(proto);
         }
 
+        SetPrice(price);
         SetAmount(amount, soldOut);
     }
 
@@ -155,6 +162,13 @@ public sealed partial class VendingMachineGridSlot : PanelContainer
         ApplySoldOutState(soldOut);
     }
 
+    public void SetPrice(int price)
+    {
+        Price = price;
+        PriceLabel.Text = price.ToString();
+        PriceBadge.Visible = price > 0 && !SoldOut;
+    }
+
     public void SetHighlight(bool isRowMatch, bool isExactMatch)
     {
         if (isExactMatch)
@@ -171,6 +185,7 @@ public sealed partial class VendingMachineGridSlot : PanelContainer
         ItemSprite.Visible = true;
         ItemSprite.Modulate = soldOut ? Color.White.WithAlpha(0.3f) : Color.White;
         AmountBadge.Visible = !soldOut;
+        PriceBadge.Visible = !soldOut && Price > 0;
     }
 
     public void PlayVendAnimation()

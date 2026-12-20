@@ -37,6 +37,7 @@ public sealed partial class FundingAllocationMenu : FancyWindow
     private readonly HashSet<Control> _addedControls = new();
     private readonly List<SpinBox> _spinBoxes = new();
     private readonly Dictionary<ProtoId<CargoAccountPrototype>, RichTextLabel> _balanceLabels = new();
+    private readonly Dictionary<ProtoId<CargoAccountPrototype>, int> _lastBalances = new();
 
     public FundingAllocationMenu()
     {
@@ -113,6 +114,7 @@ public sealed partial class FundingAllocationMenu : FancyWindow
         _addedControls.Clear();
         _spinBoxes.Clear();
         _balanceLabels.Clear();
+        _lastBalances.Clear();
 
         _primaryCut = bank.PrimaryCut;
         _lockboxCut = bank.LockboxCut;
@@ -223,7 +225,12 @@ public sealed partial class FundingAllocationMenu : FancyWindow
 
         foreach (var (account, label) in _balanceLabels)
         {
-            label.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", bank.Accounts[account]));
+            var balance = bank.Accounts[account];
+            if (_lastBalances.TryGetValue(account, out var last) && last == balance)
+                continue;
+
+            _lastBalances[account] = balance;
+            label.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", balance));
         }
     }
 }
