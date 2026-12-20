@@ -24,6 +24,14 @@ public sealed class RoundEndSummaryUIController : UIController,
 
     private void ToggleScoreboardWindow(ICommonSession? session = null)
     {
+        var cinematic = UIManager.GetUIController<RoundEndCinematicUIController>();
+        if (cinematic.WillPlay())
+        {
+            // Mini: F9 replays the cinematic instead of toggling the summary window.
+            cinematic.ReplayLast();
+            return;
+        }
+
         if (_window == null)
             return;
 
@@ -55,6 +63,7 @@ public sealed class RoundEndSummaryUIController : UIController,
     public void OnSystemLoaded(ClientGameTicker system)
     {
         _input.SetInputCommand(ContentKeyFunctions.ToggleRoundEndSummaryWindow,
-            InputCmdHandler.FromDelegate(ToggleScoreboardWindow));
+            // F9 is a Toggle binding, so the engine alternates enabled and disabled on each press.
+            InputCmdHandler.FromDelegate(ToggleScoreboardWindow, ToggleScoreboardWindow));
     }
 }
