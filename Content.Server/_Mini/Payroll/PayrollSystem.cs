@@ -52,7 +52,7 @@ public sealed partial class PayrollSystem : EntitySystem
         public readonly EntityUid? Card = card;
         public readonly JobPrototype Job = job;
         public readonly string Name = name;
-        public readonly bool Taipan = job.ID.StartsWith("Typan", StringComparison.Ordinal);
+        public readonly bool Taipan = PayrollExchange.IsTypanJob(job.ID);
         public readonly bool Corporate = corporate;
         public readonly int HourlyRate = PayrollJobGrades.GetHourlyRate(job.ID);
         public bool Managed => !Taipan && !Corporate;
@@ -100,15 +100,26 @@ public sealed partial class PayrollSystem : EntitySystem
         if (ev.Entity is not { Valid: true } mob || ev.Player.AttachedEntity != mob ||
             !_minds.TryGetMind(mob, out var mindId, out _) ||
             !_jobs.MindTryGetJobId(mindId, out var jobId) || jobId is not { } id ||
-            !_protos.TryIndex<JobPrototype>(id, out var job) ||
-            !_protos.Index<DepartmentPrototype>("CentComm").Roles.Contains(job.ID))
+            !_protos.TryIndex<JobPrototype>(id, out var job))
             return;
+
+        var pda = _inventory.TryGetSlotEntity(mob, "id", out var idSlot) && HasComp<PdaComponent>(idSlot)
+            ? idSlot
+            : null;
+
+        if (!_protos.Index<DepartmentPrototype>("CentComm").Roles.Contains(job.ID))
+        {
+            // Non-CentComm ghost roles are not on payroll, but the player-bound bank still needs its program.
+            if (pda is { } bankPda)
+                _cartridges.Install(bankPda, manager: false);
+            return;
+        }
 
         // Normal round-start spawns go through PlayerSpawnCompleteEvent, which fires after gear is equipped.
         if (_crew.TryGetValue(ev.Player.UserId, out var existing) && existing.Mob == mob && existing.Job.ID == job.ID)
             return;
 
-        if (_inventory.TryGetSlotEntity(mob, "id", out var pda) && HasComp<PdaComponent>(pda))
+        if (pda is not null)
             Hire(ev.Player.UserId, mob, job);
     }
 
@@ -158,6 +169,37 @@ public sealed partial class PayrollSystem : EntitySystem
         Controls(session, employee.Mob) &&
         (_inventory.TryGetSlotEntity(employee.Mob, "id", out var equipped) && equipped == issued ||
          _hands.IsHolding(employee.Mob, issued)) && _blocker.CanInteract(employee.Mob, issued);
+
+    private ProtoId<JobPrototype>? CurrentJobId(EntityUid mob) =>
+        _minds.TryGetMind(mob, out var mindId, out _) && _jobs.MindTryGetJobId(mindId, out var jobId)
+            ? jobId
+            : null;
+
+    private bool BankIsTaipan(EntityUid mob, NetUserId user)
+    {
+        if (CurrentJobId(mob) is { } jobId)
+            return PayrollExchange.IsTypanJob(jobId.Id);
+
+        return _crew.TryGetValue(user, out var employee) && employee.Taipan;
+    }
+
+    private bool HasBankPda(ICommonSession session, EntityUid mob, NetEntity pda)
+    {
+        if (!Controls(session, mob) ||
+            !TryGetEntity(pda, out var pdaUid) || pdaUid is not { } uid ||
+            !HasComp<PdaComponent>(uid))
+            return false;
+
+        if (!(_inventory.TryGetSlotEntity(mob, "id", out var equipped) && equipped == uid ||
+              _hands.IsHolding(mob, uid)))
+            return false;
+
+        return _blocker.CanInteract(mob, uid) && _cartridges.HasBank(uid);
+    }
+
+    private bool CanUseBank(ICommonSession session, EntityUid mob, NetEntity pda, PayrollAction action) =>
+        HasBankPda(session, mob, pda) &&
+        PayrollExchange.IsBankActionAllowed(BankIsTaipan(mob, session.UserId), action);
 
     public override void Update(float frameTime)
     {
@@ -246,7 +288,8 @@ public sealed partial class PayrollSystem : EntitySystem
 
         var employees = _crew.Values.Where(e => e.Managed && e.Job.JobEntity == null)
             .OrderBy(e => e.Name)
-            .Select(e => new PayrollEmployee(e.Id, e.Name, e.Job.LocalizedName, e.Rate, e.Dismissed))
+            .Select(e => new PayrollEmployee(e.Id, e.Name, e.Job.LocalizedName, e.Rate, e.Dismissed,
+                e.Job.Icon.Id, e.HourlyRate))
             .ToList();
         RaiseNetworkEvent(new PayrollStateEvent(msg.Pda, PayrollAction.Management, 0, 0, 0, false,
             _shiftRate, _revision, employees, message), manager);

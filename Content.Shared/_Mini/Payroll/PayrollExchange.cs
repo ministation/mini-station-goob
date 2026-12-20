@@ -12,6 +12,21 @@ public static class PayrollExchange
     public const int MinCredits = CreditsPerCoin;
     public const int MaxCredits = 100_000;
     public const int MaxTelecrystals = 100;
+    public const int MaxCreditsWithdraw = 1000;
+    public const int MaxTelecrystalsPerShift = 5;
+
+    public static bool IsTypanJob(string jobId) =>
+        jobId.StartsWith("Typan", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Station roles only use the credit bank, Taipan roles only use the telecrystal bank.
+    /// </summary>
+    public static bool IsBankActionAllowed(bool isTaipan, PayrollAction action) => action switch
+    {
+        PayrollAction.WithdrawCredits or PayrollAction.DepositCredits => !isTaipan,
+        PayrollAction.WithdrawTelecrystals => isTaipan,
+        _ => true,
+    };
 
     public static bool TryCreditsCost(int credits, out int coins)
     {

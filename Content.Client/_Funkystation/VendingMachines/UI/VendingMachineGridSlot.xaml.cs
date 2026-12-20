@@ -70,7 +70,8 @@ public sealed partial class VendingMachineGridSlot : PanelContainer
         AmountBadge.SetSize = new Vector2(BadgeSize, BadgeSize);
         LayoutContainer.SetPosition(AmountBadge, new Vector2(SlotSize - BadgeSize - 2f, SlotSize - BadgeSize - 2f));
 
-        PriceRow.AddChild(new CreditIcon { VerticalAlignment = VAlignment.Center });
+        // PriceBadge is only 52x20, so the grid keeps the compact 16 px icon.
+        PriceRow.AddChild(new CreditIcon(16) { VerticalAlignment = VAlignment.Center });
         PriceBadge.SetSize = new Vector2(52f, BadgeSize);
         LayoutContainer.SetPosition(PriceBadge, new Vector2(2f, SlotSize - BadgeSize - 2f));
 

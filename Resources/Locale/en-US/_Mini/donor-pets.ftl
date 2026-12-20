@@ -5,6 +5,7 @@
 shop-window-title = Shop
 shop-tab-ghosts = Ghosts
 shop-tab-pets = Pets
+shop-tab-bank = Bank
 
 donor-pet-window-title = Pets
 donor-pet-window-subtitle = A personal pet will follow you through the whole shift.

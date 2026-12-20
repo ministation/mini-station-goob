@@ -81,39 +81,51 @@ public sealed partial class PayrollSystem
                 return;
             }
 
-            if (!_crew.TryGetValue(user, out var employee) || !HasAccess(session, employee, msg.Pda))
-            {
-                Deny("payroll-denied");
-                return;
-            }
-
             if (view == PayrollAction.Management)
             {
-                if (!IsManager(employee.Job.ID) || !_jobs.MindHasJobWithId(_minds.GetMind(user), employee.Job.ID))
+                if (!_crew.TryGetValue(user, out var employee) || !HasAccess(session, employee, msg.Pda))
+                    Deny("payroll-denied");
+                else if (!IsManager(employee.Job.ID) || !_jobs.MindHasJobWithId(_minds.GetMind(user), employee.Job.ID))
                     Deny("payroll-denied");
                 else
                     Manage(session, msg, employee);
                 return;
             }
 
+            // The bank is player-bound: any live body holding or wearing a PDA with the bank program can use it.
+            if (session.AttachedEntity is not { } mob || !HasBankPda(session, mob, msg.Pda))
+            {
+                Deny("payroll-denied");
+                return;
+            }
+
+            var isTaipan = BankIsTaipan(mob, user);
+            if (!PayrollExchange.IsBankActionAllowed(isTaipan, msg.Action))
+            {
+                Deny("payroll-wrong-bank");
+                return;
+            }
+
             var result = string.Empty;
             if (msg.Action == PayrollAction.DepositCredits)
             {
-                var (error, amount) = await DepositCash(session, employee, msg.Pda);
+                var (error, amount) = await DepositCash(session, mob, msg.Pda);
                 result = error.Length != 0 ? error : Loc.GetString("payroll-deposited", ("amount", amount));
             }
             else if (msg.Action != PayrollAction.Bank)
             {
                 var tc = msg.Action == PayrollAction.WithdrawTelecrystals;
-                var remaining = tc ? 5 - _tcWithdrawn.GetValueOrDefault(user) : 1000;
+                var remaining = tc
+                    ? PayrollExchange.MaxTelecrystalsPerShift - _tcWithdrawn.GetValueOrDefault(user)
+                    : PayrollExchange.MaxCreditsWithdraw;
                 if (msg.Value <= 0 || msg.Value > remaining)
                     result = Loc.GetString("payroll-limit");
-                else if (!_hands.TryGetEmptyHand(employee.Mob, out _))
+                else if (!_hands.TryGetEmptyHand(mob, out _))
                     result = Loc.GetString("payroll-hand");
                 else
                 {
-                    result = await Spend(session, employee.Mob, tc, msg.Value, () =>
-                        HasAccess(session, employee, msg.Pda) && Dispense(employee.Mob, tc, msg.Value));
+                    result = await Spend(session, mob, tc, msg.Value, () =>
+                        CanUseBank(session, mob, msg.Pda, msg.Action) && Dispense(mob, tc, msg.Value));
                     if (result.Length == 0)
                     {
                         if (tc)
@@ -124,15 +136,31 @@ public sealed partial class PayrollSystem
             }
 
             var balance = await _db.ChangePayrollBalance(user.UserId, false, 0);
-            if (balance == null || _crew.GetValueOrDefault(user) != employee || !HasAccess(session, employee, msg.Pda))
+            if (balance == null || !HasBankPda(session, mob, msg.Pda))
             {
                 Deny("payroll-denied");
                 return;
             }
 
-            RaiseNetworkEvent(new PayrollStateEvent(msg.Pda, view, balance.Value.Credits,
-                balance.Value.Telecrystals, Salary(employee), employee.Taipan,
-                employee.Managed ? _shiftRate : 100, _revision, [], result, employee.HourlyRate), session);
+            var crew = _crew.GetValueOrDefault(user);
+            if (crew != null && crew.Mob != mob)
+                crew = null;
+
+            var currentJob = CurrentJobId(mob);
+            var isTaipanNow = currentJob is { } jobId
+                ? PayrollExchange.IsTypanJob(jobId.Id)
+                : crew?.Taipan ?? false;
+            var hourlyRate = crew?.HourlyRate ??
+                (currentJob is { } job ? PayrollJobGrades.GetHourlyRate(job.Id) : 0);
+            RaiseNetworkEvent(new PayrollStateEvent(msg.Pda, PayrollAction.Bank,
+                isTaipanNow ? 0 : balance.Value.Credits,
+                isTaipanNow ? balance.Value.Telecrystals : 0,
+                crew != null ? Salary(crew) : 0,
+                isTaipanNow,
+                crew?.Managed == true ? _shiftRate : 100,
+                _revision, [], result,
+                hourlyRate: hourlyRate,
+                tcRemaining: Math.Max(0, PayrollExchange.MaxTelecrystalsPerShift - _tcWithdrawn.GetValueOrDefault(user))), session);
         }
         catch (Exception ex)
         {
@@ -179,14 +207,14 @@ public sealed partial class PayrollSystem
         }
     }
 
-    private async Task<(string Error, int Amount)> DepositCash(ICommonSession session, Employee employee, NetEntity pda)
+    private async Task<(string Error, int Amount)> DepositCash(ICommonSession session, EntityUid mob, NetEntity pda)
     {
         var user = session.UserId;
-        if (!Controls(session, employee.Mob) || !_blocker.CanInteract(employee.Mob, null))
+        if (!Controls(session, mob) || !_blocker.CanInteract(mob, null))
             return (Loc.GetString("payroll-denied"), 0);
 
         var cash = EntityUid.Invalid;
-        foreach (var held in _hands.EnumerateHeld(employee.Mob))
+        foreach (var held in _hands.EnumerateHeld(mob))
         {
             if (HasComp<CashComponent>(held) && TryComp<StackComponent>(held, out var stack) && stack.Count > 0)
             {
@@ -213,8 +241,8 @@ public sealed partial class PayrollSystem
             var consumed = false;
             try
             {
-                consumed = Controls(session, employee.Mob) && HasAccess(session, employee, pda) &&
-                    Exists(cash) && _hands.IsHolding(employee.Mob, cash) &&
+                consumed = CanUseBank(session, mob, pda, PayrollAction.DepositCredits) &&
+                    Exists(cash) && _hands.IsHolding(mob, cash) &&
                     _stacks.GetCount(cash) == amount;
                 if (consumed)
                     QueueDel(cash);

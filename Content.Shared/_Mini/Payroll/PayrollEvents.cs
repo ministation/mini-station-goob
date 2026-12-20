@@ -32,13 +32,16 @@ public sealed class PayrollRequestEvent(
 }
 
 [Serializable, NetSerializable]
-public sealed class PayrollEmployee(int id, string name, string job, int rate, bool dismissed)
+public sealed class PayrollEmployee(
+    int id, string name, string job, int rate, bool dismissed, string jobIcon = "", int hourlyRate = 0)
 {
     public int Id { get; } = id;
     public string Name { get; } = name;
     public string Job { get; } = job;
     public int Rate { get; } = rate;
     public bool Dismissed { get; } = dismissed;
+    public string JobIcon { get; } = jobIcon;
+    public int HourlyRate { get; } = hourlyRate;
 }
 
 // Private session response, never part of a replicated PDA component or BUI state.
@@ -46,7 +49,7 @@ public sealed class PayrollEmployee(int id, string name, string job, int rate, b
 public sealed class PayrollStateEvent(
     NetEntity pda, PayrollAction view, int credits, int telecrystals, int salary, bool isTaipan,
     int shiftRate, int revision, List<PayrollEmployee> employees, string message, int hourlyRate = 0,
-    int coins = 0) : EntityEventArgs
+    int coins = 0, int tcRemaining = 0) : EntityEventArgs
 {
     public NetEntity Pda { get; } = pda;
     public PayrollAction View { get; } = view;
@@ -60,4 +63,5 @@ public sealed class PayrollStateEvent(
     public string Message { get; } = message;
     public int HourlyRate { get; } = hourlyRate;
     public int Coins { get; } = coins;
+    public int TcRemaining { get; } = tcRemaining;
 }

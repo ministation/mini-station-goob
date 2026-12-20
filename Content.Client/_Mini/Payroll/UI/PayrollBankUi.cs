@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.Client._Mini.Payroll;
 using Content.Client.UserInterface.Fragments;
 using Content.Shared._Mini.Payroll;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
@@ -44,27 +45,33 @@ public sealed partial class PayrollBankUi : UIFragment
 
 public sealed class PayrollBankView : BoxContainer, IPayrollView
 {
-    private static readonly Color SubtitleColor = Color.FromHex("#8b949e");
-    private static readonly Color MessageColor = Color.FromHex("#f0883e");
-    private static readonly Color ValueColor = Color.FromHex("#c9d1d9");
-
     private readonly PayrollUiSystem _system;
-    private readonly Label _creditsValue;
-    private readonly BoxContainer _telecrystalsRow;
-    private readonly Label _telecrystalsValue;
-    private readonly BoxContainer _salaryAmount;
-    private readonly BoxContainer _rateRow;
+    private readonly PanelContainer _bankBadge;
+    private readonly Label _bankBadgeLabel;
+    private readonly BoxContainer _balanceIconHost;
+    private readonly CreditIcon _creditBalanceIcon;
+    private readonly TelecrystalIcon _telecrystalBalanceIcon;
+    private readonly Label _balanceValue;
+    private readonly BoxContainer _salaryIconHost;
+    private readonly CreditIcon _creditSalaryIcon;
+    private readonly TelecrystalIcon _telecrystalSalaryIcon;
+    private readonly Label _salaryValue;
+    private readonly Label _rateValue;
+    private readonly Label _shiftRateValue;
+    private readonly BoxContainer _actionsBody;
+    private readonly BoxContainer _creditsActions;
+    private readonly BoxContainer _telecrystalActions;
+    private readonly Label _tcLimit;
     private readonly RichTextLabel _message;
     private readonly SpinBox _creditsInput;
     private readonly Button _withdrawCredits;
     private readonly Button _depositCredits;
-    private readonly BoxContainer _telecrystalsWithdraw;
-    private readonly SpinBox _telecrystalsInput;
+    private readonly SpinBox _telecrystalInput;
     private readonly Button _withdrawTelecrystals;
 
     private bool _hasData;
     private bool _isTaipan;
-    private bool _showTelecrystals;
+    private int _tcRemaining;
 
     public PayrollAction View => PayrollAction.Bank;
     public NetEntity Pda { get; }
@@ -80,11 +87,17 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         SeparationOverride = 8;
         Margin = new Thickness(6, 4);
 
+        _creditBalanceIcon = new CreditIcon(PayrollControls.BalanceIconSize);
+        _telecrystalBalanceIcon = new TelecrystalIcon(PayrollControls.BalanceIconSize);
+        _creditSalaryIcon = new CreditIcon(PayrollControls.CurrencyIconSize);
+        _telecrystalSalaryIcon = new TelecrystalIcon(PayrollControls.CurrencyIconSize);
+
         var header = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
             SeparationOverride = 8,
+            VerticalAlignment = VAlignment.Center,
         };
         header.AddChild(new Label
         {
@@ -93,6 +106,29 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         });
+        _bankBadge = new PanelContainer
+        {
+            Visible = false,
+            VerticalAlignment = VAlignment.Center,
+            PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = PayrollControls.AccentColor.WithAlpha(0.18f),
+                BorderColor = PayrollControls.AccentColor.WithAlpha(0.55f),
+                BorderThickness = new Thickness(1),
+                ContentMarginLeftOverride = 8,
+                ContentMarginRightOverride = 8,
+                ContentMarginTopOverride = 2,
+                ContentMarginBottomOverride = 2,
+            },
+        };
+        _bankBadgeLabel = new Label
+        {
+            Name = "BankBadge",
+            VerticalAlignment = VAlignment.Center,
+            Modulate = Color.FromHex("#d7cff0"),
+        };
+        _bankBadge.AddChild(_bankBadgeLabel);
+        header.AddChild(_bankBadge);
         var refresh = new Button
         {
             Text = Loc.GetString("payroll-refresh"),
@@ -103,86 +139,130 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         header.AddChild(refresh);
         AddChild(header);
 
+        var note = new RichTextLabel { HorizontalExpand = true };
+        note.SetMessage(Loc.GetString("payroll-bank-note"), PayrollControls.SubtitleColor);
+        AddChild(note);
+
         _message = new RichTextLabel { HorizontalExpand = true };
         AddChild(_message);
 
-        var creditsRow = new BoxContainer
+        var balanceCard = PayrollControls.Card();
+        var balanceBody = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 4,
+        };
+        balanceCard.AddChild(balanceBody);
+        balanceBody.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-balance-title"),
+            Modulate = PayrollControls.SubtitleColor,
+        });
+        var balanceRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 6,
+            SeparationOverride = 8,
             VerticalAlignment = VAlignment.Center,
         };
-        creditsRow.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-credits"),
-            Modulate = SubtitleColor,
-            VerticalAlignment = VAlignment.Center,
-        });
-        _creditsValue = new Label
-        {
-            Text = "?",
-            Modulate = ValueColor,
-            VerticalAlignment = VAlignment.Center,
-        };
-        creditsRow.AddChild(_creditsValue);
-        creditsRow.AddChild(new CreditIcon { VerticalAlignment = VAlignment.Center });
-        AddChild(creditsRow);
-
-        _telecrystalsRow = new BoxContainer
+        _balanceIconHost = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 6,
             VerticalAlignment = VAlignment.Center,
-            Visible = false,
         };
-        _telecrystalsRow.AddChild(new Label
+        balanceRow.AddChild(_balanceIconHost);
+        _balanceValue = new Label
         {
-            Text = Loc.GetString("payroll-telecrystals"),
-            Modulate = SubtitleColor,
-            VerticalAlignment = VAlignment.Center,
-        });
-        _telecrystalsValue = new Label
-        {
+            Name = "BalanceValue",
             Text = "?",
-            Modulate = ValueColor,
+            StyleClasses = { "LabelBig" },
+            Modulate = Color.White,
             VerticalAlignment = VAlignment.Center,
         };
-        _telecrystalsRow.AddChild(_telecrystalsValue);
-        AddChild(_telecrystalsRow);
+        balanceRow.AddChild(_balanceValue);
+        balanceBody.AddChild(balanceRow);
+        AddChild(balanceCard);
 
+        var salaryCard = PayrollControls.Card();
+        var salaryBody = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 4,
+        };
+        salaryCard.AddChild(salaryBody);
+        salaryBody.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-salary"),
+            Modulate = PayrollControls.SubtitleColor,
+        });
         var salaryRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             SeparationOverride = 6,
             VerticalAlignment = VAlignment.Center,
         };
-        salaryRow.AddChild(new Label
+        _salaryValue = new Label
         {
-            Text = Loc.GetString("payroll-salary"),
-            Modulate = SubtitleColor,
-            VerticalAlignment = VAlignment.Center,
-        });
-        _salaryAmount = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 4,
+            Name = "SalaryValue",
+            Text = "?",
+            Modulate = PayrollControls.ValueColor,
             VerticalAlignment = VAlignment.Center,
         };
-        salaryRow.AddChild(_salaryAmount);
-        AddChild(salaryRow);
-        _rateRow = new BoxContainer
+        salaryRow.AddChild(_salaryValue);
+        _salaryIconHost = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
+            VerticalAlignment = VAlignment.Center,
+        };
+        salaryRow.AddChild(_salaryIconHost);
+        salaryBody.AddChild(salaryRow);
+        _rateValue = new Label
+        {
+            Name = "RateValue",
+            Modulate = PayrollControls.SubtitleColor,
+            VerticalAlignment = VAlignment.Center,
+        };
+        salaryBody.AddChild(_rateValue);
+        _shiftRateValue = new Label
+        {
+            Name = "ShiftRateValue",
+            Modulate = PayrollControls.SubtitleColor,
+            VerticalAlignment = VAlignment.Center,
+            Visible = false,
+        };
+        salaryBody.AddChild(_shiftRateValue);
+        AddChild(salaryCard);
+
+        var actionsCard = PayrollControls.Card();
+        var actionsRoot = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
             SeparationOverride = 6,
-            VerticalAlignment = VAlignment.Center,
         };
-        AddChild(_rateRow);
-        var help = new RichTextLabel { HorizontalExpand = true };
-        help.SetMessage(Loc.GetString("payroll-bank-help"), SubtitleColor);
-        AddChild(help);
+        actionsCard.AddChild(actionsRoot);
+        actionsRoot.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-actions-title"),
+            Modulate = PayrollControls.SubtitleColor,
+        });
+        _actionsBody = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 6,
+        };
+        actionsRoot.AddChild(_actionsBody);
+        AddChild(actionsCard);
 
-        AddChild(PayrollControls.Divider());
-
+        // Station actions: credits only.
+        _creditsActions = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 6,
+        };
         var withdrawRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
@@ -195,17 +275,18 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         });
-        _creditsInput = CreateAmountInput(1, 1000, 100);
+        _creditsInput = CreateAmountInput(1, PayrollExchange.MaxCreditsWithdraw, 100);
         withdrawRow.AddChild(_creditsInput);
         _withdrawCredits = new Button
         {
+            Name = "WithdrawCreditsButton",
             Text = Loc.GetString("payroll-withdraw"),
             MinSize = new Vector2(96, 28),
             VerticalAlignment = VAlignment.Center,
         };
         _withdrawCredits.OnPressed += _ => OnWithdrawCredits();
         withdrawRow.AddChild(_withdrawCredits);
-        AddChild(withdrawRow);
+        _creditsActions.AddChild(withdrawRow);
 
         var depositRow = new BoxContainer
         {
@@ -221,18 +302,21 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         });
         _depositCredits = new Button
         {
+            Name = "DepositCreditsButton",
             Text = Loc.GetString("payroll-deposit"),
             MinSize = new Vector2(96, 28),
             VerticalAlignment = VAlignment.Center,
         };
         _depositCredits.OnPressed += _ => OnDepositCredits();
         depositRow.AddChild(_depositCredits);
-        AddChild(depositRow);
+        _creditsActions.AddChild(depositRow);
 
-        _telecrystalsWithdraw = new BoxContainer
+        // Taipan actions: telecrystals only.
+        _telecrystalActions = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
-            Visible = false,
+            HorizontalExpand = true,
+            SeparationOverride = 6,
         };
         var withdrawTcRow = new BoxContainer
         {
@@ -246,18 +330,25 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         });
-        _telecrystalsInput = CreateAmountInput(1, 5, 1);
-        withdrawTcRow.AddChild(_telecrystalsInput);
+        _telecrystalInput = CreateAmountInput(1, PayrollExchange.MaxTelecrystalsPerShift, 1);
+        withdrawTcRow.AddChild(_telecrystalInput);
         _withdrawTelecrystals = new Button
         {
+            Name = "WithdrawTelecrystalsButton",
             Text = Loc.GetString("payroll-withdraw-tc"),
             MinSize = new Vector2(96, 28),
             VerticalAlignment = VAlignment.Center,
         };
         _withdrawTelecrystals.OnPressed += _ => OnWithdrawTelecrystals();
         withdrawTcRow.AddChild(_withdrawTelecrystals);
-        _telecrystalsWithdraw.AddChild(withdrawTcRow);
-        AddChild(_telecrystalsWithdraw);
+        _telecrystalActions.AddChild(withdrawTcRow);
+        _tcLimit = new Label
+        {
+            Name = "TcLimit",
+            Modulate = PayrollControls.SubtitleColor,
+            HorizontalExpand = true,
+        };
+        _telecrystalActions.AddChild(_tcLimit);
 
         SetLoading();
     }
@@ -277,10 +368,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         // Credits < 0 means the server rejected the request: wipe everything on screen, keep Refresh.
         if (state.Credits < 0)
         {
-            _hasData = false;
-            _isTaipan = false;
-            _showTelecrystals = false;
-            UpdateData();
+            ResetData();
             ShowMessage(string.IsNullOrEmpty(state.Message)
                 ? Loc.GetString("payroll-unavailable")
                 : state.Message);
@@ -289,40 +377,32 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
 
         _hasData = true;
         _isTaipan = state.IsTaipan;
-        _showTelecrystals = state.IsTaipan || state.Telecrystals > 0;
-        _creditsValue.Text = state.Credits.ToString();
-        _telecrystalsValue.Text = Loc.GetString("payroll-tc-amount", ("amount", state.Telecrystals));
-        _salaryAmount.RemoveAllChildren();
-        if (_isTaipan)
-            _salaryAmount.AddChild(PayrollControls.TcAmount(state.Salary));
-        else
-            _salaryAmount.AddChild(PayrollControls.CreditAmount(state.Salary));
-        _rateRow.RemoveAllChildren();
-        if (_isTaipan)
-            _rateRow.AddChild(new Label
-            {
-                Text = Loc.GetString("payroll-tc-rate"),
-                Modulate = SubtitleColor,
-                VerticalAlignment = VAlignment.Center,
-            });
-        else
-        {
-            _rateRow.AddChild(new Label
-            {
-                Text = Loc.GetString("payroll-rate-label"),
-                Modulate = SubtitleColor,
-                VerticalAlignment = VAlignment.Center,
-            });
-            _rateRow.AddChild(PayrollControls.CreditAmount(state.HourlyRate));
-            _rateRow.AddChild(new Label
-            {
-                Text = Loc.GetString("payroll-rate-per-hour"),
-                Modulate = SubtitleColor,
-                VerticalAlignment = VAlignment.Center,
-            });
-        }
+        _tcRemaining = Math.Max(0, state.TcRemaining);
 
-        UpdateData();
+        _bankBadgeLabel.Text = _isTaipan
+            ? Loc.GetString("payroll-bank-taipan-badge")
+            : Loc.GetString("payroll-bank-station-badge");
+        _bankBadge.Visible = true;
+
+        _balanceIconHost.RemoveAllChildren();
+        _balanceIconHost.AddChild(_isTaipan ? _telecrystalBalanceIcon : _creditBalanceIcon);
+        _balanceValue.Text = (_isTaipan ? state.Telecrystals : state.Credits).ToString();
+
+        _salaryValue.Text = state.Salary.ToString();
+        _salaryIconHost.RemoveAllChildren();
+        _salaryIconHost.AddChild(_isTaipan ? _telecrystalSalaryIcon : _creditSalaryIcon);
+
+        _rateValue.Text = _isTaipan
+            ? Loc.GetString("payroll-tc-rate")
+            : Loc.GetString("payroll-bank-rate", ("rate", state.HourlyRate));
+        _shiftRateValue.Visible = !_isTaipan && state.ShiftRate != 100;
+        _shiftRateValue.Text = _shiftRateValue.Visible
+            ? Loc.GetString("payroll-bank-shift-rate", ("rate", state.ShiftRate))
+            : string.Empty;
+
+        _actionsBody.RemoveAllChildren();
+        _actionsBody.AddChild(_isTaipan ? _telecrystalActions : _creditsActions);
+        UpdateActions();
 
         if (string.IsNullOrEmpty(state.Message))
             HideMessage();
@@ -332,10 +412,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
 
     public void Clear()
     {
-        _hasData = false;
-        _isTaipan = false;
-        _showTelecrystals = false;
-        UpdateData();
+        ResetData();
         HideMessage();
     }
 
@@ -348,12 +425,12 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
 
     private void OnWithdrawCredits()
     {
-        if (!_hasData)
+        if (!_hasData || _isTaipan)
             return;
 
-        if (!TryReadAmount(_creditsInput, 1, 1000, out var amount))
+        if (!TryReadAmount(_creditsInput, 1, PayrollExchange.MaxCreditsWithdraw, out var amount))
         {
-            ShowMessage(Loc.GetString("payroll-amount-invalid"));
+            ShowMessage(Loc.GetString("payroll-amount-invalid", ("max", PayrollExchange.MaxCreditsWithdraw)));
             return;
         }
 
@@ -362,12 +439,19 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
 
     private void OnWithdrawTelecrystals()
     {
-        if (!_hasData || !_showTelecrystals)
+        if (!_hasData || !_isTaipan)
             return;
 
-        if (!TryReadAmount(_telecrystalsInput, 1, 5, out var amount))
+        if (!TryReadAmount(_telecrystalInput, 1, PayrollExchange.MaxTelecrystalsPerShift, out var amount))
         {
-            ShowMessage(Loc.GetString("payroll-tc-amount-invalid"));
+            ShowMessage(Loc.GetString("payroll-tc-amount-invalid", ("max", PayrollExchange.MaxTelecrystalsPerShift)));
+            return;
+        }
+
+        if (amount > _tcRemaining)
+        {
+            ShowMessage(Loc.GetString("payroll-tc-limit",
+                ("remaining", _tcRemaining), ("max", PayrollExchange.MaxTelecrystalsPerShift)));
             return;
         }
 
@@ -376,7 +460,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
 
     private void OnDepositCredits()
     {
-        if (!_hasData)
+        if (!_hasData || _isTaipan)
             return;
 
         _system.RequestAction(Pda, PayrollAction.DepositCredits);
@@ -384,44 +468,54 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
 
     private void SetLoading()
     {
-        _hasData = false;
-        _isTaipan = false;
-        _showTelecrystals = false;
-        UpdateData();
+        ResetData();
         _message.Visible = true;
-        _message.SetMessage(Loc.GetString("payroll-loading"), SubtitleColor);
+        _message.SetMessage(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
     }
 
-    private void UpdateData()
+    private void ResetData()
     {
-        if (!_hasData)
-        {
-            _creditsValue.Text = "?";
-            _telecrystalsValue.Text = "?";
-            _salaryAmount.RemoveAllChildren();
-            _rateRow.RemoveAllChildren();
-            _salaryAmount.AddChild(new Label
-            {
-                Text = "?",
-                Modulate = ValueColor,
-                VerticalAlignment = VAlignment.Center,
-            });
-        }
+        _hasData = false;
+        _isTaipan = false;
+        _tcRemaining = 0;
+        _bankBadge.Visible = false;
+        _bankBadgeLabel.Text = string.Empty;
+        _balanceIconHost.RemoveAllChildren();
+        _balanceValue.Text = "?";
+        _salaryValue.Text = "?";
+        _salaryIconHost.RemoveAllChildren();
+        _rateValue.Text = string.Empty;
+        _shiftRateValue.Text = string.Empty;
+        _shiftRateValue.Visible = false;
+        _actionsBody.RemoveAllChildren();
+        _tcLimit.Text = string.Empty;
+        UpdateActions();
+    }
 
-        _rateRow.Visible = _hasData;
-        _telecrystalsRow.Visible = _hasData && _showTelecrystals;
-        _telecrystalsWithdraw.Visible = _hasData && _showTelecrystals;
-        _withdrawCredits.Disabled = !_hasData;
-        _depositCredits.Disabled = !_hasData;
-        _withdrawTelecrystals.Disabled = !_hasData || !_showTelecrystals;
-        SetInputEnabled(_creditsInput, _hasData);
-        SetInputEnabled(_telecrystalsInput, _hasData && _showTelecrystals);
+    private void UpdateActions()
+    {
+        _withdrawCredits.Disabled = !_hasData || _isTaipan;
+        _depositCredits.Disabled = !_hasData || _isTaipan;
+        SetInputEnabled(_creditsInput, _hasData && !_isTaipan);
+
+        var canWithdrawTc = _hasData && _isTaipan && _tcRemaining > 0;
+        _withdrawTelecrystals.Disabled = !canWithdrawTc;
+        SetInputEnabled(_telecrystalInput, canWithdrawTc);
+        if (_isTaipan)
+        {
+            _tcLimit.Text = Loc.GetString("payroll-tc-limit",
+                ("remaining", _tcRemaining), ("max", PayrollExchange.MaxTelecrystalsPerShift));
+        }
+        else
+        {
+            _tcLimit.Text = string.Empty;
+        }
     }
 
     private void ShowMessage(string text)
     {
         _message.Visible = true;
-        _message.SetMessage(text, MessageColor);
+        _message.SetMessage(text, PayrollControls.MessageColor);
     }
 
     private void HideMessage()

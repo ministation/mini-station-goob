@@ -15,6 +15,8 @@ namespace Content.Client._Mini.Payroll;
 public sealed class CreditTag : IMarkupTagHandler
 {
     public const string TagName = "credit";
+    // Compact inline icon: keep cargo, PTL and round-end lines close to normal text height.
+    private const float InlineIconSize = 20f;
 
     public string Name => TagName;
 
@@ -26,7 +28,7 @@ public sealed class CreditTag : IMarkupTagHandler
             return false;
         }
 
-        control = new CreditIcon();
+        control = new CreditIcon(InlineIconSize);
         return true;
     }
 }

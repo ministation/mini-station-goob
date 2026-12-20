@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client._Mini.Payroll;
 using Content.Client._Mini.Payroll.UI;
 using Content.Server.CartridgeLoader;
 using Content.Server.Station.Systems;
@@ -18,6 +19,7 @@ using NUnit.Framework;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -34,6 +36,12 @@ public sealed class PayrollPdaTest
         static IEnumerable<Control> Descendants(Control root) =>
             root.Children.SelectMany(child => Descendants(child).Prepend(child));
 
+        static void Measure(Control control, Vector2 size)
+        {
+            control.Measure(size);
+            control.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+        }
+
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var client = pair.Client;
         await client.WaitAssertion(() =>
@@ -42,23 +50,98 @@ public sealed class PayrollPdaTest
             using var bank = new PayrollBankView(system, NetEntity.Invalid);
             using var management = new PayrollManagementView(system, NetEntity.Invalid);
             using var balances = new PayrollBalancesWidget(system);
-            foreach (var view in new IPayrollView[] { bank, management, balances })
-            {
-                var control = (Control) view;
-                var children = Descendants(control);
-                var size = view == balances ? new Vector2(960, 120) : new Vector2(500, 300);
-                view.ApplyState(new PayrollStateEvent(view.Pda, view.View, 12345, 2, 1, true, 75, 1,
-                    [new PayrollEmployee(1, "Alexandra Longsurname", "Engineer", 125, false)], ""));
-                control.Measure(size);
-                control.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
-                if (view == management)
-                    Assert.That(children.OfType<OptionButton>().Single().SelectedId, Is.EqualTo(125));
-                else
-                    Assert.That(children.OfType<Label>().Any(l => l.Text == "12345"), Is.True);
-                view.Clear();
-                Assert.That(children.OfType<Label>().Any(l => l.Text == "12345"), Is.False);
-                Assert.That(children.OfType<OptionButton>(), Is.Empty);
-            }
+
+            // Station bank: credits only.
+            var bankChildren = Descendants(bank);
+            bank.ApplyState(new PayrollStateEvent(NetEntity.Invalid, PayrollAction.Bank,
+                12345, 0, 1500, false, 100, 1, [], "", 400, 0, 0));
+            Measure(bank, new Vector2(500, 500));
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Text == "12345"), Is.True,
+                "баланс станции должен показывать кредиты");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankBadge" &&
+                l.Text == Loc.GetString("payroll-bank-station-badge")), Is.True,
+                "у станционного банка должен быть бейдж банка станции");
+            Assert.That(bankChildren.OfType<CreditIcon>(), Is.Not.Empty,
+                "в банке станции должна быть иконка кредита");
+            Assert.That(bankChildren.OfType<TelecrystalIcon>(), Is.Empty,
+                "в банке станции не должно быть ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l =>
+                l.Text == Loc.GetString("payroll-withdraw-telecrystals")), Is.False,
+                "в банке станции не должно быть снятия ТК");
+            bank.Clear();
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Text == "12345"), Is.False,
+                "очистка должна убрать баланс");
+            Assert.That(bankChildren.OfType<CreditIcon>(), Is.Empty,
+                "очистка должна убрать иконки валюты");
+
+            // Taipan bank: telecrystals only.
+            bank.ApplyState(new PayrollStateEvent(NetEntity.Invalid, PayrollAction.Bank,
+                0, 7, 3, true, 100, 2, [], "", 0, 0, 2));
+            Measure(bank, new Vector2(500, 500));
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BalanceValue" && l.Text == "7"),
+                Is.True, "баланс Тайпана должен показывать ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankBadge" &&
+                l.Text == Loc.GetString("payroll-bank-taipan-badge")), Is.True,
+                "у банка Тайпана должен быть бейдж ТК");
+            Assert.That(bankChildren.OfType<TelecrystalIcon>(), Is.Not.Empty,
+                "в банке Тайпана должна быть иконка ТК");
+            Assert.That(bankChildren.OfType<CreditIcon>(), Is.Empty,
+                "в банке Тайпана не должно быть кредитов");
+            Assert.That(bankChildren.OfType<Label>().Any(l =>
+                l.Text == Loc.GetString("payroll-withdraw-credits")), Is.False,
+                "в банке Тайпана не должно быть снятия кредитов");
+            Assert.That(bankChildren.OfType<Label>().Any(l =>
+                l.Text == Loc.GetString("payroll-deposit-credits")), Is.False,
+                "в банке Тайпана не должно быть внесения наличных");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "TcLimit" &&
+                l.Text == Loc.GetString("payroll-tc-limit",
+                    ("remaining", 2), ("max", PayrollExchange.MaxTelecrystalsPerShift))), Is.True,
+                "в банке Тайпана должен быть остаток лимита ТК");
+            bank.Clear();
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Text == "7"), Is.False,
+                "очистка должна убрать баланс ТК");
+            Assert.That(bankChildren.OfType<TelecrystalIcon>(), Is.Empty,
+                "очистка должна убрать иконку ТК");
+
+            // Management: job icon, base and effective rate, counter, dismiss option.
+            var managementChildren = Descendants(management);
+            management.ApplyState(new PayrollStateEvent(
+                NetEntity.Invalid, PayrollAction.Management, 0, 0, 0, false, 100, 3,
+                [new PayrollEmployee(1, "Alexandra Longsurname", "Engineer", 75, false, "JobIconStationEngineer", 400)],
+                ""));
+            Measure(management, new Vector2(500, 500));
+            Assert.That(managementChildren.OfType<OptionButton>().Single().SelectedId, Is.EqualTo(75));
+            Assert.That(managementChildren.OfType<TextureRect>().Count(t => t.Name == "JobIcon"),
+                Is.EqualTo(1), "в строке сотрудника должна быть иконка должности");
+            Assert.That(managementChildren.OfType<Label>().Any(l =>
+                l.Text == Loc.GetString("payroll-rate-effective", ("base", 400), ("final", 300))), Is.True,
+                "должна показываться базовая и итоговая ставка");
+            Assert.That(managementChildren.OfType<Label>().Any(l =>
+                l.Text == Loc.GetString("payroll-employees-count", ("count", 1))), Is.True,
+                "должен быть счётчик сотрудников");
+            management.Clear();
+            Assert.That(managementChildren.OfType<OptionButton>(), Is.Empty);
+            Assert.That(managementChildren.OfType<TextureRect>().Any(t => t.Name == "JobIcon"), Is.False,
+                "очистка должна убрать иконки должностей");
+            Assert.That(managementChildren.OfType<Label>().Any(l => l.Text.Contains("400")), Is.False,
+                "очистка должна убрать ставки");
+
+            // Shop bank widget: balances and exchange blocks.
+            var balancesChildren = Descendants(balances);
+            balances.ApplyState(new PayrollStateEvent(NetEntity.Invalid, PayrollAction.Shop,
+                12345, 42, 0, false, 0, 0, [], "", 0, 7, 0));
+            Measure(balances, new Vector2(960, 480));
+            Assert.That(balancesChildren.OfType<Label>().Any(l => l.Name == "CreditsBalance" && l.Text == "12345"),
+                Is.True, "карточка кредитов должна показывать баланс");
+            Assert.That(balancesChildren.OfType<Label>().Any(l => l.Name == "TelecrystalsBalance" && l.Text == "42"),
+                Is.True, "карточка ТК должна показывать баланс");
+            Assert.That(balancesChildren.OfType<Label>().Any(l => l.Name == "CoinsBalance" && l.Text == "7"),
+                Is.True, "карточка монеток должна показывать баланс");
+            Assert.That(balancesChildren.OfType<CreditIcon>(), Is.Not.Empty);
+            Assert.That(balancesChildren.OfType<TelecrystalIcon>(), Is.Not.Empty);
+            balances.Clear();
+            Assert.That(balancesChildren.OfType<Label>().Any(l => l.Text == "12345"), Is.False);
+            Assert.That(balancesChildren.OfType<Label>().Any(l => l.Name == "CreditsBalance" && l.Text == "?"), Is.True);
         });
         await pair.CleanReturnAsync();
     }

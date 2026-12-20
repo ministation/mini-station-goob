@@ -52,17 +52,25 @@ public sealed class ShopWindow : DefaultWindow
         };
         Contents.AddChild(root);
 
+        // The single account balance lives in the Bank tab; never duplicate it in the ghost shop header.
+        ghostWindow.BalanceBox.Visible = false;
+
         if (payroll != null)
         {
             _balances = new PayrollBalancesWidget(payroll);
-            ghostWindow.BalanceBox.Visible = false;
-            root.AddChild(_balances);
+            _balances.HorizontalExpand = true;
+            _balances.VerticalExpand = true;
         }
 
         root.AddChild(_tabs);
 
         AddTab(ghostWindow, "shop-tab-ghosts");
         AddTab(petWindow, "shop-tab-pets");
+        if (_balances != null)
+        {
+            _tabs.AddChild(_balances);
+            TabContainer.SetTabTitle(_balances, Loc.GetString("shop-tab-bank"));
+        }
 
         OnOpen += () => _balances?.Activate();
         OnClose += () =>

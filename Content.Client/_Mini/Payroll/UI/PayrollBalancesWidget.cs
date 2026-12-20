@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Client._Mini.AntagTokens;
+using Content.Client._Mini.Payroll;
 using Content.Client.Resources;
 using Content.Shared._Mini.Payroll;
 using Robust.Client.Graphics;
@@ -14,16 +15,13 @@ using static Robust.Client.UserInterface.Controls.BoxContainer;
 namespace Content.Client._Mini.Payroll.UI;
 
 /// <summary>
-/// Personal balances widget for the lobby shop: credits, telecrystals and coins.
+/// Bank tab of the lobby shop: account balances, coin exchange and refresh.
 /// Requested only on open and by the Refresh button, never bound to shop state events.
 /// </summary>
 public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
 {
     private const string CoinIconPath = "/Textures/_Mini/Interface/Coin.png";
-
-    private static readonly Color SubtitleColor = Color.FromHex("#8b949e");
-    private static readonly Color MessageColor = Color.FromHex("#f0883e");
-    private static readonly Color ValueColor = Color.FromHex("#c9d1d9");
+    private static readonly Color PageBackgroundColor = Color.FromHex("#0e0c14");
 
     private readonly PayrollUiSystem _system;
     private readonly AntagTokenUiSystem _tokens = IoCManager.Resolve<IEntityManager>().System<AntagTokenUiSystem>();
@@ -44,117 +42,54 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
     public PayrollBalancesWidget(PayrollUiSystem system)
     {
         _system = system;
+        HorizontalExpand = true;
+        VerticalExpand = true;
         PanelOverride = new StyleBoxFlat
         {
-            BackgroundColor = Color.FromHex("#1a1622"),
-            BorderColor = Color.FromHex("#8c7da8").WithAlpha(0.25f),
-            BorderThickness = new Thickness(1),
-            ContentMarginLeftOverride = 12,
-            ContentMarginRightOverride = 12,
-            ContentMarginTopOverride = 8,
-            ContentMarginBottomOverride = 8,
+            BackgroundColor = PageBackgroundColor,
+            ContentMarginLeftOverride = 16,
+            ContentMarginRightOverride = 16,
+            ContentMarginTopOverride = 12,
+            ContentMarginBottomOverride = 12,
         };
+
+        var scroll = new ScrollContainer
+        {
+            HorizontalExpand = true,
+            VerticalExpand = true,
+            HScrollEnabled = false,
+        };
+        AddChild(scroll);
 
         var root = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
-            SeparationOverride = 4,
+            SeparationOverride = 10,
         };
-        AddChild(root);
+        scroll.AddChild(root);
 
-        var row = new BoxContainer
+        var header = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
             SeparationOverride = 12,
             VerticalAlignment = VAlignment.Center,
         };
-        root.AddChild(row);
-
-        row.AddChild(new Label
+        root.AddChild(header);
+        header.AddChild(new Label
         {
             Text = Loc.GetString("payroll-balances-header"),
-            StyleClasses = { "LabelHeading" },
+            StyleClasses = { "LabelBig" },
             VerticalAlignment = VAlignment.Center,
         });
-
-        var creditsRow = new BoxContainer
+        header.AddChild(new Label
         {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 6,
-            VerticalAlignment = VAlignment.Center,
-        };
-        creditsRow.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-credits"),
-            Modulate = SubtitleColor,
+            Text = Loc.GetString("payroll-balances-note"),
+            Modulate = PayrollControls.SubtitleColor,
+            HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         });
-        _credits = new Label
-        {
-            Text = "?",
-            Modulate = ValueColor,
-            VerticalAlignment = VAlignment.Center,
-        };
-        creditsRow.AddChild(_credits);
-        creditsRow.AddChild(new CreditIcon { VerticalAlignment = VAlignment.Center });
-        row.AddChild(creditsRow);
-
-        var tcRow = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 6,
-            VerticalAlignment = VAlignment.Center,
-        };
-        tcRow.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-telecrystals"),
-            Modulate = SubtitleColor,
-            VerticalAlignment = VAlignment.Center,
-        });
-        _telecrystals = new Label
-        {
-            Text = "?",
-            Modulate = ValueColor,
-            VerticalAlignment = VAlignment.Center,
-        };
-        tcRow.AddChild(_telecrystals);
-        row.AddChild(tcRow);
-
-        var coinsRow = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 6,
-            VerticalAlignment = VAlignment.Center,
-        };
-        coinsRow.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-coins"),
-            Modulate = SubtitleColor,
-            VerticalAlignment = VAlignment.Center,
-        });
-        _coins = new Label
-        {
-            Text = "?",
-            Modulate = ValueColor,
-            VerticalAlignment = VAlignment.Center,
-        };
-        coinsRow.AddChild(_coins);
-        coinsRow.AddChild(new TextureRect
-        {
-            Texture = IoCManager.Resolve<IResourceCache>().GetTexture(CoinIconPath),
-            SetWidth = 16,
-            SetHeight = 16,
-            MaxSize = new Vector2(16, 16),
-            Stretch = TextureRect.StretchMode.KeepAspectCentered,
-            VerticalAlignment = VAlignment.Center,
-            MouseFilter = Control.MouseFilterMode.Pass,
-        });
-        row.AddChild(coinsRow);
-
-        row.AddChild(new Control { HorizontalExpand = true });
-
         var refresh = new Button
         {
             Text = Loc.GetString("payroll-refresh"),
@@ -162,61 +97,82 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
             VerticalAlignment = VAlignment.Center,
         };
         refresh.OnPressed += _ => OnRefresh();
-        row.AddChild(refresh);
+        header.AddChild(refresh);
+
+        _message = new RichTextLabel { HorizontalExpand = true };
+        root.AddChild(_message);
+
+        var balancesRow = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
+            SeparationOverride = 10,
+        };
+        root.AddChild(balancesRow);
+
+        var creditsCard = CreateBalanceCard(Loc.GetString("payroll-credits"),
+            new CreditIcon(PayrollControls.CurrencyIconSize));
+        _credits = creditsCard.Value;
+        _credits.Name = "CreditsBalance";
+        balancesRow.AddChild(creditsCard.Card);
+
+        var telecrystalsCard = CreateBalanceCard(Loc.GetString("payroll-telecrystals"),
+            new TelecrystalIcon(PayrollControls.CurrencyIconSize));
+        _telecrystals = telecrystalsCard.Value;
+        _telecrystals.Name = "TelecrystalsBalance";
+        balancesRow.AddChild(telecrystalsCard.Card);
+
+        var coinsCard = CreateBalanceCard(Loc.GetString("payroll-coins"), new TextureRect
+        {
+            Texture = IoCManager.Resolve<IResourceCache>().GetTexture(CoinIconPath),
+            SetWidth = PayrollControls.CurrencyIconSize,
+            SetHeight = PayrollControls.CurrencyIconSize,
+            MaxSize = new Vector2(PayrollControls.CurrencyIconSize, PayrollControls.CurrencyIconSize),
+            Stretch = TextureRect.StretchMode.KeepAspectCentered,
+            VerticalAlignment = VAlignment.Center,
+            MouseFilter = MouseFilterMode.Pass,
+        });
+        _coins = coinsCard.Value;
+        _coins.Name = "CoinsBalance";
+        balancesRow.AddChild(coinsCard.Card);
 
         var exchangeRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
-            SeparationOverride = 8,
-            VerticalAlignment = VAlignment.Center,
+            SeparationOverride = 10,
         };
-        exchangeRow.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-credits"),
-            Modulate = SubtitleColor,
-            VerticalAlignment = VAlignment.Center,
-        });
-        _creditsInput = CreateExchangeInput(PayrollExchange.MinCredits, PayrollExchange.MaxCredits, 1000, PayrollExchange.CreditsPerCoin);
-        exchangeRow.AddChild(_creditsInput);
-        _buyCredits = new Button
-        {
-            Text = Loc.GetString("payroll-exchange-buy"),
-            MinSize = new Vector2(80, 28),
-            VerticalAlignment = VAlignment.Center,
-            ToolTip = Loc.GetString("payroll-exchange-credits-tooltip"),
-        };
+        root.AddChild(exchangeRow);
+
+        var creditsExchange = CreateExchangeBlock(
+            Loc.GetString("payroll-exchange-credits-title"),
+            Loc.GetString("payroll-exchange-credits-rate"),
+            Loc.GetString("payroll-exchange-credits-tooltip"),
+            PayrollExchange.MinCredits, PayrollExchange.MaxCredits, 1000, PayrollExchange.CreditsPerCoin);
+        _creditsInput = creditsExchange.Input;
+        _creditsInput.Name = "ExchangeCreditsInput";
+        _buyCredits = creditsExchange.Buy;
+        _buyCredits.Name = "ExchangeCreditsButton";
         _buyCredits.OnPressed += _ => OnBuyCredits();
-        exchangeRow.AddChild(_buyCredits);
+        exchangeRow.AddChild(creditsExchange.Card);
 
-        exchangeRow.AddChild(new Control { MinSize = new Vector2(16, 0) });
-
-        exchangeRow.AddChild(new Label
-        {
-            Text = Loc.GetString("payroll-exchange-tc"),
-            Modulate = SubtitleColor,
-            VerticalAlignment = VAlignment.Center,
-        });
-        _tcInput = CreateExchangeInput(1, PayrollExchange.MaxTelecrystals, 1, 1);
-        exchangeRow.AddChild(_tcInput);
-        _buyTc = new Button
-        {
-            Text = Loc.GetString("payroll-exchange-buy"),
-            MinSize = new Vector2(80, 28),
-            VerticalAlignment = VAlignment.Center,
-            ToolTip = Loc.GetString("payroll-exchange-tc-tooltip"),
-        };
+        var telecrystalsExchange = CreateExchangeBlock(
+            Loc.GetString("payroll-exchange-tc-title"),
+            Loc.GetString("payroll-exchange-tc-rate"),
+            Loc.GetString("payroll-exchange-tc-tooltip"),
+            1, PayrollExchange.MaxTelecrystals, 1, 1);
+        _tcInput = telecrystalsExchange.Input;
+        _tcInput.Name = "ExchangeTcInput";
+        _buyTc = telecrystalsExchange.Buy;
+        _buyTc.Name = "ExchangeTcButton";
         _buyTc.OnPressed += _ => OnBuyTelecrystals();
+        exchangeRow.AddChild(telecrystalsExchange.Card);
+
         _creditsInput.ValueChanged += _ => UpdatePrices();
         _tcInput.ValueChanged += _ => UpdatePrices();
         _creditsInput.LineEditControl.OnTextChanged += _ => UpdatePrices();
         _tcInput.LineEditControl.OnTextChanged += _ => UpdatePrices();
         UpdatePrices();
-        exchangeRow.AddChild(_buyTc);
-        root.AddChild(exchangeRow);
-
-        _message = new RichTextLabel { HorizontalExpand = true, Visible = false };
-        root.AddChild(_message);
 
         Clear();
     }
@@ -264,7 +220,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
 
         _hasData = true;
         _credits.Text = state.Credits.ToString();
-        _telecrystals.Text = Loc.GetString("payroll-tc-amount", ("amount", state.Telecrystals));
+        _telecrystals.Text = state.Telecrystals.ToString();
         _coins.Text = state.Coins.ToString();
         UpdateExchangeEnabled();
 
@@ -359,6 +315,82 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
         _buyTc.Disabled = !_hasData;
     }
 
+    private static (PanelContainer Card, Label Value) CreateBalanceCard(string title, Control icon)
+    {
+        var card = PayrollControls.Card(12f);
+        var body = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 4,
+        };
+        card.AddChild(body);
+        body.AddChild(new Label
+        {
+            Text = title,
+            Modulate = PayrollControls.SubtitleColor,
+        });
+        var row = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            SeparationOverride = 6,
+            VerticalAlignment = VAlignment.Center,
+        };
+        var value = new Label
+        {
+            Text = "?",
+            StyleClasses = { "LabelBig" },
+            Modulate = Color.White,
+            VerticalAlignment = VAlignment.Center,
+        };
+        row.AddChild(value);
+        row.AddChild(icon);
+        body.AddChild(row);
+        return (card, value);
+    }
+
+    private static (PanelContainer Card, SpinBox Input, Button Buy) CreateExchangeBlock(
+        string title, string rate, string tooltip, int min, int max, int initial, int step)
+    {
+        var card = PayrollControls.Card(12f);
+        var body = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 4,
+        };
+        card.AddChild(body);
+        body.AddChild(new Label
+        {
+            Text = title,
+            StyleClasses = { "LabelHeading" },
+        });
+        body.AddChild(new Label
+        {
+            Text = rate,
+            Modulate = PayrollControls.SubtitleColor,
+        });
+        var row = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
+            SeparationOverride = 8,
+            VerticalAlignment = VAlignment.Center,
+        };
+        var input = CreateExchangeInput(min, max, initial, step);
+        row.AddChild(input);
+        var buy = new Button
+        {
+            Text = Loc.GetString("payroll-exchange-buy"),
+            MinSize = new Vector2(160, 28),
+            VerticalAlignment = VAlignment.Center,
+            ToolTip = tooltip,
+        };
+        row.AddChild(buy);
+        body.AddChild(row);
+        return (card, input, buy);
+    }
+
     private static SpinBox CreateExchangeInput(int min, int max, int initial, int step)
     {
         var input = new SpinBox
@@ -378,13 +410,13 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
     private void ShowLoading()
     {
         _message.Visible = true;
-        _message.SetMessage(Loc.GetString("payroll-loading"), SubtitleColor);
+        _message.SetMessage(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
     }
 
     private void ShowMessage(string text)
     {
         _message.Visible = true;
-        _message.SetMessage(text, MessageColor);
+        _message.SetMessage(text, PayrollControls.MessageColor);
     }
 
     private void HideMessage()

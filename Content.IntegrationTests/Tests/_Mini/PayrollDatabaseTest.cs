@@ -145,6 +145,46 @@ public sealed class PayrollDatabaseTest
         }
     }
 
+    [Test]
+    public async Task PayrollWalletsAreIndependentPerPlayer()
+    {
+        var (db, path) = CreateFileDb();
+        ServerDbSqlite reopened = null;
+        try
+        {
+            var station = Guid.NewGuid();
+            var taipan = Guid.NewGuid();
+            var bystander = Guid.NewGuid();
+
+            AssertBalance(await db.ChangePayrollBalance(station, false, 150), 250, 0);
+            AssertBalance(await db.ChangePayrollBalance(taipan, true, 3), 100, 3);
+            AssertBalance(await db.ChangePayrollBalance(bystander, false, 25), 125, 0);
+
+            // Operations on one player's wallet leave the other players' rows untouched.
+            AssertBalance(await db.ChangePayrollBalance(station, false, -50), 200, 0);
+            AssertBalance(await db.ChangePayrollBalance(station, true, 0), 200, 0);
+            AssertBalance(await db.ChangePayrollBalance(taipan, false, 0), 100, 3);
+            AssertBalance(await db.ChangePayrollBalance(taipan, true, 0), 100, 3);
+            AssertBalance(await db.ChangePayrollBalance(bystander, false, 0), 125, 0);
+
+            db.Shutdown();
+            SqliteConnection.ClearAllPools();
+
+            // Wallets are stored per player id and survive opening the database again.
+            reopened = CreateFileDb(path).Db;
+            AssertBalance(await reopened.ChangePayrollBalance(station, false, 0), 200, 0);
+            AssertBalance(await reopened.ChangePayrollBalance(taipan, true, 0), 100, 3);
+            AssertBalance(await reopened.ChangePayrollBalance(bystander, false, 0), 125, 0);
+        }
+        finally
+        {
+            db.Shutdown();
+            reopened?.Shutdown();
+            SqliteConnection.ClearAllPools();
+            TryDelete(path);
+        }
+    }
+
     private static ServerDbSqlite CreateInMemoryDb(out SqliteConnection connection)
     {
         var logManager = new LogManager();
@@ -163,7 +203,7 @@ public sealed class PayrollDatabaseTest
         return new ServerDbSqlite(() => options, true, cfg, true, logManager.GetSawmill("db.ops"));
     }
 
-    private static (ServerDbSqlite Db, string Path) CreateFileDb()
+    private static (ServerDbSqlite Db, string Path) CreateFileDb(string path = null)
     {
         var logManager = new LogManager();
         var cfg = MockInterfaces.MakeConfigurationManager(
@@ -173,13 +213,13 @@ public sealed class PayrollDatabaseTest
         cfg.SetCVar(CCVars.DatabaseSqliteConcurrency, 3);
         cfg.SetCVar(CCVars.DatabaseSqliteDelay, 0);
 
-        var path = Path.Combine(Path.GetTempPath(), $"payroll-db-{Guid.NewGuid():N}.db");
+        var dbPath = path ?? Path.Combine(Path.GetTempPath(), $"payroll-db-{Guid.NewGuid():N}.db");
         var builder = new DbContextOptionsBuilder<SqliteServerDbContext>();
-        builder.UseSqlite($"Data Source={path}");
+        builder.UseSqlite($"Data Source={dbPath}");
         var options = builder.Options;
 
         var db = new ServerDbSqlite(() => options, false, cfg, false, logManager.GetSawmill("db.ops"));
-        return (db, path);
+        return (db, dbPath);
     }
 
     private static void AssertBalance((int Credits, int Telecrystals)? actual, int credits, int telecrystals)

@@ -90,4 +90,66 @@ public sealed class PayrollRulesTest
             Assert.That(PayrollExchange.TryTelecrystalsCost(PayrollExchange.MaxTelecrystals + 1, out _), Is.False);
         });
     }
+
+    [Test]
+    public void BankActionsMatchJobSide()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PayrollExchange.IsTypanJob("TypanCommander"), Is.True);
+            Assert.That(PayrollExchange.IsTypanJob("TypanTechnician"), Is.True);
+            Assert.That(PayrollExchange.IsTypanJob("CargoTechnician"), Is.False);
+            Assert.That(PayrollExchange.IsTypanJob("OperatorCentcom"), Is.False);
+            Assert.That(PayrollExchange.IsTypanJob(""), Is.False);
+
+            // Station roles use only the credit bank.
+            Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.WithdrawCredits), Is.True);
+            Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.DepositCredits), Is.True);
+            Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.WithdrawTelecrystals), Is.False);
+
+            // Taipan roles use only the telecrystal bank.
+            Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.WithdrawCredits), Is.False);
+            Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.DepositCredits), Is.False);
+            Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.WithdrawTelecrystals), Is.True);
+
+            // Opening views and non-bank actions are not tied to the bank side.
+            foreach (var action in new[]
+                     {
+                         PayrollAction.Shop, PayrollAction.Bank, PayrollAction.Management,
+                         PayrollAction.ExchangeCredits, PayrollAction.ExchangeTelecrystals,
+                         PayrollAction.SetRate, PayrollAction.SetShiftRate, PayrollAction.Dismiss,
+                     })
+            {
+                Assert.That(PayrollExchange.IsBankActionAllowed(false, action), Is.True, $"station {action}");
+                Assert.That(PayrollExchange.IsBankActionAllowed(true, action), Is.True, $"taipan {action}");
+            }
+        });
+    }
+
+    [Test]
+    public void WithdrawLimitsStayWithinBankRules()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.EqualTo(1000));
+            Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.EqualTo(5));
+            Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.InRange(1, PayrollExchange.MaxCredits));
+            Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.InRange(1, PayrollExchange.MaxTelecrystals));
+
+            // Station jobs have a credit rate; Taipan jobs are paid in TC and have no credit rate.
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(350));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(200));
+            foreach (var job in new[] { "TypanCommander", "TypanTechnician" })
+            {
+                Assert.That(PayrollExchange.IsTypanJob(job), Is.True, job);
+                Assert.That(PayrollJobGrades.GetHourlyRate(job), Is.Zero, job);
+            }
+
+            // The bank state contract carries the job icon and base rate for management windows.
+            var employee = new PayrollEmployee(7, "Alexandra Longsurname", "CargoTechnician", 125, false,
+                "JobIconCargoTechnician", 350);
+            Assert.That(employee.JobIcon, Is.EqualTo("JobIconCargoTechnician"));
+            Assert.That(employee.HourlyRate, Is.EqualTo(350));
+        });
+    }
 }

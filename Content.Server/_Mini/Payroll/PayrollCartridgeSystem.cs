@@ -27,6 +27,8 @@ public sealed class PayrollCartridgeSystem : EntitySystem
             TryInstall<PayrollManagementCartridgeComponent>(pda, loader, ManagementProgram);
     }
 
+    public bool HasBank(EntityUid pda) => _loader.HasProgram<PayrollBankCartridgeComponent>(pda);
+
     private void TryInstall<T>(EntityUid pda, CartridgeLoaderComponent loader, string prototype) where T : IComponent
     {
         if (_loader.HasProgram<T>(pda, loader: loader))

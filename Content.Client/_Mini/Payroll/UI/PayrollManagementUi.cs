@@ -4,10 +4,13 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._Mini.Payroll;
 using Content.Client.UserInterface.Fragments;
+using Content.Shared.StatusIcon;
 using Content.Shared._Mini.Payroll;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Prototypes;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
 
 namespace Content.Client._Mini.Payroll.UI;
@@ -41,17 +44,17 @@ public sealed partial class PayrollManagementUi : UIFragment
 
 public sealed class PayrollManagementView : BoxContainer, IPayrollView
 {
-    private static readonly Color SubtitleColor = Color.FromHex("#8b949e");
-    private static readonly Color MessageColor = Color.FromHex("#f0883e");
-    private static readonly Color ValueColor = Color.FromHex("#c9d1d9");
     private static readonly int[] RateOptions = [50, 75, 100, 125, 150];
     private static readonly int[] ShiftRateOptions = [50, 75, 100];
 
     private readonly PayrollUiSystem _system;
+    private readonly IPrototypeManager _prototypes;
+    private readonly SpriteSystem _sprites;
     private readonly Label _shiftRateValue;
     private readonly List<(int Rate, Button Button)> _shiftButtons = new();
     private readonly RichTextLabel _message;
     private readonly BoxContainer _employees;
+    private readonly Label _employeesHeader;
     private readonly PanelContainer _confirmPanel;
     private readonly RichTextLabel _confirmLabel;
 
@@ -69,6 +72,8 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
     {
         _system = system;
         Pda = pda;
+        _prototypes = IoCManager.Resolve<IPrototypeManager>();
+        _sprites = IoCManager.Resolve<IEntityManager>().System<SpriteSystem>();
 
         Orientation = LayoutOrientation.Vertical;
         HorizontalExpand = true;
@@ -104,16 +109,17 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
 
         _confirmPanel = new PanelContainer
         {
+            Name = "ConfirmPanel",
             Visible = false,
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = Color.FromHex("#2a2118"),
-                BorderColor = MessageColor,
+                BorderColor = PayrollControls.MessageColor,
                 BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 8,
-                ContentMarginRightOverride = 8,
-                ContentMarginTopOverride = 6,
-                ContentMarginBottomOverride = 6,
+                ContentMarginLeftOverride = 10,
+                ContentMarginRightOverride = 10,
+                ContentMarginTopOverride = 8,
+                ContentMarginBottomOverride = 8,
             },
         };
         var confirmation = new BoxContainer
@@ -121,7 +127,16 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             Orientation = LayoutOrientation.Vertical,
             SeparationOverride = 6,
         };
-        _confirmLabel = new RichTextLabel { HorizontalExpand = true };
+        confirmation.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-confirm-title"),
+            StyleClasses = { "LabelHeading" },
+        });
+        _confirmLabel = new RichTextLabel
+        {
+            Name = "ConfirmLabel",
+            HorizontalExpand = true,
+        };
         confirmation.AddChild(_confirmLabel);
         var confirmRow = new BoxContainer
         {
@@ -131,6 +146,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         };
         var confirm = new Button
         {
+            Name = "ConfirmButton",
             Text = Loc.GetString("payroll-confirm"),
             MinSize = new Vector2(100, 28),
             VerticalAlignment = VAlignment.Center,
@@ -139,6 +155,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         confirmRow.AddChild(confirm);
         var cancel = new Button
         {
+            Name = "CancelButton",
             Text = Loc.GetString("payroll-cancel"),
             MinSize = new Vector2(88, 28),
             VerticalAlignment = VAlignment.Center,
@@ -149,22 +166,26 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         _confirmPanel.AddChild(confirmation);
         AddChild(_confirmPanel);
 
+        var shiftCard = PayrollControls.Card();
         var shiftRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
             SeparationOverride = 8,
             VerticalAlignment = VAlignment.Center,
         };
+        shiftCard.AddChild(shiftRow);
         shiftRow.AddChild(new Label
         {
             Text = Loc.GetString("payroll-shift-rate"),
-            Modulate = SubtitleColor,
+            Modulate = PayrollControls.SubtitleColor,
+            HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         });
         _shiftRateValue = new Label
         {
             Text = "?",
-            Modulate = ValueColor,
+            Modulate = PayrollControls.ValueColor,
             MinWidth = 48,
             VerticalAlignment = VAlignment.Center,
         };
@@ -182,16 +203,15 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             _shiftButtons.Add((rate, button));
             shiftRow.AddChild(button);
         }
-        AddChild(shiftRow);
+        AddChild(shiftCard);
 
-        AddChild(PayrollControls.Divider());
-
-        AddChild(new Label
+        _employeesHeader = new Label
         {
             Text = Loc.GetString("payroll-employees"),
             StyleClasses = { "LabelHeading" },
-            Margin = new Thickness(0, 2, 0, 0),
-        });
+            Margin = new Thickness(0, 4, 0, 0),
+        };
+        AddChild(_employeesHeader);
 
         var scroll = new ScrollContainer
         {
@@ -229,12 +249,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         // Credits < 0 means the server rejected the request: wipe numbers and list, keep Refresh.
         if (state.Credits < 0)
         {
-            _hasData = false;
-            _shiftRate = 0;
-            _revision = -1;
-            _shiftRateValue.Text = "?";
-            _employees.RemoveAllChildren();
-            UpdateShiftButtons();
+            ResetData();
             ShowMessage(string.IsNullOrEmpty(state.Message)
                 ? Loc.GetString("payroll-unavailable")
                 : state.Message);
@@ -246,6 +261,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         _revision = state.Revision;
         _shiftRateValue.Text = $"{_shiftRate}%";
         UpdateShiftButtons();
+        _employeesHeader.Text = Loc.GetString("payroll-employees-count", ("count", state.Employees.Count));
         RebuildEmployees(state.Employees);
 
         if (string.IsNullOrEmpty(state.Message))
@@ -257,12 +273,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
     public void Clear()
     {
         HideConfirm();
-        _hasData = false;
-        _shiftRate = 0;
-        _revision = -1;
-        _shiftRateValue.Text = "?";
-        _employees.RemoveAllChildren();
-        UpdateShiftButtons();
+        ResetData();
         HideMessage();
     }
 
@@ -343,13 +354,20 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
 
     private void SetLoading()
     {
+        ResetData();
+        _message.Visible = true;
+        _message.SetMessage(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
+    }
+
+    private void ResetData()
+    {
         _hasData = false;
+        _shiftRate = 0;
         _revision = -1;
         _shiftRateValue.Text = "?";
+        _employeesHeader.Text = Loc.GetString("payroll-employees");
         _employees.RemoveAllChildren();
         UpdateShiftButtons();
-        _message.Visible = true;
-        _message.SetMessage(Loc.GetString("payroll-loading"), SubtitleColor);
     }
 
     private void UpdateShiftButtons()
@@ -366,7 +384,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             _employees.AddChild(new Label
             {
                 Text = Loc.GetString("payroll-no-employees"),
-                Modulate = SubtitleColor,
+                Modulate = PayrollControls.SubtitleColor,
                 Margin = new Thickness(0, 4),
             });
             return;
@@ -378,6 +396,9 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
 
     private Control BuildEmployeeRow(PayrollEmployee employee)
     {
+        var card = PayrollControls.Card(8f);
+        card.Modulate = employee.Dismissed ? Color.White.WithAlpha(0.55f) : Color.White;
+
         var row = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
@@ -385,12 +406,15 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         };
+        card.AddChild(row);
+        row.AddChild(BuildJobIcon(employee.JobIcon));
 
         var info = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
+            SeparationOverride = 2,
         };
         info.AddChild(new Label
         {
@@ -405,7 +429,15 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             Text = employee.Job,
             ToolTip = employee.Job,
             MouseFilter = MouseFilterMode.Pass,
-            Modulate = SubtitleColor,
+            Modulate = PayrollControls.SubtitleColor,
+            ClipText = true,
+            HorizontalExpand = true,
+        });
+        info.AddChild(new Label
+        {
+            Name = "RateValue",
+            Text = FormatRate(employee),
+            Modulate = PayrollControls.SubtitleColor,
             ClipText = true,
             HorizontalExpand = true,
         });
@@ -413,6 +445,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
 
         var rates = new OptionButton
         {
+            Name = "RateSelect",
             MinSize = new Vector2(76, 28),
             VerticalAlignment = VAlignment.Center,
         };
@@ -431,7 +464,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             row.AddChild(new Label
             {
                 Text = Loc.GetString("payroll-dismissed"),
-                Modulate = SubtitleColor,
+                Modulate = PayrollControls.SubtitleColor,
                 MinSize = new Vector2(96, 28),
                 HorizontalAlignment = HAlignment.Center,
                 VerticalAlignment = VAlignment.Center,
@@ -441,6 +474,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
         {
             var dismiss = new Button
             {
+                Name = "DismissButton",
                 Text = Loc.GetString("payroll-dismiss"),
                 MinSize = new Vector2(96, 28),
                 VerticalAlignment = VAlignment.Center,
@@ -449,13 +483,46 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             row.AddChild(dismiss);
         }
 
-        return row;
+        return card;
+    }
+
+    private Control BuildJobIcon(string iconId)
+    {
+        Texture? texture = null;
+        if (!string.IsNullOrWhiteSpace(iconId) &&
+            _prototypes.TryIndex<JobIconPrototype>(iconId, out var jobIcon))
+        {
+            texture = _sprites.Frame0(jobIcon.Icon);
+        }
+
+        var size = new Vector2(PayrollControls.JobIconSize, PayrollControls.JobIconSize);
+        if (texture == null)
+            return new Control { MinSize = size, MaxSize = size };
+
+        return new TextureRect
+        {
+            Name = "JobIcon",
+            Texture = texture,
+            MinSize = size,
+            MaxSize = size,
+            Stretch = TextureRect.StretchMode.KeepAspectCentered,
+            VerticalAlignment = VAlignment.Center,
+            Margin = new Thickness(0, 0, 4, 0),
+        };
+    }
+
+    private string FormatRate(PayrollEmployee employee)
+    {
+        var finalRate = (int) ((long) employee.HourlyRate * employee.Rate * _shiftRate / 10000);
+        return finalRate == employee.HourlyRate
+            ? Loc.GetString("payroll-rate-hourly", ("rate", employee.HourlyRate))
+            : Loc.GetString("payroll-rate-effective", ("base", employee.HourlyRate), ("final", finalRate));
     }
 
     private void ShowMessage(string text)
     {
         _message.Visible = true;
-        _message.SetMessage(text, MessageColor);
+        _message.SetMessage(text, PayrollControls.MessageColor);
     }
 
     private void HideMessage()
