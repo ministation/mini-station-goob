@@ -54,6 +54,8 @@ public sealed class RoundEndCinematicUIController : UIController
     private float _crawlOpacity;
     private bool _revealTriggered;
     private RoundEndMessageEvent? _pending;
+    // Kept after the cinematic ends so F9 can replay it in the same round.
+    private RoundEndMessageEvent? _last;
     private RoundIntroCard? _card;
     private RoundEndCrawlControl? _crawl;
 
@@ -90,7 +92,10 @@ public sealed class RoundEndCinematicUIController : UIController
     private void OnStateChanged(StateChangedEventArgs args)
     {
         if (args.NewState is not GameplayState)
+        {
             Clear();
+            _last = null;
+        }
     }
 
     /// <summary>
@@ -102,6 +107,16 @@ public sealed class RoundEndCinematicUIController : UIController
             return;
 
         _pending = ev;
+    }
+
+    /// <summary>
+    ///     Replays the last shown cinematic from the title card. Does nothing if no cinematic was
+    ///     shown yet or another one is still playing.
+    /// </summary>
+    internal void ReplayLast()
+    {
+        if (_last != null)
+            Play(_last);
     }
 
     public override void FrameUpdate(FrameEventArgs args)
@@ -150,6 +165,7 @@ public sealed class RoundEndCinematicUIController : UIController
     private void Begin(RoundEndMessageEvent ev)
     {
         var content = BuildContent(ev);
+        _last = ev;
         _paragraphs.Clear();
         _paragraphs.AddRange(content.Crawl);
         _styledParagraphs.Clear();

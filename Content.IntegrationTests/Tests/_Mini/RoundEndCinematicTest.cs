@@ -5,12 +5,19 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.Client._Mini.RoundEnd;
+using Content.Client.Gameplay;
+using Content.Client.Lobby;
+using Content.Client.RoundEnd;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
+using Content.Shared.Input;
 using Robust.Client.UserInterface;
+using Robust.Client.State;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 using Robust.Shared.Timing;
+using Robust.Shared.Input.Binding;
 
 namespace Content.IntegrationTests.Tests._Mini;
 
@@ -122,13 +129,215 @@ public sealed class RoundEndCinematicTest : InteractionTest
         });
     }
 
+    [Test]
+    public async Task F9ReplaysLastCinematic()
+    {
+        var handler = default(InputCmdHandler);
+        var controller = default(RoundEndCinematicUIController);
+        var ignoredDuringPlayback = false;
+
+        await Client.WaitPost(() =>
+        {
+            handler = InputManager.GetInputCommand(ContentKeyFunctions.ToggleRoundEndSummaryWindow);
+            controller = GetController();
+            controller.Play(MakeEvent());
+            controller.FrameUpdate(new FrameEventArgs(0f));
+
+            for (var i = 0; i < 40 && controller.CrawlLines.Count == 0; i++)
+                controller.FrameUpdate(new FrameEventArgs(0.25f));
+
+            var linesBefore = controller.CrawlLines.Count;
+            handler?.Enabled(null);
+            controller.FrameUpdate(new FrameEventArgs(0f));
+            ignoredDuringPlayback = controller.IsActive && linesBefore > 0 && controller.CrawlLines.Count == linesBefore;
+
+            AdvanceUntilIdle(controller);
+        });
+
+        Assert.That(handler, Is.Not.Null, "F9 must have a command bound to ToggleRoundEndSummaryWindow");
+        Assert.That(controller!.IsActive, Is.False, "the first playback did not finish");
+
+        var replayStarted = false;
+        var replayFromTitle = false;
+        await Client.WaitPost(() =>
+        {
+            // F9 is a Toggle binding: the next press arrives through the disabled delegate.
+            handler!.Disabled(null);
+            controller!.FrameUpdate(new FrameEventArgs(0f));
+            replayStarted = controller.IsActive;
+            replayFromTitle = controller.IsActive && controller.CrawlLines.Count == 0;
+        });
+
+        Assert.That(replayStarted, Is.True, "F9 must replay the last cinematic");
+        Assert.That(replayFromTitle, Is.True, "the replay must start from the title card");
+
+        var secondReplayStarted = false;
+        await Client.WaitPost(() =>
+        {
+            AdvanceUntilIdle(controller!);
+            handler!.Enabled(null);
+            controller!.FrameUpdate(new FrameEventArgs(0f));
+            secondReplayStarted = controller.IsActive;
+            AdvanceUntilIdle(controller);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ignoredDuringPlayback, Is.True, "F9 during playback must not restart the cinematic");
+            Assert.That(secondReplayStarted, Is.True, "the next F9 press must replay again");
+        });
+    }
+
+    [Test]
+    public async Task F9DoesNothingWithoutManifestOrAfterLeavingGameplayState()
+    {
+        var handler = default(InputCmdHandler);
+        var controller = default(RoundEndCinematicUIController);
+        var activeBeforeCinematic = false;
+
+        await Client.WaitPost(() =>
+        {
+            handler = InputManager.GetInputCommand(ContentKeyFunctions.ToggleRoundEndSummaryWindow);
+            controller = GetController();
+            handler?.Enabled(null);
+            controller.FrameUpdate(new FrameEventArgs(0f));
+            activeBeforeCinematic = controller.IsActive;
+        });
+
+        Assert.That(handler, Is.Not.Null, "F9 must have a command bound to ToggleRoundEndSummaryWindow");
+        Assert.That(activeBeforeCinematic, Is.False, "F9 before round end must do nothing");
+
+        await Client.WaitPost(() =>
+        {
+            controller!.Play(MakeEvent());
+            controller.FrameUpdate(new FrameEventArgs(0f));
+            AdvanceUntilIdle(controller);
+        });
+        Assert.That(controller!.IsActive, Is.False);
+
+        var state = Client.ResolveDependency<IStateManager>();
+        var activeAfterStateChange = false;
+        try
+        {
+            await Client.WaitPost(() =>
+            {
+                state.RequestStateChange<LobbyState>();
+                handler!.Disabled(null);
+                controller.FrameUpdate(new FrameEventArgs(0f));
+                activeAfterStateChange = controller.IsActive;
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() => state.RequestStateChange<GameplayState>());
+        }
+
+        Assert.That(activeAfterStateChange, Is.False, "F9 must not replay a cinematic after leaving GameplayState");
+    }
+
+    [Test]
+    public async Task F9TogglesSummaryWindowWhenCinematicSuppressed()
+    {
+        var handler = default(InputCmdHandler);
+        var window = default(RoundEndSummaryWindow);
+        var openedWithReducedMotion = false;
+        var closedByF9 = false;
+        var reopenedByF9 = false;
+        var openedWithCinematicOff = false;
+        var closedByF9Again = false;
+
+        var wasReducedMotion = Client.CfgMan.GetCVar(CCVars.ReducedMotion);
+        var wasRoundEndCinematic = Server.CfgMan.GetCVar(CCVars.RoundEndCinematic);
+
+        try
+        {
+            await Client.WaitPost(() =>
+            {
+                Client.CfgMan.SetCVar(CCVars.ReducedMotion, true);
+                handler = InputManager.GetInputCommand(ContentKeyFunctions.ToggleRoundEndSummaryWindow);
+                UiMan.GetUIController<RoundEndSummaryUIController>().OpenRoundEndSummaryWindow(MakeSummaryEvent(roundId: 4321));
+                openedWithReducedMotion = TryFindWindow<RoundEndSummaryWindow>(out window);
+            });
+
+            Assert.That(handler, Is.Not.Null, "F9 must have a command bound to ToggleRoundEndSummaryWindow");
+            Assert.That(openedWithReducedMotion, Is.True, "ReducedMotion must keep the regular summary window");
+
+            await Client.WaitPost(() =>
+            {
+                handler!.Enabled(null);
+                closedByF9 = !window!.IsOpen;
+                handler!.Disabled(null);
+                reopenedByF9 = window!.IsOpen;
+
+                if (window.IsOpen)
+                    window.Close();
+
+                Client.CfgMan.SetCVar(CCVars.ReducedMotion, false);
+            });
+
+            // RoundEndCinematic is a replicated server CVar, so the client has to wait for the sync.
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.RoundEndCinematic, false));
+            await Pair.RunTicksSync(5);
+
+            await Client.WaitPost(() =>
+            {
+                UiMan.GetUIController<RoundEndSummaryUIController>().OpenRoundEndSummaryWindow(MakeSummaryEvent(roundId: 4322));
+                openedWithCinematicOff = TryFindWindow<RoundEndSummaryWindow>(out var newWindow);
+                if (openedWithCinematicOff)
+                    window = newWindow;
+
+                handler!.Enabled(null);
+                closedByF9Again = openedWithCinematicOff && !window!.IsOpen;
+            });
+
+            Assert.That(openedWithCinematicOff, Is.True, "RoundEndCinematic=false must keep the regular summary window");
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                if (window is { IsOpen: true })
+                    window.Close();
+                Client.CfgMan.SetCVar(CCVars.ReducedMotion, wasReducedMotion);
+            });
+
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(CCVars.RoundEndCinematic, wasRoundEndCinematic));
+            await Pair.RunTicksSync(5);
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(closedByF9, Is.True, "F9 must close the summary window");
+            Assert.That(reopenedByF9, Is.True, "F9 must open the summary window again");
+            Assert.That(closedByF9Again, Is.True, "F9 must toggle the summary window when the cinematic is off");
+        });
+    }
+
     private RoundEndCinematicUIController GetController()
     {
         var ui = Client.ResolveDependency<IUserInterfaceManager>();
         return ui.GetUIController<RoundEndCinematicUIController>();
     }
 
-    private static RoundEndMessageEvent MakeEvent()
+    private static void AdvanceUntilIdle(RoundEndCinematicUIController controller)
+    {
+        for (var i = 0; i < 600 && controller.IsActive; i++)
+            controller.FrameUpdate(new FrameEventArgs(0.25f));
+    }
+
+    private static RoundEndMessageEvent MakeSummaryEvent(int roundId)
+    {
+        return new RoundEndMessageEvent(
+            "Секрет",
+            "Раунд окончен.",
+            TimeSpan.FromMinutes(42),
+            roundId,
+            2,
+            Array.Empty<RoundEndMessageEvent.RoundEndPlayerInfo>(),
+            null);
+    }
+
+    private static RoundEndMessageEvent MakeEvent(int roundId = 1234)
     {
         return new RoundEndMessageEvent(
             "Секрет",
@@ -141,7 +350,7 @@ public sealed class RoundEndCinematicTest : InteractionTest
             "\n\n[font size=30]\\[[tex path=\"/Textures/Objects/Gun.rsi\" state=\"icon\" " +
             "tooltip=\"Пистолет - 25 TC\"]x2\\][/font]",
             TimeSpan.FromMinutes(42),
-            1234,
+            roundId,
             2,
             new[]
             {

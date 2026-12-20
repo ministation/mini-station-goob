@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System;
 using System.Collections.Generic;
 using Content.Client.Resources;
@@ -106,13 +110,13 @@ public sealed class UiFontStackManager : IUiFontStackManager
     public Font GetStack(IResourceCache cache, string variation = "Regular", int size = 10, bool display = false)
     {
         EnsureInitialized();
-        return BuildStackInternal(cache, variation, size, display, applyUiOffset: true);
+        return BuildStackInternal(cache, variation, size, display, applyUiOffset: true, markupFallback: false);
     }
 
     public Font GetChatStack(IResourceCache cache, string variation = "Regular", int size = 12, bool display = false)
     {
         EnsureInitialized();
-        return BuildStackInternal(cache, variation, size, display, applyUiOffset: false);
+        return BuildStackInternal(cache, variation, size, display, applyUiOffset: false, markupFallback: true);
     }
 
     public bool UsesPrimaryChatFontOverride =>
@@ -136,12 +140,13 @@ public sealed class UiFontStackManager : IUiFontStackManager
         string variation,
         int size,
         bool display,
-        bool applyUiOffset)
+        bool applyUiOffset,
+        bool markupFallback)
     {
         if (applyUiOffset)
             size = ApplySizeOffset(size);
 
-        var primary = ResolvePrimaryPath(variation, display);
+        var primary = ResolvePrimaryPath(variation, display, markupFallback);
         if (ActiveStyle.ID != DefaultStyleId)
             size = NormalizeToNotoPixelSize(cache, primary, size);
 
@@ -154,7 +159,28 @@ public sealed class UiFontStackManager : IUiFontStackManager
         return BuildStack(cache, primary, variation, size);
     }
 
-    private string ResolvePrimaryPath(string variation, bool display)
+    /// <summary>
+    /// Resolves the primary font path for a UI stack (<paramref name="markupFallback"/> false) or a
+    /// markup/chat stack (true). UI stacks stay on the selected style's own faces. Markup tags need
+    /// real bold/italic faces on pixel styles, so missing faces fall back to Noto Sans there.
+    /// </summary>
+    internal string ResolvePrimaryPath(string variation, bool display, bool markupFallback = false)
+    {
+        var primary = ResolveStylePath(variation, display);
+        if (!markupFallback || ActiveStyle.ID == DefaultStyleId)
+            return primary;
+
+        return variation switch
+        {
+            "Italic" when string.IsNullOrEmpty(ActiveStyle.Italic) => NotoItalicFallback[0],
+            "BoldItalic" when string.IsNullOrEmpty(ActiveStyle.BoldItalic) => NotoBoldItalicFallback[0],
+            "Bold" when string.IsNullOrEmpty(ActiveStyle.Bold)
+                && (!display || string.IsNullOrEmpty(ActiveStyle.DisplayBold)) => NotoBoldFallback[0],
+            _ => primary,
+        };
+    }
+
+    private string ResolveStylePath(string variation, bool display)
     {
         if (variation == "Mono-Regular")
             return ActiveStyle.ResolveMono();
