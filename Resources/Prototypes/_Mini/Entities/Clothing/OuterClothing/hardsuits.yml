@@ -324,7 +324,7 @@
     sprintModifier: 1
 
 - type: entity
-  parent: ClothingOuterHardsuitSecurityRed
+  parent: ClothingOuterHardsuitSyndieElite
   id: ClothingOuterHardsuitTypanCommunicationsOfficer
   name: скафандр офицера телекоммуникаций
   description: A special suit that protects against hazardous, low pressure environments. Has an additional layer of armor.
@@ -333,6 +333,15 @@
     sprite: _Mini/Clothing/OuterClothing/Hardsuits/typan_co.rsi
   - type: Clothing
     sprite: _Mini/Clothing/OuterClothing/Hardsuits/typan_co.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.4
+        Heat: 0.2
+        Radiation: 0.01
+        Caustic: 0.4
   - type: ToggleableClothing
     clothingPrototypes:
       head: ClothingHeadHelmetHardsuitTypanCO

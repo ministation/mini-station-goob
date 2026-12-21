@@ -79,7 +79,7 @@
     contents:
     - id: NitrogenTankFilled
     - id: OxygenTankFilled
-    - id: ClothingOuterHardsuitSyndieElite
+    - id: ClothingOuterHardsuitTypanCommunicationsOfficer
   - type: AccessReader
     access: [["TypanCommand"]]
 
