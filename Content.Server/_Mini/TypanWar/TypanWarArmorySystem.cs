@@ -4,6 +4,7 @@
 using System.Numerics;
 using Content.Server.Station.Systems;
 using Content.Shared._Mini.TypanWar;
+using Content.Shared.GameTicking;
 using Content.Shared.Lock;
 using Content.Shared.Tag;
 using Robust.Shared.Map;
@@ -37,18 +38,52 @@ public sealed class TypanWarArmorySystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     private readonly HashSet<EntityUid> _tileEnts = new();
+    private readonly HashSet<EntityUid> _spawnedConsoles = new();
+    private bool _warActive;
+    private float _retryAccumulator;
 
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<TypanWarStartedEvent>(OnWarStarted);
+        SubscribeLocalEvent<TypanWarStartedEvent>(OnWarStarted, after: [typeof(TypanStationWarLayoutSystem)]);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
 
     private void OnWarStarted(TypanWarStartedEvent ev)
     {
+        if (!TryComp<TypanStationWarRuleComponent>(ev.Rule, out var rule)
+            || rule.Phase is not (TypanWarPhase.Pending or TypanWarPhase.Active))
+        {
+            return;
+        }
+
+        _warActive = true;
+        _spawnedConsoles.Clear();
+        _retryAccumulator = 0f;
         SpawnWarArmories();
         UnlockArmoriesOnStation(ev.NtStation);
         UnlockArmoriesOnStation(ev.TypanStation);
+    }
+
+    private void OnRoundRestart(RoundRestartCleanupEvent ev)
+    {
+        _warActive = false;
+        _spawnedConsoles.Clear();
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (!_warActive)
+            return;
+
+        _retryAccumulator += frameTime;
+        if (_retryAccumulator < 1f)
+            return;
+
+        _retryAccumulator = 0f;
+        SpawnWarArmories();
     }
 
     /// <summary>
@@ -57,8 +92,11 @@ public sealed class TypanWarArmorySystem : EntitySystem
     private void SpawnWarArmories()
     {
         var query = EntityQueryEnumerator<TypanWarDropShuttleConsoleComponent, TransformComponent>();
-        while (query.MoveNext(out _, out var console, out var xform))
+        while (query.MoveNext(out var consoleUid, out var console, out var xform))
         {
+            if (_spawnedConsoles.Contains(consoleUid))
+                continue;
+
             if (xform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var mapGrid))
                 continue;
 
@@ -67,6 +105,7 @@ public sealed class TypanWarArmorySystem : EntitySystem
                 : "TypanWarArmoryLockerTypan";
 
             Spawn(proto, FindFreeTile(grid, mapGrid, xform));
+            _spawnedConsoles.Add(consoleUid);
         }
     }
 
