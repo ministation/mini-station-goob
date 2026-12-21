@@ -26,7 +26,7 @@ public sealed class DonorPetWindow : DefaultWindow
     private static readonly Color WindowBackgroundColor = Color.FromHex("#0e0c14");
     private static readonly Color HeroPanelColor = Color.FromHex("#1a1622").WithAlpha(0.95f);
     private static readonly Color AccentColor = Color.FromHex("#8c7da8");
-    private static readonly Color SubtitleColor = Color.FromHex("#8b949e");
+    private static readonly Color SubtitleColor = Color.FromHex("#B4AFBF");
     private static readonly Color CardBackgroundColor = Color.FromHex("#1e1a26").WithAlpha(0.9f);
     private static readonly Color CardHoverColor = Color.FromHex("#262133").WithAlpha(0.95f);
     private static readonly Color SelectedCardColor = Color.FromHex("#1e4d3a").WithAlpha(0.75f);
@@ -34,10 +34,10 @@ public sealed class DonorPetWindow : DefaultWindow
     private static readonly Color LockedColor = Color.FromHex("#c95151");
 
     private const float CardWidth = 220f;
-    private const float CardHeight = 260f;
-    private const float CardImageSize = 140f;
-    private const float PreviewImageSize = 200f;
-    private const float PreviewPanelWidth = 290f;
+    private const float CardHeight = 300f;
+    private const float CardImageSize = 168f;
+    private const float PreviewImageSize = 176f;
+    private const float PreviewPanelWidth = 264f;
 
     private readonly DonorPetUiSystem _system;
     private readonly IPrototypeManager _prototypes;
@@ -72,8 +72,8 @@ public sealed class DonorPetWindow : DefaultWindow
         var root = new HoverRoot
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 10,
-            Margin = new Thickness(16, 10),
+            SeparationOverride = 12,
+            Margin = new Thickness(12),
         };
         root.OnFrame = UpdateHover;
 
@@ -97,7 +97,7 @@ public sealed class DonorPetWindow : DefaultWindow
         var body = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            SeparationOverride = 14,
+            SeparationOverride = 12,
             VerticalExpand = true,
         };
         root.AddChild(body);
@@ -124,9 +124,9 @@ public sealed class DonorPetWindow : DefaultWindow
                 BackgroundColor = HeroPanelColor,
                 BorderColor = AccentColor.WithAlpha(0.25f),
                 BorderThickness = new Thickness(0, 0, 0, 1),
-                ContentMarginLeftOverride = 20,
+                ContentMarginLeftOverride = 12,
                 ContentMarginTopOverride = 12,
-                ContentMarginRightOverride = 20,
+                ContentMarginRightOverride = 12,
                 ContentMarginBottomOverride = 12,
             },
         };
@@ -170,6 +170,7 @@ public sealed class DonorPetWindow : DefaultWindow
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
             SeparationOverride = 10,
+            MinHeight = 30,
             Margin = new Thickness(0, 4, 0, 0),
         };
         content.AddChild(selectedRow);
@@ -205,10 +206,10 @@ public sealed class DonorPetWindow : DefaultWindow
                 BackgroundColor = CardBackgroundColor,
                 BorderColor = AccentColor.WithAlpha(0.3f),
                 BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 16,
-                ContentMarginTopOverride = 16,
-                ContentMarginRightOverride = 16,
-                ContentMarginBottomOverride = 16,
+                ContentMarginLeftOverride = 12,
+                ContentMarginTopOverride = 12,
+                ContentMarginRightOverride = 12,
+                ContentMarginBottomOverride = 12,
             },
         };
 
@@ -241,7 +242,6 @@ public sealed class DonorPetWindow : DefaultWindow
         _previewDesc = new RichTextLabel
         {
             HorizontalAlignment = HAlignment.Center,
-            Modulate = SubtitleColor,
             VerticalExpand = true,
         };
         content.AddChild(_previewDesc);
@@ -263,31 +263,14 @@ public sealed class DonorPetWindow : DefaultWindow
 
     private Control BuildCards()
     {
-        var panel = new PanelContainer
-        {
-            HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Top,
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.FromHex("#121018").WithAlpha(0.55f),
-                BorderColor = AccentColor.WithAlpha(0.15f),
-                BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 12,
-                ContentMarginTopOverride = 12,
-                ContentMarginRightOverride = 8,
-                ContentMarginBottomOverride = 12,
-            },
-        };
-
         _scroll = new ScrollContainer
         {
             HorizontalExpand = true,
-            VerticalExpand = true,
+            VerticalAlignment = VAlignment.Top,
             ReturnMeasure = true,
             HScrollEnabled = true,
             VScrollEnabled = false,
         };
-        panel.AddChild(_scroll);
 
         var scrollContent = new BoxContainer
         {
@@ -300,7 +283,7 @@ public sealed class DonorPetWindow : DefaultWindow
         _cardsRow = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            SeparationOverride = 10,
+            SeparationOverride = 8,
             VerticalAlignment = VAlignment.Top,
         };
         scrollContent.AddChild(_cardsRow);
@@ -314,7 +297,7 @@ public sealed class DonorPetWindow : DefaultWindow
         };
         scrollContent.AddChild(_emptyLabel);
 
-        return panel;
+        return _scroll;
     }
 
     private static Button CreateActionButton(string text, Vector2 size)
@@ -436,7 +419,7 @@ public sealed class DonorPetWindow : DefaultWindow
             MaxSize = new Vector2(CardImageSize, CardImageSize),
             HorizontalAlignment = HAlignment.Center,
             VerticalAlignment = VAlignment.Center,
-            Modulate = entry.Unlocked ? Color.White : Color.White.WithAlpha(0.35f),
+            Modulate = entry.Unlocked ? Color.White : Color.White.WithAlpha(0.6f),
         };
         view.SetAnimatedPrototype(proto.Pet);
         content.AddChild(view);
@@ -447,7 +430,7 @@ public sealed class DonorPetWindow : DefaultWindow
             StyleClasses = { "FontBold" },
             HorizontalAlignment = HAlignment.Stretch,
             Align = Label.AlignMode.Center,
-            Modulate = entry.Unlocked ? Color.White : Color.White.WithAlpha(0.6f),
+            Modulate = entry.Unlocked ? Color.White : Color.White.WithAlpha(0.8f),
             ClipText = true,
             MaxWidth = CardWidth - 16,
         });
@@ -511,8 +494,8 @@ public sealed class DonorPetWindow : DefaultWindow
         return new StyleBoxFlat
         {
             BackgroundColor = selected ? SelectedCardColor : hover ? CardHoverColor : CardBackgroundColor,
-            BorderColor = selected ? SelectedBorderColor : Color.Transparent,
-            BorderThickness = new Thickness(2),
+            BorderColor = selected ? SelectedBorderColor : hover ? AccentColor : AccentColor.WithAlpha(0.3f),
+            BorderThickness = new Thickness(selected || hover ? 2 : 1),
             ContentMarginLeftOverride = 8,
             ContentMarginTopOverride = 8,
             ContentMarginRightOverride = 8,

@@ -27,7 +27,7 @@ public sealed class GhostShopWindow : DefaultWindow
     private static readonly Color WindowBackgroundColor = Color.FromHex("#0e0c14");
     private static readonly Color HeroPanelColor = Color.FromHex("#1a1622").WithAlpha(0.95f);
     private static readonly Color AccentColor = Color.FromHex("#8c7da8");
-    private static readonly Color SubtitleColor = Color.FromHex("#8b949e");
+    private static readonly Color SubtitleColor = Color.FromHex("#B4AFBF");
     private static readonly Color CardBackgroundColor = Color.FromHex("#1e1a26").WithAlpha(0.9f);
     private static readonly Color CardHoverColor = Color.FromHex("#262133").WithAlpha(0.95f);
     private static readonly Color SelectedCardColor = Color.FromHex("#1e4d3a").WithAlpha(0.75f);
@@ -36,10 +36,10 @@ public sealed class GhostShopWindow : DefaultWindow
     private const string CoinIconPath = "/Textures/_Mini/Interface/Coin.png";
 
     private const float CardWidth = 220f;
-    private const float CardHeight = 260f;
-    private const float CardIconSize = 140f;
-    private const float PreviewIconSize = 200f;
-    private const float PreviewPanelWidth = 290f;
+    private const float CardHeight = 300f;
+    private const float CardIconSize = 168f;
+    private const float PreviewIconSize = 176f;
+    private const float PreviewPanelWidth = 264f;
 
     /// <summary>Иконка идущих часов для таймера тем за наигранное время.</summary>
     private static readonly SpriteSpecifier ClockIcon = new SpriteSpecifier.Rsi(
@@ -85,8 +85,8 @@ public sealed class GhostShopWindow : DefaultWindow
         var root = new HoverRoot
         {
             Orientation = LayoutOrientation.Vertical,
-            SeparationOverride = 10,
-            Margin = new Thickness(16, 10),
+            SeparationOverride = 12,
+            Margin = new Thickness(12),
         };
         root.OnFrame = args =>
         {
@@ -114,7 +114,7 @@ public sealed class GhostShopWindow : DefaultWindow
         var body = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 14,
+            SeparationOverride = 12,
             VerticalExpand = true,
         };
         root.AddChild(body);
@@ -166,9 +166,9 @@ public sealed class GhostShopWindow : DefaultWindow
                 BackgroundColor = HeroPanelColor,
                 BorderColor = AccentColor.WithAlpha(0.25f),
                 BorderThickness = new Thickness(0, 0, 0, 1),
-                ContentMarginLeftOverride = 20,
+                ContentMarginLeftOverride = 12,
                 ContentMarginTopOverride = 12,
-                ContentMarginRightOverride = 20,
+                ContentMarginRightOverride = 12,
                 ContentMarginBottomOverride = 12,
             },
         };
@@ -233,6 +233,7 @@ public sealed class GhostShopWindow : DefaultWindow
         var selectedRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
+            MinHeight = 30,
             Margin = new Thickness(0, 4, 0, 0),
         };
         content.AddChild(selectedRow);
@@ -258,10 +259,10 @@ public sealed class GhostShopWindow : DefaultWindow
                 BackgroundColor = CardBackgroundColor,
                 BorderColor = AccentColor.WithAlpha(0.3f),
                 BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 16,
-                ContentMarginTopOverride = 16,
-                ContentMarginRightOverride = 16,
-                ContentMarginBottomOverride = 16,
+                ContentMarginLeftOverride = 12,
+                ContentMarginTopOverride = 12,
+                ContentMarginRightOverride = 12,
+                ContentMarginBottomOverride = 12,
             },
         };
 
@@ -288,7 +289,6 @@ public sealed class GhostShopWindow : DefaultWindow
         _previewDesc = new RichTextLabel
         {
             HorizontalAlignment = HAlignment.Center,
-            Modulate = SubtitleColor,
             VerticalExpand = true,
         };
         content.AddChild(_previewDesc);
@@ -301,41 +301,24 @@ public sealed class GhostShopWindow : DefaultWindow
 
     private Control BuildCards()
     {
-        var panel = new PanelContainer
-        {
-            HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Top,
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.FromHex("#121018").WithAlpha(0.55f),
-                BorderColor = AccentColor.WithAlpha(0.15f),
-                BorderThickness = new Thickness(1),
-                ContentMarginLeftOverride = 12,
-                ContentMarginTopOverride = 12,
-                ContentMarginRightOverride = 8,
-                ContentMarginBottomOverride = 12,
-            },
-        };
-
         _scroll = new ScrollContainer
         {
             HorizontalExpand = true,
-            VerticalExpand = true,
+            VerticalAlignment = VAlignment.Top,
             ReturnMeasure = true,
             HScrollEnabled = true,
             VScrollEnabled = false,
         };
-        panel.AddChild(_scroll);
 
         _cardsRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 10,
+            SeparationOverride = 8,
             VerticalAlignment = VAlignment.Top,
         };
         _scroll.AddChild(_cardsRow);
 
-        return panel;
+        return _scroll;
     }
 
     private static PanelContainer CreateIconSlot(float size)
@@ -403,8 +386,8 @@ public sealed class GhostShopWindow : DefaultWindow
         return new Label
         {
             Text = text,
-            Modulate = color,
-            StyleClasses = { "LabelHeading" },
+            FontColorOverride = color,
+            StyleClasses = { "FontBold" },
             VerticalAlignment = VAlignment.Center,
             MouseFilter = MouseFilterMode.Ignore,
         };
@@ -550,8 +533,8 @@ public sealed class GhostShopWindow : DefaultWindow
         return new StyleBoxFlat
         {
             BackgroundColor = selected ? SelectedCardColor : hover ? CardHoverColor : CardBackgroundColor,
-            BorderColor = selected ? SelectedBorderColor : Color.Transparent,
-            BorderThickness = new Thickness(2),
+            BorderColor = selected ? SelectedBorderColor : hover ? AccentColor : AccentColor.WithAlpha(0.3f),
+            BorderThickness = new Thickness(selected || hover ? 2 : 1),
             ContentMarginLeftOverride = 8,
             ContentMarginTopOverride = 8,
             ContentMarginRightOverride = 8,
