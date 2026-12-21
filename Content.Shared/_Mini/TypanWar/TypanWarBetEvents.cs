@@ -25,12 +25,14 @@ public sealed class TypanWarBetStateEvent(
     bool bettingOpen,
     TypanWarSide? mySide,
     int myAmount,
-    int[] amounts) : EntityEventArgs
+    int[] amounts,
+    int balance) : EntityEventArgs
 {
     public bool BettingOpen { get; } = bettingOpen;
     public TypanWarSide? MySide { get; } = mySide;
     public int MyAmount { get; } = myAmount;
+    public int Balance { get; } = balance;
     public int[] Amounts { get; } = amounts;
 
-    public static TypanWarBetStateEvent Closed() => new(false, null, 0, []);
+    public static TypanWarBetStateEvent Closed() => new(false, null, 0, [], 0);
 }

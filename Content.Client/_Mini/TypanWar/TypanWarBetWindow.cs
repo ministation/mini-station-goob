@@ -42,9 +42,9 @@ public sealed class TypanWarBetWindow : FancyWindow
             OpenCentered();
     }
 
-    public void Refresh(bool bettingOpen, TypanWarSide? mySide, int myAmount, int[] amounts)
+    public void Refresh(bool bettingOpen, TypanWarSide? mySide, int myAmount, int[] amounts, int balance)
     {
-        var key = $"{bettingOpen}:{mySide}:{myAmount}:{string.Join(",", amounts)}";
+        var key = $"{bettingOpen}:{mySide}:{myAmount}:{balance}:{string.Join(",", amounts)}";
         if (_builtKey == key)
             return;
 
@@ -60,6 +60,11 @@ public sealed class TypanWarBetWindow : FancyWindow
             });
             return;
         }
+
+        _root.AddChild(new Label
+        {
+            Text = Loc.GetString("typan-war-bet-balance", ("balance", balance)),
+        });
 
         if (mySide != null)
         {
@@ -91,11 +96,11 @@ public sealed class TypanWarBetWindow : FancyWindow
             FontColorOverride = Color.FromHex("#adbac7"),
         });
 
-        AddBetGroup(TypanWarSide.Nanotrasen, amounts);
-        AddBetGroup(TypanWarSide.Typan, amounts);
+        AddBetGroup(TypanWarSide.Nanotrasen, amounts, balance);
+        AddBetGroup(TypanWarSide.Typan, amounts, balance);
     }
 
-    private void AddBetGroup(TypanWarSide side, int[] amounts)
+    private void AddBetGroup(TypanWarSide side, int[] amounts, int balance)
     {
         var row = new BoxContainer
         {
@@ -111,17 +116,18 @@ public sealed class TypanWarBetWindow : FancyWindow
         });
 
         foreach (var amount in amounts)
-            row.AddChild(CreateBetChip(side, amount));
+            row.AddChild(CreateBetChip(side, amount, balance));
 
         _root.AddChild(row);
     }
 
-    private Button CreateBetChip(TypanWarSide side, int amount)
+    private Button CreateBetChip(TypanWarSide side, int amount, int balance)
     {
         var accent = FactionAccent(side);
         var button = new Button
         {
             Text = amount.ToString(),
+            Disabled = amount > balance,
             MinSize = new Vector2(46, 24),
             MaxSize = new Vector2(46, 24),
         };
