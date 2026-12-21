@@ -333,6 +333,7 @@
     sprite: _Mini/Clothing/OuterClothing/Hardsuits/typan_co.rsi
   - type: Clothing
     sprite: _Mini/Clothing/OuterClothing/Hardsuits/typan_co.rsi
+  - type: TypanSuitGlitch
   - type: Armor
     modifiers:
       coefficients:
