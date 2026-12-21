@@ -11,6 +11,7 @@ using Content.Server.Station.Components;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared.Preferences;
+using Content.Shared._Mini.TypanWar;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Station.Components;
@@ -27,7 +28,8 @@ namespace Content.Server._TT.StationHandleJob;
 public sealed class TTStationHandleJobSystem : EntitySystem
 {
     private static readonly EntProtoId TypanStationPrototype = "StandardTypanStation";
-    private static readonly EntProtoId CentCommStationPrototype = "NanotrasenCentralCommand";
+    private static readonly EntProtoId CentCommStationPrototype = "CentralCommandStation";
+    private const string LegacyCentCommStationPrototype = "NanotrasenCentralCommand";
     private static readonly EntProtoId LavalandTribeStationPrototype = "LavalandTribeStation";
 
     // Preferred spawn warps for CentComm staff, in order. All roles must spawn in one place.
@@ -91,7 +93,8 @@ public sealed class TTStationHandleJobSystem : EntitySystem
     /// CentComm jobs station created from <see cref="CentCommStationPrototype"/>.
     /// </summary>
     public bool IsCentCommFactionStation(EntityUid station) =>
-        MetaData(station).EntityPrototype?.ID == CentCommStationPrototype.Id;
+        MetaData(station).EntityPrototype?.ID is { } id
+        && (id == CentCommStationPrototype.Id || id == LegacyCentCommStationPrototype);
 
     /// <summary>
     /// Playable NT station for station war (excludes Typan, CentComm and the Lavaland ash walker tribe).
@@ -114,7 +117,7 @@ public sealed class TTStationHandleJobSystem : EntitySystem
     /// Returns true if the job belongs to the CentComm jobs station.
     /// </summary>
     public bool IsCentCommJob(ProtoId<JobPrototype> job) =>
-        TryGetHandledStation(job, out var station) && IsCentCommFactionStation(station);
+        TypanWarJobs.IsNeutral(job) || (TryGetHandledStation(job, out var station) && IsCentCommFactionStation(station));
 
     public bool MindHasHandledJob(EntityUid mindId) =>
         _jobs.MindTryGetJobId(mindId, out var jobId)

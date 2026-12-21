@@ -1289,9 +1289,12 @@ public sealed class TypanStationWarRuleSystem : GameRuleSystem<TypanStationWarRu
             if (!IsMindAlive(mind))
                 continue;
 
-            if (_typanJobs.MindHasTypanFactionJob(mindId))
+            if (!TryGetWarSide((mindId, mind), out var side))
+                continue;
+
+            if (side == TypanWarSide.Typan)
                 TryAddObjective(mindId, mind, "TypanWarObjective", Loc.GetString("typan-war-objective-typan"));
-            else if (_jobs.MindTryGetJobId(mindId, out var jobId) && jobId != null)
+            else
                 TryAddObjective(mindId, mind, "NtWarObjective", Loc.GetString("typan-war-objective-nt"));
         }
     }
