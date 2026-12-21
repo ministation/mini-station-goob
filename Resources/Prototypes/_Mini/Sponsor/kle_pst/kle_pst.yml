@@ -13,3 +13,14 @@
   components:
   - type: Sprite
     sprite: _Mini/Sponsor/Clothing/Kle_pst/cloak.rsi
+  - type: Armor
+    coverage:
+    - Chest
+    - Groin
+    - Tail
+    - Arm
+    modifiers:
+      coefficients:
+        Slash: 0.9
+        Heat: 0.9
+    priceMultiplier: 0.15
