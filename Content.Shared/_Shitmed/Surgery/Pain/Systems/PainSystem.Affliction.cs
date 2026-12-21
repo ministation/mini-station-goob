@@ -1,4 +1,8 @@
-﻿using Content.Shared._Shitmed.Medical.Surgery.Pain.Components;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Content.Shared._Shitmed.Medical.Surgery.Pain.Components;
 using Content.Shared._Shitmed.Medical.Surgery.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
