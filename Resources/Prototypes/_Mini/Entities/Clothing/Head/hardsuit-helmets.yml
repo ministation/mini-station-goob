@@ -156,6 +156,7 @@
   parent: ClothingHeadHelmetHardsuitSecurityRed
   id: ClothingHeadHelmetHardsuitTypanCO
   name: шлем скафандра офицера телекоммуникаций
+  description: Шлем офицера телекоммуникаций с фиолетовым визором и двумя фиолетовыми антеннами.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -176,7 +177,7 @@
       - state: equipped-head-unshaded-vox
         shader: unshaded
   - type: PointLight
-    color: "#ffeead"
+    color: "#d9b3ff"
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 

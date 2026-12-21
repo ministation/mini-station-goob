@@ -327,7 +327,7 @@
   parent: ClothingOuterHardsuitSecurityRed
   id: ClothingOuterHardsuitTypanCommunicationsOfficer
   name: скафандр офицера телекоммуникаций
-  description: A special suit that protects against hazardous, low pressure environments. Has an additional layer of armor.
+  description: Тёмно-синий скафандр офицера телекоммуникаций с тёмно-фиолетовыми бронепластинами и встроенным ретранслятором связи.
   components:
   - type: Sprite
     sprite: _Mini/Clothing/OuterClothing/Hardsuits/typan_co.rsi
