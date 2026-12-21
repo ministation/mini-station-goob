@@ -12,4 +12,5 @@ public sealed partial class TypanSuitGlitchComponent : Component
     public TimeSpan NextGlitch;
     public Vector2 Direction;
     public float Remaining;
+    public float DistanceToAfterimage;
 }

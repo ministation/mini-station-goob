@@ -9,6 +9,7 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
+using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mini.Typan;
@@ -61,13 +62,7 @@ public sealed class TypanSuitGlitchSystem : EntitySystem
 
             var trigger = _timing.CurTime >= suit.NextGlitch;
             if (trigger)
-            {
                 suit.NextGlitch = _timing.CurTime + suit.Interval;
-                var glitch = EnsureComp<SandevistanGlitchComponent>(wearer);
-                var until = _timing.CurTime + TimeSpan.FromSeconds(0.5);
-                if (glitch.ExpiresAt < until)
-                    glitch.ExpiresAt = until;
-            }
 
             var xform = Transform(wearer);
             if (!body.CanCollide || !body.Hard || xform.Anchored || _containers.IsEntityInContainer(wearer) || _buckle.IsBuckled(wearer))
@@ -92,8 +87,24 @@ public sealed class TypanSuitGlitchSystem : EntitySystem
                 continue;
             }
 
+            // Leave silhouettes only along the part of the dash that passed collision checks.
+            var origin = _transform.GetWorldPosition(wearer);
+            while (suit.DistanceToAfterimage < distance)
+            {
+                var position = origin + suit.Direction * suit.DistanceToAfterimage;
+                var trail = Spawn(null, new MapCoordinates(position, xform.MapID));
+                var image = EnsureComp<SandevistanAfterimageComponent>(trail);
+                image.SourceEntity = wearer;
+                image.Hue = 0.37f;
+                image.DirectionOverride = xform.LocalRotation.GetCardinalDir();
+                Dirty(trail, image);
+                EnsureComp<TimedDespawnComponent>(trail).Lifetime = 0.25f;
+                suit.DistanceToAfterimage += 0.6f;
+            }
+
+            suit.DistanceToAfterimage -= distance;
             suit.Remaining -= distance;
-            _transform.SetWorldPosition(wearer, _transform.GetWorldPosition(wearer) + step);
+            _transform.SetWorldPosition(wearer, origin + step);
         }
     }
 
@@ -120,6 +131,7 @@ public sealed class TypanSuitGlitchSystem : EntitySystem
             if (distance < MinDistance)
                 continue;
 
+            suit.DistanceToAfterimage = 0;
             suit.Direction = direction;
             suit.Remaining = distance;
             return;
