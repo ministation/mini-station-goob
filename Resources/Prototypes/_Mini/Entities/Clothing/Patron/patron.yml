@@ -6,9 +6,56 @@
 # Source: Space Station 14 Arcane, commit 8b910350454e3e29fce64499071df917d73e2cb1
 # Sprites keep their original license and copyright in each RSI meta.json.
 # Protective variants use the same protection as the regular job loadouts.
+# Civilian donor garments without an armored job analogue get baseline cloth protection.
 
 - type: entity
+  abstract: true
   parent: ClothingUniformBase
+  id: ClothingUniformPatronBase
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+    priceMultiplier: 0.15
+
+- type: entity
+  abstract: true
+  parent: ClothingHeadBase
+  id: ClothingHeadPatronBase
+  components:
+  - type: Armor
+    coverage:
+    - Head
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+    priceMultiplier: 0.15
+
+- type: entity
+  abstract: true
+  parent: ClothingNeckBase
+  id: ClothingNeckPatronBase
+  components:
+  - type: Armor
+    coverage:
+    - Chest
+    - Groin
+    - Tail
+    - Arm
+    modifiers:
+      coefficients:
+        Slash: 0.9
+        Heat: 0.9
+    priceMultiplier: 0.15
+
+- type: entity
+  parent: ClothingUniformPatronBase
   id: ClothingUniformBartender
   categories: [ HideSpawnMenu ]
   name: bartender uniform
@@ -20,7 +67,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/bartender.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformPinkClown
   categories: [ HideSpawnMenu ]
   name: pink clown dress
@@ -32,7 +79,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/clown.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformJesterCostume
   categories: [ HideSpawnMenu ]
   name: jester's costume
@@ -44,7 +91,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/jester_costume.rsi
 
 - type: entity
-  parent: ClothingHeadBase
+  parent: ClothingHeadPatronBase
   id: ClothingHatJester
   categories: [ HideSpawnMenu ]
   name: jester's hat
@@ -68,7 +115,7 @@
     sprite: _Mini/Clothing/Patron/Shoes/Sponsor/jester_shoes.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformBotanist
   categories: [ HideSpawnMenu ]
   name: botanist uniform
@@ -80,7 +127,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/botanist.rsi
 
 - type: entity
-  parent: ClothingHeadBase
+  parent: ClothingHeadPatronBase
   id: ClothingHatBotanist
   categories: [ HideSpawnMenu ]
   name: botanical hat
@@ -92,7 +139,7 @@
     sprite: _Mini/Clothing/Patron/Head/Sponsor/botanist.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformCook
   categories: [ HideSpawnMenu ]
   name: cook's uniform
@@ -104,7 +151,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/cook.rsi
 
 - type: entity
-  parent: ClothingHeadBase
+  parent: ClothingHeadPatronBase
   id: ClothingHatCookRed
   categories: [ HideSpawnMenu ]
   name: red cook hat
@@ -126,9 +173,21 @@
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/cook_apron.rsi
   - type: Clothing
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/cook_apron.rsi
+  # Match ClothingOuterWinterChef, the armored outerwear in the chef loadout group.
+  - type: Armor
+    coverage:
+    - Chest
+    - Groin
+    - Tail
+    - Arm
+    modifiers:
+      coefficients:
+        Slash: 0.8
+        Heat: 0.7
+    priceMultiplier: 0.15
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformFreeClothes
   categories: [ HideSpawnMenu ]
   name: free clothes
@@ -161,7 +220,7 @@
     priceMultiplier: 0.15
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformDancer
   categories: [ HideSpawnMenu ]
   name: dancer's dress
@@ -185,7 +244,7 @@
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/musician_jacket.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformNun
   categories: [ HideSpawnMenu ]
   name: nun's dress
@@ -207,9 +266,21 @@
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/apostol.rsi
   - type: Clothing
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/apostol.rsi
+  # Match ClothingOuterWinterCoat, the common armored outerwear baseline.
+  - type: Armor
+    coverage:
+    - Chest
+    - Groin
+    - Tail
+    - Arm
+    modifiers:
+      coefficients:
+        Slash: 0.8
+        Heat: 0.7
+    priceMultiplier: 0.15
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformWellMaintainedDetective
   categories: [ HideSpawnMenu ]
   name: the well-groomed detective uniform
@@ -221,7 +292,7 @@
     sprite: _Mini/Clothing/Patron/Uniforms/Jumpsuits/Sponsor/detective.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformTwilightSparkle
   categories: [ HideSpawnMenu ]
   name: bookworm's clothes
@@ -233,7 +304,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/twilight_sparkle.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformComfortableUniform
   categories: [ HideSpawnMenu ]
   name: comfortable uniform
@@ -245,7 +316,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/radio_host.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: ClothingNeckPatronBase
   id: ClothingCloakSolemnCap
   categories: [ HideSpawnMenu ]
   name: solemn captain cloak
@@ -257,7 +328,7 @@
     sprite: _Mini/Clothing/Patron/Neck/Sponsor/cap.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: ClothingNeckPatronBase
   id: ClothingCloakIan
   categories: [ HideSpawnMenu ]
   name: Ian cloak
@@ -269,7 +340,7 @@
     sprite: _Mini/Clothing/Patron/Neck/Sponsor/ian_cloak.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformHOSShortDress
   categories: [ HideSpawnMenu ]
   name: HOS' short dress
@@ -305,7 +376,7 @@
     sprite: _Mini/Clothing/Patron/OuterClothing/Sponsor/leather_coat.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: ClothingNeckPatronBase
   id: ClothingCloakHOSBlack
   categories: [ HideSpawnMenu ]
   name: HOS' black cloak
@@ -317,7 +388,7 @@
     sprite: _Mini/Clothing/Patron/Neck/Sponsor/HOS_black_cloak.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformQMSleeveles
   categories: [ HideSpawnMenu ]
   name: sleeveless QM's uniform
@@ -329,7 +400,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/QM.rsi
 
 - type: entity
-  parent: ClothingHeadBase
+  parent: ClothingHeadPatronBase
   id: ClothingHatQMBlackBeret
   categories: [ HideSpawnMenu ]
   name: QM's black beret
@@ -341,7 +412,7 @@
     sprite: _Mini/Clothing/Patron/Head/Sponsor/QM_beret.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: ClothingNeckPatronBase
   id: ClothingCloakQMBlack
   categories: [ HideSpawnMenu ]
   name: QM's black cloak
@@ -353,7 +424,7 @@
     sprite: _Mini/Clothing/Patron/Neck/Sponsor/QM_black_cloak.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformCMOSweater
   categories: [ HideSpawnMenu ]
   name: CMO's sweater
@@ -365,7 +436,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/CMO_sweater.rsi
 
 - type: entity
-  parent: ClothingHeadBase
+  parent: ClothingHeadPatronBase
   id: ClothingHatCMO
   categories: [ HideSpawnMenu ]
   name: CMO's hat
@@ -377,7 +448,7 @@
     sprite: _Mini/Clothing/Patron/Head/Sponsor/CMO_hat.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: ClothingNeckPatronBase
   id: ClothingCloakCMOHonorable
   categories: [ HideSpawnMenu ]
   name: CMO's honorable cloak
@@ -389,7 +460,7 @@
     sprite: _Mini/Clothing/Patron/Neck/Sponsor/CMO_cloak.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformDoctorTurtleneckPatron
   categories: [ HideSpawnMenu ]
   name: doctor turtleneck
@@ -424,7 +495,7 @@
         Caustic: 0.55
 
 - type: entity
-  parent: ClothingHeadBase
+  parent: ClothingHeadPatronBase
   id: ClothingHatSanitar
   categories: [ HideSpawnMenu ]
   name: sanitar hat
@@ -436,7 +507,7 @@
     sprite: _Mini/Clothing/Patron/Head/Sponsor/sanitar_hat.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformChemistPatron
   categories: [ HideSpawnMenu ]
   name: chemist uniform
@@ -448,7 +519,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/chemist.rsi
 
 - type: entity
-  parent: ClothingUniformBase
+  parent: ClothingUniformPatronBase
   id: ClothingUniformParamedicPatron
   categories: [ HideSpawnMenu ]
   name: paramedic uniform
@@ -460,7 +531,7 @@
     sprite: _Mini/Clothing/Patron/Innerclothing/Sponsor/paramedic.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: ClothingNeckPatronBase
   id: ClothingCloakSecurityPatron
   categories: [ HideSpawnMenu ]
   name: honorable security cloak

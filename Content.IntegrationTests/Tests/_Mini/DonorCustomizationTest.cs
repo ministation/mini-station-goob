@@ -34,6 +34,7 @@ public sealed class DonorCustomizationTest
                 ("ClothingOuterCoatLabBlack", "ClothingOuterCoatLab"),
                 ("ClothingOuterCleanerJumpsuit", "ClothingOuterWinterJani"),
                 ("ClothingOuterMusicianJacket", "ClothingOuterWinterMusician"),
+                ("ClothingOuterCookApron", "ClothingOuterWinterChef"),
             })
             {
                 var actual = Armor(donor);
@@ -42,6 +43,33 @@ public sealed class DonorCustomizationTest
                 Assert.That(actual.TraumaDeductions, Is.EqualTo(expected.TraumaDeductions), donor);
                 Assert.That(actual.Modifiers.Coefficients, Is.EqualTo(expected.Modifiers.Coefficients), donor);
                 Assert.That(actual.Modifiers.FlatReduction, Is.EqualTo(expected.Modifiers.FlatReduction), donor);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AllDonorGearHasProtection()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var prototypes = server.ProtoMan;
+            var group = prototypes.Index<SponsorGroupPrototype>("MiniDonorTier2");
+            var donorLoadouts = group.Prototypes.Append("KlePstKit");
+
+            foreach (var id in donorLoadouts)
+            {
+                Assert.That(prototypes.TryIndex<LoadoutPrototype>(id, out var loadout), Is.True, id);
+                Assert.That(loadout!.Equipment, Is.Not.Empty, id);
+                foreach (var itemId in loadout.Equipment.Values)
+                {
+                    Assert.That(prototypes.TryIndex<EntityPrototype>(itemId.Id, out var item), Is.True, itemId.Id);
+                    Assert.That(item!.Components.TryGetValue("Armor", out var entry), Is.True, itemId.Id);
+                    var armor = (ArmorComponent) entry!.Component;
+                    Assert.That(armor.Modifiers.Coefficients, Is.Not.Empty, itemId.Id);
+                }
             }
         });
         await pair.CleanReturnAsync();
