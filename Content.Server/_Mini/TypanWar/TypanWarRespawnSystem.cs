@@ -282,8 +282,16 @@ public sealed class TypanWarRespawnSystem : EntitySystem
             return;
         }
 
-        if (!TryResolveRespawnOption(combat, args.IsBase, args.Zone, out var option))
+        // Recheck the live list: a zone can come under attack while the menu is open.
+        var index = Array.FindIndex(options, o => o.IsBase == args.IsBase &&
+            (o.IsBase || GetNetEntity(o.Zone) == args.Zone));
+        if (index < 0)
+        {
+            PushRespawnUiState(uid, combat);
             return;
+        }
+
+        var option = options[index];
 
         if (!_profiles.TryGetValue(mindId.Value, out var profile) && !TryGetStoredProfile(mind, out profile))
         {
@@ -292,7 +300,7 @@ public sealed class TypanWarRespawnSystem : EntitySystem
         }
 
         var job = ResolveJob(combat);
-        var coords = option.IsBase ? combat.BaseSpawn : option.Coordinates;
+        var coords = option.Coordinates;
         var mob = _spawning.SpawnPlayerMob(coords, job, profile, combat.Station);
         if (mob == EntityUid.Invalid)
         {
@@ -540,55 +548,6 @@ public sealed class TypanWarRespawnSystem : EntitySystem
         }
 
         return false;
-    }
-
-    private bool TryResolveRespawnOption(
-        TypanWarCombatMindComponent combat,
-        bool isBase,
-        NetEntity zoneNet,
-        out RespawnOptionData option)
-    {
-        option = default;
-
-        if (isBase)
-        {
-            EnsureDutySpawn(combat);
-
-            if (!combat.AllowBaseSpawn || combat.BaseSpawn == default)
-                return false;
-
-            option = new RespawnOptionData(
-                true,
-                EntityUid.Invalid,
-                combat.BaseSpawn,
-                Loc.GetString("typan-war-respawn-base"),
-                Loc.GetString("typan-war-respawn-base-desc"));
-            return true;
-        }
-
-        if (!TryGetEntity(zoneNet, out var zoneUid) || zoneUid is not { } resolvedZone ||
-            !TryComp(resolvedZone, out TypanWarCaptureZoneComponent? zone) ||
-            !zone.Active)
-        {
-            return false;
-        }
-
-        var owner = combat.Side switch
-        {
-            TypanWarSide.Nanotrasen => TypanWarCaptureOwner.Nanotrasen,
-            _ => TypanWarCaptureOwner.Typan,
-        };
-
-        if (zone.CaptureOwner != owner)
-            return false;
-
-        option = new RespawnOptionData(
-            false,
-            resolvedZone,
-            Transform(resolvedZone).Coordinates,
-            Loc.GetString("typan-war-respawn-zone", ("label", zone.ZoneLabel), ("location", zone.ZoneDisplayName)),
-            Loc.GetString("typan-war-respawn-zone-desc"));
-        return true;
     }
 
     private bool TryGetStoredProfile(MindComponent mind, [NotNullWhen(true)] out HumanoidCharacterProfile? profile)

@@ -1457,7 +1457,8 @@ public sealed class TypanStationWarRuleSystem : GameRuleSystem<TypanStationWarRu
         return true;
     }
 
-    private void BroadcastStatus(TypanStationWarRuleComponent component, bool includeMinimap = true, bool forceShapes = true)
+    private void BroadcastStatus(TypanStationWarRuleComponent component, bool includeMinimap = true,
+        bool forceShapes = true, ICommonSession? target = null)
     {
         var phase = component.Phase;
         var (ntAlive, typanAlive) = phase >= TypanWarPhase.Active
@@ -1472,19 +1473,36 @@ public sealed class TypanStationWarRuleSystem : GameRuleSystem<TypanStationWarRu
 
         remaining = Math.Max(0f, remaining);
 
-        RaiseNetworkEvent(new TypanWarStatusEvent(
-            phase,
-            ntAlive,
-            typanAlive,
-            component.NtCapturePoints,
-            component.TypanCapturePoints,
-            component.CapturePointsToWin,
-            remaining,
-            component.Winner,
-            includeMinimap ? _captureZones.GetZoneStatuses() : null,
-            includeMinimap ? CollectAllyBlips() : null,
-            includeMinimap ? _minimap.CollectMinimapGrids(component, forceShapes) : null,
-            includeMinimapData: includeMinimap), Filter.Broadcast());
+        var recipients = target == null ? Filter.Broadcast() : Filter.SinglePlayer(target);
+        var zones = includeMinimap ? _captureZones.GetZoneStatuses() : null;
+        var grids = includeMinimap ? _minimap.CollectMinimapGrids(component, forceShapes) : null;
+
+        void Send(Filter filter, TypanWarAllyBlip[]? allies)
+        {
+            RaiseNetworkEvent(new TypanWarStatusEvent(
+                phase, ntAlive, typanAlive, component.NtCapturePoints, component.TypanCapturePoints,
+                component.CapturePointsToWin, remaining, component.Winner, zones, allies, grids,
+                includeMinimapData: includeMinimap), filter);
+        }
+
+        if (!includeMinimap || phase != TypanWarPhase.Active)
+        {
+            Send(recipients, null);
+            return;
+        }
+
+        // Never send enemy positions to the client, including on reconnect.
+        var blips = CollectAllyBlips();
+        foreach (var group in recipients.Recipients.GroupBy(GetMapSide))
+        {
+            var allies = group.Key is { } side ? blips.Where(b => b.Side == side).ToArray() : null;
+            Send(Filter.Empty().AddPlayers(group), allies);
+        }
+    }
+
+    private TypanWarSide? GetMapSide(ICommonSession session)
+    {
+        return TryComp<TypanWarFactionComponent>(session.AttachedEntity, out var faction) ? faction.Side : null;
     }
 
     private TypanWarAllyBlip[] CollectAllyBlips()
@@ -1517,34 +1535,7 @@ public sealed class TypanStationWarRuleSystem : GameRuleSystem<TypanStationWarRu
             if (component.Phase is TypanWarPhase.Inactive)
                 continue;
 
-            var phase = component.Phase;
-            var (ntAlive, typanAlive) = phase >= TypanWarPhase.Active
-                ? CountFactionAliveInternal()
-                : (0, 0);
-
-            float remaining = 0f;
-            if (phase == TypanWarPhase.Pending && component.WarStartTime != null)
-                remaining = (float) (component.WarStartTime.Value - _timing.CurTime).TotalSeconds;
-            else if (phase == TypanWarPhase.Active && component.WarEndTime != null)
-                remaining = (float) (component.WarEndTime.Value - _timing.CurTime).TotalSeconds;
-
-            remaining = Math.Max(0f, remaining);
-
-            RaiseNetworkEvent(
-                new TypanWarStatusEvent(
-                    phase,
-                    ntAlive,
-                    typanAlive,
-                    component.NtCapturePoints,
-                    component.TypanCapturePoints,
-                    component.CapturePointsToWin,
-                    remaining,
-                    component.Winner,
-                    _captureZones.GetZoneStatuses(),
-                    CollectAllyBlips(),
-                    _minimap.CollectMinimapGrids(component, forceShapes: true),
-                    includeMinimapData: true),
-                session);
+            BroadcastStatus(component, target: session);
             return;
         }
 

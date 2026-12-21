@@ -31,6 +31,8 @@ public sealed class TypanWarHudControl : PanelContainer
     private readonly TypanWarApexScoreBarControl _bar;
     private readonly BoxContainer _betRow;
     private readonly Button _betButton;
+    private readonly BoxContainer _zones = new();
+    private readonly Label[] _zoneLabels = new Label[3];
 
     public TypanWarHudControl()
     {
@@ -127,6 +129,14 @@ public sealed class TypanWarHudControl : PanelContainer
             IoCManager.Resolve<IEntityManager>().System<TypanWarUiSystem>().ToggleBetWindow();
         _betRow.AddChild(_betButton);
 
+        column.AddChild(_zones);
+        for (var i = 0; i < _zoneLabels.Length; i++)
+        {
+            var label = new Label { HorizontalExpand = true, Align = Label.AlignMode.Center, ClipText = true };
+            _zoneLabels[i] = label;
+            _zones.AddChild(label);
+        }
+
         Visible = false;
     }
 
@@ -137,6 +147,7 @@ public sealed class TypanWarHudControl : PanelContainer
         float typanPoints,
         int pointsToWin,
         float timeRemainingSeconds,
+        TypanWarCaptureZoneStatus[] zones,
         bool bettingOpen = false,
         TypanWarSide? myBetSide = null,
         int myBetAmount = 0)
@@ -199,6 +210,38 @@ public sealed class TypanWarHudControl : PanelContainer
         var span = TimeSpan.FromSeconds(Math.Max(0, timeRemainingSeconds));
         _timerLabel.Text = $"{(int) span.TotalMinutes:00}:{(int) (span.TotalSeconds % 60):00}";
         _timerLabel.Visible = phase != TypanWarPhase.Ended;
+
+        _zones.Visible = phase == TypanWarPhase.Active && zones.Length > 0;
+        if (!_zones.Visible)
+            return;
+
+        for (var i = 0; i < _zoneLabels.Length; i++)
+        {
+            var label = _zoneLabels[i];
+            label.Visible = i < zones.Length && zones[i].Active;
+            if (!label.Visible)
+                continue;
+
+            var zone = zones[i];
+            var side = zone.Pressure ?? zone.Owner;
+            var name = side switch
+            {
+                TypanWarCaptureOwner.Nanotrasen => Loc.GetString("typan-war-hud-zone-owner-nanotrasen"),
+                TypanWarCaptureOwner.Typan => Loc.GetString("typan-war-hud-zone-owner-typan"),
+                _ => Loc.GetString("typan-war-hud-zone-owner-neutral"),
+            };
+
+            label.Text = zone.Pressure switch
+            {
+                null => $"{zone.ZoneLabel}: {name}",
+                TypanWarCaptureOwner.Neutral => Loc.GetString("typan-war-hud-zone-contested", ("zone", zone.ZoneLabel)),
+                _ => Loc.GetString("typan-war-hud-zone-attack", ("zone", zone.ZoneLabel),
+                    ("side", name), ("percent", (int) (zone.CaptureProgress * 100))),
+            };
+            label.FontColorOverride = zone.Pressure == TypanWarCaptureOwner.Neutral
+                ? Color.FromHex("#F0D890")
+                : TypanWarColors.ForCaptureOwner(side);
+        }
     }
 }
 

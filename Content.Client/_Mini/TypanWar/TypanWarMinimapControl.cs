@@ -485,6 +485,14 @@ public sealed class TypanWarMinimapControl : Control
         };
 
         var center = map.WorldToScreen(zone.WorldX, zone.WorldY);
+        if (zone.Pressure is { } attacker)
+        {
+            var ring = attacker == TypanWarCaptureOwner.Neutral
+                ? Color.FromHex("#F0D890")
+                : TypanWarColors.ForCaptureOwner(attacker);
+            handle.DrawCircle(center, 19f, ring);
+        }
+
         handle.DrawCircle(center, 16f, Color.FromHex("#101018").WithAlpha(0.92f));
         handle.DrawCircle(center, 13f, color.WithAlpha(0.95f));
 
@@ -494,6 +502,13 @@ public sealed class TypanWarMinimapControl : Control
         var textPos = center - dims * 0.5f;
         handle.DrawString(font, textPos + new Vector2(1f, 1f), label, Color.FromHex("#101018"));
         handle.DrawString(font, textPos, label, Color.White);
+
+        if (zone.CaptureProgress > 0f)
+        {
+            var start = center + new Vector2(-18f, 20f);
+            handle.DrawRect(UIBox2.FromDimensions(start, new Vector2(36f, 4f)), Color.Black);
+            handle.DrawRect(UIBox2.FromDimensions(start, new Vector2(36f * zone.CaptureProgress, 4f)), Color.White);
+        }
     }
 
     private bool TryBuildTransform(UIBox2 box, out MapTransform map)

@@ -42,6 +42,8 @@ typan-war-hud-zone-inactive = inactive
 typan-war-hud-zone-owner-neutral = neutral
 typan-war-hud-zone-owner-nanotrasen = NT
 typan-war-hud-zone-owner-typan = Syndicate
+typan-war-hud-zone-contested = { $zone }: contested
+typan-war-hud-zone-attack = { $zone }: { $side } { $percent }%
 
 typan-war-prep-announce = A war has been declared between the NanoTrasen and Typan stations. Bluespace jumps are blocked for the duration of the war. Follow combat readiness protocols - hostilities begin in four minutes.
 
@@ -63,7 +65,8 @@ typan-war-manifest =
     {" "}
     {"[color=#C8C4D8][bold]Combat rules[/bold][/color]"}
     {"[color=#C8C4D8]▸[/color] Ranged weapons are configured [bold]not to harm allies[/bold] - toggle [bold]Ally Protection[/bold] if needed."}
-    {"[color=#C8C4D8]▸[/color] Reinforcements respawn at captured zones or your duty spawn."}
+    {"[color=#C8C4D8]▸[/color] Deploy at your duty spawn or a zone under your control."}
+    {"[color=#C8C4D8]▸[/color] When enemies match or outnumber defenders, deployment, supplies and scoring pause at that zone."}
 
 typan-war-manifest-score = {"[color=#C8C4D8][bold]Final score:[/bold][/color] NanoTrasen [color=#A8C8FF]{$nt}[/color] / Syndicate [color=#FFB0B0]{$typan}[/color] points (win at {$win})"}
 
