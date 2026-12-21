@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Taken from Goonstation 13",
+    "copyright": "Taken from Goonstation 13. Trim adapted from tgstation shuttle_wall.dmi (9ddb8cf084e292571d4e9c79745db25befbd82fe).",
     "size": {
         "x": 32,
         "y": 32
