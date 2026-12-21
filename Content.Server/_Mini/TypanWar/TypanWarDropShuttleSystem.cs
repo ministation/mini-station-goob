@@ -89,24 +89,30 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
 
         if (rule.DropShuttlePath != default)
         {
-            TrySpawnDropShuttle(
+            if (!TrySpawnDropShuttle(
                 ev.Rule,
                 rule,
                 ev.TypanStation,
                 rule.DropShuttlePath,
                 TypanWarSide.Typan,
-                "typan-war-drop-shuttle-docked-typan");
+                "typan-war-drop-shuttle-docked-typan"))
+            {
+                SetRespawnAt(rule, TypanWarSide.Typan, _timing.CurTime + TimeSpan.FromSeconds(DockRetryIntervalSeconds));
+            }
         }
 
         if (rule.NtDropShuttlePath != default)
         {
-            TrySpawnDropShuttle(
+            if (!TrySpawnDropShuttle(
                 ev.Rule,
                 rule,
                 ev.NtStation,
                 rule.NtDropShuttlePath,
                 TypanWarSide.Nanotrasen,
-                "typan-war-drop-shuttle-docked-nt");
+                "typan-war-drop-shuttle-docked-nt"))
+            {
+                SetRespawnAt(rule, TypanWarSide.Nanotrasen, _timing.CurTime + TimeSpan.FromSeconds(DockRetryIntervalSeconds));
+            }
         }
     }
 
@@ -154,17 +160,17 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
         _warRule.AddCapturePoints(scorer, rule.ShuttleDestroyScore);
     }
 
-    private void TryProcessRespawn(EntityUid ruleUid, TypanStationWarRuleComponent rule, TypanWarSide side)
+    private bool TryProcessRespawn(EntityUid ruleUid, TypanStationWarRuleComponent rule, TypanWarSide side)
     {
         if (HasWorkingDropShuttle(rule, side))
         {
             ClearRespawnSchedule(rule, side);
-            return;
+            return true;
         }
 
         var respawnAt = GetRespawnAt(rule, side);
         if (respawnAt == null || _timing.CurTime < respawnAt)
-            return;
+            return false;
 
         var station = side == TypanWarSide.Nanotrasen ? rule.NtStation : rule.TypanStation;
         var shuttlePath = side == TypanWarSide.Nanotrasen ? rule.NtDropShuttlePath : rule.DropShuttlePath;
@@ -175,13 +181,19 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
         if (station == null || shuttlePath == default)
         {
             ClearRespawnSchedule(rule, side);
-            return;
+            return false;
         }
 
         if (TrySpawnDropShuttle(ruleUid, rule, station.Value, shuttlePath, side, announcementKey))
+        {
             ClearRespawnSchedule(rule, side);
+            return true;
+        }
         else
+        {
             SetRespawnAt(rule, side, _timing.CurTime + TimeSpan.FromSeconds(DockRetryIntervalSeconds));
+            return false;
+        }
     }
 
     private bool TrySpawnDropShuttle(
@@ -192,6 +204,10 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
         TypanWarSide side,
         string announcementKey)
     {
+        // A lost shuttle stays docked until its replacement arrives, which would consume the
+        // station's only free port after a couple of losses. Remove derelict hulls first.
+        CleanupOldDropShuttles(ruleUid, rule, side);
+
         if (!SpawnAndDockDropShuttle(station, shuttlePath, announcementKey, out var shuttleUid))
             return false;
 
@@ -204,6 +220,29 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
 
         RegisterDropShuttle(ruleUid, rule, side, shuttleUid, consoleUid);
         return true;
+    }
+
+    private void CleanupOldDropShuttles(EntityUid ruleUid, TypanStationWarRuleComponent rule, TypanWarSide side)
+    {
+        var old = new List<EntityUid>();
+        var query = EntityQueryEnumerator<TypanWarDropShuttleComponent>();
+        while (query.MoveNext(out var uid, out var drop))
+        {
+            if (drop.Rule == ruleUid && drop.Side == side)
+                old.Add(uid);
+        }
+
+        foreach (var uid in old)
+        {
+            if (GetTrackedShuttle(rule, side) == uid)
+                ClearTrackedShuttle(rule, side);
+
+            if (!Exists(uid))
+                continue;
+
+            _dock.UndockDocks(uid);
+            QueueDel(uid);
+        }
     }
 
     private bool SpawnAndDockDropShuttle(
@@ -303,11 +342,11 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
 
     /// <summary>
     /// War event: immediately schedule replacement for missing drop shuttles.
-    /// Returns true if at least one respawn was scheduled.
+    /// Returns true if at least one shuttle was respawned.
     /// </summary>
     public bool TryForceRespawnShuttles(EntityUid ruleUid, TypanStationWarRuleComponent rule)
     {
-        var scheduled = false;
+        var spawned = false;
 
         foreach (var side in new[] { TypanWarSide.Nanotrasen, TypanWarSide.Typan })
         {
@@ -316,15 +355,10 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
 
             // Override the regular respawn delay - the war event brings the shuttle back immediately.
             SetRespawnAt(rule, side, _timing.CurTime);
-            scheduled = true;
+            spawned |= TryProcessRespawn(ruleUid, rule, side);
         }
 
-        if (!scheduled)
-            return false;
-
-        TryProcessRespawn(ruleUid, rule, TypanWarSide.Nanotrasen);
-        TryProcessRespawn(ruleUid, rule, TypanWarSide.Typan);
-        return true;
+        return spawned;
     }
 
     private bool HasWorkingDropShuttle(TypanStationWarRuleComponent rule, TypanWarSide side)
@@ -396,13 +430,14 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
         config = null;
         targetGrid = EntityUid.Invalid;
 
-        var grids = stationData.Grids.ToList();
+        // Derelict drop shuttles stay attached to the station until replaced; never use them
+        // as a docking target for the replacement.
+        var grids = stationData.Grids
+            .Where(g => !TerminatingOrDeleted(g) && !HasComp<TypanWarDropShuttleComponent>(g))
+            .ToList();
 
-        if (_station.GetLargestGrid(station) is { } largest)
-        {
-            grids.Remove(largest);
+        if (_station.GetLargestGrid(station) is { } largest && grids.Remove(largest))
             grids.Insert(0, largest);
-        }
 
         foreach (var grid in grids)
         {

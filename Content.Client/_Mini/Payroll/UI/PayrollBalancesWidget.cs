@@ -47,8 +47,8 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
         PanelOverride = new StyleBoxFlat
         {
             BackgroundColor = PageBackgroundColor,
-            ContentMarginLeftOverride = 16,
-            ContentMarginRightOverride = 16,
+            ContentMarginLeftOverride = 12,
+            ContentMarginRightOverride = 12,
             ContentMarginTopOverride = 12,
             ContentMarginBottomOverride = 12,
         };
@@ -65,7 +65,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
-            SeparationOverride = 10,
+            SeparationOverride = 12,
         };
         scroll.AddChild(root);
 
@@ -74,12 +74,14 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
             SeparationOverride = 12,
+            Margin = new Thickness(12, 0),
             VerticalAlignment = VAlignment.Center,
         };
         root.AddChild(header);
         header.AddChild(new Label
         {
             Text = Loc.GetString("payroll-balances-header"),
+            HorizontalExpand = true,
             StyleClasses = { "LabelBig" },
             VerticalAlignment = VAlignment.Center,
         });
@@ -99,7 +101,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
-            SeparationOverride = 10,
+            SeparationOverride = 12,
         };
         root.AddChild(balancesRow);
 
@@ -133,7 +135,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
-            SeparationOverride = 10,
+            SeparationOverride = 12,
         };
         root.AddChild(exchangeRow);
 
@@ -321,7 +323,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
         body.AddChild(new Label
         {
             Text = title,
-            Modulate = PayrollControls.SubtitleColor,
+            Modulate = PayrollControls.ValueColor,
         });
         var row = new BoxContainer
         {
@@ -356,12 +358,12 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
         body.AddChild(new Label
         {
             Text = title,
-            StyleClasses = { "LabelHeading" },
+            StyleClasses = { "FontBold" },
         });
         body.AddChild(new Label
         {
             Text = rate,
-            Modulate = PayrollControls.SubtitleColor,
+            Modulate = PayrollControls.ValueColor,
         });
         var row = new BoxContainer
         {
@@ -388,6 +390,7 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
     {
         var input = new SpinBox
         {
+            HorizontalExpand = true,
             MinSize = new Vector2(120, 28),
             IsValid = value => value >= min && value <= max,
             VerticalAlignment = VAlignment.Center,

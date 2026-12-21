@@ -102,6 +102,7 @@ public sealed class TypanWarHudController : UIController,
             _war.TypanCapturePoints,
             _war.CapturePointsToWin,
             _war.TimeRemainingSeconds,
+            _war.CaptureZones,
             _war.BettingOpen,
             _war.MyBetSide,
             _war.MyBetAmount);

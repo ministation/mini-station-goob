@@ -14,6 +14,8 @@ public readonly struct TypanWarCaptureZoneStatus
     public readonly string ZoneLocaleKey;
     public readonly TypanWarCaptureOwner Owner;
     public readonly TypanWarCaptureOwner HomeFaction;
+    /// <summary>Null for a secure zone, Neutral for a tie, otherwise the advancing faction.</summary>
+    public readonly TypanWarCaptureOwner? Pressure;
     public readonly float CaptureProgress;
     public readonly bool Active;
     public readonly float WorldX;
@@ -25,6 +27,7 @@ public readonly struct TypanWarCaptureZoneStatus
         string zoneLocaleKey,
         TypanWarCaptureOwner owner,
         TypanWarCaptureOwner homeFaction,
+        TypanWarCaptureOwner? pressure,
         float captureProgress,
         bool active,
         float worldX = 0,
@@ -35,6 +38,7 @@ public readonly struct TypanWarCaptureZoneStatus
         ZoneLocaleKey = zoneLocaleKey;
         Owner = owner;
         HomeFaction = homeFaction;
+        Pressure = pressure;
         CaptureProgress = captureProgress;
         Active = active;
         WorldX = worldX;

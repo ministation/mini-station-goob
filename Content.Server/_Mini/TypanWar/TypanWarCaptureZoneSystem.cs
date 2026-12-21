@@ -52,7 +52,7 @@ public sealed class TypanWarCaptureZoneSystem : SharedTypanWarCaptureZoneSystem
     {
         public float PointAccumulator;
         public float LootAccumulator;
-        public TypanWarCaptureOwner? CapturingToward;
+        public TypanWarCaptureOwner? Pressure;
         public float LastNetworkedProgress;
         public TypanWarCaptureOwner? LastNetworkedCapturingOwner;
         public TypanWarCaptureOwner LastNetworkedCaptureOwner;
@@ -67,6 +67,7 @@ public sealed class TypanWarCaptureZoneSystem : SharedTypanWarCaptureZoneSystem
     {
         base.Initialize();
         SubscribeLocalEvent<TypanWarCaptureZoneComponent, ComponentStartup>(OnZoneStartup);
+        SubscribeLocalEvent<TypanWarCaptureZoneComponent, ComponentShutdown>((uid, _, _) => _runtime.Remove(uid));
         SubscribeLocalEvent<TypanWarLayoutReadyEvent>(OnLayoutReady);
     }
 
@@ -295,6 +296,7 @@ public sealed class TypanWarCaptureZoneSystem : SharedTypanWarCaptureZoneSystem
                 zone.ZoneLocaleKey,
                 zone.CaptureOwner,
                 zone.HomeFaction,
+                GetRuntime(uid).Pressure,
                 zone.CaptureProgress,
                 zone.Active,
                 worldPos.X,
@@ -343,7 +345,7 @@ public sealed class TypanWarCaptureZoneSystem : SharedTypanWarCaptureZoneSystem
 
             if (_runtime.TryGetValue(uid, out var runtime))
             {
-                runtime.CapturingToward = null;
+                runtime.Pressure = null;
                 runtime.PointAccumulator = 0f;
                 runtime.LootAccumulator = 0f;
             }
@@ -371,11 +373,21 @@ public sealed class TypanWarCaptureZoneSystem : SharedTypanWarCaptureZoneSystem
         var query = EntityQueryEnumerator<TypanWarCaptureZoneComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var zone, out var xform))
         {
-            if (!zone.Active || zone.CaptureOwner != owner)
+            if (!zone.Active || zone.CaptureOwner != owner || GetRuntime(uid).Pressure != null)
                 continue;
 
             yield return (uid, xform.Coordinates, zone.ZoneLabel, zone.ZoneDisplayName);
         }
+    }
+
+    // Null means secure, Neutral means a stand-off. Only a hostile majority advances the bar.
+    internal static TypanWarCaptureOwner? GetPressure(TypanWarCaptureOwner owner, int nt, int typan)
+    {
+        if (nt == typan)
+            return nt == 0 ? null : TypanWarCaptureOwner.Neutral;
+
+        var majority = nt > typan ? TypanWarCaptureOwner.Nanotrasen : TypanWarCaptureOwner.Typan;
+        return majority == owner ? null : majority;
     }
 
     private void UpdateZone(EntityUid uid, TypanWarCaptureZoneComponent zone, float frameTime)
@@ -388,33 +400,20 @@ public sealed class TypanWarCaptureZoneSystem : SharedTypanWarCaptureZoneSystem
             out var ntCount, out var typanCount, runtime.NtCapturers, runtime.TypanCapturers);
 
         var progressRate = frameTime / Math.Max(zone.CaptureTimeSeconds, 0.01f);
+        runtime.Pressure = GetPressure(zone.CaptureOwner, ntCount, typanCount);
+        if (runtime.Pressure == TypanWarCaptureOwner.Neutral)
+            return;
 
-        // Majority captures; equal counts (including empty / 1v1) freeze progress.
-        // 2 capturers on the winning side = 2x speed; 3+ still caps at 2x.
-        TypanWarCaptureOwner? capturing = null;
-        var capturerCount = 0;
-
-        if (ntCount > typanCount)
+        if (runtime.Pressure is not { } capturing)
         {
-            capturing = TypanWarCaptureOwner.Nanotrasen;
-            capturerCount = ntCount;
-        }
-        else if (typanCount > ntCount)
-        {
-            capturing = TypanWarCaptureOwner.Typan;
-            capturerCount = typanCount;
-        }
-        else
-        {
-            // Equal presence (or empty): freeze when both sides present; decay when empty.
-            if (ntCount == 0 && typanCount == 0 && zone.CaptureProgress > 0f)
+            if (zone.CaptureProgress > 0f)
             {
-                zone.CaptureProgress = Math.Max(0f, zone.CaptureProgress - progressRate);
-                if (zone.CaptureProgress <= 0f)
-                {
-                    runtime.CapturingToward = null;
+                // Defenders clear progress immediately. An abandoned attack fades gradually.
+                zone.CaptureProgress = ntCount + typanCount > 0
+                    ? 0f
+                    : Math.Max(0f, zone.CaptureProgress - progressRate);
+                if (zone.CaptureProgress == 0f)
                     zone.CapturingOwner = null;
-                }
 
                 DirtyZoneIfNeeded(uid, zone, runtime);
             }
@@ -424,30 +423,18 @@ public sealed class TypanWarCaptureZoneSystem : SharedTypanWarCaptureZoneSystem
             return;
         }
 
-        if (capturing == zone.CaptureOwner)
-        {
+        if (zone.CapturingOwner != capturing)
             zone.CaptureProgress = 0f;
-            zone.CapturingOwner = null;
-            runtime.CapturingToward = null;
+
+        zone.CapturingOwner = capturing;
+        zone.CaptureProgress += progressRate * Math.Min(2, Math.Max(ntCount, typanCount));
+        if (zone.CaptureProgress < 1f)
+        {
             DirtyZoneIfNeeded(uid, zone, runtime);
-            TryAwardCapturePoints(uid, zone, runtime, frameTime);
-            TrySpawnLootCrate(uid, zone, runtime, frameTime);
             return;
         }
 
-        if (runtime.CapturingToward != capturing)
-            zone.CaptureProgress = 0f;
-
-        var speedMultiplier = Math.Clamp(capturerCount, 1, 2);
-        runtime.CapturingToward = capturing;
-        zone.CapturingOwner = capturing;
-        zone.CaptureProgress += progressRate * speedMultiplier;
-        DirtyZoneIfNeeded(uid, zone, runtime);
-
-        if (zone.CaptureProgress < 1f)
-            return;
-
-        CompleteCapture(uid, zone, capturing.Value,
+        CompleteCapture(uid, zone, capturing,
             capturing == TypanWarCaptureOwner.Nanotrasen ? runtime.NtCapturers : runtime.TypanCapturers);
     }
 
@@ -461,7 +448,7 @@ public sealed class TypanWarCaptureZoneSystem : SharedTypanWarCaptureZoneSystem
         zone.CaptureOwner = newOwner;
         zone.CaptureProgress = 0f;
         zone.CapturingOwner = null;
-        runtime.CapturingToward = null;
+        runtime.Pressure = null;
         runtime.PointAccumulator = 0f;
         runtime.LootAccumulator = 0f;
         DirtyZoneIfNeeded(uid, zone, runtime, force: true);

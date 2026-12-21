@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Map
@@ -5,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/21/2026 03:57:50
-  entityCount: 7819
+  entityCount: 7824
 maps:
 - 1
 grids:
@@ -41859,6 +41863,16 @@ entities:
     - type: Transform
       parent: 5000
       pos: 1.5,10.5
+  - uid: 7842
+    components:
+    - type: Transform
+      parent: 2
+      pos: -21.5,-3.5
+  - uid: 7843
+    components:
+    - type: Transform
+      parent: 2
+      pos: -4.5,15.5
 - proto: PoweredDimSmallLight
   entities:
   - uid: 1235
@@ -46005,6 +46019,16 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 26.5,-12.5
+  - uid: 7840
+    components:
+    - type: Transform
+      parent: 2
+      pos: 19.5,-10.5
+  - uid: 7841
+    components:
+    - type: Transform
+      parent: 2
+      pos: 18.5,-10.5
 - proto: SpawnTypanResearchDirector
   entities:
   - uid: 6847
@@ -53502,6 +53526,11 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 41.5,16.5
+  - uid: 7844
+    components:
+    - type: Transform
+      parent: 2
+      pos: 20.5,5.5
 - proto: WeaponGrapplingGun
   entities:
   - uid: 6643

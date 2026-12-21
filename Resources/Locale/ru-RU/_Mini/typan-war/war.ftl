@@ -63,6 +63,8 @@ typan-war-hud-zone-inactive = неактивна
 typan-war-hud-zone-owner-neutral = нейтральная
 typan-war-hud-zone-owner-nanotrasen = NT
 typan-war-hud-zone-owner-typan = Синдикат
+typan-war-hud-zone-contested = { $zone }: спорная
+typan-war-hud-zone-attack = { $zone }: { $side } { $percent }%
 
 typan-war-prep-announce = Объявлена война между станциями Нанотрайзен и Тайпан. Блюспейс-прыжки заблокированы на всё время войны. Следуйте протоколам боевой готовности - через четыре минуты начнутся боевые действия.
 
@@ -84,7 +86,8 @@ typan-war-manifest =
     {" "}
     {"[color=#C8C4D8][bold]Правила боя[/bold][/color]"}
     {"[color=#C8C4D8]▸[/color] Дальнобойное оружие [bold]не бьёт по союзникам[/bold] - при необходимости включите [bold]«Защиту союзников»[/bold]."}
-    {"[color=#C8C4D8]▸[/color] Подкрепления возрождаются на захваченных зонах или на спавне должности."}
+    {"[color=#C8C4D8]▸[/color] Высаживайтесь на базе или на удерживаемых точках."}
+    {"[color=#C8C4D8]▸[/color] При равных силах или перевесе врага на точке приостанавливаются высадка, снабжение и начисление очков."}
 
 typan-war-manifest-score = {"[color=#C8C4D8][bold]Итог:[/bold][/color] Нанотрайзен [color=#A8C8FF]{$nt}[/color] / Синдикат [color=#FFB0B0]{$typan}[/color] очков (победа при {$win})"}
 
@@ -115,6 +118,7 @@ typan-war-minimap-music = Музыка войны
 typan-war-minimap-loading = Загрузка карты…
 typan-war-layout-failed = Война станций прервана: не удалось объединить станции на поле боя.
 typan-war-ghost-thunderdome-blocked = Арена недоступна во время войны станций.
+typan-war-ghost-alive-blocked = Нельзя стать призраком, пока персонаж жив. Дождитесь смерти или критического состояния.
 
 typan-war-ftl-blocked = Блюспейс-прыжки заблокированы на время войны станций.
 

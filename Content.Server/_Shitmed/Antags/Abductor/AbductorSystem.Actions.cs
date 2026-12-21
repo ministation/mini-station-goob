@@ -75,6 +75,12 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
 
     private void OnSendYourself(SendYourselfEvent ev)
     {
+        if (IsOffLimitCoordinates(ev.Target))
+        {
+            ev.Handled = true;
+            return;
+        }
+
         AddTeleportationEffect(ev.Performer, 5.0f, TeleportationEffectEntity, out var effectEnt, true, false);
         var effect = _entityManager.SpawnEntity(TeleportationEffect, ev.Target);
         EnsureComp<TimedDespawnComponent>(effect, out var _);
@@ -86,9 +92,19 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
     }
     private void OnDoAfterSendYourself(Entity<AbductorScientistComponent> ent, ref AbductorSendYourselfDoAfterEvent args)
     {
+        if (args.Handled || args.Cancelled)
+            return;
+
+        var target = GetCoordinates(args.TargetCoordinates);
+        if (IsOffLimitCoordinates(target))
+        {
+            OnCameraExit(ent);
+            return;
+        }
+
         _color.RaiseEffect(Color.FromHex("#BA0099"), new List<EntityUid>(1) { ent }, Filter.Pvs(ent, entityManager: EntityManager));
         StopPulls(ent);
-        _xformSys.SetCoordinates(ent, GetCoordinates(args.TargetCoordinates));
+        _xformSys.SetCoordinates(ent, target);
         OnCameraExit(ent);
     }
 

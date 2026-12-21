@@ -3,7 +3,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using Content.Server._TT.StationHandleJob;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Events;
@@ -37,7 +36,6 @@ public sealed class TypanWarBalanceSystem : EntitySystem
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedJobSystem _jobs = default!;
-    [Dependency] private readonly TTStationHandleJobSystem _typanJobs = default!;
     [Dependency] private readonly TypanWarRespawnSystem _respawn = default!;
 
     public override void Initialize()
@@ -79,38 +77,46 @@ public sealed class TypanWarBalanceSystem : EntitySystem
             return;
 
         var ratio = rule.MaxFactionRatio;
-        var ntCount = 0;
-        var typanCount = 0;
+        var ntUsers = new List<NetUserId>();
+        var typanUsers = new List<NetUserId>();
 
-        var keys = assignedJobs.Keys.ToList();
-        _random.Shuffle(keys);
-
-        foreach (var userId in keys)
+        foreach (var userId in assignedJobs.Keys)
         {
-            var (job, _) = assignedJobs[userId];
-            if (job == null)
+            if (assignedJobs[userId].Item1 is not { } job)
                 continue;
 
-            var side = GetJobSide(job.Value);
-            if (!CanJoinSide(side, ntCount, typanCount, ratio))
+            switch (TypanWarJobs.GetSide(job))
             {
-                assignedJobs[userId] = (null, EntityUid.Invalid);
-
-                if (_playerManager.TryGetSessionById(userId, out var session))
-                {
-                    var locKey = side == TypanWarSide.Nanotrasen
-                        ? "typan-war-balance-lobby-wait"
-                        : "typan-war-balance-lobby-wait-typan";
-                    _chatManager.DispatchServerMessage(session, Loc.GetString(locKey));
-                }
-
-                continue;
+                case TypanWarSide.Nanotrasen:
+                    ntUsers.Add(userId);
+                    break;
+                case TypanWarSide.Typan:
+                    typanUsers.Add(userId);
+                    break;
             }
+        }
 
-            if (side == TypanWarSide.Typan)
-                typanCount++;
-            else
-                ntCount++;
+        _random.Shuffle(ntUsers);
+        _random.Shuffle(typanUsers);
+
+        var (ntLimit, typanLimit) = CalculateRoundstartLimits(ntUsers.Count, typanUsers.Count, ratio);
+        RejectOverflow(assignedJobs, ntUsers, ntLimit, "typan-war-balance-lobby-wait");
+        RejectOverflow(assignedJobs, typanUsers, typanLimit, "typan-war-balance-lobby-wait-typan");
+    }
+
+    private void RejectOverflow(
+        Dictionary<NetUserId, (ProtoId<JobPrototype>?, EntityUid)> assignedJobs,
+        List<NetUserId> users,
+        int limit,
+        string locKey)
+    {
+        for (var i = limit; i < users.Count; i++)
+        {
+            var userId = users[i];
+            assignedJobs[userId] = (null, EntityUid.Invalid);
+
+            if (_playerManager.TryGetSessionById(userId, out var session))
+                _chatManager.DispatchServerMessage(session, Loc.GetString(locKey));
         }
     }
 
@@ -124,25 +130,24 @@ public sealed class TypanWarBalanceSystem : EntitySystem
 
     private void OnIsRoleAllowed(ref IsRoleAllowedEvent ev)
     {
-        if (ev.Cancelled || ev.Jobs is not { } jobs)
+        if (ev.Cancelled || ev.Jobs is not { } jobs || jobs.Count == 0)
             return;
 
         if (!TryGetActiveRule(out var rule) || rule.MaxFactionRatio < 1)
             return;
 
         var ratio = rule.MaxFactionRatio;
-        var (nt, typan) = CountAlive();
+        var (nt, typan) = CountActive();
 
         foreach (var job in jobs)
         {
-            var side = GetJobSide(job);
-            if (CanJoinSide(side, nt, typan, ratio))
-                continue;
-
-            ev.Cancelled = true;
-            _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("typan-war-balance-job-denied"));
-            return;
+            var side = TypanWarJobs.GetSide(job);
+            if (side == null || CanJoinSide(side.Value, nt, typan, ratio))
+                return;
         }
+
+        ev.Cancelled = true;
+        _chatManager.DispatchServerMessage(ev.Player, Loc.GetString("typan-war-balance-job-denied"));
     }
 
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
@@ -205,7 +210,7 @@ public sealed class TypanWarBalanceSystem : EntitySystem
             return;
         }
 
-        var (nt, typan) = CountAlive();
+        var (nt, typan) = CountActive();
         RaiseNetworkEvent(BuildStatusEvent(nt, typan), args.SenderSession);
     }
 
@@ -217,7 +222,7 @@ public sealed class TypanWarBalanceSystem : EntitySystem
             return;
         }
 
-        var (nt, typan) = CountAlive();
+        var (nt, typan) = CountActive();
         RaiseNetworkEvent(BuildStatusEvent(nt, typan, rule), Filter.Broadcast());
     }
 
@@ -247,9 +252,10 @@ public sealed class TypanWarBalanceSystem : EntitySystem
     }
 
     /// <summary>
-    /// Mirrors <see cref="TypanStationWarRuleSystem.CountFactionAlive"/> (includes silicons).
+    /// Counts connected in-game participants, including dead players waiting to respawn,
+    /// so dying does not make a faction look empty to the balance filter.
     /// </summary>
-    private (int Nt, int Typan) CountAlive()
+    private (int Nt, int Typan) CountActive()
     {
         var nt = 0;
         var typan = 0;
@@ -257,44 +263,56 @@ public sealed class TypanWarBalanceSystem : EntitySystem
         var minds = EntityQueryEnumerator<MindComponent>();
         while (minds.MoveNext(out var mindId, out var mind))
         {
-            if (!IsMindAlive(mind))
-                continue;
-
-            if (_typanJobs.MindHasTypanFactionJob(mindId))
+            if (mind.UserId is not { } userId
+                || !_playerManager.TryGetSessionById(userId, out var session)
+                || session.Status != SessionStatus.InGame)
             {
-                typan++;
                 continue;
             }
 
-            if (_jobs.MindTryGetJobId(mindId, out var jobId) && jobId != null && !_typanJobs.IsCentCommJob(jobId.Value))
-                nt++;
+            if (!_jobs.MindTryGetJobId(mindId, out var jobId) || jobId is not { } job)
+                continue;
+
+            switch (TypanWarJobs.GetSide(job))
+            {
+                case TypanWarSide.Nanotrasen:
+                    nt++;
+                    break;
+                case TypanWarSide.Typan:
+                    typan++;
+                    break;
+            }
         }
 
         return (nt, typan);
     }
 
-    private bool IsMindAlive(MindComponent mind)
+    /// <summary>
+    /// Computes how many players of each side can be kept at roundstart while
+    /// maintaining maxFactionRatio, independently of assignment iteration order.
+    /// </summary>
+    internal static (int Nt, int Typan) CalculateRoundstartLimits(int ntAvailable, int typanAvailable, int ratio)
     {
-        var entity = mind.CurrentEntity;
-        if (entity == null || !entity.Value.IsValid())
-            return false;
+        ratio = Math.Max(ratio, 1);
 
-        if (HasComp<GhostComponent>(entity))
-            return false;
+        if (ntAvailable == 0 && typanAvailable == 0)
+            return (0, 0);
 
-        if (TryComp<MobStateComponent>(entity, out var mobState))
-            return mobState.CurrentState != MobState.Dead;
+        if (ntAvailable == 0)
+            return (0, Math.Min(typanAvailable, ratio));
 
-        return true;
+        if (typanAvailable == 0)
+            return (Math.Min(ntAvailable, ratio), 0);
+
+        if (ntAvailable >= typanAvailable)
+            return (Math.Min(ntAvailable, ratio * typanAvailable), typanAvailable);
+
+        return (ntAvailable, Math.Min(typanAvailable, ratio * ntAvailable));
     }
 
-    private TypanWarSide GetJobSide(ProtoId<JobPrototype> job)
+    internal static bool CanJoinSide(TypanWarSide side, int ntCount, int typanCount, int ratio)
     {
-        return _typanJobs.IsTypanJob(job) ? TypanWarSide.Typan : TypanWarSide.Nanotrasen;
-    }
-
-    private static bool CanJoinSide(TypanWarSide side, int ntCount, int typanCount, int ratio)
-    {
+        ratio = Math.Max(ratio, 1);
         return side switch
         {
             TypanWarSide.Nanotrasen => ntCount + 1 <= ratio * Math.Max(typanCount, 1),
