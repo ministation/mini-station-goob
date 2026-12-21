@@ -169,6 +169,7 @@ typan-war-bet-button-placed = Bet: {$side} · {$amount}
 
 typan-war-bet-window-title = Bet on the war outcome
 
+typan-war-bet-balance = Balance: { $balance }
 typan-war-bet-closed = Betting closed
 
 typan-war-round-end-bets = Bets: NanoTrasen {$nt}, Typan {$typan}. Winners paid {$payout} coins.

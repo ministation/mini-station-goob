@@ -211,6 +211,7 @@ typan-war-bet-button-placed = Ставка: {$side} · {$amount}
 
 typan-war-bet-window-title = Ставка на исход войны
 
+typan-war-bet-balance = Баланс: { $balance }
 typan-war-bet-closed = Ставки закрыты
 
 typan-war-round-end-bets = Ставки: Нанотрайзен {$nt}, Тайпан {$typan}. Выплачено победителям {$payout} монет.

@@ -38,6 +38,7 @@ public sealed class TypanWarUiSystem : EntitySystem
     public int MyBetAmount { get; private set; }
     public int[] BetAmounts { get; private set; } = [5, 10, 25];
 
+    private int _betBalance;
     private TypanWarBetWindow? _betWindow;
 
     public event Action? StatusUpdated;
@@ -76,8 +77,9 @@ public sealed class TypanWarUiSystem : EntitySystem
             return;
 
         _betWindow ??= new TypanWarBetWindow();
-        _betWindow.Refresh(BettingOpen, MyBetSide, MyBetAmount, BetAmounts);
+        _betWindow.Refresh(BettingOpen, MyBetSide, MyBetAmount, BetAmounts, _betBalance);
         _betWindow.OpenPrepared();
+        RequestBetState();
     }
 
     private void OnBetStateWindowRefresh()
@@ -92,7 +94,7 @@ public sealed class TypanWarUiSystem : EntitySystem
             return;
         }
 
-        _betWindow.Refresh(BettingOpen, MyBetSide, MyBetAmount, BetAmounts);
+        _betWindow.Refresh(BettingOpen, MyBetSide, MyBetAmount, BetAmounts, _betBalance);
     }
 
     private void CloseBetWindow()
@@ -132,6 +134,7 @@ public sealed class TypanWarUiSystem : EntitySystem
         MyBetSide = ev.MySide;
         MyBetAmount = ev.MyAmount;
         BetAmounts = ev.Amounts;
+        _betBalance = ev.Balance;
         BetStateUpdated?.Invoke();
     }
 
@@ -267,6 +270,7 @@ public sealed class TypanWarUiSystem : EntitySystem
         BettingOpen = false;
         MyBetSide = null;
         MyBetAmount = 0;
+        _betBalance = 0;
         DisposeBetWindow();
         BetStateUpdated?.Invoke();
     }

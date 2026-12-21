@@ -725,6 +725,8 @@ public sealed class TypanStationWarRuleSystem : GameRuleSystem<TypanStationWarRu
         }
 
         if (component.Bets.ContainsKey(session.UserId) ||
+            ev.Side is not (TypanWarSide.Nanotrasen or TypanWarSide.Typan) ||
+            ev.Amount <= 0 ||
             !component.BetAmounts.Contains(ev.Amount) ||
             !_antagTokens.TrySpendBalance(session.UserId, ev.Amount, out _))
         {
@@ -744,7 +746,8 @@ public sealed class TypanStationWarRuleSystem : GameRuleSystem<TypanStationWarRu
                 component.Phase == TypanWarPhase.Pending && !mine,
                 mine ? bet.Side : null,
                 mine ? bet.Amount : 0,
-                component.BetAmounts),
+                component.BetAmounts,
+                _antagTokens.GetBalance(session.UserId)),
             session);
     }
 
