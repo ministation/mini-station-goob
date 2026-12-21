@@ -2,6 +2,7 @@
 
 using Content.Server.Actions;
 using Content.Server.DoAfter;
+using Content.Server.Shuttles.Components;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Shitmed.Antags.Abductor;
@@ -19,6 +20,7 @@ using Content.Shared.Station.Components;
 using Robust.Server.GameObjects;
 using Content.Shared.Tag;
 using Robust.Server.Containers;
+using Robust.Shared.Map;
 
 namespace Content.Server._Shitmed.Antags.Abductor;
 
@@ -26,6 +28,7 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
 {
     [Dependency] private readonly StationSystem _stationSystem = default!;
     [Dependency] private readonly EntityManager _entityManager = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
     [Dependency] private readonly SharedEyeSystem _eye = default!;
     [Dependency] private readonly SharedMoverController _mover = default!;
@@ -42,6 +45,7 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
     private static readonly HashSet<string> OffLimitStations =
     [
         "NanotrasenCentralCommand",
+        "CentralCommandStation",
         "StandardTypanStation",
         "LavalandTribeStation",
     ];
@@ -65,8 +69,13 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
         OnCameraExit(args.Actor);
         if (ent.Comp.RemoteEntityProto != null)
         {
-            var beacon = _entityManager.GetEntity(args.Beacon.NetEnt);
-            var eye = SpawnAtPosition(ent.Comp.RemoteEntityProto, Transform(beacon).Coordinates);
+            if (!_entityManager.TryGetEntity(args.Beacon.NetEnt, out var beacon) || beacon is not { } beaconUid)
+                return;
+
+            if (!HasComp<NavMapBeaconComponent>(beaconUid) || IsOffLimitCoordinates(Transform(beaconUid).Coordinates))
+                return;
+
+            var eye = SpawnAtPosition(ent.Comp.RemoteEntityProto, Transform(beaconUid).Coordinates);
             ent.Comp.RemoteEntity = GetNetEntity(eye);
 
             if (TryComp<HandsComponent>(args.Actor, out var handsComponent))
@@ -166,12 +175,12 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
 
             if (_stationSystem.GetLargestGrid(station) is not { } grid
                 || !TryComp(station, out MetaDataComponent? stationMetaData))
-                return;
+                continue;
 
             var mapId = Transform(grid).MapID;
 
             if (!_entityManager.TryGetComponent<NavMapComponent>(grid, out var navMap))
-                return;
+                continue;
 
             result.Add(station.Id, new StationBeacons
             {
@@ -182,6 +191,54 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
         }
 
         _uiSystem.SetUiState(ent.Owner, AbductorCameraConsoleUIKey.Key, new AbductorCameraConsoleBuiState() { Stations = result });
+    }
+
+    internal static bool IsOffLimitStationProto(string? prototypeId) =>
+        prototypeId != null && OffLimitStations.Contains(prototypeId);
+
+    private bool IsOffLimitStation(EntityUid station) =>
+        IsOffLimitStationProto(MetaData(station).EntityPrototype?.ID);
+
+    private bool IsOffLimitEntity(EntityUid entity)
+    {
+        if (TerminatingOrDeleted(entity))
+            return true;
+
+        if (_stationSystem.GetOwningStation(entity) is { } station && IsOffLimitStation(station))
+            return true;
+
+        return IsOnCentCommMap(Transform(entity).MapID);
+    }
+
+    private bool IsOffLimitCoordinates(EntityCoordinates coords)
+    {
+        if (!coords.IsValid(EntityManager))
+            return true;
+
+        if (_stationSystem.GetOwningStation(coords.EntityId) is { } station && IsOffLimitStation(station))
+            return true;
+
+        var mapCoords = _xformSys.ToMapCoordinates(coords);
+        if (_map.TryFindGridAt(mapCoords, out var gridUid, out _)
+            && _stationSystem.GetOwningStation(gridUid) is { } gridStation
+            && IsOffLimitStation(gridStation))
+        {
+            return true;
+        }
+
+        return IsOnCentCommMap(mapCoords.MapId);
+    }
+
+    private bool IsOnCentCommMap(MapId mapId)
+    {
+        var query = EntityQueryEnumerator<StationCentcommComponent>();
+        while (query.MoveNext(out _, out var centcomm))
+        {
+            if (centcomm.Entity is { } grid && Exists(grid) && Transform(grid).MapID == mapId)
+                return true;
+        }
+
+        return false;
     }
 
     private void OnActivatableUIOpenAttempt(Entity<AbductorHumanObservationConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)

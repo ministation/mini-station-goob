@@ -5,6 +5,8 @@ using Content.Server.Spawners.Components;
 using Content.Server.Station.Components;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
+using Content.Server.GameTicking;
+using Content.Server._Mini.TypanWar;
 using Content.Shared.Maps;
 using Content.Shared.Station.Components;
 using Content.Shared.Warps;
@@ -34,6 +36,7 @@ public sealed class CentCommJobsStationSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly StationJobsSystem _stationJobs = default!;
     [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly GameTicker _gameTicker = default!;
 
     public override void Initialize()
     {
@@ -44,6 +47,10 @@ public sealed class CentCommJobsStationSystem : EntitySystem
     private void OnStationPostInit(Entity<StationCentcommComponent> ent, ref StationPostInitEvent args)
     {
         if (ent.Comp.Entity is not { } centcommGrid)
+            return;
+
+        // Station war does not use CentComm staff; keep the grid for emergencies, but no station/jobs.
+        if (IsWarModeActive())
             return;
 
         // Shared CentComm across multiple stations - only set up once.
@@ -65,6 +72,15 @@ public sealed class CentCommJobsStationSystem : EntitySystem
         ApplyJobGate(station);
         EnsureCentCommSpawnPoints(centcommGrid);
         Log.Info($"Registered CentComm station {ToPrettyString(station)} on grid {ToPrettyString(centcommGrid)} for jobs spawning.");
+    }
+
+    private bool IsWarModeActive()
+    {
+        if (TypanStationWarRuleSystem.IsModeActive)
+            return true;
+
+        var preset = _gameTicker.CurrentPreset ?? _gameTicker.Preset;
+        return preset?.ID == "TypanStationWar";
     }
 
     /// <summary>

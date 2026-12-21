@@ -93,6 +93,12 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
         }
 
         var target = targetEnt.Value;
+        if (IsOffLimitEntity(target))
+        {
+            ent.Comp.Target = null;
+            return;
+        }
+
         EnsureComp<TransformComponent>(target, out var xform);
         var effectEnt = SpawnAttachedTo(TeleportationEffectEntity, xform.Coordinates);
         _xformSys.SetParent(effectEnt, target);
@@ -124,7 +130,12 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
         if (args.Handled || args.Cancelled)
             return;
 
-        var victim = GetEntity(args.Victim);
+        if (!TryGetEntity(args.Victim, out var victimEnt) || victimEnt is not { } victim)
+            return;
+
+        if (IsOffLimitEntity(victim))
+            return;
+
         if (_pullingSystem.IsPulling(victim))
         {
             if (!TryComp<PullerComponent>(victim, out var pullerComp)
