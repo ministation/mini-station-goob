@@ -1,4 +1,8 @@
-﻿using Content.Shared._Shitmed.Medical.Surgery.Pain.Components;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Content.Shared._Shitmed.Medical.Surgery.Pain.Components;
 using Content.Shared._Shitmed.Medical.Surgery.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
@@ -80,9 +84,9 @@ public partial class PainSystem
             || bodyPart.Body == null)
             return;
 
-        var rootPart = Comp<BodyComponent>(bodyPart.Body.Value).RootContainer.ContainedEntity;
-
-        if (!rootPart.HasValue
+        // BodyComponent may already be gone (e.g. rmcomp Body) while its parts are removed.
+        if (!TryComp<BodyComponent>(bodyPart.Body.Value, out var bodyComp)
+            || bodyComp.RootContainer?.ContainedEntity == null
             || !_consciousness.TryGetNerveSystem(bodyPart.Body.Value, out var nerveSys))
             return;
 
