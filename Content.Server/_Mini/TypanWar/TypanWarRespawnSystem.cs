@@ -8,8 +8,11 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Goobstation.Shared.Mind.Components;
+using Content.Server.Administration.Managers;
+using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
+using Content.Server.Ghost;
 using Content.Server.Mind;
 using Content.Server.Preferences.Managers;
 using Content.Server.Spawners.Components;
@@ -25,6 +28,8 @@ using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Maps;
+using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
@@ -33,6 +38,8 @@ using Robust.Server.GameObjects;
 using Robust.Server.Player;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -42,14 +49,18 @@ namespace Content.Server._Mini.TypanWar;
 
 public sealed class TypanWarRespawnSystem : EntitySystem
 {
+    [Dependency] private readonly IAdminManager _admin = default!;
+    [Dependency] private readonly IChatManager _chatManager = default!;
     [Dependency] private readonly GameTicker _gameTicker = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly MindSystem _mind = default!;
     [Dependency] private readonly IPlayerManager _players = default!;
     [Dependency] private readonly IServerPreferencesManager _prefs = default!;
     [Dependency] private readonly StationSpawningSystem _spawning = default!;
     [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly TurfSystem _turf = default!;
     [Dependency] private readonly TypanStationWarRuleSystem _warRule = default!;
     [Dependency] private readonly TypanWarCaptureZoneSystem _captureZones = default!;
     [Dependency] private readonly TypanWarFriendlyFireSystem _friendlyFire = default!;
@@ -71,6 +82,7 @@ public sealed class TypanWarRespawnSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetachedFromGhost);
+        SubscribeLocalEvent<GhostAttemptHandleEvent>(OnGhostAttempt);
 
         Subs.BuiEvents<GhostComponent>(TypanWarRespawnUiKey.Key, subs =>
         {
@@ -100,6 +112,9 @@ public sealed class TypanWarRespawnSystem : EntitySystem
         var minds = EntityQueryEnumerator<TypanWarCombatMindComponent, MindComponent>();
         while (minds.MoveNext(out var mindId, out var combat, out var mind))
         {
+            if (IsBodyAlive(mindId, mind))
+                continue;
+
             if (GetGhostEntity(mind) is not { } ghost)
                 continue;
 
@@ -173,6 +188,81 @@ public sealed class TypanWarRespawnSystem : EntitySystem
         _profiles.Clear();
     }
 
+    private void OnGhostAttempt(GhostAttemptHandleEvent ev)
+    {
+        if (ev.Handled || !ev.ViaCommand || !TypanStationWarRuleSystem.IsModeActive)
+            return;
+
+        if (ev.Mind.UserId is not { } userId || !_players.TryGetSessionById(userId, out var session))
+            return;
+
+        if (_admin.IsAdmin(session))
+            return;
+
+        if (!_mind.TryGetMind(userId, out var mindId, out _)
+            || mindId is not { } combatMindId
+            || !HasComp<TypanWarCombatMindComponent>(combatMindId))
+            return;
+
+        if (ev.Mind.OwnedEntity is not { } body || HasComp<GhostComponent>(body))
+            return;
+
+        if (!TryComp<MobStateComponent>(body, out var mobState) || mobState.CurrentState != MobState.Alive)
+            return;
+
+        ev.Handled = true;
+        ev.Result = false;
+        _chatManager.DispatchServerMessage(session, Loc.GetString("typan-war-ghost-alive-blocked"));
+    }
+
+    /// <summary>
+    /// True while the combatant's latest body is still alive or critical. A ghost linked to
+    /// a revived body must not receive a respawn offer.
+    /// </summary>
+    private bool IsBodyAlive(EntityUid mindId, MindComponent mind)
+    {
+        EntityUid? body = null;
+
+        if (mind.OwnedEntity is { } owned && !HasComp<GhostComponent>(owned))
+            body = owned;
+        else if (TryComp<MindLastMobComponent>(mindId, out var lastMob) && lastMob.LastMob is { } lastMobEntity)
+            body = lastMobEntity;
+        else if (mind.OriginalOwnedEntity is { } netOriginal && TryGetEntity(netOriginal, out var original))
+            body = original;
+
+        if (body is not { } bodyEntity || !Exists(bodyEntity) || HasComp<GhostComponent>(bodyEntity))
+            return false;
+
+        if (!TryComp<MobStateComponent>(bodyEntity, out var mobState))
+            return true;
+
+        return mobState.CurrentState != MobState.Dead;
+    }
+
+    private void ClearRespawnState(EntityUid mindId, TypanWarCombatMindComponent combat)
+    {
+        var changed = false;
+
+        if (combat.RespawnAvailableAt != null)
+        {
+            combat.RespawnAvailableAt = null;
+            changed = true;
+        }
+
+        if (combat.RespawnUiOpen)
+        {
+            if (TryComp<MindComponent>(mindId, out var mind) && GetGhostEntity(mind) is { } ghost)
+                CloseRespawnUi(ghost, mindId, combat);
+            else
+                combat.RespawnUiOpen = false;
+
+            changed = true;
+        }
+
+        if (changed)
+            Dirty(mindId, combat);
+    }
+
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
     {
         if (!TypanStationWarRuleSystem.IsModeActive)
@@ -211,6 +301,7 @@ public sealed class TypanWarRespawnSystem : EntitySystem
         if (ev.OldMobState == MobState.Dead && ev.NewMobState != MobState.Dead)
         {
             UntrackCorpse(combat, ev.Target, mindId.Value);
+            ClearRespawnState(mindId.Value, combat);
         }
     }
 
@@ -220,6 +311,9 @@ public sealed class TypanWarRespawnSystem : EntitySystem
             return;
 
         if (!TryComp<TypanWarCombatMindComponent>(args.Mind.Owner, out var combat))
+            return;
+
+        if (IsBodyAlive(args.Mind.Owner, args.Mind.Comp))
             return;
 
         if (combat.RespawnAvailableAt == null)
@@ -267,6 +361,9 @@ public sealed class TypanWarRespawnSystem : EntitySystem
         }
 
         if (mindId == null || mind == null)
+            return;
+
+        if (GetGhostEntity(mind) != uid || IsBodyAlive(mindId.Value, mind))
             return;
 
         if (!TryComp<TypanWarCombatMindComponent>(mindId.Value, out var combat))
@@ -335,7 +432,12 @@ public sealed class TypanWarRespawnSystem : EntitySystem
     private void OpenRespawnUi(EntityUid ghostUid, EntityUid mindId, TypanWarCombatMindComponent combat, ICommonSession session)
     {
         if (TryComp<MindComponent>(mindId, out var mind))
+        {
+            if (IsBodyAlive(mindId, mind))
+                return;
+
             CollectCorpsesForMind(mind, ghostUid, combat, mindId);
+        }
 
         _ui.SetUi(ghostUid, TypanWarRespawnUiKey.Key,
             new InterfaceData("TypanWarRespawnBoundUserInterface", interactionRange: 0f, requireInputValidation: false));
@@ -398,13 +500,23 @@ public sealed class TypanWarRespawnSystem : EntitySystem
     private void UpdateOpenRespawnUis()
     {
         var minds = EntityQueryEnumerator<TypanWarCombatMindComponent, MindComponent>();
-        while (minds.MoveNext(out _, out var combat, out var mind))
+        while (minds.MoveNext(out var mindId, out var combat, out var mind))
         {
             if (!combat.RespawnUiOpen)
                 continue;
 
             if (GetGhostEntity(mind) is not { } ghost)
+            {
+                combat.RespawnUiOpen = false;
+                Dirty(mindId, combat);
                 continue;
+            }
+
+            if (IsBodyAlive(mindId, mind))
+            {
+                CloseRespawnUi(ghost, mindId, combat);
+                continue;
+            }
 
             PushRespawnUiState(ghost, combat);
         }
@@ -458,22 +570,71 @@ public sealed class TypanWarRespawnSystem : EntitySystem
             options.Add(new RespawnOptionData(
                 true,
                 EntityUid.Invalid,
-                combat.BaseSpawn,
+                FindSafeRespawnCoordinates(combat.BaseSpawn, new Vector2i(2, 2)),
                 Loc.GetString("typan-war-respawn-base"),
                 Loc.GetString("typan-war-respawn-base-desc")));
         }
 
         foreach (var zone in _captureZones.GetOwnedZoneCoordinates(owner))
         {
+            var halfExtents = TryComp<TypanWarCaptureZoneComponent>(zone.Zone, out var zoneComp)
+                ? zoneComp.ZoneHalfExtents
+                : new Vector2i(1, 1);
+
             options.Add(new RespawnOptionData(
                 false,
                 zone.Zone,
-                zone.Coordinates,
+                FindSafeRespawnCoordinates(zone.Coordinates, halfExtents),
                 Loc.GetString("typan-war-respawn-zone", ("label", zone.Label), ("location", zone.DisplayName)),
                 Loc.GetString("typan-war-respawn-zone-desc")));
         }
 
         return options.ToArray();
+    }
+
+    /// <summary>
+    /// Prefers the target tile, then nearby floor tiles that are not blocked by walls or
+    /// anchored machinery, so a barricaded spawn point does not trap the respawned player.
+    /// </summary>
+    private EntityCoordinates FindSafeRespawnCoordinates(EntityCoordinates origin, Vector2i halfExtents)
+    {
+        if (!_turf.TryGetTileRef(origin, out var tileRef) || tileRef is not { } tile)
+            return origin;
+
+        var gridUid = tile.GridUid;
+        if (!TryComp<MapGridComponent>(gridUid, out var grid))
+            return origin;
+
+        var center = tile.GridIndices;
+        var radius = Math.Max(1, Math.Max(halfExtents.X, halfExtents.Y));
+
+        for (var r = 0; r <= radius; r++)
+        {
+            for (var dx = -r; dx <= r; dx++)
+            {
+                for (var dy = -r; dy <= r; dy++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r)
+                        continue;
+
+                    var candidate = center + new Vector2i(dx, dy);
+                    if (!_map.TryGetTileRef(gridUid, grid, candidate, out var candidateRef)
+                        || candidateRef.Tile.IsEmpty
+                        || _turf.IsTileBlocked(candidateRef, CollisionGroup.MobMask))
+                    {
+                        continue;
+                    }
+
+                    var tileDef = _turf.GetContentTileDefinition(candidateRef);
+                    if (tileDef.MapAtmosphere || tileDef.IsSubFloor)
+                        continue;
+
+                    return _map.GridTileToLocal(gridUid, grid, candidate);
+                }
+            }
+        }
+
+        return origin;
     }
 
     /// <summary>
@@ -557,8 +718,8 @@ public sealed class TypanWarRespawnSystem : EntitySystem
             return false;
 
         var prefs = _prefs.GetPreferences(userId);
-        profile = (HumanoidCharacterProfile) prefs.SelectedCharacter;
-        return true;
+        profile = prefs.SelectedCharacter as HumanoidCharacterProfile;
+        return profile != null;
     }
 
     private void RecordDeath(TypanWarCombatMindComponent combat, TypanStationWarRuleComponent rule)
@@ -658,7 +819,24 @@ public sealed class TypanWarRespawnSystem : EntitySystem
             resolvedMind = lookedUpMind;
 
         if (resolvedMind == null || !TryComp(resolvedMind.Value, out TypanWarCombatMindComponent? comp))
+        {
+            // Ghost visits clear MindContainer on the body, so match the latest body by mind state.
+            var bodyNet = GetNetEntity(mob);
+            var minds = EntityQueryEnumerator<TypanWarCombatMindComponent, MindComponent>();
+            while (minds.MoveNext(out var scanMindId, out var scanCombat, out var scanMind))
+            {
+                if (scanMind.OwnedEntity == mob
+                    || (TryComp<MindLastMobComponent>(scanMindId, out var lastMob) && lastMob.LastMob == mob)
+                    || scanMind.OriginalOwnedEntity == bodyNet)
+                {
+                    mindId = scanMindId;
+                    combat = scanCombat;
+                    return true;
+                }
+            }
+
             return false;
+        }
 
         mindId = resolvedMind;
         combat = comp;

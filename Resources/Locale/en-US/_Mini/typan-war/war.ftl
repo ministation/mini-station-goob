@@ -94,6 +94,7 @@ typan-war-minimap-music = War music
 typan-war-minimap-loading = Loading map…
 typan-war-layout-failed = Station war aborted: failed to merge stations onto the battlefield.
 typan-war-ghost-thunderdome-blocked = Thunderdome is disabled during station war.
+typan-war-ghost-alive-blocked = You cannot ghost while your character is alive. Wait until you are dead or in critical condition.
 
 typan-war-ftl-blocked = Bluespace jumps are blocked during station war.
 

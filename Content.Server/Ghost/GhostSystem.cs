@@ -556,7 +556,7 @@ namespace Content.Server.Ghost
                     _adminLog.Add(LogType.Mind, $"{ToPrettyString(playerEntity.Value):player} is attempting to ghost via command");
             }
 
-            var handleEv = new GhostAttemptHandleEvent(mind, canReturnGlobal);
+            var handleEv = new GhostAttemptHandleEvent(mind, canReturnGlobal, viaCommand);
             RaiseLocalEvent(handleEv);
 
             // Something else has handled the ghost attempt for us! We return its result.
@@ -643,10 +643,11 @@ namespace Content.Server.Ghost
         }
     }
 
-    public sealed class GhostAttemptHandleEvent(MindComponent mind, bool canReturnGlobal) : HandledEntityEventArgs
+    public sealed class GhostAttemptHandleEvent(MindComponent mind, bool canReturnGlobal, bool viaCommand = false) : HandledEntityEventArgs
     {
         public MindComponent Mind { get; private set; } = mind;
         public bool CanReturnGlobal { get; set; } = canReturnGlobal; // Goob - allow set
+        public bool ViaCommand { get; private set; } = viaCommand;
         public bool Result { get; set; }
     }
 }

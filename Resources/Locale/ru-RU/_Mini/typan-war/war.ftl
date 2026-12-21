@@ -118,6 +118,7 @@ typan-war-minimap-music = Музыка войны
 typan-war-minimap-loading = Загрузка карты…
 typan-war-layout-failed = Война станций прервана: не удалось объединить станции на поле боя.
 typan-war-ghost-thunderdome-blocked = Арена недоступна во время войны станций.
+typan-war-ghost-alive-blocked = Нельзя стать призраком, пока персонаж жив. Дождитесь смерти или критического состояния.
 
 typan-war-ftl-blocked = Блюспейс-прыжки заблокированы на время войны станций.
 
