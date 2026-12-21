@@ -80,9 +80,9 @@ public partial class PainSystem
             || bodyPart.Body == null)
             return;
 
-        var rootPart = Comp<BodyComponent>(bodyPart.Body.Value).RootContainer.ContainedEntity;
-
-        if (!rootPart.HasValue
+        // BodyComponent may already be gone (e.g. rmcomp Body) while its parts are removed.
+        if (!TryComp<BodyComponent>(bodyPart.Body.Value, out var bodyComp)
+            || bodyComp.RootContainer?.ContainedEntity == null
             || !_consciousness.TryGetNerveSystem(bodyPart.Body.Value, out var nerveSys))
             return;
 

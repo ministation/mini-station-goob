@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.Shared._Shitmed.Medical.Surgery.Traumas.Systems;
+using Content.Shared._Shitmed.Medical.Surgery.Wounds.Systems;
 using Content.Shared.Body.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Log;
@@ -77,6 +78,13 @@ public sealed class TraumaMissingBodyTest
                     "MobMonkey must have a body for this test to reproduce the bug");
                 Assert.That(body!.RootContainer.ContainedEntity, Is.Not.Null,
                     "MobMonkey must have spawned its body parts for this test to reproduce the bug");
+
+                // Removing body parts must also remove their wounds: a wound on a body without
+                // BodyComponent used to crash PainSystem.OnPainRemoved.
+                var chest = body.RootContainer.ContainedEntity.Value;
+                Assert.That(entMan.System<WoundSystem>().TryInduceWound(chest, "Blunt", 1f, out _),
+                    Is.True,
+                    "MobMonkey's chest must accept a wound for this test to cover wound removal");
 
                 // Same as the admin rmcomp Body command from the production log.
                 entMan.RemoveComponent<BodyComponent>(monkey);
