@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Hypnos
+  parent: BaseVessel
+  name: NSF Hypnos
+  description: "A light medium ship with a recommended crew of 2 to 3 officers, the Hypnos is a dedicated interdiction vessel outfitted with a powerful EMP device for tackling escaping vessels."
+  price: 35500
+  category: Medium
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/hypnos.yml
+  class:
+  - Pursuit
+  engine:
+  - Uranium

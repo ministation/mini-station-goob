@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Empress
+  parent: BaseVessel
+  name: NSF Empress
+  description: "A large patrol vessel capable of carrying up to 4 smaller faster attack ships. The flagship vessel of the NFSD."
+  price: 165000
+  category: Large
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/empress.yml
+  class:
+  - Capital
+  engine:
+  - AME

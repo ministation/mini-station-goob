@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Nav map beacons for the security outpost (ported Frontier NFSD outpost).
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconFrontierBreakRoom
+  suffix: Break Room
+  components:
+  - type: NavMapBeacon
+    defaultText: station-beacon-break-room
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconFrontierServiceLobby
+  suffix: Service, Lobby
+  components:
+  - type: NavMapBeacon
+    defaultText: station-beacon-lobby
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconFrontierTransitShuttle
+  suffix: Bus Stop
+  components:
+  - type: NavMapBeacon
+    defaultText: station-beacon-transit-shuttle

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Heimdall
+  parent: BaseVessel
+  name: NSF Heimdall
+  description: "A small detective runabout for intelligence gathering and forensic work."
+  price: 27000
+  category: Small
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/heimdall.yml
+  class:
+  - Detective
+  engine:
+  - Plasma

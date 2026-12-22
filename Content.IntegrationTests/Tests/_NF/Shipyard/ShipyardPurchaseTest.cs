@@ -65,6 +65,16 @@ public sealed class ShipyardPurchaseTest
   category: Large
   group: Expedition
   shuttlePath: /Maps/Shuttles/emergency_relic.yml
+
+- type: vessel
+  id: TestShipyardSecurityVessel
+  parent: BaseVessel
+  name: Test Security Vessel
+  description: A vessel listed at security shipyard consoles.
+  price: 1000
+  category: Small
+  group: Security
+  shuttlePath: /Maps/Shuttles/emergency_relic.yml
 ";
 
     [Test]
@@ -84,6 +94,8 @@ public sealed class ShipyardPurchaseTest
             var sr = protoMan.Index<EntityPrototype>("ComputerShipyardSr");
             var expedition = protoMan.Index<EntityPrototype>("ComputerShipyardExpedition");
             var tabletopExpedition = protoMan.Index<EntityPrototype>("ComputerTabletopShipyardExpedition");
+            var security = protoMan.Index<EntityPrototype>("ComputerShipyardSecurity");
+            var tabletopSecurity = protoMan.Index<EntityPrototype>("ComputerTabletopShipyardSecurity");
 
             foreach (var proto in new[] { basic })
             {
@@ -104,7 +116,7 @@ public sealed class ShipyardPurchaseTest
                 });
             }
 
-            foreach (var proto in new[] { publicConsole, scrap, sr, expedition, tabletopExpedition })
+            foreach (var proto in new[] { publicConsole, scrap, sr, expedition, tabletopExpedition, security, tabletopSecurity })
             {
                 Assert.Multiple(() =>
                 {
@@ -131,6 +143,46 @@ public sealed class ShipyardPurchaseTest
             Assert.That(expeditionComp!.Groups, Does.Contain(VesselGroup.Expedition));
             Assert.That(tabletopExpedition.TryGetComponent<ShipyardConsoleComponent>(out var tabletopComp, compFact), Is.True);
             Assert.That(tabletopComp!.Groups, Does.Contain(VesselGroup.Expedition));
+            Assert.That(security.TryGetComponent<ShipyardConsoleComponent>(out var securityComp, compFact), Is.True);
+            Assert.That(securityComp!.Groups, Does.Contain(VesselGroup.Security));
+            Assert.That(securityComp.Groups, Does.Not.Contain(VesselGroup.Shipyard),
+                "Security console must not sell general shipyard vessels");
+            Assert.That(tabletopSecurity.TryGetComponent<ShipyardConsoleComponent>(out var tabletopSecurityComp, compFact), Is.True);
+            Assert.That(tabletopSecurityComp!.Groups, Does.Contain(VesselGroup.Security));
+
+            // Tabletop and wallmount support consoles used by security shuttles and the NFSD outpost.
+            foreach (var id in new[]
+                     {
+                         "ComputerTabletopCriminalRecords", "ComputerTabletopComms", "ComputerTabletopId",
+                         "ComputerTabletopIFF", "ComputerTabletopAdvancedRadar", "ComputerWallmountAdvancedRadar",
+                         "ComputerTabletopSurveillanceWirelessCameraMonitor", "ComputerTabletopMassMedia",
+                         "ComputerAdvancedRadar", "ComputerBankATM", "ComputerTabletopBankATM",
+                         "SuitStorageWallmountSec",
+                     })
+            {
+                Assert.That(protoMan.TryIndex<EntityPrototype>(id, out _), Is.True, $"{id} must exist");
+            }
+
+            // All NFSD/DSBF shuttles are sold through the security group.
+            var securityVessels = new (string Id, int Price)[]
+            {
+                ("Paladin", 34220), ("Hypnos", 35500), ("Templar", 24220), ("Prowler", 45000),
+                ("Empress", 165000), ("Heimdall", 27000), ("Broadhead", 60000), ("Hospitaller", 28220),
+                ("Cleric", 11800), ("Fighter", 9000), ("Rogue", 12200),
+            };
+            foreach (var (id, price) in securityVessels)
+            {
+                Assert.That(protoMan.TryIndex<VesselPrototype>(id, out var vesselProto), Is.True, $"{id} must exist");
+                Assert.Multiple(() =>
+                {
+                    Assert.That(vesselProto!.Abstract, Is.False, id);
+                    Assert.That(vesselProto.Group, Is.EqualTo(VesselGroup.Security), id);
+                    Assert.That(vesselProto.Price, Is.EqualTo(price), id);
+                    Assert.That(vesselProto.ShuttlePath.ToString().StartsWith("/Maps/_NF/Shuttles/Nfsd/"), Is.True, id);
+                });
+            }
+            Assert.That(protoMan.EnumeratePrototypes<VesselPrototype>().Count(v => !v.Abstract && v.Group == VesselGroup.Security),
+                Is.EqualTo(securityVessels.Length), "Security group must contain exactly the 11 NFSD shuttles");
 
             // Abstract prototypes are not instantiated/indexed in this engine version; verify inheritance
             // through TestShipyardVessel, which inherits BaseVessel.
@@ -445,6 +497,123 @@ public sealed class ShipyardPurchaseTest
         {
             Assert.That(cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount), Is.EqualTo(5000));
         });
+        await pair.CleanReturnAsync();
+    }
+    [Test]
+    public async Task SecurityConsolesPurchaseTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var stationSystem = server.System<StationSystem>();
+        var mapSystem = server.System<SharedMapSystem>();
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+
+        await server.WaitIdleAsync();
+
+        EntityUid station = default;
+        EntityUid console = default;
+        EntityUid tabletopConsole = default;
+        EntityUid actor = default;
+
+        await server.WaitPost(() =>
+        {
+            var grid = map.Grid.Owner;
+            // Give the tabletop console a proper floor tile to stand on.
+            mapSystem.SetTile(grid, map.Grid.Comp, new Vector2i(0, 1), new Tile(tileDef.TileId));
+
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            stationSystem.AddGridToStation(station, grid);
+
+            console = entMan.SpawnEntity("ComputerShipyardSecurity", new EntityCoordinates(grid, 0.5f, 0.5f));
+            tabletopConsole = entMan.SpawnEntity("ComputerTabletopShipyardSecurity", new EntityCoordinates(grid, 0.5f, 1.5f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.EnsureComponent<AccessComponent>(actor).Tags.Clear();
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var yard = server.System<ShipyardSystem>();
+            var buyer = Guid.NewGuid();
+            var credits = 1_000_000;
+            int Balance() => credits;
+            void Pay(int priceToPay, Func<bool> deliver)
+            {
+                if (credits < priceToPay)
+                    return;
+                credits -= priceToPay;
+                if (!deliver())
+                    credits += priceToPay;
+            }
+            IEnumerable<EntityUid> Grids() => mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner);
+            void Purchase(EntityUid targetConsole, string vesselId)
+            {
+                var comp = entMan.GetComponent<ShipyardConsoleComponent>(targetConsole);
+                comp.NextPurchaseTime = TimeSpan.Zero;
+                var msg = new ShipyardConsolePurchaseMessage(vesselId) { Actor = actor };
+                yard.Order((targetConsole, comp), actor, buyer, msg, () => true, Pay);
+            }
+
+            Assert.That(entMan.HasComponent<AccessReaderComponent>(console), Is.False);
+            Assert.That(entMan.HasComponent<AccessReaderComponent>(tabletopConsole), Is.False);
+            Assert.That(Balance(), Is.EqualTo(1_000_000));
+
+            // Tabletop security console sells a security vessel and docks it to the station map.
+            var gridsBeforeTabletop = Grids().ToList();
+            var balanceBeforeTabletop = Balance();
+            Purchase(tabletopConsole, "TestShipyardSecurityVessel");
+            Assert.That(Balance(), Is.EqualTo(balanceBeforeTabletop - 1000),
+                "Tabletop security console must charge the vessel price");
+            var tabletopGrids = Grids().Except(gridsBeforeTabletop).ToArray();
+            Assert.That(tabletopGrids.Length, Is.EqualTo(1),
+                "Tabletop security console purchase must spawn one shuttle grid");
+            Assert.That(entMan.HasComponent<ShuttleComponent>(tabletopGrids[0]), Is.True);
+            Assert.That(entMan.GetComponent<TransformComponent>(tabletopGrids[0]).MapID, Is.EqualTo(map.MapId),
+                "Tabletop security console shuttle must dock to the station map");
+
+            // Standing security console sells every NFSD/DSBF security vessel.
+            var securityVessels = new (string Id, int Price)[]
+            {
+                ("Paladin", 34220), ("Hypnos", 35500), ("Templar", 24220), ("Prowler", 45000),
+                ("Empress", 165000), ("Heimdall", 27000), ("Broadhead", 60000), ("Hospitaller", 28220),
+                ("Cleric", 11800), ("Fighter", 9000), ("Rogue", 12200),
+            };
+            foreach (var (vesselId, price) in securityVessels)
+            {
+                var gridsBefore = Grids().ToList();
+                var balanceBefore = Balance();
+                Purchase(console, vesselId);
+                Assert.That(Balance(), Is.EqualTo(balanceBefore - price),
+                    $"{vesselId} purchase must charge its price");
+                var gridsAfter = Grids().ToList();
+                Assert.That(gridsAfter.Count, Is.EqualTo(gridsBefore.Count + 1),
+                    $"{vesselId} purchase must spawn one shuttle grid");
+                var shuttleGrid = gridsAfter.Except(gridsBefore).Single();
+                Assert.That(entMan.HasComponent<ShuttleComponent>(shuttleGrid), Is.True,
+                    $"{vesselId} must spawn a shuttle grid");
+                Assert.That(entMan.GetComponent<TransformComponent>(shuttleGrid).MapID, Is.EqualTo(map.MapId),
+                    $"{vesselId} must dock to the station map");
+                Assert.That(entMan.TryGetComponent<IFFComponent>(shuttleGrid, out var iff), Is.True,
+                    $"{vesselId} must receive the player shuttle IFF");
+                Assert.That((iff!.Flags & IFFFlags.IsPlayerShuttle) != 0, Is.True,
+                    $"{vesselId} must be marked as a player shuttle");
+            }
+
+            // Security consoles refuse non-security vessels without charging.
+            var gridsBeforeDenied = Grids().Count();
+            var balanceBeforeDenied = Balance();
+            Purchase(console, "TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(balanceBeforeDenied),
+                "Security console must not sell vessels outside the Security group");
+            Assert.That(Grids().Count(), Is.EqualTo(gridsBeforeDenied),
+                "Denied purchase must not spawn a shuttle");
+        });
+
+        await server.WaitPost(() => entMan.DeleteEntity(station));
         await pair.CleanReturnAsync();
     }
 }

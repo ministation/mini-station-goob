@@ -28,6 +28,9 @@
     thermalRegulationTemperatureThreshold: 2
   - type: MovedByPressure
   - type: Insulated
+  - type: PressureProtection
+    highPressureMultiplier: 0.02
+    lowPressureMultiplier: 1000
 
 - type: entity
   abstract: true
@@ -98,6 +101,9 @@
     thermalRegulationTemperatureThreshold: 2
   - type: MovedByPressure
   - type: Insulated
+  - type: PressureProtection
+    highPressureMultiplier: 0.02
+    lowPressureMultiplier: 1000
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.5
     baseSprintSpeed: 3.5

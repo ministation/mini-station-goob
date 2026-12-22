@@ -54,7 +54,7 @@
             SecurityOfficer: [ 3, 3 ]
             SecurityCadet: [ 1, 1 ]
             Detective: [ 1, 1 ]
-            Pilot: [ 1, 1 ]
+            Pilot: [ 5, 5 ]
             Lawyer: [ 1, 1 ]
             # service
             HeadOfPersonnel: [ 1, 1 ]

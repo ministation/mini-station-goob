@@ -81,6 +81,12 @@
             - type: ProtectedGrid
           paths:
             - /Maps/_NF/POI/lodge.yml # Frontier Expedition Lodge
+        security_outpost: !type:GridSpawnGroup
+          addComponents:
+            - type: ProtectedGrid
+            - type: SecurityOutpost
+          paths:
+            - /Maps/_NF/POI/nfsd.yml # Frontier NFSD Outpost
         # Spawn last
         ruins: !type:GridSpawnGroup
           hide: true

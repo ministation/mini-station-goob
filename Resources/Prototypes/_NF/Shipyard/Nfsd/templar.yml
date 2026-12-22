@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Templar
+  parent: BaseVessel
+  name: NSF Templar
+  description: "A small security assault craft designed for combat interdiction operations."
+  price: 24220
+  category: Small
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/templar.yml
+  class:
+  - Pursuit
+  engine:
+  - APU

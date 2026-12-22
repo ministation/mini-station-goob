@@ -4,31 +4,39 @@ using System.Numerics;
 using Content.Server._NF.StationEvents.Components;
 using Content.Server._NF.StationEvents.Systems;
 using Content.Server.GameTicking;
+using Content.Server.Procedural;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.StationEvents.Events;
+using Content.Shared.Dataset;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Gravity;
+using Content.Shared.Procedural;
+using Content.Shared.Salvage;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Warps;
 using Robust.Server.GameObjects;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._NF.StationEvents.Events;
 
 /// <summary>
-/// Spawns bluespace grids around the station for a limited time and safely removes them when the event ends.
+/// Spawns bluespace grids or procedural dungeons around the station for a limited time and safely removes them when the event ends.
 /// </summary>
 public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErrorRuleComponent>
 {
     [Dependency] private readonly MapSystem _map = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly DungeonSystem _dungeon = default!;
     [Dependency] private readonly MapLoaderSystem _loader = default!;
     [Dependency] private readonly MetaDataSystem _metadata = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly ShuttleSystem _shuttle = default!;
+    [Dependency] private readonly SharedSalvageSystem _salvage = default!;
     [Dependency] private readonly LinkedLifecycleGridSystem _linkedLifecycleGrid = default!;
     [Dependency] private readonly GameTicker _ticker = default!;
 
@@ -55,13 +63,29 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 for (var i = 0; i < count; i++)
                 {
                     if (group.MinimumDistance > 0f)
-                        spawnCoords = spawnCoords.WithPosition(_random.NextVector2(group.MinimumDistance, group.MaximumDistance));
+                        spawnCoords = NextSpawnCoords(spawnCoords, group);
 
-                    if (!TryGridSpawn(spawnCoords, uid, mapId, group, out var spawned))
+                    EntityUid spawned;
+                    var isDungeon = group.Protos.Count > 0;
+                    if (isDungeon)
+                    {
+                        if (!TryDungeonSpawn(spawnCoords, component, group, i, out spawned))
+                            continue;
+                    }
+                    else if (!TryGridSpawn(spawnCoords, uid, mapId, group, out spawned))
+                    {
                         continue;
+                    }
 
                     if (group.NameLoc.Count > 0)
                         _metadata.SetEntityName(spawned, Loc.GetString(_random.Pick(group.NameLoc)));
+                    else if (group.NameDataset is { } nameDatasetId && _proto.TryIndex(nameDatasetId, out var dataset))
+                    {
+                        var gridName = group.NameDatasetType == BluespaceDatasetNameType.Verbatim
+                            ? Loc.GetString(_random.Pick(dataset.Values))
+                            : _salvage.GetFTLName(dataset, _random.Next());
+                        _metadata.SetEntityName(spawned, gridName);
+                    }
 
                     if (group.NameWarp)
                         SyncWarpPointsToGrid(spawned, Name(spawned));
@@ -76,7 +100,8 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                     }
 
                     // ForceAnchor equivalent: FTL needs a dynamic grid, anchor it afterwards.
-                    if (component.AnchorAfterWarp)
+                    // Procedural dungeons attach their own static physics through AddComponents above.
+                    if (component.AnchorAfterWarp && !isDungeon)
                         _shuttle.Disable(spawned);
 
                     component.GridsUid.Add(spawned);
@@ -88,6 +113,67 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
             if (_map.MapExists(mapId))
                 _map.DeleteMap(mapId);
         }
+    }
+
+    private EntityCoordinates NextSpawnCoords(EntityCoordinates spawnCoords, BluespaceGridSpawnGroup group)
+    {
+        Vector2? biasDirection = null;
+        if (group.SpawnBiasTarget is not null)
+        {
+            var targets = new List<Vector2>();
+            var query = EntityQueryEnumerator<BiasTargetComponent>();
+            while (query.MoveNext(out var ent, out var biasComp))
+            {
+                if (biasComp.id == group.SpawnBiasTarget)
+                    targets.Add(_transform.GetMapCoordinates(ent).Position);
+            }
+
+            if (targets.Count > 0)
+                biasDirection = Vector2.Normalize(_random.Pick(targets));
+        }
+
+        if (biasDirection is null)
+            return spawnCoords.WithPosition(_random.NextVector2(group.MinimumDistance, group.MaximumDistance));
+
+        // Spawn inside a circle centred towards the bias target, with a diameter of the distance range.
+        var spawnCentre = biasDirection.Value * ((group.MaximumDistance + group.MinimumDistance) / 2);
+        var radius = (group.MaximumDistance - group.MinimumDistance) / 2;
+        return spawnCoords.WithPosition(spawnCentre + _random.NextVector2(radius));
+    }
+
+    private bool TryDungeonSpawn(
+        EntityCoordinates spawnCoords,
+        BluespaceErrorRuleComponent component,
+        BluespaceGridSpawnGroup group,
+        int index,
+        out EntityUid spawned)
+    {
+        spawned = EntityUid.Invalid;
+
+        if (group.Protos.Count <= 0)
+            return false;
+
+        // Enforce randomness with some round-robin-ish behaviour.
+        var maxIndex = group.Protos.Count - (index % group.Protos.Count);
+        var pick = _random.Next(maxIndex);
+        var dungeonProtoId = group.Protos[pick];
+        group.Protos.RemoveAt(pick);
+        group.Protos.Add(dungeonProtoId);
+
+        if (!_proto.TryIndex(dungeonProtoId, out var dungeonProto))
+        {
+            Log.Error($"Bluespace dungeon config {dungeonProtoId} was not found");
+            return false;
+        }
+
+        _map.CreateMap(out var dungeonMapId);
+        var grid = _map.CreateGridEntity(dungeonMapId);
+        _transform.SetMapCoordinates(grid.Owner, new MapCoordinates(Vector2.Zero, dungeonMapId));
+        _dungeon.GenerateDungeon(dungeonProto, grid.Owner, grid.Comp, Vector2i.Zero, _random.Next(), spawnCoords);
+
+        spawned = grid.Owner;
+        component.MapsUid.Add(dungeonMapId);
+        return true;
     }
 
     private bool TryGridSpawn(
@@ -163,5 +249,14 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
         }
 
         component.GridsUid.Clear();
+
+        // Procedural dungeons FTL onto their own maps; delete any temporary maps that are still around.
+        foreach (var mapUid in component.MapsUid)
+        {
+            if (_map.MapExists(mapUid))
+                _map.DeleteMap(mapUid);
+        }
+
+        component.MapsUid.Clear();
     }
 }

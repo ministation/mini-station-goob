@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Hospitaller
+  parent: BaseVessel
+  name: NSF Hospitaller
+  description: "A small security medical craft designed for emergency response and search and rescue operations."
+  price: 28220
+  category: Small
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/hospitaller.yml
+  class:
+  - Medical
+  engine:
+  - APU

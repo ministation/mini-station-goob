@@ -1,0 +1,3734 @@
+# Frontier expedition dungeon loot tables, adapted: items missing from this repository are omitted.
+- type: entityTable
+  id: TableDungeonLootBarVendomatsSyndicate
+  table: !type:GroupSelector
+    children:
+    - id: VendingMachineBooze
+    - id: VendingMachineBoozeSyndicate
+
+- type: entityTable
+  id: TableDungeonLootChemVendomatsSyndicate
+  table: !type:GroupSelector
+    children:
+    - weight: 90
+      id: VendingMachineChemicals
+    - weight: 10
+      id: VendingMachineChemicalsSyndicate
+
+- type: entityTable
+  id: TableDungeonLootCratesSyndicate
+  table: !type:GroupSelector
+    children:
+    - weight: 5 # Empty crate
+      id: CrateSyndicate
+    - weight: 5 # Empty crate
+      id: CrateSyndicateSecure
+
+- type: entityTable # TODO: maybe split into multiple tables
+  id: TableDungeonLootEngineeringCircuitBoards
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: AutolatheMachineCircuitboard
+        weight: 0.8
+      - id: AutolatheHyperConvectionMachineCircuitboard
+        weight: 0.2
+    - !type:GroupSelector
+      children:
+      - id: ProtolatheMachineCircuitboard
+        weight: 0.8
+      - id: ProtolatheHyperConvectionMachineCircuitboard
+        weight: 0.2
+    - id: CircuitImprinterMachineCircuitboard
+    - id: EngineeringTechFabCircuitboard
+    - id: FlatpackerMachineCircuitboard
+    - id: CutterMachineCircuitboard
+    - !type:GroupSelector
+      children:
+      - id: ThermomachineHeaterMachineCircuitBoard
+        weight: 0.8
+      - id: HellfireHeaterMachineCircuitBoard
+        weight: 0.2
+    - !type:GroupSelector
+      children:
+      - id: ThermomachineFreezerMachineCircuitBoard
+        weight: 0.8
+      - id: HellfireFreezerMachineCircuitBoard
+        weight: 0.2
+    - !type:GroupSelector
+      children:
+      - id: PortableGeneratorJrPacmanMachineCircuitboard
+        weight: 0.5
+      - id: PortableGeneratorPacmanMachineCircuitboard
+        weight: 0.1
+      - id: PortableGeneratorSuperPacmanMachineCircuitboard
+        weight: 0.15
+    - id: SpaceHeaterMachineCircuitBoard
+    - id: PortableScrubberMachineCircuitBoard
+    - id: CondenserMachineCircuitBoard
+    - id: TurboItemRechargerCircuitboard
+    - id: GyroscopeMachineCircuitboard
+    - id: MiniGravityGeneratorCircuitboard
+    - id: ThrusterMachineCircuitboard
+    - id: StationMapCircuitboard
+    - id: MaterialSiloMachineCircuitboard
+    - !type:GroupSelector
+      children:
+      - id: PowerComputerCircuitboard
+      - id: SolarControlComputerCircuitboard
+      - id: AlertsComputerCircuitboard
+      - id: ComputerIFFCircuitboard
+        weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClothes
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothesBags
+      weight: 40
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothesHats
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothesJumpsuits
+      weight: 20
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothesJackets
+      weight: 15
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothesBoots
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothesBelts
+      weight: 15
+    - !type:GroupSelector
+      weight: 15
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootEngineeringHardsuits
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClothesBags
+  table: !type:GroupSelector
+    children:
+    - id: ClothingBackpackDuffelEngineering
+      weight: 3
+    - id: ClothingBackpackMessengerEngineering
+      weight: 2
+    - id: ClothingBackpackEngineering
+      weight: 2
+    - id: ClothingBackpackSatchelEngineering
+      weight: 2
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClothesBelts
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 20
+      children:
+      - id: ClothingBeltUtility
+        weight: 70
+      - id: ClothingBeltUtilityFilled
+        weight: 10
+      - id: ClothingBeltUtilityEngineering
+        weight: 20
+    - !type:GroupSelector
+      weight: 20
+      children:
+      - id: ClothingBeltChiefEngineer
+        weight: 70
+      - id: ClothingBeltChiefEngineerFilled
+        weight: 20
+    - !type:GroupSelector
+      weight: 10
+      children:
+      - id: ConstructionBag
+        weight: 95
+      - id: ConstructionBagOfHolding
+        weight: 5
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClothesBoots
+  table: !type:GroupSelector
+    children:
+    - id: ClothingShoesBootsWork
+      weight: 90
+    - id: ClothingShoesBootsWinterEngi
+      weight: 10
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClothesHats
+  table: !type:GroupSelector
+    children:
+    - id: ClothingHeadHatHardhatYellow
+      weight: 4
+    - id: ClothingHeadHatHardhatYellowDark
+      weight: 4
+    - id: ClothingHeadHatHardhatBlue
+      weight: 4
+    - id: ClothingHeadHatHardhatOrange
+      weight: 2
+    - id: ClothingHeadHatHardhatRed
+      weight: 2
+    - id: ClothingHeadHatHardhatWhite
+      weight: 0.5
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClothesJackets
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterVestHazard
+      weight: 90
+    - id: ClothingOuterWinterEngi
+      weight: 10
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClothesJumpsuits
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 99
+      children:
+      - id: ClothingUniformJumpsuitEngineering
+      - id: ClothingUniformJumpsuitMilitaryEngineering
+      - id: ClothingUniformJumpsuitEngineeringHazard
+      - id: ClothingUniformJumpskirtEngineering
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClutter
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringTools
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringParts
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothes
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCircuitBoards
+      weight: 0.025
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolboxes
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringFlatpacks
+      weight: 0.025
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralRestocks
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralMaterialBasicSingle
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralMaterialValuableSingle
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootEngineeringClutterWithMines
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClutter
+      weight: 0.98
+
+- type: entityTable
+  id: TableDungeonLootEngineeringCraftingComponents
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: RemoteSignaller
+        weight: 0.8
+      - id: RemoteSignallerAdvanced
+        weight: 0.2
+    - id: ProximitySensor
+    - id: Igniter
+    - id: VoiceTrigger
+    - id: TimerTrigger
+    - id: SignalTrigger
+    - id: SciFlash
+    - id: DrinkSpaceLube
+    - id: DrinkSpaceGlue
+
+- type: entityTable
+  id: TableDungeonLootEngineeringCrates
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCratesEmpty
+      weight: 30
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCratesFilled
+      weight: 15
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCratesRestock
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralCratesMaterial
+      weight: 40
+
+- type: entityTable
+  id: TableDungeonLootEngineeringCratesEmpty
+  table: !type:GroupSelector
+    children:
+    - id: CratePlasma
+    - id: CrateEngineering
+    - id: CrateElectrical
+    - id: CrateRadiation
+
+- type: entityTable
+  id: TableDungeonLootEngineeringCratesFilled
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: CrateEngineeringElectricalSupplies
+      - id: CrateEngineeringCableLV
+      - id: CrateEngineeringCableMV
+      - id: CrateEngineeringCableHV
+      - id: CrateEngineeringCableBulk
+    - !type:GroupSelector
+      children:
+      - id: CrateEngineeringToolbox
+    - !type:GroupSelector
+      children:
+      - id: CrateEngineeringShuttle
+      - id: CrateEngineeringSolar
+      - id: CrateEngineeringThruster
+      - id: CrateEngineeringGyroscope
+      - id: CrateAirlockKit
+    - id: CrateEngineeringFoamGrenade
+    - id: CrateEngineeringMiniJetpack
+    - id: CrateEngineeringSpaceHeater
+
+- type: entityTable # Probably should be removed
+  id: TableDungeonLootEngineeringCratesRestock
+  table: !type:GroupSelector
+    children:
+    - id: CrateVendingMachineRestockEngineeringFilled
+    - id: CrateVendingMachineRestockVendomatFilled
+    - id: CrateVendingMachineRestockRoboticsFilled
+    - id: CrateVendingMachineRestockTankDispenserFilled
+
+- type: entityTable
+  id: TableDungeonLootEngineeringFlatpacks
+  table: !type:GroupSelector
+    children:
+    - id: MaterialSiloFlatpack
+    - !type:GroupSelector
+      weight: 0.08
+      children:
+      - id: TeslaCoilFlatpack
+
+- type: entityTable
+  id: TableDungeonLootEngineeringHardsuits
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterHardsuitEngineering
+      weight: 50
+    - id: ClothingOuterHardsuitAtmos
+      weight: 50
+    - id: ClothingOuterHardsuitEngineeringWhite
+      weight: 5
+
+- type: entityTable
+  id: TableDungeonLootEngineeringHoloprojector
+  table: !type:GroupSelector
+    children:
+    - id: HolofanProjector
+      weight: 0.95
+    - id: HoloprojectorField
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootEngineeringJawsOfLife
+  table: !type:GroupSelector
+    children:
+    - id: Wirecutter
+      weight: 0.4
+    - id: Crowbar
+      weight: 0.4
+    - id: JawsOfLife
+      weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootEngineeringLockers
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 30
+      children:
+      - id: LockerEngineer
+        weight: 70
+      - id: LockerEngineerFilled
+        weight: 30
+    - !type:GroupSelector
+      weight: 15
+      children:
+      - id: LockerAtmospherics
+        weight: 70
+      - id: LockerAtmosphericsFilled
+        weight: 30
+    - !type:GroupSelector
+      weight: 5
+      children:
+      - id: LockerChiefEngineer
+        weight: 70
+      - id: LockerChiefEngineerFilled
+        weight: 30
+    - !type:GroupSelector
+      weight: 40
+      children:
+      - id: LockerElectricalSupplies
+        weight: 70
+      - id: LockerWeldingSupplies
+        weight: 70
+      - id: ClosetTool
+        weight: 70
+      - id: LockerEvacRepair
+        weight: 70
+      - id: LockerElectricalSuppliesFilled
+        weight: 25
+      - id: LockerWeldingSuppliesFilled
+        weight: 25
+      - id: ClosetToolFilled
+        weight: 25
+      - id: LockerEvacRepairFilled
+        weight: 25
+
+- type: entityTable
+  id: TableDungeonLootEngineeringMachinesFabricators
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.7
+      children:
+      - id: Autolathe
+        weight: 20
+      - id: EngineeringTechFab
+        weight: 40
+      - id: CircuitImprinter
+        weight: 15
+      - id: MachineFlatpacker
+        weight: 20
+      - id: MachineMaterialSilo
+        weight: 20
+      - id: CutterMachine
+        weight: 10
+      - id: Protolathe
+        weight: 5
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: AutolatheHyperConvection
+        weight: 0.2
+      - id: ProtolatheHyperConvection
+        weight: 0.8
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.25
+
+- type: entityTable
+  id: TableDungeonLootEngineeringMachinesVending
+  table: !type:GroupSelector
+    children:
+    - id: VendingMachineAtmosDrobe
+      weight: 0.3
+    - id: VendingMachineEngiDrobe
+      weight: 0.3
+    - id: VendingMachineVendomat
+    - id: VendingMachineEngivend
+    - id: VendingMachineYouTool
+    - id: VendingMachineRobotics
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.03
+
+- type: entityTable
+  id: TableDungeonLootEngineeringParts
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringPowerCells
+      weight: 0.25
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCraftingComponents
+      weight: 0.30
+
+- type: entityTable
+  id: TableDungeonLootEngineeringPowerCells
+  table: !type:GroupSelector
+    children:
+    - id: PowerCellPotato
+      weight: 0.05
+    - id: PowerCellSmall
+      weight: 0.05
+    - id: PowerCellMedium
+      weight: 0.25
+    - id: PowerCellHigh
+      weight: 0.35
+    - id: PowerCellHyper
+      weight: 0.2
+    - id: PowerCellMicroreactor
+      weight: 0.09
+    - id: PowerCellAntiqueProto
+      weight: 0.01
+
+- type: entityTable
+  id: TableDungeonLootEngineeringPowerDrill
+  table: !type:GroupSelector
+    children:
+    - id: Screwdriver
+      weight: 0.4
+    - id: Wrench
+      weight: 0.4
+    - id: PowerDrill
+      weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootEngineeringToolboxes
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 32
+      children:
+      - id: ToolboxElectricalFilled
+        weight: 20
+      - id: ToolboxElectrical
+        weight: 80
+    - !type:GroupSelector
+      weight: 32
+      children:
+      - id: ToolboxEmergencyFilled
+        weight: 20
+      - id: ToolboxEmergency
+        weight: 80
+    - !type:GroupSelector
+      weight: 32
+      children:
+      - id: ToolboxMechanicalFilledAllTools
+        weight: 15
+      - id: ToolboxMechanicalFilled
+        weight: 15
+      - id: ToolboxMechanical
+        weight: 70
+
+- type: entityTable
+  id: TableDungeonLootEngineeringTools
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringPowerDrill
+      weight: 16
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringJawsOfLife
+      weight: 16
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringHoloprojector
+      weight: 6
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolsRare
+      weight: 6
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolsCommon
+      weight: 16
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralHandheldDisplays
+      weight: 6
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolboxes
+      weight: 10
+    - !type:GroupSelector
+      weight: 10
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootGeneralLighters
+        weight: 20
+      - !type:NestedSelector
+        tableId: TableDungeonLootGeneralFlashlights
+        weight: 60
+      - !type:NestedSelector
+        tableId: TableDungeonLootGeneralFlares
+        weight: 20
+
+- type: entityTable
+  id: TableDungeonLootEngineeringToolsCommon
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: Multitool
+        weight: 0.8
+      - id: NetworkConfigurator
+        weight: 0.2
+    - id: trayScanner
+    - id: GasAnalyzer
+    - id: GeigerCounter
+    - id: AppraisalTool
+    - !type:GroupSelector # TODO: maybe split and move to clothes
+      children:
+      - id: ClothingEyesGlassesMeson
+        weight: 0.5
+      - id: ClothingEyesHudDiagnostic
+        weight: 0.3
+      - id: ClothingEyesGlassesThermal
+        weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootEngineeringToolsRare
+  table: !type:GroupSelector
+    children:
+    - id: RPED
+
+- type: entityTable
+  id: TableDungeonLootGeneralBedroomFurniture
+  table: !type:GroupSelector
+    children:
+    - id: Dresser
+      weight: 0.2
+    - id: TableWood
+      weight: 0.1
+    - id: filingCabinetDrawer
+      weight: 0.05
+    - id: Bed
+      weight: 0.1
+    - id: DogBed
+      weight: 0.1
+    - id: Bookshelf
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralWardrobes
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralProtectiveGear
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootGeneralBriefcases
+  table: !type:GroupSelector
+    children:
+    - id: BriefcaseBrown
+      weight: 0.65
+    - id: BriefcaseThiefBribingBundleFilled # 20k spesos
+      weight: 0.2
+    - id: BriefcaseSyndieSniperBundleFilled
+      weight: 0.1
+    - id: BriefcaseBrownFilled
+      weight: 0.05
+    - id: BriefcaseSyndieLobbyingBundleFilled # 200k spesos
+      weight: 0.01
+
+- type: entityTable
+  id: TableDungeonLootGeneralBureaucracy
+  table: !type:GroupSelector
+    children:
+    - id: FolderSpawner
+      weight: 0.2
+    - id: Paper
+      weight: 0.2
+    - id: PaperOffice
+      weight: 0.05
+    - id: ClothingEyesGlasses
+      weight: 0.05
+    - id: ClothingEyesGlassesJamjar
+      weight: 0.05
+    - id: HandLabeler
+      weight: 0.1
+    - id: NewtonCradle
+      weight: 0.1
+    - id: DrinkSpaceGlue
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralBureaucracyPens
+      weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootGeneralBureaucracyPens
+  table: !type:GroupSelector
+    children:
+    - id: Pen
+      weight: 0.4
+    - id: LuxuryPen
+      weight: 0.2
+    - id: PenCap
+      weight: 0.2
+    - id: PenHop
+      weight: 0.1
+    - id: HypopenBox
+      weight: 0.05
+    - id: PenExplodingBox
+      weight: 0.025
+    - id: EnergyDagger
+      weight: 0.025
+
+- type: entityTable
+  id: TableDungeonLootGeneralCircuitBoards
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCircuitBoards
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCircuitBoards
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalCircuitBoards
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryCircuitBoards
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceCircuitBoards
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyCircuitBoards
+
+- type: entityTable
+  id: TableDungeonLootGeneralCrates
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCrates
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsCrates
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCrates
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalCrates
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryCrates
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceCrates
+
+- type: entityTable
+  id: TableDungeonLootGeneralCratesEmpty
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCratesEmpty
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsCratesEmpty
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCratesEmpty
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalCratesEmpty
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryCratesEmpty
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceCratesEmpty
+
+- type: entityTable # maybe split the tables
+  id: TableDungeonLootGeneralCratesMaterial
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      weight: 0.05
+      tableId: TableDungeonLootGeneralCratesEmpty
+    - id: CrateMaterialRandom
+    - !type:GroupSelector
+      weight: 0.55
+      children:
+      - id: CrateMaterialGlass
+      - id: CrateMaterialSteel
+      - id: CrateMaterialPlastic
+      - id: CrateMaterialTextiles
+      - id: CrateMaterialWood
+      - id: CrateMaterialBrass
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: CrateMaterialPlasteel
+      - id: CrateMaterialPlasma
+      - id: CrateMaterialGold
+      - id: CrateMaterialSilver
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: CrateMaterialPaper
+      - id: CrateMaterialCardboard
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: WaterTankFull
+        weight: 0.15
+      - id: WeldingFuelTankFull
+        weight: 0.15
+      - id: WaterTankHighCapacity
+        weight: 0.35
+      - id: WeldingFuelTankHighCapacity
+        weight: 0.35
+
+- type: entityTable
+  id: TableDungeonLootGeneralCratesVehicle
+  table: !type:GroupSelector
+    children:
+    - id: CrateFunATV
+      weight: 0.69
+    - id: CrateFunScurret
+      weight: 0.01
+
+- type: entityTable
+  id: TableDungeonLootGeneralFlares
+  table: !type:GroupSelector
+    children:
+    - id: Flare
+    - !type:AllSelector
+      children:
+      - id: WeaponFlareGun
+
+- type: entityTable
+  id: TableDungeonLootGeneralFlashlights
+  table: !type:GroupSelector
+    children:
+    - id: Lantern
+    - id: FlashlightLantern
+    - id: Floodlight
+    - id: FlashlightSeclite
+
+- type: entityTable
+  id: TableDungeonLootGeneralFlatpacks
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringFlatpacks
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsFlatpacks
+      weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootGeneralFrameComputer
+  table: !type:GroupSelector
+    children:
+    - id: ComputerFrame
+      weight: 0.3
+    - id: ComputerBroken
+      weight: 0.7
+
+- type: entityTable
+  id: TableDungeonLootGeneralFrameMachine
+  table: !type:GroupSelector
+    children:
+    - id: UnfinishedMachineFrame
+      weight: 0.35
+    - id: MachineFrame
+      weight: 0.45
+    - id: MachineFrameDestroyed
+      weight: 0.15
+
+- type: entityTable
+  id: TableDungeonLootGeneralHandheldDisplays
+  table: !type:GroupSelector
+    children:
+    - id: HandheldStationMap
+    - id: HandHeldMassScanner
+    - id: HandheldCrewMonitor
+
+- type: entityTable
+  id: TableDungeonLootGeneralLighters
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: Matchstick
+        weight: 0.6
+      - id: GorlexMatchstick
+        weight: 0.4
+    - !type:GroupSelector
+      children:
+      - id: Matchbox
+        weight: 0.9
+      - id: GorlexMatchbox
+        weight: 0.1
+    - id: CheapLighter
+    - id: Lighter
+    - id: FlippoLighter
+    - id: FlippoEngravedLighter
+
+- type: entityTable
+  id: TableDungeonLootGeneralMachinesFabricators
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalMachinesFabricators
+      weight: 0.15
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringMachinesFabricators
+      weight: 0.45
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyMachinesFabricators
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryMachinesFabricators
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootGeneralMaterialBasicFull
+  table: !type:GroupSelector
+    children:
+    - id: SheetBrass
+    - id: SheetGlass
+    - id: SheetSteel
+    - id: SheetPlasma
+    - id: SheetPlastic
+    - id: MaterialCloth
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: PartRodMetal
+      - id: SheetPaper
+      - id: MaterialWoodPlank
+      - id: CableHVStack
+      - id: CableMVStack
+      - id: CableApcStack
+
+- type: entityTable
+  id: TableDungeonLootGeneralMaterialBasicSingle
+  table: !type:GroupSelector
+    children:
+    - id: SheetBrass1
+    - id: SheetGlass1
+    - id: SheetSteel1
+    - id: SheetPlasma1
+    - id: SheetPlastic1
+    - id: MaterialCloth1
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: PartRodMetal1
+      - id: SheetPaper1
+      - id: MaterialWoodPlank1
+      - id: ShardGlass
+      - id: CableHVStack1
+      - id: CableMVStack1
+      - id: CableApcStack1
+
+- type: entityTable
+  id: TableDungeonLootGeneralMaterialValuableFull
+  table: !type:GroupSelector
+    children:
+    - id: SheetUranium
+    - id: IngotGold
+    - id: IngotSilver
+    - id: SheetRPGlass
+    - id: SheetRUGlass
+    - id: SheetPlasteel
+    - id: MaterialDurathread
+    - id: SheetRGlass
+    - id: SheetPGlass
+    - id: SheetUGlass
+    - !type:GroupSelector
+      weight: 0.08
+      children:
+      - id: MaterialBananium
+      - id: MaterialBones
+      - id: MaterialDiamond1
+
+- type: entityTable
+  id: TableDungeonLootGeneralMaterialValuableSingle
+  table: !type:GroupSelector
+    children:
+    - id: SheetUranium1
+    - id: IngotGold1
+    - id: IngotSilver1
+    - id: SheetRPGlass1
+    - id: SheetRUGlass1
+    - id: SheetPlasteel1
+    - id: MaterialDurathread1
+    - id: SheetRGlass1
+    - id: SheetPGlass1
+    - id: SheetUGlass1
+    - !type:GroupSelector
+      weight: 0.08
+      children:
+      - id: MaterialBananium1
+      - id: MaterialBones1
+      - id: MaterialDiamond1
+
+- type: entityTable
+  id: TableDungeonLootGeneralOreFull
+  table: !type:GroupSelector
+    children:
+    - id: GoldOre
+    - id: SteelOre
+    - id: PlasmaOre
+    - id: SilverOre
+    - id: SpaceQuartz
+    - id: UraniumOre
+    - id: Coal
+    - id: BananiumOre
+    - !type:GroupSelector
+      weight: 0.01
+      children:
+      - id: DiamondOre
+
+- type: entityTable
+  id: TableDungeonLootGeneralOreSingle
+  table: !type:GroupSelector
+    children:
+    - id: GoldOre1
+    - id: SteelOre1
+    - id: PlasmaOre1
+    - id: SilverOre1
+    - id: SpaceQuartz1
+    - id: UraniumOre1
+    - id: Coal1
+    - id: BananiumOre1
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: DiamondOre1
+
+- type: entityTable
+  id: TableDungeonLootGeneralProtectiveGear
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: ClosetEmergency
+        weight: 0.7
+      - id: ClosetEmergencyFilledRandom
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: ClosetEmergencyN2
+        weight: 0.7
+      - id: ClosetEmergencyN2FilledRandom
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: ClosetFire
+        weight: 0.7
+      - id: ClosetFireFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: ClosetBomb
+        weight: 0.7
+      - id: ClosetBombFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: ClosetL3
+        weight: 0.7
+      - id: ClosetL3Filled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: ClosetRadiationSuit
+        weight: 0.7
+      - id: ClosetRadiationSuitFilled
+        weight: 0.3
+
+- type: entityTable # Probably should be removed
+  id: TableDungeonLootGeneralRestockClothes
+  table: !type:GroupSelector
+    children:
+    - id: CrateVendingMachineRestockClothesFilled
+    - id: CrateVendingMachineRestockAutoDrobeFilled
+    - id: CrateVendingMachineRestockGamesFilled
+    - id: CrateVendingMachineRestockSecTechFilled
+
+- type: entityTable # Probably should be removed
+  id: TableDungeonLootGeneralRestocks
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralCratesEmpty
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralRestockClothes
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCratesRestock
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCratesRestock
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsCratesRestock
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalCratesRestock
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralRestocksStuff
+
+- type: entityTable
+  id: TableDungeonLootGeneralRestocksStuff
+  table: !type:GroupSelector
+    children:
+    - id: VendingMachineRestockBooze
+    - id: VendingMachineRestockChefvend
+    - id: VendingMachineRestockCondimentStation
+    - id: VendingMachineRestockClothes
+    - id: VendingMachineRestockCostumes
+    - id: VendingMachineRestockDinnerware
+    - id: VendingMachineRestockEngineering
+    - id: VendingMachineRestockGames
+    - id: VendingMachineRestockMedical
+    - id: VendingMachineRestockNutriMax
+    - id: VendingMachineRestockSalvageEquipment
+    - id: VendingMachineRestockSmokes
+    - id: VendingMachineRestockSeeds
+    - id: VendingMachineRestockTankDispenser
+    - id: VendingMachineRestockVendomat
+    - id: VendingMachineRestockRobotics
+    - id: VendingMachineRestockChemVend
+
+- type: entityTable
+  id: TableDungeonLootGeneralVendomatsClothes
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.9
+      children:
+      - id: VendingMachineClothing
+      - id: VendingMachineWinter
+      - id: VendingMachineHydrobe
+      - id: VendingMachineTheater
+      - id: VendingMachineLawDrobe
+      - id: VendingBarDrobe
+      - id: VendingMachineChapel
+      - id: VendingMachineCargoDrobe
+      - id: VendingMachineMediDrobe
+      - id: VendingMachineChemDrobe
+      - id: VendingMachineCuraDrobe
+      - id: VendingMachineAtmosDrobe
+      - id: VendingMachineEngiDrobe
+      - id: VendingMachineChefDrobe
+      - id: VendingMachineJaniDrobe
+      - id: VendingMachineSciDrobe
+      - id: VendingMachineRoboDrobe
+      - id: VendingMachineGeneDrobe
+      - id: VendingMachineViroDrobe
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootGeneralVendomatsRecreational
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.9
+      children:
+      - id: SpaceVillainArcade
+      - id: SpaceVillainArcadeFilled
+      - id: BlockGameArcade
+      - id: VendingMachineBooze
+      - id: VendingMachineCigs
+      - id: VendingMachineCoffee
+      - id: VendingMachineCola
+      - id: VendingMachineColaBlack
+      - id: VendingMachineColaRed
+      - id: VendingMachineSpaceUp
+      - id: VendingMachineSoda
+      - id: VendingMachineStarkist
+      - id: VendingMachineShamblersJuice
+      - id: VendingMachinePwrGame
+      - id: VendingMachineDrGibb
+      - id: VendingMachineSovietSoda
+      - id: VendingMachineGames
+      - id: VendingMachineHappyHonk
+      - id: WaterCooler
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootGeneralVendomatsSyndicate
+  table: !type:GroupSelector
+    children:
+    - weight: 10
+      id: VendingMachineCigs
+    - weight: 35
+      id: VendingMachineSyndieDrobe
+    - weight: 8
+      id: VendingMachineSyndieContraband
+
+- type: entityTable
+  id: TableDungeonLootGeneralVendomatsTools
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.7
+      children:
+      - id: VendingMachineVendomat
+      - id: VendingMachineEngivend
+      - id: VendingMachineRobotics
+      - id: VendingMachineYouTool
+      - id: VendingMachineSalvage
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: VendingMachineAmmo
+      - id: VendingMachineSec
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootGeneralWardrobes
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: WardrobeBlack
+        weight: 0.7
+      - id: WardrobeBlackFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobeBlue
+        weight: 0.7
+      - id: WardrobeBlueFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobeGreen
+        weight: 0.7
+      - id: WardrobeGreenFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobeGrey
+        weight: 0.7
+      - id: WardrobeGreyFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobeMixed
+        weight: 0.7
+      - id: WardrobeMixedFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobePink
+        weight: 0.7
+      - id: WardrobePinkFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobeWhite
+        weight: 0.7
+      - id: WardrobeWhiteFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobeYellow
+        weight: 0.7
+      - id: WardrobeYellowFilled
+        weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsChemicals
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.95
+      children:
+      - id: PestSpray
+      - id: WeedSpray
+      - id: PlantBGoneSpray
+      - id: ChemistryBottleEZNutrient
+      - id: ChemistryBottleRobustHarvest
+      - id: ChemistryBottleUnstableMutagen
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: ChemistryBottleCognizine
+      - id: ChemistryBottleLeft4Zed
+      - id: ChemistryBottleOmnizine
+        weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsClothes
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsClothesBags
+      weight: 40
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsClothesHats
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsClothesJumpsuits
+      weight: 20
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsClothesJackets
+      weight: 15
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsClothesBoots
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsClothesBelts
+      weight: 15
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsClothesBags
+  table: !type:GroupSelector
+    children:
+    - id: ClothingBackpackDuffelHydroponics
+      weight: 3
+    - id: ClothingBackpackMessengerHydroponics
+      weight: 2
+    - id: ClothingBackpackHydroponics
+      weight: 2
+    - id: ClothingBackpackSatchelHydroponics
+      weight: 2
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsClothesBelts
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 80
+      children:
+      - id: ClothingBeltPlant
+        weight: 70
+      - id: ClothingBeltPlantFilled
+        weight: 30
+    - !type:GroupSelector
+      weight: 20
+      children:
+      - id: PlantBag
+        weight: 95
+      - id: PlantBagOfHolding
+        weight: 5
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsClothesBoots
+  table: !type:GroupSelector
+    children:
+    - id: ClothingShoesBootsWork
+      weight: 45
+    - id: ClothingShoesColorBrown
+      weight: 45
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsClothesHats
+  table: !type:GroupSelector
+    children:
+    - id: ClothingHeadBandBotany
+    - id: ClothingHeadRastaHat
+    - id: ClothingHeadHatBluesoft
+    - id: ClothingHeadHatGreensoft
+    - id: ClothingHeadHatFlowerWreath
+    - id: ClothingHeadHatHairflower
+    - id: ClothingHeadHatStrawHat
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsClothesJackets
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterApronBotanist
+      weight: 90
+    - id: ClothingOuterWinterHydro
+      weight: 10
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsClothesJumpsuits
+  table: !type:GroupSelector
+    children:
+    - id: ClothingUniformOveralls
+    - id: ClothingUniformJumpskirtHydroponics
+    - id: ClothingUniformJumpsuitHydroponics
+    - id: ClothingUniformJumpsuitMilitaryHydroponics
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsClutter
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsTools
+      weight: 0.25
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsSeeds
+      weight: 0.35
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsClothes
+      weight: 0.25
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsChemicals
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsFlatpacks
+      weight: 0.025
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralRestocks
+      weight: 0.025
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsCrates
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsCratesEmpty
+      weight: 35
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsCratesFilled
+      weight: 35
+    - !type:NestedSelector
+      tableId: TableDungeonLootHydroponicsCratesRestock
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralCratesMaterial
+      weight: 25
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsCratesEmpty
+  table: !type:GroupSelector
+    children:
+    - id: CrateHydroponics
+    - id: CrateHydroSecure
+    - id: CratePlastic
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsCratesFilled
+  table: !type:GroupSelector
+    children:
+    - id: CrateHydroponicsTools
+      weight: 0.3
+    - id: CrateHydroponicsSeeds
+    - id: CrateHydroponicsSeedsExotic
+    - id: CrateHydroponicsSeedsMedicinal
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: WaterTankFull
+      - id: WaterTankHighCapacity
+        weight: 0.2
+
+- type: entityTable # Probably should be removed
+  id: TableDungeonLootHydroponicsCratesRestock
+  table: !type:GroupSelector
+    children:
+    - id: CrateVendingMachineRestockNutriMaxFilled
+    - id: CrateVendingMachineRestockSeedsFilled
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsFlatpacks
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: HydroponicsTrayFlatpack
+        weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsSeeds
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 90
+      children:
+      - id: WheatSeeds
+      - id: OatSeeds
+      - id: BananaSeeds
+      - id: CarrotSeeds
+      - id: LemonSeeds
+      - id: PotatoSeeds
+      - id: TowercapSeeds
+      - id: TomatoSeeds
+      - id: EggplantSeeds
+      - id: AppleSeeds
+      - id: CornSeeds
+      - id: ChanterelleSeeds
+      - id: ChiliSeeds
+      - id: AloeSeeds
+      - id: PoppySeeds
+      - id: LingzhiSeeds
+      - id: AmbrosiaVulgarisSeeds
+      - id: GalaxythistleSeeds
+      - id: FlyAmanitaSeeds
+      - id: OnionSeeds
+      - id: PineappleSeeds
+      - id: EggySeeds
+      - id: TobaccoSeeds
+      - id: CannabisSeeds
+      - id: NettleSeeds
+      - id: OrangeSeeds
+      - id: LimeSeeds
+      - id: LemoonSeeds
+      - id: GarlicSeeds
+      - id: CabbageSeeds
+      - id: SugarcaneSeeds
+      - id: ChillySeeds
+      - id: LilySeeds
+      - id: RiceSeeds
+      - id: SoybeanSeeds
+      - id: SpacemansTrumpetSeeds
+      - id: KoibeanSeeds
+      - id: OnionRedSeeds
+      - id: WatermelonSeeds
+      - id: GrapeSeeds
+      - id: BerrySeeds
+      - id: BungoSeeds
+      - id: PeaSeeds
+      - id: PumpkinSeeds
+      - id: CottonSeeds
+      - id: MimanaSeeds
+      - id: FakeCapfruitSeeds
+    - !type:GroupSelector
+      weight: 10
+      children:
+      - id: AnomalyBerrySeeds
+      - id: KillerTomatoSeeds
+      - id: DeathNettleSeeds
+      - id: SteelcapSeeds
+      - id: LaughinPeaSeeds
+      - id: BlueTomatoSeeds
+      - id: BloodTomatoSeeds
+      - id: RealCapfruitSeeds
+      - id: ExtradimensionalOrangeSeeds
+      - id: GlasstleSeeds
+
+- type: entityTable
+  id: TableDungeonLootHydroponicsTools
+  table: !type:GroupSelector
+    children:
+    - id: PlantAnalyzer
+    - id: HydroponicsToolMiniHoe
+    - id: HydroponicsToolClippers
+    - id: HydroponicsToolScythe
+    - id: BoxMouthSwab
+      weight: 0.05
+    - !type:GroupSelector
+      children:
+      - id: HydroponicsToolSpade
+      - id: Shovel
+    - !type:GroupSelector
+      children:
+      - id: HydroponicsToolHatchet
+      - id: Chainsaw
+        weight: 0.05
+    - !type:GroupSelector
+      children:
+      - id: Dropper
+
+- type: entityTable
+  id: TableDungeonLootMedicalCircuitBoards
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.8
+      children:
+      - id: MedicalRecordsComputerCircuitboard
+      - id: MedicalTechFabCircuitboard
+      - id: ChemMasterMachineCircuitboard
+      - id: CentrifugeMachineCircuitboard
+      - id: ChemDispenserMachineCircuitboard
+      - id: CryoPodMachineCircuitboard
+      - id: ElectrolysisUnitMachineCircuitboard
+      - id: HotplateMachineCircuitboard
+      - id: StasisBedMachineCircuitboard
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: BodyScannerComputerCircuitboard
+      - id: ComputerIFFCircuitboard
+      - id: CloningConsoleComputerCircuitboard
+      - id: CloningPodMachineCircuitboard
+      - id: MedicalScannerMachineCircuitboard
+      - id: VaccinatorMachineCircuitboard
+      - id: DiagnoserMachineCircuitboard
+
+- type: entityTable
+  id: TableDungeonLootMedicalClothes
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalClothesBags
+      weight: 40
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalClothesHats
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalClothesJumpsuits
+      weight: 20
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalClothesJackets
+      weight: 15
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalClothesBoots
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalClothesBelts
+      weight: 15
+    - !type:GroupSelector
+      weight: 15
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalHardsuits
+
+- type: entityTable
+  id: TableDungeonLootMedicalClothesBags
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 3
+      children:
+      - id: ClothingBackpackDuffelMedical
+      - id: ClothingBackpackDuffelVirology
+      - id: ClothingBackpackDuffelGenetics
+      - id: ClothingBackpackDuffelChemistry
+        weight: 0.1
+    - !type:GroupSelector
+      weight: 2
+      children:
+      - id: ClothingBackpackMessengerMedical
+      - id: ClothingBackpackMessengerVirology
+      - id: ClothingBackpackMessengerGenetics
+      - id: ClothingBackpackMessengerChemistry
+        weight: 0.1
+    - !type:GroupSelector
+      weight: 2
+      children:
+      - id: ClothingBackpackMedical
+      - id: ClothingBackpackVirology
+      - id: ClothingBackpackGenetics
+      - id: ClothingBackpackChemistry
+        weight: 0.1
+    - !type:GroupSelector
+      weight: 2
+      children:
+      - id: ClothingBackpackSatchelMedical
+      - id: ClothingBackpackSatchelVirology
+      - id: ClothingBackpackSatchelGenetics
+      - id: ClothingBackpackSatchelChemistry
+        weight: 0.1
+    - !type:GroupSelector
+      weight: 0.5
+      children:
+      - id: MedicalPouch # Ugly
+        weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootMedicalClothesBelts
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: ClothingBeltMedical
+        weight: 0.7
+      - id: ClothingBeltMedicalFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: ClothingBeltMedicalEMT
+        weight: 0.7
+      - id: ClothingBeltMedicalEMTFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: MedicalBag
+      - id: ChemBag
+
+- type: entityTable
+  id: TableDungeonLootMedicalClothesBoots
+  table: !type:GroupSelector
+    children:
+    - id: ClothingShoesColorBlack
+    - id: ClothingShoesColorWhite
+    - id: ClothingShoesBootsLaceup
+    - id: ClothingShoesLeather
+
+- type: entityTable
+  id: TableDungeonLootMedicalClothesHats
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.7
+      children:
+      - id: ClothingHeadHatSurgcapPurple
+      - id: ClothingHeadHatSurgcapGreen
+      - id: ClothingHeadHatSurgcapBlue
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: ClothingHeadHatHoodBioCmo
+      - id: ClothingHeadHatHoodBioGeneral
+      - id: ClothingHeadHatHoodBioVirology
+
+- type: entityTable
+  id: TableDungeonLootMedicalClothesJackets
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.65
+      children:
+      - id: ClothingOuterCoatLab
+      - id: ClothingOuterCoatLabChem
+      - id: ClothingOuterCoatLabGene
+      - id: ClothingOuterCoatLabSeniorPhysician
+      - id: ClothingOuterCoatLabViro
+      - id: ClothingOuterCoatAMG
+        weight: 0.05
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: ClothingOuterBioCmo
+      - id: ClothingOuterBioGeneral
+      - id: ClothingOuterBioVirology
+    - id: ClothingOuterHospitalGown
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootMedicalClothesJumpsuits
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.7
+      children:
+      - id: UniformScrubsColorPurple
+      - id: UniformScrubsColorBlue
+      - id: UniformScrubsColorGreen
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: ClothingUniformJumpsuitMedicalDoctor
+      - id: ClothingUniformJumpsuitMilitaryMedicalDoctor
+      - id: ClothingUniformJumpsuitParamedic
+      - id: ClothingUniformJumpsuitMilitaryParamedic
+      - id: ClothingUniformJumpsuitChemistry
+      - id: ClothingUniformJumpsuitMilitaryChemistry
+      - id: ClothingUniformJumpsuitVirology
+      - id: ClothingUniformJumpsuitMilitaryVirology
+      - id: ClothingUniformJumpsuitGenetics
+      - id: ClothingUniformJumpsuitMilitaryGenetics
+      - id: ClothingUniformJumpsuitSeniorPhysician
+
+- type: entityTable
+  id: TableDungeonLootMedicalClutter
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalToolsSurgery
+        weight: 0.3
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalClothes
+        weight: 0.35
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalCircuitBoards
+        weight: 0.025
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalFirstAidKits
+        weight: 0.25
+      - !type:NestedSelector
+        tableId: TableDungeonLootGeneralRestocks
+        weight: 0.05
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalToolsLabGlassware
+        weight: 0.6
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalGlasswareFilled
+        weight: 0.4
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalToolsMedipens
+        weight: 0.3
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalToolsHyposprays
+        weight: 0.1
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalToolsTopicalsFull
+        weight: 0.1
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalToolsTopicalsSingle
+        weight: 0.3
+      - !type:NestedSelector
+        tableId: TableDungeonLootMedicalToolsImplanters
+        weight: 0.2
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: BoxFolderWhite
+      - id: BoxBodyBag
+      - id: BoxPillCanister
+      - id: BoxNitrileGloves
+      - id: ClothingEyesHudMedical
+      - id: HandheldHealthAnalyzer
+      - id: ClothingEyesGlassesChemical
+      - id: DiseaseSwab
+      - id: PillCanisterRandom
+
+- type: entityTable
+  id: TableDungeonLootMedicalCrates
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalCratesEmpty
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalCratesFilled
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalCratesRestock
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralCratesMaterial
+      weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootMedicalCratesEmpty
+  table: !type:GroupSelector
+    children:
+    - id: CrateMedical
+    - id: CrateSurgery
+    - id: CrateChemistrySecure
+
+- type: entityTable
+  id: TableDungeonLootMedicalCratesFilled
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: CrateChemistryD
+      - id: CrateChemistryP
+      - id: CrateChemistryS
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: CrateMedicalSupplies
+    - !type:GroupSelector
+      weight: 0.4
+      children:
+      - id: CrateBodyBags
+      - id: CrateMedicalSurgery
+      - id: CrateMedicalScrubs
+      - id: CrateVirologyBiosuit
+      - id: CrateChemistryVials
+
+- type: entityTable # Probably should be removed
+  id: TableDungeonLootMedicalCratesRestock
+  table: !type:GroupSelector
+    children:
+    - id: CrateVendingMachineRestockMedicalFilled
+    - id: CrateVendingMachineRestockChemVendFilled
+
+- type: entityTable
+  id: TableDungeonLootMedicalFirstAidKits
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.6
+      children:
+      - !type:GroupSelector
+        children:
+        - id: Medkit
+          weight: 0.4
+        - id: MedkitFilled
+          weight: 0.6
+      - !type:GroupSelector
+        children:
+        - id: MedkitBrute
+          weight: 0.4
+        - id: MedkitBruteFilled
+          weight: 0.6
+      - !type:GroupSelector
+        children:
+        - id: MedkitBurn
+          weight: 0.4
+        - id: MedkitBurnFilled
+          weight: 0.6
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - !type:GroupSelector
+        children:
+        - id: MedkitToxin
+          weight: 0.4
+        - id: MedkitToxinFilled
+          weight: 0.6
+      - !type:GroupSelector
+        children:
+        - id: MedkitRadiation
+          weight: 0.4
+        - id: MedkitRadiationFilled
+          weight: 0.6
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - !type:GroupSelector
+        children:
+        - id: MedkitAdvanced
+          weight: 0.4
+        - id: MedkitAdvancedFilled
+          weight: 0.6
+      - !type:GroupSelector
+        children:
+        - id: MedkitCombat
+          weight: 0.4
+        - id: MedkitCombatFilled
+          weight: 0.6
+      - !type:GroupSelector
+        children:
+        - id: MedkitO2
+          weight: 0.4
+        - id: MedkitOxygenFilled
+          weight: 0.6
+
+- type: entityTable
+  id: TableDungeonLootMedicalGlasswareFilled
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalToolsSyringesFilled
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalToolsJugsFilled
+      weight: 0.5
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalToolsBottlesFilled
+      weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootMedicalHardsuits
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterHardsuitVoidParamed
+      weight: 0.5
+    - id: ClothingOuterHardsuitMedical
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootMedicalLockers
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalLockersMedicine
+      weight: 0.45
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalLockersBiohazard
+      weight: 0.35
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalLockersWardrobes
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalSuitStorageUnits
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootMedicalLockersBiohazard
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: ClosetL3
+        weight: 0.7
+      - id: ClosetL3Filled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: ClosetL3Virology
+        weight: 0.7
+      - id: ClosetL3VirologyFilled
+        weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootMedicalLockersMedicine
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: LockerMedical
+        weight: 0.7
+      - id: LockerMedicalFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: LockerParamedic
+        weight: 0.7
+      - id: LockerParamedicFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 0.35
+      children:
+      - id: LockerMedicine
+        weight: 0.7
+      - id: LockerMedicineFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: LockerChiefMedicalOfficer
+        weight: 0.7
+      - id: LockerChiefMedicalOfficerFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: LockerChemistry
+        weight: 0.7
+      - id: LockerChemistryFilled
+        weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootMedicalLockersWardrobes
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: WardrobeVirology
+        weight: 0.7
+      - id: WardrobeVirologyFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobeGenetics
+        weight: 0.7
+      - id: WardrobeGeneticsFilled
+        weight: 0.3
+    - !type:GroupSelector
+      children:
+      - id: WardrobeChemistry
+        weight: 0.7
+      - id: WardrobeChemistryFilled
+        weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootMedicalMachinesFabricators
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 90
+      children:
+      - id: Autolathe
+        weight: 20
+      - id: MedicalTechFab
+        weight: 40
+      - id: ExosuitFabricator
+        weight: 15
+      - id: ServiceTechFab
+        weight: 20
+      - id: Biogenerator
+        weight: 20
+      - id: CutterMachine
+        weight: 10
+      - id: Protolathe
+        weight: 5
+    - !type:GroupSelector
+      weight: 10
+      children:
+      - id: AutolatheHyperConvection
+        weight: 80
+      - id: ProtolatheHyperConvection
+        weight: 20
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 5
+
+- type: entityTable
+  id: TableDungeonLootMedicalMachinesVending
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: VendingMachineMediDrobe
+      - id: VendingMachineChemDrobe
+      - id: VendingMachineRoboDrobe
+      - id: VendingMachineGeneDrobe
+      - id: VendingMachineViroDrobe
+    - !type:GroupSelector
+      weight: 0.6
+      children:
+      - id: VendingMachineVendomat
+      - id: VendingMachineRobotics
+      - id: VendingMachineMedical
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootMedicalSuitStorageUnits
+  table: !type:GroupSelector
+    children:
+    - id: SuitStorageBase
+      weight: 0.6
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: SuitStorageCMO
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsBottlesFilled
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.6
+      children:
+      - id: ChemistryBottleAluminium
+      - id: ChemistryBottleCarbon
+      - id: ChemistryBottleCopper
+      - id: ChemistryBottleEpinephrine
+      - id: ChemistryBottleEthanol
+      - id: ChemistryBottleEZNutrient
+      - id: ChemistryBottleHydrogen
+      - id: ChemistryBottleIron
+      - id: ChemistryBottleLead
+      - id: ChemistryBottleLeft4Zed
+      - id: ChemistryBottleNitrogen
+      - id: ChemistryBottleOxygen
+      - id: ChemistryBottleRobustHarvest
+      - id: ChemistryBottleSilicon
+      - id: ChemistryBottleSodium
+      - id: ChemistryBottleSugar
+      - id: ChemistryBottleSulfur
+      - id: ChemistryBottleUnstableMutagen
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: ChemistryBottleIodine
+      - id: ChemistryBottleMercury
+      - id: ChemistryBottleChlorine
+      - id: ChemistryBottleFluorine
+      - id: ChemistryBottleEphedrine
+      - id: ChemistryBottleNecrosol
+      - id: ChemistryBottleLithium
+      - id: ChemistryBottleMuteToxin
+      - id: ChemistryBottlePhosphorus
+      - id: ChemistryBottlePotassium
+      - id: ChemistryBottleRadium
+      - id: ChemistryBottleToxin
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: ChemistryBottleCognizine
+      - id: ChemistryBottleOmnizine
+      - id: ChemistryBottlePax
+      - id: ChemistryBottleNocturine
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsHyposprays
+  table: !type:GroupSelector
+    children:
+    - id: Hypospray
+      weight: 0.05
+    - id: SyndiHypo
+      weight: 0.01
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsImplanters
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.6
+      children:
+      - id: Implanter
+      - id: LightImplanter
+      - id: SadTromboneImplanter
+      - id: BikeHornImplanter
+      - id: TrackingImplanter
+      - id: MindShieldImplanter
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: DeathAcidifierImplanter
+      - id: MicroBombImplanter
+      - id: FakeMindShieldImplanter
+      - id: DeathRattleImplanter
+      - id: EmpImplanter
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: DnaScramblerImplanter
+      - id: FreedomImplanter
+      - id: StorageImplanter
+      - id: ScramImplanter
+      - id: RadioImplanter # Syndicate radio
+      - id: MacroBombImplanter
+    - !type:GroupSelector
+      weight: 0.001
+      children:
+      - id: UplinkImplanter
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsJugsFilled
+  table: !type:GroupSelector
+    children:
+    - id: JugAluminium
+    - id: JugCarbon
+    - id: JugChlorine
+    - id: JugFluorine
+    - id: JugIodine
+    - id: JugPhosphorus
+    - id: JugSulfur
+    - id: JugSilicon
+    - id: JugOxygen
+    - id: JugNitrogen
+    - id: JugHydrogen
+    - id: JugLithium
+    - id: JugSodium
+    - id: JugPotassium
+    - id: JugRadium
+    - id: JugSugar
+    - id: JugEthanol
+    - id: JugIron
+    - id: JugCopper
+    - id: JugGold
+    - id: JugMercury
+    - id: JugSilver
+    - id: JugWeldingFuel
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsLabGlassware
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: Beaker
+        weight: 0.2
+      - id: LargeBeaker
+        weight: 0.5
+      - id: CryostasisBeaker
+        weight: 0.25
+      - id: BluespaceBeaker
+        weight: 0.05
+      - id: BoxBeaker
+        weight: 0.01
+    - !type:GroupSelector
+      children:
+      - id: BluespaceChemistryVial
+        weight: 0.1
+      - id: BoxVial
+        weight: 0.01
+    - !type:GroupSelector
+      children:
+      - id: Jug
+        weight: 0.4
+    - !type:GroupSelector
+      children:
+      - id: Dropper
+        weight: 0.6
+    - !type:GroupSelector
+      children:
+      - id: Syringe
+        weight: 0.5
+      - id: SyringeCryostasis
+        weight: 0.25
+      - id: SyringeBluespace
+        weight: 0.05
+      - id: BoxSyringe
+        weight: 0.01
+    - !type:GroupSelector
+      children:
+      - id: ChemistryEmptyBottle01
+      - id: ChemistryEmptyBottle02
+      - id: ChemistryEmptyBottle03
+      - id: ChemistryEmptyBottle04
+      - id: BoxBottle
+        weight: 0.01
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsMedipens
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.6
+      children:
+      - id: ChemicalMedipen # Used
+      - id: EmergencyMedipen
+      - id: SpaceMedipen
+      - id: AntiPoisonMedipen
+      - id: BruteAutoInjector
+      - id: BurnAutoInjector
+      - id: RadAutoInjector
+      - id: AirlossAutoInjector
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: PunctAutoInjector
+      - id: PyraAutoInjector
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: CombatMedipen
+      - id: Stimpack
+      - id: StimpackMini
+      - id: WehMedipen
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsPatientTransport
+  table: !type:GroupSelector
+    children:
+    - id: EmergencyRollerBedSpawnFolded
+    - id: RollerBedSpawnFolded
+    - id: CheapRollerBedSpawnFolded
+    - id: VehicleWheelchairFolded
+    - id: BodyBag
+    - id: BodyBagFolded
+    - id: CrateCoffin
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: Stunprod
+        weight: 0.8
+      - id: Stunbaton
+        weight: 0.15
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsSurgery
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalToolsSurgeryImprovised
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalToolsSurgeryCommon
+      weight: 0.4
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalToolsSurgeryAdvanced
+      weight: 0.35
+    - !type:NestedSelector
+      tableId: TableDungeonLootMedicalToolsSurgeryKit
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsSurgeryAdvanced
+  table: !type:GroupSelector
+    children:
+    - id: Cautery
+    - id: Drill
+    - id: Hemostat
+    - id: Retractor
+    - !type:GroupSelector
+      children:
+      - id: ScalpelAdvanced
+      - id: ScalpelLaser
+    - !type:GroupSelector
+      children:
+      - id: SawElectric
+        weight: 0.4
+      - id: SawAdvanced
+        weight: 0.6
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsSurgeryCommon
+  table: !type:GroupSelector
+    children:
+    - id: Scalpel
+    - id: Cautery
+    - id: Drill
+    - id: Hemostat
+    - id: Retractor
+    - !type:GroupSelector
+      children:
+      - id: Saw
+        weight: 0.4
+      - id: SawElectric
+        weight: 0.6
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsSurgeryImprovised
+  table: !type:GroupSelector
+    children:
+    - id: ScalpelShiv
+    - id: WelderMini
+    - id: SawImprov
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsSurgeryKit
+  table: !type:GroupSelector
+    children:
+    - id: ClothingBackpackDuffelSurgeryFilled
+      weight: 0.35
+    - id: ClothingBackpackDuffelSyndicateFilledMedical
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsSyringesFilled
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.6
+      children:
+      - id: SyringeBicaridine
+      - id: SyringeDermaline
+      - id: SyringeEphedrine
+      - id: SyringeEthylredoxrazine
+      - id: SyringeInaprovaline
+      - id: SyringeSaline
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: SyringeHyronalin
+      - id: SyringeIpecac
+      - id: SyringePhalanximine
+      - id: SyringeSigynate
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: SyringeAmbuzol
+      - id: SyringeStimulants
+      - id: SyringeTranexamicAcid
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsTopicalsFull
+  table: !type:GroupSelector
+    children:
+    - id: Tourniquet
+    - id: Bloodpack
+    - !type:GroupSelector
+      children:
+      - id: Brutepack
+        weight: 0.85
+      - id: MedicatedSuture
+        weight: 0.15
+    - !type:GroupSelector
+      children:
+      - id: Gauze
+        weight: 0.85
+      - id: MedicatedSuture
+        weight: 0.15
+    - !type:GroupSelector
+      children:
+      - id: Ointment
+        weight: 0.8
+      - id: RegenerativeMesh
+        weight: 0.1
+      - id: AloeCream
+        weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootMedicalToolsTopicalsSingle
+  table: !type:GroupSelector
+    children:
+    - id: Tourniquet
+      weight: 0.05
+    - id: Bloodpack1
+    - id: Brutepack1
+    - id: Ointment1
+    - id: Gauze1
+
+- type: entityTable
+  id: TableDungeonLootMercenaryCircuitBoards
+  table: !type:GroupSelector
+    children:
+    - id: AmmoTechFabCircuitboard
+      weight: 0.5
+    - id: ComputerIFFCircuitboard
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootMercenaryClothes
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryClothesJumpsuits
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryClothesArmor
+      weight: 0.15
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryClothesBoots
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryClothesBelts
+      weight: 0.15
+    - !type:GroupSelector
+      weight: 0.15
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootMercenaryThings
+      - !type:NestedSelector
+        tableId: TableDungeonLootMercenaryShields
+
+- type: entityTable
+  id: TableDungeonLootMercenaryClothesArmor
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.15
+      children:
+      - id: ClothingOuterArmorBasic
+      - id: ClothingOuterArmorBasicSlim
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: ClothingOuterArmorReflective
+      - id: ClothingOuterArmorBulletproof
+      - id: ClothingOuterArmorRiot
+    - !type:GroupSelector
+      weight: 0.35
+      children:
+      - id: ClothingOuterArmorHeavy
+      - id: ClothingOuterVestWeb
+
+- type: entityTable
+  id: TableDungeonLootMercenaryClothesBelts
+  table: !type:GroupSelector
+    children:
+    - id: ClothingBeltSecurityWebbing
+    - id: ClothingBeltMilitaryWebbingMed
+    - id: ClothingBeltMilitaryWebbing
+    - id: ClothingBeltBandolier
+    - id: ClothingBeltSecurity
+    - id: ClothingBeltHolster
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootMercenaryClothesBoots
+  table: !type:GroupSelector
+    children:
+    - id: ClothingShoesBootsJack
+    - id: ClothingShoesBootsCombat
+    - id: ClothingHandsGlovesCombat
+
+- type: entityTable
+  id: TableDungeonLootMercenaryClothesJumpsuits
+  table: !type:GroupSelector
+    children:
+    - id: ClothingUniformJumpsuitMercenary
+    - id: ClothingUniformJumpsuitMilitaryTurtleneckMercenary
+    - id: ClothingUniformJumpsuitMilitaryTurtleneckBlueMercenary
+    - id: ClothingUniformJumpsuitMilitaryTurtleneckBlueMercenaryMedic
+    - id: ClothingUniformJumpsuitMilitaryTurtleneckBlueMercenaryCaptain
+    - id: ClothingUniformJumpsuitMilitaryTurtleneckMercenaryCaptain
+
+- type: entityTable # TODO: Add ammo cases, weapon cases
+  id: TableDungeonLootMercenaryClutter
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryThings
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryShields
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryClothes
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryCircuitBoards
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootWeaponsMelee
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootMercenaryCrates
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryCratesEmpty
+      weight: 0.15
+    - !type:NestedSelector
+      tableId: TableDungeonLootMercenaryCratesArmor
+      weight: 0.15
+
+- type: entityTable
+  id: TableDungeonLootMercenaryCratesArmor
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.7
+      children:
+      - id: CrateSecurityArmor
+        weight: 0.4
+      - id: CrateSecurityRiot
+        weight: 0.3
+      - id: CrateSecurityBiosuit
+        weight: 0.15
+      - id: CrateSecurityHelmet
+        weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootMercenaryCratesEmpty
+  table: !type:GroupSelector
+    children:
+    - id: CratePrivateSecure
+
+- type: entityTable
+  id: TableDungeonLootMercenaryLockers
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: ClosetBomb
+        weight: 0.7
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: ClosetL3
+        weight: 0.7
+      - id: ClosetL3Filled
+        weight: 0.3
+    - !type:NestedSelector
+      weight: 0.3
+      tableId: TableDungeonLootMercenarySuitStorageUnits
+
+- type: entityTable
+  id: TableDungeonLootMercenaryMachinesFabricators
+  table: !type:GroupSelector
+    children:
+    - id: AmmoTechFab
+      weight: 0.5
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootMercenaryMachinesVending
+  table: !type:GroupSelector
+    children:
+    - id: VendingMachineAmmo
+      weight: 0.25
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootMercenaryShields
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: RiotShield
+    - !type:GroupSelector
+      children:
+      - id: RiotLaserShield
+    - !type:GroupSelector
+      children:
+      - id: RiotBulletShield
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: TelescopicShield
+      - id: EnergyShield
+
+- type: entityTable
+  id: TableDungeonLootMercenarySuitStorageUnits
+  table: !type:GroupSelector
+    children:
+    - id: SuitStorageBase
+      weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootMercenaryThings
+  table: !type:GroupSelector
+    children:
+    - id: Zipties
+    - id: Handcuffs
+    - id: ClothingEyesGlassesSunglasses
+    - id: ClothingEyesGlassesNoir
+
+- type: entityTable # TODO: maybe split into multiple tables
+  id: TableDungeonLootScienceCircuitBoards
+  table: !type:GroupSelector
+    children:
+    - !type:AllSelector
+      children:
+      - id: ResearchComputerCircuitboard
+      - id: AnalysisComputerCircuitboard
+      - id: ComputerIFFCircuitboard
+    - !type:AllSelector
+      children:
+      - id: CircuitImprinterMachineCircuitboard
+      - id: ExosuitFabricatorMachineCircuitboard
+      - id: ProtolatheMachineCircuitboard
+      - id: ProtolatheHyperConvectionMachineCircuitboard
+      - id: AutolatheMachineCircuitboard
+      - id: AutolatheHyperConvectionMachineCircuitboard
+      - id: FlatpackerMachineCircuitboard
+    - !type:AllSelector
+      children:
+      - id: ResearchAndDevelopmentServerMachineCircuitboard
+      - id: APECircuitboard
+      - id: ArtifactAnalyzerMachineCircuitboard
+      - id: ArtifactCrusherMachineCircuitboard
+      - id: AnomalyVesselCircuitboard
+      - id: AnomalyVesselExperimentalCircuitboard
+
+- type: entityTable
+  id: TableDungeonLootScienceClothes
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceClothesBags
+      weight: 0.4
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothesHats
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceClothesJumpsuits
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceClothesJackets
+      weight: 0.15
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceClothesBoots
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringClothesBelts
+      weight: 0.15
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceClothesNeck
+      weight: 0.15
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootScienceEvas
+
+- type: entityTable
+  id: TableDungeonLootScienceClothesBags
+  table: !type:GroupSelector
+    children:
+    - id: ClothingBackpackDuffelScience
+      weight: 3
+    - id: ClothingBackpackMessengerScience
+      weight: 2
+    - id: ClothingBackpackScience
+      weight: 2
+    - id: ClothingBackpackSatchelScience
+      weight: 2
+
+- type: entityTable
+  id: TableDungeonLootScienceClothesBoots
+  table: !type:GroupSelector
+    children:
+    - id: ClothingShoesBootsLaceup
+      weight: 0.7
+    - id: ClothingShoesLeather
+      weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootScienceClothesJackets
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterCoatLab
+    - id: ClothingOuterCoatRnd
+    - id: ClothingOuterCoatRobo
+    - id: ClothingOuterCoatLabSeniorResearcher
+    - id: ClothingOuterCoatRD
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootScienceClothesJumpsuits
+  table: !type:GroupSelector
+    children:
+    - id: ClothingUniformJumpsuitScientist
+    - id: ClothingUniformJumpskirtScientist
+    - id: ClothingUniformJumpsuitScientistFormal
+    - id: ClothingUniformJumpsuitMilitaryScientist
+
+- type: entityTable
+  id: TableDungeonLootScienceClothesNeck
+  table: !type:GroupSelector
+    children:
+    - id: ClothingNeckTieSci
+      weight: 0.7
+    - id: ClothingNeckMantleRD
+      weight: 0.05
+    - id: ClothingNeckCloakRd
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootScienceClutter
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceTools
+      weight: 0.25
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringParts
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceClothes
+      weight: 0.25
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCircuitBoards
+      weight: 0.025
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralRestocks
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceDisks
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralMaterialBasicSingle
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralMaterialValuableSingle
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootScienceCrates
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCratesEmpty
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceCratesEmpty
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringCratesRestock
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceCratesFilled
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralCratesMaterial
+      weight: 0.4
+
+- type: entityTable
+  id: TableDungeonLootScienceCratesEmpty
+  table: !type:GroupSelector
+    children:
+    - id: CrateScience
+    - id: CrateScienceSecure
+    - id: CrateChemistrySecure
+    - id: CrateMedical
+    - id: CrateArtifactContainer
+
+- type: entityTable
+  id: TableDungeonLootScienceCratesFilled
+  table: !type:GroupSelector
+    children:
+    - id: CrateScienceBiosuit
+      weight: 0.89
+    - !type:GroupSelector # TODO: move to medical
+      weight: 0.1
+      children:
+      - id: CrateMedicalSupplies
+      - id: CrateMedicalSurgery
+      - id: CrateChemistryVials
+      - id: CrateChemistrySupplies
+      - id: CrateMedicalScrubs
+      - id: CrateVirologyBiosuit
+
+- type: entityTable
+  id: TableDungeonLootScienceDisks
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.7
+      children:
+      - id: ResearchDisk
+        weight: 0.35
+      - id: ResearchDisk5000
+        weight: 0.5
+      - id: ResearchDisk10000
+        weight: 0.15
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: TreasureCDDrive
+      - id: TreasureHardDiskDrive
+      - id: TreasureFlopDiskDrive
+      - id: TreasureDatadiskEncrypted
+
+- type: entityTable
+  id: TableDungeonLootScienceEvas
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterHardsuitRd
+      weight: 0.01
+
+- type: entityTable
+  id: TableDungeonLootScienceTools
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootScienceToolsHandheld
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringPowerDrill
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringJawsOfLife
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolsRare
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolsCommon
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralHandheldDisplays
+      weight: 0.15
+
+- type: entityTable
+  id: TableDungeonLootScienceToolsHandheld
+  table: !type:GroupSelector
+    children:
+    - !type:AllSelector
+      children:
+      - id: AnomalyLocator
+        weight: 0.7
+      - id: AnomalyLocatorWide
+        weight: 0.3
+    - id: AnomalyScanner
+    - id: NodeScanner
+
+- type: entityTable # Tabletop machines
+  id: TableDungeonLootServiceCircuitBoards
+  table: !type:GroupSelector
+    children:
+    - id: SeedExtractorMachineCircuitboard
+    - id: ChemMasterMachineCircuitboard
+    - id: SurveillanceWirelessCameraMovableCircuitboard
+    - id: ComputerTelevisionCircuitboard
+    - id: BoozeDispenserMachineCircuitboard
+    - id: SodaDispenserMachineCircuitboard
+    - id: SurveillanceWirelessCameraMonitorCircuitboard
+    - id: ServiceTechFabCircuitboard
+    - id: CutterMachineCircuitboard
+    - id: UniformPrinterMachineCircuitboard
+    - !type:GroupSelector
+      weight: 0.025
+      children:
+      - id: MicrowaveMachineCircuitboard
+      - id: ReagentGrinderMachineCircuitboard
+      - id: BiogeneratorMachineCircuitboard
+
+- type: entityTable
+  id: TableDungeonLootServiceClothes
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceClothesBags
+      weight: 0.4
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceClothesHats
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceClothesJumpsuits
+      weight: 0.2
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceClothesJackets
+      weight: 0.15
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceClothesBelts
+      weight: 0.15
+
+- type: entityTable
+  id: TableDungeonLootServiceClothesBags
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 2
+      children:
+      - id: ClothingBackpackMessenger
+    - id: ClothingBackpackSatchel
+      weight: 2
+
+- type: entityTable
+  id: TableDungeonLootServiceClothesBelts
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 20
+      children:
+      - id: ClothingBeltChef
+        weight: 0.8
+      - id: ClothingBeltChefFilled
+        weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootServiceClothesHats
+  table: !type:GroupSelector
+    children:
+    - id: ClothingHeadHatChef
+      weight: 0.7
+    - id: ClothingHeadHatBowlerHat
+      weight: 0.15
+    - id: ClothingHeadHatTophat
+      weight: 0.15
+
+- type: entityTable
+  id: TableDungeonLootServiceClothesJackets
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterApronChef
+      weight: 0.45
+    - id: ClothingOuterJacketChef
+      weight: 0.3
+    - id: ClothingOuterWinterChef
+      weight: 0.1
+    - id: ClothingOuterApronBar
+      weight: 0.1
+    - id: ClothingOuterVest
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootServiceClothesJumpsuits
+  table: !type:GroupSelector
+    children:
+    - id: ClothingUniformJumpsuitChef
+      weight: 0.45
+    - id: ClothingUniformJumpskirtChef
+      weight: 0.3
+    - id: ClothingUniformJumpsuitBartender
+      weight: 0.1
+    - id: ClothingUniformJumpskirtBartender
+      weight: 0.1
+    - id: ClothingUniformJumpsuitBartenderPurple
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootServiceClutter
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceTools
+      weight: 0.35
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceClothes
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCircuitBoards
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceFoodSpoiled
+      weight: 0.275
+
+- type: entityTable
+  id: TableDungeonLootServiceCrates
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCratesEmpty
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCratesFilled
+      weight: 0.15
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCratesRestock
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralCratesMaterial
+      weight: 0.4
+
+- type: entityTable
+  id: TableDungeonLootServiceCratesEmpty
+  table: !type:GroupSelector
+    children:
+    - id: CrateTrashCartJani
+    - id: CrateTrashCart
+    - id: CrateHydroponics
+    - id: CrateHydroSecure
+    - id: CratePlastic
+
+- type: entityTable
+  id: TableDungeonLootServiceCratesFilled
+  table: !type:GroupSelector
+    children:
+    - id: CrateServiceReplacementLights
+    - id: CrateFunArtSupplies
+    - id: CrateServiceJanitorialSupplies
+    - id: JanitorialTrolley
+    - id: FoodCartHot
+    - id: FoodCartCold
+    - id: CrateFoodDinnerware
+    - id: CrateServiceCustomSmokable
+    - id: CrateServiceSmokeables
+    - id: CrateMousetrapBoxes
+    - id: CrateFoodBarSupply
+    - id: CrateServiceBoozeDispenser
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: CrateFoodCooking
+
+- type: entityTable # Probably should be removed
+  id: TableDungeonLootServiceCratesRestock
+  table: !type:GroupSelector
+    children:
+    - id: CrateVendingMachineRestockBoozeFilled
+    - id: CrateVendingMachineRestockChefvendFilled
+    - id: CrateVendingMachineRestockCondimentStationFilled
+    - id: CrateVendingMachineRestockDinnerwareFilled
+    - id: CrateVendingMachineRestockSmokesFilled
+    - id: CrateVendingMachineRestockHappyHonkFilled
+
+- type: entityTable
+  id: TableDungeonLootServiceCutlery
+  table: !type:GroupSelector
+    children:
+    - id: Fork
+    - id: Spoon
+    - id: ForkPlastic
+    - id: SpoonPlastic
+    - id: KnifePlastic
+    - id: KitchenKnife
+      weight: 0.1
+    - id: ButchCleaver
+      weight: 0.1
+    - id: RollingPin
+      weight: 0.1
+    - id: FoodKebabSkewer
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootServiceFlasks
+  table: !type:GroupSelector
+    children:
+    - id: DrinkFlaskBar
+    - id: DrinkFlaskOld
+    - id: DrinkLithiumFlask
+    - id: DrinkShinyFlask
+    - id: DrinkVacuumFlask
+
+- type: entityTable
+  id: TableDungeonLootServiceFoodSpoiled
+  table: !type:GroupSelector
+    children:
+    - id: FoodMeatRotten
+    - id: FoodBreadMoldySlice
+    - id: FoodPizzaMoldySlice
+
+- type: entityTable # Tabletop machines
+  id: TableDungeonLootServiceMachines
+  table: !type:GroupSelector
+    children:
+    - id: KitchenMicrowave
+    - id: KitchenElectricGrill
+    - id: KitchenReagentGrinder
+    - id: VendingMachineCondiments
+    - id: BoozeDispenserEmpty
+    - id: SodaDispenserEmpty
+    - id: SyndicateMicrowave
+      weight: 0.025
+
+- type: entityTable
+  id: TableDungeonLootServiceMugs
+  table: !type:GroupSelector
+    children:
+    - id: DrinkMugOne
+    - id: DrinkMugBlack
+    - id: DrinkMugDog
+    - id: DrinkMugBlue
+    - id: DrinkMugGreen
+    - id: DrinkMugHeart
+    - id: DrinkMugMetal
+    - id: DrinkMugMoebius
+    - id: DrinkMug
+    - id: DrinkMugRainbow
+    - id: DrinkMugRed
+    - id: DrinkGlassCoupeShaped
+    - id: DrinkGlass
+    - id: DrinkShotGlass
+
+- type: entityTable
+  id: TableDungeonLootServiceMugsFlasks
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceMugs
+      weight: 0.9
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceFlasks
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootServiceTableware
+  table: !type:GroupSelector
+    children:
+    - id: FoodPlateTin
+    - id: FoodPlateSmall
+    - id: FoodPlate
+    - id: FoodPlateTrash
+    - id: FoodPlateSmallTrash
+    - id: CandyBowl
+    - id: FoodBowlBig
+    - id: FoodBowlFancy
+    - id: FoodBowlBigTrash
+    - id: FoodPlatePlastic
+    - id: FoodPlateSmallPlastic
+    - id: FoodShakerPepper
+    - id: FoodShakerSalt
+
+- type: entityTable
+  id: TableDungeonLootServiceTools
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceCutlery
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceTableware
+      weight: 0.4
+    - !type:NestedSelector
+      tableId: TableDungeonLootServiceMugsFlasks
+      weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootSupplyCircuitBoards
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: ComputerIFFCircuitboard
+    - !type:GroupSelector
+      weight: 0.4
+      children:
+      - id: AutolatheMachineCircuitboard
+        weight: 0.4
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: OreProcessorMachineCircuitboard
+      - id: OreProcessorIndustrialMachineCircuitboard
+      - id: AmmoTechFabCircuitboard
+    - !type:GroupSelector
+      weight: 0.4
+      children:
+      - id: MaterialReclaimerMachineCircuitboard
+      - id: TurboItemRechargerCircuitboard
+      - id: GyroscopeMachineCircuitboard
+      - id: MiniGravityGeneratorCircuitboard
+      - id: ThrusterMachineCircuitboard
+      - id: ShuttleGunKineticCircuitboard
+        weight: 0.01
+      - id: ShuttleGunSvalinnMachineGunCircuitboard
+        weight: 0.01
+
+- type: entityTable
+  id: TableDungeonLootSupplyClothes
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyClothesBags
+      weight: 40
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyClothesHats
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyClothesJumpsuits
+      weight: 20
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyClothesBoots
+      weight: 5
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyClothesBelts
+      weight: 15
+    - !type:GroupSelector
+      weight: 15
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootSupplyHardsuits
+
+- type: entityTable
+  id: TableDungeonLootSupplyClothesBags
+  table: !type:GroupSelector
+    children:
+    - id: ClothingBackpackDuffelCargo
+      weight: 3
+    - id: ClothingBackpackDuffelSalvage
+      weight: 3
+    - id: ClothingBackpackMessengerCargo
+      weight: 2
+    - id: ClothingBackpackMessengerSalvage
+      weight: 2
+    - id: ClothingBackpackCargo
+      weight: 2
+    - id: ClothingBackpackSalvage
+      weight: 2
+    - id: ClothingBackpackSatchelCargo
+      weight: 2
+    - id: ClothingBackpackSatchelSalvage
+      weight: 2
+
+- type: entityTable
+  id: TableDungeonLootSupplyClothesBelts
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: ClothingBeltUtility
+        weight: 0.7
+      - id: ClothingBeltUtilityFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 20
+      children:
+      - id: ClothingBeltSalvageWebbing
+        weight: 0.7
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: ConstructionBag
+        weight: 0.95
+      - id: ConstructionBagOfHolding
+        weight: 0.05
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: OreBag
+        weight: 0.95
+      - id: OreBagOfHolding
+        weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootSupplyClothesBoots
+  table: !type:GroupSelector
+    children:
+    - id: ClothingShoesBootsWork
+    - id: ClothingShoesBootsSalvage
+
+- type: entityTable
+  id: TableDungeonLootSupplyClothesHats
+  table: !type:GroupSelector
+    children:
+    - id: ClothingHeadHatCargosoft
+      weight: 4
+    - id: ClothingHeadHatOrangesoft
+      weight: 4
+    - id: ClothingHeadHatQMsoft
+      weight: 0.5
+
+- type: entityTable
+  id: TableDungeonLootSupplyClothesJumpsuits
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 99
+      children:
+      - id: ClothingUniformJumpsuitCargo
+      - id: ClothingUniformJumpsuitMilitaryCargo
+      - id: ClothingUniformJumpsuitSalvageSpecialist
+      - id: ClothingUniformJumpsuitMilitarySalvageSpecialist
+
+- type: entityTable
+  id: TableDungeonLootSupplyClutter
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyTools
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringParts
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyClothes
+      weight: 0.3
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyCircuitBoards
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolboxes
+      weight: 0.15
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralOreSingle
+      weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralOreFull
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootSupplyClutterWithMines
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyClutter
+      weight: 0.98
+
+- type: entityTable
+  id: TableDungeonLootSupplyCrushers
+  table: !type:GroupSelector
+    children:
+    - id: WeaponCrusherDagger
+      weight: 0.4
+    - id: WeaponCrusher
+      weight: 0.35
+    - id: WeaponCrusherGlaive
+      weight: 0.25
+
+- type: entityTable
+  id: TableDungeonLootSupplyHardsuits
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterHardsuitSpatio
+      weight: 0.25
+    - id: ClothingOuterHardsuitLuxury
+      weight: 0.45
+    - id: ClothingOuterHardsuitSalvage
+      weight: 0.25
+
+- type: entityTable
+  id: TableDungeonLootSupplyLockers
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.45
+      children:
+      - id: LockerSalvageSpecialist
+        weight: 0.7
+      - id: LockerSalvageSpecialistFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 0.45
+      children:
+      - id: WardrobeCargo
+        weight: 0.7
+      - id: WardrobeCargoFilled
+        weight: 0.3
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: LockerQuarterMaster
+        weight: 0.7
+      - id: LockerQuarterMasterFilled
+        weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootSupplyMachinesFabricators
+  table: !type:GroupSelector
+    children:
+    - id: Autolathe
+      weight: 0.15
+    - id: SalvageTechfabNF
+      weight: 0.1
+    - id: CargoTechFabNF
+      weight: 0.2
+    - id: MachineMaterialSilo
+      weight: 0.2
+    - !type:GroupSelector
+      weight: 0.3
+      children:
+      - id: OreProcessor
+        weight: 0.95
+      - id: OreProcessorIndustrial
+        weight: 0.05
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootSupplyMachinesVending
+  table: !type:GroupSelector
+    children:
+    - id: VendingMachineSalvage
+      weight: 0.4
+    - id: VendingMachineWinter
+      weight: 0.2
+    - id: VendingMachineCargoDrobe
+      weight: 0.1
+    - id: VendingMachineYouTool
+      weight: 0.05
+    - id: VendingMachineVendomat
+      weight: 0.1
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralFrameMachine
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootSupplyMining
+  table: !type:GroupSelector
+    children:
+    - id: Pickaxe
+      weight: 0.2
+    - id: MiningDrill
+      weight: 0.75
+    - id: MiningDrillDiamond
+      weight: 0.05
+
+- type: entityTable
+  id: TableDungeonLootSupplySuitStorageUnits
+  table: !type:GroupSelector
+    children:
+    - id: SuitStorageBase
+      weight: 55
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: SuitStorageSalv
+    - !type:GroupSelector
+      weight: 0.05
+      children:
+      - id: SuitStorageNTSRA
+
+- type: entityTable
+  id: TableDungeonLootSupplyTools
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyMining
+      weight: 16
+    - !type:NestedSelector
+      tableId: TableDungeonLootSupplyCrushers
+      weight: 16
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolsCommon
+      weight: 16
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralHandheldDisplays
+      weight: 6
+    - !type:NestedSelector
+      tableId: TableDungeonLootEngineeringToolboxes
+      weight: 10
+    - !type:GroupSelector
+      weight: 10
+      children:
+      - !type:NestedSelector
+        tableId: TableDungeonLootGeneralLighters
+        weight: 20
+      - !type:NestedSelector
+        tableId: TableDungeonLootGeneralFlashlights
+        weight: 60
+      - !type:NestedSelector
+        tableId: TableDungeonLootGeneralFlares
+        weight: 20
+
+- type: entityTable
+  id: TableDungeonLootSyndicateSuitStorageUnits
+  table: !type:GroupSelector
+    children:
+    - weight: 87
+      id: SuitStorageEVASyndicate
+    - weight: 10
+      id: SuitStorageSyndie
+
+- type: entityTable
+  id: TableDungeonLootWeaponsMelee
+  table: !type:GroupSelector
+    children:
+    - !type:NestedSelector
+      weight: 0.15
+      tableId: TableDungeonLootWeaponsMeleeTier1
+    - !type:NestedSelector
+      weight: 0.3
+      tableId: TableDungeonLootWeaponsMeleeTier2
+    - !type:NestedSelector
+      weight: 0.35
+      tableId: TableDungeonLootWeaponsMeleeTier3
+    - !type:NestedSelector
+      weight: 0.15
+      tableId: TableDungeonLootWeaponsMeleeTier4
+    - !type:NestedSelector
+      weight: 0.05
+      tableId: TableDungeonLootWeaponsMeleeTier5
+    - !type:NestedSelector
+      weight: 0.01
+      tableId: TableDungeonLootWeaponsMeleeUnique
+
+- type: entityTable
+  id: TableDungeonLootWeaponsMeleeTier1
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.95
+      children:
+      - id: BrokenBottle
+      - id: WhiteCane
+      - id: Cane
+      - id: Shiv
+      - id: Pickaxe
+      - id: WhiteCane
+      - id: Gohei
+    - !type:NestedSelector
+      weight: 0.05
+      tableId: TableDungeonLootWeaponsMeleeTier2
+
+- type: entityTable
+  id: TableDungeonLootWeaponsMeleeTier2
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.95
+      children:
+      - id: ReinforcedShiv
+      - id: UraniumShiv
+      - id: BaseBallBat
+      - id: KitchenKnife
+      - id: Chainsaw
+      - id: FlashlightSeclite
+      - id: ClothingHandsKnuckleDusters
+      - id: PowerDrill
+    - !type:NestedSelector
+      weight: 0.05
+      tableId: TableDungeonLootWeaponsMeleeTier3
+
+- type: entityTable
+  id: TableDungeonLootWeaponsMeleeTier3
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.95
+      children:
+      - id: Shovel
+      - id: Spear
+      - id: SpearBone
+      - id: KukriKnife
+      - id: SurvivalKnife
+      - id: RitualDagger
+      - id: CombatKnife
+      - id: SurvivalKnife
+      - id: ClothingHandsKnuckleDustersQM
+      - id: ButchCleaver
+      - id: EldritchBlade
+      - id: Machete
+    - !type:NestedSelector
+      weight: 0.05
+      tableId: TableDungeonLootWeaponsMeleeTier4
+
+- type: entityTable
+  id: TableDungeonLootWeaponsMeleeTier4
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.95
+      children:
+      - id: CaneBlade
+      - id: Cutlass
+      - id: ClothingHandsKnuckleDustersSyndicate
+      - id: WeaponBaguette
+      - id: SpearReinforced
+      - id: Sledgehammer
+      - id: Claymore
+      - id: SpearPlasma
+      - id: SpearSharkMinnow
+      - id: CaptainSabre
+      - id: ClothingHandsGlovesNorthStar
+      - id: ToolboxSyndicate
+      - id: WeaponCrusherDagger
+      - id: WeaponCrusher
+      - id: WeaponCrusherGlaive
+    - !type:NestedSelector
+      weight: 0.05
+      tableId: TableDungeonLootWeaponsMeleeTier5
+
+- type: entityTable
+  id: TableDungeonLootWeaponsMeleeTier5
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.95
+      children:
+      - id: ClothingHandsGlovesBoxingRigged
+      - id: UnholyHalberd
+      - id: ThrowingKnife
+      - id: MiningDrillDiamond
+      - id: EnergyKatana
+      - id: Truncheon
+    - !type:NestedSelector
+      weight: 0.05
+      tableId: TableDungeonLootWeaponsMeleeUnique
+
+- type: entityTable
+  id: TableDungeonLootWeaponsMeleeUnique
+  table: !type:GroupSelector
+    children:
+    - id: ArmBlade
+
+# Curated fallbacks for Frontier tables whose original entries do not exist in this repository.
+
+- type: entityTable
+  id: TableDungeonLootElectricRangeSyndicate
+  table: !type:GroupSelector
+    children:
+    - id: KitchenMicrowave
+      weight: 0.7
+    - id: KitchenReagentGrinder
+      weight: 0.3
+
+- type: entityTable
+  id: TableDungeonLootWeaponsRanged
+  table: !type:GroupSelector
+    children:
+    - id: WeaponPistolMk58
+      weight: 0.12
+    - id: WeaponPistolViper
+      weight: 0.12
+    - id: WeaponSubMachineGunC20r
+      weight: 0.15
+    - id: WeaponSubMachineGunAtreides
+      weight: 0.1
+    - id: WeaponRifleLecter
+      weight: 0.15
+    - id: WeaponShotgunBulldog
+      weight: 0.1
+    - id: WeaponLaserCarbine
+      weight: 0.12
+    - id: WeaponSniperMosin
+      weight: 0.14
+
+- type: entityTable
+  id: TableDungeonLootWeaponsAmmunition
+  table: !type:GroupSelector
+    children:
+    - id: MagazinePistol
+      weight: 0.15
+    - id: MagazinePistolPractice
+      weight: 0.1
+    - id: MagazinePistolSubMachineGunPractice
+      weight: 0.15
+    - id: MagazineRifle
+      weight: 0.15
+    - id: MagazineBoxPistolPractice
+      weight: 0.1
+    - id: MagazineBoxRiflePractice
+      weight: 0.1
+    - id: MagazineBoxPistolIncendiary
+      weight: 0.05
+    - id: MagazineBoxRifleIncendiary
+      weight: 0.05
+    - id: MagazineBoxPistolUranium
+      weight: 0.075
+    - id: MagazineBoxRifleUranium
+      weight: 0.075
+
+- type: entityTable
+  id: TableDungeonLootWeaponsExplosives
+  table: !type:GroupSelector
+    children:
+    - id: GrenadeBlast
+      weight: 0.2
+    - id: GrenadeFrag
+      weight: 0.2
+    - id: GrenadeFlash
+      weight: 0.15
+    - id: GrenadeEMP
+      weight: 0.15
+    - id: GrenadeBaton
+      weight: 0.1
+    - id: C4
+      weight: 0.1
+    - id: SeismicCharge
+      weight: 0.1
+
+- type: entityTable
+  id: TableDungeonLootCratesSyndicateSecure
+  table: !type:GroupSelector
+    children:
+    - id: CrateSyndicateSecure
+      weight: 0.5
+    - id: CrateSyndicateSurplusBundle
+      weight: 0.3
+    - id: CrateSyndicateSuperSurplusBundle
+      weight: 0.2
+
+- type: entityTable
+  id: TableDungeonLootMercenaryHardsuits
+  table: !type:GroupSelector
+    children:
+    - id: ClothingOuterHardsuitSecurity
+      weight: 0.35
+    - id: ClothingOuterHardsuitSecurityRed
+      weight: 0.25
+    - id: ClothingOuterHardsuitBrigmedic
+      weight: 0.2
+    - id: ClothingOuterHardsuitSalvage
+      weight: 0.2

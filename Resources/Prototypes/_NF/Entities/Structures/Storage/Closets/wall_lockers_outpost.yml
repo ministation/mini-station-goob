@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Support prototypes for the security outpost (ported Frontier NFSD outpost).
+
+- type: entity
+  id: LockerWallBombFilled
+  parent: BaseWallCloset
+  name: EOD wall locker
+  description: It's a wall storage unit for explosion-protective suits.
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingHeadHelmetBombSuit
+    - id: ClothingOuterSuitBomb
+    - id: Wirecutter
+    - id: Screwdriver
+    - id: Multitool

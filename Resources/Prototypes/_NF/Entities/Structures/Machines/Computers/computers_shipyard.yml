@@ -136,3 +136,25 @@
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       sprite: _NF/Structures/Machines/computers.rsi
       state: generic_panel_open
+
+- type: entity
+  parent: ComputerShipyardPublic
+  id: ComputerShipyardSecurity
+  name: security shipyard console
+  description: Used to buy security shuttles.
+  components:
+  - type: ShipyardConsole
+    groups: [Security]
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: shipyard_security
+    - map: ["computerLayerKeys"]
+      state: telesci_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open

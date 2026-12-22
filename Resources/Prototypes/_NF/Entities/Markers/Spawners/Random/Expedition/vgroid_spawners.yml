@@ -1,0 +1,602 @@
+# Frontier vgroid mob spawners, adapted to the humanoid and creature prototypes available in this repository.
+# The T1-T3 EVA mercenary/explorer variants reuse the existing adapted expedition NPCs;
+# Frontier-only EVA suit kits, rogue drone models and zombie variants are mapped to existing equivalents.
+
+- type: entity
+  name: basalt elemental spawner
+  id: NFBasaltElementalSpawner
+  parent: MarkerBase
+  suffix: '45'
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Elemental/orecrab.rsi
+      state: uranium_crab
+  - type: RandomSpawner
+    prototypes:
+    - MobSpawnCrabUranium
+    - MobSpawnCrabIron
+    - MobSpawnCrabQuartz
+    - MobSpawnCrabSilver
+    - MobSpawnCrabCoal
+    - MobSpawnCrabGold
+    - MobSpawnCrabBananium
+    chance: 0.45
+    offset: 0.2
+
+- type: entity
+  name: rock elemental spawner
+  id: NFRockElementalSpawner
+  parent: MarkerBase
+  suffix: '45'
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Elemental/orecrab.rsi
+      state: uranium_crab
+  - type: RandomSpawner
+    prototypes:
+    - MobSpawnCrabUranium
+    - MobSpawnCrabIron
+    - MobSpawnCrabQuartz
+    - MobSpawnCrabSilver
+    - MobSpawnCrabCoal
+    - MobSpawnCrabGold
+    - MobSpawnCrabBananium
+    chance: 0.45
+    offset: 0.2
+
+- type: entity
+  name: chromite elemental spawner
+  id: NFChromiteElementalSpawner
+  parent: MarkerBase
+  suffix: '45'
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Elemental/orecrab.rsi
+      state: uranium_crab
+  - type: RandomSpawner
+    prototypes:
+    - MobSpawnCrabUranium
+    - MobSpawnCrabIron
+    - MobSpawnCrabQuartz
+    - MobSpawnCrabSilver
+    - MobSpawnCrabCoal
+    - MobSpawnCrabGold
+    - MobSpawnCrabBananium
+    chance: 0.45
+    offset: 0.2
+
+- type: entity
+  name: snow elemental spawner
+  id: NFSnowElementalSpawner
+  parent: MarkerBase
+  suffix: '45'
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Elemental/orecrab.rsi
+      state: uranium_crab
+  - type: RandomSpawner
+    prototypes:
+    - MobSpawnCrabUranium
+    - MobSpawnCrabIron
+    - MobSpawnCrabQuartz
+    - MobSpawnCrabSilver
+    - MobSpawnCrabCoal
+    - MobSpawnCrabGold
+    - MobSpawnCrabBananium
+    chance: 0.45
+    offset: 0.2
+
+- type: entity
+  name: mercenary spawner
+  id: SpawnMobMercenaryEVAT1
+  parent: MarkerBase
+  suffix: AI, Hostile, T1
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobMercenarySoldierKnife
+    - MobMercenarySoldierPistol
+    - MobMercenarySoldierNovalite
+    rarePrototypes:
+    - SpawnMobMercenaryEVAT2
+    rareChance: 0.05
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: mercenary spawner
+  id: SpawnMobMercenaryEVAT2
+  parent: MarkerBase
+  suffix: AI, Hostile, T2
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobMercenaryBreacherMachete
+    - MobMercenarySoldierRevolver
+    - MobMercenaryBreacherShotgun
+    rarePrototypes:
+    - SpawnMobMercenaryEVAT3
+    rareChance: 0.05
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: mercenary spawner
+  id: SpawnMobMercenaryEVAT3
+  parent: MarkerBase
+  suffix: AI, Hostile, T3
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobMercenarySpecialistMedic
+    - MobMercenarySpecialistAssault
+    rarePrototypes:
+    - MobMercenarySpecialistMedic
+    - MobMercenarySpecialistAssault
+    rareChance: 0.05
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: mercenary boss spawner
+  id: SpawnMobMercenaryCaptainEVA
+  parent: MarkerBase
+  suffix: AI, Hostile, Boss
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: ConditionalSpawner
+    prototypes:
+    - MobMercenaryCaptain
+
+- type: entity
+  name: explorer spawner
+  id: SpawnMobExplorerEVAT2
+  parent: MarkerBase
+  suffix: AI, Hostile, T2
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobExplorerMeleeT2
+    - MobExplorerMeleeT2
+    - MobExplorerRangedT2
+    rarePrototypes:
+    - SpawnMobExplorerEVAT3
+    rareChance: 0.05
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: explorer spawner
+  id: SpawnMobExplorerEVAT3
+  parent: MarkerBase
+  suffix: AI, Hostile, T3
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobExplorerMeleeT3
+    - MobExplorerMeleeT3
+    - MobExplorerRangedT3
+    rarePrototypes:
+    - MobExplorerHauler
+    rareChance: 0.1
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: explorer boss spawner
+  id: SpawnMobExplorerBoss
+  parent: MarkerBase
+  suffix: AI, Hostile, Boss
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: ConditionalSpawner
+    prototypes:
+    - MobExplorerBoss
+
+- type: entity
+  name: ascended cultist spawner
+  id: SpawnMobBloodCultistAscended
+  parent: MarkerBase
+  suffix: AI, Hostile, Caster, Megafauna
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: ConditionalSpawner
+    prototypes:
+    - MobBloodCultistAscended
+
+- type: entity
+  name: scrap unit spawner
+  id: SpawnMobRogueScapT1
+  parent: MarkerBase
+  suffix: AI, Hostile, T1
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobRogueSiliconScrap
+    rarePrototypes:
+    - MobRogueSiliconScrapFlayer
+    - SpawnMobRogueSiliconsT2
+    rareChance: 0.05
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: rogue unit spawner
+  id: SpawnMobRogueSiliconsT2
+  parent: MarkerBase
+  suffix: AI, Hostile, T2
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobRogueSiliconHerder
+    - MobRogueSiliconHunter
+    - MobRogueSiliconCatcher
+    rarePrototypes:
+    - SpawnMobRogueSiliconsT3
+    rareChance: 0.05
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: rogue unit spawner
+  id: SpawnMobRogueSiliconsT3
+  parent: MarkerBase
+  suffix: AI, Hostile, T3
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobRogueSiliconTesla
+    rarePrototypes:
+    - MobRogueSiliconGuardian
+    rareChance: 0.05
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: rogue silicon boss spawner
+  id: SpawnMobRogueSiliconBossRandom
+  parent: MarkerBase
+  suffix: AI, Hostile, Random
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobRogueSiliconBoss
+    - MobRogueSiliconGuardian
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: asteroid scrap bot rock spawner
+  id: NFAsteroidScrapBotWallSpawner
+  parent: MarkerBase
+  suffix: 45
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobRogueSiliconScrap
+    rarePrototypes:
+    - MobRogueSiliconScrapFlayer
+    rareChance: 0.1
+    chance: 0.45
+    offset: 0.2
+
+- type: entity
+  name: argocyte spawner
+  id: SpawnMobArgocyteTiny
+  parent: MarkerBase
+  suffix: AI, Hostile, Tiny
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobArgocyteSlurva
+    - MobArgocyteBarrier
+    - MobArgocyteSkitter
+    - MobArgocyteSwiper
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: argocyte spawner
+  id: SpawnMobArgocyteSmall
+  parent: MarkerBase
+  suffix: AI, Hostile, Small
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobArgocyteMolder
+    - MobArgocytePouncer
+    - MobArgocyteGlider
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: argocyte spawner
+  id: SpawnMobArgocyteMedium
+  parent: MarkerBase
+  suffix: AI, Hostile, Medium
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobArgocyteHarvester
+    - MobArgocyteCrawler
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: leviathing spawner
+  id: SpawnMobArgocyteLeviathingExpeditions
+  parent: MarkerBase
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: ConditionalSpawner
+    prototypes:
+    - MobArgocyteLeviathing
+
+- type: entity
+  name: xeno spawner
+  id: NFSpawnMobXenoT2
+  parent: MarkerBase
+  suffix: AI, Hostile, T2
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobXeno
+    - MobXenoPraetorian
+    - MobXenoDrone
+    - MobXenoRunner
+    - MobXenoSpitter
+    rarePrototypes:
+    - MobXenoRavager
+    rareChance: 0.1
+    chance: 1
+    offset: 0
+
+- type: entity
+  name: xeno queen spawner
+  id: NFSpawnMobXenoQueen
+  parent: MarkerBase
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: ConditionalSpawner
+    prototypes:
+    - MobXenoQueen
+
+- type: entity
+  name: zombie in suit spawner
+  id: NFVGRoidSpawnZombieSuit
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: icon
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombie
+
+- type: entity
+  name: zombie in jumpsuit spawner
+  id: NFVGRoidSpawnZombieJumpsuit
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: icon
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombie
+
+- type: entity
+  name: radioactive zombie spawner
+  id: NFVGRoidSpawnZombieRadiation
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: icon
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombie
+
+- type: entity
+  name: clown zombie spawner
+  id: NFVGRoidSpawnZombieClown
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: icon
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombie
+
+- type: entity
+  name: fast zombie spawner
+  id: NFVGRoidSpawnZombieFast
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: icon-fast
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombieFast
+
+- type: entity
+  name: exploding zombie spawner
+  id: NFVGRoidSpawnZombieExploding
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: icon
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombie
+
+- type: entity
+  name: fireproof zombie spawner
+  id: NFVGRoidSpawnZombieSuitFire
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: icon
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombie
+
+- type: entity
+  name: atmos zombie spawner
+  id: NFVGRoidSpawnZombieSuitAtmos
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: icon
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombie
+
+- type: entity
+  name: zombie in exosuit spawner
+  id: NFVGRoidSpawnZombieOdysseus
+  parent: MarkerBase
+  suffix: AI, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: ai
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombieOdysseus
+
+- type: entity
+  name: pile of body bags spawner
+  id: NFVGRoidSpawnZombiePile
+  parent: MarkerBase
+  suffix: Frontier, Zombie Spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    -   state: spawner
+  - type: ConditionalSpawner
+    prototypes:
+    - NFMobZombie

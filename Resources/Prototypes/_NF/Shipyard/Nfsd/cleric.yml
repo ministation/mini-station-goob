@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Cleric
+  parent: BaseVessel
+  name: NSF Cleric
+  description: "Micro support vessel used for emergency rescues and first aid."
+  price: 11800
+  category: Micro
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/cleric.yml
+  class:
+  - Medical
+  engine:
+  - APU

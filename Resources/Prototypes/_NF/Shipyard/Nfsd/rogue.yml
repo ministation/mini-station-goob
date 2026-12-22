@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Rogue
+  parent: BaseVessel
+  name: NSF Rogue
+  description: "Micro assault vessel with a toggle for going dark in deep space."
+  price: 12200
+  category: Micro
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/rogue.yml
+  class:
+  - Fighter
+  engine:
+  - APU

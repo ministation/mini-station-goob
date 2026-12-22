@@ -42,6 +42,11 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
 
     public override bool HasSkill(EntityUid entity, SkillTypes skill)
     {
+        // Shuttle control is universal: every mob, job and ghost role can pilot, including
+        // simple mobs and ghost roles that have no EntitySkillsComponent at all.
+        if (skill == SkillTypes.ShuttleControl)
+            return true;
+
         if (!_skillsEnabled)
             return true;
 
@@ -91,6 +96,9 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
 
     private void EnsureSkillsInstance(EntityUid uid, EntitySkillsComponent skills)
     {
+        // Keep universal shuttle control in the stored set so UI and admin skill lists show it.
+        skills.Skills.Add(SkillTypes.ShuttleControl);
+
         // HashSet<HashSet<T>> compares by reference, so a false Add() only means this exact
         // instance is already owned. Cloning and Dirty()-ing here (the old behavior) made
         // every HasSkill call - including MoverController's per-tick shuttle pilot check -
@@ -133,6 +141,9 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
         if (clearSkills)
             bodySkills.Clear();
 
+        // Shuttle control is granted to everyone regardless of the job or role skill list.
+        bodySkills.Add(SkillTypes.ShuttleControl);
+
         if (incoming.Count < 1)
         {
             comp.Skills = bodySkills;
@@ -141,7 +152,7 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
         }
 
         if (incoming.Contains(SkillTypes.All))
-            bodySkills = new HashSet<SkillTypes> { SkillTypes.All };
+            bodySkills = new HashSet<SkillTypes> { SkillTypes.All, SkillTypes.ShuttleControl };
         else
             bodySkills.UnionWith(incoming);
 
@@ -177,6 +188,10 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
 
         var oldSkills = new HashSet<SkillTypes>(comp.Skills);
         var incoming = new HashSet<SkillTypes>(skills);
+        incoming.Remove(SkillTypes.ShuttleControl);
+        if (incoming.Count < 1)
+            return;
+
         var bodySkills = new HashSet<SkillTypes>(comp.Skills);
 
         if (incoming.Contains(SkillTypes.All))
@@ -186,6 +201,9 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
             foreach (var skill in incoming)
                 bodySkills.Remove(skill);
         }
+
+        // Shuttle control cannot be revoked: it is universal for every mob and role.
+        bodySkills.Add(SkillTypes.ShuttleControl);
 
         comp.Skills = bodySkills;
         Dirty(entity, comp);

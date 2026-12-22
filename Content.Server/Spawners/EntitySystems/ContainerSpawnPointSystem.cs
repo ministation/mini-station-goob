@@ -23,6 +23,8 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
     [Dependency] private readonly StationSpawningSystem _stationSpawning = default!;
 
     private static readonly ProtoId<JobPrototype> Passenger = "Passenger";
+    private static readonly ProtoId<JobPrototype> Pilot = "Pilot";
+    private static readonly ProtoId<JobPrototype> WardenHelper = "WardenHelper";
 
     public override void Initialize()
     {
@@ -47,6 +49,10 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
 
         // Passengers may spawn at the adventurer outpost instead of a cryo pod.
         if (args.Job == Passenger && TrySpawnAtAdventurerOutpost(args))
+            return;
+
+        // Pilots and warden helpers spawn at the security outpost when the station has one.
+        if ((args.Job == Pilot || args.Job == WardenHelper) && TrySpawnAtSecurityOutpost(args))
             return;
 
         // Mini: everybody spawns in a cryo pod when the station has any, regardless of spawn preference.
@@ -77,6 +83,39 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
         }
 
         if (possiblePositions.Count == 0 || !_random.Prob(0.5f))
+            return false;
+
+        args.SpawnResult = _stationSpawning.SpawnPlayerMob(
+            _random.Pick(possiblePositions),
+            args.Job,
+            args.HumanoidCharacterProfile,
+            station);
+        return true;
+    }
+
+    private bool TrySpawnAtSecurityOutpost(PlayerSpawningEvent args)
+    {
+        if (args.Station is not { Valid: true } station)
+            return false;
+
+        var possiblePositions = new List<EntityCoordinates>();
+        var query = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+
+        while (query.MoveNext(out var uid, out var spawnPoint, out var xform))
+        {
+            if (spawnPoint.SpawnType != SpawnPointType.Job || spawnPoint.Job != args.Job)
+                continue;
+
+            if (xform.GridUid is not { } gridUid || !HasComp<SecurityOutpostComponent>(gridUid))
+                continue;
+
+            if (_station.GetOwningStation(uid, xform) != station)
+                continue;
+
+            possiblePositions.Add(xform.Coordinates);
+        }
+
+        if (possiblePositions.Count == 0)
             return false;
 
         args.SpawnResult = _stationSpawning.SpawnPlayerMob(

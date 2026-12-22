@@ -1,0 +1,142 @@
+# Frontier bluespace dungeon (vgroid) events, adapted to this repository's station event fields.
+# The vgroid configs are spawned through DungeonSystem.GenerateDungeon and cleaned up when the event ends.
+
+- type: entity
+  id: BluespaceDungeonBase
+  parent: BaseStationEventShortDelay
+  name: NT Bluespace Monitoring
+  abstract: true
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-bluespace-dungeon-start-announcement
+    endAnnouncement: station-event-bluespace-dungeon-end-announcement
+    weight: 8
+    earliestStart: 720 # 12 minutes
+    minimumPlayers: 10
+    duration: 1800 # 30 minutes
+    maxDuration: 1800 # 30 minutes
+    reoccurrenceDelay: 2400 # 40 minutes between runs of the same vgroid type
+
+- type: entity
+  id: BluespaceDungeonBasalt
+  parent: BluespaceDungeonBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BluespaceErrorRule
+    groups:
+      vgroid:
+        nameDataset: NamesBorer
+        minimumDistance: 1500
+        maximumDistance: 3500
+        spawnBiasTarget: 'vgroid'
+        nameWarp: false
+        addComponents: &dungeonComponents
+        - type: Gravity
+          enabled: true
+          inherent: true
+        - type: IFF
+        - type: LinkedLifecycleGridParent
+        - type: ProtectedGrid
+        - type: PreventPilot
+        # Dungeons FTL in without map init events, so force static physics.
+        - type: Physics
+          bodyType: Static
+          bodyStatus: OnGround
+        protos:
+        - NFVGRoidBasalt
+
+- type: entity
+  id: BluespaceDungeonSnow
+  parent: BluespaceDungeonBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BluespaceErrorRule
+    groups:
+      vgroid:
+        nameDataset: NamesBorer
+        minimumDistance: 1500
+        maximumDistance: 3500
+        spawnBiasTarget: 'vgroid'
+        nameWarp: false
+        addComponents: *dungeonComponents
+        protos:
+        - NFVGRoidSnow
+
+- type: entity
+  id: BluespaceDungeonCave
+  parent: BluespaceDungeonBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BluespaceErrorRule
+    groups:
+      vgroid:
+        nameDataset: NamesBorer
+        minimumDistance: 1500
+        maximumDistance: 3500
+        spawnBiasTarget: 'vgroid'
+        nameWarp: false
+        addComponents: *dungeonComponents
+        protos:
+        - NFVGRoidCave
+
+- type: entity
+  id: BluespaceDungeonChromite
+  parent: BluespaceDungeonBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BluespaceErrorRule
+    groups:
+      vgroid:
+        nameDataset: NamesBorer
+        minimumDistance: 1500
+        maximumDistance: 3500
+        spawnBiasTarget: 'vgroid'
+        nameWarp: false
+        addComponents: *dungeonComponents
+        protos:
+        - NFVGRoidChromite
+
+- type: entity
+  id: BluespaceDungeonScrap
+  parent: BluespaceDungeonBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BluespaceErrorRule
+    groups:
+      vgroid:
+        nameDataset: NamesBorer
+        minimumDistance: 1500
+        maximumDistance: 3500
+        spawnBiasTarget: 'vgroid'
+        nameWarp: false
+        addComponents: *dungeonComponents
+        protos:
+        - NFVGRoidScrap
+
+- type: entity
+  id: BluespaceDungeonCaveZombie
+  parent: BluespaceDungeonBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BluespaceErrorRule
+    groups:
+      vgroid:
+        nameDataset: NamesBorer
+        minimumDistance: 1500
+        maximumDistance: 3500
+        spawnBiasTarget: 'vgroid'
+        nameWarp: false
+        addComponents: *dungeonComponents
+        protos:
+        - NFVGRoidCaveZombie
+
+- type: entityTable
+  id: NFBluespaceDungeonEventsTable
+  table: !type:AllSelector
+    children:
+    - id: BluespaceDungeonBasalt
+    - id: BluespaceDungeonCave
+    - id: BluespaceDungeonCaveZombie
+    - id: BluespaceDungeonChromite
+    - id: BluespaceDungeonScrap
+    - id: BluespaceDungeonSnow

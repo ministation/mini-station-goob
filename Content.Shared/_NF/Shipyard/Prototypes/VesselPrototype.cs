@@ -93,6 +93,7 @@ public enum VesselGroup : byte
     Scrap,
     Sr,
     Expedition,
+    Security,
 }
 
 // Values mirror Frontier's VesselClass so copied vessel definitions parse as-is.
