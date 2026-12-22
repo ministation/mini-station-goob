@@ -86,6 +86,8 @@ public sealed class SectorDeflectorSystem : EntitySystem
         return BounceShuttle(shuttle, new ShieldInfo(shieldGrid, shield, shieldXform, stationBody, center), ShuttleArcScale, reposition: true);
     }
 
+    private TimeSpan _nextFieldUpdate;
+
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent ev)
     {
         if (ev.Prediction)
@@ -96,6 +98,21 @@ public sealed class SectorDeflectorSystem : EntitySystem
         {
             _projectilePrev.Clear();
             return;
+        }
+
+        if (_timing.CurTime >= _nextFieldUpdate)
+        {
+            _nextFieldUpdate = _timing.CurTime + TimeSpan.FromSeconds(0.5);
+            foreach (var info in shields)
+            {
+                var shield = info.Comp;
+                if (!shield.Powered || shield.Radius <= 0f)
+                    continue;
+
+                var field = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), shield.Center,
+                    shield.Radius, 0f, shield.Typan, shield.Outpost, 1f, info.Xform.MapID, info.WorldCenter);
+                RaiseNetworkEvent(new SectorDeflectorFieldEvent(field), Filter.BroadcastMap(info.Xform.MapID));
+            }
         }
 
         ProcessProjectiles(shields);
@@ -330,7 +347,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
         _physics.SetLinearVelocity(shuttle, stationVelocity + relativeVelocity, body: body);
         _physics.SetAngularVelocity(shuttle, 0f, body: body);
         var impact = info.WorldCenter + direction * info.Comp.Radius;
-        Intercept(info, impact, arcScale);
+        Intercept(info, impact, arcScale, shuttle: true);
         return true;
     }
 
@@ -363,13 +380,15 @@ public sealed class SectorDeflectorSystem : EntitySystem
         _physics.SetAngularVelocity(projectile, 0f, body: body);
     }
 
-    private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale)
+    private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale, bool shuttle = false)
     {
         info.Comp.Hits++;
         info.Comp.LastHit = _timing.CurTime;
         var local = Vector2.Transform(worldPoint, _transform.GetInvWorldMatrix(info.Xform));
         var angle = MathF.Atan2(local.Y - info.Comp.Center.Y, local.X - info.Comp.Center.X);
-        var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan, info.Comp.Outpost, arcScale);
+        var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan, info.Comp.Outpost,
+            arcScale, info.Xform.MapID, info.WorldCenter,
+            MathF.Atan2(worldPoint.Y - info.WorldCenter.Y, worldPoint.X - info.WorldCenter.X), shuttle);
         RaiseNetworkEvent(ev, Filter.BroadcastMap(info.Xform.MapID));
     }
 
