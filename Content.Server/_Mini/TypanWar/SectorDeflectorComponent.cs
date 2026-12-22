@@ -18,6 +18,8 @@ public sealed partial class SectorDeflectorComponent : Component
     public float Radius;
     public Vector2 Center;
     public bool Typan;
+    [DataField]
+    public bool Outpost;
     public int Hits;
     public TimeSpan LastHit;
 }

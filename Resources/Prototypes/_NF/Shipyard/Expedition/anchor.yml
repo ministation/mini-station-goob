@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station expedition vessels.
+
+- type: vessel
+  id: Anchor
+  parent: BaseVessel
+  name: shipyard-vessel-anchor-name
+  description: shipyard-vessel-anchor-desc
+  price: 132000
+  category: Large
+  group: Expedition
+  shuttlePath: /Maps/_NF/Shuttles/Expedition/anchor.yml
+  class:
+  - Expedition
+  - Civilian
+  engine:
+  - AME

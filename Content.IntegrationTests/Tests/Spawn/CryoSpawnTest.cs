@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Collections.Generic;
+using Content.Server.Bed.Cryostorage;
 using Content.Server.GameTicking;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
-using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Bed.Cryostorage;
 using Content.Shared.CCVar;
+using Content.Shared.Containers;
+using Content.Shared.Movement.Events;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Content.IntegrationTests.Pair;
@@ -25,37 +28,59 @@ public sealed class CryoSpawnTest
     private static readonly ProtoId<JobPrototype> Passenger = "Passenger";
 
     [Test]
-    public async Task RoundStartSpawnsInCryoPods()
+    public async Task RoundStartSpawnsMultiplePlayersInOneCryoPod()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
-        var (station, pod) = await CreateCryoStation(pair, map, "CryogenicSleepUnitSpawner", fillAdjacentTiles: true);
+        var (station, pod) = await CreateCryoStation(pair, map, "CryogenicSleepUnitSpawner");
         HumanoidCharacterProfile profile = default!;
         await pair.Server.WaitPost(() => profile = HumanoidCharacterProfile.Random());
 
-        var mob1 = await SpawnPlayer(pair, station, profile);
-        var mob2 = await SpawnPlayer(pair, station, profile);
+        var cryoPodsBefore = 0;
+        await pair.Server.WaitPost(() => cryoPodsBefore = pair.Server.EntMan.Count<CryostorageComponent>());
+
+        const int playerCount = 4;
+        var mobs = await SpawnPlayers(pair, station, profile, playerCount);
 
         await pair.Server.WaitAssertion(() =>
         {
             var entMan = pair.Server.EntMan;
-            var pod1 = AssertInCryoPod(pair, mob1);
-            var pod2 = AssertInCryoPod(pair, mob2);
+            Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(cryoPodsBefore),
+                "Spawning players must not create additional cryo pods.");
 
+            foreach (var mob in mobs)
+                Assert.That(AssertInCryoPod(pair, mob), Is.EqualTo(pod), "Every player should share the mapped cryo pod.");
+
+            var container = GetCryoStorage(pair, pod);
             Assert.Multiple(() =>
             {
-                Assert.That(pod1, Is.EqualTo(pod), "First roundstart player should use the mapped cryo pod.");
-                Assert.That(pod2, Is.Not.EqualTo(pod1), "Second roundstart player should get a temporary cryo pod.");
-                Assert.That(entMan.HasComponent<CryostorageComponent>(pod2), Is.True);
-                Assert.That(entMan.HasComponent<TemporaryCryoPodComponent>(pod2), Is.True);
-
-                // Cables and markers on the adjacent tiles must not count as occupied floor.
-                var mapSys = pair.Server.System<SharedMapSystem>();
-                var grid = map.Grid;
-                var pod2Tile = mapSys.TileIndicesFor(grid.Owner, grid.Comp, entMan.GetComponent<TransformComponent>(pod2).Coordinates);
-                Assert.That(Math.Max(Math.Abs(pod2Tile.X), Math.Abs(pod2Tile.Y)), Is.EqualTo(1),
-                    "Temporary cryo pod should be placed on an adjacent floor tile despite sub-floor cables.");
+                Assert.That(container.ContainedEntities.Count, Is.EqualTo(playerCount));
+                Assert.That(entMan.GetComponent<CryostorageComponent>(pod).StoredPlayers, Is.Empty,
+                    "Live occupants must not be listed as paused cryo players.");
             });
+        });
+
+        // Removing one occupant must keep both the pod and the other occupants.
+        await pair.Server.WaitPost(() =>
+        {
+            var containerSys = pair.Server.System<SharedContainerSystem>();
+            Assert.That(containerSys.RemoveEntity(pod, mobs[0]), Is.True);
+        });
+        await pair.Server.WaitRunTicks(2);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var entMan = pair.Server.EntMan;
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.EntityExists(pod), Is.True, "Mapped cryo pod must stay when one occupant leaves.");
+                Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(cryoPodsBefore));
+                Assert.That(entMan.HasComponent<CryostorageContainedComponent>(mobs[0]), Is.False,
+                    "Removed player should no longer be marked as cryostorage-contained.");
+            });
+
+            for (var i = 1; i < mobs.Count; i++)
+                Assert.That(AssertInCryoPod(pair, mobs[i]), Is.EqualTo(pod), "Remaining occupants should stay in the pod.");
         });
 
         await pair.Server.WaitPost(() => pair.Server.EntMan.DeleteEntity(station));
@@ -72,21 +97,19 @@ public sealed class CryoSpawnTest
         HumanoidCharacterProfile profile = default!;
         await pair.Server.WaitPost(() => profile = HumanoidCharacterProfile.Random());
 
-        var mob1 = await SpawnPlayer(pair, station, profile);
-        var mob2 = await SpawnPlayer(pair, station, profile);
+        const int playerCount = 3;
+        var mobs = await SpawnPlayers(pair, station, profile, playerCount);
 
         await pair.Server.WaitAssertion(() =>
         {
             var entMan = pair.Server.EntMan;
-            var pod1 = AssertInCryoPod(pair, mob1);
-            var pod2 = AssertInCryoPod(pair, mob2);
+            Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(1),
+                "Spawning players must not create additional cryo pods.");
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(pod1, Is.EqualTo(pod));
-                Assert.That(pod2, Is.Not.EqualTo(pod1));
-                Assert.That(entMan.HasComponent<TemporaryCryoPodComponent>(pod2), Is.True);
-            });
+            foreach (var mob in mobs)
+                Assert.That(AssertInCryoPod(pair, mob), Is.EqualTo(pod), "Every roundstart player should share the cryo pod.");
+
+            Assert.That(GetCryoStorage(pair, pod).ContainedEntities.Count, Is.EqualTo(playerCount));
         });
 
         await pair.Server.WaitPost(() => pair.Server.EntMan.DeleteEntity(station));
@@ -118,48 +141,125 @@ public sealed class CryoSpawnTest
         HumanoidCharacterProfile profile = default!;
         await server.WaitPost(() => profile = HumanoidCharacterProfile.Random());
 
-        var mob1 = await SpawnPlayer(pair, station, profile);
-        var mob2 = await SpawnPlayer(pair, station, profile);
+        const int playerCount = 4;
+        var mobs = await SpawnPlayers(pair, station, profile, playerCount);
 
-        EntityUid tempPod = default;
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var pod1 = AssertInCryoPod(pair, mob1);
-            tempPod = AssertInCryoPod(pair, mob2);
+            Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(1),
+                "Spawning players must not create additional cryo pods.");
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(pod1, Is.EqualTo(pod));
-                Assert.That(tempPod, Is.Not.EqualTo(pod1));
-                Assert.That(entMan.HasComponent<TemporaryCryoPodComponent>(tempPod), Is.True);
-            });
+            foreach (var mob in mobs)
+                Assert.That(AssertInCryoPod(pair, mob), Is.EqualTo(pod), "Every late-join player should share the cryo pod.");
+
+            Assert.That(GetCryoStorage(pair, pod).ContainedEntities.Count, Is.EqualTo(playerCount));
         });
 
-        // Exiting the temporary pod must remove it; the mapped pod stays.
+        // Movement input must eject only the moving player.
         await server.WaitPost(() =>
         {
-            var containerSys = server.System<SharedContainerSystem>();
-            Assert.That(containerSys.RemoveEntity(tempPod, mob2), Is.True);
+            var ev = new ContainerRelayMovementEntityEvent(mobs[1]);
+            server.EntMan.EventBus.RaiseLocalEvent(pod, ref ev);
         });
         await server.WaitRunTicks(2);
 
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            Assert.That(entMan.Deleted(tempPod), Is.True, "Empty temporary cryo pod should be deleted.");
-            Assert.That(entMan.EntityExists(pod), Is.True, "Mapped cryo pod must stay after being emptied.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.EntityExists(pod), Is.True, "Cryo pod must stay after an occupant leaves by moving.");
+                Assert.That(entMan.HasComponent<CryostorageContainedComponent>(mobs[1]), Is.False,
+                    "Player that exited by moving should stop being cryostorage-contained.");
+                Assert.That(GetCryoStorage(pair, pod).ContainedEntities.Count, Is.EqualTo(playerCount - 1));
+            });
+
+            for (var i = 0; i < mobs.Count; i++)
+            {
+                if (i == 1)
+                    continue;
+
+                Assert.That(AssertInCryoPod(pair, mobs[i]), Is.EqualTo(pod), "Other occupants should stay in the pod.");
+            }
+        });
+
+        // Drag-inserting the player back into the occupied pod must still work.
+        await server.WaitPost(() =>
+        {
+            var container = GetCryoStorage(pair, pod);
+            var dragInsert = server.System<DragInsertContainerSystem>();
+            Assert.That(dragInsert.Insert(mobs[1], mobs[1], pod, container), Is.True,
+                "Dragging a player into an occupied cryo pod should succeed.");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(GetCryoStorage(pair, pod).ContainedEntities.Count, Is.EqualTo(playerCount));
+            foreach (var mob in mobs)
+                Assert.That(AssertInCryoPod(pair, mob), Is.EqualTo(pod), "Re-inserted player should share the pod again.");
         });
 
         await server.WaitPost(() => server.EntMan.DeleteEntity(station));
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task EnteringCryostorageKeepsOtherOccupantsInSharedPod()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var (station, pod) = await CreateCryoStation(pair, map, "CryogenicSleepUnitSpawner");
+        HumanoidCharacterProfile profile = default!;
+        await pair.Server.WaitPost(() => profile = HumanoidCharacterProfile.Random());
+
+        const int playerCount = 3;
+        var mobs = await SpawnPlayers(pair, station, profile, playerCount);
+
+        await pair.Server.WaitPost(() =>
+        {
+            var entMan = pair.Server.EntMan;
+            var cryoSystem = pair.Server.System<CryostorageSystem>();
+            var contained = entMan.GetComponent<CryostorageContainedComponent>(mobs[1]);
+            cryoSystem.HandleEnterCryostorage((mobs[1], contained), null);
+        });
+        await pair.Server.WaitRunTicks(2);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var entMan = pair.Server.EntMan;
+            var cryoSystem = pair.Server.System<CryostorageSystem>();
+            var cryo = entMan.GetComponent<CryostorageComponent>(pod);
+            var container = GetCryoStorage(pair, pod);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.EntityExists(pod), Is.True, "Shared cryo pod must stay after one occupant enters cryostorage.");
+                Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(1));
+                Assert.That(container.ContainedEntities.Count, Is.EqualTo(playerCount - 1),
+                    "Entering cryostorage must not eject the other occupants.");
+                Assert.That(cryo.StoredPlayers, Does.Contain(mobs[1]));
+                Assert.That(cryo.StoredPlayers.Count, Is.EqualTo(1));
+                Assert.That(cryoSystem.IsInPausedMap(mobs[1]), Is.True);
+            });
+
+            for (var i = 0; i < mobs.Count; i++)
+            {
+                if (i == 1)
+                    continue;
+
+                Assert.That(AssertInCryoPod(pair, mobs[i]), Is.EqualTo(pod), "Other occupants should stay in the pod.");
+            }
+        });
+
+        await pair.Server.WaitPost(() => pair.Server.EntMan.DeleteEntity(station));
+        await pair.CleanReturnAsync();
+    }
+
     private static async Task<(EntityUid Station, EntityUid Pod)> CreateCryoStation(
         TestPair pair,
         TestMapData map,
-        string podPrototype,
-        bool fillAdjacentTiles = false)
+        string podPrototype)
     {
         var server = pair.Server;
         var mapSys = server.System<SharedMapSystem>();
@@ -185,28 +285,22 @@ public sealed class CryoSpawnTest
             station = entMan.SpawnEntity("StandardNanotrasenStation", MapCoordinates.Nullspace);
             stationSys.AddGridToStation(station, grid.Owner);
             pod = entMan.SpawnEntity(podPrototype, mapSys.GridTileToLocal(grid.Owner, grid.Comp, new Vector2i(0, 0)));
-
-            if (fillAdjacentTiles)
-            {
-                // Real station floors are full of anchored sub-floor cables and map markers.
-                for (var x = -1; x <= 1; x++)
-                {
-                    for (var y = -1; y <= 1; y++)
-                    {
-                        if (x == 0 && y == 0)
-                            continue;
-
-                        var tile = new Vector2i(x, y);
-                        var coords = mapSys.GridTileToLocal(grid.Owner, grid.Comp, tile);
-                        entMan.SpawnEntity("CableApcExtension", coords);
-                        if (x == 1 && y == 1)
-                            entMan.SpawnEntity("AtmosFixAirMarker", coords);
-                    }
-                }
-            }
         });
 
         return (station, pod);
+    }
+
+    private static async Task<List<EntityUid>> SpawnPlayers(
+        TestPair pair,
+        EntityUid station,
+        HumanoidCharacterProfile profile,
+        int count)
+    {
+        var mobs = new List<EntityUid>(count);
+        for (var i = 0; i < count; i++)
+            mobs.Add(await SpawnPlayer(pair, station, profile));
+
+        return mobs;
     }
 
     private static async Task<EntityUid> SpawnPlayer(TestPair pair, EntityUid station, HumanoidCharacterProfile profile)
@@ -225,19 +319,27 @@ public sealed class CryoSpawnTest
         return mob;
     }
 
-    private static EntityUid AssertInCryoPod(TestPair pair, EntityUid mob)
+    private static BaseContainer GetCryoStorage(TestPair pair, EntityUid pod)
     {
         var server = pair.Server;
         var entMan = server.EntMan;
         var containerSys = server.System<SharedContainerSystem>();
+        var cryo = entMan.GetComponent<CryostorageComponent>(pod);
+        Assert.That(containerSys.TryGetContainer(pod, cryo.ContainerId, out var container), Is.True);
+        return container!;
+    }
+
+    private static EntityUid AssertInCryoPod(TestPair pair, EntityUid mob)
+    {
+        var server = pair.Server;
+        var entMan = server.EntMan;
         var xform = entMan.GetComponent<TransformComponent>(mob);
         var pod = xform.ParentUid;
 
         Assert.That(pod, Is.Not.EqualTo(EntityUid.Invalid), "Player is not inside any container.");
         Assert.That(entMan.HasComponent<CryostorageComponent>(pod), Is.True, "Player is not inside a cryo pod.");
-        var cryo = entMan.GetComponent<CryostorageComponent>(pod);
-        Assert.That(containerSys.TryGetContainer(pod, cryo.ContainerId, out var container), Is.True);
-        Assert.That(container!.Contains(mob), Is.True, "Player is not in the cryo pod's storage container.");
+        var container = GetCryoStorage(pair, pod);
+        Assert.That(container.Contains(mob), Is.True, "Player is not in the cryo pod's storage container.");
         Assert.That(entMan.HasComponent<CryostorageContainedComponent>(mob), Is.True, "Cryostorage did not register the spawned player.");
         return pod;
     }

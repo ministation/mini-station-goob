@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Gas filters that start enabled for Frontier shuttle distribution loops.
+
+- type: entity
+  parent: GasFilter
+  id: GasFilterOxygenOn
+  suffix: On, Oxygen
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: GasFilter
+    startOnMapInit: true
+    filteredGas: Oxygen
+
+- type: entity
+  parent: GasFilter
+  id: GasFilterNitrogenOn
+  suffix: On, Nitrogen
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: GasFilter
+    startOnMapInit: true
+    filteredGas: Nitrogen
+
+- type: entity
+  parent: [GasFilterFlipped, GasFilterOxygenOn]
+  id: GasFilterOxygenOnFlipped
+  suffix: On, Oxygen, Flipped
+  placement:
+    mode: SnapgridCenter

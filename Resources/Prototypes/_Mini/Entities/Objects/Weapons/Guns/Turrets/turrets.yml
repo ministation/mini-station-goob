@@ -186,6 +186,7 @@
     - type: NoRotateOnMove
     - type: Input
       context: "human"
+    - type: TurretTargetSettings
     - type: StaticPrice
       price: 750
 

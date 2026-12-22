@@ -32,6 +32,11 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems; // Frontier
+using Content.Server.Station.Systems; // Frontier
+using Content.Server._NF.Salvage.Expeditions.Structure; // Frontier
+using Content.Server._NF.Salvage.Expeditions; // Frontier
+using Content.Shared._NF.Atmos.Components; // Frontier
 
 namespace Content.Server.Salvage;
 
@@ -45,12 +50,24 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     private readonly DungeonSystem _dungeon;
     private readonly MetaDataSystem _metaData;
     private readonly SharedMapSystem _map;
+    private readonly StationSystem _station; // Frontier
+    private readonly ShuttleSystem _shuttle; // Frontier
+    private readonly SalvageSystem _salvage; // Frontier
 
     public readonly EntityUid Station;
+
+    public readonly EntityUid Shuttle; // Frontier
     public readonly EntityUid? CoordinatesDisk;
     private readonly SalvageMissionParams _missionParams;
 
     private readonly ISawmill _sawmill;
+
+    // Frontier: Used for saving state between async job
+#pragma warning disable IDE1006 // suppressing prefix warnings to reduce merge conflict area
+    private EntityUid mapUid = EntityUid.Invalid;
+#pragma warning restore IDE1006
+    private static readonly ProtoId<SalvageDifficultyPrototype> FallbackDifficulty = "NFModerate";
+    // End Frontier
 
     public SpawnSalvageMissionJob(
         double maxTime,
@@ -63,7 +80,11 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         DungeonSystem dungeon,
         MetaDataSystem metaData,
         SharedMapSystem map,
+        StationSystem stationSystem, // Frontier
+        ShuttleSystem shuttleSystem, // Frontier
+        SalvageSystem salvageSystem, // Frontier
         EntityUid station,
+        EntityUid shuttle, // Frontier
         EntityUid? coordinatesDisk,
         SalvageMissionParams missionParams,
         CancellationToken cancellation = default) : base(maxTime, cancellation)
@@ -76,7 +97,11 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         _dungeon = dungeon;
         _metaData = metaData;
         _map = map;
+        _station = stationSystem; // Frontier
+        _shuttle = shuttleSystem; // Frontier
+        _salvage = salvageSystem; // Frontier
         Station = station;
+        Shuttle = shuttle; // Frontier
         CoordinatesDisk = coordinatesDisk;
         _missionParams = missionParams;
         _sawmill = logManager.GetSawmill("salvage_job");
@@ -87,8 +112,37 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
 
     protected override async Task<bool> Process()
     {
+        var success = false;
+        try
+        {
+            success = await InternalProcess();
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Expedition generation failed: {e}");
+        }
+        finally
+        {
+            if (!success && mapUid.Valid)
+            {
+                // Deleting a failed map must not trigger the normal mission cooldown.
+                if (_entManager.TryGetComponent<SalvageExpeditionComponent>(mapUid, out var salvage))
+                    salvage.Station = EntityUid.Invalid;
+
+                _entManager.QueueDeleteEntity(mapUid);
+            }
+
+            ExpeditionSpawnCompleteEvent ev = new(Station, success, _missionParams.Index);
+            _entManager.EventBus.RaiseLocalEvent(Station, ev);
+        }
+
+        return success;
+    }
+
+    private async Task<bool> InternalProcess()
+    {
         _sawmill.Debug("salvage", $"Spawning salvage mission with seed {_missionParams.Seed}");
-        var mapUid = _map.CreateMap(out var mapId, runMapInit: false);
+        mapUid = _map.CreateMap(out var mapId, runMapInit: false); // Frontier: remove var
         MetaDataComponent? metadata = null;
         var grid = _entManager.EnsureComponent<MapGridComponent>(mapUid);
         var random = new Random(_missionParams.Seed);
@@ -100,6 +154,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             mapUid,
             _entManager.System<SharedSalvageSystem>().GetFTLName(_prototypeManager.Index(SalvageSystem.PlanetNames), _missionParams.Seed));
         _entManager.AddComponent<FTLBeaconComponent>(mapUid);
+        _entManager.EnsureComponent<AtmosDisabledMapComponent>(mapUid); // Frontier: disable atmos devices on exped map
 
         // Saving the mission mapUid to a CD is made optional, in case one is somehow made in a process without a CD entity
         if (CoordinatesDisk.HasValue)
@@ -111,11 +166,13 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
 
         // Setup mission configs
         // As we go through the config the rating will deplete so we'll go for most important to least important.
-        var difficultyId = "Moderate";
-        var difficultyProto = _prototypeManager.Index<SalvageDifficultyPrototype>(difficultyId);
+        // Frontier: custom difficulty
+        if (!_prototypeManager.TryIndex<SalvageDifficultyPrototype>(_missionParams.Difficulty, out var difficultyProto))
+            difficultyProto = _prototypeManager.Index<SalvageDifficultyPrototype>(FallbackDifficulty);
+        // End Frontier
 
         var mission = _entManager.System<SharedSalvageSystem>()
-            .GetMission(difficultyProto, _missionParams.Seed);
+            .GetMission(_missionParams.MissionType, difficultyProto, _missionParams.Seed); // Frontier: add MissionType
 
         var missionBiome = _prototypeManager.Index<SalvageBiomeModPrototype>(mission.Biome);
 
@@ -158,7 +215,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         expedition.EndTime = _timing.CurTime + mission.Duration;
         expedition.MissionParams = _missionParams;
 
-        var landingPadRadius = 24;
+        var landingPadRadius = 4; // Frontier: 24<4 - using this as a margin (4-16), not a radius
         var minDungeonOffset = landingPadRadius + 4;
 
         // We'll use the dungeon rotation as the spawn angle
@@ -170,6 +227,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         dungeonOffset = dungeonRotation.RotateVec(dungeonOffset);
         var dungeonMod = _prototypeManager.Index<SalvageDungeonModPrototype>(mission.Dungeon);
         var dungeonConfig = _prototypeManager.Index(dungeonMod.Proto);
+        // Frontier: pass dungeon ID? our GenerateDungeonAsync only logs DungeonConfig, so adapt to our overload
         var dungeons = await WaitAsyncTask(_dungeon.GenerateDungeonAsync(dungeonConfig, mapUid, grid, (Vector2i)dungeonOffset,
             _missionParams.Seed));
 
@@ -183,15 +241,52 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
 
         expedition.DungeonLocation = dungeonOffset;
 
-        List<Vector2i> reservedTiles = new();
-
-        foreach (var tile in _map.GetTilesIntersecting(mapUid, grid, new Circle(Vector2.Zero, landingPadRadius), false))
+        // Frontier: map generation and offset
+        // Get map bounding box
+        Box2 dungeonBox = new Box2(dungeonOffset, dungeonOffset);
+        foreach (var tile in dungeon.AllTiles)
         {
-            if (!_biome.TryGetBiomeTile(mapUid, grid, tile.GridIndices, out _))
-                continue;
-
-            reservedTiles.Add(tile.GridIndices);
+            dungeonBox = dungeonBox.ExtendToContain(tile);
         }
+
+        // Get ship bounding box relative to largest grid coords
+        var shuttleUid = Shuttle;
+
+        var shuttleBox = new Box2();
+
+        if (shuttleUid is { Valid: true } vesselUid &&
+            _entManager.TryGetComponent<MapGridComponent>(vesselUid, out var gridComp))
+        {
+            shuttleBox = gridComp.LocalAABB;
+        }
+
+        // Offset ship spawn point from bounding boxes
+        float sin = (float)Math.Sin(dungeonRotation);
+        float cos = (float)Math.Cos(dungeonRotation);
+        Vector2 dungeonProjection = new Vector2(dungeonBox.Width * -sin / 2, dungeonBox.Height * cos / 2); // Project boxes to get relevant offset for dungeon rotation.
+        Vector2 shuttleProjection = new Vector2(shuttleBox.Width * -sin / 2, shuttleBox.Height * cos / 2); // Note: sine is negative because of CCW rotation (starting north, then west)
+        Vector2 coords = dungeonBox.Center - dungeonProjection - dungeonOffset - shuttleProjection - shuttleBox.Center; // Coordinates to spawn the ship at to center it with the dungeon's bounding boxes
+        coords = coords.Rounded(); // Ensure grid is aligned to map coords
+        // End Frontier: map generation and offset
+
+        // Frontier: mission setup
+        switch (_missionParams.MissionType)
+        {
+            case SalvageMissionType.Destruction:
+                if (!await SetupStructure(mission, dungeon, grid, random))
+                    return false;
+
+                break;
+            case SalvageMissionType.Elimination:
+                if (!await SetupElimination(mission, dungeon, grid, random))
+                    return false;
+
+                break;
+            default:
+                _sawmill.Warning($"No setup function for salvage mission type {_missionParams.MissionType}!");
+                break;
+        }
+        // End Frontier: mission setup
 
         var budgetEntries = new List<IBudgetEntry>();
 
@@ -253,7 +348,10 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             }
         }
 
-        var allLoot = _prototypeManager.Index(SharedSalvageSystem.ExpeditionsLootProto);
+        // Frontier: difficulty-based loot tables
+        var lootTable = difficultyProto.LootTable ?? SharedSalvageSystem.ExpeditionsLootProto;
+        var allLoot = _prototypeManager.Index<SalvageLootPrototype>(lootTable);
+        // End Frontier
         var lootBudget = difficultyProto.LootBudget;
 
         foreach (var rule in allLoot.LootRules)
@@ -285,7 +383,9 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             }
         }
 
-        return true;
+        return _entManager.TryGetComponent<ShuttleComponent>(shuttleUid, out var shuttleComp) &&
+               _shuttle.FTLToCoordinates(shuttleUid, shuttleComp, new EntityCoordinates(mapUid, coords),
+                   0f, 5.5f, _salvage.TravelTime);
     }
 
     private async Task SpawnRandomEntry(Entity<MapGridComponent> grid, IBudgetEntry entry, Dungeon dungeon, Random random)
@@ -349,4 +449,96 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             }
         }
     }
+
+    // Frontier: mission-specific setup functions
+    private async Task<bool> SetupStructure(
+        SalvageMission mission,
+        Dungeon dungeon,
+        MapGridComponent grid,
+        Random random)
+    {
+        await SuspendIfOutOfTime();
+
+        var structureComp = _entManager.EnsureComponent<SalvageDestructionExpeditionComponent>(mapUid);
+        var faction = _prototypeManager.Index<SalvageFactionPrototype>(mission.Faction);
+        var difficulty = _prototypeManager.Index(mission.Difficulty);
+
+        var shaggy = faction.Configs["DefenseStructure"];
+
+        var availableRooms = new ValueList<DungeonRoom>(dungeon.Rooms);
+        var availableTiles = new List<Vector2i>();
+
+        while (availableRooms.Count > 0 && structureComp.Structures.Count < difficulty.DestructionStructures)
+        {
+            availableTiles.Clear();
+            var roomIndex = random.Next(availableRooms.Count);
+            var room = availableRooms.RemoveSwap(roomIndex);
+            availableTiles.AddRange(room.Tiles);
+
+            while (availableTiles.Count > 0)
+            {
+                var tile = availableTiles.RemoveSwap(random.Next(availableTiles.Count));
+
+                if (!_anchorable.TileFree(grid, tile, (int)CollisionGroup.MachineLayer,
+                        (int)CollisionGroup.MachineLayer))
+                {
+                    continue;
+                }
+
+                var uid = _entManager.SpawnEntity(shaggy, _map.GridTileToLocal(mapUid, grid, tile));
+                _entManager.AddComponent<SalvageStructureComponent>(uid);
+                structureComp.Structures.Add(uid);
+                break;
+            }
+        }
+
+        return structureComp.Structures.Count > 0;
+    }
+
+    private async Task<bool> SetupElimination(
+        SalvageMission mission,
+        Dungeon dungeon,
+        MapGridComponent grid,
+        Random random)
+    {
+        await SuspendIfOutOfTime();
+
+        // spawn megafauna in a random place
+        var faction = _prototypeManager.Index<SalvageFactionPrototype>(mission.Faction);
+        var prototype = faction.Configs["Megafauna"];
+
+        var availableRooms = new ValueList<DungeonRoom>(dungeon.Rooms);
+        var availableTiles = new List<Vector2i>();
+
+        var uid = EntityUid.Invalid;
+        while (availableRooms.Count > 0 && uid == EntityUid.Invalid)
+        {
+            availableTiles.Clear();
+            var roomIndex = random.Next(availableRooms.Count);
+            var room = availableRooms.RemoveSwap(roomIndex);
+            availableTiles.AddRange(room.Tiles);
+
+            while (availableTiles.Count > 0)
+            {
+                var tile = availableTiles.RemoveSwap(random.Next(availableTiles.Count));
+
+                if (!_anchorable.TileFree(grid, tile, (int)CollisionGroup.MachineLayer,
+                        (int)CollisionGroup.MachineLayer))
+                {
+                    continue;
+                }
+
+                uid = _entManager.SpawnAtPosition(prototype, _map.GridTileToLocal(mapUid, grid, tile));
+                break;
+            }
+        }
+
+        if (uid == EntityUid.Invalid)
+            return false;
+
+        var eliminationComp = _entManager.EnsureComponent<SalvageEliminationExpeditionComponent>(mapUid);
+        eliminationComp.Megafauna.Add(uid);
+        return true;
+    }
+    // End Frontier: mission-specific setup functions
 }

@@ -5,6 +5,7 @@ using Content.Server.Audio;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
@@ -43,6 +44,7 @@ public sealed class ThrusterSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<ThrusterComponent, ActivateInWorldEvent>(OnActivateThruster);
+        SubscribeLocalEvent<ThrusterComponent, SignalReceivedEvent>(OnSignalReceived);
         SubscribeLocalEvent<ThrusterComponent, ComponentInit>(OnThrusterInit);
         SubscribeLocalEvent<ThrusterComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ThrusterComponent, ComponentShutdown>(OnThrusterShutdown);
@@ -140,18 +142,26 @@ public sealed class ThrusterSystem : EntitySystem
         if (args.Handled || !args.Complex || !component.CanToggle)
             return;
 
+        ToggleThruster(uid, component);
+        args.Handled = true;
+    }
+
+    private void OnSignalReceived(Entity<ThrusterComponent> ent, ref SignalReceivedEvent args)
+    {
+        if (args.Port != "Toggle" || !ent.Comp.CanToggle)
+            return;
+
+        ToggleThruster(ent.Owner, ent.Comp);
+    }
+
+    private void ToggleThruster(EntityUid uid, ThrusterComponent component)
+    {
         component.Enabled ^= true;
 
         if (!component.Enabled)
-        {
             DisableThruster(uid, component);
-            args.Handled = true;
-        }
         else if (CanEnable(uid, component))
-        {
             EnableThruster(uid, component);
-            args.Handled = true;
-        }
     }
 
     /// <summary>

@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/25/2026 14:00:57
-  entityCount: 33522
+  entityCount: 33523
 maps:
 - 1
 grids:
@@ -224640,4 +224640,12 @@ entities:
     - type: Transform
       parent: 2
       pos: -76.5,8.5
+
+- proto: ComputerSalvageExpedition
+  entities:
+  - uid: 99930343
+    components:
+    - type: Transform
+      parent: 2
+      pos: -22.5,-19.5
 ...

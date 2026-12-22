@@ -1,0 +1,128 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Wall-mounted computers used by the Expeditionary Lodge and Frontier expedition shuttles.
+
+- type: entity
+  id: BaseStructureComputerWallmount
+  parent: [BaseComputer, BaseWallmount]
+  suffix: Wallmount
+  abstract: true
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wallmount
+  components:
+  - type: WallMount
+    arc: 175
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures: {}
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computer_wallmount.rsi
+    drawdepth: WallMountedItems
+    snapCardinals: false
+    layers:
+    - map: [ "computerLayerBody" ]
+      state: computer_wallmount
+    - map: [ "computerLayerScreen" ]
+      state: screen_mass
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+
+- type: entity
+  parent: [BaseStructureComputerWallmount, ComputerCrewMonitoring]
+  id: ComputerWallmountCrewMonitoring
+  components:
+  - type: Sprite
+    drawdepth: WallMountedItems
+    sprite: _NF/Structures/Machines/computer_wallmount.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_wallmount
+    - map: ["computerLayerScreen"]
+      state: screen_crew
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+
+- type: entity
+  parent: [BaseStructureComputerWallmount, ComputerRadar]
+  id: ComputerWallmountRadar
+  components:
+  - type: Sprite
+    drawdepth: WallMountedItems
+    sprite: _NF/Structures/Machines/computer_wallmount.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_wallmount
+    - map: ["computerLayerScreen"]
+      state: screen_mass
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+
+- type: entity
+  parent: [BaseStructureComputerWallmount, ComputerStationRecords]
+  id: ComputerWallmountStationRecords
+  components:
+  - type: Sprite
+    drawdepth: WallMountedItems
+    sprite: _NF/Structures/Machines/computer_wallmount.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_wallmount
+    - map: ["computerLayerScreen"]
+      state: screen_records
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+
+- type: entity
+  parent: BaseStructureComputerWallmount
+  id: ComputerWallmountBankATM
+  name: bank ATM
+  suffix: Wallmount
+  description: Used to deposit and withdraw funds from a personal bank account.
+  components:
+  # Stay usable on the lodge and expedition shuttles even without APC power.
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: BankATM
+  - type: ActivatableUI
+    key: enum.BankATMUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BankATMUiKey.Key:
+        type: BankATMBoundUserInterface
+  - type: Sprite
+    netsync: false
+    sprite: _NF/Structures/Machines/atm/wall_atm.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: icon
+    - map: ["computerLayerScreen"]
+      state: unshaded
+
+- type: entity
+  parent: BaseStructureComputerWallmount
+  id: ComputerWallmountWithdrawBankATM
+  name: bank ATM
+  suffix: Wallmount
+  description: Used to deposit and withdraw funds from a personal bank account.
+  components:
+  # Stay usable on the lodge and expedition shuttles even without APC power.
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: BankATM
+  - type: ActivatableUI
+    key: enum.BankATMUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BankATMUiKey.Key:
+        type: BankATMBoundUserInterface
+  - type: Sprite
+    netsync: false
+    sprite: _NF/Structures/Machines/atm/wall_atm.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: icon
+    - map: ["computerLayerScreen"]
+      state: unshaded

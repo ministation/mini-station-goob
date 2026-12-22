@@ -394,7 +394,7 @@ namespace Content.Server.GameTicking
 
             _playTimeTrackings.PlayerRolesChanged(player);
 
-            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character, out var spawnFailure);
+            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character, out var spawnFailure, player: player);
             DebugTools.AssertNotNull(mobMaybe);
             if (mobMaybe is not { } spawnedMob)
             {

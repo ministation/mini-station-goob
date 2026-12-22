@@ -39,9 +39,13 @@
     - type: GridSpawn
       groups:
         trade: !type:GridSpawnGroup
+          nameGrid: false
+          nameLoc: latejoin-outpost-typan-trade-name
           addComponents:
             - type: ProtectedGrid
             - type: TradeStation
+            - type: SectorDeflector
+              outpost: true
           paths:
             - /Maps/Shuttles/typan_trade_station.yml
 

@@ -1,13 +1,16 @@
 ## Shipyard console UI
 shipyard-console-menu-title = Shipyard
-shipyard-console-balance-label = Station cargo budget:{" "}
+shipyard-console-balance-label = Personal balance:{" "}
+shipyard-console-balance-label-tc = TC balance:
 shipyard-console-balance-amount = { $amount } [credit/]
+shipyard-console-balance-amount-tc = { $amount } TC
 shipyard-console-price-amount = { $amount } [credit/]
+shipyard-console-price-amount-tc = { $amount } TC
 shipyard-console-purchase = Buy
-shipyard-console-purchase-unavailable = Not enough funds in the station cargo budget.
+shipyard-console-purchase-unavailable = Insufficient personal credits.
 shipyard-console-no-access = No access to this console. Cargo or Command access is required.
 shipyard-console-empty = No vessels available.
-shipyard-console-footer = Vessels are paid from the station cargo budget and dock at the station.
+shipyard-console-footer = Paid from your personal account. Ships and cargo are stored at round end.
 
 shipyard-console-category-Micro = Micro
 shipyard-console-category-Small = Small
@@ -19,8 +22,12 @@ shipyard-console-please-wait = Please wait a moment before buying again.
 shipyard-console-invalid-vessel = Unknown vessel.
 shipyard-console-not-offered = This vessel is not offered by this console.
 shipyard-console-invalid-station = This console is not connected to a station.
-shipyard-console-no-bank = Station has no cargo account.
+shipyard-console-no-bank = Personal account unavailable.
 shipyard-console-insufficient-funds = Insufficient funds: { $cost } [credit/] required.
-shipyard-console-load-failed = Failed to load the vessel. Funds refunded.
-shipyard-console-dock-failed = Failed to deliver the vessel. Funds refunded.
+shipyard-console-load-failed = Failed to load the vessel.
+shipyard-console-dock-failed = Failed to deliver the vessel.
 shipyard-console-purchased = Purchased { $vessel }.
+shipyard-console-owned = Owned
+shipyard-console-recall = Recall
+shipyard-console-deployed = Deployed
+shipyard-console-recalled = Recalled { $vessel } from storage.

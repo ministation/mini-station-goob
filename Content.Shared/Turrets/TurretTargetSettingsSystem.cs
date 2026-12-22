@@ -1,6 +1,11 @@
 using Content.Shared.Access;
 using Content.Shared.Access.Systems;
+using Content.Shared._Mini.DonorPets;
+using Content.Shared.Friends.Components;
 using Content.Shared.Item.ItemToggle;
+using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Prototypes;
+using Content.Shared.NPC.Systems;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 
@@ -16,8 +21,17 @@ public sealed partial class TurretTargetSettingsSystem : EntitySystem
     [Dependency] private readonly AccessReaderSystem _accessReader = default!;
     [Dependency] private readonly ItemToggleSystem _toggle = default!; // goob edit dont target disabled borgs
     
+    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
+
     private ProtoId<AccessLevelPrototype> _accessLevelBorg = "Borg";
     private ProtoId<AccessLevelPrototype> _accessLevelBasicSilicon = "BasicSilicon";
+
+    private static readonly ProtoId<NpcFactionPrototype>[] PetFactions =
+    [
+        "PetsNT",
+        "SimpleNeutral",
+        "Passive",
+    ];
 
     /// <summary>
     /// Adds or removes access levels from a <see cref="TurretTargetSettingsComponent.ExemptAccessLevels"/> list.
@@ -121,6 +135,14 @@ public sealed partial class TurretTargetSettingsSystem : EntitySystem
     [PublicAPI]
     public bool EntityIsTargetForTurret(Entity<TurretTargetSettingsComponent> ent, EntityUid target)
     {
+        // Mini: turrets must not shoot at donor pets, station pets or other harmless critters.
+        if (HasComp<DonorPetComponent>(target) || HasComp<PettableFriendComponent>(target))
+            return false;
+
+        if (TryComp<NpcFactionMemberComponent>(target, out var faction) &&
+            _npcFaction.IsMemberOfAny((target, faction), PetFactions))
+            return false;
+
         var accessLevels = _accessReader.FindAccessTags(target);
 
         if (accessLevels.Contains(_accessLevelBorg))

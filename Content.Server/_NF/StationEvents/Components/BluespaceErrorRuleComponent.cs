@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server._NF.StationEvents.Events;
+using Content.Shared.Dataset;
+using Content.Shared.Procedural;
 using Robust.Shared.Localization;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -20,6 +23,11 @@ public sealed partial class BluespaceErrorRuleComponent : Component
     /// Grids spawned by this event. Set at runtime and cleaned up when the event ends.
     /// </summary>
     public List<EntityUid> GridsUid = new();
+
+    /// <summary>
+    /// Temporary maps created for procedural dungeons. Removed when the event ends.
+    /// </summary>
+    public List<MapId> MapsUid = new();
 
     /// <summary>
     /// If true, spawned grids are anchored after FTL.
@@ -42,8 +50,25 @@ public sealed partial class BluespaceGridSpawnGroup
     /// </summary>
     public List<ResPath> Paths = new();
 
+    /// <summary>
+    /// Procedural dungeon configs that can be chosen to spawn instead of map files.
+    /// </summary>
+    public List<ProtoId<DungeonConfigPrototype>> Protos = new();
+
     public float MinimumDistance { get; }
     public float MaximumDistance { get; }
+
+    /// <summary>
+    /// Optional bias target id used to steer the spawn direction.
+    /// </summary>
+    public string? SpawnBiasTarget { get; }
+
+    /// <summary>
+    /// Localized dataset used to name the spawned grid when NameLoc is empty.
+    /// </summary>
+    public ProtoId<LocalizedDatasetPrototype>? NameDataset { get; }
+
+    public BluespaceDatasetNameType NameDatasetType { get; set; } = BluespaceDatasetNameType.FTL;
 
     /// <summary>
     /// Localized grid names. A random one is used if present.
@@ -69,3 +94,8 @@ public sealed partial class BluespaceGridSpawnGroup
     public bool NameWarp { get; set; } = true;
 }
 
+public enum BluespaceDatasetNameType
+{
+    FTL,
+    Verbatim,
+}

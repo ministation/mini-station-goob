@@ -54,7 +54,7 @@
       - !type:DoActsBehavior
         acts: ["Destruction"]
   - type: StaticPrice
-    price: 100
+    price: 120
 
 - type: entity
   parent: [ BaseStructureComputerTabletop, ComputerShuttle ]

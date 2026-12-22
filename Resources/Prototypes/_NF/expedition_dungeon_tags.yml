@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Room and special tags used by Frontier expedition dungeon themes.
+
+- type: Tag
+  id: NFCaveFactory
+
+- type: Tag
+  id: NFSalvageExperiment
+
+- type: Tag
+  id: NFHaunted
+
+- type: Tag
+  id: NFLavaBrig
+
+- type: Tag
+  id: NFLavaMercenary
+
+- type: Tag
+  id: NFMineshaft
+
+- type: Tag
+  id: NFSalvageOutpost
+
+- type: Tag
+  id: NFSnowyLabs
+
+- type: Tag
+  id: NFSyndicateHQ
+
+- type: Tag
+  id: NFVirologyLab
+
+- type: Tag
+  id: NFVGRoidInterior
+
+- type: Tag
+  id: NFWreck
+
+- type: Tag
+  id: NFSuperCompactedChromite
+
+- type: Tag
+  id: NFSuperCompactedSnow
+
+- type: Tag
+  id: NFSuperCompactedAsteroid
+
+- type: Tag
+  id: NFSuperCompactedAndesite
+
+- type: Tag
+  id: NFSuperCompactedBasalt
+
+- type: Tag
+  id: NFSuperCompactedSand
+
+- type: Tag
+  id: NFSuperCompactedAsteroidRock

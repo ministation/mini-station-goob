@@ -3,9 +3,9 @@
 - type: vessel
   id: McDelivery
   parent: BaseVessel
-  name: DC McDelivery
-  description: "Fast food fast ship, bring the McCargo meals to the people"
-  price: 8000
+  name: shipyard-vessel-mcdelivery-name
+  description: shipyard-vessel-mcdelivery-desc
+  price: 16000
   category: Micro
   group: Shipyard
   shuttlePath: /Maps/_NF/Shuttles/mcdelivery.yml

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Hospitaller
+  parent: BaseVessel
+  name: shipyard-vessel-hospitaller-name
+  description: shipyard-vessel-hospitaller-desc
+  price: 28220
+  category: Small
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/hospitaller.yml
+  class:
+  - Medical
+  engine:
+  - APU

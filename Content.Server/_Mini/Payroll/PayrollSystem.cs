@@ -10,6 +10,7 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
@@ -38,6 +39,7 @@ public sealed partial class PayrollSystem : EntitySystem
     [Dependency] private readonly MobStateSystem _mobs = default!;
     [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly ActionBlockerSystem _blocker = default!;
     [Dependency] private readonly PayrollCartridgeSystem _cartridges = default!;
     [Dependency] private readonly PayrollDismissalSystem _dismissal = default!;
@@ -197,8 +199,22 @@ public sealed partial class PayrollSystem : EntitySystem
         return _blocker.CanInteract(mob, uid) && _cartridges.HasBank(uid);
     }
 
-    private bool CanUseBank(ICommonSession session, EntityUid mob, NetEntity pda, PayrollAction action) =>
-        HasBankPda(session, mob, pda) &&
+    private bool HasBankATM(ICommonSession session, EntityUid mob, NetEntity atm)
+    {
+        if (!Controls(session, mob) ||
+            !TryGetEntity(atm, out var atmUid) || atmUid is not { } uid ||
+            !HasComp<BankATMComponent>(uid))
+            return false;
+
+        return _blocker.CanInteract(mob, uid) && _interaction.InRangeUnobstructed(mob, uid);
+    }
+
+    // Bank access comes from an issued PDA or from an ATM the player is standing at.
+    internal bool HasBankAccess(ICommonSession session, EntityUid mob, NetEntity source) =>
+        HasBankPda(session, mob, source) || HasBankATM(session, mob, source);
+
+    internal bool CanUseBank(ICommonSession session, EntityUid mob, NetEntity source, PayrollAction action) =>
+        HasBankAccess(session, mob, source) &&
         PayrollExchange.IsBankActionAllowed(BankIsTaipan(mob, session.UserId), action);
 
     public override void Update(float frameTime)
@@ -214,7 +230,8 @@ public sealed partial class PayrollSystem : EntitySystem
         _lastSample = now;
         foreach (var (user, employee) in _crew)
         {
-            if (!employee.Dismissed && _players.TryGetSessionById(user, out var session) &&
+            if ((employee.Taipan || employee.HourlyRate > 0) && !employee.Dismissed &&
+                _players.TryGetSessionById(user, out var session) &&
                 Controls(session, employee.Mob) && !_afk.IsAfk(session))
                 employee.Worked += elapsed;
         }

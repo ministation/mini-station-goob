@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Fighter
+  parent: BaseVessel
+  name: shipyard-vessel-fighter-name
+  description: shipyard-vessel-fighter-desc
+  price: 9000
+  category: Micro
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/fighter.yml
+  class:
+  - Fighter
+  engine:
+  - APU

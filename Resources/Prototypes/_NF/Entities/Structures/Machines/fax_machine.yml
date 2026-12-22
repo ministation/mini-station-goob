@@ -6,4 +6,4 @@
   suffix: Ship
   components:
   - type: FaxMachine
-    name: Ship
+    name: Корабль

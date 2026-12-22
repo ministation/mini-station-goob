@@ -10,7 +10,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: FaxMachine
-    name: "Trade Mall NFSD Post"
+    name: "Пост СБ торгового центра"
 
 - type: entity
   parent: FaxMachineBase
@@ -20,4 +20,4 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: FaxMachine
-    name: "Trade Mall STC"
+    name: "Торговый центр СТК"

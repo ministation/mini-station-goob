@@ -47,6 +47,9 @@
       off: base
       on: base
   - type: JanitorCallButton
+  - type: DeviceLinkSink
+    ports:
+    - Toggle
   - type: Rotatable
   - type: Construction
     graph: SignalButtonGraph

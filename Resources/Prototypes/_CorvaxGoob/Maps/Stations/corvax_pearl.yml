@@ -51,7 +51,7 @@
             SecurityOfficer: [ 3, 3 ]
             SecurityCadet: [ 2, 2 ]
             Detective: [ 1, 1 ]
-            Pilot: [ 2, 2 ]
+            Pilot: [ 5, 5 ]
             Brigmedic: [ 1, 1 ]
             Lawyer: [ 1, 1 ]
             # service
@@ -66,7 +66,7 @@
             Mime: [ 1, 1 ]
             Musician: [ 2, 2 ]
             ServiceWorker: [ 2, 2 ]
-            Passenger: [ 3, 3 ]
+            Passenger: [ -1, -1 ]
             Reporter: [ 1, 1 ]
             # silicon
             Borg: [ 1, 1 ]

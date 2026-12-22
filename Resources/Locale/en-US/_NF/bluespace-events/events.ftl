@@ -5,3 +5,5 @@ station-event-bluespace-vault-end-announcement = The NanoTrasen armored vault ha
 
 station-event-bluespace-name-SyndicateWeaponsCache = Syndicate Weapons Cache
 station-event-bluespace-name-SecureNTVault = Secure NT Vault
+station-event-bluespace-dungeon-start-announcement = Signatures of a large inbound object have been detected. Investigate with caution, NanoTrasen is not liable for damages sustained or loss of life.
+station-event-bluespace-dungeon-end-announcement = Critical bluespace instability detected, the foreign object has exited the sector.

@@ -15,7 +15,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
-    public event Action<ProtoId<VesselPrototype>>? OnPurchase;
+    public event Action<ProtoId<VesselPrototype>, bool>? OnPurchase;
 
     public ShipyardConsoleMenu()
     {
@@ -25,7 +25,12 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
     public void UpdateState(ShipyardConsoleInterfaceState state)
     {
-        BalanceLabel.Text = Loc.GetString("shipyard-console-balance-amount", ("amount", state.Balance));
+        BalanceTitleLabel.Text = Loc.GetString(state.Telecrystals
+            ? "shipyard-console-balance-label-tc"
+            : "shipyard-console-balance-label");
+        BalanceLabel.Text = Loc.GetString(state.Telecrystals
+            ? "shipyard-console-balance-amount-tc"
+            : "shipyard-console-balance-amount", ("amount", state.Balance));
 
         StatusLabel.Visible = !state.AccessGranted;
         if (!state.AccessGranted)
@@ -48,8 +53,11 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             if (!_proto.TryIndex(vesselId, out var vessel))
                 continue;
 
-            var row = new VesselRow(vessel, state.Balance >= vessel.Price, state.AccessGranted);
-            row.OnPurchase += id => OnPurchase?.Invoke(id);
+            var recall = state.Stored.Contains(vessel.ID);
+            var price = vessel.GetPrice(state.Telecrystals);
+            var row = new VesselRow(vessel, recall || state.Balance >= price, state.AccessGranted,
+                recall, state.Deployed.Contains(vessel.ID), state.Telecrystals);
+            row.OnPurchase += id => OnPurchase?.Invoke(id, recall);
             Vessels.AddChild(row);
         }
     }

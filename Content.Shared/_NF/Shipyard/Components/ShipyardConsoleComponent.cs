@@ -16,6 +16,12 @@ public sealed partial class ShipyardConsoleComponent : Component
     [DataField]
     public List<VesselGroup> Groups = new() { VesselGroup.Shipyard };
 
+    /// <summary>
+    /// Charge telecrystals from the Taipan bank instead of credits.
+    /// </summary>
+    [DataField]
+    public bool Telecrystals;
+
     [DataField]
     public SoundSpecifier ConfirmSound = new SoundPathSpecifier("/Audio/Effects/Cargo/ping.ogg");
 

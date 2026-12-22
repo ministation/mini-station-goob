@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station NFSD security vessels.
+
+- type: vessel
+  id: Broadhead
+  parent: BaseVessel
+  name: shipyard-vessel-broadhead-name
+  description: shipyard-vessel-broadhead-desc
+  price: 60000
+  category: Medium
+  group: Security
+  shuttlePath: /Maps/_NF/Shuttles/Nfsd/broadhead.yml
+  class:
+  - Detective
+  engine:
+  - Uranium

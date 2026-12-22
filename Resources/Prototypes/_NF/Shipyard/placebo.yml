@@ -3,9 +3,9 @@
 - type: vessel
   id: Placebo
   parent: BaseVessel
-  name: NC Placebo
-  description: "A small psychology vessel. Named after the famous Placebo effect."
-  price: 18500
+  name: shipyard-vessel-placebo-name
+  description: shipyard-vessel-placebo-desc
+  price: 26500
   category: Small
   group: Shipyard
   shuttlePath: /Maps/_NF/Shuttles/placebo.yml

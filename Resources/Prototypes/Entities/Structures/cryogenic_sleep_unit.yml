@@ -49,7 +49,7 @@
     castShadows: false
   - type: ContainerContainer
     containers:
-      storage: !type:ContainerSlot
+      storage: !type:Container
   - type: Appearance
   - type: GenericVisualizer
     visuals:

@@ -1,0 +1,145 @@
+# Adapted Frontier zombies using the existing Frontier zombie sprite sheet.
+- type: entity
+  parent: NFHostileSimpleBase
+  id: NFMobZombie
+  name: zombie
+  description: A shambling reanimated corpse. It bites.
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: zombie
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: zombie
+      Dead:
+        Base: dead
+  - type: MeleeWeapon
+    attackRate: 0.8
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcBite
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    damage:
+      types:
+        Blunt: 2
+        Slash: 5
+        Structural: 30
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      60: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      36: 0.7
+      48: 0.5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 3.8
+  - type: SpamEmitSound
+    minInterval: 8
+    maxInterval: 20
+    sound:
+      collection: ZombieScreams
+      params:
+        variation: 0.125
+  - type: SoundWhileAlive
+
+- type: entity
+  parent: NFMobZombie
+  id: NFMobZombieFast
+  name: fast zombie
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: zombie-fast
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: zombie-fast
+      Dead:
+        Base: dead-fast
+  - type: MeleeWeapon
+    attackRate: 0.8
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcBite
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    damage:
+      types:
+        Slash: 8
+        Structural: 40
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      45: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      27: 0.7
+      36: 0.5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.2
+    baseSprintSpeed: 5.2
+
+- type: entity
+  parent: NFHostileSimpleBase
+  id: NFMobZombieOdysseus
+  name: zombie trapped in an odysseus
+  description: A fast, lightly armored medical exosuit. It appears a zombie is trapped inside.
+  suffix: AI, Hostile, Boss
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Objects/Specific/Mech/mecha.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: odysseus
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: odysseus
+      Dead:
+        Base: odysseus-broken
+  - type: MeleeWeapon
+    attackRate: 1
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcPunch
+    soundHit:
+      collection: MetalThud
+    damage:
+      types:
+        Blunt: 20
+        Structural: 70
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      220: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      140: 0.7
+      190: 0.5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 3.5
+  - type: Butcherable
+    spawned:
+    - id: SheetSteel1
+      amount: 2
+    - id: FoodMeatRotten
+      amount: 2
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 100

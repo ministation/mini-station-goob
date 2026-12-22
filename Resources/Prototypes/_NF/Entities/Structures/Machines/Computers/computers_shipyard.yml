@@ -20,9 +20,6 @@
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
   - type: ShipyardConsole
-  - type: AccessReader
-    access: [["Cargo"], ["Command"], ["TypanCommand"], ["TypanCargo"]]
-  - type: ActivatableUIRequiresAccess
   - type: ActivatableUI
     singleUser: true
     key: enum.ShipyardConsoleUiKey.Shipyard
@@ -35,12 +32,22 @@
 
 - type: entity
   parent: ComputerShipyardBase
-  id: ComputerShipyard
+  id: ComputerShipyardPublic
   name: shipyard console
-  description: Used to purchase shuttles using the station cargo budget.
+  description: Used to purchase shuttles using station cargo funds. Open to the public.
 
 - type: entity
   parent: ComputerShipyardBase
+  id: ComputerShipyard
+  name: shipyard console
+  description: Used to purchase shuttles using the station cargo budget.
+  components:
+  - type: AccessReader
+    access: [["Cargo"], ["Command"], ["TypanCommand"], ["TypanCargo"]]
+  - type: ActivatableUIRequiresAccess
+
+- type: entity
+  parent: ComputerShipyardPublic
   id: ComputerShipyardScrap
   name: scrapyard console
   description: Used to buy cheap, well-used shuttles with station cargo funds.
@@ -62,7 +69,7 @@
       state: generic_panel_open
 
 - type: entity
-  parent: ComputerShipyardBase
+  parent: ComputerShipyardPublic
   id: ComputerShipyardSr
   name: staff shipyard console
   description: Used to buy shuttles available to station staff with station cargo funds.
@@ -78,6 +85,88 @@
       state: generic_keyboard
     - map: ["computerLayerScreen"]
       state: shipyard_sr
+    - map: ["computerLayerKeys"]
+      state: telesci_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+
+- type: entity
+  parent: ComputerShipyardPublic
+  id: ComputerShipyardExpedition
+  name: expedition shipyard console
+  description: Used to buy ships outfitted for planetary expeditions.
+  components:
+  - type: ShipyardConsole
+    groups: [Expedition]
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_expedition
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: shipyard
+    - map: ["computerLayerKeys"]
+      state: telesci_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+
+- type: entity
+  parent: [ BaseStructureComputerTabletop, ComputerShipyardExpedition ]
+  id: ComputerTabletopShipyardExpedition
+  name: expedition shipyard console
+  description: Used to buy ships outfitted for planetary expeditions.
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers:
+    - map: ["computerLayerBody"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: computer_tabletop
+    - map: ["computerLayerKeyboard"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: generic_keyboard_tabletop
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: shipyard
+    - map: ["computerLayerKeys"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: telesci_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: generic_panel_open
+
+- type: entity
+  parent: ComputerShipyardBase
+  id: ComputerShipyardSyndicate
+  name: syndicate shipyard console
+  description: Used to purchase shuttles with telecrystals.
+  components:
+  - type: ShipyardConsole
+    groups: [Shipyard, Syndicate]
+    telecrystals: true
+  - type: AccessReader
+    access: [["TypanCommand"], ["TypanCargo"]]
+  - type: ActivatableUIRequiresAccess
+
+- type: entity
+  parent: ComputerShipyardPublic
+  id: ComputerShipyardSecurity
+  name: security shipyard console
+  description: Used to buy security shuttles.
+  components:
+  - type: ShipyardConsole
+    groups: [Security]
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: shipyard_security
     - map: ["computerLayerKeys"]
       state: telesci_key
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]

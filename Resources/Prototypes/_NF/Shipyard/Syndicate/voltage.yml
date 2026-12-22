@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+- type: vessel
+  id: Voltage
+  parent: BaseVesselAntag
+  name: shipyard-vessel-voltage-name
+  description: shipyard-vessel-voltage-desc
+  price: 55000
+  telecrystalPrice: 55
+  category: Medium
+  group: Syndicate
+  shuttlePath: /Maps/_NF/Shuttles/Syndicate/voltage.yml
+  class:
+  - Cargo
+  - Syndicate
+  engine:
+  - Uranium

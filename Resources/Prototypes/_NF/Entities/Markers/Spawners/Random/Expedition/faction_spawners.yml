@@ -1,0 +1,308 @@
+# Frontier expedition faction spawners adapted to the repository's mob prototypes.
+- type: entityTable
+  id: TableRogueDronesT1
+  table: !type:GroupSelector
+    children:
+    - id: MobRogueSiliconScrap
+      amount: !type:RangeNumberSelector
+        range: 2, 3
+    - id: MobRogueSiliconScrapFlayer
+      amount: !type:RangeNumberSelector
+        range: 1, 2
+
+# region Zombies
+- type: entity
+  parent: MarkerBase
+  id: NFSpawnMobZombie
+  name: common zombie spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+      state: icon
+  - type: RandomSpawner
+    prototypes:
+    - NFMobZombie
+    - NFMobZombie
+    - NFMobZombie
+    - NFMobZombieFast
+    offset: 0.1
+
+- type: entity
+  parent: MarkerBase
+  id: NFSpawnMobZombieSpecial
+  name: special zombie spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+      state: icon-fast
+  - type: RandomSpawner
+    prototypes:
+    - NFMobZombieFast
+    - NFMobZombieFast
+    - NFMobZombie
+    offset: 0.1
+
+- type: entity
+  parent: MarkerBase
+  id: NFSpawnMobZombieRandom
+  name: random zombie spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Mobs/Zombies/zombie_human.rsi
+      state: icon
+  - type: RandomSpawner
+    prototypes:
+    - NFMobZombie
+    - NFMobZombie
+    - NFMobZombieFast
+    offset: 0.1
+
+# region Flesh
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobAberrantFleshExpeditions
+  name: aberrant flesh spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Aliens/flesh.rsi
+      state: jared
+  - type: RandomSpawner
+    prototypes:
+    - MobFleshJaredSalvage
+    - MobFleshGolemSalvage
+    - MobFleshGolemSalvage
+    - MobFleshClampSalvage
+    - MobFleshClampSalvage
+    - MobFleshLoverSalvage
+    - MobFleshLoverSalvage
+    offset: 0.2
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobAberrantFleshNewbornExpeditions
+  name: newborn aberrant flesh spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Aliens/flesh.rsi
+      state: jared
+  - type: RandomSpawner
+    prototypes:
+    - MobFleshJaredSalvage
+    - MobFleshGolemSalvage
+    - MobFleshClampSalvage
+    - MobFleshLoverSalvage
+    offset: 0.2
+
+# region Syndicate
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobSyndicateNavalDeckhand
+  name: syndicate naval deckhand spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateNavalDeckhand
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobSyndicateNavalEngineer
+  name: syndicate naval engineer spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateNavalEngineer
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobSyndicateNavalSaboteur
+  name: syndicate naval saboteur spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateNavalSaboteur
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobSyndicateNavalMedic
+  name: syndicate naval medic spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateNavalMedic
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobSyndicateNavalOperator
+  name: syndicate naval operator spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateNavalOperator
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobSyndicateNavalCaptain
+  name: syndicate naval captain spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateNavalCaptain
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobSyndicateNavalHorror
+  name: syndicate naval horror spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateNavalHorror
+
+# region Rogue silicons
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobRogueDronesT1
+  name: rogue drone swarm spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: EntityTableSpawner
+    offset: 0.2
+    table: !type:NestedSelector
+      tableId: TableRogueDronesT1
+
+# region Blood cultists
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobBloodCultistZealotMelee
+  name: blood cultist zealot spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobBloodCultistMelee
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobBloodCultLeech
+  name: blood leech spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobBloodCultLeech
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobBloodCultistZealotRanged
+  name: blood cultist ranged zealot spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobBloodCultistProphet
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobBloodCultistCaster
+  name: blood cultist caster spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobBloodCultistRustWalker
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobBloodCultistAcolyte
+  name: blood cultist acolyte spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobBloodCultistMelee
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobBloodCultistPriest
+  name: blood cultist priest spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobBloodCultistProphet
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobBloodCultistJanitor
+  name: blood cultist janitor spawner
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobBloodCultLeech

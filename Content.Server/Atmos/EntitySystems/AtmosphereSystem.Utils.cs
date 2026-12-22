@@ -5,6 +5,7 @@ using Content.Server.Atmos.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Atmos.Piping.Components;
+using Content.Shared._NF.Atmos.Components; // Frontier
 using Robust.Shared.Map.Components;
 
 namespace Content.Server.Atmos.EntitySystems;
@@ -193,4 +194,19 @@ public partial class AtmosphereSystem
             RaiseLocalEvent(uid, ref ev);
         }
     }
+
+    // Frontier: disable atmos off maps
+    /// <summary>
+    ///     Checks if atmos input devices are allowed to run on the given map entity.
+    /// </summary>
+    /// <param name="mapGrid">The map in question.</param>
+    public bool AtmosInputCanRunOnMap(EntityUid? mapUid)
+    {
+        // Frontier: check running gas extraction
+        if (!TryComp<MapComponent>(mapUid, out _))
+            return false;
+
+        return AllowMapGasExtraction || !HasComp<AtmosDisabledMapComponent>(mapUid);
+    }
+    // End Frontier: disable atmos off maps
 }

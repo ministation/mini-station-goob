@@ -1,4 +1,10 @@
 mini-round-intro-crew = Экипаж
+mini-round-intro-typan = Тайпан
+mini-round-intro-ashwalker = Пеплоходец
+mini-round-intro-adventurer = Авантюрист
+mini-round-intro-katorga = Каторга
+mini-round-intro-centcomm = Центральное командование
+mini-round-intro-dso = Департамент специальных операций
 mini-round-intro-traitor = Предатель
 mini-round-intro-spy = Шпион
 mini-round-intro-heretic = Еретик

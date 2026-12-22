@@ -149,9 +149,10 @@ public sealed partial class NFLateJoinGui : FancyWindow
             return;
         }
 
-        CrewManifestButton.Visible = true;
-
         var station = StationSelection.Selected.Value;
+        // Outposts are pseudo-stations without a crew manifest.
+        CrewManifestButton.Visible = !_gameTicker.OutpostStations.Contains(station);
+
         if (!obj.TryGetValue(station, out var jobs))
             return;
 

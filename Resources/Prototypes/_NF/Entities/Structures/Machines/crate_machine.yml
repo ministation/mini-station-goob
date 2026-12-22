@@ -15,9 +15,7 @@
     drawdepth: HighFloorObjects
     layers:
     - state: background
-      map: [ "enum.CrateMachineVisualLayers.Base" ]
     - state: closed
-      map: [ "enum.CrateMachineVisualLayers.Closed" ]
   - type: Transform
     anchored: true
   - type: Physics

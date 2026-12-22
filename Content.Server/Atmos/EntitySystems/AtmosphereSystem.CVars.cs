@@ -2,6 +2,7 @@
 
 using Content.Goobstation.Common.CCVar;
 using Content.Shared.CCVar;
+using Content.Shared._NF.CCVar; // Frontier
 using Robust.Shared.Configuration;
 
 namespace Content.Server.Atmos.EntitySystems
@@ -37,6 +38,7 @@ namespace Content.Server.Atmos.EntitySystems
         public int DeltaPressureParallelProcessPerIteration { get; private set; }
         public int DeltaPressureParallelBatchSize { get; private set; }
         public float HumanoidThrowMultiplier { get; private set; }
+        public bool AllowMapGasExtraction { get; private set; } // Frontier
 
         /// <summary>
         /// Time between each atmos sub-update.  If you are writing an atmos device, use AtmosDeviceUpdateEvent.dt
@@ -74,6 +76,7 @@ namespace Content.Server.Atmos.EntitySystems
             Subs.CVar(_cfg, CCVars.DeltaPressureParallelToProcessPerIteration, value => DeltaPressureParallelProcessPerIteration = value, true);
             Subs.CVar(_cfg, CCVars.DeltaPressureParallelBatchSize, value => DeltaPressureParallelBatchSize = value, true);
             Subs.CVar(_cfg, GoobCVars.AtmosHumanoidThrowMultiplier, value => HumanoidThrowMultiplier = value, true);
+            Subs.CVar(_cfg, NFCCVars.AllowMapGasExtraction, value => AllowMapGasExtraction = value, true); // Frontier
         }
     }
 }

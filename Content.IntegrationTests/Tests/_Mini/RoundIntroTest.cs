@@ -19,6 +19,7 @@ using Robust.Client.UserInterface.Controllers;
 using Robust.Shared.Audio;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -195,6 +196,117 @@ public sealed class RoundIntroTest : InteractionTest
 
             await Pair.RunTicksSync(4);
             Assert.That(received, Has.Count.EqualTo(2));
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                CEntMan.System<RoundIntroSystem>().IntroReceived -= received.Add;
+                var ui = Client.ResolveDependency<IUserInterfaceManager>();
+                ui.GetUIController<RoundIntroUIController>().FrameUpdate(new FrameEventArgs(RoundIntroUIController.HardTimeout + 1f));
+            });
+
+            await Server.WaitPost(() =>
+            {
+                Server.CfgMan.SetCVar(CCVars.RoundIntro, wasRoundIntro);
+                foreach (var ent in spawnedEntities)
+                {
+                    if (SEntMan.EntityExists(ent))
+                        SEntMan.DeleteEntity(ent);
+                }
+            });
+        }
+    }
+
+    [Test]
+    public async Task FactionTitlesFollowRole()
+    {
+        var received = new List<RoundIntroEvent>();
+        var spawnedEntities = new List<EntityUid>();
+        var wasRoundIntro = Server.CfgMan.GetCVar(CCVars.RoundIntro);
+
+        var expected = new (string Job, string TitleKey)[]
+        {
+            ("TypanPatrol", "mini-round-intro-typan"),
+            ("Passenger", "mini-round-intro-adventurer"),
+            ("AshWalker", "mini-round-intro-ashwalker"),
+            ("CargoTechnician", "mini-round-intro-crew"),
+            ("Prisoner", "mini-round-intro-katorga"),
+            ("BlueshieldOfficer", "mini-round-intro-centcomm"),
+            ("ERTLeader", "mini-round-intro-dso"),
+        };
+
+        await Client.WaitPost(() =>
+        {
+            CEntMan.System<RoundIntroSystem>().IntroReceived += received.Add;
+        });
+
+        try
+        {
+            EntityUid station = default;
+            await Server.WaitPost(() =>
+            {
+                Server.CfgMan.SetCVar(CCVars.RoundIntro, true);
+                station = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                SEntMan.AddComponent<StationDataComponent>(station);
+                SEntMan.System<MetaDataSystem>().SetEntityName(station, "Title Station");
+                spawnedEntities.Add(station);
+            });
+
+            await Client.WaitAssertion(() =>
+            {
+                var locMan = Client.ResolveDependency<ILocalizationManager>();
+                foreach (var (_, titleKey) in expected)
+                    Assert.That(locMan.HasString(titleKey), Is.True, $"missing localization key {titleKey}");
+
+                var prototypes = Client.ResolveDependency<IPrototypeManager>();
+                var crewTheme = RoundIntroTheme.Resolve(null);
+                var crewEvent = new RoundIntroEvent(default, "Crew", "TypanPatrol", null, null, false, null,
+                    Array.Empty<RoundIntroColleague>(), 0, "mini-round-intro-typan");
+                Assert.That(RoundIntroCard.ResolveTitleText(crewEvent, crewTheme, prototypes),
+                    Is.EqualTo(Loc.GetString("mini-round-intro-typan").ToUpperInvariant()),
+                    "client must use the server-provided title key");
+
+                var antagEvent = new RoundIntroEvent(default, "Antag", "TypanPatrol", "Traitor", null, false, null,
+                    Array.Empty<RoundIntroColleague>(), 0, "mini-round-intro-typan");
+                Assert.That(RoundIntroCard.ResolveTitleText(antagEvent, RoundIntroTheme.Resolve(new ProtoId<AntagPrototype>("Traitor")), prototypes),
+                    Is.EqualTo(Loc.GetString("mini-round-intro-traitor").ToUpperInvariant()),
+                    "antagonist themes must stay above the faction title");
+
+                var fallbackEvent = new RoundIntroEvent(default, "Fallback", "CargoTechnician", null, null, false, null,
+                    Array.Empty<RoundIntroColleague>(), 0, string.Empty);
+                Assert.That(RoundIntroCard.ResolveTitleText(fallbackEvent, crewTheme, prototypes),
+                    Is.EqualTo(Loc.GetString("mini-round-intro-crew").ToUpperInvariant()),
+                    "client must fall back to the crew title");
+            });
+
+            for (var i = 0; i < expected.Length; i++)
+            {
+                var (job, titleKey) = expected[i];
+                var index = i;
+                await Server.WaitPost(() =>
+                {
+                    var minds = SEntMan.System<SharedMindSystem>();
+                    var meta = SEntMan.System<MetaDataSystem>();
+                    var coords = SEntMan.GetCoordinates(PlayerCoords);
+                    var mob = SEntMan.SpawnEntity("MobHuman", coords);
+                    spawnedEntities.Add(mob);
+                    meta.SetEntityName(mob, $"Title {job}");
+                    Server.PlayerMan.SetAttachedEntity(ServerSession!, mob);
+                    var mind = minds.GetOrCreateMind(ServerSession!.UserId);
+                    minds.TransferTo(mind, mob, ghostCheckOverride: true);
+
+                    var profile = HumanoidCharacterProfile.Random().WithName($"Title {job}");
+                    SEntMan.EventBus.RaiseEvent(EventSource.Local, new PlayerSpawnCompleteEvent(
+                        mob, ServerSession, job, false, false, index + 1, station, profile));
+                });
+
+                await Pair.RunTicksSync(5);
+
+                Assert.That(received, Has.Count.EqualTo(index + 1), $"intro not delivered for {job}");
+                Assert.That(received[index].Job, Is.EqualTo(new ProtoId<JobPrototype>(job)), job);
+                Assert.That(received[index].TitleLocKey, Is.EqualTo(titleKey), job);
+            }
         }
         finally
         {

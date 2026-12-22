@@ -11,8 +11,11 @@ public sealed class ShipyardConsolePurchaseMessage : BoundUserInterfaceMessage
 {
     public readonly ProtoId<VesselPrototype> Vessel;
 
-    public ShipyardConsolePurchaseMessage(ProtoId<VesselPrototype> vessel)
+    public readonly bool Recall;
+
+    public ShipyardConsolePurchaseMessage(ProtoId<VesselPrototype> vessel, bool recall = false)
     {
         Vessel = vessel;
+        Recall = recall;
     }
 }

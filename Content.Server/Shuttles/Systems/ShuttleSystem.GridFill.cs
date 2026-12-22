@@ -223,6 +223,10 @@ public sealed partial class ShuttleSystem
                 {
                     _metadata.SetEntityName(spawned, _salvage.GetFTLName(dataset, _random.Next()));
                 }
+                else if (!string.IsNullOrEmpty(group.NameLoc))
+                {
+                    _metadata.SetEntityName(spawned, Loc.GetString(group.NameLoc));
+                }
 
                 if (group.Hide)
                 {

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station expedition vessels.
+
+- type: vessel
+  id: Dragonfly
+  parent: BaseVessel
+  name: shipyard-vessel-dragonfly-name
+  description: shipyard-vessel-dragonfly-desc
+  price: 68500
+  category: Medium
+  group: Expedition
+  shuttlePath: /Maps/_NF/Shuttles/Expedition/dragonfly.yml
+  class:
+  - Expedition
+  engine:
+  - AME

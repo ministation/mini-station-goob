@@ -78,6 +78,7 @@
   - type: NoRotateOnMove
   - type: Input
     context: "human"
+  - type: TurretTargetSettings
 
 - type: entity
   parent: BaseWeaponTurret

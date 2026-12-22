@@ -1,0 +1,221 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Structures and items from Frontier dungeon maps, adapted to this repository.
+
+- type: entity
+  parent: HighSecDoor
+  id: HighSecSyndicateLocked
+  suffix: Syndicate, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsSecurity ]
+
+- type: entity
+  parent: MaterialBiomass
+  id: MaterialBiomass50
+  suffix: 50
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: CrateChemistrySecure
+  id: CrateChemistrySecureKitChemist
+  name: chemistry kit
+  description: Contains a chemist equipment kit.
+  components:
+  - type: StorageFill
+    contents:
+    - id: BoxSyringe
+    - id: BoxBeaker
+      amount: 2
+    - id: BoxPillCanister
+    - id: BoxBottle
+    - id: BoxVial
+    - id: ChemBag
+    - id: ClothingHandsGlovesLatex
+    - id: ClothingMaskSterile
+    - id: ClothingEyesGlassesChemical
+
+- type: entity
+  id: NFCrateFunSyndicateSegway
+  parent: CrateLivestock
+  name: Syndicate segway crate
+  description: A crate containing a two-wheeler that will help you escape from the security officers. Or not.
+  components:
+  - type: StorageFill
+    contents:
+    - id: VehicleSyndicateSegway
+    - id: VehicleKeySyndicateSegway
+
+- type: entity
+  id: NFClosetBombFilled
+  parent: ClosetBomb
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingHeadHelmetBombSuit
+    - id: ClothingOuterSuitBomb
+    - id: Wirecutter
+    - id: Screwdriver
+    - id: Multitool
+
+- type: entity
+  id: NFLockerSecurityFilled
+  parent: LockerSecurity
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingHeadHelmetBasic
+    - id: ClothingOuterArmorBasic
+
+- type: entity
+  id: NFWardrobePrison
+  parent: WardrobeBase
+  name: prisoner wardrobe
+  description: It's a storage unit for Space Law compliant prisoner garb.
+  components:
+  - type: Appearance
+  - type: EntityStorageVisuals
+    stateBaseClosed: generic
+    stateDoorOpen: generic_open
+    stateDoorClosed: orange_door
+
+- type: entityTable
+  id: NFLockerFillPrisonWardrobe
+  table: !type:AllSelector
+    rolls: !type:ConstantNumberSelector
+      value: 2
+    children:
+    - id: ClothingUniformJumpsuitPrisoner
+    - id: ClothingUniformJumpskirtPrisoner
+    - id: ClothingShoesColorBlack
+    - id: ClothingMaskMuzzle
+
+- type: entity
+  id: NFWardrobePrisonFilled
+  parent: NFWardrobePrison
+  suffix: Filled
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: NFLockerFillPrisonWardrobe
+
+- type: entity
+  parent: TelecomServer
+  id: TelecomServerFilledSyndicate
+  suffix: Syndicate
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeySyndie
+
+- type: entity
+  parent: [ BaseStructureComputerTabletop, ComputerAnalysisConsole ]
+  id: ComputerTabletopAnalysisConsole
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers:
+    - map: ["computerLayerBody"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: computer_tabletop
+    - map: ["computerLayerKeyboard"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: generic_keyboard_tabletop
+    - map: ["computerLayerScreen"]
+      sprite: Structures/Machines/computers.rsi
+      state: artifact
+    - map: ["computerLayerKeys"]
+      sprite: Structures/Machines/computers.rsi
+      state: tech_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      sprite: Structures/Machines/computers.rsi
+      state: generic_panel_open
+
+- type: entity
+  parent: [ BaseStructureComputerTabletop, ComputerMedicalRecords ]
+  id: ComputerTabletopMedicalRecords
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers:
+    - map: ["computerLayerBody"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: computer_tabletop
+    - map: ["computerLayerKeyboard"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: generic_keyboard_tabletop
+    - map: ["computerLayerScreen"]
+      sprite: Structures/Machines/computers.rsi
+      state: medcomp
+    - map: ["computerLayerKeys"]
+      sprite: Structures/Machines/computers.rsi
+      state: med_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      sprite: Structures/Machines/computers.rsi
+      state: generic_panel_open
+
+- type: entity
+  name: salvage t2 machine parts spawner
+  id: SalvagePartsT2Spawner
+  parent: MarkerBase
+  suffix: Spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Objects/Misc/stock_parts.rsi
+      state: advanced_matter_bin
+  - type: RandomSpawner
+    prototypes:
+    - AdvancedCapacitorStockPart
+    - NanoServoStockPart
+    - AdvancedMatterBinStockPart
+    chance: 0.95
+    offset: 0.5
+
+- type: entity
+  parent: MarkerBase
+  id: SalvagePartsT3T4Spawner
+  name: salvage t3/4 machine parts spawner
+  suffix: Spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Objects/Misc/stock_parts.rsi
+      state: super_matter_bin
+  - type: RandomSpawner
+    prototypes:
+    - SuperCapacitorStockPart
+    - PicoServoStockPart
+    - SuperMatterBinStockPart
+    chance: 0.95
+    rarePrototypes:
+    - BluespaceCapacitorStockPart
+    - FemtoServoStockPart
+    - BluespaceMatterBinStockPart
+    rareChance: 0.05
+    offset: 0.5
+
+- type: entity
+  parent: MarkerBase
+  id: SalvagePartsT4Spawner
+  name: salvage t4 machine parts spawner
+  suffix: Spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Objects/Misc/stock_parts.rsi
+      state: bluespace_matter_bin
+  - type: RandomSpawner
+    prototypes:
+    - BluespaceCapacitorStockPart
+    - FemtoServoStockPart
+    - BluespaceMatterBinStockPart
+    chance: 0.95
+    offset: 0.5

@@ -3,12 +3,14 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.GameTicking;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Components;
 using Content.Shared.CCVar;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
+using Content.Shared.Station.Components;
 using JetBrains.Annotations;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -38,6 +40,8 @@ public sealed partial class StationJobsSystem : EntitySystem
         SubscribeLocalEvent<StationJobsComponent, StationRenamedEvent>(OnStationRenamed);
         SubscribeLocalEvent<StationJobsComponent, ComponentShutdown>(OnStationDeletion);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
+        SubscribeLocalEvent<LateJoinOutpostComponent, ComponentStartup>(OnOutpostChanged);
+        SubscribeLocalEvent<LateJoinOutpostComponent, ComponentShutdown>(OnOutpostShutdown);
         Subs.CVar(_configurationManager, CCVars.GameDisallowLateJoins, _ => UpdateJobsAvailable(), true);
     }
 
@@ -481,6 +485,8 @@ public sealed partial class StationJobsSystem : EntitySystem
 
     private TickerJobsAvailableEvent _cachedAvailableJobs = new(new(), new());
 
+    private const string DefaultStationIcon = "/Textures/_Mini/Interface/LateJoin/station.png";
+
     /// <summary>
     /// Assembles an event from the current available-to-play jobs.
     /// This is moderately expensive to construct.
@@ -494,6 +500,8 @@ public sealed partial class StationJobsSystem : EntitySystem
 
         var jobs = new Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>>();
         var stationNames = new Dictionary<NetEntity, string>();
+        var stationIcons = new Dictionary<NetEntity, string>();
+        var outpostStations = new HashSet<NetEntity>();
 
         var query = EntityQueryEnumerator<StationJobsComponent>();
 
@@ -503,8 +511,37 @@ public sealed partial class StationJobsSystem : EntitySystem
             var list = comp.JobList.ToDictionary(x => x.Key, x => x.Value);
             jobs.Add(netStation, list);
             stationNames.Add(netStation, Name(station));
+            stationIcons.Add(netStation, DefaultStationIcon);
         }
-        return new TickerJobsAvailableEvent(stationNames, jobs);
+
+        // Outposts are listed as separate late-join pseudo-stations keyed by their grid.
+        var outpostQuery = EntityQueryEnumerator<LateJoinOutpostComponent, StationMemberComponent>();
+        while (outpostQuery.MoveNext(out var outpostUid, out var outpost, out var member))
+        {
+            if (TerminatingOrDeleted(outpostUid) || member.Station == EntityUid.Invalid)
+                continue;
+
+            if (!TryComp<StationJobsComponent>(member.Station, out var owningJobs))
+                continue;
+
+            var outpostJobs = new Dictionary<ProtoId<JobPrototype>, int?>();
+            foreach (var job in outpost.Jobs)
+            {
+                if (TryGetJobSlot(member.Station, job.Id, out var slots, owningJobs))
+                    outpostJobs[job] = slots;
+            }
+
+            if (outpostJobs.Count == 0)
+                continue;
+
+            var netOutpost = GetNetEntity(outpostUid);
+            jobs.Add(netOutpost, outpostJobs);
+            stationNames.Add(netOutpost, Loc.GetString(outpost.Name));
+            stationIcons.Add(netOutpost, outpost.Icon?.ToString() ?? DefaultStationIcon);
+            outpostStations.Add(netOutpost);
+        }
+
+        return new TickerJobsAvailableEvent(stationNames, jobs, stationIcons, outpostStations);
     }
 
     /// <summary>
@@ -521,6 +558,16 @@ public sealed partial class StationJobsSystem : EntitySystem
     }
 
     private void OnStationRenamed(EntityUid uid, StationJobsComponent component, StationRenamedEvent args)
+    {
+        UpdateJobsAvailable();
+    }
+
+    private void OnOutpostChanged(Entity<LateJoinOutpostComponent> ent, ref ComponentStartup args)
+    {
+        UpdateJobsAvailable();
+    }
+
+    private void OnOutpostShutdown(Entity<LateJoinOutpostComponent> ent, ref ComponentShutdown args)
     {
         UpdateJobsAvailable();
     }

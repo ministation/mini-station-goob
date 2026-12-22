@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/25/2026 13:42:56
-  entityCount: 27964
+  entityCount: 27965
 maps:
 - 1
 grids:
@@ -148519,6 +148519,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -26.5,-9.5
+- proto: SpawnPointWardenHelper
+  entities:
+  - uid: 27984
+    components:
+    - type: Transform
+      parent: 2
+      pos: -26.5,-9.5
 - proto: SpawnVehicleJanicart
   entities:
   - uid: 171
@@ -181771,4 +181778,12 @@ entities:
     - type: Transform
       parent: 2
       pos: -5.5,-55.5
+
+- proto: ComputerSalvageExpedition
+  entities:
+  - uid: 27983
+    components:
+    - type: Transform
+      parent: 2
+      pos: -110.5,21.5
 ...

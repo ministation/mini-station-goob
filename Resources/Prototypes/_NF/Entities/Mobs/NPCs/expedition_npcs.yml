@@ -1,0 +1,482 @@
+# Adapted Frontier expedition NPCs: punks, mercenaries, explorers and syndicate crews.
+# Humanoid AI and equipment are mapped to existing BaseMobHuman gear and weapons.
+
+# region Punks
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobPunkGangerMeleeT1
+  name: punk ganger
+  components:
+  - type: Loadout
+    prototypes: [ NFPunkMeleeT1Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobPunkGangerMeleeT2
+  name: punk ganger
+  components:
+  - type: Loadout
+    prototypes: [ NFPunkMeleeT2Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobPunkGangerMeleeT3
+  name: punk ganger
+  components:
+  - type: Loadout
+    prototypes: [ NFPunkMeleeT3Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobPunkGangerPistol
+  name: punk ganger
+  components:
+  - type: Loadout
+    prototypes: [ NFPunkPistolGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobPunkGangerSmg
+  name: punk ganger
+  components:
+  - type: Loadout
+    prototypes: [ NFPunkSmgGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobPunkGangerShotgun
+  name: punk ganger
+  components:
+  - type: Loadout
+    prototypes: [ NFPunkShotgunGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobPunkGangerLeader
+  name: punk gang leader
+  components:
+  - type: Loadout
+    prototypes: [ NFPunkLeaderGear ]
+
+# region Mercenaries
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenarySoldierKnife
+  name: mercenary soldier
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryKnifeGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenarySoldierPistol
+  name: mercenary soldier
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryPistolGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenarySoldierNovalite
+  name: mercenary specialist
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryNovaliteGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenaryBreacherMachete
+  name: mercenary breacher
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryMacheteGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenarySoldierRevolver
+  name: mercenary soldier
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryRevolverGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenaryBreacherShotgun
+  name: mercenary breacher
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryShotgunGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenarySpecialistMedic
+  name: mercenary medic
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryMedicGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenarySpecialistAssault
+  name: mercenary assault specialist
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryAssaultGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobMercenaryCaptain
+  name: mercenary captain
+  components:
+  - type: Loadout
+    prototypes: [ NFMercenaryCaptainGear ]
+
+# region Explorers
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobExplorerMeleeT1
+  name: explorer
+  components:
+  - type: Loadout
+    prototypes: [ NFExplorerMeleeT1Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobExplorerRangedT1
+  name: explorer
+  components:
+  - type: Loadout
+    prototypes: [ NFExplorerRangedT1Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobExplorerMeleeT2
+  name: explorer
+  components:
+  - type: Loadout
+    prototypes: [ NFExplorerMeleeT2Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobExplorerRangedT2
+  name: explorer
+  components:
+  - type: Loadout
+    prototypes: [ NFExplorerRangedT2Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobExplorerMeleeT3
+  name: explorer
+  components:
+  - type: Loadout
+    prototypes: [ NFExplorerMeleeT3Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobExplorerRangedT3
+  name: explorer
+  components:
+  - type: Loadout
+    prototypes: [ NFExplorerRangedT3Gear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobExplorerHauler
+  name: explorer hauler
+  components:
+  - type: Loadout
+    prototypes: [ NFExplorerHaulerGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobExplorerBoss
+  name: explorer boss
+  components:
+  - type: Loadout
+    prototypes: [ NFExplorerBossGear ]
+
+# region Syndicate
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobSyndicateNavalDeckhand
+  name: syndicate naval deckhand
+  components:
+  - type: Loadout
+    prototypes: [ SyndicateFootsoldierGearRuin ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobSyndicateNavalEngineer
+  name: syndicate naval engineer
+  components:
+  - type: Loadout
+    prototypes: [ SyndicateFootsoldierGearRuin ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobSyndicateNavalSaboteur
+  name: syndicate naval saboteur
+  components:
+  - type: Loadout
+    prototypes: [ SyndicateFootsoldierGearRuin ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobSyndicateNavalMedic
+  name: syndicate naval medic
+  components:
+  - type: Loadout
+    prototypes: [ SyndicateFootsoldierGearRuin ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobSyndicateNavalOperator
+  name: syndicate naval operator
+  components:
+  - type: Loadout
+    prototypes: [ SyndicateFootsoldierGearRuin ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobSyndicateNavalCaptain
+  name: syndicate naval captain
+  components:
+  - type: Loadout
+    prototypes: [ SyndicateFootsoldierGear ]
+
+- type: entity
+  parent: NFBaseHumanoidHostile
+  id: MobSyndicateNavalCommanderA
+  name: syndicate naval commander
+  components:
+  - type: Loadout
+    prototypes: [ SyndicateFootsoldierGear ]
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHellspawn, NFMobAtmos ]
+  id: MobSyndicateNavalHorror
+  name: naval horror
+  description: An unstoppable force of carnage let loose by the Syndicate.
+
+# region Rogue silicons (existing hivebot prototypes)
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHivebot ]
+  id: MobRogueSiliconScrap
+  name: scrap drone
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHivebotRanged ]
+  id: MobRogueSiliconHerder
+  name: herder drone
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHivebot ]
+  id: MobRogueSiliconHunter
+  name: hunter drone
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHivebotRanged ]
+  id: MobRogueSiliconCatcher
+  name: catcher drone
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHivebotRanged ]
+  id: MobRogueSiliconTesla
+  name: tesla drone
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHivebot ]
+  id: MobRogueSiliconScrapFlayer
+  name: scrap flayer
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHivebotStrong ]
+  id: MobRogueSiliconBoss
+  name: rogue AI core
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 16
+        Structural: 30
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobHivebotStrong ]
+  id: MobRogueSiliconGuardian
+  name: rogue guardian
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      140: Dead
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 12
+        Structural: 25
+
+# region Blood cultists (eldritch ghoul and space tick proxies)
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobGhoulStalker, NFMobAtmos ]
+  id: MobBloodCultistMelee
+  name: blood cultist
+  components:
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobGhoulProphet, NFMobAtmos ]
+  id: MobBloodCultistProphet
+  name: blood cultist prophet
+  components:
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobGhoulRustWalker, NFMobAtmos ]
+  id: MobBloodCultistRustWalker
+  name: blood cultist caster
+  components:
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobTick ]
+  id: MobBloodCultLeech
+  name: blood leech
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      20: Dead
+
+- type: entity
+  parent: NFHostileSimpleBase
+  id: MobBloodCultistAscended
+  name: ascended cultist
+  description: A cultist who gave themselves fully to the blood. It is no longer entirely human.
+  suffix: AI, Hostile, Boss
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Demons/hellspawn.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: alive
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: alive
+      Dead:
+        Base: dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      320: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      200: 0.7
+      270: 0.5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 4.2
+  - type: MeleeWeapon
+    attackRate: 1
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcClaw
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    damage:
+      types:
+        Slash: 18
+        Structural: 50
+  - type: Reflect
+    reflectProb: 0.3
+    reflects:
+    - Energy
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 4
+
+- type: entity
+  parent: WeaponTurretLaserHostile
+  id: BloodCultTurret
+  name: blood cult turret
+  suffix: Hostile
+
+# region Flesh horror boss
+- type: entity
+  parent: NFHostileSimpleBase
+  id: MobHorrorExpeditions
+  name: aberrant flesh horror
+  description: A towering mass of aberrant flesh. It hungers.
+  suffix: AI, Hostile, Boss
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Demons/abomination.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: abomination
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: abomination
+      Dead:
+        Base: dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      360: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      220: 0.7
+      300: 0.5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 3
+  - type: MeleeWeapon
+    attackRate: 1
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcClaw
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    damage:
+      types:
+        Slash: 18
+        Blunt: 10
+        Structural: 45
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    damageCap: 500
+    damage:
+      groups:
+        Brute: -0.5
+        Burn: -0.5
+        Airloss: -1
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 5

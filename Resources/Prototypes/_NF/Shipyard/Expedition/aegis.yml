@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station expedition vessels.
+
+- type: vessel
+  id: Aegis
+  parent: BaseVessel
+  name: shipyard-vessel-aegis-name
+  description: shipyard-vessel-aegis-desc
+  price: 52500
+  category: Medium
+  group: Expedition
+  shuttlePath: /Maps/_NF/Shuttles/Expedition/aegis.yml
+  class:
+  - Expedition
+  - Civilian
+  engine:
+  - AME

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Interaction;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
@@ -30,13 +31,27 @@ public sealed partial class SharedJanitorCallButtonSystem : EntitySystem
         if (!TryComp<SlimPoweredLightComponent>(ent.Owner, out var light))
             return;
 
+        Toggle(ent, light);
+        args.Handled = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnSignalReceived(Entity<JanitorCallButtonComponent> ent, ref SignalReceivedEvent args)
+    {
+        if (args.Port != "Toggle" || !TryComp<SlimPoweredLightComponent>(ent.Owner, out var light))
+            return;
+
+        Toggle(ent, light);
+    }
+
+    private void Toggle(Entity<JanitorCallButtonComponent> ent, SlimPoweredLightComponent light)
+    {
         var enabled = !light.Enabled;
 
         _light.SetEnabled((ent.Owner, light), enabled);
         SetEnabled(ent, enabled);
 
         RaiseLocalEvent(ent.Owner, new JanitorCallButtonPressedEvent());
-        args.Handled = true;
     }
 
     private void SetEnabled(Entity<JanitorCallButtonComponent> ent, bool enabled)

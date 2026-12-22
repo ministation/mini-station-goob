@@ -28,7 +28,7 @@ entities:
   - uid: 2
     components:
     - type: MetaData
-      name: PTS
+      name: НК «Личный транспорт»
     - type: Transform
       pos: -0.47916666,-0.5364844
       parent: invalid

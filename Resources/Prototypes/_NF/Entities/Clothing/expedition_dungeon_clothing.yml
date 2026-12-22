@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Blood cult clothing used as dungeon loot in Frontier expedition maps.
+
+- type: entity
+  id: ClothingOuterCoatBloodCultRobes
+  name: cult robes
+  parent:
+  - ClothingOuterStorageToggleableBase
+  - ClothingOuterArmorBasic
+  description: There's no cult without classic red/crimson cult robes with bulletproof vests.
+  suffix: Frontier
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/OuterClothing/Coats/cult_robes.rsi
+  - type: Clothing
+    sprite: _NF/Clothing/OuterClothing/Coats/cult_robes.rsi
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHatHoodCulthood
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingNeckAmuletBloodCult
+  name: ascended cultist amulet
+  description: "Every time you gaze upon it, you feel as if it is gazing back at you."
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/Neck/Misc/ascended_cultist_amulet.rsi
+  - type: Clothing
+    sprite: _NF/Clothing/Neck/Misc/ascended_cultist_amulet.rsi
+  - type: Tag
+    tags:
+    - ObjectOfSpiritualSignificance

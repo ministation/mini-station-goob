@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Filled wall lockers for ported Frontier Syndicate shuttles.
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallMaterialsFuelUraniumFilled
+  name: uranium fuel wall locker
+  suffix: Filled, Uranium
+  components:
+  - type: StorageFill
+    contents:
+    - id: SheetUranium

@@ -1,0 +1,331 @@
+# Scrap-pile walls for the scrap vgroid config, adapted from Frontier.
+# Frontier scrap ore (NFOreScrap) is not ported, so scrap piles yield existing ore types.
+
+- type: entity
+  id: NFWallRockScrapPile
+  parent: WallRockAndesite
+  name: scrap pile
+  description: A pile of scrap.
+  suffix: Scrap
+  components:
+  - type: Icon
+    sprite: _NF/Structures/Walls/rock.rsi
+    state: scraprock01
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreSteel
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - state: rock_scrap
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+  - type: IconSmooth
+    key: walls
+    mode: NoSprite
+  - type: SmoothEdge
+  - type: RandomSprite
+    available:
+    - scraprock_variant:
+        scraprock01: ""
+        scraprock02: ""
+        scraprock03: ""
+        scraprock04: ""
+        scraprock05: ""
+        scraprock06: ""
+        scraprock07: ""
+
+- type: entity
+  id: NFWallRockScrapPileCoal
+  parent: NFWallRockScrapPile
+  description: An ore vein with coal.
+  suffix: Coal
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreCoal
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_coal
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileGold
+  parent: NFWallRockScrapPile
+  description: An ore vein with gold.
+  suffix: Gold
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreGold
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_gold
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileDiamond
+  parent: NFWallRockScrapPile
+  description: An ore vein with diamond.
+  suffix: Diamond
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreDiamond
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_diamond
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPilePlasma
+  parent: NFWallRockScrapPile
+  description: An ore vein with plasma.
+  suffix: Plasma
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OrePlasma
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_phoron
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileQuartz
+  parent: NFWallRockScrapPile
+  description: An ore vein with quartz.
+  suffix: Quartz
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreSpaceQuartz
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_quartz
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileSilver
+  parent: NFWallRockScrapPile
+  description: An ore vein with silver.
+  suffix: Silver
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreSilver
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_silver
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileIron
+  parent: NFWallRockScrapPile
+  description: An ore vein with iron.
+  suffix: Iron
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreSteel
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_tin
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileUranium
+  parent: NFWallRockScrapPile
+  description: An ore vein with uranium.
+  suffix: Uranium
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreUranium
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_uranium
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileSalt
+  parent: NFWallRockScrapPile
+  description: An ore vein with salt.
+  suffix: Salt
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreSalt
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_salt
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileArtifactFragment
+  parent: NFWallRockScrapPile
+  description: An ore vein with artifact fragment.
+  suffix: Artifact Fragment
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreArtifactFragment
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_artifact_fragment
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+
+- type: entity
+  id: NFWallRockScrapPileBluespace
+  parent: NFWallRockScrapPile
+  description: An ore vein with bluespace.
+  suffix: Bluespace
+  components:
+  - type: OreVein
+    oreChance: 1.0
+    currentOre: OreBSCrystal
+  - type: Sprite
+    sprite: _NF/Structures/Walls/rock.rsi
+    layers:
+    - state: scraprock01
+      map: [ "scraprock_variant" ]
+    - map: [ "enum.EdgeLayer.South" ]
+      state: scraprock_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: scraprock_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: scraprock_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: scraprock_west
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_bluespace_crystal
+      map: [ "enum.MiningScannerVisualLayers.Overlay" ]

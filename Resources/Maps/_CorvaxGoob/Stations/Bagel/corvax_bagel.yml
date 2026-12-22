@@ -146688,6 +146688,13 @@ entities:
     - type: Transform
       pos: -26.5,-9.5
       parent: 2
+- proto: SpawnPointWardenHelper
+  entities:
+  - uid: 27978
+    components:
+    - type: Transform
+      pos: -26.5,-9.5
+      parent: 2
 - proto: SpawnVehicleJanicart
   entities:
   - uid: 171

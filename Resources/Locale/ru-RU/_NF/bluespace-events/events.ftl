@@ -5,3 +5,5 @@ station-event-bluespace-vault-end-announcement = Бронированный се
 
 station-event-bluespace-name-SyndicateWeaponsCache = Тайник с оружием Синдиката
 station-event-bluespace-name-SecureNTVault = Защищённый сейф НаноТрейзен
+station-event-bluespace-dungeon-start-announcement = Обнаружены сигнатуры крупного объекта, входящего в сектор. Проведите разведку с осторожностью: НаноТрейзен не несёт ответственности за ущерб и потери.
+station-event-bluespace-dungeon-end-announcement = Обнаружена критическая нестабильность блюспейса: чужеродный объект покинул сектор.

@@ -107,8 +107,7 @@ internal static class RoundIntroTheme
         Color.FromHex("#22B2FF"),
         Color.FromHex("#38CCFF"),
         Color.FromHex("#38CCFF"),
-        Color.FromHex("#1594E6"),
-        TitleLocKey: "mini-round-intro-crew");
+        Color.FromHex("#1594E6"));
 
     /// <summary>
     ///     Used by the round end screen, colored like the opening crawl that follows it.

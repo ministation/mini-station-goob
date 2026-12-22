@@ -6,6 +6,7 @@ using Content.Shared.Cargo.Components;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared._Mini.Payroll;
+using Content.Shared._NF.Shipyard.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
@@ -92,8 +93,8 @@ public sealed partial class PayrollSystem
                 return;
             }
 
-            // The bank is player-bound: any live body holding or wearing a PDA with the bank program can use it.
-            if (session.AttachedEntity is not { } mob || !HasBankPda(session, mob, msg.Pda))
+            // The bank is player-bound: any live body holding a bank PDA or operating a nearby ATM can use it.
+            if (session.AttachedEntity is not { } mob || !HasBankAccess(session, mob, msg.Pda))
             {
                 Deny("payroll-denied");
                 return;
@@ -136,7 +137,7 @@ public sealed partial class PayrollSystem
             }
 
             var balance = await _db.ChangePayrollBalance(user.UserId, false, 0);
-            if (balance == null || !HasBankPda(session, mob, msg.Pda))
+            if (balance == null || !HasBankAccess(session, mob, msg.Pda))
             {
                 Deny("payroll-denied");
                 return;
@@ -286,7 +287,20 @@ public sealed partial class PayrollSystem
         return false;
     }
 
-    public async void TryPurchase(EntityUid actor, int credits, Func<bool> deliver)
+    internal bool CanUseShipyard(EntityUid actor, EntityUid console, out Guid owner)
+    {
+        owner = default;
+        if (!TryComp<ActorComponent>(actor, out var player))
+            return false;
+
+        var session = player.PlayerSession;
+        owner = session.UserId.UserId;
+        var telecrystals = TryComp<ShipyardConsoleComponent>(console, out var consoleComp) && consoleComp.Telecrystals;
+        return Controls(session, actor) && (!BankIsTaipan(actor, session.UserId) || telecrystals) &&
+               _blocker.CanInteract(actor, console) && _interaction.InRangeUnobstructed(actor, console);
+    }
+
+    public async void TryPurchase(EntityUid actor, int credits, Func<bool> deliver, bool telecrystals = false)
     {
         if (credits <= 0 || !TryComp<ActorComponent>(actor, out var component))
             return;
@@ -294,13 +308,13 @@ public sealed partial class PayrollSystem
         var session = component.PlayerSession;
         try
         {
-            var error = await Spend(session, actor, false, credits, deliver);
+            var error = await Spend(session, actor, telecrystals, credits, deliver);
             if (error.Length != 0 && session.AttachedEntity == actor)
                 _popup.PopupEntity(error, actor, actor);
         }
         catch (Exception ex)
         {
-            Log.Error($"Vending purchase failed for {session.UserId}: {ex}");
+            Log.Error($"Credit purchase failed for {session.UserId}: {ex}");
             if (session.AttachedEntity == actor)
                 _popup.PopupEntity(Loc.GetString("payroll-unavailable"), actor, actor);
         }

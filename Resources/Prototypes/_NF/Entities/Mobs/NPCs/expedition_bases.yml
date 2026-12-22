@@ -1,0 +1,169 @@
+# Shared bases for adapted Frontier expedition hostiles.
+# Frontier's mob_hostile_base.yml depends on upstream/NF AI prototypes that are not ported;
+# these bases reuse the existing SimpleSpaceMobBase and BaseMobHuman prototypes.
+
+- type: entity
+  abstract: true
+  id: NFMobAtmos
+  components:
+  - type: Temperature
+    currentTemperature: 310.15
+    specificHeat: 42
+  - type: TemperatureDamage
+    heatDamageThreshold: 2000
+    coldDamageThreshold: -250
+    coldDamage:
+      types:
+        Cold: 0.1
+    heatDamage:
+      types:
+        Heat: 1.5
+  - type: ThermalRegulator
+    metabolismHeat: 800
+    radiatedHeat: 100
+    implicitHeatRegulation: 500
+    sweatHeatRegulation: 2000
+    shiveringHeatRegulation: 2000
+    normalBodyTemperature: 310.15
+    thermalRegulationTemperatureThreshold: 2
+  - type: MovedByPressure
+  - type: Insulated
+  - type: PressureProtection
+    highPressureMultiplier: 0.02
+    lowPressureMultiplier: 1000
+
+- type: entity
+  abstract: true
+  id: NFBaseMobRestrictions
+  components:
+  - type: NFSalvageMobRestrictions
+    addComponentsOnDeath:
+    - type: Unrevivable
+
+- type: entity
+  abstract: true
+  id: NFMobBossRestrictions
+  components:
+  - type: NFSalvageMobRestrictions
+    addComponentsOnDeath:
+    - type: Unrevivable
+    addComponentsLeaveGrid:
+    - type: PassiveDamage
+      allowedStates:
+      - Alive
+      damage:
+        types:
+          Cellular: 0.4
+    - type: Pacified
+    removeComponentsReturnGrid:
+    - type: PassiveDamage
+    - type: Pacified
+
+- type: entity
+  abstract: true
+  id: NFHostileSimpleBase
+  parent: [ NFBaseMobRestrictions, SimpleSpaceMobBase, MobCombat ]
+  components:
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+    blackboard:
+      NavClimb: !type:Bool
+        true
+      NavInteract: !type:Bool
+        true
+      NavPry: !type:Bool
+        true
+      NavSmash: !type:Bool
+        true
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: Temperature
+    currentTemperature: 310.15
+    specificHeat: 42
+  - type: TemperatureDamage
+    heatDamageThreshold: 2000
+    coldDamageThreshold: -250
+    coldDamage:
+      types:
+        Cold: 0.1
+    heatDamage:
+      types:
+        Heat: 1.5
+  - type: ThermalRegulator
+    metabolismHeat: 800
+    radiatedHeat: 100
+    implicitHeatRegulation: 500
+    sweatHeatRegulation: 2000
+    shiveringHeatRegulation: 2000
+    normalBodyTemperature: 310.15
+    thermalRegulationTemperatureThreshold: 2
+  - type: MovedByPressure
+  - type: Insulated
+  - type: PressureProtection
+    highPressureMultiplier: 0.02
+    lowPressureMultiplier: 1000
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 3.5
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      40: Dead
+  - type: Stamina
+    baseCritThreshold: 50
+    animationThreshold: 25
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 1
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 100
+  - type: CombatMode
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 6
+  - type: ReplacementAccent
+    accent: genericAggressive
+
+# Humanoid hostile base reused by punks, mercenaries, explorers and syndicate crews.
+- type: entity
+  abstract: true
+  id: NFBaseHumanoidHostile
+  parent: [ BaseMobHuman, NFBaseMobRestrictions, NFMobAtmos ]
+  components:
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: HTN
+    rootTask:
+      task: SimpleHumanoidHostileCompound
+  - type: InputMover
+  - type: MobMover
+  - type: RandomHumanoidAppearance
+    randomizeName: true
+  - type: Respirator
+    updateInterval: 99999
+    suffocationThreshold: -100
+    damage:
+      types: {}
+    damageRecovery:
+      types: {}
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      80: Critical
+      120: Dead

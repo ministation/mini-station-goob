@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 05/10/2025 18:05:18
-  entityCount: 2527
+  entityCount: 2528
 maps:
 - 1
 grids:
@@ -14107,6 +14107,13 @@ entities:
     - type: Transform
       pos: 17.5,-3.5
       parent: 2
+- proto: SpawnPointWardenHelper
+  entities:
+  - uid: 2532
+    components:
+    - type: Transform
+      pos: 15.5,-3.5
+      parent: 2
 - proto: SpawnPointStationEngineer
   entities:
   - uid: 2001
@@ -17031,4 +17038,12 @@ entities:
     - type: Transform
       parent: 2
       pos: 12.5,17.5
+
+- proto: ComputerSalvageExpedition
+  entities:
+  - uid: 2531
+    components:
+    - type: Transform
+      parent: 2
+      pos: 12.5,5.5
 ...

@@ -9,7 +9,10 @@
   name: pilot suit wallstorage unit
   suffix: Pilot
   components:
+  - type: Transform
+    noRot: false
   - type: Sprite
+    noRot: false
     sprite: _NF/Structures/Storage/suit_storage_wall.rsi
     layers:
     - state: generic

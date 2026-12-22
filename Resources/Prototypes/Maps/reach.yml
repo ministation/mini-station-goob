@@ -24,7 +24,8 @@
             Captain: [ 1, 1 ]
             HeadOfSecurity: [ 1, 1 ]
             SecurityOfficer: [ 1, 2 ]
-            Pilot: [ 3, 4 ]
+            WardenHelper: [ 1, 1 ]
+            Pilot: [ 5, 5 ]
             CargoTechnician: [ 1, 1 ]
             SalvageSpecialist: [ 1, 2 ]
             Bartender: [ 1, 1 ]
@@ -38,7 +39,7 @@
             AtmosphericTechnician: [ 1, 1 ]
             StationEngineer: [ 1, 2 ]
             Scientist: [ 1, 1 ]
-            Passenger: [ 3, 3 ]
+            Passenger: [ -1, -1 ]
 
         # Goobstation blob-config-start LOW
         - type: StationBlobConfig

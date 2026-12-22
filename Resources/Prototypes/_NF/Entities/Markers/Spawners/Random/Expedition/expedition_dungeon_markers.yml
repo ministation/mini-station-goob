@@ -1,0 +1,297 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Shared Frontier dungeon markers and spawners adapted to this repository.
+
+- type: entity
+  abstract: true
+  parent: MarkerBase
+  id: MarkerBasePlaceFree
+
+- type: entity
+  parent: WarpPoint
+  id: WarpPointDungeon
+  suffix: Dungeon
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: MarkerBase
+  id: NFRandomBook
+  name: random book spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/books.rsi
+      state: book_icon
+  - type: RandomSpawner
+    prototypes:
+    - BookRandomStory
+    chance: 1.0
+    offset: 0.0
+
+- type: entity
+  name: asteroid rock elemental spawner
+  id: NFAsteroidRockElementalSpawner
+  parent: MarkerBase
+  suffix: 45
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Elemental/orecrab.rsi
+      state: uranium_crab
+  - type: RandomSpawner
+    prototypes:
+    - AsteroidRockCoalCrab
+    - AsteroidRockGoldCrab
+    - AsteroidRockQuartzCrab
+    - AsteroidRockSilverCrab
+    - AsteroidRockTinCrab
+    - AsteroidRockUraniumCrab
+    - AsteroidRockBananiumCrab
+    chance: 0.45
+    offset: 0.5
+
+- type: entityTable
+  id: NFTableRandomConcealedMine
+  table: !type:GroupSelector
+    children:
+    - id: LandMineKick
+      weight: 0.4
+    - id: LandMineExplosive
+      weight: 0.3
+    - id: LandMineModular
+      weight: 0.3
+
+- type: entity
+  name: random mine spawner
+  id: NFConcealedMineSpawner
+  parent: MarkerBasePlaceFree
+  suffix: Frontier
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: NFTableRandomConcealedMine
+      prob: 1.00
+
+# Supercompacted mineral spawners from the Frontier supercompacted dungeon theme.
+# Adapted to the repository's rock wall families instead of the Frontier NFWall supercompacted walls.
+
+- type: entityTable
+  id: NFRockMineralHardRichTable
+  table: !type:GroupSelector
+    children:
+    - id: WallCobblebrick
+      weight: 0.3
+    - id: WallRockArtifactFragment
+      weight: 0.1
+    - id: WallRockDiamond
+      weight: 0.6
+
+- type: entity
+  id: NFRockMineralHardRich
+  parent: MarkerBase
+  suffix: Hard, Rich
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Structures/Walls/cobblebrick.rsi
+      state: full
+    - state: green
+    - sprite: Objects/Materials/materials.rsi
+      state: diamond
+    - sprite: Objects/Tools/handdrilldiamond.rsi
+      state: handdrill
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: NFRockMineralHardRichTable
+
+- type: entityTable
+  id: NFBasaltMineralHardRichTable
+  table: !type:GroupSelector
+    children:
+    - id: WallBasaltCobblebrick
+      weight: 0.3
+    - id: WallRockBasaltArtifactFragment
+      weight: 0.25
+    - id: WallRockBasaltDiamond
+      weight: 0.45
+
+- type: entity
+  id: NFBasaltMineralHardRich
+  parent: MarkerBase
+  suffix: Hard, Rich
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Structures/Walls/cobblebrick_basalt.rsi
+      state: full
+    - state: green
+    - sprite: Objects/Materials/materials.rsi
+      state: diamond
+    - sprite: Objects/Tools/handdrilldiamond.rsi
+      state: handdrill
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: NFBasaltMineralHardRichTable
+
+- type: entityTable
+  id: NFChromiteMineralHardRichTable
+  table: !type:GroupSelector
+    children:
+    - id: WallChromiteCobblebrick
+      weight: 0.3
+    - id: WallRockChromiteArtifactFragment
+      weight: 0.25
+    - id: WallRockChromiteDiamond
+      weight: 0.45
+
+- type: entity
+  id: NFChromiteMineralHardRich
+  parent: MarkerBase
+  suffix: Hard, Rich
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Structures/Walls/cobblebrick_chromite.rsi
+      state: full
+    - state: green
+    - sprite: Objects/Materials/materials.rsi
+      state: diamond
+    - sprite: Objects/Tools/handdrilldiamond.rsi
+      state: handdrill
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: NFChromiteMineralHardRichTable
+
+- type: entityTable
+  id: NFAndesiteMineralHardRichTable
+  table: !type:GroupSelector
+    children:
+    - id: WallAndesiteCobblebrick
+      weight: 0.3
+    - id: WallRockAndesiteArtifactFragment
+      weight: 0.1
+    - id: WallRockAndesiteDiamond
+      weight: 0.6
+
+- type: entity
+  id: NFAndesiteMineralHardRich
+  parent: MarkerBase
+  suffix: Hard, Rich
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Structures/Walls/cobblebrick_andesite.rsi
+      state: full
+    - state: green
+    - sprite: Objects/Materials/materials.rsi
+      state: diamond
+    - sprite: Objects/Tools/handdrilldiamond.rsi
+      state: handdrill
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: NFAndesiteMineralHardRichTable
+
+- type: entityTable
+  id: NFIceMineralHardRichTable
+  table: !type:GroupSelector
+    children:
+    - id: WallIce
+      weight: 0.3
+    - id: WallRockSnowArtifactFragment
+      weight: 0.5
+    - id: WallRockSnowDiamond
+      weight: 0.2
+
+- type: entity
+  id: NFIceMineralHardRich
+  parent: MarkerBase
+  suffix: Hard, Rich
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Structures/Walls/ice.rsi
+      state: full
+    - state: green
+    - sprite: Objects/Materials/materials.rsi
+      state: diamond
+    - sprite: Objects/Tools/handdrilldiamond.rsi
+      state: handdrill
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: NFIceMineralHardRichTable
+
+- type: entityTable
+  id: NFSandMineralHardRichTable
+  table: !type:GroupSelector
+    children:
+    - id: WallSandstone
+      weight: 0.3
+    - id: WallRockSandArtifactFragment
+      weight: 0.3
+    - id: WallRockSandDiamond
+      weight: 0.4
+
+- type: entity
+  id: NFSandMineralHardRich
+  parent: MarkerBase
+  suffix: Hard, Rich
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Structures/Walls/sandstone.rsi
+      state: full
+    - state: green
+    - sprite: Objects/Materials/materials.rsi
+      state: diamond
+    - sprite: Objects/Tools/handdrilldiamond.rsi
+      state: handdrill
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: NFSandMineralHardRichTable
+
+- type: entityTable
+  id: NFAsteroidMineralHardRichTable
+  table: !type:GroupSelector
+    children:
+    - id: WallNecropolis
+      weight: 0.4
+    - id: WallRockBasaltArtifactFragment
+      weight: 0.3
+    - id: WallRockBasaltDiamond
+      weight: 0.3
+
+- type: entity
+  id: NFAsteroidMineralHardRich
+  parent: MarkerBase
+  suffix: Hard, Rich
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Structures/Walls/necropolis.rsi
+      state: full
+    - state: green
+    - sprite: Objects/Materials/materials.rsi
+      state: diamond
+    - sprite: Objects/Tools/handdrilldiamond.rsi
+      state: handdrill
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: NFAsteroidMineralHardRichTable

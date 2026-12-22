@@ -22,6 +22,7 @@ payroll-balance-title = Balance
 payroll-bank-shift-rate = Crew multiplier: { $rate }%
 payroll-bank-station-badge = Station bank
 payroll-bank-taipan-badge = TC bank
+payroll-bank-atm-title = Bank ATM
 
 payroll-withdraw-credits = Withdraw credits
 payroll-withdraw-telecrystals = Withdraw TC

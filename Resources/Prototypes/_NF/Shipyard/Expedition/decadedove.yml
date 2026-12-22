@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station expedition vessels.
+
+- type: vessel
+  id: DecadeDove
+  parent: BaseVessel
+  name: shipyard-vessel-decadedove-name
+  description: shipyard-vessel-decadedove-desc
+  price: 58000
+  category: Medium
+  group: Expedition
+  shuttlePath: /Maps/_NF/Shuttles/Expedition/decadedove.yml
+  class:
+  - Expedition
+  engine:
+  - AME

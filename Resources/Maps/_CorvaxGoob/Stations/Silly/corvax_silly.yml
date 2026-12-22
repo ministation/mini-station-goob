@@ -46885,6 +46885,13 @@ entities:
     - type: Transform
       pos: -7.5,12.5
       parent: 2
+- proto: SpawnPointPilot
+  entities:
+  - uid: 8886
+    components:
+    - type: Transform
+      pos: -9.5,12.5
+      parent: 2
 - proto: SpawnPointServiceWorker
   entities:
   - uid: 5076

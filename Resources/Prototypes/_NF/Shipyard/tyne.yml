@@ -3,9 +3,9 @@
 - type: vessel
   id: Tyne
   parent: BaseVessel
-  name: BB Tyne
-  description: "A small, agile lifeboat with an exterior deck and survivor cabin for search and rescue operations."
-  price: 22000
+  name: shipyard-vessel-tyne-name
+  description: shipyard-vessel-tyne-desc
+  price: 30000
   category: Small
   group: Shipyard
   shuttlePath: /Maps/_NF/Shuttles/tyne.yml
