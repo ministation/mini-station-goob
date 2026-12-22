@@ -39,17 +39,17 @@ public sealed class PayrollRulesTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(1000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfSecurity"), Is.EqualTo(750));
-            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfPersonnel"), Is.EqualTo(700));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Warden"), Is.EqualTo(500));
-            Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(400));
-            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(350));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(250));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(200));
-            Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(3000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(2000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(2600));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(2800));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfSecurity"), Is.EqualTo(2300));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfPersonnel"), Is.EqualTo(2200));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Warden"), Is.EqualTo(1800));
+            Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(1600));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(1500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(1300));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(1200));
+            Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(5000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(4000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(4600));
             Assert.That(PayrollJobGrades.GetHourlyRate("TypanCommander"), Is.Zero);
             Assert.That(PayrollJobGrades.GetHourlyRate("UnlistedEventJob"), Is.EqualTo(PayrollJobGrades.DefaultHourlyRate));
 
@@ -137,8 +137,8 @@ public sealed class PayrollRulesTest
             Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.InRange(1, PayrollExchange.MaxTelecrystals));
 
             // Station jobs have a credit rate; Taipan jobs are paid in TC and have no credit rate.
-            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(350));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(200));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(1500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(1200));
             foreach (var job in new[] { "TypanCommander", "TypanTechnician" })
             {
                 Assert.That(PayrollExchange.IsTypanJob(job), Is.True, job);

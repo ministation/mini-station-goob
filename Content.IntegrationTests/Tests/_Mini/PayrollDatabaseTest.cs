@@ -28,10 +28,10 @@ public sealed class PayrollDatabaseTest
         {
             var player = Guid.NewGuid();
 
-            AssertBalance(await db.ChangePayrollBalance(player, false, 0), 100, 0);
-            AssertBalance(await db.ChangePayrollBalance(player, true, 0), 100, 0);
+            AssertBalance(await db.ChangePayrollBalance(player, false, 0), 4000, 0);
+            AssertBalance(await db.ChangePayrollBalance(player, true, 0), 4000, 0);
 
-            AssertBalance(await db.ChangePayrollBalance(player, false, -40), 60, 0);
+            AssertBalance(await db.ChangePayrollBalance(player, false, -3940), 60, 0);
             AssertBalance(await db.ChangePayrollBalance(player, true, 5), 60, 5);
             Assert.That(await db.ChangePayrollBalance(player, false, -61), Is.Null);
             AssertBalance(await db.ChangePayrollBalance(player, false, 0), 60, 5);
@@ -65,18 +65,18 @@ public sealed class PayrollDatabaseTest
         try
         {
             var employee = Guid.NewGuid();
-            AssertBalance(await db.ChangePayrollBalance(employee, false, 50, 10), 150, 0);
+            AssertBalance(await db.ChangePayrollBalance(employee, false, 50, 10), 4050, 0);
             Assert.That(await db.ChangePayrollBalance(employee, false, 50, 10), Is.Null);
             Assert.That(await db.ChangePayrollBalance(employee, false, 50, 9), Is.Null);
-            AssertBalance(await db.ChangePayrollBalance(employee, false, 0), 150, 0);
-            AssertBalance(await db.ChangePayrollBalance(employee, false, 50, 11), 200, 0);
+            AssertBalance(await db.ChangePayrollBalance(employee, false, 0), 4050, 0);
+            AssertBalance(await db.ChangePayrollBalance(employee, false, 50, 11), 4100, 0);
             Assert.That(await db.ChangePayrollBalance(employee, false, 50, 10), Is.Null);
 
             var taipan = Guid.NewGuid();
-            AssertBalance(await db.ChangePayrollBalance(taipan, true, 2, 7), 100, 2);
+            AssertBalance(await db.ChangePayrollBalance(taipan, true, 2, 7), 4000, 2);
             Assert.That(await db.ChangePayrollBalance(taipan, true, 2, 7), Is.Null);
             Assert.That(await db.ChangePayrollBalance(taipan, true, 2, 6), Is.Null);
-            AssertBalance(await db.ChangePayrollBalance(taipan, true, 2, 8), 100, 4);
+            AssertBalance(await db.ChangePayrollBalance(taipan, true, 2, 8), 4000, 4);
         }
         finally
         {
@@ -94,7 +94,7 @@ public sealed class PayrollDatabaseTest
             var player = Guid.NewGuid();
             await db.SetPlayerAntagTokenAmount(player, "balance", 7);
             await db.SetPlayerAntagTokenAmount(player, "monthly-earned", 3);
-            AssertBalance(await db.ChangePayrollBalance(player, false, 25), 125, 0);
+            AssertBalance(await db.ChangePayrollBalance(player, false, 25), 4025, 0);
 
             // AntagTokenSystem persists only its own keys and deletes rows it zeroes.
             await db.SetPlayerAntagTokenAmount(player, "balance", 9);
@@ -104,7 +104,7 @@ public sealed class PayrollDatabaseTest
             await db.SetPlayerAntagTokenAmount(player, "last-donor-bonus-claim", 0);
             await db.SetPlayerAntagTokenAmount(player, "deposit-used-role-credit", 0);
 
-            AssertBalance(await db.ChangePayrollBalance(player, false, 0), 125, 0);
+            AssertBalance(await db.ChangePayrollBalance(player, false, 0), 4025, 0);
             var tokens = await db.GetPlayerAntagTokens(player, default);
             Assert.That(tokens.Any(t => t.TokenId == "balance" && t.Amount == 9), Is.True);
             Assert.That(tokens.Any(t => t.TokenId == "monthly-earned"), Is.False);
@@ -127,14 +127,14 @@ public sealed class PayrollDatabaseTest
                 .Select(_ => db.ChangePayrollBalance(player, false, 25, 7)));
             Assert.That(payouts.Count(p => p != null), Is.EqualTo(1),
                 "a payout in the same round must be applied once");
-            AssertBalance(await db.ChangePayrollBalance(player, false, 0), 125, 0);
+            AssertBalance(await db.ChangePayrollBalance(player, false, 0), 4025, 0);
 
             var spender = Guid.NewGuid();
-            AssertBalance(await db.ChangePayrollBalance(spender, false, 0), 100, 0);
+            AssertBalance(await db.ChangePayrollBalance(spender, false, 0), 4000, 0);
             var spends = await Task.WhenAll(Enumerable.Range(0, 8)
-                .Select(_ => db.ChangePayrollBalance(spender, false, -30)));
+                .Select(_ => db.ChangePayrollBalance(spender, false, -1330)));
             Assert.That(spends.Count(p => p != null), Is.EqualTo(3),
-                "only three of eight 30-credit spends fit into 100");
+                "only three of eight 1330-credit spends fit into 4000");
             AssertBalance(await db.ChangePayrollBalance(spender, false, 0), 10, 0);
         }
         finally
@@ -156,25 +156,25 @@ public sealed class PayrollDatabaseTest
             var taipan = Guid.NewGuid();
             var bystander = Guid.NewGuid();
 
-            AssertBalance(await db.ChangePayrollBalance(station, false, 150), 250, 0);
-            AssertBalance(await db.ChangePayrollBalance(taipan, true, 3), 100, 3);
-            AssertBalance(await db.ChangePayrollBalance(bystander, false, 25), 125, 0);
+            AssertBalance(await db.ChangePayrollBalance(station, false, 150), 4150, 0);
+            AssertBalance(await db.ChangePayrollBalance(taipan, true, 3), 4000, 3);
+            AssertBalance(await db.ChangePayrollBalance(bystander, false, 25), 4025, 0);
 
             // Operations on one player's wallet leave the other players' rows untouched.
-            AssertBalance(await db.ChangePayrollBalance(station, false, -50), 200, 0);
-            AssertBalance(await db.ChangePayrollBalance(station, true, 0), 200, 0);
-            AssertBalance(await db.ChangePayrollBalance(taipan, false, 0), 100, 3);
-            AssertBalance(await db.ChangePayrollBalance(taipan, true, 0), 100, 3);
-            AssertBalance(await db.ChangePayrollBalance(bystander, false, 0), 125, 0);
+            AssertBalance(await db.ChangePayrollBalance(station, false, -50), 4100, 0);
+            AssertBalance(await db.ChangePayrollBalance(station, true, 0), 4100, 0);
+            AssertBalance(await db.ChangePayrollBalance(taipan, false, 0), 4000, 3);
+            AssertBalance(await db.ChangePayrollBalance(taipan, true, 0), 4000, 3);
+            AssertBalance(await db.ChangePayrollBalance(bystander, false, 0), 4025, 0);
 
             db.Shutdown();
             SqliteConnection.ClearAllPools();
 
             // Wallets are stored per player id and survive opening the database again.
             reopened = CreateFileDb(path).Db;
-            AssertBalance(await reopened.ChangePayrollBalance(station, false, 0), 200, 0);
-            AssertBalance(await reopened.ChangePayrollBalance(taipan, true, 0), 100, 3);
-            AssertBalance(await reopened.ChangePayrollBalance(bystander, false, 0), 125, 0);
+            AssertBalance(await reopened.ChangePayrollBalance(station, false, 0), 4100, 0);
+            AssertBalance(await reopened.ChangePayrollBalance(taipan, true, 0), 4000, 3);
+            AssertBalance(await reopened.ChangePayrollBalance(bystander, false, 0), 4025, 0);
         }
         finally
         {

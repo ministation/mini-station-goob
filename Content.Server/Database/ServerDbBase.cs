@@ -1272,7 +1272,7 @@ ON CONFLICT (player_id, token_id) DO UPDATE SET amount = EXCLUDED.amount
         private const string PayrollCreditsTokenId = "payroll:credits";
         private const string PayrollTelecrystalsTokenId = "payroll:telecrystals";
         private const string PayrollRoundTokenId = "payroll:round";
-        private const int PayrollInitialCredits = 100;
+        private const int PayrollInitialCredits = 4000;
 
         public async Task<(int Credits, int Telecrystals)?> ChangePayrollBalance(
             Guid playerId,
@@ -1288,7 +1288,7 @@ ON CONFLICT (player_id, token_id) DO UPDATE SET amount = EXCLUDED.amount
             // cannot be repeated by the next call.
             await db.DbContext.Database.ExecuteSqlAsync($"""
 INSERT INTO player_antag_token (player_id, token_id, amount)
-VALUES ({playerId}, 'payroll:credits', 100),
+VALUES ({playerId}, 'payroll:credits', {PayrollInitialCredits}),
        ({playerId}, 'payroll:telecrystals', 0)
 ON CONFLICT (player_id, token_id) DO NOTHING
 """);
