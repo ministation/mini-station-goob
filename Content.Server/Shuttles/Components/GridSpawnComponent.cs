@@ -110,10 +110,10 @@ public sealed partial class GridSpawnGroup : IGridSpawnGroup
     public List<ResPath> Paths = new();
 
     /// <inheritdoc />
-    public float MinimumDistance { get; }
+    public float MinimumDistance { get; set; }
 
     /// <inheritdoc />
-    public float MaximumDistance { get; }
+    public float MaximumDistance { get; set; } = 32f;
     public ProtoId<LocalizedDatasetPrototype>? NameDataset { get; }
     public string? NameLoc { get; set; }
     public int MinCount { get; set; } = 1;
@@ -123,4 +123,3 @@ public sealed partial class GridSpawnGroup : IGridSpawnGroup
     public bool NameGrid { get; set; } = true;
     public bool StationGrid { get; set; } = true;
 }
-

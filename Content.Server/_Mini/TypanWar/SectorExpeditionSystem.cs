@@ -16,6 +16,7 @@ using Content.Shared._Mini.TypanWar;
 using Content.Shared.Cargo.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -175,7 +176,8 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         foreach (var grid in data.Grids)
         {
             // Player shuttles stay visible to both sides; station fixtures and trade posts do not.
-            var visibleShuttle = HasComp<ShuttleComponent>(grid) && !HasComp<TradeStationComponent>(grid);
+            var hidden = TryComp<IFFComponent>(grid, out var iff) && (iff.Flags & IFFFlags.Hide) != 0;
+            var visibleShuttle = !hidden && HasComp<ShuttleComponent>(grid) && !HasComp<TradeStationComponent>(grid);
             SetSide(grid, side, hideOnRadar: !visibleShuttle);
         }
     }

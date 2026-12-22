@@ -166,7 +166,11 @@ public sealed partial class ShuttleSystem
         if (_loader.TryLoadGrid(mapId, path, out var grid))
         {
             if (HasComp<ShuttleComponent>(grid))
-                TryFTLProximity(grid.Value, targetGrid);
+            {
+                var minOffset = MathF.Max(0f, group.MinimumDistance);
+                var maxOffset = MathF.Max(group.MaximumDistance, minOffset + 1f);
+                TryFTLProximity(grid.Value, targetGrid, minOffset: minOffset, maxOffset: maxOffset, searchOffset: MathF.Min(maxOffset, 32f));
+            }
 
             if (group.NameGrid)
             {
