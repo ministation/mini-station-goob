@@ -9,7 +9,7 @@
     mode: SnapgridCenter
   components:
   - type: GasFilter
-    enabled: true
+    startOnMapInit: true
     filteredGas: Oxygen
 
 - type: entity
@@ -20,7 +20,7 @@
     mode: SnapgridCenter
   components:
   - type: GasFilter
-    enabled: true
+    startOnMapInit: true
     filteredGas: Nitrogen
 
 - type: entity

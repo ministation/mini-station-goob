@@ -154,8 +154,8 @@
   layers:
   - !type:PrefabDunGen
     roomWhitelist:
-        tags:
-        - NFMineshaft
+      tags:
+      - NFHaunted
     presets:
     - Bucket
     - Wow

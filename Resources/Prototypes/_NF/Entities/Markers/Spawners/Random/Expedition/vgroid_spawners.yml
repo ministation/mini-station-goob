@@ -453,7 +453,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: icon
+      state: icon
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombie
@@ -469,7 +469,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: icon
+      state: icon
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombie
@@ -485,7 +485,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: icon
+      state: icon
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombie
@@ -501,7 +501,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: icon
+      state: icon
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombie
@@ -517,7 +517,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: icon-fast
+      state: icon-fast
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombieFast
@@ -533,7 +533,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: icon
+      state: icon
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombie
@@ -549,7 +549,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: icon
+      state: icon
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombie
@@ -565,7 +565,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: icon
+      state: icon
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombie
@@ -596,7 +596,7 @@
     layers:
     - state: red
     - sprite: _NF/Mobs/Zombies/zombie_human.rsi
-    -   state: spawner
+      state: spawner
   - type: ConditionalSpawner
     prototypes:
     - NFMobZombie

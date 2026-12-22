@@ -27,5 +27,11 @@ namespace Content.Server.Atmos.Piping.Trinary.Components
 
         [DataField]
         public Gas? FilteredGas;
+
+        /// <summary>
+        /// Frontier - start the filter with the map.
+        /// </summary>
+        [DataField]
+        public bool StartOnMapInit { get; set; } = false;
     }
 }

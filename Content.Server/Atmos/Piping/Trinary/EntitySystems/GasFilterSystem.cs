@@ -36,6 +36,7 @@ namespace Content.Server.Atmos.Piping.Trinary.EntitySystems
             base.Initialize();
 
             SubscribeLocalEvent<GasFilterComponent, ComponentInit>(OnInit);
+            SubscribeLocalEvent<GasFilterComponent, MapInitEvent>(OnMapInit);
             SubscribeLocalEvent<GasFilterComponent, AtmosDeviceUpdateEvent>(OnFilterUpdated);
             SubscribeLocalEvent<GasFilterComponent, AtmosDeviceDisabledEvent>(OnFilterLeaveAtmosphere);
             SubscribeLocalEvent<GasFilterComponent, ActivateInWorldEvent>(OnFilterActivate);
@@ -50,6 +51,17 @@ namespace Content.Server.Atmos.Piping.Trinary.EntitySystems
         private void OnInit(EntityUid uid, GasFilterComponent filter, ComponentInit args)
         {
             UpdateAppearance(uid, filter);
+        }
+
+        private void OnMapInit(EntityUid uid, GasFilterComponent filter, MapInitEvent args)
+        {
+            if (!filter.StartOnMapInit)
+                return;
+
+            filter.Enabled = true;
+            DirtyUI(uid, filter);
+            UpdateAppearance(uid, filter);
+            _userInterfaceSystem.CloseUi(uid, GasFilterUiKey.Key);
         }
 
         private void OnFilterUpdated(EntityUid uid, GasFilterComponent filter, ref AtmosDeviceUpdateEvent args)

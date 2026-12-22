@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Collections.Generic;
 using System.Linq;
 using Content.Server.Database;
 using Content.Server.GameTicking;
@@ -50,11 +51,11 @@ public sealed class ShipyardPurchaseTest
   id: TestShipyardBrokenVessel
   parent: BaseVessel
   name: Broken Test Vessel
-  description: A vessel whose map file does not exist.
+  description: A vessel whose map path is not a file.
   price: 500
   category: Small
   group: Shipyard
-  shuttlePath: /Maps/_NF/Shuttles/does_not_exist.yml
+  shuttlePath: /Maps/_NF/Shuttles/
 
 - type: vessel
   id: TestShipyardExpeditionVessel
@@ -181,7 +182,8 @@ public sealed class ShipyardPurchaseTest
                     Assert.That(vesselProto.ShuttlePath.ToString().StartsWith("/Maps/_NF/Shuttles/Nfsd/"), Is.True, id);
                 });
             }
-            Assert.That(protoMan.EnumeratePrototypes<VesselPrototype>().Count(v => !v.Abstract && v.Group == VesselGroup.Security),
+            Assert.That(protoMan.EnumeratePrototypes<VesselPrototype>().Count(v =>
+                    !v.Abstract && v.Group == VesselGroup.Security && v.ID != "TestShipyardSecurityVessel"),
                 Is.EqualTo(securityVessels.Length), "Security group must contain exactly the 11 NFSD shuttles");
 
             // Abstract prototypes are not instantiated/indexed in this engine version; verify inheritance
