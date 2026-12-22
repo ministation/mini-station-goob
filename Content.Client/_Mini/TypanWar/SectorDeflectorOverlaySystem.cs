@@ -122,7 +122,8 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             var featherAngle = SectorDeflectorHitEvent.BaseFeatherAngle * scale;
             var tint = Color.FromSrgb(hit.Typan ? new Color(1f, 0.08f, 0.06f) : new Color(0.1f, 0.55f, 1f));
             var totalHalfAngle = halfAngle + featherAngle;
-            Span<DrawVertexUV2DColor> strip = stackalloc DrawVertexUV2DColor[2 * (Segments + 1)];
+            // Client assemblies are IL-verified and reject stackalloc, so use a small array per hit.
+            var strip = new DrawVertexUV2DColor[2 * (Segments + 1)];
 
             for (var i = 0; i <= Segments; i++)
             {
