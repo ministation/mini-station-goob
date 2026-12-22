@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseComputer
+  id: ComputerSectorDeflector
+  name: консоль дефлекторных щитов
+  description: Показывает состояние, заряд и радиус дефлекторных щитов станции.
+  components:
+  - type: Sprite
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: power_monitor
+    - map: ["computerLayerKeys"]
+      state: generic_keys
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: DeflectorConsole
+  - type: ActivatableUI
+    key: enum.SectorDeflectorConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.SectorDeflectorConsoleUiKey.Key:
+        type: SectorDeflectorConsoleBoundUserInterface
+  - type: PointLight
+    radius: 1.5
+    energy: 2.5
+    color: "#64b9de"

@@ -1,0 +1,193 @@
+// SPDX-FileCopyrightText: 2026 Egorik1
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+using System.Linq;
+using System.Numerics;
+using Content.IntegrationTests.Pair;
+using Content.Server._Mini.TypanWar;
+using Content.Server.Shuttles.Components;
+using Content.Shared.Power.Components;
+using Content.Shared.Power.EntitySystems;
+using Content.Shared.Projectiles;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
+
+namespace Content.IntegrationTests.Tests._Mini;
+
+[TestFixture]
+public sealed class SectorDeflectorTest
+{
+    private static EntityUid SpawnSmes(TestPair pair, TestMapData map, float charge)
+    {
+        var entMan = pair.Server.EntMan;
+        var xform = pair.Server.System<SharedTransformSystem>();
+        var battery = pair.Server.System<SharedBatterySystem>();
+        var smes = entMan.SpawnEntity("SMESBasicEmpty", map.GridCoords);
+        xform.AnchorEntity(smes);
+        battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), charge);
+        return smes;
+    }
+
+    private static EntityUid SpawnBullet(TestPair pair, TestMapData map, SectorDeflectorComponent shield)
+    {
+        var entMan = pair.Server.EntMan;
+        var physics = pair.Server.System<SharedPhysicsSystem>();
+        var bullet = entMan.SpawnEntity("BulletPistol", new MapCoordinates(new Vector2(shield.Center.X - shield.Radius - 5f, shield.Center.Y), map.MapId));
+        var body = entMan.GetComponent<PhysicsComponent>(bullet);
+        physics.SetLinearVelocity(bullet, Vector2.UnitX * 25f, body: body);
+        return bullet;
+    }
+
+    [Test]
+    public async Task ProjectileNeedsPower()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var power = server.System<SectorDeflectorPowerSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var battery = server.System<SharedBatterySystem>();
+        var xform = server.System<SharedTransformSystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid bullet = default;
+        EntityUid smes = default;
+
+        await server.WaitAssertion(() =>
+        {
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            deflector.RefreshBounds(map.Grid, shield);
+            smes = SpawnSmes(pair, map, 0f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.False);
+            bullet = SpawnBullet(pair, map, shield);
+        });
+
+        await server.WaitRunTicks(20);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Hits, Is.EqualTo(0), "powerless shield must not intercept");
+            if (entMan.EntityExists(bullet))
+                entMan.QueueDeleteEntity(bullet);
+            battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), 1_000_000f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.True);
+            bullet = SpawnBullet(pair, map, shield);
+        });
+
+        await server.WaitRunTicks(3);
+        await server.WaitAssertion(() =>
+        {
+            var pos = entMan.EntityExists(bullet) ? xform.GetWorldPosition(bullet) : new Vector2(999, 999);
+            Assert.That(entMan.EntityExists(bullet) && pos.X > -11f, Is.True,
+                $"exists={entMan.EntityExists(bullet)}, pos={pos}, hits={shield.Hits}, radius={shield.Radius}, charge={shield.Charge}, smes={shield.SmesCount}, powered={shield.Powered}");
+        });
+
+        await server.WaitRunTicks(20);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Hits, Is.EqualTo(1), "powered shield must intercept a projectile");
+            Assert.That(entMan.Deleted(bullet), Is.True);
+        });
+
+        await server.WaitRunTicks(45);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Charge, Is.LessThan(1_000_000f), "shield must drain SMES charge");
+            Assert.That(shield.SmesCount, Is.EqualTo(1));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShuttleSpeedThreshold()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var maps = server.System<SharedMapSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid shuttle = default;
+
+        await server.WaitAssertion(() =>
+        {
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            deflector.RefreshBounds(map.Grid, shield);
+            SpawnSmes(pair, map, 1_000_000f);
+            Assert.That(server.System<SectorDeflectorPowerSystem>().TryPower(map.Grid, shield), Is.True);
+            shuttle = SpawnShuttle(pair, map, shield, 9.99f);
+        });
+
+        await server.WaitRunTicks(15);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Hits, Is.EqualTo(0), "shuttle below 10 m/s must pass the shield");
+            Assert.That(entMan.GetComponent<PhysicsComponent>(shuttle).LinearVelocity.Length(), Is.LessThan(10f));
+            entMan.QueueDeleteEntity(shuttle);
+            shuttle = SpawnShuttle(pair, map, shield, 25f);
+        });
+
+        await server.WaitRunTicks(30);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Hits, Is.EqualTo(1), "fast shuttle must be deflected at the shield boundary");
+            Assert.That(entMan.GetComponent<PhysicsComponent>(shuttle).LinearVelocity.Length(), Is.LessThan(0.5f));
+            var center = Vector2.Transform(entMan.GetComponent<MapGridComponent>(shuttle).LocalAABB.Center, xform.GetWorldMatrix(shuttle));
+            Assert.That(Vector2.Distance(center, Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid))), Is.GreaterThan(shield.Radius));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    private static EntityUid SpawnShuttle(TestPair pair, TestMapData map, SectorDeflectorComponent shield, float speed)
+    {
+        var entMan = pair.Server.EntMan;
+        var physics = pair.Server.System<SharedPhysicsSystem>();
+        var xform = pair.Server.System<SharedTransformSystem>();
+        var maps = pair.Server.System<SharedMapSystem>();
+        var grid = maps.CreateGridEntity(map.MapId);
+        var shuttle = grid.Owner;
+        maps.SetTile(grid, Vector2i.Zero, map.Tile.Tile);
+        xform.SetWorldPosition(shuttle, new Vector2(shield.Center.X - shield.Radius - 3f, shield.Center.Y));
+        var body = entMan.GetComponent<PhysicsComponent>(shuttle);
+        physics.SetLinearDamping(shuttle, body, 0f);
+        physics.SetLinearVelocity(shuttle, Vector2.UnitX * speed, body: body);
+        return shuttle;
+    }
+
+    [Test]
+    public async Task BridgeConsolePlaced()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var placement = server.System<SectorDeflectorPlacementSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            for (var x = -3; x <= 3; x++)
+            {
+                for (var y = -3; y <= 3; y++)
+                    maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
+            }
+
+            entMan.SpawnEntity("ComputerComms", map.GridCoords);
+            placement.Place(map.Grid.Owner);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var consoles = entMan.EntityQuery<MetaDataComponent>()
+                .Count(meta => meta.EntityPrototype?.ID == "ComputerSectorDeflector");
+            Assert.That(consoles, Is.EqualTo(1), "bridge must receive one deflector console");
+        });
+        await pair.CleanReturnAsync();
+    }
+}

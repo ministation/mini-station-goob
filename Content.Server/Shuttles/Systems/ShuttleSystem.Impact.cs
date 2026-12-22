@@ -56,6 +56,7 @@ public sealed partial class ShuttleSystem
     private readonly SoundCollectionSpecifier _shuttleImpactSound = new("ShuttleImpactSound");
     private readonly ProtoId<ContentTileDefinition> _platingId = "Plating";
     private readonly EntProtoId _sparkEffect = "EffectSparks";
+    [Dependency] private readonly SectorDeflectorSystem _sectorDeflector = default!;
 
     private EntityQuery<DamageableComponent> _dmgQuery;
     private EntityQuery<ProjectileComponent> _projQuery;
@@ -118,17 +119,9 @@ public sealed partial class ShuttleSystem
             (ourBody.LinearVelocity - otherBody.LinearVelocity).LengthSquared() >=
             SectorDeflectorComponent.ActivationSpeed * SectorDeflectorComponent.ActivationSpeed)
         {
-            if (TryComp<SectorDeflectorComponent>(args.OtherEntity, out var shield))
-            {
-                Deflect(uid, ourBody, otherBody, shield, new MapCoordinates(worldPoints[0], ourXform.MapID));
+            if (_sectorDeflector.TryDeflectContact(uid, args.OtherEntity, ourBody, otherBody, worldPoints[0]) ||
+                _sectorDeflector.TryDeflectContact(args.OtherEntity, uid, otherBody, ourBody, worldPoints[0]))
                 return;
-            }
-
-            if (TryComp<SectorDeflectorComponent>(uid, out shield))
-            {
-                Deflect(args.OtherEntity, otherBody, ourBody, shield, new MapCoordinates(worldPoints[0], ourXform.MapID));
-                return;
-            }
         }
 
         for (var i = 0; i < worldPoints.Length; i++)
@@ -213,14 +206,6 @@ public sealed partial class ShuttleSystem
             DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy);
             DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy);
         }
-    }
-
-    private void Deflect(EntityUid shuttle, PhysicsComponent body, PhysicsComponent station,
-        SectorDeflectorComponent shield, MapCoordinates point)
-    {
-        _physics.SetLinearVelocity(shuttle, station.LinearVelocity, body: body);
-        _physics.SetAngularVelocity(shuttle, 0f, body: body);
-        Spawn(shield.Effect, point);
     }
 
     private void DoGridImpact(Entity<MapGridComponent, TransformComponent, PhysicsComponent> ent,

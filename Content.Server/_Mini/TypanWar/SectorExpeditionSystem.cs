@@ -45,6 +45,8 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     private static readonly ResPath FreighterPath = new("/Maps/Shuttles/ShuttleEvent/lost_cargo.yml");
 
     [Dependency] private readonly DockingSystem _dock = default!;
+    [Dependency] private readonly SectorDeflectorPlacementSystem _deflectorPlacement = default!;
+    [Dependency] private readonly SectorDeflectorSystem _deflector = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly GameTicker _ticker = default!;
     [Dependency] private readonly MapLoaderSystem _loader = default!;
@@ -130,10 +132,15 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
 
         _ntGrid = ntGrid;
         _typanGrid = typanGrid;
-        EnsureComp<SectorDeflectorComponent>(ntGrid.Value);
-        EnsureComp<SectorDeflectorComponent>(typanGrid.Value).Effect = "SectorDeflectorTypan";
         TagStationSide(ntStation, ntData, TypanWarSide.Nanotrasen);
         TagStationSide(typanStation, typanData, TypanWarSide.Typan);
+        var ntShield = EnsureComp<SectorDeflectorComponent>(ntGrid.Value);
+        var typanShield = EnsureComp<SectorDeflectorComponent>(typanGrid.Value);
+        typanShield.Typan = true;
+        _deflector.RefreshBounds(ntGrid.Value, ntShield);
+        _deflector.RefreshBounds(typanGrid.Value, typanShield);
+        _deflectorPlacement.Place(ntGrid.Value);
+        _deflectorPlacement.Place(typanGrid.Value);
         return true;
     }
 
