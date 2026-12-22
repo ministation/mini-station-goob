@@ -27,8 +27,10 @@ public sealed class SectorDeflectorSystem : EntitySystem
 {
     private const float BulletArcLength = 10f;
     private const float MeteorArcScale = 0.4f;
+    private const float GrenadeArcScale = 0.25f;
     private const float ShuttleArcScale = 1.8f;
     private const float BounceRestitution = 0.55f;
+    private const float GrenadeBounceFactor = 0.75f;
     private const float MinBounceSpeed = 2f;
 
     [Dependency] private readonly SectorDeflectorPowerSystem _power = default!;
@@ -123,7 +125,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
     private void ProcessProjectiles(List<ShieldInfo> shields)
     {
         var projectiles = EntityQueryEnumerator<ProjectileComponent, TransformComponent, PhysicsComponent>();
-        while (projectiles.MoveNext(out var uid, out _, out var xform, out _))
+        while (projectiles.MoveNext(out var uid, out _, out var xform, out var body))
         {
             if (TerminatingOrDeleted(uid) || xform.MapID == MapId.Nullspace)
                 continue;
@@ -144,9 +146,17 @@ public sealed class SectorDeflectorSystem : EntitySystem
                     if (!_power.TryPower(info.Grid, info.Comp))
                         continue;
 
-                    var arcScale = HasComp<MeteorComponent>(uid) ? MeteorArcScale : GetBulletArcScale(info.Comp.Radius);
-                    QueueDel(uid);
-                    _projectilePrev.Remove(uid);
+                    var arcScale = GetProjectileArcScale(uid, info.Comp.Radius);
+                    if (IsGrenadeProjectile(uid))
+                    {
+                        ReflectGrenade(uid, body, info, previous.Position, position, hit);
+                        _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
+                    }
+                    else
+                    {
+                        QueueDel(uid);
+                        _projectilePrev.Remove(uid);
+                    }
                     Intercept(info, hit, arcScale);
                     intercepted = true;
                     break;
@@ -324,6 +334,38 @@ public sealed class SectorDeflectorSystem : EntitySystem
     {
         var fullArcAngle = 2f * SectorDeflectorHitEvent.BaseTotalHalfAngle;
         return Math.Clamp(BulletArcLength / (fullArcAngle * MathF.Max(1f, radius)), 0.01f, 0.5f);
+    }
+
+    private float GetProjectileArcScale(EntityUid projectile, float radius)
+    {
+        if (HasComp<MeteorComponent>(projectile))
+            return MeteorArcScale;
+        if (IsGrenadeProjectile(projectile))
+            return GrenadeArcScale;
+        return GetBulletArcScale(radius);
+    }
+
+    private bool IsGrenadeProjectile(EntityUid projectile)
+    {
+        return MetaData(projectile).EntityPrototype?.ID is { } id && id.StartsWith("BulletGrenade", StringComparison.Ordinal);
+    }
+
+    private void ReflectGrenade(EntityUid projectile, PhysicsComponent body, in ShieldInfo info,
+        Vector2 previousPosition, Vector2 position, Vector2 hit)
+    {
+        var normal = hit - info.WorldCenter;
+        normal = normal.LengthSquared() > 0.001f ? normal.Normalized() : Vector2.UnitX;
+        var velocity = body.LinearVelocity;
+        if (velocity.LengthSquared() < 0.01f)
+            velocity = position - previousPosition;
+        var reflected = velocity - 2f * Vector2.Dot(velocity, normal) * normal;
+        reflected *= GrenadeBounceFactor;
+        if (Vector2.Dot(reflected, normal) <= 0f)
+            reflected = normal * MathF.Max(velocity.Length() * GrenadeBounceFactor, 4f);
+        var bouncePosition = info.WorldCenter + normal * (info.Comp.Radius + 0.5f);
+        _transform.SetWorldPosition(projectile, bouncePosition);
+        _physics.SetLinearVelocity(projectile, reflected, body: body);
+        _physics.SetAngularVelocity(projectile, 0f, body: body);
     }
 
     private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale)

@@ -53,6 +53,7 @@ public sealed class SectorDeflectorTest
         var deflector = server.System<SectorDeflectorSystem>();
         var battery = server.System<SharedBatterySystem>();
         var xform = server.System<SharedTransformSystem>();
+        var physics = server.System<SharedPhysicsSystem>();
         SectorDeflectorComponent shield = default!;
         EntityUid bullet = default;
         EntityUid smes = default;
@@ -97,6 +98,26 @@ public sealed class SectorDeflectorTest
         {
             Assert.That(shield.Charge, Is.LessThan(1_000_000f), "shield must drain SMES charge");
             Assert.That(shield.SmesCount, Is.EqualTo(1));
+        });
+
+        EntityUid grenade = default;
+        await server.WaitAssertion(() =>
+        {
+            grenade = entMan.SpawnEntity("BulletGrenadeBlast", new MapCoordinates(new Vector2(shield.Center.X - shield.Radius - 5f, shield.Center.Y), map.MapId));
+            var grenadeBody = entMan.GetComponent<PhysicsComponent>(grenade);
+            physics.SetLinearVelocity(grenade, Vector2.UnitX * 25f, body: grenadeBody);
+        });
+
+        await server.WaitRunTicks(20);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.EntityExists(grenade), Is.True, "grenade shell must bounce, not disappear");
+            Assert.That(shield.Hits, Is.EqualTo(2));
+            var grenadeBody = entMan.GetComponent<PhysicsComponent>(grenade);
+            var shieldCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
+            var radial = xform.GetWorldPosition(grenade) - shieldCenter;
+            Assert.That(radial.Length(), Is.GreaterThan(shield.Radius));
+            Assert.That(Vector2.Dot(grenadeBody.LinearVelocity, radial), Is.GreaterThan(0f), "grenade must fly back outward");
         });
         await pair.CleanReturnAsync();
     }
