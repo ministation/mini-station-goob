@@ -51,13 +51,14 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
             return;
         }
 
-        // Guild leaders use the trade mall passenger markers on both spawn paths.
+        // Guild leaders use the trade mall's guild master marker, then its passenger markers,
+        // on both spawn paths.
         if (args.Job == GuildMaster)
         {
             if (args.Player is { } leader)
                 _lateJoinSpawns.Clear(leader.UserId);
 
-            if (!TrySpawnAtAdventurerOutpost(args))
+            if (!TrySpawnAtAdventurerOutpost(args, GuildMaster) && !TrySpawnAtAdventurerOutpost(args))
                 TrySpawnInCryoPod(args);
             return;
         }
@@ -123,7 +124,7 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
         return true;
     }
 
-    private bool TrySpawnAtAdventurerOutpost(PlayerSpawningEvent args)
+    private bool TrySpawnAtAdventurerOutpost(PlayerSpawningEvent args, ProtoId<JobPrototype>? spawnJob = null)
     {
         if (args.Station is not { Valid: true } station)
             return false;
@@ -133,9 +134,18 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var spawnPoint, out var xform))
         {
-            if (spawnPoint.SpawnType != SpawnPointType.Job ||
-                (spawnPoint.Job is { } job && job != Passenger))
+            if (spawnPoint.SpawnType != SpawnPointType.Job)
                 continue;
+
+            if (spawnJob is { } requiredJob)
+            {
+                if (spawnPoint.Job != requiredJob)
+                    continue;
+            }
+            else if (spawnPoint.Job is { } job && job != Passenger)
+            {
+                continue;
+            }
 
             if (xform.GridUid is not { } gridUid || !HasComp<AdventurerOutpostComponent>(gridUid))
                 continue;

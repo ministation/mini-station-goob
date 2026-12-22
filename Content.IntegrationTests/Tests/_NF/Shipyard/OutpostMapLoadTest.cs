@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using Content.Server.Spawners.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared.Roles;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -62,6 +64,24 @@ public sealed class OutpostMapLoadTest
                     }
                 }
                 Assert.That(hasSmallShipyard, Is.True, $"{path} must sell small vessels for credits");
+
+                if (path == "/Maps/_NF/POI/trademall.yml")
+                {
+                    var hasGuildMasterSpawn = false;
+                    var spawnPoints = entMan.EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+                    while (spawnPoints.MoveNext(out _, out var spawnPoint, out var xform))
+                    {
+                        if (xform.GridUid == grid!.Value.Owner && spawnPoint.Job == "AdventurerGuildMaster")
+                        {
+                            hasGuildMasterSpawn = true;
+                            break;
+                        }
+                    }
+
+                    Assert.That(hasGuildMasterSpawn, Is.True,
+                        $"{path} must have an Adventurers' Guild Master spawn point");
+                }
+
                 mapSystem.DeleteMap(mapId);
             }
         });

@@ -251,8 +251,11 @@ public sealed class LateJoinOutpostTest
             var em = server.EntMan;
             var spawning = server.System<StationSpawningSystem>();
             var choices = server.System<LateJoinSpawnSystem>();
+            var xformSys = server.System<SharedTransformSystem>();
             var session = pair.Player!;
+            var guildMarker = em.SpawnEntity("SpawnPointAdventurerGuildMaster", new EntityCoordinates(setup.OutpostGrid, 1.5f, 1.5f));
             em.SpawnEntity("SpawnPointPassenger", new EntityCoordinates(setup.OutpostGrid, 0.5f, 0.5f));
+            var guildMarkerPosition = xformSys.GetWorldPosition(guildMarker);
             var profile = HumanoidCharacterProfile.Random();
 
             foreach (var late in new[] { false, true })
@@ -263,9 +266,18 @@ public sealed class LateJoinOutpostTest
                     player: late ? session : null);
                 Assert.That(mob, Is.Not.Null);
                 Assert.That(em.GetComponent<TransformComponent>(mob!.Value).GridUid, Is.EqualTo(setup.OutpostGrid));
+                Assert.That((xformSys.GetWorldPosition(mob.Value) - guildMarkerPosition).Length() < 0.01f, Is.True,
+                    "Guild master must spawn on the trade outpost's guild master marker.");
                 Assert.That(em.HasComponent<CryostorageContainedComponent>(mob.Value), Is.False);
                 Assert.That(choices.TryTake(session.UserId, out _), Is.False);
             }
+
+            // Without the dedicated marker, the outpost's passenger markers are still used.
+            em.DeleteEntity(guildMarker);
+            var fallback = spawning.SpawnPlayerCharacterOnStation(setup.Station, job, profile);
+            Assert.That(fallback, Is.Not.Null);
+            Assert.That(em.GetComponent<TransformComponent>(fallback!.Value).GridUid, Is.EqualTo(setup.OutpostGrid));
+            Assert.That(em.HasComponent<CryostorageContainedComponent>(fallback.Value), Is.False);
         });
 
         await server.WaitPost(() => server.EntMan.DeleteEntity(setup.Station));
