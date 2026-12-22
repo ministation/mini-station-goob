@@ -153,6 +153,12 @@ public sealed partial class BloodstreamComponent : Component
     public Solution BloodReferenceSolution = new([new("Blood", 300)]);
 
     /// <summary>
+    /// Optional color override for this entity's blood reagents, e.g. slime color.
+    /// </summary>
+    [DataField]
+    public Color? BloodColor;
+
+    /// <summary>
     /// Caches the blood data of an entity.
     /// This is modified by DNA on init so it's not savable.
     /// </summary>

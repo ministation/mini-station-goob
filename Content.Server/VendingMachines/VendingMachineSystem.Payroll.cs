@@ -21,44 +21,17 @@ public sealed partial class VendingMachineSystem
 
     // Retail prices are derived from cargo restock crates: crate cost / items in the pack,
     // roughly doubled. Rounded to 5 credits so the sticker price stays readable.
+    // Only consumer goods are priced here; department gear and work supplies are free in ExemptVendingPacks.
     private static readonly Dictionary<string, int> PackPrices = new()
     {
-        ["CondimentInventory"] = 5,
+        // Clothing and costumes
         ["ClothesMateInventory"] = 10,
-        ["AtmosDrobeInventory"] = 10,
-        ["BarDrobeInventory"] = 10,
-        ["CargoDrobeInventory"] = 10,
-        ["ChefDrobeInventory"] = 10,
-        ["ChemDrobeInventory"] = 10,
-        ["DetDrobeInventory"] = 10,
-        ["EngiDrobeInventory"] = 10,
-        ["GeneDrobeInventory"] = 10,
-        ["HyDrobeInventory"] = 10,
-        ["JaniDrobeInventory"] = 10,
-        ["LawDrobeInventory"] = 10,
-        ["MediDrobeInventory"] = 10,
-        ["RoboDrobeInventory"] = 10,
-        ["SciDrobeInventory"] = 10,
-        ["SecDrobeInventory"] = 10,
-        ["ViroDrobeInventory"] = 10,
         ["WinterDrobeInventory"] = 10,
-        ["CuraDrobeInventory"] = 10,
-        ["AutoDrobeInventory"] = 40,
-        ["ClothesMateTypanInventory"] = 20,
         ["PrideDrobeInventory"] = 30,
-        ["PietyVendInventory"] = 40,
+        ["AutoDrobeInventory"] = 40,
         ["MagiVendInventory"] = 60,
-        ["SyndieDrobeInventory"] = 60,
-        ["SyndieDrobeTypanInventory"] = 60,
-        ["AtmosDrobeTypanInventory"] = 30,
-        ["CargoDrobeTypanInventory"] = 30,
-        ["ChefDrobeTypanInventory"] = 30,
-        ["EngiDrobeTypanInventory"] = 35,
-        ["HyDrobeTypanInventory"] = 30,
-        ["MediDrobeTypanInventory"] = 30,
-        ["SciDrobeTypanInventory"] = 35,
 
-        // Drinks and cooked food
+        // Drinks
         ["RobustSoftdrinksInventory"] = 5,
         ["BodaInventory"] = 5,
         ["PwrGameInventory"] = 5,
@@ -68,56 +41,60 @@ public sealed partial class VendingMachineSystem
         ["SodaInventory"] = 5,
         ["DrGibbInventory"] = 5,
         ["SmiteInventory"] = 5,
-        ["GoodCleanFunInventory"] = 20,
-        ["ChefvendInventory"] = 20,
-        ["BoozeOMatInventory"] = 30,
         ["HotDrinksMachineInventory"] = 40,
+
+        // Food, snacks and sweets
+        ["CondimentInventory"] = 5,
+        ["SweetToofInventory"] = 30,
         ["ChangInventory"] = 40,
-        ["GetmoreChocolateCorpInventory"] = 45,
-        ["DonutInventory"] = 65,
-        ["HappyHonkDispenserInventory"] = 110,
-        ["FitnessVendInventory"] = 50,
-        ["HotfoodInventory"] = 80,
+        ["DiscountDansInventory"] = 40,
         ["SolsnackInventory"] = 40,
+        ["GetmoreChocolateCorpInventory"] = 45,
         ["SustenanceInventory"] = 45,
         ["WeebVendInventory"] = 45,
+        ["FitnessVendInventory"] = 50,
+        ["DonutInventory"] = 65,
+        ["HotfoodInventory"] = 80,
 
-        // Medical, chemistry, seeds and supplies
-        ["NanoMedInventory"] = 30,
-        ["NanoMedPlusInventory"] = 30,
-        ["NanoMedCivilianInventory"] = 30,
-        ["NanoMedCivilianWallInventory"] = 30,
-        ["ChemVendInventory"] = 120,
-        ["ChemVendInventorySyndicate"] = 120,
-        ["MegaSeedServitorInventory"] = 40,
-        ["NutriMaxInventory"] = 45,
-        ["TankDispenserEVAInventory"] = 50,
-        ["TankDispenserEngineeringInventory"] = 50,
-
-        // Tools, engineering, science and miscellaneous
-        ["EngiVendInventory"] = 50,
-        ["YouToolInventory"] = 50,
-        ["SweetToofInventory"] = 30,
+        // Tobacco, entertainment and miscellaneous
+        ["GoodCleanFunInventory"] = 20,
         ["CigaretteMachineInventory"] = 30,
-        ["RoboticsInventory"] = 65,
-        ["DiscountDansInventory"] = 40,
         ["VendomatInventory"] = 80,
-        ["DinnerwareInventory"] = 35,
-        ["SalvageEquipmentInventory"] = 100,
     };
 
-    // Special-role gear sold by these packs stays free, regardless of access settings.
+    // Department gear, work supplies and service equipment stay free for anyone who can use the machine.
+    // Ordinary consumer goods are priced in PackPrices above.
     private static readonly HashSet<string> ExemptVendingPacks = new()
     {
-        "AmmoVendInventory", // Security
-        "SecTechInventory", // Security
-        "SecDrobeInventory", // Security
-        "SecDrobeTypanInventory", // Typan security
-        "DetDrobeInventory", // Security
-        "CaptainDrobeInventory", // Command
-        "PTechInventory", // Command
-        "PTechTypanInventory", // Typan command
-        "AtmosDrobeTypanInventory", // Typan service and department clothing
+        // Department clothing
+        "AtmosDrobeInventory",
+        "BarDrobeInventory",
+        "CargoDrobeInventory",
+        "ChefDrobeInventory",
+        "ChemDrobeInventory",
+        "CuraDrobeInventory",
+        "DetDrobeInventory",
+        "EngiDrobeInventory",
+        "GeneDrobeInventory",
+        "HyDrobeInventory",
+        "JaniDrobeInventory",
+        "LawDrobeInventory",
+        "MediDrobeInventory",
+        "MiningDrobeInventory",
+        "RoboDrobeInventory",
+        "SciDrobeInventory",
+        "SecDrobeInventory",
+        "SyndieDrobeInventory",
+        "ViroDrobeInventory",
+
+        // Command and corporate roles
+        "CaptainDrobeInventory",
+        "CentDrobeInventory",
+        "PTechInventory",
+        "PTechTypanInventory",
+
+        // Typan department clothing
+        "AtmosDrobeTypanInventory",
         "CargoDrobeTypanInventory",
         "ChefDrobeTypanInventory",
         "ClothesMateTypanInventory",
@@ -125,9 +102,39 @@ public sealed partial class VendingMachineSystem
         "HyDrobeTypanInventory",
         "MediDrobeTypanInventory",
         "SciDrobeTypanInventory",
+        "SecDrobeTypanInventory",
         "SyndieDrobeTypanInventory",
-        "CentDrobeInventory", // CentComm and corporate roles
+
+        // Security and special-role gear
+        "AmmoVendInventory",
+        "SecTechInventory",
         "CigaretteMachineInventoryDeluxe", // NTR and Blueshield corporate store
+
+        // Chemistry, medical and hydroponics supplies
+        "ChemVendInventory",
+        "ChemVendInventorySyndicate",
+        "NanoMedInventory",
+        "NanoMedPlusInventory",
+        "NanoMedCivilianInventory",
+        "NanoMedCivilianWallInventory",
+        "MegaSeedServitorInventory",
+        "NutriMaxInventory",
+
+        // Tools, engineering, science and salvage
+        "EngiVendInventory",
+        "YouToolInventory",
+        "TankDispenserEVAInventory",
+        "TankDispenserEngineeringInventory",
+        "RoboticsInventory",
+        "SalvageVendorInventory", // Delta-V salvage shop
+        "SalvageEquipmentInventory", // future salvage vending machine
+
+        // Service equipment
+        "PietyVendInventory",
+        "DinnerwareInventory",
+        "ChefvendInventory",
+        "BoozeOMatInventory",
+        "HappyHonkDispenserInventory",
     };
 
     public override int GetVendPrice(string packId, string itemId, EntityUid? machine = null)

@@ -167,6 +167,8 @@
   id: MobAdultSlimesBlue
   parent: MobAdultSlimes
   components:
+  - type: Bloodstream
+    bloodColor: "#37A99F"
   - type: Sprite
     layers:
     - map: [ "enum.DamageStateVisualLayers.Base" ]
@@ -222,6 +224,8 @@
   parent: MobAdultSlimes
   id: MobAdultSlimesGreen
   components:
+    - type: Bloodstream
+      bloodColor: "#41AB32"
     - type: Sprite
       layers:
       - map: [ "enum.DamageStateVisualLayers.Base" ]
@@ -284,6 +288,8 @@
   parent: MobAdultSlimes
   id: MobAdultSlimesYellow
   components:
+    - type: Bloodstream
+      bloodColor: "#BCB51D"
     - type: Sprite
       layers:
       - map: [ "enum.DamageStateVisualLayers.Base" ]

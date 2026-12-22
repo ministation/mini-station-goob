@@ -9,9 +9,14 @@ using Content.Client._Mini.DonorPets;
 using Content.Client._Mini.Payroll.UI;
 using Content.Client._Mini.Shop;
 using Content.Goobstation.Shared.Jiggle;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Ghost.Roles.Components;
+using Content.Server.NPC;
+using Content.Server.NPC.HTN;
 using Content.Shared._Mini.CustomGhost;
 using Content.Shared._Mini.DonorPets;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Damage.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -22,7 +27,10 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.UnitTesting;
 
 namespace Content.IntegrationTests.Tests._Mini;
 
@@ -163,32 +171,226 @@ public sealed class DonorPetTest
 
         EntityUid owner = default;
         EntityUid pet = default;
+        var blockedTile = Vector2i.Zero;
 
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
             var transform = server.System<SharedTransformSystem>();
+            var mapSys = server.System<SharedMapSystem>();
 
-            owner = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            // A 3x3 pocket of floor gives the pet free cardinal tiles to land on.
+            var tile = map.Tile.Tile;
+            var centerTile = map.Tile.GridIndices;
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                    mapSys.SetTile(map.Grid, new Vector2i(x, y), tile);
+            }
+
+            // One neighbor is a wall: the pet must pick another tile instead of landing inside it.
+            blockedTile = centerTile + new Vector2i(1, 0);
+            entMan.SpawnEntity("WallSolid", mapSys.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, blockedTile));
+
+            var center = mapSys.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, centerTile);
+            owner = entMan.SpawnEntity("MobHuman", center);
             var ownerXform = entMan.GetComponent<TransformComponent>(owner);
 
-            pet = entMan.SpawnEntity("DonorPetMushroom", map.GridCoords);
+            pet = entMan.SpawnEntity("DonorPetMushroom", center);
             var comp = entMan.EnsureComponent<DonorPetComponent>(pet);
             comp.Owner = owner;
 
             transform.SetCoordinates(pet, ownerXform.Coordinates.Offset(new Vector2(30, 0)));
         });
 
-        await server.WaitRunTicks(60);
+        var teleported = await WaitUntil(server, () =>
+        {
+            var transform = server.System<SharedTransformSystem>();
+            return (transform.GetWorldPosition(pet) - transform.GetWorldPosition(owner)).Length() < 5f;
+        });
+        Assert.That(teleported, Is.True, "питомец должен телепортироваться к хозяину, если отстал");
 
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var ownerPos = entMan.GetComponent<TransformComponent>(owner).Coordinates.Position;
-            var petPos = entMan.GetComponent<TransformComponent>(pet).Coordinates.Position;
+            var transform = server.System<SharedTransformSystem>();
+            var mapSys = server.System<SharedMapSystem>();
+            var ownerXform = entMan.GetComponent<TransformComponent>(owner);
+            var petXform = entMan.GetComponent<TransformComponent>(pet);
 
-            Assert.That((petPos - ownerPos).Length(), Is.LessThan(1.5f),
-                "питомец должен телепортироваться к хозяину, если отстал");
+            Assert.That(petXform.MapID, Is.EqualTo(ownerXform.MapID), "питомец должен оказаться на карте хозяина");
+
+            var distance = (transform.GetWorldPosition(pet) - transform.GetWorldPosition(owner)).Length();
+            Assert.That(distance, Is.GreaterThan(0.5f), "питомец не должен телепортироваться в точку хозяина");
+            Assert.That(distance, Is.LessThan(1.5f), "питомец должен телепортироваться рядом с хозяином");
+
+            var ownerTile = mapSys.TileIndicesFor(map.Grid.Owner, map.Grid.Comp, ownerXform.Coordinates);
+            var petTile = mapSys.TileIndicesFor(map.Grid.Owner, map.Grid.Comp, petXform.Coordinates);
+            Assert.That(Math.Abs(petTile.X - ownerTile.X) + Math.Abs(petTile.Y - ownerTile.Y), Is.EqualTo(1),
+                "питомец должен оказаться на соседнем тайле, а не на тайле хозяина");
+            Assert.That(petTile, Is.Not.EqualTo(blockedTile),
+                "питомец не должен телепортироваться на тайл со стеной");
+
+            var htn = entMan.GetComponent<HTNComponent>(pet);
+            Assert.That(htn.Blackboard.TryGetValue<EntityCoordinates>(NPCBlackboard.FollowTarget, out var followTarget, entMan), Is.True,
+                "HTN должен по-прежнему знать цель FollowTarget");
+            Assert.That(followTarget, Is.EqualTo(ownerXform.Coordinates),
+                "FollowTarget должен указывать на хозяина");
+        });
+
+        // The same logic has to work when the pet was left on another map.
+        await server.WaitAssertion(() =>
+        {
+            var mapSys = server.System<SharedMapSystem>();
+            var transform = server.System<SharedTransformSystem>();
+
+            var otherMap = mapSys.CreateMap(out _);
+            var otherGrid = mapSys.CreateGridEntity(otherMap);
+            mapSys.SetTile(otherGrid, new Vector2i(0, 0), map.Tile.Tile);
+            transform.SetCoordinates(pet, mapSys.GridTileToLocal(otherGrid.Owner, otherGrid.Comp, new Vector2i(0, 0)));
+        });
+
+        teleported = await WaitUntil(server, () =>
+        {
+            var entMan = server.EntMan;
+            return entMan.GetComponent<TransformComponent>(pet).MapID ==
+                   entMan.GetComponent<TransformComponent>(owner).MapID;
+        });
+        Assert.That(teleported, Is.True, "питомец должен вернуться на карту хозяина с другой карты");
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var transform = server.System<SharedTransformSystem>();
+            var mapSys = server.System<SharedMapSystem>();
+            var ownerXform = entMan.GetComponent<TransformComponent>(owner);
+            var petXform = entMan.GetComponent<TransformComponent>(pet);
+
+            var distance = (transform.GetWorldPosition(pet) - transform.GetWorldPosition(owner)).Length();
+            Assert.That(distance, Is.GreaterThan(0.5f), "после телепорта с другой карты питомец не должен быть в точке хозяина");
+            Assert.That(distance, Is.LessThan(1.5f), "после телепорта с другой карты питомец должен быть рядом с хозяином");
+
+            var ownerTile = mapSys.TileIndicesFor(map.Grid.Owner, map.Grid.Comp, ownerXform.Coordinates);
+            var petTile = mapSys.TileIndicesFor(map.Grid.Owner, map.Grid.Comp, petXform.Coordinates);
+            Assert.That(Math.Abs(petTile.X - ownerTile.X) + Math.Abs(petTile.Y - ownerTile.Y), Is.EqualTo(1),
+                "после телепорта с другой карты питомец должен оказаться на соседнем тайле");
+            Assert.That(petTile, Is.Not.EqualTo(blockedTile),
+                "после телепорта с другой карты питомец не должен оказаться на тайле со стеной");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DonorPetFallsBackToOwnerTileWhenNeighboursAreBlocked()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+        var map = await pair.CreateTestMap();
+
+        EntityUid owner = default;
+        EntityUid pet = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var transform = server.System<SharedTransformSystem>();
+            var mapSys = server.System<SharedMapSystem>();
+
+            var centerTile = map.Tile.GridIndices;
+            foreach (var offset in new[] { new Vector2i(1, 0), new Vector2i(-1, 0), new Vector2i(0, 1), new Vector2i(0, -1) })
+            {
+                mapSys.SetTile(map.Grid, centerTile + offset, map.Tile.Tile);
+                entMan.SpawnEntity("WallSolid", mapSys.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, centerTile + offset));
+            }
+
+            var center = mapSys.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, centerTile);
+            owner = entMan.SpawnEntity("MobHuman", center);
+            var ownerXform = entMan.GetComponent<TransformComponent>(owner);
+
+            pet = entMan.SpawnEntity("DonorPetMushroom", center);
+            var comp = entMan.EnsureComponent<DonorPetComponent>(pet);
+            comp.Owner = owner;
+
+            transform.SetCoordinates(pet, ownerXform.Coordinates.Offset(new Vector2(30, 0)));
+        });
+
+        var teleported = await WaitUntil(server, () =>
+        {
+            var transform = server.System<SharedTransformSystem>();
+            return (transform.GetWorldPosition(pet) - transform.GetWorldPosition(owner)).Length() < 5f;
+        });
+        Assert.That(teleported, Is.True, "питомец должен телепортироваться к хозяину даже при занятых соседних тайлах");
+
+        await server.WaitAssertion(() =>
+        {
+            var transform = server.System<SharedTransformSystem>();
+            var distance = (transform.GetWorldPosition(pet) - transform.GetWorldPosition(owner)).Length();
+            Assert.That(distance, Is.LessThan(0.5f),
+                "если все соседние тайлы заняты, питомец должен остаться в координатах хозяина");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BurningPetStillIgnitesOwnerOnContact()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitIdleAsync();
+        var map = await pair.CreateTestMap();
+
+        EntityUid owner = default;
+        EntityUid pet = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var mapSys = server.System<SharedMapSystem>();
+            var atmos = server.System<AtmosphereSystem>();
+
+            var tile = map.Tile.Tile;
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                    mapSys.SetTile(map.Grid, new Vector2i(x, y), tile);
+            }
+
+            // Fire goes out in vacuum, so give the test map a breathable atmosphere.
+            var moles = new float[Atmospherics.AdjustedNumberOfGases];
+            moles[(int) Gas.Oxygen] = 21.824779f;
+            moles[(int) Gas.Nitrogen] = 82.10312f;
+            atmos.SetMapAtmosphere(map.MapUid, false, new GasMixture(moles, Atmospherics.T20C));
+        });
+
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var mapSys = server.System<SharedMapSystem>();
+            var center = mapSys.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, map.Tile.GridIndices);
+            owner = entMan.SpawnEntity("MobHuman", center);
+            pet = entMan.SpawnEntity("DonorPetMushroom", center);
+            entMan.EnsureComponent<DonorPetComponent>(pet).Owner = owner;
+
+            var flammable = entMan.GetComponent<FlammableComponent>(pet);
+            server.System<FlammableSystem>().SetFireStacks(pet, 5f, flammable, ignite: true);
+        });
+
+        await server.WaitRunTicks(10);
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            Assert.That(entMan.TryGetComponent<FlammableComponent>(owner, out var ownerFlammable), Is.True,
+                "у хозяина должен остаться FlammableComponent");
+            Assert.That(ownerFlammable!.OnFire || ownerFlammable.FireStacks > 0f, Is.True,
+                "горящий питомец на одном тайле должен поджигать хозяина");
+            Assert.That(entMan.GetComponent<FlammableComponent>(pet).FireSpread, Is.True,
+                "огонь питомца не должен быть отключён");
         });
 
         await pair.CleanReturnAsync();
@@ -526,5 +728,19 @@ public sealed class DonorPetTest
         }
 
         return null;
+    }
+
+    private static async Task<bool> WaitUntil(RobustIntegrationTest.ServerIntegrationInstance server, Func<bool> condition, int maxTicks = 60)
+    {
+        for (var i = 0; i < maxTicks; i++)
+        {
+            await server.WaitRunTicks(1);
+            var done = false;
+            await server.WaitPost(() => done = condition());
+            if (done)
+                return true;
+        }
+
+        return false;
     }
 }

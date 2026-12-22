@@ -984,15 +984,17 @@ namespace Content.Shared.Chemistry.Components
                     continue;
                 }
 
+                var color = GetReagentColor(reagent, proto);
+
                 if (first)
                 {
                     first = false;
-                    mixColor = proto.SubstanceColor;
+                    mixColor = color;
                     continue;
                 }
 
                 var interpolateValue = quantity.Float() / runningTotalQuantity.Float();
-                mixColor = Color.InterpolateBetween(mixColor, proto.SubstanceColor, interpolateValue);
+                mixColor = Color.InterpolateBetween(mixColor, color, interpolateValue);
             }
             return mixColor;
         }
@@ -1027,15 +1029,17 @@ namespace Content.Shared.Chemistry.Components
                     continue;
                 }
 
+                var color = GetReagentColor(reagent, proto);
+
                 if (first)
                 {
                     first = false;
-                    mixColor = proto.SubstanceColor;
+                    mixColor = color;
                     continue;
                 }
 
                 var interpolateValue = quantity.Float() / runningTotalQuantity.Float();
-                mixColor = Color.InterpolateBetween(mixColor, proto.SubstanceColor, interpolateValue);
+                mixColor = Color.InterpolateBetween(mixColor, color, interpolateValue);
             }
             return mixColor;
         }

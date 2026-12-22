@@ -191,6 +191,12 @@
   - type: MixableSolution
     solution: puddle
   - type: Appearance
+  - type: IconSmooth
+    key: puddles
+    additionalKeys:
+    - walls
+    base: splat
+    mode: CardinalFlags
   - type: ActiveEdgeSpreader
   - type: EdgeSpreader
     id: Puddle

@@ -210,15 +210,36 @@ public abstract partial class SharedPuddleSystem : EntitySystem
 
             foreach (var standout in _standoutReagents)
             {
-                var quantity = solution.GetTotalPrototypeQuantity(standout);
-                if (quantity <= FixedPoint2.Zero)
+                var standoutReagent = _prototypeManager.Index<ReagentPrototype>(standout);
+                var quantity = FixedPoint2.Zero;
+                var standoutColor = Color.White;
+                var first = true;
+
+                foreach (var (reagent, reagentQuantity) in solution.Contents)
+                {
+                    if (reagent.Prototype != standout)
+                        continue;
+
+                    quantity += reagentQuantity;
+                    var reagentColor = Solution.GetReagentColor(reagent, standoutReagent, puddle: true);
+
+                    if (first)
+                    {
+                        first = false;
+                        standoutColor = reagentColor;
+                        continue;
+                    }
+
+                    standoutColor = Color.InterpolateBetween(standoutColor,
+                        reagentColor,
+                        reagentQuantity.Float() / quantity.Float());
+                }
+
+                if (first || quantity <= FixedPoint2.Zero)
                     continue;
 
                 var interpolateValue = quantity.Float() / solution.Volume.Float();
-                var standoutReagent = _prototypeManager.Index<ReagentPrototype>(standout); // Goob
-                color = Color.InterpolateBetween(color,
-                    standoutReagent.PuddleColor ?? standoutReagent.SubstanceColor, // Goob
-                    interpolateValue);
+                color = Color.InterpolateBetween(color, standoutColor, interpolateValue);
             }
 
             spriteSet = GetPuddleSpriteSet(solution); // Goob

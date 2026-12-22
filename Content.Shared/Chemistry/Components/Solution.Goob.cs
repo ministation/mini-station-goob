@@ -6,6 +6,26 @@ namespace Content.Shared.Chemistry.Components;
 
 public sealed partial class Solution
 {
+    /// <summary>
+    /// Gets the color of one reagent instance, honoring a per-reagent <see cref="ReagentColorData"/> override.
+    /// </summary>
+    public static Color GetReagentColor(ReagentId reagent, ReagentPrototype proto, bool puddle = false)
+    {
+        var color = puddle ? proto.PuddleColor ?? proto.SubstanceColor : proto.SubstanceColor;
+
+        var data = reagent.Data;
+        if (data == null)
+            return color;
+
+        foreach (var item in data)
+        {
+            if (item is ReagentColorData colorData)
+                return colorData.Color;
+        }
+
+        return color;
+    }
+
     public Color GetPuddleColorWithout(IPrototypeManager? protoMan, params ProtoId<ReagentPrototype>[] without)
     {
         if (Volume == FixedPoint2.Zero)
@@ -27,7 +47,7 @@ public sealed partial class Solution
             if (!protoMan.TryIndex(reagent.Prototype, out ReagentPrototype? proto))
                 continue;
 
-            var color = proto.PuddleColor ?? proto.SubstanceColor;
+            var color = GetReagentColor(reagent, proto, puddle: true);
 
             if (first)
             {
