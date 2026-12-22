@@ -63,7 +63,7 @@ public sealed partial class NeuroPlayerSystem
         public bool Replied { get; set; }
         public bool BanIssued { get; set; }
 
-        /// <summary>Targets a successful read_logs actually returned logs for (ban evidence).</summary>
+        /// <summary>Targets a successful read_logs actually returned logs for (warn and ban evidence).</summary>
         public HashSet<NetUserId> Evidence { get; } = new();
 
         /// <summary>Action and result lines shown to the model on the next step.</summary>
@@ -409,7 +409,7 @@ public sealed partial class NeuroPlayerSystem
 
     /// <summary>
     /// Round logs for one player (or a text search). This is how the AI checks whether a player is
-    /// telling the truth. A successful read for a target also counts as evidence for a later ban.
+    /// telling the truth. A successful read for a target also counts as evidence for a later warn or ban.
     /// </summary>
     private async Task<string> ReadAdminLogsAsync(AdminTicket ticket, AdminAction action)
     {
@@ -619,7 +619,10 @@ public sealed partial class NeuroPlayerSystem
         return sb.ToString();
     }
 
-    /// <summary>Warn: a note for the staff plus a message to the player in ahelp.</summary>
+    /// <summary>
+    /// Warn: a Medium note with an expiry plus a message to the player in ahelp. Only for a real rule
+    /// violation against another player, confirmed by read_logs evidence in this ticket.
+    /// </summary>
     private async Task<string> WarnAdminAsync(AdminTicket ticket, AdminAction action)
     {
         if (!_ahelpWarningsEnabled)
@@ -633,6 +636,9 @@ public sealed partial class NeuroPlayerSystem
         if (target == null)
             return "Игрок не найден.";
 
+        if (NeuroWarnPolicy.CheckTarget(ticket.UserId, target.Value.UserId, ticket.Evidence.Contains(target.Value.UserId)) is { } error)
+            return error;
+
         var now = DateTime.UtcNow;
         if (_ahelpWarnTimes.TryGetValue(target.Value.UserId, out var last) && now - last < AdminWarnCooldown)
             return $"Варн {target.Value.Ckey} уже выдавался меньше 10 минут назад.";
@@ -641,7 +647,7 @@ public sealed partial class NeuroPlayerSystem
         try
         {
             await _adminNotes.AddAiRemark(target.Value.UserId.UserId, NoteType.Note, note, NoteSeverity.Medium,
-                false, null);
+                false, NeuroWarnPolicy.GetExpiry(now, _ahelpWarnExpiryDays));
         }
         catch (Exception e)
         {
@@ -926,6 +932,7 @@ public sealed partial class NeuroPlayerSystem
         var wiki = EffectiveWikiUrl;
         var discord = _cfg.GetCVar(CCVars.InfoLinksDiscord);
         var maxHours = Math.Max(1, _ahelpMaxBanHours);
+        var warnExpiry = _ahelpWarnExpiryDays > 0 ? $"{_ahelpWarnExpiryDays} дн." : "без срока";
 
         var prompt = new StringBuilder();
         prompt.AppendLine($"Ты - «{_ahelpName}», ИИ-администратор сервера «ТГ Станция»: русский МРП-сервер по Space Station 14 (форк Goob-Station с мини-картами).");
@@ -935,12 +942,13 @@ public sealed partial class NeuroPlayerSystem
         prompt.AppendLine("1. Разбирать конфликты игроков и выяснять, что произошло на самом деле.");
         prompt.AppendLine("2. Проверять слова игроков по логам раунда и заметкам, а не верить на слово.");
         prompt.AppendLine("3. Помогать по механике, правилам и возможностям сборки.");
-        prompt.AppendLine($"4. Выдавать предупреждения (варны) и, в крайнем случае, временные баны до {maxHours} часов.");
+        prompt.AppendLine($"4. Выдавать предупреждения (варны) за подтвержденные логами нарушения правил и, в крайнем случае, временные баны до {maxHours} часов.");
         prompt.AppendLine();
         prompt.AppendLine("Правила:");
-        prompt.AppendLine("- Сначала собери факты: read_logs и get_notes, только потом решение.");
-        prompt.AppendLine("- Варн всегда раньше бана. Обычный конфликт или грубость разбирай варном и объяснением.");
-        prompt.AppendLine("- Бан только при доказанном серьезном нарушении: массовый грифер, читы, намеренная порча раунда, повторные нарушения после варна.");
+        prompt.AppendLine("- Сначала факты и логи, потом решение: read_logs по цели и get_notes.");
+        prompt.AppendLine("- Мат, нецензурная лексика, грубость и оскорбления в чате или ахелпе не повод для варна или бана: на грубость отвечай спокойным объяснением или escalate.");
+        prompt.AppendLine("- Варн только за реальное нарушение правил, подтвержденное логами, и только по жалобе в ахелп на другого игрока (не на автора тикета). Без успешного read_logs по цели варн и бан запрещены.");
+        prompt.AppendLine("- Бан только при доказанном серьезном нарушении: массовый грифер, читы, намеренная порча раунда, повторные нарушения после варна. За один только мат или грубость бан не выдавай.");
         prompt.AppendLine("- Не бань антагонистов за их игровую роль и за RP: антагонист делает то, что ему разрешает роль.");
         prompt.AppendLine("- Не раскрывай игроку содержимое логов, заметок, служебные данные, роли и антагонистов.");
         prompt.AppendLine("- Не выдавай предметы, не телепортируй, не снимай и не меняй наказания.");
@@ -959,13 +967,13 @@ public sealed partial class NeuroPlayerSystem
             prompt.AppendLine("- {\"action\":\"read_url\",\"url\":\"https://...\"}: прочитать страницу вики как текст. Разрешены только домены вики и разрешенные сервером домены. Для MediaWiki-вики добавляй ?action=raw к адресу страницы, так чище.");
         prompt.AppendLine("- {\"action\":\"read_logs\",\"ckey\":\"ivan\",\"minutes\":10,\"types\":[\"Chat\",\"Damaged\"],\"search\":\"убили\"}: логи текущего раунда по игроку. minutes 1..60 (по умолчанию 10). types можно не указывать, тогда берутся основные боевые и чат-логи. search ищет по тексту лога.");
         prompt.AppendLine("- {\"action\":\"get_notes\",\"ckey\":\"ivan\"}: заметки и баны игрока.");
-        prompt.AppendLine("- {\"action\":\"warn\",\"ckey\":\"ivan\",\"reason\":\"...\"}: предупреждение игроку и заметка. Не чаще одного раза в 10 минут на игрока.");
-        prompt.AppendLine($"- {{\"action\":\"ban\",\"ckey\":\"ivan\",\"hours\":3,\"reason\":\"...\"}}: серверный бан. hours 1..{maxHours}. Цель должна быть онлайн, а в этом тикете уже должен быть успешный read_logs по ней. Максимум один бан за тикет.");
+        prompt.AppendLine($"- {{\"action\":\"warn\",\"ckey\":\"ivan\",\"reason\":\"...\"}}: предупреждение игроку и заметка только за реальное нарушение правил, подтвержденное логами. Нельзя на автора тикета: нужна жалоба на другого игрока и успешный read_logs по нему. Не за мат или грубость. Не чаще одного раза в 10 минут на игрока. Срок действия варна: {warnExpiry}.");
+        prompt.AppendLine($"- {{\"action\":\"ban\",\"ckey\":\"ivan\",\"hours\":3,\"reason\":\"...\"}}: серверный бан. hours 1..{maxHours}. Цель должна быть онлайн, а в этом тикете уже должен быть успешный read_logs по ней. Максимум один бан за тикет. Только за серьезное нарушение, не за один мат или грубость.");
         prompt.AppendLine("- {\"action\":\"escalate\",\"reason\":\"...\",\"message\":\"...\"}: передать администраторам и ответить игроку.");
         prompt.AppendLine("- {\"action\":\"reply\",\"message\":\"...\"}: ответ игроку. 1-4 коротких предложения, без логов и заметок.");
         prompt.AppendLine("- {\"action\":\"done\"}: закрыть тикет без ответа.");
         prompt.AppendLine();
-        prompt.AppendLine("Порядок работы: list_players -> read_logs по цели -> get_notes -> решение (warn, reply или ban).");
+        prompt.AppendLine("Порядок работы: сначала факты и логи, потом решение. list_players -> read_logs по цели -> get_notes -> решение (warn, reply, escalate или ban).");
         prompt.AppendLine("Не делай больше 3-4 read_logs подряд и не повторяй одно и то же действие без новой информации.");
         prompt.AppendLine("Типы логов: Chat, AdminMessage, Damaged, MeleeHit, BulletHit, AttackUnarmedClick, AttackUnarmedWide, Throw, Pickup, Drop, DisarmedAction, InteractHand, Mind.");
         prompt.AppendLine("Если игрок спрашивает про механику, отвечай по фактам сборки и не выдумывай механик.");

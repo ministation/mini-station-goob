@@ -81,6 +81,7 @@ public sealed partial class NeuroPlayerSystem
     private int _ahelpMaxBanHours;
     private bool _ahelpBansEnabled;
     private bool _ahelpWarningsEnabled;
+    private int _ahelpWarnExpiryDays;
     private string _ahelpExtraPrompt = string.Empty;
     private string _ahelpKnowledgeFile = string.Empty;
     private int _ahelpKnowledgeMaxChars;
@@ -138,6 +139,7 @@ public sealed partial class NeuroPlayerSystem
         Subs.CVar(_cfg, MiniCCVars.NeuroAHelpMaxBanHours, v => _ahelpMaxBanHours = v, true);
         Subs.CVar(_cfg, MiniCCVars.NeuroAHelpBansEnabled, v => _ahelpBansEnabled = v, true);
         Subs.CVar(_cfg, MiniCCVars.NeuroAHelpWarningsEnabled, v => _ahelpWarningsEnabled = v, true);
+        Subs.CVar(_cfg, MiniCCVars.NeuroAHelpWarnExpiryDays, v => _ahelpWarnExpiryDays = v, true);
         Subs.CVar(_cfg, MiniCCVars.NeuroAHelpExtraPrompt, v => _ahelpExtraPrompt = v, true);
         Subs.CVar(_cfg, MiniCCVars.NeuroAHelpKnowledgeFile, v => _ahelpKnowledgeFile = v, true);
         Subs.CVar(_cfg, MiniCCVars.NeuroAHelpKnowledgeMaxChars, v => _ahelpKnowledgeMaxChars = v, true);
