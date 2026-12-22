@@ -126,6 +126,12 @@ public sealed partial class SalvageSystem
             return;
         }
 
+        // A station can have several expedition consoles on different maps.
+        var map = xform.MapUid;
+        if (!TryComp<SalvageExpeditionComponent>(map, out var expedition) ||
+            expedition.Station != station || expedition.MissionParams.Index != data.ActiveMission)
+            return;
+
         // Frontier: check if any player characters or friendly ghost roles are outside
         var query = EntityQueryEnumerator<MindContainerComponent, MobStateComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var mindContainer, out var _, out var mobXform))
@@ -163,11 +169,6 @@ public sealed partial class SalvageSystem
         data.CanFinish = false;
         UpdateConsoles((station.Value, data));
 
-        var map = Transform(entity).MapUid;
-
-        if (!TryComp<SalvageExpeditionComponent>(map, out var expedition))
-            return;
-
         const int departTime = 20;
         var newEndTime = _timing.CurTime + TimeSpan.FromSeconds(departTime);
 
@@ -182,6 +183,12 @@ public sealed partial class SalvageSystem
     }
     // End Frontier: early expedition end
 
+    private void OnExpeditionConsoleOpened(Entity<SalvageExpeditionConsoleComponent> console, ref BoundUIOpenedEvent args)
+    {
+        // Shipyard grids join their station after component initialization.
+        UpdateConsole(console);
+    }
+
     private void OnSalvageConsoleInit(Entity<SalvageExpeditionConsoleComponent> console, ref ComponentInit args)
     {
         UpdateConsole(console);
@@ -194,8 +201,6 @@ public sealed partial class SalvageSystem
 
     private void UpdateConsoles(Entity<SalvageExpeditionDataComponent> component)
     {
-        var state = GetState(component);
-
         var query = AllEntityQuery<SalvageExpeditionConsoleComponent, UserInterfaceComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var uiComp, out var xform))
         {
@@ -204,7 +209,7 @@ public sealed partial class SalvageSystem
             if (station != component.Owner)
                 continue;
 
-            _ui.SetUiState((uid, uiComp), SalvageConsoleUiKey.Expedition, state);
+            _ui.SetUiState((uid, uiComp), SalvageConsoleUiKey.Expedition, GetState(component.Comp, xform.MapUid));
         }
     }
 
@@ -215,7 +220,7 @@ public sealed partial class SalvageSystem
 
         if (TryComp<SalvageExpeditionDataComponent>(station, out var dataComponent))
         {
-            state = GetState(dataComponent);
+            state = GetState(dataComponent, Transform(component.Owner).MapUid);
         }
         else
         {

@@ -43,6 +43,7 @@ public sealed partial class SalvageSystem
 
     private void InitializeExpeditions()
     {
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, BoundUIOpenedEvent>(OnExpeditionConsoleOpened);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, ComponentInit>(OnSalvageConsoleInit);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, EntParentChangedMessage>(OnSalvageConsoleParent);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, ClaimSalvageMessage>(OnSalvageClaimMessage);
@@ -207,6 +208,7 @@ public sealed partial class SalvageSystem
         }
         // End Frontier: separate timeout/announcement for success/failures
         component.ActiveMission = 0;
+        component.CanFinish = false;
         component.Cooldown = true;
         UpdateConsoles(expedition);
     }
@@ -251,10 +253,12 @@ public sealed partial class SalvageSystem
         // End Frontier: generate missions from an arbitrary set of difficulties
     }
 
-    private SalvageExpeditionConsoleState GetState(SalvageExpeditionDataComponent component)
+    private SalvageExpeditionConsoleState GetState(SalvageExpeditionDataComponent component, EntityUid? map)
     {
+        var canFinish = component.CanFinish && TryComp<SalvageExpeditionComponent>(map, out var expedition) &&
+                        expedition.Station == component.Owner && expedition.MissionParams.Index == component.ActiveMission;
         var missions = component.Missions.Values.ToList();
-        return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.ActiveMission, missions, component.CanFinish, component.CooldownTime); // Frontier: add CanFinish, CooldownTime
+        return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.ActiveMission, missions, canFinish, component.CooldownTime); // Frontier: add CanFinish, CooldownTime
     }
 
     private void SpawnMission(SalvageMissionParams missionParams, EntityUid station, EntityUid shuttle, EntityUid? coordinatesDisk) // Frontier: add shuttle

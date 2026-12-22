@@ -10,6 +10,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 using Content.Shared.Localizations;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map.Components;
@@ -240,8 +241,18 @@ public sealed partial class SalvageSystem
                     {
                         while (shuttleQuery.MoveNext(out var shuttleUid, out var shuttle, out var shuttleXform))
                         {
-                            if (shuttleXform.MapUid != uid || HasComp<FTLComponent>(shuttleUid))
+                            if (shuttleXform.MapUid != uid)
                                 continue;
+
+                            // Early extraction can start before the arrival cooldown ends.
+                            // Only forced evacuation may bypass it. Never interrupt a jump in progress.
+                            if (TryComp<FTLComponent>(shuttleUid, out var ftl))
+                            {
+                                if (ftl.State != FTLState.Cooldown)
+                                    continue;
+
+                                RemComp<FTLComponent>(shuttleUid);
+                            }
 
                             // Frontier: try to find a potential destination for ship that doesn't collide with other grids.
                             var mapId = _gameTicker.DefaultMap;
