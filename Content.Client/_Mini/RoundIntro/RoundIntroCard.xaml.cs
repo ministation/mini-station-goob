@@ -592,7 +592,12 @@ public sealed partial class RoundIntroCard : Control
 
     private string ResolveTitleText(RoundIntroEvent data, IPrototypeManager prototypes)
     {
-        if (_theme.TitleLocKey is { } locKey)
+        return ResolveTitleText(data, _theme, prototypes);
+    }
+
+    internal static string ResolveTitleText(RoundIntroEvent data, RoundIntroRoleVisual theme, IPrototypeManager prototypes)
+    {
+        if (theme.TitleLocKey is { } locKey)
             return Loc.GetString(locKey).ToUpperInvariant();
 
         if (data.Antagonist is { } antagId && prototypes.TryIndex(antagId, out var antag))
@@ -600,6 +605,9 @@ public sealed partial class RoundIntroCard : Control
 
         if (data.Antagonist is { } rawId)
             return rawId.Id.ToUpperInvariant();
+
+        if (data.TitleLocKey is { Length: > 0 } titleKey)
+            return Loc.GetString(titleKey).ToUpperInvariant();
 
         return Loc.GetString("mini-round-intro-crew").ToUpperInvariant();
     }

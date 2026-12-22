@@ -4,8 +4,8 @@
 - type: vessel
   id: Empress
   parent: BaseVessel
-  name: NSF Empress
-  description: "A large patrol vessel capable of carrying up to 4 smaller faster attack ships. The flagship vessel of the NFSD."
+  name: shipyard-vessel-empress-name
+  description: shipyard-vessel-empress-desc
   price: 165000
   category: Large
   group: Security

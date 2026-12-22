@@ -51,6 +51,7 @@ public sealed class ShipyardSystem : EntitySystem
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
     [Dependency] private readonly PayrollSystem _payroll = default!;
     [Dependency] private readonly IServerDbManager _db = default!;
@@ -72,6 +73,9 @@ public sealed class ShipyardSystem : EntitySystem
     private EntityUid? _saving;
 
     private static ResPath Slot(Guid owner, string vessel) => new($"/Shipyard/{owner:N}/{vessel}.yml");
+
+    private string LocalizedVesselName(VesselPrototype vessel) =>
+        Loc.TryGetString(vessel.Name, out var name) ? name : vessel.Name;
 
     private ISawmill _sawmill = default!;
 
@@ -128,10 +132,15 @@ public sealed class ShipyardSystem : EntitySystem
         if (!_payroll.CanUseShipyard(actor, uid, out var owner))
             return;
 
+        if (!TryComp<ShipyardConsoleComponent>(uid, out var consoleComp))
+            return;
+
+        var telecrystals = consoleComp.Telecrystals;
         int balance;
         try
         {
-            balance = (await _db.ChangePayrollBalance(owner, false, 0))?.Credits ?? 0;
+            var wallet = await _db.ChangePayrollBalance(owner, telecrystals, 0);
+            balance = telecrystals ? wallet?.Telecrystals ?? 0 : wallet?.Credits ?? 0;
         }
         catch (Exception e)
         {
@@ -166,10 +175,10 @@ public sealed class ShipyardSystem : EntitySystem
             cmp = a.Price.CompareTo(b.Price);
             if (cmp != 0)
                 return cmp;
-            return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            return string.Compare(LocalizedVesselName(a), LocalizedVesselName(b), StringComparison.OrdinalIgnoreCase);
         });
 
-        var state = new ShipyardConsoleInterfaceState(balance, accessGranted, vessels);
+        var state = new ShipyardConsoleInterfaceState(balance, accessGranted, vessels, telecrystals);
         foreach (var id in vessels)
         {
             var path = Slot(owner, id.Id);
@@ -189,9 +198,10 @@ public sealed class ShipyardSystem : EntitySystem
 
         var console = ent.Owner;
         var round = _round;
+        var telecrystals = ent.Comp.Telecrystals;
         bool CanDeliver() => round == _round && !_ended && Exists(console) &&
             _payroll.CanUseShipyard(actor, console, out var current) && current == owner;
-        Order(ent, actor, owner, args, CanDeliver, (price, deliver) => _payroll.TryPurchase(actor, price, deliver));
+        Order(ent, actor, owner, args, CanDeliver, (price, deliver) => _payroll.TryPurchase(actor, price, deliver, telecrystals));
     }
 
     internal void Order(Entity<ShipyardConsoleComponent> ent, EntityUid actor, Guid owner,
@@ -230,9 +240,10 @@ public sealed class ShipyardSystem : EntitySystem
             return;
         }
 
-        if (vessel.Price <= 0)
+        var price = vessel.GetPrice(ent.Comp.Telecrystals);
+        if (price <= 0)
         {
-            _sawmill.Warning($"Vessel {vessel.ID} has non-positive price {vessel.Price}; refusing purchase.");
+            _sawmill.Warning($"Vessel {vessel.ID} has non-positive price {price}; refusing purchase.");
             Deny(ent, actor, Loc.GetString("shipyard-console-invalid-vessel"));
             return;
         }
@@ -256,7 +267,7 @@ public sealed class ShipyardSystem : EntitySystem
                 return false;
 
             _popup.PopupCursor(Loc.GetString(recall ? "shipyard-console-recalled" : "shipyard-console-purchased",
-                ("vessel", vessel.Name)), actor);
+                ("vessel", LocalizedVesselName(vessel))), actor);
             _audio.PlayPvs(ent.Comp.ConfirmSound, console);
             UpdateUi(console, actor);
             return true;
@@ -265,7 +276,7 @@ public sealed class ShipyardSystem : EntitySystem
         if (recall)
             Deliver();
         else
-            pay(vessel.Price, Deliver);
+            pay(price, Deliver);
     }
 
     private bool Launch(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
@@ -310,6 +321,7 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var ship = loaded.Owner;
+            _metaData.SetEntityName(ship, LocalizedVesselName(vessel));
             _shuttleIndex += loaded.Comp.LocalAABB.Width + SpawnBuffer;
             if (!recall)
             {

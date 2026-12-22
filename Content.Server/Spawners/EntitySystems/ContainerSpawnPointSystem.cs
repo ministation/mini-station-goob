@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.GameTicking;
+using Content.Server._Mini.Latejoin;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Bed.Cryostorage;
 using Content.Shared.Roles;
+using Content.Shared.Station.Components;
 using Robust.Server.Containers;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -17,6 +19,7 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
 {
     [Dependency] private readonly ContainerSystem _container = default!;
     [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly LateJoinSpawnSystem _lateJoinSpawns = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly StationSystem _station = default!;
@@ -47,6 +50,21 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
             return;
         }
 
+        // A late-joining player who picked a station or an outpost skips the automatic outpost spawns.
+        if (args.Player is { } player && _lateJoinSpawns.TryTake(player.UserId, out var spawnChoice))
+        {
+            if (spawnChoice != EntityUid.Invalid)
+            {
+                if (TrySpawnAtChosenOutpost(args, spawnChoice))
+                    return;
+
+                Log.Warning($"No compatible spawn points on outpost {ToPrettyString(spawnChoice)} for job {args.Job}; falling back to cryo pod.");
+            }
+
+            TrySpawnInCryoPod(args);
+            return;
+        }
+
         // Passengers may spawn at the adventurer outpost instead of a cryo pod.
         if (args.Job == Passenger && TrySpawnAtAdventurerOutpost(args))
             return;
@@ -57,6 +75,40 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
 
         // Mini: everybody spawns in a cryo pod when the station has any, regardless of spawn preference.
         TrySpawnInCryoPod(args);
+    }
+
+    private bool TrySpawnAtChosenOutpost(PlayerSpawningEvent args, EntityUid outpost)
+    {
+        if (TerminatingOrDeleted(outpost) || !HasComp<LateJoinOutpostComponent>(outpost))
+            return false;
+
+        var possiblePositions = new List<EntityCoordinates>();
+        var query = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+
+        while (query.MoveNext(out _, out var spawnPoint, out var xform))
+        {
+            if (xform.GridUid != outpost || spawnPoint.SpawnType == SpawnPointType.Observer)
+                continue;
+
+            if (spawnPoint.Job is { } job && job != args.Job)
+                continue;
+
+            possiblePositions.Add(xform.Coordinates);
+        }
+
+        if (possiblePositions.Count == 0)
+            return false;
+
+        var station = args.Station;
+        if (TryComp<StationMemberComponent>(outpost, out var member) && member.Station != EntityUid.Invalid)
+            station = member.Station;
+
+        args.SpawnResult = _stationSpawning.SpawnPlayerMob(
+            _random.Pick(possiblePositions),
+            args.Job,
+            args.HumanoidCharacterProfile,
+            station);
+        return true;
     }
 
     private bool TrySpawnAtAdventurerOutpost(PlayerSpawningEvent args)

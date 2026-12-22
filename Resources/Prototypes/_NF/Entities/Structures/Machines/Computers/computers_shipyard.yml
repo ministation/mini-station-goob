@@ -138,6 +138,19 @@
       state: generic_panel_open
 
 - type: entity
+  parent: ComputerShipyardBase
+  id: ComputerShipyardSyndicate
+  name: syndicate shipyard console
+  description: Used to purchase shuttles with telecrystals.
+  components:
+  - type: ShipyardConsole
+    groups: [Shipyard, Syndicate]
+    telecrystals: true
+  - type: AccessReader
+    access: [["TypanCommand"], ["TypanCargo"]]
+  - type: ActivatableUIRequiresAccess
+
+- type: entity
   parent: ComputerShipyardPublic
   id: ComputerShipyardSecurity
   name: security shipyard console

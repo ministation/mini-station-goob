@@ -4,8 +4,8 @@
 - type: vessel
   id: Heimdall
   parent: BaseVessel
-  name: NSF Heimdall
-  description: "A small detective runabout for intelligence gathering and forensic work."
+  name: shipyard-vessel-heimdall-name
+  description: shipyard-vessel-heimdall-desc
   price: 27000
   category: Small
   group: Security

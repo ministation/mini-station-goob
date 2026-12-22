@@ -4,8 +4,8 @@
 - type: vessel
   id: Broadhead
   parent: BaseVessel
-  name: NSF Broadhead
-  description: "A medium size detective ship with facilities for autopsies, interrogations and detailed investigations."
+  name: shipyard-vessel-broadhead-name
+  description: shipyard-vessel-broadhead-desc
   price: 60000
   category: Medium
   group: Security

@@ -7,4 +7,4 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: FaxMachine
-    name: "The Lodge"
+    name: "Экспедиционный лагерь"

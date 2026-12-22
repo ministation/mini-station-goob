@@ -3,8 +3,8 @@
 - type: vessel
   id: Loader
   parent: BaseVessel
-  name: NC Loader
-  description: "A compact cargo ship designed for hauling shipments."
+  name: shipyard-vessel-loader-name
+  description: shipyard-vessel-loader-desc
   price: 29000
   category: Small
   group: Shipyard

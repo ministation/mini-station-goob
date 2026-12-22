@@ -4,8 +4,8 @@
 - type: vessel
   id: Fighter
   parent: BaseVessel
-  name: NSF Fighter
-  description: "Micro attack vessel used for boarding and transport of prisoners."
+  name: shipyard-vessel-fighter-name
+  description: shipyard-vessel-fighter-desc
   price: 9000
   category: Micro
   group: Security

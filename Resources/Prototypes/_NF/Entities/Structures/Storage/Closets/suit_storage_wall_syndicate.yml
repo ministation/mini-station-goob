@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Wall-mounted syndicate EVA suit storage for ported Frontier Syndicate shuttles.
+
+- type: entity
+  parent: [ BaseWallmount, BaseWallCloset, SuitStorageEVASyndicate ]
+  id: SuitStorageWallmountEVASyndicate
+  name: syndicate EVA suit wallstorage unit
+  suffix: Syndicate EVA, Wallmount
+  components:
+  - type: Transform
+    noRot: false
+  - type: Sprite
+    noRot: false
+    sprite: _NF/Structures/Storage/suit_storage_wall.rsi
+    layers:
+    - state: generic
+      map: ["enum.StorageVisualLayers.Base"]
+    - state: generic_door
+      map: ["enum.StorageVisualLayers.Door"]
+    - state: locked
+      map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded
+  - type: EntityStorageVisuals
+    stateBaseOpen: generic
+    stateBaseClosed: generic
+    stateDoorOpen: generic_open
+    stateDoorClosed: generic_door
+  - type: EntityStorage
+    closeSound:
+      path: /Audio/Machines/windoor_open.ogg
+    openSound:
+      path: /Audio/Machines/windoor_open.ogg

@@ -1,4 +1,10 @@
 mini-round-intro-crew = Crew
+mini-round-intro-typan = Typan
+mini-round-intro-ashwalker = Ash Walker
+mini-round-intro-adventurer = Adventurer
+mini-round-intro-katorga = Katorga
+mini-round-intro-centcomm = Central Command
+mini-round-intro-dso = Special Operations Department
 mini-round-intro-traitor = Traitor
 mini-round-intro-spy = Spy
 mini-round-intro-heretic = Heretic

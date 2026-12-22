@@ -198,6 +198,8 @@ public sealed partial class RoundIntroSystem : EntitySystem
                 ? Name(spawn.Station)
                 : null;
 
+            var titleLocKey = ResolveTitleLocKey(job);
+
             _briefingSounds.TryGetValue(spawn.Player, out var revealSound);
 
             RaiseNetworkEvent(new RoundIntroEvent(
@@ -209,10 +211,56 @@ public sealed partial class RoundIntroSystem : EntitySystem
                     spawn.LateJoin,
                     revealSound,
                     colleagues.ToArray(),
-                    extraColleagueCount),
+                    extraColleagueCount,
+                    titleLocKey),
                 spawn.Player.Channel);
             delivered.Add(spawn.Player);
         }
+    }
+
+    private string ResolveTitleLocKey(ProtoId<JobPrototype>? job)
+    {
+        if (job is not { } jobId)
+            return "mini-round-intro-crew";
+
+        switch (jobId.Id)
+        {
+            case "AshWalker":
+                return "mini-round-intro-ashwalker";
+            case "Passenger":
+                return "mini-round-intro-adventurer";
+            case "Prisoner":
+            case "KatorgaMiner":
+            case "KatorgaFreeman":
+                return "mini-round-intro-katorga";
+        }
+
+        if (jobId.Id.StartsWith("Typan", StringComparison.Ordinal))
+            return "mini-round-intro-typan";
+
+        if (!_jobs.TryGetAllDepartments(jobId.Id, out var departments))
+            return "mini-round-intro-crew";
+
+        var hasCentralCommand = false;
+        foreach (var department in departments)
+        {
+            switch (department.ID)
+            {
+                case "DSO":
+                    return "mini-round-intro-dso";
+                case "Typan":
+                case "Typan2":
+                    return "mini-round-intro-typan";
+                case "Ashwalker":
+                    return "mini-round-intro-ashwalker";
+                case "CentComm":
+                case "CentralCommand":
+                    hasCentralCommand = true;
+                    break;
+            }
+        }
+
+        return hasCentralCommand ? "mini-round-intro-centcomm" : "mini-round-intro-crew";
     }
 
     private bool IsValidStation(EntityUid station)

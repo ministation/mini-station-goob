@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Administration.Managers;
+using Content.Server._Mini.Latejoin;
+using Content.Server.Spawners.Components;
+using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Roles;
+using Content.Shared.Station.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.Console;
 using Robust.Shared.Prototypes;
@@ -75,10 +79,42 @@ namespace Content.Server.GameTicking.Commands
 
                 var station = _entManager.GetEntity(new NetEntity(sid));
                 var jobPrototype = _prototypeManager.Index<JobPrototype>(id);
-                if(stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) == false || slots == 0)
+                var spawns = _entManager.System<LateJoinSpawnSystem>();
+                spawns.Clear(player.UserId);
+
+                var spawnStation = station;
+                if (_entManager.TryGetComponent<LateJoinOutpostComponent>(station, out var outpost))
                 {
-                    shell.WriteLine($"{jobPrototype.LocalizedName} has no available slots.");
-                    return;
+                    if (!outpost.Jobs.Contains(jobPrototype))
+                    {
+                        shell.WriteLine($"{jobPrototype.LocalizedName} is not available at this outpost.");
+                        return;
+                    }
+
+                    if (!_entManager.TryGetComponent<StationMemberComponent>(station, out var member) ||
+                        !_entManager.TryGetComponent<StationJobsComponent>(member.Station, out var owningJobs) ||
+                        !stationJobs.TryGetJobSlot(member.Station, jobPrototype, out var slots, owningJobs) ||
+                        slots == 0)
+                    {
+                        shell.WriteLine($"{jobPrototype.LocalizedName} has no available slots.");
+                        return;
+                    }
+
+                    spawns.Set(player.UserId, station);
+                    spawnStation = member.Station;
+                }
+                else
+                {
+                    if (!_entManager.TryGetComponent<StationJobsComponent>(station, out var stationJobsComp) ||
+                        !stationJobs.TryGetJobSlot(station, jobPrototype, out var slots, stationJobsComp) ||
+                        slots == 0)
+                    {
+                        shell.WriteLine($"{jobPrototype.LocalizedName} has no available slots.");
+                        return;
+                    }
+
+                    // The player picked the station itself, so the spawn must not be redirected to an outpost.
+                    spawns.Set(player.UserId, EntityUid.Invalid);
                 }
 
                 if (_adminManager.IsAdmin(player) && _cfg.GetCVar(CCVars.AdminDeadminOnJoin))
@@ -86,7 +122,7 @@ namespace Content.Server.GameTicking.Commands
                     _adminManager.DeAdmin(player);
                 }
 
-                ticker.MakeJoinGame(player, station, id);
+                ticker.MakeJoinGame(player, spawnStation, id);
                 return;
             }
 

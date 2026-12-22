@@ -369,7 +369,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
         info.Comp.LastHit = _timing.CurTime;
         var local = Vector2.Transform(worldPoint, _transform.GetInvWorldMatrix(info.Xform));
         var angle = MathF.Atan2(local.Y - info.Comp.Center.Y, local.X - info.Comp.Center.X);
-        var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan, arcScale);
+        var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan, info.Comp.Outpost, arcScale);
         RaiseNetworkEvent(ev, Filter.BroadcastMap(info.Xform.MapID));
     }
 

@@ -67,9 +67,11 @@ ent-MobDinosaurStegoExpeditions = стегозавр
 ent-MobDinosaurTrexExpeditions = тираннозавр
     .desc = Огромный теропод с массивной грудной клеткой и тяжёлым хвостом. Передние конечности коротки, но невероятно сильны и вооружены двумя когтистыми пальцами.
 ent-TRexRoarGun = ружьё рёва тираннозавра
+    .desc = Нужно для издания рёва.
 ent-ActionTRexRoar = [color=yellow]Рёв[/color]
     .desc = Издаёт мощный рёв, пугая и оглушая ближайших врагов. [color=yellow]Перезарядка 40 секунд.[/color]
 ent-BulletTRexRoar = рёв тираннозавра
+    .desc = Если вы это видите, вы, вероятно, уже мертвы!
 
 # Carps
 ent-NFMobRainbowWyvernIce = виверна
@@ -86,42 +88,73 @@ ent-NFMobPurpleSnake = фиолетовая змея
 
 # Punks
 ent-MobPunkGangerMeleeT1 = панк
+    .desc = Уличный панк, вооружённый холодным оружием.
 ent-MobPunkGangerMeleeT2 = панк
+    .desc = Уличный панк, вооружённый холодным оружием.
 ent-MobPunkGangerMeleeT3 = панк
+    .desc = Уличный панк, вооружённый холодным оружием.
 ent-MobPunkGangerPistol = панк
+    .desc = Уличный панк с пистолетом.
 ent-MobPunkGangerSmg = панк
+    .desc = Уличный панк с пистолетом-пулемётом.
 ent-MobPunkGangerShotgun = панк
+    .desc = Уличный панк с дробовиком.
 ent-MobPunkGangerLeader = лидер банды панков
+    .desc = Главарь банды панков. Опасный противник.
 
 # Mercenaries
 ent-MobMercenarySoldierKnife = наёмник
+    .desc = Наёмник с ножом, готовый к ближнему бою.
 ent-MobMercenarySoldierPistol = наёмник
+    .desc = Наёмник с пистолетом, готовый к любой грязной работе.
 ent-MobMercenarySoldierNovalite = наёмник-специалист
+    .desc = Наёмник-специалист, усиленный дополнительным вооружением.
 ent-MobMercenaryBreacherMachete = наёмник-прорыватель
+    .desc = Наёмник-прорыватель с мачете.
 ent-MobMercenarySoldierRevolver = наёмник
+    .desc = Наёмник с револьвером, готовый к любой грязной работе.
 ent-MobMercenaryBreacherShotgun = наёмник-прорыватель
+    .desc = Наёмник-прорыватель с дробовиком.
 ent-MobMercenarySpecialistMedic = наёмник-медик
+    .desc = Наёмник-медик, способный подлатать своих в бою.
 ent-MobMercenarySpecialistAssault = наёмник-штурмовик
+    .desc = Наёмник-штурмовик, заточенный на натиск.
 ent-MobMercenaryCaptain = капитан наёмников
+    .desc = Капитан наёмников, опытный и хорошо экипированный боец.
 
 # Explorers
 ent-MobExplorerMeleeT1 = исследователь
+    .desc = Вооружённый исследователь с оружием ближнего боя.
 ent-MobExplorerRangedT1 = исследователь
+    .desc = Вооружённый исследователь с огнестрельным оружием.
 ent-MobExplorerMeleeT2 = исследователь
+    .desc = Вооружённый исследователь с оружием ближнего боя.
 ent-MobExplorerRangedT2 = исследователь
+    .desc = Вооружённый исследователь с огнестрельным оружием.
 ent-MobExplorerMeleeT3 = исследователь
+    .desc = Вооружённый исследователь с оружием ближнего боя.
 ent-MobExplorerRangedT3 = исследователь
+    .desc = Вооружённый исследователь с огнестрельным оружием.
 ent-MobExplorerHauler = исследователь-носильщик
+    .desc = Исследователь-носильщик, таскающий найденное добро.
 ent-MobExplorerBoss = главарь исследователей
+    .desc = Главарь исследователей, опасный и хорошо вооружённый противник.
 
 # Syndicate
 ent-MobSyndicateNavalDeckhand = флотский матрос Синдиката
+    .desc = Флотский матрос Синдиката, готовый к абордажу.
 ent-MobSyndicateNavalEngineer = флотский инженер Синдиката
+    .desc = Флотский инженер Синдиката, обеспечивающий бойцов.
 ent-MobSyndicateNavalSaboteur = флотский диверсант Синдиката
+    .desc = Флотский диверсант Синдиката, специалист по диверсиям.
 ent-MobSyndicateNavalMedic = флотский медик Синдиката
+    .desc = Флотский медик Синдиката, поддерживающий отряд в бою.
 ent-MobSyndicateNavalOperator = флотский оператор Синдиката
+    .desc = Флотский оператор Синдиката, вооружённый и опасный.
 ent-MobSyndicateNavalCaptain = флотский капитан Синдиката
+    .desc = Флотский капитан Синдиката, командир абордажной группы.
 ent-MobSyndicateNavalCommanderA = флотский командор Синдиката
+    .desc = Флотский командор Синдиката, элитный боец.
 ent-MobSyndicateNavalHorror = флотский ужас
     .desc = Неостановимая сила резни, выпущенная Синдикатом.
 
@@ -166,22 +199,42 @@ ent-MobHorrorExpeditions = ужас плоти
 
 # Spawners
 ent-NFSpawnMobZombie = спавнер обычных зомби
+    .desc = { ent-MarkerBase.desc }
 ent-NFSpawnMobZombieSpecial = спавнер особых зомби
+    .desc = { ent-MarkerBase.desc }
 ent-NFSpawnMobZombieRandom = спавнер случайных зомби
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobAberrantFleshExpeditions = спавнер аномальной плоти
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobAberrantFleshNewbornExpeditions = спавнер новорождённой аномальной плоти
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobSyndicateNavalDeckhand = спавнер флотского матроса Синдиката
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobSyndicateNavalEngineer = спавнер флотского инженера Синдиката
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobSyndicateNavalSaboteur = спавнер флотского диверсанта Синдиката
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobSyndicateNavalMedic = спавнер флотского медика Синдиката
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobSyndicateNavalOperator = спавнер флотского оператора Синдиката
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobSyndicateNavalCaptain = спавнер флотского капитана Синдиката
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobSyndicateNavalHorror = спавнер флотского ужаса
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobRogueDronesT1 = спавнер роя мятежных дронов
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobBloodCultistZealotMelee = спавнер фанатика культа
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobBloodCultLeech = спавнер кровопийцы
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobBloodCultistZealotRanged = спавнер стрелка культа
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobBloodCultistCaster = спавнер кастера культа
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobBloodCultistAcolyte = спавнер послушника культа
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobBloodCultistPriest = спавнер жреца культа
+    .desc = { ent-MarkerBase.desc }
 ent-SpawnMobBloodCultistJanitor = спавнер уборщика культа
+    .desc = { ent-MarkerBase.desc }

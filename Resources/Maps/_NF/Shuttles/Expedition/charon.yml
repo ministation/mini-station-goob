@@ -28,7 +28,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: Charon
+      name: ЭИС «Харон»
     - type: Transform
       pos: -2.1354167,-0.5052121
       parent: invalid

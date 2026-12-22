@@ -4,8 +4,8 @@
 - type: vessel
   id: Aegis
   parent: BaseVessel
-  name: FSA Aegis
-  description: "The Aegis is an expedition shuttle designed for long duration exploration missions with the comfort and care of the crew as a mainstay priority."
+  name: shipyard-vessel-aegis-name
+  description: shipyard-vessel-aegis-desc
   price: 52500
   category: Medium
   group: Expedition

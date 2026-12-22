@@ -4,8 +4,8 @@
 - type: vessel
   id: Prowler
   parent: BaseVessel
-  name: NSF Prowler
-  description: "A medium-sized patrol craft, the Prowler class is a dedicated deep space pursuit vessel with an advanced sensor suite and moderate cargo capacity."
+  name: shipyard-vessel-prowler-name
+  description: shipyard-vessel-prowler-desc
   price: 45000
   category: Medium
   group: Security

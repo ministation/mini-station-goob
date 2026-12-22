@@ -40,7 +40,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: grid
+      name: ФСА «Эгида»
     - type: Transform
       pos: -0.5,-0.5
       parent: invalid

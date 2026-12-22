@@ -32,7 +32,7 @@ entities:
   - uid: 2
     components:
     - type: MetaData
-      name: Heimdall
+      name: СБ «Хеймдалль»
     - type: Transform
       pos: -0.453125,-0.453125
       parent: invalid

@@ -36,10 +36,21 @@ public sealed partial class VesselPrototype : IPrototype, IInheritingPrototype
     public string Description = string.Empty;
 
     /// <summary>
-    /// Price of the vessel in credits, paid from the station primary cargo account.
+    /// Price of the vessel in credits, paid from the buyer's personal account.
     /// </summary>
     [DataField(required: true)]
     public int Price;
+
+    /// <summary>
+    /// Optional price in telecrystals for consoles that sell vessels for TC.
+    /// When zero, the credit price is converted at 1000 credits per TC.
+    /// </summary>
+    [DataField]
+    public int TelecrystalPrice;
+
+    public int GetPrice(bool telecrystals) => !telecrystals
+        ? Price
+        : TelecrystalPrice > 0 ? TelecrystalPrice : Math.Max(1, (Price + 999) / 1000);
 
     /// <summary>
     /// Size category of the vessel.
@@ -94,6 +105,7 @@ public enum VesselGroup : byte
     Sr,
     Expedition,
     Security,
+    Syndicate,
 }
 
 // Values mirror Frontier's VesselClass so copied vessel definitions parse as-is.

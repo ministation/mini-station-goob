@@ -16,7 +16,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: Placebo
+      name: НК «Плацебо»
     - type: Transform
       pos: -0.4843776,-0.5312512
       parent: invalid
@@ -1402,7 +1402,7 @@ entities:
   - uid: 127
     components:
     - type: MetaData
-      name: Psychologist Locker
+      name: Шкафчик психолога
     - type: Transform
       pos: -2.5,9.5
       parent: 1

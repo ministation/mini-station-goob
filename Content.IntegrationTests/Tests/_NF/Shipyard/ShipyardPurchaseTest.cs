@@ -97,6 +97,7 @@ public sealed class ShipyardPurchaseTest
             var tabletopExpedition = protoMan.Index<EntityPrototype>("ComputerTabletopShipyardExpedition");
             var security = protoMan.Index<EntityPrototype>("ComputerShipyardSecurity");
             var tabletopSecurity = protoMan.Index<EntityPrototype>("ComputerTabletopShipyardSecurity");
+            var syndicate = protoMan.Index<EntityPrototype>("ComputerShipyardSyndicate");
 
             foreach (var proto in new[] { basic })
             {
@@ -185,6 +186,42 @@ public sealed class ShipyardPurchaseTest
             Assert.That(protoMan.EnumeratePrototypes<VesselPrototype>().Count(v =>
                     !v.Abstract && v.Group == VesselGroup.Security && v.ID != "TestShipyardSecurityVessel"),
                 Is.EqualTo(securityVessels.Length), "Security group must contain exactly the 11 NFSD shuttles");
+
+            // Syndicate shipyard console sells general and Syndicate vessels for telecrystals.
+            Assert.That(syndicate.TryGetComponent<ShipyardConsoleComponent>(out var syndicateComp, compFact), Is.True);
+            Assert.That(syndicate.TryGetComponent<AccessReaderComponent>(out var syndicateReader, compFact), Is.True);
+            Assert.That(syndicate.TryGetComponent<ActivatableUIRequiresAccessComponent>(out _, compFact), Is.True);
+            Assert.That(basic.TryGetComponent<ShipyardConsoleComponent>(out var basicComp, compFact), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(basicComp!.Telecrystals, Is.False, "Regular station console must charge credits");
+                Assert.That(publicConsole.TryGetComponent<ShipyardConsoleComponent>(out var publicComp, compFact), Is.True);
+                Assert.That(publicComp!.Telecrystals, Is.False, "Public console must charge credits");
+                Assert.That(syndicateComp!.Telecrystals, Is.True, "Taipan console must charge telecrystals");
+                Assert.That(syndicateComp.Groups, Does.Contain(VesselGroup.Shipyard));
+                Assert.That(syndicateComp.Groups, Does.Contain(VesselGroup.Syndicate));
+                Assert.That(syndicateReader!.AccessLists.SelectMany(x => x).Any(x => x.Id == "TypanCommand" || x.Id == "TypanCargo"), Is.True,
+                    "Taipan console must require Typan command or cargo access");
+            });
+
+            var syndicateVessels = new (string Id, int Price, int TcPrice)[]
+            {
+                ("Infiltrator", 85000, 85), ("Hunter", 50000, 50), ("Swordfish", 45000, 45), ("Voltage", 55000, 55),
+            };
+            foreach (var (id, price, tcPrice) in syndicateVessels)
+            {
+                Assert.That(protoMan.TryIndex<VesselPrototype>(id, out var vesselProto), Is.True, $"{id} must exist");
+                Assert.Multiple(() =>
+                {
+                    Assert.That(vesselProto!.Abstract, Is.False, id);
+                    Assert.That(vesselProto.Group, Is.EqualTo(VesselGroup.Syndicate), id);
+                    Assert.That(vesselProto.GetPrice(false), Is.EqualTo(price), id);
+                    Assert.That(vesselProto.GetPrice(true), Is.EqualTo(tcPrice), id);
+                });
+            }
+            Assert.That(protoMan.EnumeratePrototypes<VesselPrototype>().Count(v =>
+                    !v.Abstract && v.Group == VesselGroup.Syndicate),
+                Is.EqualTo(syndicateVessels.Length), "Syndicate group must contain exactly the 4 Syndicate shuttles");
 
             // Abstract prototypes are not instantiated/indexed in this engine version; verify inheritance
             // through TestShipyardVessel, which inherits BaseVessel.
@@ -616,6 +653,126 @@ public sealed class ShipyardPurchaseTest
         });
 
         await server.WaitPost(() => entMan.DeleteEntity(station));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SyndicateConsoleSellsForTelecrystals()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var stationSystem = server.System<StationSystem>();
+        var mapSystem = server.System<SharedMapSystem>();
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+
+        await server.WaitIdleAsync();
+
+        EntityUid station = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+
+        await server.WaitPost(() =>
+        {
+            var grid = map.Grid.Owner;
+            mapSystem.SetTile(grid, map.Grid.Comp, new Vector2i(0, 1), new Tile(tileDef.TileId));
+
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            stationSystem.AddGridToStation(station, grid);
+
+            console = entMan.SpawnEntity("ComputerShipyardSyndicate", new EntityCoordinates(grid, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var access = entMan.EnsureComponent<AccessComponent>(actor);
+            access.Tags.Add("TypanCommand");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var yard = server.System<ShipyardSystem>();
+            var buyer = Guid.NewGuid();
+            var paid = -1;
+            var gridsBefore = mapSystem.GetAllGrids(map.MapId).Count();
+            var message = new ShipyardConsolePurchaseMessage("Infiltrator") { Actor = actor };
+            yard.Order((console, entMan.GetComponent<ShipyardConsoleComponent>(console)), actor, buyer, message,
+                () => true, (price, deliver) =>
+                {
+                    paid = price;
+                    Assert.That(deliver(), Is.True, "Infiltrator purchase must deliver the shuttle");
+                });
+
+            Assert.That(paid, Is.EqualTo(85), "Taipan console must charge the telecrystal price");
+            Assert.That(mapSystem.GetAllGrids(map.MapId).Count(), Is.EqualTo(gridsBefore + 1),
+                "Syndicate purchase must spawn one shuttle grid");
+            var shuttle = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != map.Grid.Owner);
+            Assert.That(entMan.HasComponent<ShuttleComponent>(shuttle), Is.True);
+            Assert.That(entMan.TryGetComponent<IFFComponent>(shuttle, out var iff), Is.True);
+            Assert.That((iff!.Flags & IFFFlags.IsPlayerShuttle) != 0, Is.True);
+            Assert.That((iff.Flags & IFFFlags.HideLabel) != 0, Is.True, "Syndicate shuttle must hide its IFF label");
+        });
+
+        await server.WaitPost(() => entMan.DeleteEntity(station));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SyndicateConsoleDebitsTelecrystalWallet()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+            DummyTicker = false,
+            InLobby = true,
+        });
+
+        var server = pair.Server;
+        var ticker = server.System<GameTicker>();
+        await server.WaitPost(() =>
+        {
+            ticker.SetGamePreset("Sandbox");
+            ticker.ClearGameRules();
+            ticker.ToggleReadyAll(true);
+            ticker.StartRound(force: true);
+        });
+
+        await PoolManager.WaitUntil(server,
+            () => ticker.RunLevel == GameRunLevel.InRound && pair.Player?.AttachedEntity != null,
+            maxTicks: 600);
+
+        var session = pair.Player!;
+        var mob = session.AttachedEntity!.Value;
+        var db = server.ResolveDependency<IServerDbManager>();
+        var user = session.UserId.UserId;
+        await db.ChangePayrollBalance(user, true, 100);
+
+        var entities = server.ResolveDependency<IEntityManager>();
+        var maps = server.System<SharedMapSystem>();
+        var stations = server.System<StationSystem>();
+        var map = await pair.CreateTestMap();
+        var mapId = map.MapId;
+        var grids = 0;
+        await server.WaitAssertion(() =>
+        {
+            var station = entities.SpawnEntity(null, new MapCoordinates(Vector2.Zero, mapId));
+            entities.EnsureComponent<StationDataComponent>(station);
+            stations.AddGridToStation(station, map.Grid.Owner);
+            var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
+            server.System<SharedTransformSystem>().SetCoordinates(mob, coords);
+            entities.EnsureComponent<AccessComponent>(mob).Tags.Add("TypanCommand");
+            var console = entities.SpawnEntity("ComputerShipyardSyndicate", coords);
+            Assert.That(server.System<PayrollSystem>().CanUseShipyard(mob, console, out var owner), Is.True);
+            Assert.That(owner, Is.EqualTo(user));
+            grids = maps.GetAllGrids(mapId).Count();
+            var msg = new ShipyardConsolePurchaseMessage("Infiltrator") { Actor = mob };
+            entities.EventBus.RaiseLocalEvent(console, msg);
+        });
+
+        await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() > grids, maxTicks: 600);
+        var after = await db.ChangePayrollBalance(user, true, 0);
+        Assert.That(after?.Telecrystals, Is.EqualTo(15), "Taipan shipyard must debit the telecrystal wallet");
+        var credits = await db.ChangePayrollBalance(user, false, 0);
+        Assert.That(credits?.Credits, Is.EqualTo(4000), "Taipan shipyard must not touch the credit wallet");
         await pair.CleanReturnAsync();
     }
 }

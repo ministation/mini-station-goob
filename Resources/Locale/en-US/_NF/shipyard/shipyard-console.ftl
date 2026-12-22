@@ -1,8 +1,11 @@
 ## Shipyard console UI
 shipyard-console-menu-title = Shipyard
 shipyard-console-balance-label = Personal balance:{" "}
+shipyard-console-balance-label-tc = TC balance:
 shipyard-console-balance-amount = { $amount } [credit/]
+shipyard-console-balance-amount-tc = { $amount } TC
 shipyard-console-price-amount = { $amount } [credit/]
+shipyard-console-price-amount-tc = { $amount } TC
 shipyard-console-purchase = Buy
 shipyard-console-purchase-unavailable = Insufficient personal credits.
 shipyard-console-no-access = No access to this console. Cargo or Command access is required.

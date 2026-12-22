@@ -13,12 +13,14 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceMessage
     public readonly HashSet<string> Deployed = new();
     public readonly int Balance;
     public readonly bool AccessGranted;
+    public readonly bool Telecrystals;
     public readonly List<ProtoId<VesselPrototype>> Vessels;
 
-    public ShipyardConsoleInterfaceState(int balance, bool accessGranted, List<ProtoId<VesselPrototype>> vessels)
+    public ShipyardConsoleInterfaceState(int balance, bool accessGranted, List<ProtoId<VesselPrototype>> vessels, bool telecrystals = false)
     {
         Balance = balance;
         AccessGranted = accessGranted;
+        Telecrystals = telecrystals;
         Vessels = vessels;
     }
 }

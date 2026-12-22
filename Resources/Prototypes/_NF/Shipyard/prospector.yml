@@ -3,8 +3,8 @@
 - type: vessel
   id: Prospector
   parent: BaseVessel
-  name: NC Prospector
-  description: "A small mining vessel designed to assist salvage operations."
+  name: shipyard-vessel-prospector-name
+  description: shipyard-vessel-prospector-desc
   price: 30000
   category: Small
   group: Shipyard

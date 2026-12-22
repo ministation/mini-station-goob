@@ -1,8 +1,11 @@
 ## Shipyard console UI
 shipyard-console-menu-title = Верфь
 shipyard-console-balance-label = Личный счёт:{" "}
+shipyard-console-balance-label-tc = Баланс ТК:
 shipyard-console-balance-amount = { $amount } [credit/]
+shipyard-console-balance-amount-tc = { $amount } ТК
 shipyard-console-price-amount = { $amount } [credit/]
+shipyard-console-price-amount-tc = { $amount } ТК
 shipyard-console-purchase = Купить
 shipyard-console-purchase-unavailable = Недостаточно личных кредитов.
 shipyard-console-no-access = Нет доступа к этой консоли. Нужен доступ карго или командования.

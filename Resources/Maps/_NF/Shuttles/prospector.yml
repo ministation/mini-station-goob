@@ -28,7 +28,7 @@ entities:
   - uid: 201
     components:
     - type: MetaData
-      name: Prospector
+      name: НК «Старатель»
     - type: Transform
       pos: 0.13793182,0.67738855
       parent: invalid

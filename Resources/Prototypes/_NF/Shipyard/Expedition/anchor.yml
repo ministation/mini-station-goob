@@ -4,8 +4,8 @@
 - type: vessel
   id: Anchor
   parent: BaseVessel
-  name: KC Anchor
-  description: "A large luxury cruiser capable of long ranged travel acrossed the sector, expedition capable."
+  name: shipyard-vessel-anchor-name
+  description: shipyard-vessel-anchor-desc
   price: 132000
   category: Large
   group: Expedition

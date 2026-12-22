@@ -163,7 +163,9 @@ namespace Content.Shared.GameTicking
     [Serializable, NetSerializable]
     public sealed class TickerJobsAvailableEvent(
         Dictionary<NetEntity, string> stationNames,
-        Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> jobsAvailableByStation)
+        Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> jobsAvailableByStation,
+        Dictionary<NetEntity, string>? stationIcons = null,
+        HashSet<NetEntity>? outpostStations = null)
         : EntityEventArgs
     {
         /// <summary>
@@ -172,6 +174,12 @@ namespace Content.Shared.GameTicking
         public Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> JobsAvailableByStation { get; private set; } = jobsAvailableByStation;
 
         public Dictionary<NetEntity, string> StationNames { get; private set; } = stationNames;
+
+        /// <summary>Preview image path per late-join station.</summary>
+        public Dictionary<NetEntity, string> StationIcons { get; private set; } = stationIcons ?? new();
+
+        /// <summary>Pseudo-stations that are outposts and have no crew manifest.</summary>
+        public HashSet<NetEntity> OutpostStations { get; private set; } = outpostStations ?? new();
     }
 
     [Serializable, NetSerializable, DataDefinition]

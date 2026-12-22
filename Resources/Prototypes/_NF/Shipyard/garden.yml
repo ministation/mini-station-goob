@@ -3,8 +3,8 @@
 - type: vessel
   id: Garden
   parent: BaseVessel
-  name: HS Garden
-  description: "A small botany vessel dedicated to horticultural experimentation."
+  name: shipyard-vessel-garden-name
+  description: shipyard-vessel-garden-desc
   price: 38000
   category: Small
   group: Shipyard

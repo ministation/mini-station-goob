@@ -4,8 +4,8 @@
 - type: vessel
   id: Sprinter
   parent: BaseVessel
-  name: KC Sprinter
-  description: "A light freighter often picked by bounty hunters due to its quick acceleration, expedition capable."
+  name: shipyard-vessel-sprinter-name
+  description: shipyard-vessel-sprinter-desc
   price: 60000
   category: Medium
   group: Expedition

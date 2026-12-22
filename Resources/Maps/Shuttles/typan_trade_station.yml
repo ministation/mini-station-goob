@@ -36,7 +36,7 @@ entities:
   - uid: 2
     components:
     - type: MetaData
-      name: Automated Trade Station
+      name: Торговый аванпост Тайпана
     - type: Transform
       pos: -2.9375,-1.625
       parent: invalid

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+- type: vessel
+  id: Infiltrator
+  parent: BaseVesselAntag
+  name: shipyard-vessel-infiltrator-name
+  description: shipyard-vessel-infiltrator-desc
+  price: 85000
+  telecrystalPrice: 85
+  category: Medium
+  group: Syndicate
+  shuttlePath: /Maps/Shuttles/infiltrator.yml
+  class:
+  - Syndicate
+  engine:
+  - AME

@@ -67,24 +67,55 @@
           addComponents:
             - type: ProtectedGrid
             - type: TradeStation
+            - type: SectorDeflector
+              outpost: true
           paths:
             - /Maps/_Goobstation/Shuttles/trading_outpost.yml #Goobstation
           nameDataset: TradeStationNames
         adventurer_trade: !type:GridSpawnGroup
+          nameGrid: false
+          nameLoc: latejoin-outpost-trade-name
           addComponents:
             - type: ProtectedGrid
             - type: AdventurerOutpost
+            - type: SectorDeflector
+              outpost: true
+            - type: LateJoinOutpost
+              name: latejoin-outpost-trade-name
+              icon: /Textures/_Mini/Interface/LateJoin/trade_outpost.png
+              jobs:
+                - Passenger
           paths:
             - /Maps/_NF/POI/trademall.yml # Frontier Trade Mall
         expedition_lodge: !type:GridSpawnGroup
+          nameGrid: false
+          nameLoc: latejoin-outpost-lodge-name
           addComponents:
             - type: ProtectedGrid
+            - type: SectorDeflector
+              outpost: true
+            - type: LateJoinOutpost
+              name: latejoin-outpost-lodge-name
+              icon: /Textures/_Mini/Interface/LateJoin/expedition_lodge.png
+              jobs:
+                - Pilot
+                - Passenger
           paths:
             - /Maps/_NF/POI/lodge.yml # Frontier Expedition Lodge
         security_outpost: !type:GridSpawnGroup
+          nameGrid: false
+          nameLoc: latejoin-outpost-security-name
           addComponents:
             - type: ProtectedGrid
             - type: SecurityOutpost
+            - type: SectorDeflector
+              outpost: true
+            - type: LateJoinOutpost
+              name: latejoin-outpost-security-name
+              icon: /Textures/_Mini/Interface/LateJoin/security_outpost.png
+              jobs:
+                - Pilot
+                - WardenHelper
           paths:
             - /Maps/_NF/POI/nfsd.yml # Frontier NFSD Outpost
         # Spawn last

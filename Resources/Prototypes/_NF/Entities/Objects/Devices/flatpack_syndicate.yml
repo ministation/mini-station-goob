@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Flatpack for the ported Frontier ship holopad.
+
+- type: entity
+  parent: BaseFlatpack
+  id: NFHolopadShipFlatpack
+  name: bluespace holopad flatpack
+  description: A flatpack used for constructing a bluespace holopad for ship to ship communication.
+  components:
+  - type: Flatpack
+    entity: NFHolopadShip

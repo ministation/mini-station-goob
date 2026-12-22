@@ -30,7 +30,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: Sprinter
+      name: КС «Спринтер»
     - type: Transform
       parent: invalid
     - type: MapGrid

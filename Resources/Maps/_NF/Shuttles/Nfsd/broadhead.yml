@@ -36,7 +36,7 @@ entities:
   - uid: 2
     components:
     - type: MetaData
-      name: Broadhead
+      name: СБ «Броадхед»
     - type: Transform
       parent: invalid
     - type: BecomesStation

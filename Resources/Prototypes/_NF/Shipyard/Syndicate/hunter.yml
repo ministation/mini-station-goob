@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+- type: vessel
+  id: Hunter
+  parent: BaseVesselAntag
+  name: shipyard-vessel-hunter-name
+  description: shipyard-vessel-hunter-desc
+  price: 50000
+  telecrystalPrice: 50
+  category: Small
+  group: Syndicate
+  shuttlePath: /Maps/_NF/Shuttles/Syndicate/hunter.yml
+  class:
+  - Syndicate
+  engine:
+  - Plasma

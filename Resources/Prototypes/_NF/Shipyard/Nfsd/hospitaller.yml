@@ -4,8 +4,8 @@
 - type: vessel
   id: Hospitaller
   parent: BaseVessel
-  name: NSF Hospitaller
-  description: "A small security medical craft designed for emergency response and search and rescue operations."
+  name: shipyard-vessel-hospitaller-name
+  description: shipyard-vessel-hospitaller-desc
   price: 28220
   category: Small
   group: Security

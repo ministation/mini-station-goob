@@ -22,7 +22,8 @@ public sealed class RoundIntroEvent(
     bool lateJoin,
     SoundSpecifier? revealSound,
     RoundIntroColleague[] colleagues,
-    int extraColleagueCount) : EntityEventArgs
+    int extraColleagueCount,
+    string titleLocKey) : EntityEventArgs
 {
     public readonly NetEntity Entity = entity;
     public readonly string Name = name;
@@ -33,6 +34,7 @@ public sealed class RoundIntroEvent(
     public readonly SoundSpecifier? RevealSound = revealSound;
     public readonly RoundIntroColleague[] Colleagues = colleagues;
     public readonly int ExtraColleagueCount = extraColleagueCount;
+    public readonly string TitleLocKey = titleLocKey;
 }
 
 /// <summary>

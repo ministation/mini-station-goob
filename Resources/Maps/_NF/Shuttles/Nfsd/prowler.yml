@@ -40,7 +40,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: Prowler
+      name: СБ «Хищник»
     - type: Transform
       pos: -0.13534355,-1.0794268
       parent: invalid

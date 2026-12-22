@@ -3,8 +3,8 @@
 - type: vessel
   id: BaseVessel
   abstract: true
-  name: AAA Bikeshed
-  description: Questionably spaceworthy.
+  name: shipyard-vessel-basevessel-name
+  description: shipyard-vessel-basevessel-desc
   price: 50000
   category: Medium
   group: Shipyard
@@ -12,3 +12,12 @@
   - type: IFF
     color: '#FFFFFFFF'
     flags: [IsPlayerShuttle]
+
+- type: vessel
+  id: BaseVesselAntag
+  abstract: true
+  parent: BaseVessel
+  group: Syndicate
+  addComponents:
+  - type: IFF
+    flags: [IsPlayerShuttle, HideLabel]

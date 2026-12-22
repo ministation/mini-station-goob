@@ -4,8 +4,8 @@
 - type: vessel
   id: Pathfinder
   parent: BaseVessel
-  name: KC Pathfinder
-  description: "Once a scout ship serving with the Nanotrasen Marine Expeditionary Forces, this now decommissioned expedition capable ship can be yours!"
+  name: shipyard-vessel-pathfinder-name
+  description: shipyard-vessel-pathfinder-desc
   price: 50000
   category: Small
   group: Expedition

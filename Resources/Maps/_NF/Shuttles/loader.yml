@@ -32,7 +32,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: grid
+      name: НК «Погрузчик»
     - type: Transform
       pos: -6.2257214,3.8772292
       parent: invalid

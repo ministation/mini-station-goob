@@ -62,7 +62,7 @@ entities:
   - uid: 1
     components:
     - type: MetaData
-      name: Security Outpost
+      name: Аванпост СБ
     - type: Transform
       pos: -0.7535782,-0.9450321
       parent: invalid

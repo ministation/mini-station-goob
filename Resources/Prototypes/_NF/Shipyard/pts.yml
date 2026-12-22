@@ -3,8 +3,8 @@
 - type: vessel
   id: PTS
   parent: BaseVessel
-  name: NC Personal Transport
-  description: "A small transport shuttle with space for 4 passengers. Comes with the latest audio entertainment technology."
+  name: shipyard-vessel-pts-name
+  description: shipyard-vessel-pts-desc
   price: 25500
   category: Small
   group: Shipyard

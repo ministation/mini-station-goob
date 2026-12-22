@@ -75416,7 +75416,7 @@ entities:
       parent: 2
       pos: -22.5,-20.5
 
-- proto: ComputerShipyard
+- proto: ComputerShipyardSyndicate
   entities:
   - uid: 11207
     components:

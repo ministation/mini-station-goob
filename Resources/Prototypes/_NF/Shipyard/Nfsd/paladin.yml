@@ -4,8 +4,8 @@
 - type: vessel
   id: Paladin
   parent: BaseVessel
-  name: NSF Paladin
-  description: "A small security assault craft designed for space combat equipped with an EXP-2100g mounted grenade launcher."
+  name: shipyard-vessel-paladin-name
+  description: shipyard-vessel-paladin-desc
   price: 34220
   category: Small
   group: Security

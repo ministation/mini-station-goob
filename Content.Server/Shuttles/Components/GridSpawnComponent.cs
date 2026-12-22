@@ -36,6 +36,11 @@ public interface IGridSpawnGroup
     /// <inheritdoc />
     public ProtoId<LocalizedDatasetPrototype>? NameDataset { get; }
 
+    /// <summary>
+    /// Localization key used as the grid name when set.
+    /// </summary>
+    public string? NameLoc { get; set; }
+
     /// <inheritdoc />
     int MinCount { get; set; }
 
@@ -78,6 +83,7 @@ public sealed partial class DungeonSpawnGroup : IGridSpawnGroup
 
     /// <inheritdoc />
     public ProtoId<LocalizedDatasetPrototype>? NameDataset { get; }
+    public string? NameLoc { get; set; }
 
     /// <inheritdoc />
     public int MinCount { get; set; } = 1;
@@ -109,6 +115,7 @@ public sealed partial class GridSpawnGroup : IGridSpawnGroup
     /// <inheritdoc />
     public float MaximumDistance { get; }
     public ProtoId<LocalizedDatasetPrototype>? NameDataset { get; }
+    public string? NameLoc { get; set; }
     public int MinCount { get; set; } = 1;
     public int MaxCount { get; set; } = 1;
     public ComponentRegistry AddComponents { get; set; } = new();

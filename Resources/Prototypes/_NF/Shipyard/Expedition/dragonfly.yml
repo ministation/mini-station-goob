@@ -4,8 +4,8 @@
 - type: vessel
   id: Dragonfly
   parent: BaseVessel
-  name: DYS Dragonfly
-  description: "Highly modular salvaging vessel welded together from smaller re-purposed hulls."
+  name: shipyard-vessel-dragonfly-name
+  description: shipyard-vessel-dragonfly-desc
   price: 68500
   category: Medium
   group: Expedition

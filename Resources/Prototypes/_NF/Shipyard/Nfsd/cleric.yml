@@ -4,8 +4,8 @@
 - type: vessel
   id: Cleric
   parent: BaseVessel
-  name: NSF Cleric
-  description: "Micro support vessel used for emergency rescues and first aid."
+  name: shipyard-vessel-cleric-name
+  description: shipyard-vessel-cleric-desc
   price: 11800
   category: Micro
   group: Security

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+- type: vessel
+  id: Swordfish
+  parent: BaseVesselAntag
+  name: shipyard-vessel-swordfish-name
+  description: shipyard-vessel-swordfish-desc
+  price: 45000
+  telecrystalPrice: 45
+  category: Medium
+  group: Syndicate
+  shuttlePath: /Maps/_NF/Shuttles/Syndicate/swordfish.yml
+  class:
+  - Cargo
+  - Syndicate
+  engine:
+  - Uranium

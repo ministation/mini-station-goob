@@ -19,15 +19,17 @@ public sealed class SectorDeflectorHitEvent : EntityEventArgs
     public readonly float Radius;
     public readonly float Angle;
     public readonly bool Typan;
+    public readonly bool Outpost;
     public readonly float ArcScale;
 
-    public SectorDeflectorHitEvent(NetEntity grid, Vector2 center, float radius, float angle, bool typan, float arcScale)
+    public SectorDeflectorHitEvent(NetEntity grid, Vector2 center, float radius, float angle, bool typan, bool outpost, float arcScale)
     {
         Grid = grid;
         Center = center;
         Radius = radius;
         Angle = angle;
         Typan = typan;
+        Outpost = outpost;
         ArcScale = arcScale;
     }
 }
