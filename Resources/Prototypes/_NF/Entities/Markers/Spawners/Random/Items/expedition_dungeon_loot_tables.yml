@@ -1068,7 +1068,6 @@
     - id: VendingMachineRestockGames
     - id: VendingMachineRestockMedical
     - id: VendingMachineRestockNutriMax
-    - id: VendingMachineRestockSalvageEquipment
     - id: VendingMachineRestockSmokes
     - id: VendingMachineRestockSeeds
     - id: VendingMachineRestockTankDispenser
