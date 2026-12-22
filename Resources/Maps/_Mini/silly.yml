@@ -75482,6 +75482,14 @@ entities:
     - type: Transform
       parent: 2
       pos: -14.5,17.5
+- proto: SpawnPointWardenHelper
+  entities:
+  - uid: 9682
+    paused: false
+    components:
+    - type: Transform
+      parent: 2
+      pos: -14.5,17.5
 - proto: SpearGreyTide
   entities:
   - uid: 6385

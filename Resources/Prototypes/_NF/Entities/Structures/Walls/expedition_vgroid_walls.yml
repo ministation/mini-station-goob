@@ -29,6 +29,10 @@
       state: scraprock_west
     - state: rock_scrap
       map: [ "enum.MiningScannerVisualLayers.Overlay" ]
+  - type: IconSmooth
+    key: walls
+    mode: NoSprite
+  - type: SmoothEdge
   - type: RandomSprite
     available:
     - scraprock_variant:

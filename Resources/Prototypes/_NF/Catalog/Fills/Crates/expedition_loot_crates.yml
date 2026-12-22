@@ -171,7 +171,7 @@
       amount: 4
 
 - type: entity
-  parent: CrateEvaKit
+  parent: CrateCommandSecure
   id: CrateEvaKitParamedic
   name: paramedic voidsuit kit
   description: Contains a full paramedic voidsuit kit.
@@ -185,7 +185,7 @@
     - id: HandheldGPSBasic
 
 - type: entity
-  parent: CrateEvaKit
+  parent: CrateCommandSecure
   id: CrateEvaKitCmo
   name: chief medical officer hardsuit kit
   description: Contains a full chief medical officer hardsuit kit.

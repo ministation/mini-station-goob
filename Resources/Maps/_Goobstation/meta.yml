@@ -151865,6 +151865,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -3.5,30.5
+- proto: SpawnPointWardenHelper
+  entities:
+  - uid: 29357
+    components:
+    - type: Transform
+      parent: 2
+      pos: -3.5,30.5
 - proto: SpawnVehicleChairOfficeDark
   entities:
   - uid: 17884

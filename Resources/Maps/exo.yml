@@ -103736,6 +103736,13 @@ entities:
     - type: Transform
       pos: 54.5,-37.5
       parent: 2
+- proto: SpawnPointWardenHelper
+  entities:
+  - uid: 20089
+    components:
+    - type: Transform
+      pos: 54.5,-37.5
+      parent: 2
 - proto: SpawnPointWardenWeapon
   entities:
   - uid: 6927

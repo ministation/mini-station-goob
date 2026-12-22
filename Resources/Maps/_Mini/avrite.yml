@@ -312455,6 +312455,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -47.5,-21.5
+- proto: SpawnPointWardenHelper
+  entities:
+  - uid: 60110
+    components:
+    - type: Transform
+      parent: 2
+      pos: -55.5,-21.5
 - proto: SpawnVendingMachineRestockDrink
   entities:
   - uid: 44078

@@ -50,7 +50,7 @@
 
 - type: entity
   id: NFClosetBombFilled
-  parent: ClosetBombFilled
+  parent: ClosetBomb
   components:
   - type: StorageFill
     contents:
@@ -62,7 +62,7 @@
 
 - type: entity
   id: NFLockerSecurityFilled
-  parent: LockerSecurityFilled
+  parent: LockerSecurity
   components:
   - type: StorageFill
     contents:

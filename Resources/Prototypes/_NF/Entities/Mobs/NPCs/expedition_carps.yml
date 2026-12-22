@@ -24,6 +24,12 @@
       state: alive-unshaded-ice
       shader: unshaded
       scale: 0.5, 0.5
+  - type: RandomSprite
+    available:
+    - enum.DamageStateVisualLayers.Base:
+        alive: Rainbow
+      enum.DamageStateVisualLayers.BaseUnshaded:
+        alive-unshaded-ice: ""
   - type: DamageStateVisuals
     states:
       Alive:
@@ -82,6 +88,12 @@
       state: alive-unshaded-fire
       shader: unshaded
       scale: 0.5, 0.5
+  - type: RandomSprite
+    available:
+    - enum.DamageStateVisualLayers.Base:
+        alive: Rainbow
+      enum.DamageStateVisualLayers.BaseUnshaded:
+        alive-unshaded-fire: ""
   - type: DamageStateVisuals
     states:
       Alive:
@@ -107,6 +119,12 @@
       state: alive-unshaded-caustic
       shader: unshaded
       scale: 0.5, 0.5
+  - type: RandomSprite
+    available:
+    - enum.DamageStateVisualLayers.Base:
+        alive: Rainbow
+      enum.DamageStateVisualLayers.BaseUnshaded:
+        alive-unshaded-caustic: ""
   - type: DamageStateVisuals
     states:
       Alive:

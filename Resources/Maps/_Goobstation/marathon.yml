@@ -122433,6 +122433,13 @@ entities:
     - type: Transform
       pos: -43.5,47.5
       parent: 2
+- proto: SpawnPointWardenHelper
+  entities:
+  - uid: 23083
+    components:
+    - type: Transform
+      pos: -43.5,47.5
+      parent: 2
 - proto: SpawnVehicleChairOfficeDark
   entities:
   - uid: 18631
