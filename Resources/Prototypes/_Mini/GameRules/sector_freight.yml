@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Egorik1
+# SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+
+- type: entity
+  id: SectorFreight
+  parent: BaseStationEventShortDelay
+  components:
+  - type: StationEvent
+    startAnnouncement: sector-freight-announce
+    startAudio:
+      path: /Audio/_Mini/Announcements/freight_signal.ogg
+    earliestStart: 15
+    weight: 5
+    duration: 900
+    maxDuration: 1200
+    reoccurrenceDelay: 360
+    maxOccurrences: 1
+    occursDuringRoundEnd: false
+  - type: SectorFreightRule

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Server._Mini.TypanWar;
 using Content.Shared.Shuttles.BUIStates;
+using Content.Shared.UserInterface;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Robust.Server.GameObjects;
@@ -18,11 +20,25 @@ public sealed class RadarConsoleSystem : SharedRadarConsoleSystem
     {
         base.Initialize();
         SubscribeLocalEvent<RadarConsoleComponent, ComponentStartup>(OnRadarStartup);
+        SubscribeLocalEvent<RadarConsoleComponent, AfterActivatableUIOpenEvent>(OnRadarUiOpen);
+        SubscribeLocalEvent<SectorRadarUpdatedEvent>(OnSectorRadarUpdated);
     }
 
     private void OnRadarStartup(EntityUid uid, RadarConsoleComponent component, ComponentStartup args)
     {
         UpdateState(uid, component);
+    }
+
+    private void OnRadarUiOpen(EntityUid uid, RadarConsoleComponent component, AfterActivatableUIOpenEvent args)
+    {
+        UpdateState(uid, component);
+    }
+
+    private void OnSectorRadarUpdated(SectorRadarUpdatedEvent ev)
+    {
+        var query = EntityQueryEnumerator<RadarConsoleComponent>();
+        while (query.MoveNext(out var uid, out var component))
+            UpdateState(uid, component);
     }
 
     protected override void UpdateState(EntityUid uid, RadarConsoleComponent component)
@@ -41,7 +57,7 @@ public sealed class RadarConsoleSystem : SharedRadarConsoleSystem
         if (_uiSystem.HasUi(uid, RadarConsoleUiKey.Key))
         {
             NavInterfaceState state;
-            var docks = _console.GetAllDocks();
+            var docks = _console.GetAllDocks(uid);
 
             if (coordinates != null && angle != null)
             {

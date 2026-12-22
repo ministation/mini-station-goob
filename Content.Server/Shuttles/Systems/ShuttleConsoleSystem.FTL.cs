@@ -2,6 +2,7 @@
 
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
+using Content.Shared._Mini.TypanWar;
 using Content.Shared.Shuttles.Events;
 using Content.Shared.Shuttles.UI.MapObjects;
 using Robust.Shared.Map;
@@ -75,7 +76,7 @@ public sealed partial class ShuttleConsoleSystem
         ConsoleFTL(entity, targetCoordinates, angle, args.Coordinates.MapId);
     }
 
-    private void GetBeacons(ref List<ShuttleBeaconObject>? beacons)
+    private void GetBeacons(ref List<ShuttleBeaconObject>? beacons, TypanWarSide? observerSide, EntityUid? observer = null)
     {
         var beaconQuery = AllEntityQuery<FTLBeaconComponent>();
 
@@ -89,6 +90,9 @@ public sealed partial class ShuttleConsoleSystem
 
             // Can't travel to same map (yet)
             var destXform = _xformQuery.GetComponent(destUid);
+            if (_sector.IsHiddenFrom(destXform.GridUid ?? destUid, observerSide, observer))
+                continue;
+
             beacons ??= new List<ShuttleBeaconObject>();
             beacons.Add(new ShuttleBeaconObject(GetNetEntity(destUid), GetNetCoordinates(destXform.Coordinates), name));
         }
