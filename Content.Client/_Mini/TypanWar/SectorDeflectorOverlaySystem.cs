@@ -59,7 +59,6 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
         private const int Segments = 64;
         private const float InnerRadiusFactor = 0.68f;
         private const float OuterRadiusFactor = 0.995f;
-        private const float FeatherAngle = 0.35f;
         private readonly List<(SectorDeflectorHitEvent Hit, float Age)> _hits = new();
 
         public override OverlaySpace Space => OverlaySpace.WorldSpace;
@@ -118,9 +117,11 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             var progress = age / Lifetime;
             var fade = 1f - progress;
             // A giant curved piece of the Turtle dome sprite along the hit edge of the shield circle.
-            var halfAngle = 0.30f;
+            var scale = MathF.Max(0.01f, hit.ArcScale);
+            var halfAngle = SectorDeflectorHitEvent.BaseHalfAngle * scale;
+            var featherAngle = SectorDeflectorHitEvent.BaseFeatherAngle * scale;
             var tint = Color.FromSrgb(hit.Typan ? new Color(1f, 0.08f, 0.06f) : new Color(0.1f, 0.55f, 1f));
-            var totalHalfAngle = halfAngle + FeatherAngle;
+            var totalHalfAngle = halfAngle + featherAngle;
             Span<DrawVertexUV2DColor> strip = stackalloc DrawVertexUV2DColor[2 * (Segments + 1)];
 
             for (var i = 0; i <= Segments; i++)
@@ -132,7 +133,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
                 var angularFade = 1f;
                 if (distance > halfAngle)
                 {
-                    var edge = Math.Clamp((halfAngle + FeatherAngle - distance) / FeatherAngle, 0f, 1f);
+                    var edge = Math.Clamp((halfAngle + featherAngle - distance) / featherAngle, 0f, 1f);
                     angularFade = edge * edge * (3f - 2f * edge);
                 }
                 var color = tint.WithAlpha(fade * angularFade);

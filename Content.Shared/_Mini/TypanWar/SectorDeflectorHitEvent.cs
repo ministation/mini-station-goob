@@ -6,22 +6,28 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mini.TypanWar;
 
-/// <summary>Grid-local shield center and impact angle in radians from +X.</summary>
+/// <summary>Grid-local shield center, impact angle in radians from +X, and arc scale for the hit object.</summary>
 [Serializable, NetSerializable]
 public sealed class SectorDeflectorHitEvent : EntityEventArgs
 {
+    public const float BaseHalfAngle = 0.30f;
+    public const float BaseFeatherAngle = 0.35f;
+    public const float BaseTotalHalfAngle = BaseHalfAngle + BaseFeatherAngle;
+
     public readonly NetEntity Grid;
     public readonly Vector2 Center;
     public readonly float Radius;
     public readonly float Angle;
     public readonly bool Typan;
+    public readonly float ArcScale;
 
-    public SectorDeflectorHitEvent(NetEntity grid, Vector2 center, float radius, float angle, bool typan)
+    public SectorDeflectorHitEvent(NetEntity grid, Vector2 center, float radius, float angle, bool typan, float arcScale)
     {
         Grid = grid;
         Center = center;
         Radius = radius;
         Angle = angle;
         Typan = typan;
+        ArcScale = arcScale;
     }
 }

@@ -137,9 +137,12 @@ public sealed class SectorDeflectorTest
         await server.WaitAssertion(() =>
         {
             Assert.That(shield.Hits, Is.EqualTo(1), "fast shuttle must be deflected at the shield boundary");
-            Assert.That(entMan.GetComponent<PhysicsComponent>(shuttle).LinearVelocity.Length(), Is.LessThan(0.5f));
+            var body = entMan.GetComponent<PhysicsComponent>(shuttle);
             var center = Vector2.Transform(entMan.GetComponent<MapGridComponent>(shuttle).LocalAABB.Center, xform.GetWorldMatrix(shuttle));
-            Assert.That(Vector2.Distance(center, Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid))), Is.GreaterThan(shield.Radius));
+            var radial = center - Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
+            Assert.That(radial.Length(), Is.GreaterThan(shield.Radius), "shuttle must stay outside the shield");
+            Assert.That(body.LinearVelocity.Length(), Is.GreaterThan(1f), "shuttle must bounce off the shield");
+            Assert.That(Vector2.Dot(body.LinearVelocity, radial), Is.GreaterThan(0f), "shuttle bounce must point outward");
         });
         await pair.CleanReturnAsync();
     }

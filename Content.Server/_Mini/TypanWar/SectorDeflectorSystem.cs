@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Numerics;
+using Content.Server.Mining;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Shuttles.Components;
@@ -24,6 +25,12 @@ namespace Content.Server._Mini.TypanWar;
 /// </summary>
 public sealed class SectorDeflectorSystem : EntitySystem
 {
+    private const float BulletArcLength = 10f;
+    private const float MeteorArcScale = 0.4f;
+    private const float ShuttleArcScale = 1.8f;
+    private const float BounceRestitution = 0.55f;
+    private const float MinBounceSpeed = 2f;
+
     [Dependency] private readonly SectorDeflectorPowerSystem _power = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
@@ -73,11 +80,8 @@ public sealed class SectorDeflectorSystem : EntitySystem
         if (!_power.TryPower(shieldGrid, shield))
             return false;
 
-        _physics.SetLinearVelocity(shuttle, stationBody.LinearVelocity, body: shuttleBody);
-        _physics.SetAngularVelocity(shuttle, 0f, body: shuttleBody);
         var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(shieldXform));
-        Intercept(new ShieldInfo(shieldGrid, shield, shieldXform, stationBody, center), worldPoint);
-        return true;
+        return BounceShuttle(shuttle, new ShieldInfo(shieldGrid, shield, shieldXform, stationBody, center), ShuttleArcScale, reposition: true);
     }
 
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent ev)
@@ -140,9 +144,10 @@ public sealed class SectorDeflectorSystem : EntitySystem
                     if (!_power.TryPower(info.Grid, info.Comp))
                         continue;
 
+                    var arcScale = HasComp<MeteorComponent>(uid) ? MeteorArcScale : GetBulletArcScale(info.Comp.Radius);
                     QueueDel(uid);
                     _projectilePrev.Remove(uid);
-                    Intercept(info, hit);
+                    Intercept(info, hit, arcScale);
                     intercepted = true;
                     break;
                 }
@@ -206,15 +211,11 @@ public sealed class SectorDeflectorSystem : EntitySystem
                         relativeVelocity.LengthSquared() >= SectorDeflectorComponent.ActivationSpeed * SectorDeflectorComponent.ActivationSpeed &&
                         _power.TryPower(info.Grid, info.Comp))
                     {
-                        var direction = dist > 0.001f ? delta / dist : Vector2.UnitX;
-                        var impact = info.WorldCenter + direction * info.Comp.Radius;
-                        var targetCenter = info.WorldCenter + direction * (info.Comp.Radius + shipRadius + 0.5f);
-                        _transform.SetWorldPosition(shuttle, _transform.GetWorldPosition(shuttle) + targetCenter - center);
-                        _physics.SetLinearVelocity(shuttle, info.Body?.LinearVelocity ?? Vector2.Zero, body: body);
-                        _physics.SetAngularVelocity(shuttle, 0f, body: body);
-                        Intercept(info, impact);
-                        _shuttleEdge.Remove(key);
-                        break;
+                        if (BounceShuttle(shuttle, info, ShuttleArcScale, reposition: true))
+                        {
+                            _shuttleEdge.Remove(key);
+                            break;
+                        }
                     }
                 }
 
@@ -279,18 +280,59 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 continue;
 
             args.Cancelled = true;
-            Intercept(info, hit);
+            Intercept(info, hit, GetBulletArcScale(info.Comp.Radius));
             return;
         }
     }
 
-    private void Intercept(ShieldInfo info, Vector2 worldPoint)
+    private bool BounceShuttle(EntityUid shuttle, in ShieldInfo info, float arcScale, bool reposition)
+    {
+        if (!TryComp<MapGridComponent>(shuttle, out var mapGrid) ||
+            !TryComp<TransformComponent>(shuttle, out var xform) ||
+            !TryComp<PhysicsComponent>(shuttle, out var body))
+            return false;
+
+        var shipCenter = Vector2.Transform(mapGrid.LocalAABB.Center, _transform.GetWorldMatrix(xform));
+        var shipRadius = new Vector2(mapGrid.LocalAABB.Width, mapGrid.LocalAABB.Height).Length() * 0.5f;
+        var delta = shipCenter - info.WorldCenter;
+        var dist = delta.Length();
+        var direction = dist > 0.001f ? delta / dist : Vector2.UnitX;
+        var stationVelocity = info.Body?.LinearVelocity ?? Vector2.Zero;
+        var relativeVelocity = body.LinearVelocity - stationVelocity;
+        var radialVelocity = Vector2.Dot(relativeVelocity, direction);
+        if (radialVelocity < 0f)
+            relativeVelocity -= 2f * radialVelocity * direction;
+        relativeVelocity *= BounceRestitution;
+        radialVelocity = Vector2.Dot(relativeVelocity, direction);
+        if (radialVelocity < MinBounceSpeed)
+            relativeVelocity += direction * (MinBounceSpeed - radialVelocity);
+
+        if (reposition)
+        {
+            var targetCenter = info.WorldCenter + direction * (info.Comp.Radius + shipRadius + 0.5f);
+            _transform.SetWorldPosition(shuttle, _transform.GetWorldPosition(shuttle) + targetCenter - shipCenter);
+        }
+
+        _physics.SetLinearVelocity(shuttle, stationVelocity + relativeVelocity, body: body);
+        _physics.SetAngularVelocity(shuttle, 0f, body: body);
+        var impact = info.WorldCenter + direction * info.Comp.Radius;
+        Intercept(info, impact, arcScale);
+        return true;
+    }
+
+    private static float GetBulletArcScale(float radius)
+    {
+        var fullArcAngle = 2f * SectorDeflectorHitEvent.BaseTotalHalfAngle;
+        return Math.Clamp(BulletArcLength / (fullArcAngle * MathF.Max(1f, radius)), 0.01f, 0.5f);
+    }
+
+    private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale)
     {
         info.Comp.Hits++;
         info.Comp.LastHit = _timing.CurTime;
         var local = Vector2.Transform(worldPoint, _transform.GetInvWorldMatrix(info.Xform));
         var angle = MathF.Atan2(local.Y - info.Comp.Center.Y, local.X - info.Comp.Center.X);
-        var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan);
+        var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan, arcScale);
         RaiseNetworkEvent(ev, Filter.BroadcastMap(info.Xform.MapID));
     }
 
