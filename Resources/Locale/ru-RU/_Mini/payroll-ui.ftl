@@ -22,6 +22,7 @@ payroll-balance-title = Баланс
 payroll-bank-shift-rate = Общая ставка: { $rate }%
 payroll-bank-station-badge = Банк станции
 payroll-bank-taipan-badge = Банк ТК
+payroll-bank-atm-title = Банкомат
 
 payroll-withdraw-credits = Снять кредиты
 payroll-withdraw-telecrystals = Снять ТК

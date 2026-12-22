@@ -82,6 +82,16 @@
   suffix: Wallmount
   description: Used to deposit and withdraw funds from a personal bank account.
   components:
+  # Stay usable on the lodge and expedition shuttles even without APC power.
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: BankATM
+  - type: ActivatableUI
+    key: enum.BankATMUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BankATMUiKey.Key:
+        type: BankATMBoundUserInterface
   - type: Sprite
     netsync: false
     sprite: _NF/Structures/Machines/atm/wall_atm.rsi
@@ -98,6 +108,16 @@
   suffix: Wallmount
   description: Used to deposit and withdraw funds from a personal bank account.
   components:
+  # Stay usable on the lodge and expedition shuttles even without APC power.
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: BankATM
+  - type: ActivatableUI
+    key: enum.BankATMUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BankATMUiKey.Key:
+        type: BankATMBoundUserInterface
   - type: Sprite
     netsync: false
     sprite: _NF/Structures/Machines/atm/wall_atm.rsi

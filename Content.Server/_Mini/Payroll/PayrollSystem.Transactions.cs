@@ -92,8 +92,8 @@ public sealed partial class PayrollSystem
                 return;
             }
 
-            // The bank is player-bound: any live body holding or wearing a PDA with the bank program can use it.
-            if (session.AttachedEntity is not { } mob || !HasBankPda(session, mob, msg.Pda))
+            // The bank is player-bound: any live body holding a bank PDA or operating a nearby ATM can use it.
+            if (session.AttachedEntity is not { } mob || !HasBankAccess(session, mob, msg.Pda))
             {
                 Deny("payroll-denied");
                 return;
@@ -136,7 +136,7 @@ public sealed partial class PayrollSystem
             }
 
             var balance = await _db.ChangePayrollBalance(user.UserId, false, 0);
-            if (balance == null || !HasBankPda(session, mob, msg.Pda))
+            if (balance == null || !HasBankAccess(session, mob, msg.Pda))
             {
                 Deny("payroll-denied");
                 return;
