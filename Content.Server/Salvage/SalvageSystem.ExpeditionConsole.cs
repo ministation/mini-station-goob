@@ -33,7 +33,7 @@ public sealed partial class SalvageSystem
     {
         var station = _station.GetOwningStation(uid);
 
-        if (!TryComp<SalvageExpeditionDataComponent>(station, out var data) || data.Claimed)
+        if (!TryComp<SalvageExpeditionDataComponent>(station, out var data) || data.Claimed || data.Cooldown)
             return;
 
         if (!data.Missions.TryGetValue(args.Index, out var missionparams))

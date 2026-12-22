@@ -277,7 +277,7 @@ public sealed partial class ShuttleSystem
     /// <summary>
     /// Moves a shuttle from its current position to the target one without any checks. Goes through the hyperspace map while the timer is running.
     /// </summary>
-    public void FTLToCoordinates(
+    public bool FTLToCoordinates(
         EntityUid shuttleUid,
         ShuttleComponent component,
         EntityCoordinates coordinates,
@@ -288,10 +288,10 @@ public sealed partial class ShuttleSystem
         FTLDriveComponent? ftlDrive = null) // Frontier edit
     {
         if (!Resolve(shuttleUid, ref ftlDrive)) // Frontier edit
-            return;
+            return false;
 
         if (!TrySetupFTL(shuttleUid, component, out var hyperspace))
-            return;
+            return false;
 
         startupTime ??= ftlDrive.Data.StartupTime ?? DefaultStartupTime; // Frontier edit
         hyperspaceTime ??= ftlDrive.Data.TravelTime ?? DefaultTravelTime; // Frontier edit
@@ -311,6 +311,7 @@ public sealed partial class ShuttleSystem
         var mapUid = _mapSystem.GetMap(mapId);
         var ev = new FTLRequestEvent(mapUid);
         RaiseLocalEvent(shuttleUid, ref ev, true);
+        return true;
     }
 
     /// <summary>

@@ -112,33 +112,34 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
 
     protected override async Task<bool> Process()
     {
-        // Frontier: gracefully handle expedition failures
-        bool success = true;
-        string? errorStackTrace = null;
+        var success = false;
         try
         {
-            await InternalProcess().ContinueWith((t) => { success = false; errorStackTrace = t.Exception?.InnerException?.StackTrace; }, TaskContinuationOptions.OnlyOnFaulted);
+            success = await InternalProcess();
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Expedition generation failed: {e}");
         }
         finally
         {
-            ExpeditionSpawnCompleteEvent ev = new(Station, success, _missionParams.Index);
-            _entManager.EventBus.RaiseLocalEvent(Station, ev);
-            if (errorStackTrace != null)
-                _sawmill.Error("salvage", $"Expedition generation failed with exception: {errorStackTrace}!");
-            if (!success)
+            if (!success && mapUid.Valid)
             {
-                // Invalidate station, expedition cancellation will be handled by task handler
+                // Deleting a failed map must not trigger the normal mission cooldown.
                 if (_entManager.TryGetComponent<SalvageExpeditionComponent>(mapUid, out var salvage))
                     salvage.Station = EntityUid.Invalid;
 
                 _entManager.QueueDeleteEntity(mapUid);
             }
+
+            ExpeditionSpawnCompleteEvent ev = new(Station, success, _missionParams.Index);
+            _entManager.EventBus.RaiseLocalEvent(Station, ev);
         }
+
         return success;
-        // End Frontier: gracefully handle expedition failures
     }
 
-    private async Task<bool> InternalProcess() // Frontier: make process an internal function (for a try block indenting an entire), add "out EntityUid mapUid" param
+    private async Task<bool> InternalProcess()
     {
         _sawmill.Debug("salvage", $"Spawning salvage mission with seed {_missionParams.Seed}");
         mapUid = _map.CreateMap(out var mapId, runMapInit: false); // Frontier: remove var
@@ -272,10 +273,14 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         switch (_missionParams.MissionType)
         {
             case SalvageMissionType.Destruction:
-                await SetupStructure(mission, dungeon, grid, random);
+                if (!await SetupStructure(mission, dungeon, grid, random))
+                    return false;
+
                 break;
             case SalvageMissionType.Elimination:
-                await SetupElimination(mission, dungeon, grid, random);
+                if (!await SetupElimination(mission, dungeon, grid, random))
+                    return false;
+
                 break;
             default:
                 _sawmill.Warning($"No setup function for salvage mission type {_missionParams.MissionType}!");
@@ -378,15 +383,9 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             }
         }
 
-        // Frontier: delay ship FTL
-        if (shuttleUid is { Valid: true })
-        {
-            var shuttleComp = _entManager.GetComponent<ShuttleComponent>(shuttleUid);
-            _shuttle.FTLToCoordinates(shuttleUid, shuttleComp, new EntityCoordinates(mapUid, coords), 0f, 5.5f, _salvage.TravelTime);
-        }
-        // End Frontier
-
-        return true;
+        return _entManager.TryGetComponent<ShuttleComponent>(shuttleUid, out var shuttleComp) &&
+               _shuttle.FTLToCoordinates(shuttleUid, shuttleComp, new EntityCoordinates(mapUid, coords),
+                   0f, 5.5f, _salvage.TravelTime);
     }
 
     private async Task SpawnRandomEntry(Entity<MapGridComponent> grid, IBudgetEntry entry, Dungeon dungeon, Random random)
@@ -452,7 +451,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     }
 
     // Frontier: mission-specific setup functions
-    private async Task SetupStructure(
+    private async Task<bool> SetupStructure(
         SalvageMission mission,
         Dungeon dungeon,
         MapGridComponent grid,
@@ -492,9 +491,11 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 break;
             }
         }
+
+        return structureComp.Structures.Count > 0;
     }
 
-    private async Task SetupElimination(
+    private async Task<bool> SetupElimination(
         SalvageMission mission,
         Dungeon dungeon,
         MapGridComponent grid,
@@ -532,9 +533,12 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             }
         }
 
+        if (uid == EntityUid.Invalid)
+            return false;
+
         var eliminationComp = _entManager.EnsureComponent<SalvageEliminationExpeditionComponent>(mapUid);
-        if (uid != EntityUid.Invalid)
-            eliminationComp.Megafauna.Add(uid);
+        eliminationComp.Megafauna.Add(uid);
+        return true;
     }
     // End Frontier: mission-specific setup functions
 }

@@ -177,12 +177,11 @@ public sealed partial class SalvageSystem
             if (comp.NextOffer > currentTime || comp.Claimed)
                 continue;
 
-            // Frontier: disable cooldown when still in FTL
-            if (!HasComp<FTLComponent>(Transform(consoleUid).GridUid))
-            {
-                comp.Cooldown = false;
-            }
-            // End Frontier: disable cooldown when still in FTL
+            // Retry on the next update without starting another cooldown.
+            if (comp.Cooldown && HasComp<FTLComponent>(Transform(consoleUid).GridUid))
+                continue;
+
+            comp.Cooldown = false;
             comp.NextOffer = currentTime + TimeSpan.FromSeconds(_cooldown); // Frontier
             comp.CooldownTime = TimeSpan.FromSeconds(_cooldown); // Frontier
             GenerateMissions(comp);
