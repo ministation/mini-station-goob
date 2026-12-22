@@ -332,6 +332,8 @@ public sealed class ShipyardPurchaseTest
                 .Single(g => g != outpostGrid);
 
             Assert.That(entMan.HasComponent<ShuttleComponent>(shuttleGrid), Is.True);
+            Assert.That(stationSystem.GetOwningStation(shuttleGrid), Is.EqualTo(station),
+                "Expedition consoles need the purchasing station to resolve missions");
             Assert.That(entMan.GetComponent<TransformComponent>(shuttleGrid).MapID, Is.EqualTo(outpostMapId),
                 "Expedition shuttle must dock to the console's outpost grid map");
             Assert.That(entMan.TryGetComponent<IFFComponent>(shuttleGrid, out var iff), Is.True);

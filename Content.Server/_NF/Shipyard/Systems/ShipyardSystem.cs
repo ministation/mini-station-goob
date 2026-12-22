@@ -250,6 +250,10 @@ public sealed class ShipyardSystem : EntitySystem
             return;
         }
 
+        // Expedition consoles resolve offers and the return route through the owning station.
+        if (vessel.Group == VesselGroup.Expedition)
+            _station.AddGridToStation(station, shuttleUid, grid.Value.Comp, stationData);
+
         _sawmill.Info($"{ToPrettyString(actor)} purchased vessel {vessel.ID} at {ToPrettyString(console)} for {vessel.Price}");
         _popup.PopupCursor(Loc.GetString("shipyard-console-purchased", ("vessel", vessel.Name)), actor);
         _audio.PlayPvs(ent.Comp.ConfirmSound, console);
