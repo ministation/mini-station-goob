@@ -56,9 +56,10 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
         RSI.State shieldState) : Overlay
     {
         private const float Lifetime = 0.42f;
-        private const int Segments = 24;
+        private const int Segments = 64;
         private const float InnerRadiusFactor = 0.68f;
         private const float OuterRadiusFactor = 0.995f;
+        private const float FeatherAngle = 0.35f;
         private readonly List<(SectorDeflectorHitEvent Hit, float Age)> _hits = new();
 
         public override OverlaySpace Space => OverlaySpace.WorldSpace;
@@ -118,15 +119,23 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             var fade = 1f - progress;
             // A giant curved piece of the Turtle dome sprite along the hit edge of the shield circle.
             var halfAngle = 0.30f;
-            var tint = Color.FromSrgb(hit.Typan ? new Color(1f, 0.08f, 0.06f, fade) : new Color(0.1f, 0.55f, 1f, fade));
+            var tint = Color.FromSrgb(hit.Typan ? new Color(1f, 0.08f, 0.06f) : new Color(0.1f, 0.55f, 1f));
+            var totalHalfAngle = halfAngle + FeatherAngle;
             Span<DrawVertexUV2DColor> strip = stackalloc DrawVertexUV2DColor[2 * (Segments + 1)];
 
             for (var i = 0; i <= Segments; i++)
             {
-                var t = 2f * i / Segments - 1f;
-                var direction = new Vector2(MathF.Cos(hit.Angle + halfAngle * t), MathF.Sin(hit.Angle + halfAngle * t));
-                var localFade = fade * (1f - t * t);
-                var color = tint.WithAlpha(localFade);
+                var offset = -totalHalfAngle + 2f * totalHalfAngle * i / Segments;
+                var direction = new Vector2(MathF.Cos(hit.Angle + offset), MathF.Sin(hit.Angle + offset));
+                // The main piece stays untouched; only extra fading sprites are drawn past both arc ends.
+                var distance = MathF.Abs(offset);
+                var angularFade = 1f;
+                if (distance > halfAngle)
+                {
+                    var edge = Math.Clamp((halfAngle + FeatherAngle - distance) / FeatherAngle, 0f, 1f);
+                    angularFade = edge * edge * (3f - 2f * edge);
+                }
+                var color = tint.WithAlpha(fade * angularFade);
                 var inner = hit.Center + direction * (hit.Radius * InnerRadiusFactor);
                 var outer = hit.Center + direction * (hit.Radius * OuterRadiusFactor);
                 strip[2 * i] = new DrawVertexUV2DColor(inner, ToUv(inner, hit, uvLeft, uvRight, uvBottom, uvTop), color);
