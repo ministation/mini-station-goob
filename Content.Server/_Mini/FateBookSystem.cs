@@ -16,6 +16,7 @@ using Content.Shared.Speech;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
+using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Maths;
 
@@ -175,7 +176,7 @@ public sealed class FateBookSystem : EntitySystem
                 break;
             case FateSpell.Bark:
                 _status.TryRemoveStatusEffect(target, "MiniFateScramble");
-                _audio.PlayPvs("/Audio/Animals/dog_bark1.ogg", target);
+                _audio.PlayPvs(new SoundPathSpecifier("/Audio/Animals/dog_bark1.ogg"), target);
                 _status.TryUpdateStatusEffectDuration(target, "MiniFateBark", TimeSpan.FromSeconds(20));
                 break;
             case FateSpell.Scramble:
