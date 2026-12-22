@@ -153,30 +153,17 @@
     tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitSecurityRed
+  parent: ClothingHeadHelmetHardsuitSyndieElite
   id: ClothingHeadHelmetHardsuitTypanCO
   name: шлем скафандра офицера телекоммуникаций
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: _Mini/Clothing/Head/Hardsuits/typan_co.rsi
-    layers:
-    - state: icon
-    - state: icon-unshaded
-      shader: unshaded
   - type: Clothing
     sprite: _Mini/Clothing/Head/Hardsuits/typan_co.rsi
-    clothingVisuals:
-      head:
-      - state: equipped-head
-      - state: equipped-head-unshaded
-        shader: unshaded
-      head-vox:
-      - state: equipped-head-vox
-      - state: equipped-head-unshaded-vox
-        shader: unshaded
   - type: PointLight
-    color: "#ffeead"
+    color: "#5ad65a"
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
