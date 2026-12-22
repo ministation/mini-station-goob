@@ -92,6 +92,7 @@
               name: latejoin-outpost-trade-name
               icon: /Textures/_Mini/Interface/LateJoin/trade_outpost.png
               jobs:
+                - AdventurerGuildMaster
                 - Passenger
           paths:
             - /Maps/_NF/POI/trademall.yml # Frontier Trade Mall

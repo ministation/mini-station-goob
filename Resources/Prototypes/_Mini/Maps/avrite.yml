@@ -67,6 +67,7 @@
           Reporter: [ 1, 2 ]
           ServiceWorker: [ 3, 4 ]
           Rancher: [ 2, 2 ]
+          AdventurerGuildMaster: [ 1, 1 ]
           Passenger: [ -1, -1 ]
           # silicon
           StationAi: [ 1, 1 ]

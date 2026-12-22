@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: job
+  id: AdventurerGuildMaster
+  name: job-name-adventurer-guild-master
+  description: job-description-adventurer-guild-master
+  playTimeTracker: JobAdventurerGuildMaster
+  startingGear: AdventurerGuildMasterGear
+  icon: JobIconAdventurerGuildMaster
+  supervisors: job-supervisors-hop
+  access:
+  - Maintenance
+  skills:
+  - All
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - NanoTrasen
+      - Assistant
+
+- type: startingGear
+  id: AdventurerGuildMasterGear
+  equipment:
+    id: GuildMasterPDA
+    ears: ClothingHeadsetGrey
+    jumpsuit: ClothingUniformGuildMaster
+    shoes: ClothingShoesGuildMaster
+    head: ClothingHeadGuildMaster
+    neck: ClothingNeckGuildMaster
+
+- type: roleLoadout
+  id: JobAdventurerGuildMaster
+  groups:
+  - Inventory
+  - GroupTankHarness
+  - CommonBackpack
+  - Glasses
+  - Survival
+  - Trinkets
+  - GroupSpeciesBreathTool
+  - AssistantEnvirohelm
+  - AssistantEnvirosuit
+  - AssistantEnvirogloves
+
+- type: playTimeTracker
+  id: JobAdventurerGuildMaster
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconAdventurerGuildMaster
+  icon:
+    sprite: /Textures/_Mini/Guild/rank.rsi
+    state: guild
+  jobName: job-name-adventurer-guild-master
+
+- type: chameleonOutfit
+  id: AdventurerGuildMasterChameleonOutfit
+  job: AdventurerGuildMaster
+  equipment:
+    back: ClothingBackpackSatchel

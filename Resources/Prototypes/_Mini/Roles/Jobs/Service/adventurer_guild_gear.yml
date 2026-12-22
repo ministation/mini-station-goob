@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformGuildMaster
+  name: guild master’s doublet
+  description: A fitted teal doublet with brass buttons and a wide leather belt.
+  components:
+  - type: Sprite
+    sprite: _Mini/Guild/doublet.rsi
+  - type: Clothing
+    sprite: _Mini/Guild/doublet.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadGuildMaster
+  name: guild master’s plumed hat
+  description: A broad-brimmed felt hat with a copper clasp and a crimson plume.
+  components:
+  - type: Sprite
+    sprite: _Mini/Guild/hat.rsi
+  - type: Clothing
+    sprite: _Mini/Guild/hat.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingNeckGuildMaster
+  name: guild master’s mantle
+  description: A short mantle embroidered with the compass of the Adventurers’ Guild.
+  components:
+  - type: Sprite
+    sprite: _Mini/Guild/mantle.rsi
+  - type: Clothing
+    sprite: _Mini/Guild/mantle.rsi
+
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: ClothingShoesGuildMaster
+  name: guild master’s boots
+  description: Polished leather boots with brass buckles.
+  components:
+  - type: Sprite
+    sprite: _Mini/Guild/boots.rsi
+  - type: Clothing
+    sprite: _Mini/Guild/boots.rsi
+
+- type: entity
+  parent: IDCardStandard
+  id: GuildMasterIDCard
+  name: guild master’s ID card
+  description: The compass identifies the head of the Adventurers’ Guild.
+  components:
+  - type: Sprite
+    sprite: _Mini/Guild/card.rsi
+    layers:
+    - state: icon
+  - type: PresetIdCard
+    job: AdventurerGuildMaster
+
+- type: entity
+  parent: BasePDA
+  id: GuildMasterPDA
+  name: guild master’s PDA
+  description: A brass-trimmed PDA for coordinating expedition crews.
+  components:
+  - type: Sprite
+    sprite: _Mini/Guild/pda.rsi
+  - type: Icon
+    sprite: _Mini/Guild/pda.rsi
+    state: pda
+  - type: Pda
+    id: GuildMasterIDCard
+  - type: PdaBorderColor
+    borderColor: "#348681"

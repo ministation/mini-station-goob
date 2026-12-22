@@ -18,6 +18,7 @@
         - type: StationJobs
           availableJobs:
           #Service
+            AdventurerGuildMaster: [ 1, 1 ]
             Passenger: [ -1, -1 ]
             ServiceWorker: [ 1, 2 ]
             RadioHost: [ 1, 1 ]

@@ -534,6 +534,12 @@ public sealed partial class StationJobsSystem : EntitySystem
             if (outpostJobs.Count == 0)
                 continue;
 
+            // The guild master has one station slot, advertised only at the trade mall.
+            ProtoId<JobPrototype> guildMaster = "AdventurerGuildMaster";
+            if (outpostJobs.ContainsKey(guildMaster) &&
+                jobs.TryGetValue(GetNetEntity(member.Station), out var stationJobs))
+                stationJobs.Remove(guildMaster);
+
             var netOutpost = GetNetEntity(outpostUid);
             jobs.Add(netOutpost, outpostJobs);
             stationNames.Add(netOutpost, Loc.GetString(outpost.Name));

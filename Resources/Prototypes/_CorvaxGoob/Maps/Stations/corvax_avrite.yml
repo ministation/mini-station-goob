@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: gameMap
   id: CorvaxAvrite
   mapName: 'NTSY Аврит'
@@ -71,6 +75,7 @@
           Reporter: [ 1, 2 ]
           ServiceWorker: [ 3, 4 ]
           RadioHost: [ 1, 1 ]
+          AdventurerGuildMaster: [ 1, 1 ]
           Passenger: [ -1, -1 ]
           # silicon
           StationAi: [ 1, 1 ]
