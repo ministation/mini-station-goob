@@ -37,7 +37,11 @@ public sealed class RainbowOverlay : Overlay
     private float _timeScale = 0.0f;
     private float _warpScale = 0.0f;
 
-    private float EffectScale => Math.Clamp((Intoxication - VisualThreshold) / PowerDivisor, 0.0f, 1.0f);
+    // The short book spell cannot build up to the usual intoxication threshold.
+    private float EffectScale => _playerManager.LocalEntity is {} player &&
+                                 _statusEffects.TryGetStatusEffect(player, "MiniFateRainbow", out _)
+        ? 0.65f
+        : Math.Clamp((Intoxication - VisualThreshold) / PowerDivisor, 0.0f, 1.0f);
 
     public RainbowOverlay()
     {
