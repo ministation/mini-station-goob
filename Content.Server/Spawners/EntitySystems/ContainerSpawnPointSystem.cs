@@ -25,6 +25,7 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
     [Dependency] private readonly StationSystem _station = default!;
     [Dependency] private readonly StationSpawningSystem _stationSpawning = default!;
 
+    private static readonly ProtoId<JobPrototype> GuildMaster = "AdventurerGuildMaster";
     private static readonly ProtoId<JobPrototype> Passenger = "Passenger";
     private static readonly ProtoId<JobPrototype> Pilot = "Pilot";
     private static readonly ProtoId<JobPrototype> WardenHelper = "WardenHelper";
@@ -47,6 +48,17 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
         if (jobProto?.JobEntity != null)
         {
             TrySpawnInContainerSpawnPoint(args);
+            return;
+        }
+
+        // Guild leaders use the trade mall passenger markers on both spawn paths.
+        if (args.Job == GuildMaster)
+        {
+            if (args.Player is { } leader)
+                _lateJoinSpawns.Clear(leader.UserId);
+
+            if (!TrySpawnAtAdventurerOutpost(args))
+                TrySpawnInCryoPod(args);
             return;
         }
 
@@ -134,7 +146,7 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
             possiblePositions.Add(xform.Coordinates);
         }
 
-        if (possiblePositions.Count == 0 || !_random.Prob(0.5f))
+        if (possiblePositions.Count == 0 || (args.Job == Passenger && !_random.Prob(0.5f)))
             return false;
 
         args.SpawnResult = _stationSpawning.SpawnPlayerMob(

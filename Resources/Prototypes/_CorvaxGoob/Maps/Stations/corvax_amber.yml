@@ -68,6 +68,7 @@
             Musician: [ 1, 1 ]
             Reporter: [ 1, 1 ]
             ServiceWorker: [ 1, 3 ]
+            AdventurerGuildMaster: [ 1, 1 ]
             Passenger: [ -1, -1 ]
             # silicon
             StationAi: [ 1, 1 ]

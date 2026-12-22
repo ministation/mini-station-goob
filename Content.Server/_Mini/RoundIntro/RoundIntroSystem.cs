@@ -227,6 +227,7 @@ public sealed partial class RoundIntroSystem : EntitySystem
         {
             case "AshWalker":
                 return "mini-round-intro-ashwalker";
+            case "AdventurerGuildMaster":
             case "Passenger":
                 return "mini-round-intro-adventurer";
             case "Prisoner":

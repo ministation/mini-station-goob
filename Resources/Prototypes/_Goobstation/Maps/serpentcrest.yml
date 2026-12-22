@@ -63,6 +63,7 @@
             ShaftMiner: [ 4, 4 ]
             CargoTechnician: [ 5, 7 ]
             #civilian
+            AdventurerGuildMaster: [ 1, 1 ]
             Passenger: [ -1, -1 ]
             Clown: [ 1, 1 ]
             Mime: [ 1, 1 ]

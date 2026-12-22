@@ -67,6 +67,7 @@
             Musician: [ 2, 2 ]
             ServiceWorker: [ 2, 2 ]
             Rancher: [ 2, 2 ]
+            AdventurerGuildMaster: [ 1, 1 ]
             Passenger: [ -1, -1 ]
             Reporter: [ 1, 1 ]
             # silicon

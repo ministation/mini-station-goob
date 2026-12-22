@@ -229,6 +229,7 @@ public sealed class RoundIntroTest : InteractionTest
         {
             ("TypanPatrol", "mini-round-intro-typan"),
             ("Passenger", "mini-round-intro-adventurer"),
+            ("AdventurerGuildMaster", "mini-round-intro-adventurer"),
             ("AshWalker", "mini-round-intro-ashwalker"),
             ("CargoTechnician", "mini-round-intro-crew"),
             ("Prisoner", "mini-round-intro-katorga"),

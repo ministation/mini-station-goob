@@ -213,6 +213,65 @@ public sealed class LateJoinOutpostTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task GuildMasterSpawnsAtTradeMallAtRoundStartAndLateJoin()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            DummyTicker = false,
+            Connected = true,
+        });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        ProtoId<JobPrototype> job = "AdventurerGuildMaster";
+        var setup = await CreateStationWithOutpost(pair, map,
+            new ResPath("/Textures/_Mini/Interface/LateJoin/trade_outpost.png"),
+            new[] { Passenger, job }, withSecurityOutpost: false);
+
+        NetEntity station = default;
+        NetEntity outpost = default;
+        await server.WaitPost(() =>
+        {
+            station = server.EntMan.GetNetEntity(setup.Station);
+            outpost = server.EntMan.GetNetEntity(setup.OutpostGrid);
+            server.EntMan.AddComponent<AdventurerOutpostComponent>(setup.OutpostGrid);
+            server.System<StationJobsSystem>().TrySetJobSlot(setup.Station, job, 1, true);
+        });
+        await pair.RunTicksSync(10);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var jobs = pair.Client.System<ClientGameTicker>().JobsAvailable;
+            Assert.That(jobs[outpost][job], Is.EqualTo(1));
+            Assert.That(jobs[station].ContainsKey(job), Is.False);
+            Assert.That(jobs[station].ContainsKey(Passenger), Is.True);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var spawning = server.System<StationSpawningSystem>();
+            var choices = server.System<LateJoinSpawnSystem>();
+            var session = pair.Player!;
+            em.SpawnEntity("SpawnPointPassenger", new EntityCoordinates(setup.OutpostGrid, 0.5f, 0.5f));
+            var profile = HumanoidCharacterProfile.Random();
+
+            foreach (var late in new[] { false, true })
+            {
+                if (late)
+                    choices.Set(session.UserId, setup.OutpostGrid);
+                var mob = spawning.SpawnPlayerCharacterOnStation(setup.Station, job, profile,
+                    player: late ? session : null);
+                Assert.That(mob, Is.Not.Null);
+                Assert.That(em.GetComponent<TransformComponent>(mob!.Value).GridUid, Is.EqualTo(setup.OutpostGrid));
+                Assert.That(em.HasComponent<CryostorageContainedComponent>(mob.Value), Is.False);
+                Assert.That(choices.TryTake(session.UserId, out _), Is.False);
+            }
+        });
+
+        await server.WaitPost(() => server.EntMan.DeleteEntity(setup.Station));
+        await pair.CleanReturnAsync();
+    }
+
     private static async Task<(EntityUid Station, EntityUid OutpostGrid, Vector2 MarkerPosition)> CreateStationWithOutpost(
         TestPair pair,
         TestMapData map,

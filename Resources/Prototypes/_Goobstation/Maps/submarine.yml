@@ -26,6 +26,7 @@
         - type: StationJobs
           availableJobs:
           #civilian
+            AdventurerGuildMaster: [ 1, 1 ]
             Passenger: [ -1, -1 ]
             Librarian: [ 1, 1 ]
           #command
