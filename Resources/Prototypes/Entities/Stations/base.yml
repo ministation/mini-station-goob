@@ -64,9 +64,13 @@
     - type: GridSpawn
       groups:
         trade: !type:GridSpawnGroup
+          minimumDistance: 200
+          maximumDistance: 300
           addComponents:
             - type: ProtectedGrid
             - type: TradeStation
+            - type: IFF
+              flags: Hide
             - type: SectorDeflector
               outpost: true
           paths:
@@ -75,9 +79,13 @@
         adventurer_trade: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-trade-name
+          minimumDistance: 200
+          maximumDistance: 300
           addComponents:
             - type: ProtectedGrid
             - type: AdventurerOutpost
+            - type: IFF
+              flags: Hide
             - type: SectorDeflector
               outpost: true
             - type: LateJoinOutpost
@@ -90,8 +98,12 @@
         expedition_lodge: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-lodge-name
+          minimumDistance: 200
+          maximumDistance: 300
           addComponents:
             - type: ProtectedGrid
+            - type: IFF
+              flags: Hide
             - type: SectorDeflector
               outpost: true
             - type: LateJoinOutpost

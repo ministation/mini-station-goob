@@ -7,8 +7,8 @@ namespace Content.Shared._Mini.Payroll;
 /// </summary>
 public static class PayrollExchange
 {
-    public const int CreditsPerCoin = 100;
-    public const int CoinsPerTelecrystal = 10;
+    public const int CreditsPerCoin = 500;
+    public const int CoinsPerTelecrystal = 2;
     public const int MinCredits = CreditsPerCoin;
     public const int MaxCredits = 100_000;
     public const int MaxTelecrystals = 100;
@@ -25,6 +25,7 @@ public static class PayrollExchange
     {
         PayrollAction.WithdrawCredits or PayrollAction.DepositCredits => !isTaipan,
         PayrollAction.WithdrawTelecrystals => isTaipan,
+        PayrollAction.BankExchangeTelecrystals => isTaipan,
         _ => true,
     };
 

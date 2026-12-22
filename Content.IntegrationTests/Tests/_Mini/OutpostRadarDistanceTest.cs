@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Content.IntegrationTests.Pair;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
+using Content.Server.Spawners.Components;
+using Content.Server.Station.Events;
+using Content.Server.Station.Systems;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.CCVar;
+using Content.Shared.Station.Components;
+using NUnit.Framework;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Configuration;
+using Robust.Shared.Localization;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Prototypes;
+
+namespace Content.IntegrationTests.Tests._Mini;
+
+[TestFixture]
+public sealed class OutpostRadarDistanceTest
+{
+    [Test]
+    public async Task TradeAndExpeditionOutpostsSpawnFarAndHiddenFromRadar()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var mapSys = server.System<SharedMapSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var stationSys = server.System<StationSystem>();
+        var shuttles = server.System<ShuttleSystem>();
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+
+        var stationCenter = Vector2.Zero;
+        var outposts = new Dictionary<string, (Vector2 Center, IFFFlags Flags, bool CanDraw, string? OtherLabel, string? SelfLabel)>();
+        var tradeName = string.Empty;
+        var lodgeName = string.Empty;
+
+        await server.WaitPost(() =>
+        {
+            // Avoid loading the huge CentComm map while spawning a station in this focused test.
+            // GridFill is disabled by default in integration tests, but GridSpawns needs it enabled.
+            var cfg = server.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(CCVars.EmergencyShuttleEnabled, false);
+            cfg.SetCVar(CCVars.GridFill, true);
+
+            tradeName = Loc.GetString("latejoin-outpost-trade-name");
+            lodgeName = Loc.GetString("latejoin-outpost-lodge-name");
+
+            // A station-sized grid so the outposts land beyond the 256-tile radar radius.
+            for (var x = -20; x <= 20; x++)
+            {
+                for (var y = -20; y <= 20; y++)
+                    mapSys.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(tileDef.TileId));
+            }
+
+            var station = entMan.SpawnEntity("StandardNanotrasenStation", MapCoordinates.Nullspace);
+            var data = entMan.GetComponent<StationDataComponent>(station);
+            entMan.RemoveComponent<StationCargoShuttleComponent>(station);
+            entMan.RemoveComponent<StationEmergencyShuttleComponent>(station);
+            entMan.RemoveComponent<StationArrivalsComponent>(station);
+            entMan.RemoveComponent<StationCentcommComponent>(station);
+
+            // Only the two outpost groups; avoid loading cargo, security, ruins and wrecks in this test.
+            var spawn = entMan.GetComponent<GridSpawnComponent>(station);
+            foreach (var key in spawn.Groups.Keys.Where(k => k is not ("adventurer_trade" or "expedition_lodge")).ToList())
+                spawn.Groups.Remove(key);
+
+            stationSys.AddGridToStation(station, map.Grid.Owner);
+            var ev = new StationPostInitEvent((station, data));
+            entMan.EventBus.RaiseLocalEvent(station, ref ev, true);
+
+            var stationBox = xformSys.GetWorldMatrix(map.Grid.Owner).TransformBox(map.Grid.Comp.LocalAABB);
+            stationCenter = stationBox.Center;
+
+            var query = entMan.EntityQueryEnumerator<LateJoinOutpostComponent>();
+            while (query.MoveNext(out var uid, out _))
+            {
+                if (!entMan.HasComponent<MapGridComponent>(uid))
+                    continue;
+
+                var name = entMan.GetComponent<MetaDataComponent>(uid).EntityName;
+                var grid = entMan.GetComponent<MapGridComponent>(uid);
+                var center = xformSys.GetWorldMatrix(uid).TransformBox(grid.LocalAABB).Center;
+                var iff = entMan.GetComponent<IFFComponent>(uid);
+                var physics = entMan.GetComponent<PhysicsComponent>(uid);
+                outposts[name] = (center, iff.Flags, shuttles.CanDraw(uid, physics, iff),
+                    shuttles.GetIFFLabel(uid), shuttles.GetIFFLabel(uid, self: true));
+            }
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(outposts.Keys, Is.EquivalentTo(new[] { tradeName, lodgeName }),
+                "both the trade and expedition outposts must spawn");
+
+            foreach (var name in new[] { tradeName, lodgeName })
+            {
+                var outpost = outposts[name];
+                var distance = Vector2.Distance(stationCenter, outpost.Center);
+                Assert.That(distance, Is.GreaterThan(256f), $"{name} must spawn beyond the 256-tile radar radius");
+                Assert.That(distance, Is.LessThan(1000f), $"{name} must stay within reachable sensor/sector range");
+                Assert.That((outpost.Flags & IFFFlags.Hide) != 0, $"{name} must have IFF hide enabled");
+                Assert.That(outpost.CanDraw, Is.False, $"{name} must not be drawn on other grids' radars");
+                Assert.That(outpost.OtherLabel, Is.Null, $"{name} must not expose an IFF label to other grids");
+                Assert.That(outpost.SelfLabel, Is.Not.Null.And.Not.Empty, $"{name} must still have its own grid label");
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+}

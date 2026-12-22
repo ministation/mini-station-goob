@@ -33,6 +33,7 @@ public sealed partial class PayrollSystem
         var view = msg.Action switch
         {
             PayrollAction.WithdrawCredits or PayrollAction.WithdrawTelecrystals or PayrollAction.DepositCredits => PayrollAction.Bank,
+            PayrollAction.BankExchangeTelecrystals => PayrollAction.Bank,
             PayrollAction.ExchangeCredits or PayrollAction.ExchangeTelecrystals => PayrollAction.Shop,
             PayrollAction.SetRate or PayrollAction.SetShiftRate or PayrollAction.Dismiss => PayrollAction.Management,
             _ => msg.Action,
@@ -108,7 +109,11 @@ public sealed partial class PayrollSystem
             }
 
             var result = string.Empty;
-            if (msg.Action == PayrollAction.DepositCredits)
+            if (msg.Action == PayrollAction.BankExchangeTelecrystals)
+            {
+                result = await Exchange(session, msg);
+            }
+            else if (msg.Action == PayrollAction.DepositCredits)
             {
                 var (error, amount) = await DepositCash(session, mob, msg.Pda);
                 result = error.Length != 0 ? error : Loc.GetString("payroll-deposited", ("amount", amount));
@@ -161,6 +166,7 @@ public sealed partial class PayrollSystem
                 crew?.Managed == true ? _shiftRate : 100,
                 _revision, [], result,
                 hourlyRate: hourlyRate,
+                coins: _antagTokens.GetBalance(user),
                 tcRemaining: Math.Max(0, PayrollExchange.MaxTelecrystalsPerShift - _tcWithdrawn.GetValueOrDefault(user))), session);
         }
         catch (Exception ex)
@@ -173,7 +179,7 @@ public sealed partial class PayrollSystem
     private async Task<string> Exchange(ICommonSession session, PayrollRequestEvent msg)
     {
         var user = session.UserId;
-        var tc = msg.Action == PayrollAction.ExchangeTelecrystals;
+        var tc = msg.Action is PayrollAction.ExchangeTelecrystals or PayrollAction.BankExchangeTelecrystals;
         int coins;
         if (!(tc ? PayrollExchange.TryTelecrystalsCost(msg.Value, out coins) : PayrollExchange.TryCreditsCost(msg.Value, out coins)))
             return Loc.GetString("payroll-exchange-invalid");

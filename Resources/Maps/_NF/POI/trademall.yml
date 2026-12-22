@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Grid
@@ -5,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/16/2026 20:43:33
-  entityCount: 6317
+  entityCount: 6324
 maps: []
 grids:
 - 1
@@ -19402,6 +19406,23 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 47.5,8.5
+  - uid: 6334
+    components:
+    - type: Transform
+      parent: 1
+      pos: 46.5,-7.5
+  - uid: 6335
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 54.5,8.5
+  - uid: 6336
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 58.5,-3.5
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 1408
@@ -43993,4 +44014,31 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 23.5,17.5
+
+- proto: ComputerWallmountBankATM
+  entities:
+  - uid: 6330
+    components:
+    - type: Transform
+      parent: 1
+      pos: -16.5,3.5
+  - uid: 6331
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -1.5,38.5
+  - uid: 6332
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,-38.5
+- proto: ComputerBankATM
+  entities:
+  - uid: 6333
+    components:
+    - type: Transform
+      parent: 1
+      pos: -30.5,1.5
 ...

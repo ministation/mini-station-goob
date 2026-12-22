@@ -70,6 +70,8 @@ public sealed class PayrollPdaTest
             Assert.That(bankChildren.OfType<Label>().Any(l =>
                 l.Text == Loc.GetString("payroll-withdraw-telecrystals")), Is.False,
                 "в банке станции не должно быть снятия ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankCoins"), Is.False,
+                "в банке станции не должно быть баланса монеток");
             bank.Clear();
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Text == "12345"), Is.False,
                 "очистка должна убрать баланс");
@@ -78,7 +80,7 @@ public sealed class PayrollPdaTest
 
             // Taipan bank: telecrystals only.
             bank.ApplyState(new PayrollStateEvent(NetEntity.Invalid, PayrollAction.Bank,
-                0, 7, 3, true, 100, 2, [], "", 0, 0, 2));
+                0, 7, 3, true, 100, 2, [], "", 0, 9, 2));
             Measure(bank, new Vector2(534, 330));
             Assert.That(bank.DesiredSize.X, Is.LessThanOrEqualTo(534), "банк должен помещаться в ширину окна КПК");
             Assert.That(bank.DesiredSize.Y, Is.LessThanOrEqualTo(330), "банк должен помещаться в высоту окна КПК");
@@ -87,6 +89,16 @@ public sealed class PayrollPdaTest
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankBadge" &&
                 l.Text == Loc.GetString("payroll-bank-taipan-badge")), Is.True,
                 "у банка Тайпана должен быть бейдж ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankCoins" &&
+                l.Text == Loc.GetString("payroll-bank-coins", ("coins", 9))), Is.True,
+                "в банке Тайпана должен показываться баланс монеток");
+            Assert.That(bankChildren.OfType<Label>().Any(l =>
+                l.Text == Loc.GetString("payroll-bank-topup-tc")), Is.True,
+                "в банке Тайпана должна быть строка пополнения ТК");
+            Assert.That(bankChildren.OfType<Button>().Any(b => b.Name == "TopUpTelecrystalsButton"), Is.True,
+                "в банке Тайпана должна быть кнопка пополнения ТК");
+            Assert.That(bankChildren.OfType<SpinBox>().Any(s => s.Name == "TopUpTelecrystalsInput"), Is.True,
+                "в банке Тайпана должно быть поле количества ТК для пополнения");
             Assert.That(bankChildren.OfType<TelecrystalIcon>(), Is.Not.Empty,
                 "в банке Тайпана должна быть иконка ТК");
             Assert.That(bankChildren.OfType<CreditIcon>(), Is.Empty,
@@ -104,6 +116,8 @@ public sealed class PayrollPdaTest
             bank.Clear();
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Text == "7"), Is.False,
                 "очистка должна убрать баланс ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankCoins" && l.Visible), Is.False,
+                "очистка должна убрать баланс монеток");
             Assert.That(bankChildren.OfType<TelecrystalIcon>(), Is.Empty,
                 "очистка должна убрать иконку ТК");
 

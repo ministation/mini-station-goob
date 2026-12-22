@@ -797,14 +797,18 @@ public sealed partial class ShuttleSystem
     /// </summary>
     /// <param name="minOffset">Min offset for the final FTL.</param>
     /// <param name="maxOffset">Max offset for the final FTL from the box we spawn.</param>
+    /// <param name="searchOffset">How far to look for nearby grids when expanding the target box.</param>
     private bool TryGetFTLProximity(
         EntityUid shuttleUid,
         EntityCoordinates targetCoordinates,
         out EntityCoordinates coordinates, out Angle angle,
         float minOffset = 0f, float maxOffset = 32f,
-        TransformComponent? xform = null, TransformComponent? targetXform = null)
+        TransformComponent? xform = null, TransformComponent? targetXform = null,
+        float searchOffset = -1f)
     {
         DebugTools.Assert(minOffset < maxOffset);
+        if (searchOffset < 0f)
+            searchOffset = maxOffset;
         coordinates = EntityCoordinates.Invalid;
         angle = Angle.Zero;
 
@@ -846,7 +850,7 @@ public sealed partial class ShuttleSystem
             // We don't include this in the actual targetAABB because then we would be double-expanding it.
             // Once in this loop, then again when placing the shuttle later.
             // Note that targetAABB already has expansionAmount factored in already.
-            _mapSystem.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset), ref grids);
+            _mapSystem.FindGridsIntersecting(mapId, targetAABB.Enlarged(searchOffset), ref grids);
 
             foreach (var grid in grids)
             {
@@ -944,7 +948,7 @@ public sealed partial class ShuttleSystem
     /// <summary>
     /// Tries to arrive nearby without overlapping with other grids.
     /// </summary>
-    public bool TryFTLProximity(EntityUid shuttleUid, EntityUid targetUid, TransformComponent? xform = null, TransformComponent? targetXform = null)
+    public bool TryFTLProximity(EntityUid shuttleUid, EntityUid targetUid, TransformComponent? xform = null, TransformComponent? targetXform = null, float minOffset = 0f, float maxOffset = 32f, float searchOffset = -1f)
     {
         if (!Resolve(targetUid, ref targetXform) ||
             targetXform.MapUid == null ||
@@ -954,7 +958,7 @@ public sealed partial class ShuttleSystem
             return false;
         }
 
-        if (!TryGetFTLProximity(shuttleUid, new EntityCoordinates(targetUid, Vector2.Zero), out var coords, out var angle, xform: xform, targetXform: targetXform))
+        if (!TryGetFTLProximity(shuttleUid, new EntityCoordinates(targetUid, Vector2.Zero), out var coords, out var angle, minOffset: minOffset, maxOffset: maxOffset, xform: xform, targetXform: targetXform, searchOffset: searchOffset))
             return false;
 
         _transform.SetCoordinates(shuttleUid, xform, coords, rotation: angle);
