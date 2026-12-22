@@ -26,10 +26,18 @@
             <RichTextLabel Name="PriceLabel"
                            HorizontalAlignment="Right"
                            Margin="4 0" />
+            <Label Name="SlotsLabel"
+                   HorizontalAlignment="Right"
+                   StyleClasses="LabelSubText" />
             <Button Name="PurchaseButton"
                     Text="{Loc 'shipyard-console-purchase'}"
                     MinWidth="120"
                     HorizontalAlignment="Right" />
+            <Button Name="RecallButton"
+                    Text="{Loc 'shipyard-console-recall'}"
+                    MinWidth="120"
+                    HorizontalAlignment="Right"
+                    Margin="0 2 0 0" />
         </BoxContainer>
     </BoxContainer>
 </PanelContainer>

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.Server.Database;
 using Content.Server.GameTicking;
+using Content.Server._Mini.AntagTokens;
 using Content.Server._Mini.Payroll;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Shared.GameTicking;
@@ -20,10 +21,12 @@ using Content.Shared.Cargo.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
+using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -773,6 +776,146 @@ public sealed class ShipyardPurchaseTest
         Assert.That(after?.Telecrystals, Is.EqualTo(15), "Taipan shipyard must debit the telecrystal wallet");
         var credits = await db.ChangePayrollBalance(user, false, 0);
         Assert.That(credits?.Credits, Is.EqualTo(4000), "Taipan shipyard must not touch the credit wallet");
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DonorShipyardSlotsPreserveLegacyAndRecallAfterDowngrade()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var mapSystem = server.System<SharedMapSystem>();
+        var stationSystem = server.System<StationSystem>();
+        var resources = server.ResolveDependency<IResourceManager>();
+        var donors = server.System<AntagTokenSystem>();
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+
+        await server.WaitIdleAsync();
+
+        EntityUid station = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+
+        await server.WaitPost(() =>
+        {
+            var grid = map.Grid.Owner;
+            mapSystem.SetTile(grid, map.Grid.Comp, new Vector2i(0, 1), new Tile(tileDef.TileId));
+
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            stationSystem.AddGridToStation(station, grid);
+
+            console = entMan.SpawnEntity("ComputerShipyardPublic", new EntityCoordinates(grid, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.EnsureComponent<AccessComponent>(actor).Tags.Clear();
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var yard = server.System<ShipyardSystem>();
+            var buyer = Guid.NewGuid();
+            var userId = new NetUserId(buyer);
+            var credits = 100_000;
+            int Balance() => credits;
+
+            void Pay(int price, Func<bool> deliver)
+            {
+                if (credits < price)
+                    return;
+                credits -= price;
+                if (!deliver())
+                    credits += price;
+            }
+
+            var consoleComp = entMan.GetComponent<ShipyardConsoleComponent>(console);
+
+            void Order(string vesselId, bool recall = false)
+            {
+                consoleComp.NextPurchaseTime = TimeSpan.Zero;
+                var msg = new ShipyardConsolePurchaseMessage(vesselId, recall) { Actor = actor };
+                yard.Order((console, consoleComp), actor, buyer, msg, () => true, Pay);
+            }
+
+            int ShuttleGridCount() => mapSystem.GetAllGrids(map.MapId).Count(g => g.Owner != map.Grid.Owner);
+
+            void DeleteShuttles()
+            {
+                var shuttles = mapSystem.GetAllGrids(map.MapId)
+                    .Select(g => g.Owner)
+                    .Where(g => g != map.Grid.Owner)
+                    .ToList();
+                foreach (var grid in shuttles)
+                    entMan.DeleteEntity(grid);
+            }
+
+            var ownerDir = new ResPath($"/Shipyard/{buyer:N}");
+            var legacyPath = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVessel.yml");
+            var slot1Path = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVessel.1.yml");
+            var slot2Path = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVessel.2.yml");
+
+            // Default sponsor level 0 keeps a single slot at the legacy path.
+            Order("TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(99_000));
+            Assert.That(ShuttleGridCount(), Is.EqualTo(1));
+            yard.SaveShips();
+            Assert.That(resources.UserData.Exists(legacyPath), Is.True,
+                "The legacy single-slot save must stay at the original path");
+            DeleteShuttles();
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+
+            // Sponsor level 2 grants two additional slots for each vessel model.
+            donors.SetSponsorLevelOverride(userId, 2);
+            Order("TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(98_000));
+            Assert.That(ShuttleGridCount(), Is.EqualTo(1));
+            Order("TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(97_000));
+            Assert.That(ShuttleGridCount(), Is.EqualTo(2));
+            Order("TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(97_000), "Must not buy past the donor slot limit");
+            Assert.That(ShuttleGridCount(), Is.EqualTo(2));
+
+            yard.SaveShips();
+            Assert.Multiple(() =>
+            {
+                Assert.That(resources.UserData.Exists(legacyPath), Is.True, "Slot 0 must remain untouched");
+                Assert.That(resources.UserData.Exists(slot1Path), Is.True);
+                Assert.That(resources.UserData.Exists(slot2Path), Is.True);
+            });
+            DeleteShuttles();
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+
+            // Losing donor status blocks new purchases but must not hide already owned ships.
+            donors.SetSponsorLevelOverride(userId, 0);
+            Order("TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(97_000));
+            Assert.That(ShuttleGridCount(), Is.Zero);
+
+            Order("TestShipyardVessel", recall: true);
+            Assert.That(ShuttleGridCount(), Is.EqualTo(1));
+            Order("TestShipyardVessel", recall: true);
+            Assert.That(ShuttleGridCount(), Is.EqualTo(2));
+            Order("TestShipyardVessel", recall: true);
+            Assert.That(ShuttleGridCount(), Is.EqualTo(3));
+            Order("TestShipyardVessel", recall: true);
+            Assert.That(ShuttleGridCount(), Is.EqualTo(3));
+            Assert.That(Balance(), Is.EqualTo(97_000), "Recalling owned ships must not charge credits");
+
+            donors.SetSponsorLevelOverride(userId, null);
+            DeleteShuttles();
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+            foreach (var file in new[] { legacyPath, slot1Path, slot2Path })
+            {
+                if (resources.UserData.Exists(file))
+                    resources.UserData.Delete(file);
+            }
+            if (resources.UserData.Exists(ownerDir))
+                resources.UserData.Delete(ownerDir);
+        });
+
+        await server.WaitPost(() => entMan.DeleteEntity(station));
         await pair.CleanReturnAsync();
     }
 }
