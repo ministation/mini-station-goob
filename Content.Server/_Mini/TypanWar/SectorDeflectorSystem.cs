@@ -130,6 +130,10 @@ public sealed class SectorDeflectorSystem : EntitySystem
             if (TerminatingOrDeleted(uid) || xform.MapID == MapId.Nullspace)
                 continue;
 
+            // Ordinary bullets pass through the shield without any reaction.
+            if (!HasComp<MeteorComponent>(uid) && !IsGrenadeProjectile(uid))
+                continue;
+
             var position = _transform.GetWorldPosition(xform);
             var hadPrevious = _projectilePrev.TryGetValue(uid, out var previous) && previous.Map == xform.MapID;
             var intercepted = false;
@@ -146,7 +150,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
                     if (!_power.TryPower(info.Grid, info.Comp))
                         continue;
 
-                    var arcScale = GetProjectileArcScale(uid, info.Comp.Radius);
+                    var arcScale = HasComp<MeteorComponent>(uid) ? MeteorArcScale : GrenadeArcScale;
                     if (IsGrenadeProjectile(uid))
                     {
                         ReflectGrenade(uid, body, info, previous.Position, position, hit);
@@ -334,15 +338,6 @@ public sealed class SectorDeflectorSystem : EntitySystem
     {
         var fullArcAngle = 2f * SectorDeflectorHitEvent.BaseTotalHalfAngle;
         return Math.Clamp(BulletArcLength / (fullArcAngle * MathF.Max(1f, radius)), 0.01f, 0.5f);
-    }
-
-    private float GetProjectileArcScale(EntityUid projectile, float radius)
-    {
-        if (HasComp<MeteorComponent>(projectile))
-            return MeteorArcScale;
-        if (IsGrenadeProjectile(projectile))
-            return GrenadeArcScale;
-        return GetBulletArcScale(radius);
     }
 
     private bool IsGrenadeProjectile(EntityUid projectile)

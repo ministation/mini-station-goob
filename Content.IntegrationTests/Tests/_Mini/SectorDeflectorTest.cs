@@ -32,11 +32,11 @@ public sealed class SectorDeflectorTest
         return smes;
     }
 
-    private static EntityUid SpawnBullet(TestPair pair, TestMapData map, SectorDeflectorComponent shield)
+    private static EntityUid SpawnBullet(TestPair pair, TestMapData map, SectorDeflectorComponent shield, float yOffset = 0f)
     {
         var entMan = pair.Server.EntMan;
         var physics = pair.Server.System<SharedPhysicsSystem>();
-        var bullet = entMan.SpawnEntity("BulletPistol", new MapCoordinates(new Vector2(shield.Center.X - shield.Radius - 5f, shield.Center.Y), map.MapId));
+        var bullet = entMan.SpawnEntity("BulletPistol", new MapCoordinates(new Vector2(shield.Center.X - shield.Radius - 5f, shield.Center.Y + yOffset), map.MapId));
         var body = entMan.GetComponent<PhysicsComponent>(bullet);
         physics.SetLinearVelocity(bullet, Vector2.UnitX * 25f, body: body);
         return bullet;
@@ -75,29 +75,18 @@ public sealed class SectorDeflectorTest
                 entMan.QueueDeleteEntity(bullet);
             battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), 1_000_000f);
             Assert.That(power.TryPower(map.Grid, shield), Is.True);
-            bullet = SpawnBullet(pair, map, shield);
-        });
-
-        await server.WaitRunTicks(3);
-        await server.WaitAssertion(() =>
-        {
-            var pos = entMan.EntityExists(bullet) ? xform.GetWorldPosition(bullet) : new Vector2(999, 999);
-            Assert.That(entMan.EntityExists(bullet) && pos.X > -11f, Is.True,
-                $"exists={entMan.EntityExists(bullet)}, pos={pos}, hits={shield.Hits}, radius={shield.Radius}, charge={shield.Charge}, smes={shield.SmesCount}, powered={shield.Powered}");
+            // Offset the shot so it clearly misses the station grid but crosses the shield circle.
+            bullet = SpawnBullet(pair, map, shield, yOffset: 4f);
         });
 
         await server.WaitRunTicks(20);
         await server.WaitAssertion(() =>
         {
-            Assert.That(shield.Hits, Is.EqualTo(1), "powered shield must intercept a projectile");
-            Assert.That(entMan.Deleted(bullet), Is.True);
-        });
-
-        await server.WaitRunTicks(45);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(shield.Charge, Is.LessThan(1_000_000f), "shield must drain SMES charge");
-            Assert.That(shield.SmesCount, Is.EqualTo(1));
+            Assert.That(shield.Hits, Is.EqualTo(0), "bullets must pass through the shield");
+            Assert.That(entMan.EntityExists(bullet), Is.True);
+            var bulletPos = xform.GetWorldPosition(bullet);
+            var shieldCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
+            Assert.That(bulletPos.X, Is.GreaterThan(shieldCenter.X), "bullet must fly through the shield circle");
         });
 
         EntityUid grenade = default;
@@ -112,12 +101,19 @@ public sealed class SectorDeflectorTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.EntityExists(grenade), Is.True, "grenade shell must bounce, not disappear");
-            Assert.That(shield.Hits, Is.EqualTo(2));
+            Assert.That(shield.Hits, Is.EqualTo(1));
             var grenadeBody = entMan.GetComponent<PhysicsComponent>(grenade);
             var shieldCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
             var radial = xform.GetWorldPosition(grenade) - shieldCenter;
             Assert.That(radial.Length(), Is.GreaterThan(shield.Radius));
             Assert.That(Vector2.Dot(grenadeBody.LinearVelocity, radial), Is.GreaterThan(0f), "grenade must fly back outward");
+        });
+
+        await server.WaitRunTicks(45);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Charge, Is.LessThan(1_000_000f), "shield must drain SMES charge");
+            Assert.That(shield.SmesCount, Is.EqualTo(1));
         });
         await pair.CleanReturnAsync();
     }
