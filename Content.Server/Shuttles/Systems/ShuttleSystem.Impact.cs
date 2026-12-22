@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Server._Mini.TypanWar;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Audio;
@@ -112,6 +113,24 @@ public sealed partial class ShuttleSystem
         var worldPoints = args.WorldPoints;
         var worldNormal = args.WorldNormal;
 
+        // Both grids can receive the contact. Stop the rammer before either applies damage.
+        if (worldPoints.Length > 0 &&
+            (ourBody.LinearVelocity - otherBody.LinearVelocity).LengthSquared() >=
+            SectorDeflectorComponent.ActivationSpeed * SectorDeflectorComponent.ActivationSpeed)
+        {
+            if (TryComp<SectorDeflectorComponent>(args.OtherEntity, out var shield))
+            {
+                Deflect(uid, ourBody, otherBody, shield, new MapCoordinates(worldPoints[0], ourXform.MapID));
+                return;
+            }
+
+            if (TryComp<SectorDeflectorComponent>(uid, out shield))
+            {
+                Deflect(args.OtherEntity, otherBody, ourBody, shield, new MapCoordinates(worldPoints[0], ourXform.MapID));
+                return;
+            }
+        }
+
         for (var i = 0; i < worldPoints.Length; i++)
         {
             var worldPoint = worldPoints[i];
@@ -194,6 +213,14 @@ public sealed partial class ShuttleSystem
             DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy);
             DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy);
         }
+    }
+
+    private void Deflect(EntityUid shuttle, PhysicsComponent body, PhysicsComponent station,
+        SectorDeflectorComponent shield, MapCoordinates point)
+    {
+        _physics.SetLinearVelocity(shuttle, station.LinearVelocity, body: body);
+        _physics.SetAngularVelocity(shuttle, 0f, body: body);
+        Spawn(shield.Effect, point);
     }
 
     private void DoGridImpact(Entity<MapGridComponent, TransformComponent, PhysicsComponent> ent,

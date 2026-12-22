@@ -130,6 +130,8 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
 
         _ntGrid = ntGrid;
         _typanGrid = typanGrid;
+        EnsureComp<SectorDeflectorComponent>(ntGrid.Value);
+        EnsureComp<SectorDeflectorComponent>(typanGrid.Value).Effect = "SectorDeflectorTypan";
         TagStationSide(ntStation, ntData, TypanWarSide.Nanotrasen);
         TagStationSide(typanStation, typanData, TypanWarSide.Typan);
         return true;
