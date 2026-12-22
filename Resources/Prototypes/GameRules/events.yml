@@ -33,6 +33,8 @@
     - id: MalignRiftSpawn # DeltaV
     - id: FloorGoblinMidRound # Goobstation
     - id: ClownGoblinMigration # Goobstation - New Midrounds
+    - !type:NestedSelector
+      tableId: NFBluespaceEventsTable
 
 - type: entityTable
   id: BasicAntagEventsTable

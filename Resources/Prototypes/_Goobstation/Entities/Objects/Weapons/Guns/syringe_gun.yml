@@ -84,7 +84,6 @@
     - HighRiskItem
     - GunCanAimShooter
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

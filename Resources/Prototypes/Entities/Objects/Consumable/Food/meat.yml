@@ -377,7 +377,6 @@
       right:
       - state: corgi-inhand-right
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station, trade mall office faxes.
+# Kept in a separate file from fax_machine.yml (ship shuttles use FaxMachineShip there).
+
+- type: entity
+  parent: FaxMachineBase
+  id: FaxMachineNFTradeMallNFSD
+  name: Trade Mall NFSD fax machine
+  suffix: POI, Trade NFSD
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: FaxMachine
+    name: "Trade Mall NFSD Post"
+
+- type: entity
+  parent: FaxMachineBase
+  id: FaxMachineNFTradeMallSTC
+  name: Trade Mall STC fax machine
+  suffix: POI, Mall STC
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: FaxMachine
+    name: "Trade Mall STC"

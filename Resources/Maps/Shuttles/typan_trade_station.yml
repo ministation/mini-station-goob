@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/30/2025 07:45:44
-  entityCount: 914
+  entityCount: 916
 maps: []
 grids:
 - 2
@@ -5727,4 +5727,20 @@ entities:
     - type: Transform
       pos: 2.489903,-15.514006
       parent: 2
+
+- proto: ComputerPalletConsole
+  entities:
+  - uid: 968
+    components:
+    - type: Transform
+      parent: 2
+      pos: 0.5,-1.5
+
+- proto: CargoPalletSell
+  entities:
+  - uid: 969
+    components:
+    - type: Transform
+      parent: 2
+      pos: 1.5,-1.5
 ...

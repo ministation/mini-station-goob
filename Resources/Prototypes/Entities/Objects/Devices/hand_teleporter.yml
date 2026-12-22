@@ -17,7 +17,6 @@
   - type: StealTarget
     stealGroup: HandTeleporter
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- files: ["andy2_bluespace_cache_arrival.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by Discord-handle pocketsizedandy"
+  source: "https://discord.com/channels/1123826877245694004/1221648600082157648"
+
+- files: ["andy2_bluespace_cache_leave.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by Discord-handle pocketsizedandy"
+  source: "https://discord.com/channels/1123826877245694004/1221648600082157648"
+
+- files: ["andy2_bluespace_vault_arrival.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by Discord-handle pocketsizedandy"
+  source: "https://discord.com/channels/1123826877245694004/1221648600082157648"
+
+- files: ["andy2_bluespace_vault_leave.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by Discord-handle pocketsizedandy"
+  source: "https://discord.com/channels/1123826877245694004/1221648600082157648"

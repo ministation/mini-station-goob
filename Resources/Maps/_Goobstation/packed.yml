@@ -11096,22 +11096,6 @@ entities:
       pos: 35.5,29.5
     - type: Fixtures
       fixtures: {}
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 550
-    components:
-    - type: Transform
-      parent: 2
-      pos: -21.5,-17.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 551
-    components:
-    - type: Transform
-      parent: 2
-      pos: -7.5,-17.5
-    - type: Fixtures
-      fixtures: {}
 - proto: ArtistCircuitBoard
   entities:
   - uid: 552
@@ -84580,6 +84564,14 @@ entities:
     - type: Transform
       parent: 2
       pos: 32.5,-16.5
+- proto: SpawnPointPilot
+  entities:
+  - uid: 15994
+    components:
+    - type: Transform
+      parent: 2
+      pos: 30.5,20.5
+
 - proto: SpawnPointQuartermaster
   entities:
   - uid: 15297
@@ -103148,4 +103140,12 @@ entities:
     - type: Transform
       parent: 2
       pos: 79.5,15.5
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 15995
+    components:
+    - type: Transform
+      parent: 2
+      pos: -22.5,-8.5
 ...

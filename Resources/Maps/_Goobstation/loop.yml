@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/22/2025 08:30:41
-  entityCount: 18076
+  entityCount: 18074
 maps:
 - 1
 grids:
@@ -10540,32 +10540,6 @@ entities:
     components:
     - type: Transform
       pos: 14.37081,71.63749
-      parent: 2
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 645
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -89.5,67.5
-      parent: 2
-  - uid: 646
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -81.5,53.5
-      parent: 2
-  - uid: 647
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -81.5,71.5
-      parent: 2
-  - uid: 648
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: -70.5,64.5
       parent: 2
 - proto: ArtifactAnalyzerMachineCircuitboard
   entities:
@@ -94294,6 +94268,14 @@ entities:
     - type: Transform
       pos: -33.5,30.5
       parent: 2
+- proto: SpawnPointPilot
+  entities:
+  - uid: 18080
+    components:
+    - type: Transform
+      parent: 2
+      pos: -38.5,45.5
+
 - proto: SpawnPointQuartermaster
   entities:
   - uid: 14416
@@ -114506,4 +114488,12 @@ entities:
     - type: Transform
       pos: 31.5,31.5
       parent: 2
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 18081
+    components:
+    - type: Transform
+      parent: 2
+      pos: -85.5,56.5
 ...

@@ -1,0 +1,221 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Bluespace event content, adapted from Frontier faction and loot to our existing prototypes.
+
+- type: entityTable
+  id: BluespaceLootMaterialsValuableSingle
+  table: !type:GroupSelector
+    children:
+    - id: IngotGold1
+    - id: IngotSilver1
+    - id: SheetUranium1
+    - id: SheetPlasteel1
+    - id: SheetRGlass1
+    - id: SheetPGlass1
+    - id: SheetUGlass1
+    - !type:GroupSelector
+      weight: 0.08
+      children:
+      - id: MaterialDiamond1
+      - id: MaterialBananium1
+
+- type: entityTable
+  id: BluespaceLootSpesos
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.2
+      children:
+      - id: SpaceCash10
+      - id: SpaceCash100
+      - id: SpaceCash500
+    - !type:GroupSelector
+      weight: 0.6
+      children:
+      - id: SpaceCash1000
+        weight: 0.3
+      - id: SpaceCash2500
+        weight: 0.5
+      - id: SpaceCash5000
+        weight: 0.2
+    - id: SpaceCash10000
+      weight: 0.2
+
+- type: entityTable
+  id: BluespaceLootArmoryRare
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 0.5
+      children:
+      - id: WeaponSubMachineGunAtreides
+      - id: WeaponSubMachineGunC20r
+      - id: WeaponShotgunBulldog
+      - id: WeaponRifleLecter
+    - !type:GroupSelector
+      weight: 0.4
+      children:
+      - id: WeaponLaserCarbine
+      - id: WeaponPistolViper
+      - id: WeaponSniperMosin
+    - !type:GroupSelector
+      weight: 0.1
+      children:
+      - id: MagazinePistolSubMachineGun
+      - id: MagazinePistol
+      - id: MagazineRifle
+      - id: BoxLethalshot
+
+- type: entity
+  name: random materials
+  suffix: Loot, Valuable, Single
+  id: SpawnDungeonLootMaterialsValuableSingle
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: EntityTableSpawner
+    offset: 0.1
+    deleteSpawnerAfterSpawn: false
+    table: !type:NestedSelector
+      tableId: BluespaceLootMaterialsValuableSingle
+
+- type: entity
+  name: random spesos
+  suffix: Loot
+  id: SpawnDungeonLootSpesos
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: EntityTableSpawner
+    offset: 0.1
+    deleteSpawnerAfterSpawn: false
+    table: !type:NestedSelector
+      tableId: BluespaceLootSpesos
+
+- type: entity
+  name: random weapon
+  suffix: Loot, Vault
+  id: SpawnDungeonLootArmoryRare
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: EntityTableSpawner
+    offset: 0.1
+    deleteSpawnerAfterSpawn: false
+    table: !type:NestedSelector
+      tableId: BluespaceLootArmoryRare
+
+# Syndicate contraband crate: uses our existing syndicate crates instead of Frontier trade crates.
+- type: entity
+  name: Contraband Crate Spawner
+  suffix: Event
+  id: SpawnEventContrabandCrate
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Structures/Storage/Crates/generic.rsi
+      state: icon
+  - type: RandomSpawner
+    prototypes:
+    - CrateSyndicateSurplusBundle
+    rarePrototypes:
+    - CrateSyndicateSuperSurplusBundle
+    rareChance: 0.1
+
+# Frontier naval voidsmen are ported as our existing hostile syndicate footsoldiers.
+- type: entity
+  name: syndicate naval deckhand spawner
+  suffix: AI, Hostile
+  id: SpawnMobSyndicateNavalDeckhandVoid
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateFootsoldier
+
+- type: entity
+  name: syndicate naval engineer spawner
+  suffix: AI, Hostile
+  id: SpawnMobSyndicateNavalEngineerVoid
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateFootsoldier
+
+- type: entity
+  name: syndicate naval operator spawner
+  suffix: AI, Hostile
+  id: SpawnMobSyndicateNavalOperatorVoid
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateFootsoldier
+
+- type: entity
+  name: syndicate naval second officer spawner
+  suffix: AI, Hostile
+  id: SpawnMobSyndicateNavalSecondOfficerVoid
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateFootsoldier
+
+# Turret spawners: our laser turret is a syndicate-faction variant of the _Mini laser turret.
+- type: entity
+  parent: WeaponTurretLaserHostile
+  id: NFWeaponTurretLaserSyndicate
+  name: syndicate laser turret
+  suffix: Syndicate
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Syndicate
+
+- type: entity
+  id: SpawnMobWeaponTurretLaserSyndicateNF
+  parent: MarkerBase
+  name: syndicate laser turret spawner
+  suffix: Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - NFWeaponTurretLaserSyndicate
+
+- type: entity
+  id: SpawnMobWeaponTurretSyndicate
+  parent: MarkerBase
+  name: syndicate ballistic turret spawner
+  suffix: Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - WeaponTurretSyndicate

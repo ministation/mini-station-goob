@@ -26,6 +26,7 @@ public abstract class SharedGasPressurePumpSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<GasPressurePumpComponent, ComponentInit>(OnInit);
+        SubscribeLocalEvent<GasPressurePumpComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<GasPressurePumpComponent, PowerChangedEvent>(OnPowerChanged);
 
         SubscribeLocalEvent<GasPressurePumpComponent, GasPressurePumpChangeOutputPressureMessage>(OnOutputPressureChangeMessage);
@@ -52,6 +53,14 @@ public abstract class SharedGasPressurePumpSystem : EntitySystem
 
     private void OnInit(Entity<GasPressurePumpComponent> ent, ref ComponentInit args)
     {
+        UpdateAppearance(ent);
+    }
+
+    private void OnMapInit(Entity<GasPressurePumpComponent> ent, ref MapInitEvent args)
+    {
+        if (ent.Comp.StartOnMapInit)
+            ent.Comp.Enabled = true;
+
         UpdateAppearance(ent);
     }
 

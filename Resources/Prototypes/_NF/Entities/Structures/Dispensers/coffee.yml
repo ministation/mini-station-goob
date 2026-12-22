@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: SodaDispenser
+  id: ImpCoffeeMachine
+  name: spacepresso machine
+  description: A sleek, modern coffee machine, fit for any spacefaring species to enjoy.
+  suffix: Filled
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/coffeemachine.rsi
+    drawdepth: SmallObjects
+    layers:
+    - state: coffeemachine
+    - state: unshaded
+      shader: unshaded

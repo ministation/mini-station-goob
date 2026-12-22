@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  id: JukeboxWallmount
+  suffix: Wallmount
+  parent: [ BaseWallmount, Jukebox ]
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/jukebox.rsi
+    layers:
+    - state: "off"
+      map: ["enum.JukeboxVisualLayers.Base"]
+  - type: Transform
+    noRot: false
+
+- type: entity
+  id: JukeboxWallmountShip
+  suffix: Wallmount, Ship
+  parent: JukeboxWallmount

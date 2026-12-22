@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/21/2026 03:57:50
-  entityCount: 7824
+  entityCount: 7831
 maps:
 - 1
 grids:
@@ -45887,6 +45887,21 @@ entities:
     - type: Transform
       parent: 2
       pos: 26.5,-12.5
+  - uid: 7848
+    components:
+    - type: Transform
+      parent: 2
+      pos: 27.5,-13.5
+  - uid: 7849
+    components:
+    - type: Transform
+      parent: 2
+      pos: 22.5,-11.5
+  - uid: 7850
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,-13.5
 - proto: SpawnPointLatejoinTypanResearchDirector
   entities:
   - uid: 5973
@@ -46029,6 +46044,21 @@ entities:
     - type: Transform
       parent: 2
       pos: 18.5,-10.5
+  - uid: 7845
+    components:
+    - type: Transform
+      parent: 2
+      pos: 25.5,-11.5
+  - uid: 7846
+    components:
+    - type: Transform
+      parent: 2
+      pos: 22.5,-12.5
+  - uid: 7847
+    components:
+    - type: Transform
+      parent: 2
+      pos: 23.5,-11.5
 - proto: SpawnTypanResearchDirector
   entities:
   - uid: 6847
@@ -54471,4 +54501,12 @@ entities:
     - type: Transform
       parent: 2
       pos: 27.5,-12.5
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 7851
+    components:
+    - type: Transform
+      parent: 2
+      pos: 16.5,17.5
 ...

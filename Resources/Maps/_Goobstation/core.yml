@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/04/2026 07:18:14
-  entityCount: 23104
+  entityCount: 23102
 maps:
 - 17546
 grids:
@@ -19268,36 +19268,6 @@ entities:
       name: Singularity APC
     - type: Transform
       pos: -7.5,-12.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 8072
-    components:
-    - type: Transform
-      pos: -56.5,-66.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 11667
-    components:
-    - type: Transform
-      pos: -38.5,-55.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 14658
-    components:
-    - type: Transform
-      pos: -56.5,-55.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 20327
-    components:
-    - type: Transform
-      pos: -38.5,-66.5
       parent: 2
     - type: Fixtures
       fixtures: {}
@@ -126155,6 +126125,14 @@ entities:
     - type: Transform
       pos: -29.5,-14.5
       parent: 2
+- proto: SpawnPointPilot
+  entities:
+  - uid: 121464346
+    components:
+    - type: Transform
+      parent: 2
+      pos: -9.5,33.5
+
 - proto: SpawnPointQuartermaster
   entities:
   - uid: 5693
@@ -154306,4 +154284,12 @@ entities:
     - type: Transform
       pos: 90.5,-4.5
       parent: 2
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 121464347
+    components:
+    - type: Transform
+      parent: 2
+      pos: -55.5,-64.5
 ...

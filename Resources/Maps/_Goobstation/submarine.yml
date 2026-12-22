@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/12/2026 00:22:16
-  entityCount: 40610
+  entityCount: 40601
 maps:
 - 18185
 grids:
@@ -24995,78 +24995,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -13.320732,-32.419666
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 4255
-    components:
-    - type: Transform
-      parent: 2
-      pos: -3.5,-30.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 15926
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: -0.5,80.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 22802
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: -92.5,6.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 27243
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -91.5,19.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 27244
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -90.5,19.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 29189
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -91.5,-2.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 29190
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -90.5,-2.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 30497
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: -19.5,60.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 34759
-    components:
-    - type: Transform
-      parent: 2
-      pos: 6.5,-30.5
-    - type: Fixtures
-      fixtures: {}
 - proto: ArtifactFragment1
   entities:
   - uid: 13814

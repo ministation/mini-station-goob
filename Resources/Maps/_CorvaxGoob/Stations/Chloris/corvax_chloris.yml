@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/15/2026 14:34:05
-  entityCount: 51113
+  entityCount: 51109
 maps:
 - 1
 grids:
@@ -31241,40 +31241,6 @@ entities:
     - type: Transform
       pos: 77.536896,49.553432
       parent: 2
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 1509
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 122.5,159.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 1510
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 134.5,166.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 1511
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 122.5,166.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 1512
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 134.5,159.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
 - proto: ArtifactAnalyzerMachineCircuitboard
   entities:
   - uid: 1513

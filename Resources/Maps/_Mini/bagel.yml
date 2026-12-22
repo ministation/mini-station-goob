@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/25/2026 13:42:56
-  entityCount: 27967
+  entityCount: 27964
 maps:
 - 1
 grids:
@@ -17190,40 +17190,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 11.506968,4.4562845
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 733
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: 4.5,-59.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 734
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: 4.5,-74.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 735
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -3.5,-59.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 736
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -3.5,-74.5
-    - type: Fixtures
-      fixtures: {}
 - proto: ArtistCircuitBoard
   entities:
   - uid: 737
@@ -181797,4 +181763,12 @@ entities:
     - type: Transform
       parent: 2
       pos: -61.5,-22.5
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 27982
+    components:
+    - type: Transform
+      parent: 2
+      pos: -5.5,-55.5
 ...

@@ -555,6 +555,10 @@ namespace Content.Client.Lobby.UI
 
             foreach (var value in Enum.GetValues<SpawnPriorityPreference>())
             {
+                // Arrivals is disabled server-side; keep the enum value for old profiles but do not offer it.
+                if (value == SpawnPriorityPreference.Arrivals)
+                    continue;
+
                 SpawnPriorityButton.AddItem(Loc.GetString($"humanoid-profile-editor-preference-spawn-priority-{value.ToString().ToLower()}"), (int) value);
             }
 
@@ -1749,7 +1753,10 @@ namespace Content.Client.Lobby.UI
                 return;
             }
 
-            SpawnPriorityButton.SelectId((int) Profile.SpawnPriority);
+            var spawnPriority = Profile.SpawnPriority == SpawnPriorityPreference.Arrivals
+                ? SpawnPriorityPreference.None
+                : Profile.SpawnPriority;
+            SpawnPriorityButton.SelectId((int) spawnPriority);
         }
 
         

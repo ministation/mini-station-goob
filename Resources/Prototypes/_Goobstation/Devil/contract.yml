@@ -30,7 +30,6 @@
   - type: SupermatterImmune # Nope.
   - type: PreventChasmFalling # Nope.
     deleteOnUse: false
-  - type: CargoSellBlacklist # Nope.
   - type: ArrivalsBlacklist # Nope.
   - type: FTLSmashImmune # Nope.
   - type: FaxableObject

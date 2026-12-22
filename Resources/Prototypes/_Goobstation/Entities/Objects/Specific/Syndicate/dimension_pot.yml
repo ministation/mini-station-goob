@@ -56,7 +56,6 @@
         !type:DamageTrigger
         damage: 2000000
   # nuh uh
-  - type: CargoSellBlacklist
   - type: Portal
     canTeleportToOtherMaps: true
     randomTeleport: false

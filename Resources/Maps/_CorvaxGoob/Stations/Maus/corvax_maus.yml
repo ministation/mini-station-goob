@@ -5,7 +5,7 @@ meta:
   forkId: syndicate-goob
   forkVersion: 93bb041bcb8270c31556cb89d429c878a38f7a4e
   time: 09/06/2026 14:31:52
-  entityCount: 20079
+  entityCount: 20074
 maps:
 - 1
 grids:
@@ -19048,47 +19048,6 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 4652
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 11.5,-6.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 9750
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 1.5,-15.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 9792
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 11.5,-15.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 9826
-    components:
-    - type: Transform
-      pos: 5.5,-20.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 10725
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 1.5,-6.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
 - proto: ArtistCircuitBoard
   entities:
   - uid: 5634

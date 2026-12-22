@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: vessel
+  id: Tyne
+  parent: BaseVessel
+  name: BB Tyne
+  description: "A small, agile lifeboat with an exterior deck and survivor cabin for search and rescue operations."
+  price: 22000
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/_NF/Shuttles/tyne.yml
+  class:
+  - Medical
+  engine:
+  - Plasma

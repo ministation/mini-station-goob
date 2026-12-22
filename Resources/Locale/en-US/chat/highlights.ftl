@@ -49,7 +49,7 @@ highlights-janitor = Janitor, "Jani"
 highlights-lawyer = Lawyer, Attorney
 highlights-librarian = Librarian, Library
 highlights-mime = Mime
-highlights-passenger = Passenger, Greytider, "Tider"
+highlights-passenger = Adventurer, Passenger, Greytider, "Tider"
 highlights-service-worker = Service Worker
 
 # Station-specific

@@ -6,7 +6,7 @@
   description: job-description-passenger
   playTimeTracker: JobPassenger
   startingGear: PassengerGear
-  icon: "JobIconPassenger"
+  icon: "JobIconAdventurer"
   supervisors: job-supervisors-everyone
   # goobcoins: 20 #Goob content Corvax-Goob-coins
   access:

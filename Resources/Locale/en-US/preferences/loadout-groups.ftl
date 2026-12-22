@@ -35,12 +35,12 @@ loadout-group-hop-backpack = Head of Personnel backpack
 loadout-group-hop-outerclothing = Head of Personnel outer clothing
 
 # Civilian
-loadout-group-passenger-jumpsuit = Passenger jumpsuit
-loadout-group-passenger-mask = Passenger mask
-loadout-group-passenger-gloves = Passenger gloves
-loadout-group-passenger-outerclothing = Passenger outer clothing
-loadout-group-passenger-shoes = Passenger shoes
-loadout-group-passenger-neck = Passenger neck
+loadout-group-passenger-jumpsuit = Adventurer jumpsuit
+loadout-group-passenger-mask = Adventurer mask
+loadout-group-passenger-gloves = Adventurer gloves
+loadout-group-passenger-outerclothing = Adventurer outer clothing
+loadout-group-passenger-shoes = Adventurer shoes
+loadout-group-passenger-neck = Adventurer neck
 
 loadout-group-bartender-head = Bartender head
 loadout-group-bartender-jumpsuit = Bartender jumpsuit

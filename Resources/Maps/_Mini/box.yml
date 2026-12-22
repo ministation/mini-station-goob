@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/25/2026 14:00:57
-  entityCount: 33521
+  entityCount: 33522
 maps:
 - 1
 grids:
@@ -224632,4 +224632,12 @@ entities:
     - type: Transform
       parent: 2
       pos: 49.5,0.5
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 99930342
+    components:
+    - type: Transform
+      parent: 2
+      pos: -76.5,8.5
 ...

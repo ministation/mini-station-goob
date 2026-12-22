@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entityTable
+  id: NFBluespaceEventsTable
+  table: !type:AllSelector
+    children:
+    - id: BluespaceCacheError
+    - id: BluespaceVaultError
+    - id: BluespaceVaultSmallError
+
+- type: entity
+  id: BluespaceCacheError
+  parent: BaseStationEventShortDelay
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-bluespace-cache-start-announcement
+    startAudio:
+      path: /Audio/_NF/Announcements/PocketSizedAndy/andy2_bluespace_cache_arrival.ogg
+    endAnnouncement: station-event-bluespace-cache-end-announcement
+    endAudio:
+      path: /Audio/_NF/Announcements/PocketSizedAndy/andy2_bluespace_cache_leave.ogg
+    earliestStart: 50
+    minimumPlayers: 15
+    weight: 5
+    duration: 1350
+    maxDuration: 1560
+    reoccurrenceDelay: 360
+    eventType: Chaotic
+  - type: GameRule
+    chaosScore: 50
+  - type: BluespaceErrorRule
+    groups:
+      grid:
+        nameLoc:
+        - station-event-bluespace-name-SyndicateWeaponsCache
+        minimumDistance: 1500
+        maximumDistance: 2500
+        addComponents:
+        - type: Gravity
+          enabled: true
+          inherent: true
+        - type: IFF
+          color: "#E10F9B"
+        - type: LinkedLifecycleGridParent
+        - type: ProtectedGrid
+        - type: PreventPilot
+        paths:
+        - /Maps/_NF/Bluespace/cache.yml
+
+- type: entity
+  id: BluespaceVaultError
+  parent: BaseStationEventShortDelay
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-bluespace-vault-start-announcement
+    startAudio:
+      path: /Audio/_NF/Announcements/PocketSizedAndy/andy2_bluespace_vault_arrival.ogg
+    endAnnouncement: station-event-bluespace-vault-end-announcement
+    endAudio:
+      path: /Audio/_NF/Announcements/PocketSizedAndy/andy2_bluespace_vault_leave.ogg
+    earliestStart: 50
+    minimumPlayers: 15
+    weight: 5
+    duration: 1020
+    maxDuration: 1350
+    reoccurrenceDelay: 360
+    eventType: Neutral
+  - type: GameRule
+    chaosScore: 40
+  - type: BluespaceErrorRule
+    groups:
+      grid:
+        nameLoc:
+        - station-event-bluespace-name-SecureNTVault
+        minimumDistance: 1500
+        maximumDistance: 2500
+        addComponents:
+        - type: Gravity
+          enabled: true
+          inherent: true
+        - type: IFF
+          color: "#E10F9B"
+        - type: LinkedLifecycleGridParent
+        - type: ProtectedGrid
+        - type: PreventPilot
+        paths:
+        - /Maps/_NF/Bluespace/vault.yml
+
+- type: entity
+  id: BluespaceVaultSmallError
+  parent: BaseStationEventShortDelay
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-bluespace-vault-start-announcement
+    startAudio:
+      path: /Audio/_NF/Announcements/PocketSizedAndy/andy2_bluespace_vault_arrival.ogg
+    endAnnouncement: station-event-bluespace-vault-end-announcement
+    endAudio:
+      path: /Audio/_NF/Announcements/PocketSizedAndy/andy2_bluespace_vault_leave.ogg
+    earliestStart: 35
+    minimumPlayers: 5
+    weight: 5
+    duration: 590
+    maxDuration: 780
+    reoccurrenceDelay: 360
+    eventType: Neutral
+  - type: GameRule
+    chaosScore: 20
+  - type: BluespaceErrorRule
+    groups:
+      grid:
+        nameLoc:
+        - station-event-bluespace-name-SecureNTVault
+        minimumDistance: 1500
+        maximumDistance: 2500
+        addComponents:
+        - type: Gravity
+          enabled: true
+          inherent: true
+        - type: IFF
+          color: "#E10F9B"
+        - type: LinkedLifecycleGridParent
+        - type: ProtectedGrid
+        - type: PreventPilot
+        paths:
+        - /Maps/_NF/Bluespace/vaultsmall.yml

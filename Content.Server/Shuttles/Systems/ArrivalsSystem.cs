@@ -545,6 +545,10 @@ public sealed class ArrivalsSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        // Mini: with the arrivals shuttle disabled there is nothing to drive.
+        if (!Enabled)
+            return;
+
         var query = EntityQueryEnumerator<ArrivalsShuttleComponent, ShuttleComponent, TransformComponent>();
         var curTime = _timing.CurTime;
         TryGetArrivals(out var arrivals);

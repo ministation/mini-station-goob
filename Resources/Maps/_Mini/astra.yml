@@ -5,7 +5,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 13:53:50
-  entityCount: 53242
+  entityCount: 53241
 maps:
 - 1
 grids:
@@ -33948,22 +33948,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -41.46104,-97.1843
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 1320
-    components:
-    - type: Transform
-      parent: 2
-      pos: 90.5,-24.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 1321
-    components:
-    - type: Transform
-      parent: 2
-      pos: 97.5,-38.5
-    - type: Fixtures
-      fixtures: {}
 - proto: ArtistCircuitBoard
   entities:
   - uid: 1322
@@ -365322,4 +365306,12 @@ entities:
     - type: Transform
       parent: 2
       pos: 36.5,17.5
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 53244
+    components:
+    - type: Transform
+      parent: 2
+      pos: 90.5,-39.5
 ...
