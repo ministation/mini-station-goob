@@ -23,12 +23,12 @@
 - type: startingGear
   id: AdventurerGuildMasterGear
   equipment:
-    id: PassengerPDA
+    id: GuildMasterPDA
     ears: ClothingHeadsetGrey
-    jumpsuit: ClothingUniformJumpsuitLawyerBlack
-    shoes: ClothingShoesBootsWork
-    head: ClothingHeadHatFedoraBrown
-    neck: ClothingNeckMantle
+    jumpsuit: ClothingUniformGuildMaster
+    shoes: ClothingShoesGuildMaster
+    head: ClothingHeadGuildMaster
+    neck: ClothingNeckGuildMaster
 
 - type: roleLoadout
   id: JobAdventurerGuildMaster
@@ -48,8 +48,11 @@
   id: JobAdventurerGuildMaster
 
 - type: jobIcon
-  parent: JobIconAdventurer
+  parent: JobIcon
   id: JobIconAdventurerGuildMaster
+  icon:
+    sprite: /Textures/_Mini/Guild/rank.rsi
+    state: guild
   jobName: job-name-adventurer-guild-master
 
 - type: chameleonOutfit
