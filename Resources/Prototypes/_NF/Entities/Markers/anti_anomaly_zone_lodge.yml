@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  name: anti anomaly zone
+  description: Anomalies will not be able to appear within a 50 block radius of this point.
+  id: AntiAnomalyZone50
+  suffix: "range 50"
+  parent: MarkerBase
+  components:
+  - type: AntiAnomalyZone
+    zoneRadius: 50

@@ -1,0 +1,40 @@
+# Frontier expedition loot spawners, using the existing salvage spawner tables.
+- type: entity
+  parent: SalvageSpawnerTreasure
+  id: SalvageSpawnerTreasure100
+  suffix: Common, 100%
+  components:
+  - type: EntityTableSpawner
+    offset: 0.4
+    table: !type:NestedSelector
+      tableId: SalvageTreasureSpawnerCommon
+
+- type: entity
+  parent: SalvageSpawnerTreasureValuable
+  id: SalvageSpawnerTreasureValuable100
+  suffix: Valuable, 100%
+  components:
+  - type: EntityTableSpawner
+    offset: 0.4
+    table: !type:NestedSelector
+      tableId: SalvageTreasureSpawnerValuable
+
+- type: entity
+  parent: SalvageSpawnerEquipment
+  id: SalvageSpawnerEquipment100
+  suffix: Common, 100%
+  components:
+  - type: EntityTableSpawner
+    offset: 0.4
+    table: !type:NestedSelector
+      tableId: SalvageEquipmentSpawnerCommon
+
+- type: entity
+  parent: SalvageSpawnerEquipmentValuable
+  id: SalvageSpawnerEquipmentValuable100
+  suffix: Valuable, 100%
+  components:
+  - type: EntityTableSpawner
+    offset: 0.4
+    table: !type:NestedSelector
+      tableId: SalvageEquipmentSpawnerValuable

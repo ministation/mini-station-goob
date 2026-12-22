@@ -68,8 +68,19 @@
             - type: ProtectedGrid
             - type: TradeStation
           paths:
-            - /Maps/_NF/POI/trademall.yml # Frontier Trade Mall
+            - /Maps/_Goobstation/Shuttles/trading_outpost.yml #Goobstation
           nameDataset: TradeStationNames
+        adventurer_trade: !type:GridSpawnGroup
+          addComponents:
+            - type: ProtectedGrid
+            - type: AdventurerOutpost
+          paths:
+            - /Maps/_NF/POI/trademall.yml # Frontier Trade Mall
+        expedition_lodge: !type:GridSpawnGroup
+          addComponents:
+            - type: ProtectedGrid
+          paths:
+            - /Maps/_NF/POI/lodge.yml # Frontier Expedition Lodge
         # Spawn last
         ruins: !type:GridSpawnGroup
           hide: true

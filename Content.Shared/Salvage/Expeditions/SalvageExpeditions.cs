@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 
 using Content.Shared.Salvage.Expeditions.Modifiers;
+using Content.Shared.Procedural;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -16,14 +18,18 @@ public sealed class SalvageExpeditionConsoleState : BoundUserInterfaceState
     public bool Cooldown;
     public ushort ActiveMission;
     public List<SalvageMissionParams> Missions;
+    public bool CanFinish; // Frontier
+    public TimeSpan CooldownTime; // Frontier: separate fail vs. success time
 
-    public SalvageExpeditionConsoleState(TimeSpan nextOffer, bool claimed, bool cooldown, ushort activeMission, List<SalvageMissionParams> missions)
+    public SalvageExpeditionConsoleState(TimeSpan nextOffer, bool claimed, bool cooldown, ushort activeMission, List<SalvageMissionParams> missions, bool canFinish, TimeSpan cooldownTime) // Frontier: add canFinish, cooldownTime
     {
         NextOffer = nextOffer;
         Claimed = claimed;
         Cooldown = cooldown;
         ActiveMission = activeMission;
         Missions = missions;
+        CanFinish = canFinish; // Frontier
+        CooldownTime = cooldownTime; // Frontier
     }
 }
 
@@ -38,6 +44,20 @@ public sealed partial class SalvageExpeditionConsoleComponent : Component
     /// </summary>
     [DataField]
     public SoundSpecifier PrintSound = new SoundPathSpecifier("/Audio/Machines/terminal_insert_disc.ogg");
+
+    // Frontier: add error to FTL warning
+    /// <summary>
+    /// The sound made when an error happens.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier ErrorSound = new SoundPathSpecifier("/Audio/Effects/Cargo/buzz_sigh.ogg");
+
+    /// <summary>
+    /// Debug mode: skips FTL proximity checks
+    /// </summary>
+    [DataField]
+    public bool Debug = false;
+    // End Frontier
 }
 
 [Serializable, NetSerializable]
@@ -45,6 +65,11 @@ public sealed class ClaimSalvageMessage : BoundUserInterfaceMessage
 {
     public ushort Index;
 }
+
+// Frontier: early expedition finish
+[Serializable, NetSerializable]
+public sealed class FinishSalvageMessage : BoundUserInterfaceMessage;
+// End Frontier: early expedition finish
 
 /// <summary>
 /// Added per station to store data on their available salvage missions.
@@ -77,6 +102,20 @@ public sealed partial class SalvageExpeditionDataComponent : Component
     [ViewVariables] public ushort ActiveMission;
 
     public ushort NextIndex = 1;
+
+    // Frontier: early finish, failure vs. success cooldowns
+    /// <summary>
+    /// Allow early finish.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite), DataField]
+    public bool CanFinish = false;
+
+    /// <summary>
+    /// The total cooldown time that we had to wait.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite), DataField]
+    public TimeSpan CooldownTime;
+    // End Frontier: early finish, failure vs. success cooldowns
 }
 
 [Serializable, NetSerializable]
@@ -88,6 +127,9 @@ public sealed record SalvageMissionParams
     [ViewVariables(VVAccess.ReadWrite)] public int Seed;
 
     public string Difficulty = string.Empty;
+
+    [ViewVariables(VVAccess.ReadWrite)] // Frontier
+    public SalvageMissionType MissionType; // Frontier
 }
 
 /// <summary>
@@ -103,7 +145,9 @@ public sealed record SalvageMission(
     float Temperature,
     Color? Color,
     TimeSpan Duration,
-    List<string> Modifiers)
+    List<string> Modifiers,
+    ProtoId<SalvageDifficultyPrototype> Difficulty, // Frontier
+    SalvageMissionType MissionType) // Frontier
 {
     /// <summary>
     /// Seed used for the mission.
@@ -149,6 +193,17 @@ public sealed record SalvageMission(
     /// Modifiers (outside of the above) applied to the mission.
     /// </summary>
     public List<string> Modifiers = Modifiers;
+
+    // Frontier: additional parameters
+    /// <summary>
+    /// Difficulty rating.
+    /// </summary>
+    public readonly ProtoId<SalvageDifficultyPrototype> Difficulty = Difficulty;
+    /// <summary>
+    /// Mission type.
+    /// </summary>
+    public readonly SalvageMissionType MissionType = MissionType;
+    // End Frontier: additional parameters
 }
 
 [Serializable, NetSerializable]

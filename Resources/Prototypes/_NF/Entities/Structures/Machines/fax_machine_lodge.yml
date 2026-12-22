@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: FaxMachineBase
+  id: FaxMachineNFLodge
+  suffix: POI, Lodge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: FaxMachine
+    name: "The Lodge"

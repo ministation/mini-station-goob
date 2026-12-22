@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/16/2026 20:43:33
-  entityCount: 6306
+  entityCount: 6317
 maps: []
 grids:
 - 1
@@ -19286,7 +19286,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -18.5,2.5
-- proto: ComputerShipyard
+- proto: ComputerShipyardPublic
   entities:
   - uid: 90
     components:
@@ -41792,6 +41792,64 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 10.5,-8.5
+- proto: SpawnPointPassenger
+  entities:
+  - uid: 6319
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,39.5
+  - uid: 6320
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,40.5
+  - uid: 6321
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-39.5
+  - uid: 6322
+    components:
+    - type: Transform
+      parent: 1
+      pos: -31.5,1.5
+  - uid: 6323
+    components:
+    - type: Transform
+      parent: 1
+      pos: -16.5,2.5
+  - uid: 6324
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,2.5
+  - uid: 6325
+    components:
+    - type: Transform
+      parent: 1
+      pos: -7.5,8.5
+  - uid: 6326
+    components:
+    - type: Transform
+      parent: 1
+      pos: -8.5,8.5
+  - uid: 6327
+    components:
+    - type: Transform
+      parent: 1
+      pos: 52.5,5.5
+  - uid: 6328
+    components:
+    - type: Transform
+      parent: 1
+      pos: 52.5,4.5
+  - uid: 6329
+    components:
+    - type: Transform
+      parent: 1
+      pos: 49.5,12.5
+
 - proto: WallSolid
   entities:
   - uid: 3

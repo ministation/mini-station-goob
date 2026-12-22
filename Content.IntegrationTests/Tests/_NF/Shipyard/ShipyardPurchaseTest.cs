@@ -17,6 +17,7 @@ using Content.Shared.UserInterface;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -49,6 +50,16 @@ public sealed class ShipyardPurchaseTest
   category: Small
   group: Shipyard
   shuttlePath: /Maps/_NF/Shuttles/does_not_exist.yml
+
+- type: vessel
+  id: TestShipyardExpeditionVessel
+  parent: BaseVessel
+  name: Test Expedition Vessel
+  description: A vessel listed at expedition shipyard consoles.
+  price: 1000
+  category: Large
+  group: Expedition
+  shuttlePath: /Maps/Shuttles/emergency_relic.yml
 ";
 
     [Test]
@@ -63,10 +74,13 @@ public sealed class ShipyardPurchaseTest
         await server.WaitAssertion(() =>
         {
             var basic = protoMan.Index<EntityPrototype>("ComputerShipyard");
+            var publicConsole = protoMan.Index<EntityPrototype>("ComputerShipyardPublic");
             var scrap = protoMan.Index<EntityPrototype>("ComputerShipyardScrap");
             var sr = protoMan.Index<EntityPrototype>("ComputerShipyardSr");
+            var expedition = protoMan.Index<EntityPrototype>("ComputerShipyardExpedition");
+            var tabletopExpedition = protoMan.Index<EntityPrototype>("ComputerTabletopShipyardExpedition");
 
-            foreach (var proto in new[] { basic, scrap, sr })
+            foreach (var proto in new[] { basic })
             {
                 Assert.Multiple(() =>
                 {
@@ -74,6 +88,27 @@ public sealed class ShipyardPurchaseTest
                         $"{proto.ID} needs ShipyardConsole");
                     Assert.That(proto.TryGetComponent<AccessReaderComponent>(out _, compFact), Is.True,
                         $"{proto.ID} needs AccessReader");
+                    Assert.That(proto.TryGetComponent<ActivatableUIRequiresAccessComponent>(out _, compFact), Is.True,
+                        $"{proto.ID} needs ActivatableUIRequiresAccess");
+                    Assert.That(proto.TryGetComponent<ActivatableUIComponent>(out var activatable, compFact), Is.True,
+                        $"{proto.ID} needs ActivatableUI");
+                    Assert.That(activatable!.Key, Is.EqualTo(ShipyardConsoleUiKey.Shipyard),
+                        $"{proto.ID} must use the shipyard UI key");
+                    Assert.That(proto.TryGetComponent<UserInterfaceComponent>(out _, compFact), Is.True,
+                        $"{proto.ID} needs UserInterface");
+                });
+            }
+
+            foreach (var proto in new[] { publicConsole, scrap, sr, expedition, tabletopExpedition })
+            {
+                Assert.Multiple(() =>
+                {
+                    Assert.That(proto.TryGetComponent<ShipyardConsoleComponent>(out _, compFact), Is.True,
+                        $"{proto.ID} needs ShipyardConsole");
+                    Assert.That(proto.TryGetComponent<AccessReaderComponent>(out _, compFact), Is.False,
+                        $"{proto.ID} must be public (no AccessReader)");
+                    Assert.That(proto.TryGetComponent<ActivatableUIRequiresAccessComponent>(out _, compFact), Is.False,
+                        $"{proto.ID} must be public (no ActivatableUIRequiresAccess)");
                     Assert.That(proto.TryGetComponent<ActivatableUIComponent>(out var activatable, compFact), Is.True,
                         $"{proto.ID} needs ActivatableUI");
                     Assert.That(activatable!.Key, Is.EqualTo(ShipyardConsoleUiKey.Shipyard),
@@ -87,15 +122,21 @@ public sealed class ShipyardPurchaseTest
             Assert.That(scrapComp!.Groups, Does.Contain(VesselGroup.Scrap));
             Assert.That(sr.TryGetComponent<ShipyardConsoleComponent>(out var srComp, compFact), Is.True);
             Assert.That(srComp!.Groups, Does.Contain(VesselGroup.Sr));
+            Assert.That(expedition.TryGetComponent<ShipyardConsoleComponent>(out var expeditionComp, compFact), Is.True);
+            Assert.That(expeditionComp!.Groups, Does.Contain(VesselGroup.Expedition));
+            Assert.That(tabletopExpedition.TryGetComponent<ShipyardConsoleComponent>(out var tabletopComp, compFact), Is.True);
+            Assert.That(tabletopComp!.Groups, Does.Contain(VesselGroup.Expedition));
 
             // Abstract prototypes are not instantiated/indexed in this engine version; verify inheritance
             // through TestShipyardVessel, which inherits BaseVessel.
             var vessel = protoMan.Index<VesselPrototype>("TestShipyardVessel");
+            var expeditionVessel = protoMan.Index<VesselPrototype>("TestShipyardExpeditionVessel");
             Assert.Multiple(() =>
             {
                 Assert.That(vessel.Abstract, Is.False);
                 Assert.That(vessel.Price, Is.EqualTo(1000));
                 Assert.That(vessel.Group, Is.EqualTo(VesselGroup.Shipyard));
+                Assert.That(expeditionVessel.Group, Is.EqualTo(VesselGroup.Expedition));
                 Assert.That(vessel.AddComponents.TryGetValue("IFF", out var iffEntry), Is.True,
                     "BaseVessel must add IFF to vessels");
                 Assert.That(iffEntry.Component, Is.InstanceOf<IFFComponent>());
@@ -204,6 +245,103 @@ public sealed class ShipyardPurchaseTest
             Purchase("TestShipyardBrokenVessel");
             Assert.That(Balance(), Is.EqualTo(5000), "Failed load must refund the full price");
             Assert.That(GridCount(), Is.EqualTo(gridsBefore + 1), "Failed load must not leave a shuttle grid");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task PublicAndExpeditionConsolesPurchaseTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var cargo = server.System<CargoSystem>();
+        var stationSystem = server.System<StationSystem>();
+        var mapSystem = server.System<SharedMapSystem>();
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+
+        await server.WaitIdleAsync();
+
+        EntityUid station = default;
+        EntityUid consolePublic = default;
+        EntityUid consoleExpedition = default;
+        EntityUid actor = default;
+        EntityUid outpostGrid = default;
+        MapId outpostMapId = default;
+        StationBankAccountComponent bank = default!;
+
+        await server.WaitPost(() =>
+        {
+            var mainGrid = map.Grid;
+            // Keep the main station grid larger than the outpost grid so it stays the largest grid.
+            mapSystem.SetTile(mainGrid.Owner, mainGrid.Comp, new Vector2i(1, 0), new Tile(tileDef.TileId));
+
+            mapSystem.CreateMap(out outpostMapId);
+            var outpost = mapSystem.CreateGridEntity(outpostMapId);
+            outpostGrid = outpost.Owner;
+            mapSystem.SetTile(outpost.Owner, outpost.Comp, Vector2i.Zero, new Tile(tileDef.TileId));
+
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            bank = entMan.EnsureComponent<StationBankAccountComponent>(station);
+            stationSystem.AddGridToStation(station, mainGrid.Owner);
+            stationSystem.AddGridToStation(station, outpostGrid);
+            cargo.TrySetBankAccount((station, bank), bank.PrimaryAccount, 5000);
+
+            consolePublic = entMan.SpawnEntity("ComputerShipyardPublic", new EntityCoordinates(mainGrid.Owner, 0.5f, 0.5f));
+            consoleExpedition = entMan.SpawnEntity("ComputerTabletopShipyardExpedition", new EntityCoordinates(outpostGrid, 0.5f, 0.5f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(mainGrid.Owner, 0.5f, 0.5f));
+            entMan.EnsureComponent<AccessComponent>(actor).Tags.Clear();
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            int Balance() => cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount);
+            void Purchase(EntityUid console, string vesselId)
+            {
+                var msg = new ShipyardConsolePurchaseMessage(vesselId) { Actor = actor };
+                entMan.EventBus.RaiseLocalEvent(console, msg);
+            }
+
+            var stationData = entMan.GetComponent<StationDataComponent>(station);
+            Assert.That(stationSystem.GetLargestGrid((station, stationData)), Is.EqualTo(map.Grid.Owner),
+                "Main station grid must be the largest grid for this test");
+            Assert.That(Balance(), Is.EqualTo(5000));
+
+            // Public console buys without Cargo access and docks to the main (largest) station grid.
+            Purchase(consolePublic, "TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(4000));
+            Assert.That(mapSystem.GetAllGrids(map.MapId).Count(), Is.EqualTo(2),
+                "Public purchase must add one shuttle grid to the main map");
+            Assert.That(entMan.HasComponent<AccessReaderComponent>(consolePublic), Is.False);
+            Assert.That(entMan.HasComponent<ActivatableUIRequiresAccessComponent>(consolePublic), Is.False);
+
+            // Expedition tabletop console buys a group: Expedition vessel without access
+            // and docks the shuttle to the outpost grid the console stands on.
+            Purchase(consoleExpedition, "TestShipyardExpeditionVessel");
+            Assert.That(Balance(), Is.EqualTo(3000));
+            Assert.That(mapSystem.GetAllGrids(outpostMapId).Count(), Is.EqualTo(2),
+                "Expedition purchase must add one shuttle grid to the outpost map");
+
+            var shuttleGrid = mapSystem.GetAllGrids(outpostMapId)
+                .Select(g => g.Owner)
+                .Single(g => g != outpostGrid);
+
+            Assert.That(entMan.HasComponent<ShuttleComponent>(shuttleGrid), Is.True);
+            Assert.That(entMan.GetComponent<TransformComponent>(shuttleGrid).MapID, Is.EqualTo(outpostMapId),
+                "Expedition shuttle must dock to the console's outpost grid map");
+            Assert.That(entMan.TryGetComponent<IFFComponent>(shuttleGrid, out var iff), Is.True);
+            Assert.That((iff!.Flags & IFFFlags.IsPlayerShuttle) != 0, Is.True);
+        });
+
+        await server.WaitPost(() =>
+        {
+            entMan.DeleteEntity(station);
+            mapSystem.DeleteMap(outpostMapId);
         });
 
         await pair.CleanReturnAsync();

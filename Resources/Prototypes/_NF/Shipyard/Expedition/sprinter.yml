@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station expedition vessels.
+
+- type: vessel
+  id: Sprinter
+  parent: BaseVessel
+  name: KC Sprinter
+  description: "A light freighter often picked by bounty hunters due to its quick acceleration, expedition capable."
+  price: 60000
+  category: Medium
+  group: Expedition
+  shuttlePath: /Maps/_NF/Shuttles/Expedition/sprinter.yml
+  class:
+  - Expedition
+  engine:
+  - AME

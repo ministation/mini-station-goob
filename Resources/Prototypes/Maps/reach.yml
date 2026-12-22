@@ -38,7 +38,7 @@
             AtmosphericTechnician: [ 1, 1 ]
             StationEngineer: [ 1, 2 ]
             Scientist: [ 1, 1 ]
-            Passenger: [ 3, 3 ]
+            Passenger: [ -1, -1 ]
 
         # Goobstation blob-config-start LOW
         - type: StationBlobConfig

@@ -1,0 +1,188 @@
+# Starting gear for adapted Frontier expedition NPCs.
+# Uses existing clothing and weapon prototypes from the repository.
+
+# Punks
+- type: startingGear
+  id: NFPunkGear
+  parent: PirateGear
+  equipment:
+    outerClothing: ClothingOuterCoatBomberPunkRed
+    gloves: ClothingHandsGlovesColorBlack
+    shoes: ClothingShoesBootsCombat
+
+- type: startingGear
+  id: NFPunkMeleeT1Gear
+  parent: NFPunkGear
+  inhand:
+  - WeaponCrusherDagger
+
+- type: startingGear
+  id: NFPunkMeleeT2Gear
+  parent: NFPunkGear
+  inhand:
+  - Machete
+
+- type: startingGear
+  id: NFPunkMeleeT3Gear
+  parent: NFPunkGear
+  inhand:
+  - WeaponCrusherGlaive
+
+- type: startingGear
+  id: NFPunkPistolGear
+  parent: NFPunkGear
+  inhand:
+  - WeaponPistolMk58
+
+- type: startingGear
+  id: NFPunkSmgGear
+  parent: NFPunkGear
+  inhand:
+  - WeaponSubMachineGunAtreides
+
+- type: startingGear
+  id: NFPunkShotgunGear
+  parent: NFPunkGear
+  inhand:
+  - WeaponShotgunBulldog
+
+- type: startingGear
+  id: NFPunkLeaderGear
+  parent: NFPunkGear
+  equipment:
+    head: ClothingHeadHatPirate
+    outerClothing: ClothingOuterArmorBasicSlim
+  inhand:
+  - WeaponSubMachineGunAtreides
+
+# Mercenaries
+- type: startingGear
+  id: NFMercenaryGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOperative
+    head: ClothingHeadHelmetSwat
+    mask: ClothingMaskGasExplorer
+    outerClothing: ClothingOuterArmorBasicSlim
+    gloves: ClothingHandsGlovesCombat
+    back: ClothingBackpack
+    shoes: ClothingShoesBootsCombat
+
+- type: startingGear
+  id: NFMercenaryKnifeGear
+  parent: NFMercenaryGear
+  inhand:
+  - WeaponCrusherDagger
+
+- type: startingGear
+  id: NFMercenaryMacheteGear
+  parent: NFMercenaryGear
+  inhand:
+  - Machete
+
+- type: startingGear
+  id: NFMercenaryPistolGear
+  parent: NFMercenaryGear
+  inhand:
+  - WeaponPistolMk58
+
+- type: startingGear
+  id: NFMercenaryRevolverGear
+  parent: NFMercenaryGear
+  inhand:
+  - WeaponRevolverDeckard
+
+- type: startingGear
+  id: NFMercenaryNovaliteGear
+  parent: NFMercenaryGear
+  inhand:
+  - WeaponLaserGun
+
+- type: startingGear
+  id: NFMercenaryShotgunGear
+  parent: NFMercenaryGear
+  inhand:
+  - WeaponShotgunBulldog
+
+- type: startingGear
+  id: NFMercenaryMedicGear
+  parent: NFMercenaryGear
+  inhand:
+  - WeaponPistolMk58
+
+- type: startingGear
+  id: NFMercenaryAssaultGear
+  parent: NFMercenaryGear
+  inhand:
+  - WeaponSubMachineGunAtreides
+
+- type: startingGear
+  id: NFMercenaryCaptainGear
+  parent: NFMercenaryGear
+  equipment:
+    outerClothing: ClothingOuterArmorBasic
+  inhand:
+  - WeaponSubMachineGunAtreides
+
+# Explorers
+- type: startingGear
+  id: NFExplorerGear
+  parent: SalvageSpecialistGear
+  equipment:
+    head: ClothingHeadHatCargosoft
+    mask: ClothingMaskGasExplorer
+    outerClothing: ClothingOuterWinterMiner
+    back: ClothingBackpackMessengerSalvage
+    gloves: ClothingHandsGlovesColorBlack
+    shoes: ClothingShoesBootsWinter
+
+- type: startingGear
+  id: NFExplorerMeleeT1Gear
+  parent: NFExplorerGear
+  inhand:
+  - WeaponCrusherDagger
+
+- type: startingGear
+  id: NFExplorerMeleeT2Gear
+  parent: NFExplorerGear
+  inhand:
+  - Machete
+
+- type: startingGear
+  id: NFExplorerMeleeT3Gear
+  parent: NFExplorerGear
+  inhand:
+  - WeaponCrusherGlaive
+
+- type: startingGear
+  id: NFExplorerRangedT1Gear
+  parent: NFExplorerGear
+  inhand:
+  - WeaponPistolMk58
+
+- type: startingGear
+  id: NFExplorerRangedT2Gear
+  parent: NFExplorerGear
+  inhand:
+  - WeaponLaserGun
+
+- type: startingGear
+  id: NFExplorerRangedT3Gear
+  parent: NFExplorerGear
+  inhand:
+  - WeaponLaserCarbine
+
+- type: startingGear
+  id: NFExplorerHaulerGear
+  parent: NFExplorerGear
+  equipment:
+    outerClothing: ClothingOuterArmorBasicSlim
+  inhand:
+  - WeaponCrusherGlaive
+
+- type: startingGear
+  id: NFExplorerBossGear
+  parent: NFExplorerGear
+  equipment:
+    outerClothing: ClothingOuterArmorBasic
+  inhand:
+  - WeaponLaserCarbine

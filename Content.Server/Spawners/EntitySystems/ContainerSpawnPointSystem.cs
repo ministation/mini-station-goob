@@ -30,6 +30,7 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
     [Dependency] private readonly TurfSystem _turf = default!;
 
     private const int MaxPodSearchRadius = 16;
+    private static readonly ProtoId<JobPrototype> Passenger = "Passenger";
 
     public override void Initialize()
     {
@@ -53,8 +54,46 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
             return;
         }
 
+        // Passengers may spawn at the adventurer outpost instead of a cryo pod.
+        if (args.Job == Passenger && TrySpawnAtAdventurerOutpost(args))
+            return;
+
         // Mini: everybody spawns in a cryo pod when the station has any, regardless of spawn preference.
         TrySpawnInCryoPod(args);
+    }
+
+    private bool TrySpawnAtAdventurerOutpost(PlayerSpawningEvent args)
+    {
+        if (args.Station is not { Valid: true } station)
+            return false;
+
+        var possiblePositions = new List<EntityCoordinates>();
+        var query = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+
+        while (query.MoveNext(out var uid, out var spawnPoint, out var xform))
+        {
+            if (spawnPoint.SpawnType != SpawnPointType.Job ||
+                (spawnPoint.Job is { } job && job != Passenger))
+                continue;
+
+            if (xform.GridUid is not { } gridUid || !HasComp<AdventurerOutpostComponent>(gridUid))
+                continue;
+
+            if (_station.GetOwningStation(uid, xform) != station)
+                continue;
+
+            possiblePositions.Add(xform.Coordinates);
+        }
+
+        if (possiblePositions.Count == 0 || !_random.Prob(0.5f))
+            return false;
+
+        args.SpawnResult = _stationSpawning.SpawnPlayerMob(
+            _random.Pick(possiblePositions),
+            args.Job,
+            args.HumanoidCharacterProfile,
+            station);
+        return true;
     }
 
     private void TrySpawnInContainerSpawnPoint(PlayerSpawningEvent args)

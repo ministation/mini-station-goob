@@ -1,0 +1,549 @@
+# Frontier expedition dinosaurs, adapted to the existing SimpleSpaceMobBase hostile base.
+# Based on https://github.com/space-wizards/space-station-14/pull/26883, sprites by belay5.
+- type: entity
+  abstract: true
+  parent: NFHostileSimpleBase
+  id: BaseMobDinosaurExpeditions
+  name: dinosaur
+  description: Enigmatic behemoths from a bygone era, known for their imposing stature and formidable presence.
+  components:
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+    blackboard:
+      NavClimb: !type:Bool
+        false
+      NavInteract: !type:Bool
+        true
+      NavPry: !type:Bool
+        true
+      NavSmash: !type:Bool
+        true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.40
+        density: 1000
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.2
+    baseSprintSpeed: 4.2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      40: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      24: 0.7
+      32: 0.5
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepThud
+  - type: Tag
+    tags:
+    - FootstepSound
+    - DoorBumpOpener
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurCompyExpeditions
+  categories: [ HideSpawnMenu ]
+  name: compsognathus
+  description: Compsognathus is a genus of small, bipedal, carnivorous theropods. They have long hind legs and longer tails, which they used for balance during locomotion. Their forelimbs are small but beware of their claws.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/compy.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: compy
+      scale: 0.6, 0.6
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: compy
+      Dead:
+        Base: compy_dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 8
+        Structural: 20
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepAsteroid
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5
+    baseSprintSpeed: 5
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 1
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurDiloExpeditions
+  categories: [ HideSpawnMenu ]
+  name: dilophosaurus
+  description: With a name meaning "two-crested lizard", these measure in at about 7 m in length and 400 kg in weight. Slender and lightly built, these are very agile.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/dilo.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: dilo
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: dilo
+      Dead:
+        Base: dilo_dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Slash: 8
+        Caustic: 2
+        Structural: 25
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5
+    baseSprintSpeed: 5
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 2
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurRaptorExpeditions
+  categories: [ HideSpawnMenu ]
+  name: velociraptor
+  description: A bipedal, featherless carnivore with a long tail. Each of its hindfeet has an enlarged sickle-shaped claw, which is used to tackle and restrain prey. Very fast, exercise caution.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/raptor.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: raptor
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      64: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      38: 0.7
+      52: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: raptor
+      Dead:
+        Base: raptor_dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 18
+        Structural: 30
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5
+    baseSprintSpeed: 5
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 3
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurParaExpeditions
+  categories: [ HideSpawnMenu ]
+  name: parasaurolophus
+  description: A large herbivore that can reach over 9 metres long and weigh over 5 metric tons. These can move on two legs or four. Reasonably fast for its size, but comparatively fragile and weak.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/para.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: para
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      80: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      48: 0.7
+      64: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: para
+      Dead:
+        Base: para_dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Blunt: 6
+        Structural: 20
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 4
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurKentroExpeditions
+  categories: [ HideSpawnMenu ]
+  name: kentrosaurus
+  description: On the smaller side of dinosaurs, Kentrosaurus generally measure around 4-4.5 m, and weigh about 700-1600 kg. Its elongated head and beak are used to bite off plant material or tear off limbs.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/kentro.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: kentro
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      120: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      72: 0.7
+      96: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: kentro
+      Dead:
+        Base: kentro_dead
+  - type: MeleeWeapon
+    soundHit:
+      collection: MetalThud
+    angle: 0
+    animation: WeaponArcPunch
+    damage:
+      types:
+        Blunt: 10
+        Structural: 20
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 3.5
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 4
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurTrikeExpeditions
+  categories: [ HideSpawnMenu ]
+  name: triceratops
+  description: Bearing a large bony frill with three horns on its skull, this massive quadruped is one of the most recognizable of all dinosaurs and the best-known ceratopsian. Typically tries to gore whatever it attacks.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/trike.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: trike
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      160: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      96: 0.7
+      130: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: trike
+      Dead:
+        Base: trike_dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Piercing: 12
+        Structural: 20
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 3.5
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 5
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurAnkiExpeditions
+  categories: [ HideSpawnMenu ]
+  name: ankylosaurus
+  description: Typically between 6 and 8 meters long and between 4.8 and 8 tons in weight, this lumbering beast should not be underestimated. Its wide, low skull and robust body can take a beating and still survive, and the large club on the end of its tail can be used as a weapon.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/anki.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: anki
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      120: 0.7
+      160: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: anki
+      Dead:
+        Base: anki_dead
+  - type: MeleeWeapon
+    soundHit:
+      collection: MetalThud
+    angle: 0
+    animation: WeaponArcPunch
+    damage:
+      types:
+        Blunt: 12
+        Structural: 20
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 3.5
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 6
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurSpinoExpeditions
+  categories: [ HideSpawnMenu ]
+  name: spinosaurus
+  description: With a typical length of 14 m and a mass of 7.4 tons, Spinosaurus has large, robust forelimbs. Each of its hands has three fingers, with an enlarged claw on the first digit. Surprisingly quick for its size, this giant can take a lot of punishment.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/spino.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: spino
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      280: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      170: 0.7
+      225: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: spino
+      Dead:
+        Base: spino_dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Blunt: 12
+        Structural: 20
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 7
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurStegoExpeditions
+  categories: [ HideSpawnMenu ]
+  name: stegosaurus
+  description: Large and heavily built, these herbivorous quadrupeds have rounded backs, short fore limbs, long hind limbs, and tails held high in the air. Lumbering, but lethal up close.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/stego.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: stego
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      280: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      170: 0.7
+      225: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: stego
+      Dead:
+        Base: stego_dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Blunt: 12
+        Piercing: 8
+        Structural: 20
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 3.5
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 7
+
+- type: entity
+  parent: BaseMobDinosaurExpeditions
+  id: MobDinosaurTrexExpeditions
+  categories: [ HideSpawnMenu ]
+  name: tyrannosaurus
+  description: A massive theropod, its giant thorax is balanced by a long, heavy tail. Relative to its large and powerful hind limbs, the forelimbs of Tyrannosaurus are short but incredibly powerful for their size, and they have two clawed digits.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Dinosaurs/trex.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: trex
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      360: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      220: 0.7
+      290: 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: trex
+      Dead:
+        Base: trex_dead
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Slash: 15
+        Piercing: 10
+        Structural: 20
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.5
+    baseSprintSpeed: 4.5
+  - type: Butcherable
+    spawned:
+    - id: FoodMeat
+      amount: 10
+  - type: ActionGun
+    action: ActionTRexRoar
+    gunProto: TRexRoarGun
+
+- type: entity
+  id: TRexRoarGun
+  name: T-Rex roar gun
+  description: Needed to emit the roar.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 40
+  - type: BasicEntityAmmoProvider
+    proto: BulletTRexRoar
+    capacity: 1
+    count: 1
+  - type: Gun
+    minAngle: 5
+    maxAngle: 15
+    fireRate: 1
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot: /Audio/Animals/space_dragon_roar.ogg
+    soundEmpty: null
+    projectileSpeed: 5
+
+- type: entity
+  id: ActionTRexRoar
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  name: "[color=yellow]Roar[/color]"
+  description: "Emits a powerful roar, intimidating and stunning nearby foes. [color=yellow]40 second cooldown.[/color]"
+  components:
+  - type: Action
+    icon:
+      sprite: _NF/Effects/sonic_wave.rsi
+      state: icon
+    iconColor: "#0099FF"
+    priority: 2
+    itemIconStyle: BigAction
+    useDelay: 40
+    sound:
+      path: /Audio/Animals/space_dragon_roar.ogg
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ActionGunShootEvent
+
+- type: entity
+  parent: BaseBullet
+  id: BulletTRexRoar
+  categories: [ HideSpawnMenu ]
+  name: t-rex roar
+  components:
+  - type: StaminaDamageOnCollide
+    damage: 100
+  - type: Projectile
+    damage:
+      types:
+        Asphyxiation: 0
+    angle: 180
+    impactEffect: null
+    soundHit: null
+  - type: Sprite
+    noRot: false
+    sprite: _NF/Effects/sonic_wave.rsi
+    layers:
+    - state: icon
+      color: "#0099ff"
+      shader: unshaded
+  - type: Ammo
+    muzzleFlash: null

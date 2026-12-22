@@ -92,6 +92,7 @@ public enum VesselGroup : byte
     Shipyard,
     Scrap,
     Sr,
+    Expedition,
 }
 
 // Values mirror Frontier's VesselClass so copied vessel definitions parse as-is.

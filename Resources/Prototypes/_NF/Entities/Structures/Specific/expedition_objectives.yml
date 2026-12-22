@@ -1,0 +1,565 @@
+# Frontier expedition destruction objectives, adapted to the existing XenoWardingTower base.
+- type: entity
+  parent: XenoWardingTower
+  id: AberrantFleshDigestiveSack
+  name: assimilation sack
+  description: Huh, an assimilation sack? How do I even know this?
+  components:
+  - type: TimedSpawner
+    prototypes:
+    - SpawnMobAberrantFleshNewbornExpeditions
+    chance: 0.85
+    intervalSeconds: 240
+    minimumEntitiesSpawned: 1
+    maximumEntitiesSpawned: 3
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        density: 500
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Sprite
+    sprite: _NF/Structures/Specific/AberrantFlesh/digestivesack.rsi
+    drawdepth: Mobs
+    snapCardinals: true
+    layers:
+    - state: base
+    - state: unshaded
+      shader: unshaded
+  - type: AmbientSound
+    volume: -9
+    range: 5
+    sound:
+      collection: blood
+      params:
+        variation: 0.250
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          MeatBulletImpact
+    soundTypes:
+      Heat:
+        collection:
+          MeatLaserImpact
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: gib
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: gib
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SpaceCash2500:
+            min: 1
+            max: 1
+
+- type: entity
+  parent: AberrantFleshDigestiveSack
+  id: NFZombiePile
+  name: body bags pile
+  description: A stacked pile of reinforced body bags. Some of them are moving!
+  components:
+  - type: TimedSpawner
+    prototypes:
+    - NFSpawnMobZombieRandom
+    chance: 1
+    intervalSeconds: 300
+    minimumEntitiesSpawned: 1
+    maximumEntitiesSpawned: 3
+  - type: Sprite
+    sprite: _NF/Mobs/Zombies/zombie_human.rsi
+    snapCardinals: true
+    layers:
+    - state: spawner
+  - type: Damageable
+    damageContainer: Biological
+    damageModifierSet: Zombie
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 80
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: gib
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: gib
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FoodMeatRotten:
+            min: 1
+            max: 3
+
+- type: entity
+  parent: XenoWardingTower
+  id: ArgocyteEgg
+  name: argocyte egg
+  description: Looks more like a fossil than an egg.
+  components:
+  - type: Sprite
+    sprite: Mobs/Aliens/Argocyte/argocyte_common.rsi
+    layers:
+    - state: fossilegg
+    - sprite: _NF/Mobs/Aliens/argocyte.rsi
+      state: unshaded
+      shader: unshaded
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 5
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Piercing
+        damage: 5
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:SpillBehavior
+        solution: tank
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 150
+        reagents:
+        - ReagentId: FerrochromicAcid
+          Quantity: 150
+
+- type: entity
+  parent: XenoWardingTower
+  id: DinosaurEgg
+  name: dinosaur egg
+  description: Looks more like a fossil than an egg.
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/egg.rsi
+    layers:
+    - sprite: _NF/Structures/Web/nest.rsi
+      state: icon
+      color: "#cd7f32"
+    - state: icon
+      scale: 1.5, 2.2
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 5
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Piercing
+        damage: 5
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:SpillBehavior
+        solution: tank
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 150
+        reagents:
+        - ReagentId: Egg
+          Quantity: 150
+
+- type: entity
+  parent: XenoWardingTower
+  id: PunkPartySupplies
+  name: party supply stash
+  description: The only thing that can hold a gang together.
+  components:
+  - type: Sprite
+    layers:
+    - sprite: _NF/Structures/Specific/Punks/partysupplies.rsi
+      state: base
+    - sprite: _NF/Structures/Specific/Punks/partysupplies.rsi
+      state: unshaded
+      map: [ "neon_bit" ]
+      shader: unshaded
+    - sprite: _NF/Structures/Holo/graffiti/simple.rsi
+      state: holograffiti01
+      map: [ "graffiti" ]
+      shader: unshaded
+      scale: 0.5, 0.5
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 5
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Piercing
+        damage: 5
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:SpillBehavior
+        solution: tank
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 200
+        reagents:
+        - ReagentId: Desoxyephedrine
+          Quantity: 20
+        - ReagentId: THC
+          Quantity: 25
+        - ReagentId: Happiness
+          Quantity: 10
+        - ReagentId: VentCrud
+          Quantity: 15
+        - ReagentId: SpaceDrugs
+          Quantity: 10
+        - ReagentId: Mopwata
+          Quantity: 10
+        - ReagentId: AcidSpit
+          Quantity: 10
+        - ReagentId: Stimulants
+          Quantity: 5
+        - ReagentId: Whiskey
+          Quantity: 95
+
+- type: entity
+  parent: XenoWardingTower
+  id: MercenaryCounterfeitCache
+  name: counterfeit cache
+  description: Cache with counterfeit spesos and bootleg movie posters.
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Specific/Mercenaries/counterfeitcache.rsi
+    layers:
+    - state: base
+    - state: unshaded
+      shader: unshaded
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          MetalBulletImpact
+    soundTypes:
+      Heat:
+        collection:
+          MetalLaserImpact
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SpaceCashCounterfeit:
+            min: 100
+            max: 2500
+
+- type: entity
+  parent: XenoWardingTower
+  id: ExplorersLootRadar
+  name: salvage radar
+  description: Essential tool for any looter.
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Specific/Explorers/salvageradar.rsi
+    layers:
+    - state: base
+    - state: unshaded
+      shader: unshaded
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#3db83b"
+    castShadows: false
+  - type: AmbientSound
+    volume: -9
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/hdd_buzz.ogg
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          MetalBulletImpact
+    soundTypes:
+      Heat:
+        collection:
+          MetalLaserImpact
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+
+- type: entity
+  parent: XenoWardingTower
+  id: RogueAiNode
+  name: rogue AI node
+  description: Contains a portion of a rogue AI database.
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Specific/RogueSilicons/ai_node.rsi
+    layers:
+    - state: base
+    - state: unshaded
+      shader: unshaded
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#3db83b"
+    castShadows: false
+  - type: AmbientSound
+    volume: -9
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/hdd_buzz.ogg
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          MetalBulletImpact
+    soundTypes:
+      Heat:
+        collection:
+          MetalLaserImpact
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 5
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 20
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 25
+
+- type: entity
+  parent: XenoWardingTower
+  id: CybersunDataMiner
+  name: cybersun dataminer
+  description: Data collecting and processing machine produced by Cybersun.
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Specific/Syndicate/cybersundataminer.rsi
+    layers:
+    - state: dataminer
+    - state: unshaded
+      shader: unshaded
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#3db83b"
+    castShadows: false
+  - type: AmbientSound
+    volume: -9
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/hdd_buzz.ogg
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          MetalBulletImpact
+    soundTypes:
+      Heat:
+        collection:
+          MetalLaserImpact
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+
+- type: entity
+  parent: CybersunDataMiner
+  id: BloodCollector
+  name: blood collector
+  description: A vile chamber filled with blood. Seems to hold more than its volume.
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Specific/BloodCult/bloodcollector.rsi
+    layers:
+    - state: blood_collector
+    - state: unshaded
+      shader: unshaded
+  - type: PointLight
+    radius: 1.4
+    energy: 1.2
+    color: "#ff0000"
+    castShadows: false
+  - type: AmbientSound
+    volume: -9
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/anomaly_generator.ogg
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 5
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Piercing
+        damage: 5
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:SpillBehavior
+        solution: tank
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 1000
+        reagents:
+        - ReagentId: Blood
+          Quantity: 1000

@@ -69,7 +69,7 @@
             Reporter: [ 1, 1 ]
             ServiceWorker: [ 1, 3 ]
             Rancher: [ 2, 2 ]
-            Passenger: [ 3, 3 ]
+            Passenger: [ -1, -1 ]
             # silicon
             StationAi: [ 1, 1 ]
             Borg: [ 2, 2 ]

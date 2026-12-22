@@ -1,0 +1,126 @@
+# Adapted Frontier wyverns and purple snake proxy for the Carps faction.
+# Frontier's custom magic/acid projectiles are not ported; wyverns use the existing icicle projectile.
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobCarpRainbow, NFMobAtmos ]
+  id: NFMobRainbowWyvernIce
+  name: wyvern
+  suffix: Frontier, Ice
+  description: A smaller relative of a space dragon known for its hunting prowess and ability to conjure magical projectiles.
+  components:
+  - type: HTN
+    rootTask:
+      task: SimpleRangedHostileCompound
+  - type: NpcFactionMember
+    factions:
+    - Dragon
+  - type: Sprite
+    drawdepth: SmallMobs
+    sprite: _NF/Mobs/Aliens/Carps/wyvern.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: alive
+      scale: 0.5, 0.5
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: alive-unshaded-ice
+      shader: unshaded
+      scale: 0.5, 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: alive
+        BaseUnshaded: alive-unshaded-ice
+      Dead:
+        Base: dead
+        BaseUnshaded: dead-unshaded
+  - type: MeleeWeapon
+    angle: 0
+    animation: WeaponArcThrust
+    damage:
+      types:
+        Piercing: 4
+        Slash: 4
+        Structural: 20
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1.5
+  - type: BasicEntityAmmoProvider
+    proto: ProjectileIcicle
+    capacity: 1
+    count: 1
+  - type: Gun
+    showExamineText: false
+    fireRate: 0.5
+    minAngle: 10
+    maxAngle: 20
+    angleIncrease: 2
+    angleDecay: 3
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot: /Audio/Weapons/Xeno/alien_spitacid.ogg
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      60: Dead
+  - type: Butcherable
+    spawned:
+    - id: FoodMeatFish
+      amount: 2
+
+- type: entity
+  parent: NFMobRainbowWyvernIce
+  id: NFMobRainbowWyvernFire
+  suffix: Frontier, Fire
+  components:
+  - type: Sprite
+    drawdepth: SmallMobs
+    sprite: _NF/Mobs/Aliens/Carps/wyvern.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: alive
+      scale: 0.5, 0.5
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: alive-unshaded-fire
+      shader: unshaded
+      scale: 0.5, 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: alive
+        BaseUnshaded: alive-unshaded-fire
+      Dead:
+        Base: dead
+        BaseUnshaded: dead-unshaded
+
+- type: entity
+  parent: NFMobRainbowWyvernIce
+  id: NFMobRainbowWyvernCaustic
+  suffix: Frontier, Caustic
+  components:
+  - type: Sprite
+    drawdepth: SmallMobs
+    sprite: _NF/Mobs/Aliens/Carps/wyvern.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: alive
+      scale: 0.5, 0.5
+    - map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      state: alive-unshaded-caustic
+      shader: unshaded
+      scale: 0.5, 0.5
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: alive
+        BaseUnshaded: alive-unshaded-caustic
+      Dead:
+        Base: dead
+        BaseUnshaded: dead-unshaded
+
+- type: entity
+  parent: [ NFBaseMobRestrictions, MobPurpleSnake, NFMobAtmos ]
+  id: NFMobPurpleSnake
+  name: purple snake
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Dragon

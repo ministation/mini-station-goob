@@ -11,6 +11,8 @@
   # goobcoins: 20 #Goob content Corvax-Goob-coins
   access:
   - Maintenance
+  skills: # CorvaxGoob-Skills
+  - All
   special: # Goobstation
   - !type:AddComponentSpecial
     components:

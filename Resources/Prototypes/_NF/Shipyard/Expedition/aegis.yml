@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station expedition vessels.
+
+- type: vessel
+  id: Aegis
+  parent: BaseVessel
+  name: FSA Aegis
+  description: "The Aegis is an expedition shuttle designed for long duration exploration missions with the comfort and care of the crew as a mainstay priority."
+  price: 52500
+  category: Medium
+  group: Expedition
+  shuttlePath: /Maps/_NF/Shuttles/Expedition/aegis.yml
+  class:
+  - Expedition
+  - Civilian
+  engine:
+  - AME

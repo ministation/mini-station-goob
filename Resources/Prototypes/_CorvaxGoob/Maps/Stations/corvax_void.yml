@@ -72,7 +72,7 @@
             Musician: [ 1, 1 ]
             Reporter: [ 1, 1 ]
             ServiceWorker: [ 2, 2 ]
-            Passenger: [ 3, 3 ]
+            Passenger: [ -1, -1 ]
             RadioHost: [ 1, 1 ]
             # silicon
             StationAi: [ 1, 1 ]

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station expedition vessels.
+
+- type: vessel
+  id: Pathfinder
+  parent: BaseVessel
+  name: KC Pathfinder
+  description: "Once a scout ship serving with the Nanotrasen Marine Expeditionary Forces, this now decommissioned expedition capable ship can be yours!"
+  price: 50000
+  category: Small
+  group: Expedition
+  shuttlePath: /Maps/_NF/Shuttles/Expedition/pathfinder.yml
+  class:
+  - Expedition
+  engine:
+  - AME

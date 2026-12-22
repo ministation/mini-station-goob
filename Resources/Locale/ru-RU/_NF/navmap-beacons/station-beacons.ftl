@@ -1,0 +1,13 @@
+station-beacon-atm = Банкомат
+station-beacon-armory-mercenary = Оружейная
+station-beacon-dock-one = Док 1
+station-beacon-dock-two = Док 2
+station-beacon-dock-three = Док 3
+station-beacon-dock-four = Док 4
+station-beacon-dock-five = Док 5
+station-beacon-dock-six = Док 6
+station-beacon-head = Санузел
+station-beacon-mess = Столовая
+station-beacon-office-mercenary = Офис
+station-beacon-shooting-range-mercenary = Тир
+station-beacon-vending-machines = Автоматы

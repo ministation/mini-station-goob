@@ -9,7 +9,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 14:21:03
-  entityCount: 37226
+  entityCount: 37227
 maps:
 - 1
 grids:
@@ -248070,4 +248070,12 @@ entities:
     - type: Transform
       parent: 2
       pos: -28.5,78.5
+
+- proto: ComputerSalvageExpedition
+  entities:
+  - uid: 37232
+    components:
+    - type: Transform
+      parent: 2
+      pos: 23.5,28.5
 ...

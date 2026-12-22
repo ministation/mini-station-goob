@@ -1,0 +1,13 @@
+station-beacon-atm = ATM
+station-beacon-armory-mercenary = Armory
+station-beacon-dock-one = Dock 1
+station-beacon-dock-two = Dock 2
+station-beacon-dock-three = Dock 3
+station-beacon-dock-four = Dock 4
+station-beacon-dock-five = Dock 5
+station-beacon-dock-six = Dock 6
+station-beacon-head = Head
+station-beacon-mess = Mess
+station-beacon-office-mercenary = Office
+station-beacon-shooting-range-mercenary = Shooting Range
+station-beacon-vending-machines = Vend

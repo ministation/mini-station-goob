@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 - type: salvageFaction
   id: Xenos
+  abstract: true # Frontier
   desc: salvage-faction-xenos
   entries:
     - proto: CMMobXenoDrone
@@ -28,6 +29,7 @@
 
 - type: salvageFaction
   id: Carps
+  abstract: true # Frontier
   desc: salvage-faction-carps
   entries:
     - proto: MobCarpDungeon

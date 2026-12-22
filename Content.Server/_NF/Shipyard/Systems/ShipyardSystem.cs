@@ -184,11 +184,17 @@ public sealed class ShipyardSystem : EntitySystem
 
         if (_station.GetOwningStation(console) is not { Valid: true } station ||
             !TryComp<StationDataComponent>(station, out var stationData) ||
-            _station.GetLargestGrid((station, stationData)) is not { } targetGrid)
+            _station.GetLargestGrid((station, stationData)) is not { } largestGrid)
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-invalid-station"));
             return;
         }
+
+        // Consoles on outpost grids (trade mall, expedition lodge) dock to their own grid;
+        // consoles on the main station keep docking to the largest station grid.
+        var targetGrid = Transform(console).GridUid is { } consoleGrid && consoleGrid != largestGrid
+            ? consoleGrid
+            : largestGrid;
 
         if (!TryComp<StationBankAccountComponent>(station, out var bank) ||
             !_cargo.TryGetAccount((station, bank), bank.PrimaryAccount, out var balance))
