@@ -3,6 +3,7 @@
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 using Content.Shared._NF.Shuttles.Events;
+using Content.Shared._Mini.TypanWar;
 
 namespace Content.Shared.Shuttles.BUIStates;
 
@@ -54,6 +55,22 @@ public sealed class NavInterfaceState
     public bool HideCoords = false;
 
     // End Frontier fields
+
+    /// <summary>
+    /// Sector mode: side of the observer. When <see cref="SectorRadarActive"/> is true,
+    /// grids belonging to another side are hidden from this radar.
+    /// </summary>
+    public TypanWarSide? ObserverSide;
+
+    /// <summary>
+    /// Sector mode: long-range station and distress markers visible to this observer.
+    /// </summary>
+    public List<SectorNavMarker> SectorMarkers = new();
+
+    /// <summary>
+    /// Sector mode: enables side filtering and long-range markers.
+    /// </summary>
+    public bool SectorRadarActive;
     public NavInterfaceState(
         float maxRange,
         NetCoordinates? coordinates,

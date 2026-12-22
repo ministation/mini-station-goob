@@ -628,12 +628,12 @@ public sealed class MiniCCVars
 
     /// <summary>
     /// Server toggle for the second station spawned every round (Typan/Aspid via
-    /// AdditionalMapLoaderSystem). Loading a second full map costs a lot of round-start time
-    /// and RAM, so it defaults to OFF for development builds; the production server config
-    /// must set it to true to keep the feature live.
+    /// AdditionalMapLoaderSystem). Enabled by default because every round merges the Typan
+    /// station with the NT station on one map; production config may still override it.
     /// </summary>
     public static readonly CVarDef<bool> AdditionalMapsEnabled =
-        CVarDef.Create("ministation.additional_maps", false, CVar.SERVER | CVar.ARCHIVE);
+        CVarDef.Create("ministation.additional_maps", true, CVar.SERVER | CVar.ARCHIVE);
+
 
     /*
      * Map preload

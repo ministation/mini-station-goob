@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Server._Mini.TypanWar;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Audio;
@@ -55,6 +56,7 @@ public sealed partial class ShuttleSystem
     private readonly SoundCollectionSpecifier _shuttleImpactSound = new("ShuttleImpactSound");
     private readonly ProtoId<ContentTileDefinition> _platingId = "Plating";
     private readonly EntProtoId _sparkEffect = "EffectSparks";
+    [Dependency] private readonly SectorDeflectorSystem _sectorDeflector = default!;
 
     private EntityQuery<DamageableComponent> _dmgQuery;
     private EntityQuery<ProjectileComponent> _projQuery;
@@ -111,6 +113,16 @@ public sealed partial class ShuttleSystem
         var otherXform = Transform(args.OtherEntity);
         var worldPoints = args.WorldPoints;
         var worldNormal = args.WorldNormal;
+
+        // Both grids can receive the contact. Stop the rammer before either applies damage.
+        if (worldPoints.Length > 0 &&
+            (ourBody.LinearVelocity - otherBody.LinearVelocity).LengthSquared() >=
+            SectorDeflectorComponent.ActivationSpeed * SectorDeflectorComponent.ActivationSpeed)
+        {
+            if (_sectorDeflector.TryDeflectContact(uid, args.OtherEntity, ourBody, otherBody, worldPoints[0]) ||
+                _sectorDeflector.TryDeflectContact(args.OtherEntity, uid, otherBody, ourBody, worldPoints[0]))
+                return;
+        }
 
         for (var i = 0; i < worldPoints.Length; i++)
         {

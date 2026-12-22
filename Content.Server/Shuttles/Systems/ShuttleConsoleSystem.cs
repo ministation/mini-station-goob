@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Power.EntitySystems;
+using Content.Server._Mini.TypanWar;
+using Content.Shared._Mini.TypanWar;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Server.Station.Systems;
@@ -42,6 +44,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly SharedContentEyeSystem _eyeSystem = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SectorExpeditionSystem _sector = default!;
 
     [Dependency] private readonly _Lavaland.Shuttles.Systems.DockingConsoleSystem _dockingConsole = default!; // Lavaland Change: FTL
 
@@ -87,11 +90,17 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         SubscribeLocalEvent<PilotComponent, ComponentGetState>(OnGetState);
         SubscribeLocalEvent<PilotComponent, StopPilotingAlertEvent>(OnStopPilotingAlert);
+        SubscribeLocalEvent<SectorRadarUpdatedEvent>(OnSectorRadarUpdated);
 
         SubscribeLocalEvent<FTLDestinationComponent, ComponentStartup>(OnFtlDestStartup);
         SubscribeLocalEvent<FTLDestinationComponent, ComponentShutdown>(OnFtlDestShutdown);
 
         InitializeFTL();
+    }
+
+    private void OnSectorRadarUpdated(SectorRadarUpdatedEvent ev)
+    {
+        RefreshShuttleConsoles();
     }
 
     private void OnFtlDestStartup(EntityUid uid, FTLDestinationComponent component, ComponentStartup args)
@@ -225,15 +234,21 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     /// <summary>
     /// Returns the position and angle of all dockingcomponents.
     /// </summary>
-    public Dictionary<NetEntity, List<DockingPortState>> GetAllDocks()
+    public Dictionary<NetEntity, List<DockingPortState>> GetAllDocks(EntityUid? observer = null)
     {
         // TODO: NEED TO MAKE SURE THIS UPDATES ON ANCHORING CHANGES!
         var result = new Dictionary<NetEntity, List<DockingPortState>>();
         var query = AllEntityQuery<DockingComponent, TransformComponent, MetaDataComponent>();
+        TypanWarSide? observerSide = null;
+        if (observer is { } observerUid && _sector.TryGetObserverSide(observerUid, out var side))
+            observerSide = side;
 
         while (query.MoveNext(out var uid, out var comp, out var xform, out var metadata))
         {
-            if (xform.ParentUid != xform.GridUid)
+            if (xform.ParentUid != xform.GridUid || xform.GridUid is not { } gridUid)
+                continue;
+
+            if (_sector.IsHiddenFrom(gridUid, observerSide, observer))
                 continue;
 
             var gridDocks = result.GetOrNew(GetNetEntity(xform.GridUid.Value));
@@ -275,12 +290,21 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         NavInterfaceState navState;
         ShuttleMapInterfaceState mapState;
-        dockState ??= GetDockState();
+        DockingInterfaceState currentDocks;
+        if (_sector.IsSectorActive)
+        {
+            currentDocks = GetDockState(consoleUid);
+        }
+        else
+        {
+            dockState ??= GetDockState(consoleUid);
+            currentDocks = dockState!;
+        }
 
         if (shuttleGridUid != null && entity != null)
         {
-            navState = GetNavState(entity.Value, dockState.Docks);
-            mapState = GetMapState(shuttleGridUid.Value);
+            navState = GetNavState(entity.Value, currentDocks.Docks);
+            mapState = GetMapState(shuttleGridUid.Value, consoleUid);
         }
         else
         {
@@ -294,7 +318,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         if (_ui.HasUi(consoleUid, ShuttleConsoleUiKey.Key))
         {
-            _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key, new ShuttleBoundUserInterfaceState(navState, mapState, dockState));
+            _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key, new ShuttleBoundUserInterfaceState(navState, mapState, currentDocks));
         }
     }
 
@@ -405,7 +429,11 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     public NavInterfaceState GetNavState(Entity<RadarConsoleComponent?, TransformComponent?> entity, Dictionary<NetEntity, List<DockingPortState>> docks)
     {
         if (!Resolve(entity, ref entity.Comp1, ref entity.Comp2, false))
-            return new NavInterfaceState(SharedRadarConsoleSystem.DefaultMaxRange, null, null, docks, InertiaDampeningMode.Dampen);
+        {
+            var empty = new NavInterfaceState(SharedRadarConsoleSystem.DefaultMaxRange, null, null, docks, InertiaDampeningMode.Dampen);
+            ApplySectorRadarState(empty, entity.Owner);
+            return empty;
+        }
 
         return GetNavState(
             entity,
@@ -421,30 +449,48 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         Angle angle)
     {
         if (!Resolve(entity, ref entity.Comp1, ref entity.Comp2, false))
-            return new NavInterfaceState(SharedRadarConsoleSystem.DefaultMaxRange, GetNetCoordinates(coordinates), angle, docks, InertiaDampeningMode.Dampen);
+        {
+            var fallback = new NavInterfaceState(SharedRadarConsoleSystem.DefaultMaxRange, GetNetCoordinates(coordinates), angle, docks, InertiaDampeningMode.Dampen);
+            ApplySectorRadarState(fallback, entity.Owner);
+            return fallback;
+        }
 
-        return new NavInterfaceState(
+        var state = new NavInterfaceState(
             entity.Comp1.MaxRange,
             GetNetCoordinates(coordinates),
             angle,
             docks,
             _shuttle.NfGetInertiaDampeningMode(entity)); // Frontier
+        ApplySectorRadarState(state, entity.Owner);
+        return state;
+    }
+
+    private void ApplySectorRadarState(NavInterfaceState state, EntityUid observer)
+    {
+        state.SectorRadarActive = _sector.IsSectorActive;
+        if (!state.SectorRadarActive)
+            return;
+
+        if (_sector.TryGetObserverSide(observer, out var side))
+            state.ObserverSide = side;
+
+        state.SectorMarkers = _sector.GetNavMarkers(observer, state.ObserverSide);
     }
 
     /// <summary>
     /// Global for all shuttles.
     /// </summary>
     /// <returns></returns>
-    public DockingInterfaceState GetDockState()
+    public DockingInterfaceState GetDockState(EntityUid? observer = null)
     {
-        var docks = GetAllDocks();
+        var docks = GetAllDocks(observer);
         return new DockingInterfaceState(docks);
     }
 
     /// <summary>
     /// Specific to a particular shuttle.
     /// </summary>
-    public ShuttleMapInterfaceState GetMapState(Entity<FTLComponent?> shuttle)
+    public ShuttleMapInterfaceState GetMapState(Entity<FTLComponent?> shuttle, EntityUid? observer = null)
     {
         FTLState ftlState = FTLState.Available;
         StartEndTime stateDuration = default;
@@ -455,15 +501,23 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             stateDuration = _shuttle.GetStateTime(shuttle.Comp);
         }
 
+        var sectorActive = _sector.IsSectorActive;
+        TypanWarSide? observerSide = null;
+        if (sectorActive && observer is { } observerUid && _sector.TryGetObserverSide(observerUid, out var side))
+            observerSide = side;
+
         List<ShuttleBeaconObject>? beacons = null;
         List<ShuttleExclusionObject>? exclusions = null;
-        GetBeacons(ref beacons);
+        GetBeacons(ref beacons, sectorActive ? observerSide : null, observer);
         GetExclusions(ref exclusions);
 
-        return new ShuttleMapInterfaceState(
+        var state = new ShuttleMapInterfaceState(
             ftlState,
             stateDuration,
             beacons ?? new List<ShuttleBeaconObject>(),
             exclusions ?? new List<ShuttleExclusionObject>());
+        state.SectorRadarActive = sectorActive;
+        state.ObserverSide = observerSide;
+        return state;
     }
 }

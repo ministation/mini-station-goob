@@ -26,6 +26,7 @@
     - id: SnakeSpawn
     - id: SpiderClownSpawn
     - id: SpiderSpawn
+    - id: SectorFreight
 #    - id: VentClog # reverted by CorvaxGoob
 #    - id: TidemindDevelop - Corvax Goob
     - id: MothroachSpawn # DeltaV

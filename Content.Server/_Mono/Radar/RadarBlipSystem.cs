@@ -1,4 +1,10 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Numerics;
+using Content.Server._Mini.TypanWar;
+using Content.Shared._Mini.TypanWar;
 using Content.Shared._Mono.Radar;
 using Content.Shared.Projectiles;
 using Content.Shared.Shuttles.Components;
@@ -8,6 +14,7 @@ namespace Content.Server._Mono.Radar;
 public sealed partial class RadarBlipSystem : EntitySystem
 {
     [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private readonly SectorExpeditionSystem _sector = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -22,15 +29,20 @@ public sealed partial class RadarBlipSystem : EntitySystem
         if (!TryComp<RadarConsoleComponent>(radarUid, out var radar))
             return;
 
-        var blips = AssembleBlipsReport((EntityUid)radarUid, radar);
-        var hitscans = AssembleHitscanReport((EntityUid)radarUid, radar);
+        var radarEntity = radarUid!.Value;
+        TypanWarSide? observerSide = null;
+        if (_sector.TryGetObserverSide(radarEntity, out var side))
+            observerSide = side;
+
+        var blips = AssembleBlipsReport((EntityUid)radarUid, observerSide, radar);
+        var hitscans = AssembleHitscanReport((EntityUid)radarUid, observerSide, radar);
 
         // Combine the blips and hitscan lines
         var giveEv = new GiveBlipsEvent(blips, hitscans);
         RaiseNetworkEvent(giveEv, args.SenderSession);
     }
 
-    private List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)> AssembleBlipsReport(EntityUid uid, RadarConsoleComponent? component = null)
+    private List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)> AssembleBlipsReport(EntityUid uid, TypanWarSide? observerSide, RadarConsoleComponent? component = null)
     {
         var blips = new List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)>();
 
@@ -67,6 +79,8 @@ public sealed partial class RadarBlipSystem : EntitySystem
                     continue;
 
                 var blipGrid = _xform.GetGrid(blipUid);
+                if (blipGrid is { } blipGridUid && _sector.IsHiddenFrom(blipGridUid, observerSide, uid))
+                    continue;
 
                 var blipPosition = _xform.GetWorldPosition(blipUid);
                 var distance = (blipPosition - radarPosition).Length();
@@ -133,7 +147,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
     /// <summary>
     /// Assembles trajectory information for hitscan projectiles to be displayed on radar
     /// </summary>
-    private List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)> AssembleHitscanReport(EntityUid uid, RadarConsoleComponent? component = null)
+    private List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)> AssembleHitscanReport(EntityUid uid, TypanWarSide? observerSide, RadarConsoleComponent? component = null)
     {
         var hitscans = new List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)>();
 
@@ -160,6 +174,8 @@ public sealed partial class RadarBlipSystem : EntitySystem
             if (hitscan.OriginGrid != null && hitscan.OriginGrid.Value.IsValid())
             {
                 var gridUid = hitscan.OriginGrid.Value;
+                if (_sector.IsHiddenFrom(gridUid, observerSide, uid))
+                    continue;
 
                 // Convert world positions to grid-local coordinates
                 var gridMatrix = _xform.GetWorldMatrix(gridUid);
