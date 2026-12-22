@@ -11,11 +11,14 @@ using Content.Server.NPC.Systems;
 using Content.Shared._Mini.DonorPets;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
+using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Nyanotrasen.Holograms;
+using Content.Shared.Physics;
 using Robust.Server.Player;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -34,11 +37,21 @@ public sealed class DonorPetSystem : EntitySystem
     [Dependency] private readonly AntagTokenSystem _donors = default!;
     [Dependency] private readonly NPCSystem _npc = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly TurfSystem _turf = default!;
 
     private readonly Dictionary<NetUserId, EntityUid> _active = new();
     private readonly Dictionary<EntityUid, NetUserId> _owners = new();
     private readonly HashSet<NetUserId> _spawning = new();
     private float _refreshTimer;
+
+    private static readonly Vector2i[] AdjacentTileOffsets =
+    [
+        new(1, 0),
+        new(-1, 0),
+        new(0, 1),
+        new(0, -1),
+    ];
 
     public override void Initialize()
     {
@@ -86,10 +99,53 @@ public sealed class DonorPetSystem : EntitySystem
             if (petXform.MapID != ownerXform.MapID ||
                 (petXform.Coordinates.Position - ownerXform.Coordinates.Position).Length() > comp.TeleportDistance)
             {
-                _transform.SetCoordinates(pet, ownerXform.Coordinates);
+                _transform.SetCoordinates(pet, FindPetCoordinates(ownerXform));
                 _npc.WakeNPC(pet);
             }
         }
+    }
+
+    /// <summary>
+    /// Picks a free floor tile next to the owner so the pet never lands on the owner's tile, where its
+    /// flammable fixture would instantly ignite them. The farthest neighbour is preferred so a burning
+    /// pet still does not overlap the owner when the owner stands near a tile edge. Falls back to the
+    /// owner's coordinates when there is no grid, or no free neighbor (space, walls, etc.).
+    /// </summary>
+    private EntityCoordinates FindPetCoordinates(TransformComponent ownerXform)
+    {
+        var fallback = ownerXform.Coordinates;
+        if (ownerXform.GridUid is not { } gridUid ||
+            !TryComp<MapGridComponent>(gridUid, out var grid) ||
+            !_map.TryGetTileRef(gridUid, grid, ownerXform.Coordinates, out var ownerTile))
+        {
+            return fallback;
+        }
+
+        var ownerPos = _transform.GetWorldPosition(ownerXform);
+        var ownerTileIndices = ownerTile.GridIndices;
+        EntityCoordinates? best = null;
+        var bestDistance = -1f;
+
+        foreach (var offset in AdjacentTileOffsets)
+        {
+            var candidateIndices = ownerTileIndices + offset;
+            if (!_map.TryGetTileRef(gridUid, grid, candidateIndices, out var candidateTile) ||
+                candidateTile.Tile.IsEmpty ||
+                _turf.IsTileBlocked(candidateTile, CollisionGroup.MobMask))
+            {
+                continue;
+            }
+
+            var candidate = _map.GridTileToLocal(gridUid, grid, candidateIndices);
+            var distance = (_transform.ToWorldPosition(candidate) - ownerPos).LengthSquared();
+            if (distance > bestDistance)
+            {
+                bestDistance = distance;
+                best = candidate;
+            }
+        }
+
+        return best ?? fallback;
     }
 
     private async void OnOpenRequest(DonorPetOpenRequestEvent _, EntitySessionEventArgs args)
@@ -234,7 +290,7 @@ public sealed class DonorPetSystem : EntitySystem
         if (!TryComp<TransformComponent>(mob.Value, out var xform))
             return;
 
-        var pet = Spawn(proto.Pet, xform.Coordinates);
+        var pet = Spawn(proto.Pet, FindPetCoordinates(xform));
         var comp = EnsureComp<DonorPetComponent>(pet);
         comp.Owner = mob.Value;
 

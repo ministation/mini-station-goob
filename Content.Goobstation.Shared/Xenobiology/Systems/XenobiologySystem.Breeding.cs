@@ -27,9 +27,9 @@ public partial class XenobiologySystem
 
     private void SubscribeBreeding()
     {
-        SubscribeLocalEvent<RandomSlimeChangeComponent, MapInitEvent>(OnPendingSlimeMapInit);
-        SubscribeLocalEvent<SlimeComponent, MapInitEvent>(OnSlimeMapInit);
-        SubscribeLocalEvent<PendingSlimeSpawnComponent, MapInitEvent>(OnPendingSlimeSpawnMapInit);
+        SubscribeLocalEvent<RandomSlimeChangeComponent, MapInitEvent>(OnPendingSlimeMapInit, after: new[] { typeof(SharedSolutionContainerSystem) });
+        SubscribeLocalEvent<SlimeComponent, MapInitEvent>(OnSlimeMapInit, after: new[] { typeof(SharedSolutionContainerSystem) });
+        SubscribeLocalEvent<PendingSlimeSpawnComponent, MapInitEvent>(OnPendingSlimeSpawnMapInit, after: new[] { typeof(SharedSolutionContainerSystem) });
     }
 
     private void OnPendingSlimeMapInit(Entity<RandomSlimeChangeComponent> ent, ref MapInitEvent args)
@@ -58,6 +58,8 @@ public partial class XenobiologySystem
 
         if (!_net.IsServer)
             return;
+
+        _bloodstream.SetBloodColor(uid, comp.SlimeColor);
 
         Subs.CVar(_configuration, GoobCVars.BreedingInterval, val => ent.Comp.UpdateInterval = TimeSpan.FromSeconds(val), true);
         ent.Comp.NextUpdateTime = _gameTiming.CurTime + ent.Comp.UpdateInterval;

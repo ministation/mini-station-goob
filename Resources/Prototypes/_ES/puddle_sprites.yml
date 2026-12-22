@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Mini: все сеты ведут на классический спрайт луж Fluids/puddle.rsi (splata/splatb/splat0),
 # как до реворка рендера. Система спрайт-сетов, перекраска по цвету раствора и объёмные
-# тиры (small/medium/large) работают как раньше — изменён только арт.
-# splat1-15 не используем: это уголковые варианты для сглаживания соседних плиток,
-# которого в новом рендере нет.
+# тиры (small/medium/large) работают как раньше, изменён только арт.
+# Большие лужи (large) используют IconSmooth (base: splat) и соединяются с соседними
+# большими лужами через состояния splat1-15; splata/splatb нужны для малых и средних луж.
 # Common
 - type: esPuddleSpriteSet
   id: Default # Generic sprite set. Opaque and dull; useful for medicines or other viscous things

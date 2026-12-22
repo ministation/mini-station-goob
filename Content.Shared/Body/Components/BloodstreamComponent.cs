@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared.FixedPoint;
 using Content.Shared.Alert;
 using Content.Shared.Body.Systems;
@@ -151,6 +155,12 @@ public sealed partial class BloodstreamComponent : Component
     /// </remarks>
     [DataField, AutoNetworkedField]
     public Solution BloodReferenceSolution = new([new("Blood", 300)]);
+
+    /// <summary>
+    /// Optional color override for this entity's blood reagents, e.g. slime color.
+    /// </summary>
+    [DataField]
+    public Color? BloodColor;
 
     /// <summary>
     /// Caches the blood data of an entity.

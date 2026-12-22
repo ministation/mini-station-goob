@@ -941,6 +941,7 @@
   - type: Damageable
     damageModifierSet: SlimePet
   - type: Bloodstream
+    bloodColor: "#CD6EAA" # representative mid-animation color of the rainbow_baby_slime sprite
     bloodlossHealDamage:
       types:
         Bloodloss:

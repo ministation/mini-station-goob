@@ -7,6 +7,7 @@ using Content.Goobstation.Shared.Xenobiology;
 using Content.Goobstation.Shared.Xenobiology.Components;
 using Content.Server.Mind;
 using Content.Server.NPC.HTN;
+using Content.Shared.Body.Systems;
 using Content.Shared.Jittering;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
@@ -50,6 +51,7 @@ public sealed partial class SlimeOvercrowdingSystem : EntitySystem
     [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedBloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SlimeLatchSystem _latch = default!;
@@ -673,6 +675,7 @@ public sealed partial class SlimeOvercrowdingSystem : EntitySystem
 
         CopySlimeState(template, newSlime);
         Dirty(spawned, newSlime);
+        _bloodstream.SetBloodColor(spawned, newSlime.SlimeColor);
 
         if (newSlime.ShouldHaveShader && newSlime.Shader != null)
             _appearance.SetData(spawned, XenoSlimeVisuals.Shader, newSlime.Shader);

@@ -37,6 +37,8 @@ public sealed class BloodstreamSystem : SharedBloodstreamSystem
         bloodSolution.MaxVolume = entity.Comp.BloodReferenceSolution.Volume * entity.Comp.MaxVolumeModifier;
         tempSolution.MaxVolume = entity.Comp.BleedPuddleThreshold * 4; // give some leeway, for chemstream as well
         entity.Comp.BloodReferenceSolution.SetReagentData(GetEntityBloodData((entity, entity.Comp)));
+        if (entity.Comp.BloodColor != null)
+            ApplyBloodColor(entity.Owner, entity.Comp);
 
         // Fill blood solution with BLOOD
         // The DNA string might not be initialized yet, but the reagent data gets updated in the GenerateDnaEvent subscription
@@ -59,6 +61,9 @@ public sealed class BloodstreamSystem : SharedBloodstreamSystem
                 reagentData.RemoveAll(x => x is DnaData);
                 reagentData.AddRange(data);
             }
+
+            if (entity.Comp.BloodColor != null)
+                ApplyBloodColor(entity.Owner, entity.Comp);
         }
         else
             Log.Error("Unable to set bloodstream DNA, solution entity could not be resolved");

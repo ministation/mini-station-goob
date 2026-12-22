@@ -2,6 +2,7 @@
 
 using Content.Goobstation.Shared.Xenobiology.Components;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
@@ -42,6 +43,7 @@ public sealed partial class XenobiologySystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IConfigurationManager _configuration = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedBloodstreamSystem _bloodstream = default!;
 
     public override void Initialize()
     {

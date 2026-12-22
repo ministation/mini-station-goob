@@ -26,6 +26,7 @@ using Content.Shared.EntityEffects.Effects.Solution;
 using Content.Shared.Fluids;
 using Content.Shared.Forensics.Components;
 using Content.Shared.HealthExaminable;
+using Content.Shared.Humanoid;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
@@ -33,6 +34,7 @@ using Content.Shared.Rejuvenate;
 using Content.Shared.StatusEffectNew;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -42,10 +44,12 @@ namespace Content.Shared.Body.Systems;
 public abstract partial class SharedBloodstreamSystem : EntitySystem
 {
     public static readonly EntProtoId Bloodloss = "StatusEffectBloodloss";
+    private static readonly ProtoId<ReagentPrototype> SlimeReagent = "Slime";
 
     [Dependency] protected readonly IPrototypeManager PrototypeManager = default!;
     [Dependency] protected readonly SharedSolutionContainerSystem SolutionContainer = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedPuddleSystem _puddle = default!;
@@ -61,7 +65,7 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<BloodstreamComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<BloodstreamComponent, MapInitEvent>(OnMapInit, after: new[] { typeof(SharedSolutionContainerSystem) });
         SubscribeLocalEvent<BloodstreamComponent, EntRemovedFromContainerMessage>(OnEntRemoved);
         SubscribeLocalEvent<BloodstreamComponent, ReactionAttemptEvent>(OnReactionAttempt);
         SubscribeLocalEvent<BloodstreamComponent, SolutionRelayEvent<ReactionAttemptEvent>>(OnReactionAttempt);
@@ -237,6 +241,7 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
     {
         ent.Comp.NextUpdate = _timing.CurTime + ent.Comp.AdjustedUpdateInterval;
         DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.NextUpdate));
+        SyncSlimeBloodColor(ent.Owner);
     }
 
     // prevent the infamous UdderSystem debug assert, see https://github.com/space-wizards/space-station-14/pull/35314
@@ -313,6 +318,8 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
 
         if (bloodloss.Empty)
             return;
+
+        SyncSlimeBloodColor(ent.Owner);
 
         // Does the calculation of how much bleed rate should be added/removed, then applies it
         var oldBleedAmount = ent.Comp.BleedAmountNotFromWounds; // Goobstation
@@ -593,6 +600,8 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
             return false;
         }
 
+        SyncSlimeBloodColor(ent.Owner);
+
         var leakedBlood = SolutionContainer.SplitSolution(ent.Comp.BloodSolution.Value, amount);
 
         if (!SolutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodTemporarySolutionName, ref ent.Comp.TemporarySolution, out var tempSolution))
@@ -674,6 +683,8 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp))
             return;
 
+        SyncSlimeBloodColor(ent.Owner);
+
         var tempSol = new Solution();
 
         if (SolutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution, out var bloodSolution))
@@ -718,6 +729,8 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
         {
             ent.Comp.BloodReferenceSolution = reagents.Clone();
             DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BloodReferenceSolution));
+            if (ent.Comp.BloodColor != null)
+                ApplyBloodColor(ent.Owner, ent.Comp);
             return;
         }
 
@@ -738,12 +751,115 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
         DirtyField(ent, ent.Comp, nameof(BloodstreamComponent.BloodReferenceSolution));
 
 
-        if (currentVolume == FixedPoint2.Zero)
+        if (currentVolume != FixedPoint2.Zero)
+        {
+            var solution = reagents.Clone(); // Goob, adjusted due to above fixes; this acts the same otherwise
+            solution.ScaleSolution(currentVolume / solution.Volume);
+            SolutionContainer.AddSolution(ent.Comp.BloodSolution.Value, solution);
+        }
+
+        if (ent.Comp.BloodColor != null)
+            ApplyBloodColor(ent.Owner, ent.Comp);
+    }
+
+    /// <summary>
+    /// Keeps a slime person's blood color in sync with their current skin color.
+    /// </summary>
+    public void SyncSlimeBloodColor(EntityUid uid)
+    {
+        if (!_net.IsServer
+            || !TryComp<BloodstreamComponent>(uid, out var bloodstream)
+            || !TryComp<HumanoidAppearanceComponent>(uid, out var humanoid)
+            || humanoid.Species.Id != "SlimePerson"
+            || !bloodstream.BloodReferenceSolution.ContainsPrototype(SlimeReagent))
+        {
+            return;
+        }
+
+        SetBloodColor(uid, humanoid.SkinColor);
+    }
+
+    /// <summary>
+    /// Sets the color override for this entity's blood reagents. Pass null to clear it.
+    /// </summary>
+    public void SetBloodColor(EntityUid uid, Color? color)
+    {
+        if (!TryComp<BloodstreamComponent>(uid, out var bloodstream))
             return;
 
-        var solution = reagents.Clone(); // Goob, adjusted due to above fixes; this acts the same otherwise
-        solution.ScaleSolution(currentVolume / solution.Volume);
-        SolutionContainer.AddSolution(ent.Comp.BloodSolution.Value, solution);
+        if (Nullable.Equals(bloodstream.BloodColor, color))
+            return;
+
+        bloodstream.BloodColor = color;
+        ApplyBloodColor(uid, bloodstream);
+    }
+
+    /// <summary>
+    /// Applies <see cref="BloodstreamComponent.BloodColor"/> as reagent data on the reference and existing blood solutions.
+    /// </summary>
+    protected void ApplyBloodColor(EntityUid uid, BloodstreamComponent bloodstream)
+    {
+        ApplyReagentColor(bloodstream.BloodReferenceSolution, bloodstream.BloodColor);
+
+        if (SolutionContainer.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var bloodSolution))
+            ApplyReagentColor(bloodSolution, bloodstream.BloodColor);
+
+        if (SolutionContainer.ResolveSolution(uid, bloodstream.BloodTemporarySolutionName, ref bloodstream.TemporarySolution, out var tempSolution))
+            ApplyReagentColor(tempSolution, bloodstream.BloodColor);
+    }
+
+    private static void ApplyReagentColor(Solution solution, Color? color)
+    {
+        var updated = new List<ReagentQuantity>(solution.Contents.Count);
+        var changed = false;
+
+        foreach (var (reagent, quantity) in solution.Contents)
+        {
+            var isSlime = reagent.Prototype == SlimeReagent;
+            var existingData = reagent.Data;
+            var hasColorData = existingData?.Any(data => data is ReagentColorData) == true;
+            if (!isSlime && !hasColorData)
+            {
+                AddOrMergeReagent(updated, reagent, quantity);
+                continue;
+            }
+
+            var data = new List<ReagentData>();
+            if (existingData != null)
+            {
+                foreach (var existing in existingData)
+                {
+                    if (existing is not ReagentColorData)
+                        data.Add(existing);
+                }
+            }
+
+            if (isSlime && color is { } reagentColor)
+                data.Add(new ReagentColorData { Color = reagentColor });
+
+            var newReagent = new ReagentId(reagent.Prototype, data);
+            if (newReagent != reagent)
+                changed = true;
+
+            AddOrMergeReagent(updated, newReagent, quantity);
+        }
+
+        if (changed)
+            solution.Contents = updated;
+    }
+
+    private static void AddOrMergeReagent(List<ReagentQuantity> contents, ReagentId reagent, FixedPoint2 quantity)
+    {
+        for (var i = 0; i < contents.Count; i++)
+        {
+            if (contents[i].Reagent != reagent)
+                continue;
+
+            contents[i] = new ReagentQuantity(reagent, contents[i].Quantity + quantity);
+            return;
+        }
+
+        contents.Add(new ReagentQuantity(reagent, quantity));
     }
 
     /// <summary>

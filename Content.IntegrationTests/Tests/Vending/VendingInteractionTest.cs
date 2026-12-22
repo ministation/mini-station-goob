@@ -250,12 +250,26 @@ public sealed class VendingInteractionTest : InteractionTest
                 Is.EqualTo(10), "ClothesMate clothing should follow the cargo restock crate price.");
             Assert.That(vendingSystem.GetVendPrice("ClothesMateInventory", "ClothingRandomSpawner"),
                 Is.EqualTo(10), "Clothing spawners should follow the pack price.");
-            Assert.That(vendingSystem.GetVendPrice("HappyHonkDispenserInventory", "FoodBurgerBigBite"),
-                Is.EqualTo(110), "Prepared meals should be priced above snacks.");
-            Assert.That(vendingSystem.GetVendPrice("ChemVendInventory", "Beaker"),
-                Is.EqualTo(120), "Chemistry supplies should follow the cargo crate price.");
+            Assert.That(vendingSystem.GetVendPrice("WinterDrobeInventory", "ClothingOuterWinterCoat"),
+                Is.EqualTo(10), "General winter clothing should stay paid.");
+            Assert.That(vendingSystem.GetVendPrice("AutoDrobeInventory", "ClothingUniformJumpsuitClown"),
+                Is.EqualTo(40), "Costume clothing should stay paid.");
+            Assert.That(vendingSystem.GetVendPrice("PrideDrobeInventory", "ClothingNeckScarfStripedAce"),
+                Is.EqualTo(30), "Pride clothing should stay paid.");
+            Assert.That(vendingSystem.GetVendPrice("MagiVendInventory", "ClothingHeadHatWizard"),
+                Is.EqualTo(60), "MagiVend costumes should stay paid.");
+            Assert.That(vendingSystem.GetVendPrice("HotfoodInventory", "FoodSnackAncientBurger"),
+                Is.EqualTo(80), "Prepared meals should be priced above snacks.");
+            Assert.That(vendingSystem.GetVendPrice("CigaretteMachineInventory", "CigPackGreen"),
+                Is.EqualTo(30), "Cigarettes should stay paid.");
             Assert.That(vendingSystem.GetVendPrice("RobustSoftdrinksInventory", "DrinkColaCan"),
                 Is.EqualTo(5), "Soft drinks should stay cheap.");
+            Assert.That(vendingSystem.GetVendPrice("HappyHonkDispenserInventory", "HappyHonk"),
+                Is.EqualTo(0), "Department service machines should be free.");
+            Assert.That(vendingSystem.GetVendPrice("ChemVendInventory", "Jug"),
+                Is.EqualTo(0), "Chemistry supplies should be free.");
+            Assert.That(vendingSystem.GetVendPrice("ChemDrobeInventory", "ClothingUniformJumpsuitChemistry"),
+                Is.EqualTo(0), "Department clothing should be free.");
             Assert.That(vendingSystem.GetVendPrice("AmmoVendInventory", "MagazineBoxCaselessRifle"),
                 Is.EqualTo(0), "Security gear should stay free.");
             Assert.That(vendingSystem.GetVendPrice("SecTechInventory", "SecurityWhistle"),
@@ -264,6 +278,173 @@ public sealed class VendingInteractionTest : InteractionTest
                 Is.EqualTo(0), "CentComm gear should stay free.");
             Assert.That(vendingSystem.GetVendPrice("PTechInventory", "Paper"),
                 Is.EqualTo(0), "Command service machine should stay free.");
+        });
+    }
+
+    [Test]
+    public async Task DepartmentVendingPacksAreFreeTest()
+    {
+        await SpawnTarget(VendingMachineProtoId);
+        var vendingSystem = SEntMan.System<VendingMachineSystem>();
+
+        var freePacks = new[]
+        {
+            // Department clothing
+            "AtmosDrobeInventory",
+            "BarDrobeInventory",
+            "CargoDrobeInventory",
+            "ChefDrobeInventory",
+            "ChemDrobeInventory",
+            "CuraDrobeInventory",
+            "DetDrobeInventory",
+            "EngiDrobeInventory",
+            "GeneDrobeInventory",
+            "HyDrobeInventory",
+            "JaniDrobeInventory",
+            "LawDrobeInventory",
+            "MediDrobeInventory",
+            "MiningDrobeInventory",
+            "RoboDrobeInventory",
+            "SciDrobeInventory",
+            "SecDrobeInventory",
+            "SyndieDrobeInventory",
+            "ViroDrobeInventory",
+
+            // Command and corporate roles
+            "CaptainDrobeInventory",
+            "CentDrobeInventory",
+            "PTechInventory",
+            "PTechTypanInventory",
+
+            // Typan department clothing
+            "AtmosDrobeTypanInventory",
+            "CargoDrobeTypanInventory",
+            "ChefDrobeTypanInventory",
+            "ClothesMateTypanInventory",
+            "EngiDrobeTypanInventory",
+            "HyDrobeTypanInventory",
+            "MediDrobeTypanInventory",
+            "SciDrobeTypanInventory",
+            "SecDrobeTypanInventory",
+            "SyndieDrobeTypanInventory",
+
+            // Security and special-role gear
+            "AmmoVendInventory",
+            "SecTechInventory",
+            "CigaretteMachineInventoryDeluxe",
+
+            // Chemistry, medical and hydroponics supplies
+            "ChemVendInventory",
+            "ChemVendInventorySyndicate",
+            "NanoMedInventory",
+            "NanoMedPlusInventory",
+            "NanoMedCivilianInventory",
+            "NanoMedCivilianWallInventory",
+            "MegaSeedServitorInventory",
+            "NutriMaxInventory",
+
+            // Tools, engineering, science and salvage
+            "EngiVendInventory",
+            "YouToolInventory",
+            "TankDispenserEVAInventory",
+            "TankDispenserEngineeringInventory",
+            "RoboticsInventory",
+            "SalvageVendorInventory",
+            "SalvageEquipmentInventory",
+
+            // Service equipment
+            "PietyVendInventory",
+            "DinnerwareInventory",
+            "ChefvendInventory",
+            "BoozeOMatInventory",
+            "HappyHonkDispenserInventory",
+        };
+
+        var paidPacks = new[]
+        {
+            "ClothesMateInventory",
+            "WinterDrobeInventory",
+            "PrideDrobeInventory",
+            "AutoDrobeInventory",
+            "MagiVendInventory",
+            "RobustSoftdrinksInventory",
+            "BodaInventory",
+            "PwrGameInventory",
+            "ShamblersJuiceInventory",
+            "StarkistInventory",
+            "SpaceUpInventory",
+            "SodaInventory",
+            "DrGibbInventory",
+            "SmiteInventory",
+            "HotDrinksMachineInventory",
+            "CondimentInventory",
+            "SweetToofInventory",
+            "ChangInventory",
+            "DiscountDansInventory",
+            "SolsnackInventory",
+            "GetmoreChocolateCorpInventory",
+            "SustenanceInventory",
+            "WeebVendInventory",
+            "FitnessVendInventory",
+            "DonutInventory",
+            "HotfoodInventory",
+            "GoodCleanFunInventory",
+            "CigaretteMachineInventory",
+            "VendomatInventory",
+        };
+
+        Assert.Multiple(() =>
+        {
+            foreach (var pack in freePacks)
+            {
+                Assert.That(vendingSystem.GetVendPrice(pack, VendedItemProtoId), Is.EqualTo(0),
+                    $"{pack} carries department gear or work supplies and should be free.");
+            }
+
+            foreach (var pack in paidPacks)
+            {
+                Assert.That(vendingSystem.GetVendPrice(pack, VendedItemProtoId), Is.GreaterThan(0),
+                    $"{pack} is a consumer pack and should stay paid.");
+            }
+        });
+    }
+
+    [Test]
+    public async Task DepartmentMachineClientPricesTest()
+    {
+        await SpawnTarget("VendingMachineChemicals");
+        var chemVendor = SEntMan.GetEntity(Target.Value);
+        var chemState = (VendingMachineComponentState?) SEntMan.GetComponentState(
+            SEntMan.EventBus, SEntMan.GetComponent<VendingMachineComponent>(chemVendor), null, GameTick.Zero);
+
+        Assert.That(chemState, Is.Not.Null, "ChemVend state should be available.");
+        var chemInventory = chemState!.Inventory;
+        Assert.That(chemInventory, Is.Not.Empty, "ChemVend should have stock.");
+        Assert.Multiple(() =>
+        {
+            foreach (var (itemId, entry) in chemInventory)
+            {
+                Assert.That(entry.Price, Is.EqualTo(0),
+                    $"Department ChemVend item {itemId} should be free in the client state.");
+            }
+        });
+
+        await Delete(Target.Value);
+        await SpawnTarget("VendingMachineSnack");
+        var snackVendor = SEntMan.GetEntity(Target.Value);
+        var snackState = (VendingMachineComponentState?) SEntMan.GetComponentState(
+            SEntMan.EventBus, SEntMan.GetComponent<VendingMachineComponent>(snackVendor), null, GameTick.Zero);
+
+        Assert.That(snackState, Is.Not.Null, "Snack machine state should be available.");
+        var snackInventory = snackState!.Inventory;
+        Assert.That(snackInventory, Is.Not.Empty, "Snack machine should have stock.");
+        Assert.Multiple(() =>
+        {
+            foreach (var (itemId, entry) in snackInventory)
+            {
+                Assert.That(entry.Price, Is.EqualTo(45),
+                    $"Consumer item {itemId} should keep its retail price in the client state.");
+            }
         });
     }
 

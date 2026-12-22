@@ -59,6 +59,12 @@
     damping: 4
     inertia: 6
     drag: 0.3
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Slime
+        Quantity: 150
+    bloodColor: "#87F798"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime.rsi
@@ -230,6 +236,12 @@
     damping: 4
     inertia: 6
     drag: 0.3
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Slime
+        Quantity: 150
+    bloodColor: "#87F798"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime.rsi
@@ -262,6 +274,8 @@
   id: DonorPetSlimeBlue
   name: donor pet slime blue
   components:
+  - type: Bloodstream
+    bloodColor: "#87C1F7"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_blue.rsi
@@ -274,6 +288,8 @@
   id: DonorPetSlimeYellow
   name: donor pet slime yellow
   components:
+  - type: Bloodstream
+    bloodColor: "#F7E587"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_yellow.rsi
@@ -286,6 +302,8 @@
   id: DonorPetSlimeRed
   name: donor pet slime red
   components:
+  - type: Bloodstream
+    bloodColor: "#F78A87"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_red.rsi
@@ -298,6 +316,8 @@
   id: DonorPetSlimePurple
   name: donor pet slime purple
   components:
+  - type: Bloodstream
+    bloodColor: "#C787F7"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_purple.rsi
@@ -310,6 +330,8 @@
   id: DonorPetSlimeOrange
   name: donor pet slime orange
   components:
+  - type: Bloodstream
+    bloodColor: "#F7C087"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_orange.rsi
@@ -322,6 +344,8 @@
   id: DonorPetSlimePink
   name: donor pet slime pink
   components:
+  - type: Bloodstream
+    bloodColor: "#F787B3"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_pink.rsi
@@ -334,6 +358,8 @@
   id: DonorPetSlimeCyan
   name: donor pet slime cyan
   components:
+  - type: Bloodstream
+    bloodColor: "#87EFF7"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_cyan.rsi
@@ -346,6 +372,8 @@
   id: DonorPetSlimeTeal
   name: donor pet slime teal
   components:
+  - type: Bloodstream
+    bloodColor: "#87F7DD"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_teal.rsi
@@ -358,6 +386,8 @@
   id: DonorPetSlimeGrey
   name: donor pet slime grey
   components:
+  - type: Bloodstream
+    bloodColor: "#BAC9DC"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_grey.rsi
@@ -370,6 +400,8 @@
   id: DonorPetSlimeBlack
   name: donor pet slime black
   components:
+  - type: Bloodstream
+    bloodColor: "#353260"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_black.rsi
@@ -382,6 +414,8 @@
   id: DonorPetSlimeCosmic
   name: donor pet slime cosmic
   components:
+  - type: Bloodstream
+    bloodColor: "#B6C5FF"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_cosmic.rsi
@@ -394,6 +428,8 @@
   id: DonorPetSlimeGold
   name: donor pet slime gold
   components:
+  - type: Bloodstream
+    bloodColor: "#FFC93C"
   - type: Sprite
     drawdepth: Mobs
     sprite: _Mini/DonorPets/slime_gold.rsi
