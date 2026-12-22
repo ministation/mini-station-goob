@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/16/2026 20:43:33
-  entityCount: 6324
+  entityCount: 6325
 maps: []
 grids:
 - 1
@@ -41814,6 +41814,13 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 10.5,-8.5
+- proto: SpawnPointAdventurerGuildMaster
+  entities:
+  - uid: 6337
+    components:
+    - type: Transform
+      parent: 1
+      pos: -16.5,2.5
 - proto: SpawnPointPassenger
   entities:
   - uid: 6319

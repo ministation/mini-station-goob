@@ -99,3 +99,15 @@
     - state: green
     - state: rancher
       sprite: _Mini/Markers/ranching.rsi
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointAdventurerGuildMaster
+  name: guild master spawn point
+  components:
+  - type: SpawnPoint
+    job_id: AdventurerGuildMaster
+  - type: Sprite
+    layers:
+    - state: green
+    - state: passenger
