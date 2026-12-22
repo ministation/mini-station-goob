@@ -7,8 +7,10 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._NF.Shipyard.BUI;
 
 [NetSerializable, Serializable]
-public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
+public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceMessage
 {
+    public readonly HashSet<string> Stored = new();
+    public readonly HashSet<string> Deployed = new();
     public readonly int Balance;
     public readonly bool AccessGranted;
     public readonly List<ProtoId<VesselPrototype>> Vessels;

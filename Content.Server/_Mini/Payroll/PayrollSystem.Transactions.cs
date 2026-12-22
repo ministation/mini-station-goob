@@ -286,6 +286,18 @@ public sealed partial class PayrollSystem
         return false;
     }
 
+    internal bool CanUseShipyard(EntityUid actor, EntityUid console, out Guid owner)
+    {
+        owner = default;
+        if (!TryComp<ActorComponent>(actor, out var player))
+            return false;
+
+        var session = player.PlayerSession;
+        owner = session.UserId.UserId;
+        return Controls(session, actor) && !BankIsTaipan(actor, session.UserId) &&
+               _blocker.CanInteract(actor, console) && _interaction.InRangeUnobstructed(actor, console);
+    }
+
     public async void TryPurchase(EntityUid actor, int credits, Func<bool> deliver)
     {
         if (credits <= 0 || !TryComp<ActorComponent>(actor, out var component))
@@ -300,7 +312,7 @@ public sealed partial class PayrollSystem
         }
         catch (Exception ex)
         {
-            Log.Error($"Vending purchase failed for {session.UserId}: {ex}");
+            Log.Error($"Credit purchase failed for {session.UserId}: {ex}");
             if (session.AttachedEntity == actor)
                 _popup.PopupEntity(Loc.GetString("payroll-unavailable"), actor, actor);
         }

@@ -15,7 +15,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
-    public event Action<ProtoId<VesselPrototype>>? OnPurchase;
+    public event Action<ProtoId<VesselPrototype>, bool>? OnPurchase;
 
     public ShipyardConsoleMenu()
     {
@@ -48,8 +48,10 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             if (!_proto.TryIndex(vesselId, out var vessel))
                 continue;
 
-            var row = new VesselRow(vessel, state.Balance >= vessel.Price, state.AccessGranted);
-            row.OnPurchase += id => OnPurchase?.Invoke(id);
+            var recall = state.Stored.Contains(vessel.ID);
+            var row = new VesselRow(vessel, recall || state.Balance >= vessel.Price, state.AccessGranted,
+                recall, state.Deployed.Contains(vessel.ID));
+            row.OnPurchase += id => OnPurchase?.Invoke(id, recall);
             Vessels.AddChild(row);
         }
     }

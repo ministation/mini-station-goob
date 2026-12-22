@@ -13,7 +13,7 @@ public sealed partial class VesselRow : PanelContainer
 {
     public event Action<ProtoId<VesselPrototype>>? OnPurchase;
 
-    public VesselRow(VesselPrototype vessel, bool canAfford, bool accessGranted)
+    public VesselRow(VesselPrototype vessel, bool canAfford, bool accessGranted, bool recall, bool deployed)
     {
         RobustXamlLoader.Load(this);
 
@@ -22,10 +22,16 @@ public sealed partial class VesselRow : PanelContainer
         CategoryLabel.Text = Loc.GetString($"shipyard-console-category-{vessel.Category}");
         PriceLabel.Text = Loc.GetString("shipyard-console-price-amount", ("amount", vessel.Price));
 
-        PurchaseButton.Disabled = !canAfford || !accessGranted;
+        if (recall || deployed)
+        {
+            PriceLabel.Text = Loc.GetString("shipyard-console-owned");
+            PurchaseButton.Text = Loc.GetString(deployed ? "shipyard-console-deployed" : "shipyard-console-recall");
+        }
+
+        PurchaseButton.Disabled = deployed || !canAfford || !accessGranted;
         if (!accessGranted)
             PurchaseButton.ToolTip = Loc.GetString("shipyard-console-no-access");
-        else if (!canAfford)
+        else if (!deployed && !canAfford)
             PurchaseButton.ToolTip = Loc.GetString("shipyard-console-purchase-unavailable");
 
         PurchaseButton.OnPressed += _ => OnPurchase?.Invoke(vessel.ID);

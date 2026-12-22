@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using Content.Server.Database;
+using Content.Server.GameTicking;
+using Content.Server._Mini.Payroll;
+using Content.Server._NF.Shipyard.Systems;
+using Content.Shared.GameTicking;
 using System.Numerics;
 using Content.Server.Cargo.Systems;
 using Content.Server.Shuttles.Components;
@@ -190,22 +195,34 @@ public sealed class ShipyardPurchaseTest
         {
             var mapSystem = entMan.System<SharedMapSystem>();
 
-            int Balance() => cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount);
-            void SetBalance(int amount) => cargo.TrySetBankAccount((station, bank), bank.PrimaryAccount, amount);
+            var yard = server.System<ShipyardSystem>();
+            var buyer = Guid.NewGuid();
+            var credits = 5000;
+            int Balance() => credits;
+            void Pay(int priceToPay, Func<bool> deliver)
+            {
+                if (credits < priceToPay)
+                    return;
+                credits -= priceToPay;
+                if (!deliver())
+                    credits += priceToPay;
+            }
+            void SetBalance(int amount) => credits = amount;
             int GridCount() => mapSystem.GetAllGrids(map.MapId).Count();
             void Purchase(string vesselId)
             {
                 var msg = new ShipyardConsolePurchaseMessage(vesselId) { Actor = actor };
-                entMan.EventBus.RaiseLocalEvent(console, msg);
+                yard.Order((console, entMan.GetComponent<ShipyardConsoleComponent>(console)), actor, buyer,
+                    msg, () => true, Pay);
             }
 
             var gridsBefore = GridCount();
             Assert.That(Balance(), Is.EqualTo(5000));
 
-            // Successful purchase: debits the primary station account and docks a shuttle.
+            // Successful purchase: debits the buyer and docks a shuttle.
             Purchase("TestShipyardVessel");
 
-            Assert.That(Balance(), Is.EqualTo(4000), "Purchase must debit the station primary account");
+            Assert.That(Balance(), Is.EqualTo(4000), "Purchase must debit the buyer");
             Assert.That(GridCount(), Is.EqualTo(gridsBefore + 1), "Purchase must spawn one shuttle grid");
 
             var shuttleGrid = mapSystem.GetAllGrids(map.MapId)
@@ -226,6 +243,7 @@ public sealed class ShipyardPurchaseTest
 
             // Insufficient funds must not charge or spawn anything.
             consoleComp.NextPurchaseTime = TimeSpan.Zero;
+            buyer = Guid.NewGuid();
             SetBalance(500);
             Purchase("TestShipyardVessel");
             Assert.That(Balance(), Is.EqualTo(500), "Insufficient funds must not change the balance");
@@ -300,11 +318,23 @@ public sealed class ShipyardPurchaseTest
 
         await server.WaitAssertion(() =>
         {
-            int Balance() => cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount);
+            var yard = server.System<ShipyardSystem>();
+            var buyer = Guid.NewGuid();
+            var credits = 5000;
+            int Balance() => credits;
+            void Pay(int priceToPay, Func<bool> deliver)
+            {
+                if (credits < priceToPay)
+                    return;
+                credits -= priceToPay;
+                if (!deliver())
+                    credits += priceToPay;
+            }
             void Purchase(EntityUid console, string vesselId)
             {
                 var msg = new ShipyardConsolePurchaseMessage(vesselId) { Actor = actor };
-                entMan.EventBus.RaiseLocalEvent(console, msg);
+                yard.Order((console, entMan.GetComponent<ShipyardConsoleComponent>(console)), actor, buyer,
+                    msg, () => true, Pay);
             }
 
             var stationData = entMan.GetComponent<StationDataComponent>(station);
@@ -324,6 +354,7 @@ public sealed class ShipyardPurchaseTest
             // and docks the shuttle to the outpost grid the console stands on.
             Purchase(consoleExpedition, "TestShipyardExpeditionVessel");
             Assert.That(Balance(), Is.EqualTo(3000));
+            Assert.That(cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount), Is.EqualTo(5000));
             Assert.That(mapSystem.GetAllGrids(outpostMapId).Count(), Is.EqualTo(2),
                 "Expedition purchase must add one shuttle grid to the outpost map");
 
@@ -346,6 +377,74 @@ public sealed class ShipyardPurchaseTest
             mapSystem.DeleteMap(outpostMapId);
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task PublicShipyardDebitsPersonalWallet()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+            DummyTicker = false,
+            InLobby = true,
+        });
+
+        var server = pair.Server;
+        var ticker = server.System<GameTicker>();
+        await server.WaitPost(() =>
+        {
+            ticker.SetGamePreset("Sandbox");
+            ticker.ClearGameRules();
+            ticker.ToggleReadyAll(true);
+            ticker.StartRound(force: true);
+        });
+
+        await PoolManager.WaitUntil(server,
+            () => ticker.RunLevel == GameRunLevel.InRound && pair.Player?.AttachedEntity != null,
+            maxTicks: 600);
+
+        var session = pair.Player!;
+        Assert.That(session.AttachedEntity, Is.Not.Null, "The round-start player must control a mob.");
+        var mob = session.AttachedEntity!.Value;
+
+        var db = server.ResolveDependency<IServerDbManager>();
+        var user = session.UserId.UserId;
+        var initial = await db.ChangePayrollBalance(user, false, 0);
+        Assert.That(initial?.Credits, Is.EqualTo(4000));
+        var entities = server.ResolveDependency<IEntityManager>();
+        var maps = server.System<SharedMapSystem>();
+        var stations = server.System<StationSystem>();
+        var cargo = server.System<CargoSystem>();
+        EntityUid station = default;
+        StationBankAccountComponent bank = default!;
+        var map = await pair.CreateTestMap();
+        var mapId = map.MapId;
+        var grids = 0;
+        await server.WaitAssertion(() =>
+        {
+            station = entities.SpawnEntity(null, new MapCoordinates(Vector2.Zero, mapId));
+            entities.EnsureComponent<StationDataComponent>(station);
+            bank = entities.EnsureComponent<StationBankAccountComponent>(station);
+            stations.AddGridToStation(station, map.Grid.Owner);
+            cargo.TrySetBankAccount((station, bank), bank.PrimaryAccount, 5000);
+            var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
+            server.System<SharedTransformSystem>().SetCoordinates(mob, coords);
+            var console = entities.SpawnEntity("ComputerShipyardPublic", coords);
+            Assert.That(server.System<PayrollSystem>().CanUseShipyard(mob, console, out var owner), Is.True);
+            Assert.That(owner, Is.EqualTo(user));
+            grids = maps.GetAllGrids(mapId).Count();
+            var msg = new ShipyardConsolePurchaseMessage("TestShipyardVessel") { Actor = mob };
+            entities.EventBus.RaiseLocalEvent(console, msg);
+        });
+
+        await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() > grids, maxTicks: 600);
+        var after = await db.ChangePayrollBalance(user, false, 0);
+        Assert.That(after?.Credits, Is.EqualTo(3000));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount), Is.EqualTo(5000));
+        });
         await pair.CleanReturnAsync();
     }
 }

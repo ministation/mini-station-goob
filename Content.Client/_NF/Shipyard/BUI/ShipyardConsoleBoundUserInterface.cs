@@ -22,12 +22,12 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
         base.Open();
 
         _menu = this.CreateWindow<ShipyardConsoleMenu>();
-        _menu.OnPurchase += vessel => SendMessage(new ShipyardConsolePurchaseMessage(vessel));
+        _menu.OnPurchase += (vessel, recall) => SendMessage(new ShipyardConsolePurchaseMessage(vessel, recall));
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    protected override void ReceiveMessage(BoundUserInterfaceMessage state)
     {
-        base.UpdateState(state);
+        base.ReceiveMessage(state);
 
         if (state is ShipyardConsoleInterfaceState shipyardState)
             _menu?.UpdateState(shipyardState);
