@@ -230,7 +230,8 @@ public sealed partial class PayrollSystem : EntitySystem
         _lastSample = now;
         foreach (var (user, employee) in _crew)
         {
-            if (!employee.Dismissed && _players.TryGetSessionById(user, out var session) &&
+            if ((employee.Taipan || employee.HourlyRate > 0) && !employee.Dismissed &&
+                _players.TryGetSessionById(user, out var session) &&
                 Controls(session, employee.Mob) && !_afk.IsAfk(session))
                 employee.Worked += elapsed;
         }

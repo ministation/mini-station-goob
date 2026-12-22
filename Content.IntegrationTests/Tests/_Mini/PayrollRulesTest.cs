@@ -46,7 +46,7 @@ public sealed class PayrollRulesTest
             Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(1600));
             Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(1500));
             Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(1300));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(1200));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.Zero);
             Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(5000));
             Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(4000));
             Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(4600));
@@ -136,9 +136,11 @@ public sealed class PayrollRulesTest
             Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.InRange(1, PayrollExchange.MaxCredits));
             Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.InRange(1, PayrollExchange.MaxTelecrystals));
 
-            // Station jobs have a credit rate; Taipan jobs are paid in TC and have no credit rate.
+            // Pay multipliers cannot turn a passenger into a salaried employee.
+            Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromHours(2), false,
+                PayrollJobGrades.GetHourlyRate("Passenger"), 150, 100), Is.Zero);
             Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(1500));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.EqualTo(1200));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.Zero);
             foreach (var job in new[] { "TypanCommander", "TypanTechnician" })
             {
                 Assert.That(PayrollExchange.IsTypanJob(job), Is.True, job);
@@ -147,9 +149,9 @@ public sealed class PayrollRulesTest
 
             // The bank state contract carries the job icon and base rate for management windows.
             var employee = new PayrollEmployee(7, "Alexandra Longsurname", "CargoTechnician", 125, false,
-                "JobIconCargoTechnician", 350);
+                "JobIconCargoTechnician", 1500);
             Assert.That(employee.JobIcon, Is.EqualTo("JobIconCargoTechnician"));
-            Assert.That(employee.HourlyRate, Is.EqualTo(350));
+            Assert.That(employee.HourlyRate, Is.EqualTo(1500));
         });
     }
 }

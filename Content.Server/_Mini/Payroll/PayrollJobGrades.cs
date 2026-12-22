@@ -3,8 +3,8 @@
 namespace Content.Server._Mini.Payroll;
 
 /// <summary>
-/// Hourly credits. The entry shuttle costs ten hours of passenger pay
-/// after the one-time starting grant. Taipan keeps its separate TC scale.
+/// Hourly credits. Passengers keep bank access without wages.
+/// Taipan keeps its separate TC scale.
 /// </summary>
 public static class PayrollJobGrades
 {
@@ -74,7 +74,7 @@ public static class PayrollJobGrades
         ["RadioHost"] = 1400,
         ["ServiceWorker"] = 1300,
         ["PartyMaker"] = 1300,
-        ["Passenger"] = 1200,
+        ["Passenger"] = 0,
         ["Visitor"] = 1100,
 
         // Legal
