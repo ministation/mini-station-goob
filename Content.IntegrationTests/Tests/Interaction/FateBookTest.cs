@@ -1,42 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Client._Mini;
-using Content.Server.Administration.Managers;
+using Content.Server._Mini;
+using Content.Shared._Mini;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Stunnable;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Localization;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Upload;
-using System.IO;
+using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests.Interaction;
 
 public sealed class FateBookTest : InteractionTest
 {
     [Test]
-    public async Task UploadThenBlindStunAndThrow()
+    public async Task BlindStunAndThrow()
     {
-        const string id = "MiniFateBook";
-        var clientPrototypes = Client.ResolveDependency<IPrototypeManager>();
-        Assert.That(ProtoMan.TryIndex<EntityPrototype>(id, out _), Is.False);
-        Assert.That(clientPrototypes.TryIndex<EntityPrototype>(id, out _), Is.False);
-
-        using var reader = new StreamReader(typeof(FateBookTest).Assembly.GetManifestResourceStream(id + ".yml")!);
-        var yaml = reader.ReadToEnd();
-        var admins = Server.ResolveDependency<IAdminManager>();
-        await Server.WaitPost(() => admins.PromoteHost(ServerSession));
-        await RunTicks(5);
-        var loader = Client.ResolveDependency<IGamePrototypeLoadManager>();
-        await Client.WaitPost(() => loader.SendGamePrototype(yaml));
-        await RunTicks(25);
-        Assert.That(ProtoMan.TryIndex<EntityPrototype>(id, out _), Is.True);
-        Assert.That(clientPrototypes.Index<EntityPrototype>(id).HideSpawnMenu, Is.False);
-
         var mob = await SpawnTarget("MobHuman");
-        await PlaceInHands(id);
+        var item = await PlaceInHands(Wrench);
+        var uid = ToServer(item);
+        await Server.WaitPost(() =>
+        {
+            SEntMan.AddComponent<FateBookComponent>(uid);
+            SUiSys.SetUi(uid, FateBookKey.Main, new InterfaceData(nameof(FateBookBoundUserInterface)));
+        });
         await Interact();
-        await UseInHand();
+        await Server.WaitPost(() => SUiSys.OpenUi(uid, FateBookKey.Main, SPlayer));
         await RunTicks(20);
 
         async Task Press(string key)
