@@ -5,6 +5,8 @@ using System.Numerics;
 using Content.Shared._Mini.TypanWar;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
+using Robust.Shared.Audio;
+using Robust.Shared.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
@@ -23,6 +25,94 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
     [Dependency] private readonly IResourceCache _resources = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
+    [Dependency] private readonly Robust.Client.Audio.AudioSystem _audio = default!;
+    [Dependency] private readonly IEyeManager _eyes = default!;
+
+    private readonly Dictionary<NetEntity, (SectorDeflectorHitEvent Field, float Expiry)> _fields = new();
+    private readonly List<NetEntity> _expired = new();
+    private readonly SoundPathSpecifier _ambient = new("/Audio/_Orion/Machines/Energy/energyshield_ambient.ogg");
+    private readonly SoundPathSpecifier _parry = new("/Audio/_Orion/Machines/Energy/energyshield_parry.ogg");
+    private EntityUid? _hum;
+    private float _clock;
+    private float _buzzUntil;
+    private MapId _buzzMap;
+    private float _buzzGain;
+
+    private static float Proximity(float distance)
+    {
+        var t = Math.Clamp(1f - distance / 12f, 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
+
+    private Vector2 WorldCenter(SectorDeflectorHitEvent field)
+    {
+        if (EntityManager.TryGetEntity(field.Grid, out var grid) &&
+            TryComp<TransformComponent>(grid, out var xform) && xform.MapID == field.Map)
+            return Vector2.Transform(field.Center, _transform.GetWorldMatrix(xform));
+
+        return field.WorldCenter;
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+        _clock += frameTime;
+        var eye = _eyes.CurrentEye.Position;
+        var volume = 0f;
+        _expired.Clear();
+        foreach (var (grid, entry) in _fields)
+        {
+            if (_clock >= entry.Expiry)
+            {
+                _expired.Add(grid);
+                continue;
+            }
+
+            var field = entry.Field;
+            if (eye.MapId != field.Map)
+                continue;
+
+            var distance = MathF.Abs(Vector2.Distance(eye.Position, WorldCenter(field)) - field.Radius);
+            volume = MathF.Max(volume, Proximity(distance));
+        }
+
+        foreach (var grid in _expired)
+            _fields.Remove(grid);
+
+        var buzz = eye.MapId == _buzzMap
+            ? _buzzGain * Math.Clamp((_buzzUntil - _clock) / 0.7f, 0f, 1f)
+            : 0f;
+        if (volume <= 0f && buzz <= 0f)
+        {
+            if (_hum != null)
+                _hum = _audio.Stop(_hum);
+            return;
+        }
+
+        _hum ??= _audio.PlayGlobal(_ambient, Filter.Local(), true,
+            AudioParams.Default.WithLoop(true).WithVolume(-24f))?.Entity;
+        if (TryComp<Robust.Shared.Audio.Components.AudioComponent>(_hum, out var audio))
+            _audio.SetGain(_hum, volume * 0.22f + buzz, audio);
+    }
+
+    private void PlayImpact(SectorDeflectorHitEvent hit)
+    {
+        var eye = _eyes.CurrentEye.Position;
+        if (!hit.Shuttle || hit.Map != eye.MapId || _clock < _buzzUntil)
+            return;
+
+        var contact = hit.WorldCenter + new Vector2(MathF.Cos(hit.WorldAngle), MathF.Sin(hit.WorldAngle)) * hit.Radius;
+        var distance = Vector2.Distance(eye.Position, contact);
+        if (distance >= 32f)
+            return;
+
+        _buzzUntil = _clock + 0.7f;
+        _buzzMap = hit.Map;
+        _buzzGain = 0.75f * (1f - distance / 32f);
+        _audio.PlayGlobal(_parry, Filter.Local(), true,
+            AudioParams.Default.WithPitchScale(0.78f).WithVolume(3f - distance));
+    }
+
     public override void Initialize()
     {
         base.Initialize();
@@ -35,21 +125,31 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
         }
 
         var overlay = new SectorDeflectorOverlay(
+            this,
             EntityManager,
             _transform,
             _prototypes.Index<ShaderPrototype>("unshaded").Instance(),
             state);
         _overlays.AddOverlay(overlay);
-        SubscribeNetworkEvent<SectorDeflectorHitEvent>(overlay.AddHit);
+        SubscribeNetworkEvent<SectorDeflectorFieldEvent>(ev =>
+            _fields[ev.Field.Grid] = (ev.Field, _clock + 1.1f));
+        SubscribeNetworkEvent<SectorDeflectorHitEvent>(hit =>
+        {
+            overlay.AddHit(hit);
+            PlayImpact(hit);
+        });
     }
 
     public override void Shutdown()
     {
         _overlays.RemoveOverlay<SectorDeflectorOverlay>();
+        _hum = _audio.Stop(_hum);
+        _fields.Clear();
         base.Shutdown();
     }
 
     private sealed class SectorDeflectorOverlay(
+        SectorDeflectorOverlaySystem system,
         IEntityManager entities,
         SharedTransformSystem transform,
         ShaderInstance shader,
@@ -71,7 +171,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             {
                 var (hit, age) = _hits[i];
                 age += args.DeltaSeconds;
-                if (age >= Lifetime)
+                if (age >= (hit.Shuttle ? 1.15f : Lifetime))
                     _hits.RemoveAt(i);
                 else
                     _hits[i] = (hit, age);
@@ -80,22 +180,83 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
 
         protected override void Draw(in OverlayDrawArgs args)
         {
-            if (_hits.Count == 0)
+            if (_hits.Count == 0 && system._fields.Count == 0)
                 return;
 
             var handle = args.WorldHandle;
             handle.UseShader(shader);
-            foreach (var (hit, age) in _hits)
+            handle.SetTransform(Matrix3x2.Identity);
+            var eye = system._eyes.CurrentEye.Position;
+            foreach (var (field, _) in system._fields.Values)
             {
-                if (!entities.TryGetEntity(hit.Grid, out var grid) ||
-                    !entities.TryGetComponent<TransformComponent>(grid, out var xform) || xform.MapID != args.MapId)
+                if (field.Map != args.MapId || eye.MapId != field.Map)
                     continue;
 
-                handle.SetTransform(transform.GetWorldMatrix(xform));
+                var center = system.WorldCenter(field);
+                var delta = eye.Position - center;
+                var opacity = Proximity(MathF.Abs(delta.Length() - field.Radius));
+                if (opacity > 0f)
+                    DrawRim(handle, field, center, MathF.Atan2(delta.Y, delta.X), opacity, -1f);
+            }
+
+            foreach (var (hit, age) in _hits)
+            {
+                if (hit.Map != args.MapId)
+                    continue;
+
+                var matrix = Matrix3x2.CreateTranslation(-hit.Center)
+                    * Matrix3x2.CreateRotation(hit.WorldAngle - hit.Angle)
+                    * Matrix3x2.CreateTranslation(hit.WorldCenter);
+                if (entities.TryGetEntity(hit.Grid, out var grid) &&
+                    entities.TryGetComponent<TransformComponent>(grid, out var xform) && xform.MapID == args.MapId)
+                    matrix = transform.GetWorldMatrix(xform);
+
+                handle.SetTransform(matrix);
                 DrawShieldPiece(handle, hit, age);
+                if (hit.Shuttle)
+                    DrawRim(handle, hit, hit.Center, hit.Angle, 1f, age / 1.15f);
             }
             handle.SetTransform(Matrix3x2.Identity);
             handle.UseShader(null);
+        }
+
+        private void DrawRim(DrawingHandleWorld handle, SectorDeflectorHitEvent field,
+            Vector2 center, float angle, float opacity, float progress)
+        {
+            var impact = progress >= 0f;
+            var tint = field.Typan ? new Color(1f, 0.23f, 0.19f)
+                : field.Outpost ? new Color(0.3f, 1f, 0.55f) : new Color(0.3f, 0.8f, 1f);
+            var extent = MathF.Min(MathF.PI, 24f / field.Radius);
+            var previous = Vector2.Zero;
+            for (var i = 0; i <= Segments; i++)
+            {
+                var t = 2f * i / Segments - 1f;
+                var theta = angle + extent * t;
+                var normal = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
+                if (i > 0)
+                {
+                    var wave = MathF.Abs(MathF.Abs(t) - progress);
+                    var intensity = impact
+                        ? (1f - progress) * MathF.Max(0f, 1f - wave * 7f)
+                        : 0.48f + 0.08f * MathF.Sin(6f * theta + system._clock * 2f);
+                    var alpha = opacity * intensity * (1f - t * t);
+                    if (alpha > 0.001f)
+                    {
+                        // Closely spaced contours at the limb, wider and dimmer toward the interior.
+                        for (var j = 0; j < 9; j++)
+                        {
+                            var radius = field.Radius - j * j * 0.035f;
+                            var color = tint.WithAlpha(alpha * (1f - j / 9f));
+                            handle.DrawLine(center + previous * radius, center + normal * radius, color);
+                        }
+                        if (impact)
+                            handle.DrawLine(center + previous * field.Radius, center + normal * field.Radius,
+                                Color.White.WithAlpha(alpha));
+                    }
+                }
+
+                previous = normal;
+            }
         }
 
         private void DrawShieldPiece(DrawingHandleWorld handle, SectorDeflectorHitEvent hit, float age)
@@ -114,7 +275,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             var uvBottom = (height - sub.Bottom) / height;
             var uvTop = (height - sub.Top) / height;
 
-            var progress = age / Lifetime;
+            var progress = age / (hit.Shuttle ? 1.15f : Lifetime);
             var fade = 1f - progress;
             // A giant curved piece of the Turtle dome sprite along the hit edge of the shield circle.
             var scale = MathF.Max(0.01f, hit.ArcScale);
