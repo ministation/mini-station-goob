@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Globalization;
 using System.IO;
 using System.Numerics;
 using Content.Server.Atmos.Components;
@@ -9,6 +10,7 @@ using Content.Server.Popups;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
+using Content.Server._Mini.AntagTokens;
 using Content.Server._Mini.Payroll;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
@@ -34,6 +36,7 @@ using Robust.Shared.Log;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Map.Events;
 using Robust.Shared.Map;
+using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Markdown.Mapping;
@@ -54,6 +57,7 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
     [Dependency] private readonly PayrollSystem _payroll = default!;
+    [Dependency] private readonly AntagTokenSystem _donors = default!;
     [Dependency] private readonly IServerDbManager _db = default!;
 
     [Dependency] private readonly DamageableSystem _damage = default!;
@@ -72,7 +76,116 @@ public sealed class ShipyardSystem : EntitySystem
     private bool _ended;
     private EntityUid? _saving;
 
-    private static ResPath Slot(Guid owner, string vessel) => new($"/Shipyard/{owner:N}/{vessel}.yml");
+    private static ResPath OwnerDirectory(Guid owner) => new($"/Shipyard/{owner:N}");
+
+    private static ResPath Slot(Guid owner, string vessel, int slot = 0) =>
+        slot == 0
+            ? new($"/Shipyard/{owner:N}/{vessel}.yml")
+            : new($"/Shipyard/{owner:N}/{vessel}.{slot}.yml");
+
+    private int GetSlotLimit(Guid owner)
+    {
+        var level = Math.Max(0, _donors.GetEffectiveSponsorLevel((NetUserId) owner));
+        return 1 + level;
+    }
+
+    private Dictionary<string, SortedSet<int>> GetOwnedSlots(Guid owner)
+    {
+        var result = new Dictionary<string, SortedSet<int>>(StringComparer.Ordinal);
+
+        void Add(string vessel, int slot)
+        {
+            if (!result.TryGetValue(vessel, out var slots))
+                result[vessel] = slots = new SortedSet<int>();
+            slots.Add(slot);
+        }
+
+        var directory = OwnerDirectory(owner);
+        if (_resources.UserData.Exists(directory) && _resources.UserData.IsDir(directory))
+        {
+            foreach (var entry in _resources.UserData.DirectoryEntries(directory))
+            {
+                if (TryParseFileName(entry, out var vessel, out var slot))
+                    Add(vessel, slot);
+            }
+        }
+
+        foreach (var path in _deployed.Keys)
+        {
+            if (TryParseSlotPath(path, owner, out var vessel, out var slot))
+                Add(vessel, slot);
+        }
+
+        return result;
+    }
+
+    private static bool TryParseFileName(string fileName, out string vessel, out int slot)
+    {
+        vessel = string.Empty;
+        slot = 0;
+        if (!fileName.EndsWith(".yml", StringComparison.Ordinal))
+            return false;
+
+        var stem = fileName[..^4];
+        if (stem.Length == 0)
+            return false;
+
+        var dot = stem.LastIndexOf('.');
+        if (dot > 0 &&
+            int.TryParse(stem.AsSpan(dot + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) &&
+            parsed > 0)
+        {
+            vessel = stem[..dot];
+            slot = parsed;
+            return true;
+        }
+
+        vessel = stem;
+        return true;
+    }
+
+    private static bool TryParseSlotPath(ResPath path, Guid owner, out string vessel, out int slot)
+    {
+        vessel = string.Empty;
+        slot = 0;
+        var raw = path.ToString();
+        var prefix = $"/Shipyard/{owner:N}/";
+        return raw.StartsWith(prefix, StringComparison.Ordinal) &&
+               TryParseFileName(raw[prefix.Length..], out vessel, out slot);
+    }
+
+    private int? FindRecallSlot(Guid owner, string vessel, SortedSet<int>? ownedSlots)
+    {
+        if (ownedSlots == null)
+            return null;
+
+        foreach (var slot in ownedSlots)
+        {
+            var path = Slot(owner, vessel, slot);
+            if (!_deployed.ContainsKey(path) && _resources.UserData.Exists(path))
+                return slot;
+        }
+
+        return null;
+    }
+
+    private int? FindFreeSlot(Guid owner, string vessel, int limit, SortedSet<int>? ownedSlots)
+    {
+        if ((ownedSlots?.Count ?? 0) >= limit)
+            return null;
+
+        for (var slot = 0; slot < limit; slot++)
+        {
+            if (ownedSlots?.Contains(slot) == true)
+                continue;
+
+            var path = Slot(owner, vessel, slot);
+            if (!_deployed.ContainsKey(path) && !_resources.UserData.Exists(path))
+                return slot;
+        }
+
+        return null;
+    }
 
     private string LocalizedVesselName(VesselPrototype vessel) =>
         Loc.TryGetString(vessel.Name, out var name) ? name : vessel.Name;
@@ -178,14 +291,34 @@ public sealed class ShipyardSystem : EntitySystem
             return string.Compare(LocalizedVesselName(a), LocalizedVesselName(b), StringComparison.OrdinalIgnoreCase);
         });
 
+        var ownedSlots = GetOwnedSlots(owner);
+        var slotLimit = GetSlotLimit(owner);
         var state = new ShipyardConsoleInterfaceState(balance, accessGranted, vessels, telecrystals);
         foreach (var id in vessels)
         {
-            var path = Slot(owner, id.Id);
-            if (_deployed.ContainsKey(path))
-                state.Deployed.Add(id.Id);
-            else if (_resources.UserData.Exists(path))
-                state.Stored.Add(id.Id);
+            var vesselId = id.Id;
+            var slots = ownedSlots.GetValueOrDefault(vesselId);
+            var stored = 0;
+            var deployed = 0;
+            if (slots != null)
+            {
+                foreach (var slot in slots)
+                {
+                    var path = Slot(owner, vesselId, slot);
+                    if (_deployed.ContainsKey(path))
+                        deployed++;
+                    else if (_resources.UserData.Exists(path))
+                        stored++;
+                }
+            }
+
+            var owned = stored + deployed;
+            state.Availability.Add(new ShipyardVesselAvailability(id, stored, deployed, slotLimit,
+                owned < slotLimit));
+            if (stored > 0)
+                state.Stored.Add(vesselId);
+            if (deployed > 0)
+                state.Deployed.Add(vesselId);
         }
 
         _ui.ServerSendUiMessage(uid, ShipyardConsoleUiKey.Shipyard, state, actor);
@@ -248,8 +381,29 @@ public sealed class ShipyardSystem : EntitySystem
             return;
         }
 
-        var path = Slot(owner, vessel.ID);
+        var ownedSlots = GetOwnedSlots(owner).GetValueOrDefault(vessel.ID);
         var recall = args.Recall;
+        int? selectedSlot;
+        if (recall)
+        {
+            selectedSlot = FindRecallSlot(owner, vessel.ID, ownedSlots);
+            if (selectedSlot == null)
+            {
+                UpdateUi(console, actor);
+                return;
+            }
+        }
+        else
+        {
+            selectedSlot = FindFreeSlot(owner, vessel.ID, GetSlotLimit(owner), ownedSlots);
+            if (selectedSlot == null)
+            {
+                Deny(ent, actor, Loc.GetString("shipyard-console-slot-limit"));
+                return;
+            }
+        }
+
+        var path = Slot(owner, vessel.ID, selectedSlot.Value);
         if (_deployed.ContainsKey(path) || recall != _resources.UserData.Exists(path))
         {
             UpdateUi(console, actor);

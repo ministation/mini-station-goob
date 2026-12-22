@@ -53,11 +53,29 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             if (!_proto.TryIndex(vesselId, out var vessel))
                 continue;
 
-            var recall = state.Stored.Contains(vessel.ID);
+            ShipyardVesselAvailability? availability = null;
+            foreach (var entry in state.Availability)
+            {
+                if (entry.Vessel == vesselId)
+                {
+                    availability = entry;
+                    break;
+                }
+            }
+
+            if (availability == null)
+            {
+                availability = new ShipyardVesselAvailability(vesselId,
+                    state.Stored.Contains(vessel.ID) ? 1 : 0,
+                    state.Deployed.Contains(vessel.ID) ? 1 : 0,
+                    1,
+                    !state.Stored.Contains(vessel.ID) && !state.Deployed.Contains(vessel.ID));
+            }
+
             var price = vessel.GetPrice(state.Telecrystals);
-            var row = new VesselRow(vessel, recall || state.Balance >= price, state.AccessGranted,
-                recall, state.Deployed.Contains(vessel.ID), state.Telecrystals);
-            row.OnPurchase += id => OnPurchase?.Invoke(id, recall);
+            var row = new VesselRow(vessel, availability, state.Balance >= price, state.AccessGranted,
+                state.Telecrystals);
+            row.OnPurchase += (id, recall) => OnPurchase?.Invoke(id, recall);
             Vessels.AddChild(row);
         }
     }

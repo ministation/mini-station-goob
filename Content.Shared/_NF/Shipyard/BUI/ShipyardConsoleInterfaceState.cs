@@ -15,6 +15,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceMessage
     public readonly bool AccessGranted;
     public readonly bool Telecrystals;
     public readonly List<ProtoId<VesselPrototype>> Vessels;
+    public readonly List<ShipyardVesselAvailability> Availability = new();
 
     public ShipyardConsoleInterfaceState(int balance, bool accessGranted, List<ProtoId<VesselPrototype>> vessels, bool telecrystals = false)
     {
@@ -22,5 +23,25 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceMessage
         AccessGranted = accessGranted;
         Telecrystals = telecrystals;
         Vessels = vessels;
+    }
+}
+
+[NetSerializable, Serializable]
+public sealed class ShipyardVesselAvailability
+{
+    public readonly ProtoId<VesselPrototype> Vessel;
+    public readonly int Stored;
+    public readonly int Deployed;
+    public readonly int Limit;
+    public readonly bool CanPurchase;
+
+    public ShipyardVesselAvailability(ProtoId<VesselPrototype> vessel, int stored, int deployed, int limit,
+        bool canPurchase)
+    {
+        Vessel = vessel;
+        Stored = stored;
+        Deployed = deployed;
+        Limit = limit;
+        CanPurchase = canPurchase;
     }
 }
