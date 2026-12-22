@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: WallShuttle
+  id: WallShuttleInterior
+  name: shuttle wall
+  suffix: Interior
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Walls/shuttleinterior.rsi
+  - type: Icon
+    sprite: _NF/Structures/Walls/shuttleinterior.rsi
+    state: full
+
+# Omnidirectional wall recharger used on medical and cargo shuttles.
+- type: entity
+  parent: WallWeaponCapacitorRecharger
+  id: WallWeaponCapacitorRechargerOmnidirectional
+  name: wall recharger
+  suffix: Omnidirectional
+  components:
+  - type: WallMount
+    arc: 360
+  - type: Rotatable

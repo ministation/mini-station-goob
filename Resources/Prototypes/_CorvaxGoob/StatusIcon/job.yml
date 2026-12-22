@@ -29,3 +29,11 @@
     sprite: /Textures/_CorvaxGoob/Interface/Misc/job_icons.rsi
     state: Magistrate
   jobName: job-name-magistrate
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconAdventurer
+  icon:
+    sprite: /Textures/_CorvaxGoob/Interface/Misc/job_icons.rsi
+    state: Adventurer
+  jobName: job-name-passenger

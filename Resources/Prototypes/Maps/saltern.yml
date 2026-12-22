@@ -56,6 +56,7 @@
             SecurityOfficer: [4, 4]
             SecurityCadet: [4, 4]
             Brigmedic: [1, 1]
+            Pilot: [3, 4]
             #supply
             Quartermaster: [1, 1]
             SalvageSpecialist: [1, 3]

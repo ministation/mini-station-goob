@@ -12342,23 +12342,6 @@ entities:
     - type: Transform
       pos: -22.370735,-51.96643
       parent: 2
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 16146
-    components:
-    - type: Transform
-      pos: -1.5,-0.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 19445
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 7.5,3.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
 - proto: ArtifactAnalyzerMachineCircuitboard
   entities:
   - uid: 1801
@@ -103551,6 +103534,14 @@ entities:
     - type: Transform
       pos: 3.5,-3.5
       parent: 2
+- proto: SpawnPointPilot
+  entities:
+  - uid: 20087
+    components:
+    - type: Transform
+      parent: 2
+      pos: 50.5,-32.5
+
 - proto: SpawnPointQuartermaster
   entities:
   - uid: 15351
@@ -128462,4 +128453,12 @@ entities:
     - type: Transform
       pos: 26.5,-63.5
       parent: 2
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 20088
+    components:
+    - type: Transform
+      parent: 2
+      pos: -1.5,2.5
 ...

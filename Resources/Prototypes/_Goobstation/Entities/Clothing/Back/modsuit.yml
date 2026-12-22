@@ -342,7 +342,6 @@
     tags:
       - HighRiskItem
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

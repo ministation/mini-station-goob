@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/04/2026 20:39:56
-  entityCount: 18615
+  entityCount: 18611
 maps:
 - 1793
 grids:
@@ -12498,43 +12498,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 60.233612,70.45693
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 12897
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,61.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 12902
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,68.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 12904
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,73.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 12905
-    components:
-    - type: Transform
-      parent: 1
-      pos: 8.5,64.5
-    - type: Fixtures
-      fixtures: {}
-  - uid: 12906
-    components:
-    - type: Transform
-      parent: 1
-      pos: 8.5,70.5
-    - type: Fixtures
-      fixtures: {}
 - proto: ArtistCircuitBoard
   entities:
   - uid: 11232
@@ -98150,6 +98113,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 32.5,79.5
+- proto: SpawnPointPilot
+  entities:
+  - uid: 18616
+    components:
+    - type: Transform
+      parent: 1
+      pos: 45.5,27.5
+
 - proto: SpawnPointQuartermaster
   entities:
   - uid: 7178

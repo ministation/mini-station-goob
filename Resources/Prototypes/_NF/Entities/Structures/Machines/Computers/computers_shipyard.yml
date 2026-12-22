@@ -1,0 +1,84 @@
+# Adapted from New Frontiers shipyard consoles.
+- type: entity
+  name: shipyard console
+  parent: BaseComputer
+  id: ComputerShipyardBase
+  description: Used to purchase shuttles using the station cargo budget.
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: shipyard
+    - map: ["computerLayerKeys"]
+      state: telesci_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: ShipyardConsole
+  - type: AccessReader
+    access: [["Cargo"], ["Command"], ["TypanCommand"], ["TypanCargo"]]
+  - type: ActivatableUIRequiresAccess
+  - type: ActivatableUI
+    singleUser: true
+    key: enum.ShipyardConsoleUiKey.Shipyard
+  - type: UserInterface
+    interfaces:
+      enum.ShipyardConsoleUiKey.Shipyard:
+        type: ShipyardConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+
+- type: entity
+  parent: ComputerShipyardBase
+  id: ComputerShipyard
+  name: shipyard console
+  description: Used to purchase shuttles using the station cargo budget.
+
+- type: entity
+  parent: ComputerShipyardBase
+  id: ComputerShipyardScrap
+  name: scrapyard console
+  description: Used to buy cheap, well-used shuttles with station cargo funds.
+  components:
+  - type: ShipyardConsole
+    groups: [Shipyard, Scrap]
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_scrap
+    - map: ["computerLayerKeyboard"]
+      state: scrap_keyboard
+    - map: ["computerLayerScreen"]
+      state: shipyard_scrap
+    - map: ["computerLayerKeys"]
+      state: scrap_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+
+- type: entity
+  parent: ComputerShipyardBase
+  id: ComputerShipyardSr
+  name: staff shipyard console
+  description: Used to buy shuttles available to station staff with station cargo funds.
+  components:
+  - type: ShipyardConsole
+    groups: [Shipyard, Sr]
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_sr
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: shipyard_sr
+    - map: ["computerLayerKeys"]
+      state: telesci_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open

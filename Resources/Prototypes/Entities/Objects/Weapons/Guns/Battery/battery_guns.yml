@@ -904,7 +904,6 @@
     weight: 0.0002 # 5,000 times less likely than 1 regular animal
     # not putting a BlockMovement component here cause that's funny.
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 
@@ -1125,7 +1124,6 @@
   - type: StealTarget # Goobstation
     stealGroup: WeaponEnergyShotgun
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 
@@ -1176,7 +1174,6 @@
     autoRechargeRate: 48
     autoRechargePauseTime: 10
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

@@ -39,6 +39,7 @@ public sealed class TTStationHandleJobSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly StationJobsSystem _stationJobs = default!;
     [Dependency] private readonly StationSpawningSystem _stationSpawning = default!;
+    [Dependency] private readonly ContainerSpawnPointSystem _containerSpawn = default!;
     [Dependency] private readonly StationSystem _station = default!;
     [Dependency] private readonly SharedJobSystem _jobs = default!;
 
@@ -273,6 +274,14 @@ public sealed class TTStationHandleJobSystem : EntitySystem
         {
             Log.Warning(
                 $"Redirecting spawn for job {job} from {GetStationName(ev.Station)} to {GetStationName(handledStation)}.");
+        }
+
+        // Mini: Typan/Aspid crew spawns in cryo pods like the NT station crew.
+        if (ev.HumanoidCharacterProfile != null && IsTypanFactionStation(handledStation))
+        {
+            _containerSpawn.TrySpawnInCryoPod(ev, handledStation);
+            if (ev.SpawnResult != null)
+                return;
         }
 
         var possiblePositions = CollectSpawnLocations(handledStation, job);

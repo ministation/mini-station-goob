@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: vessel
+  id: McDelivery
+  parent: BaseVessel
+  name: DC McDelivery
+  description: "Fast food fast ship, bring the McCargo meals to the people"
+  price: 8000
+  category: Micro
+  group: Shipyard
+  shuttlePath: /Maps/_NF/Shuttles/mcdelivery.yml
+  class:
+  - Civilian
+  engine:
+  - Welding

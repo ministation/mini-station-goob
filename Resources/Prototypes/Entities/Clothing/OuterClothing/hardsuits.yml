@@ -727,7 +727,6 @@
   - type: StaminaResistance # Goobstation
     damageCoefficient: 0.65
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

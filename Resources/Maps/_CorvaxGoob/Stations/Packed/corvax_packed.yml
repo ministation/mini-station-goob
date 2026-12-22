@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/12/2026 11:04:55
-  entityCount: 16846
+  entityCount: 16844
 maps:
 - 126
 grids:
@@ -13597,22 +13597,6 @@ entities:
       name: АПК Инженерный - Атмос
     - type: Transform
       pos: 36.5,-21.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 13576
-    components:
-    - type: Transform
-      pos: -21.5,-17.5
-      parent: 2
-    - type: Fixtures
-      fixtures: {}
-  - uid: 13578
-    components:
-    - type: Transform
-      pos: -7.5,-17.5
       parent: 2
     - type: Fixtures
       fixtures: {}

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: vessel
+  id: Prospector
+  parent: BaseVessel
+  name: NC Prospector
+  description: "A small mining vessel designed to assist salvage operations."
+  price: 22000
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/_NF/Shuttles/prospector.yml
+  class:
+  - Salvage
+  engine:
+  - Plasma

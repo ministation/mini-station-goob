@@ -115,9 +115,9 @@ loadout-group-mime-envirogloves = Экоперчатки мима
 loadout-group-mime-gloves = Мим, перчатки
 loadout-group-mime-shoes = Обувь мима
 # Assistant
-loadout-group-assistant-envirohelm = Экошлем пассажира
-loadout-group-assistant-envirosuit = Экокостюм пассажира
-loadout-group-assistant-envirogloves = Экоперчатки пассажира
+loadout-group-assistant-envirohelm = Экошлем авантюриста
+loadout-group-assistant-envirosuit = Экокостюм авантюриста
+loadout-group-assistant-envirogloves = Экоперчатки авантюриста
 # Musician
 loadout-group-musician-envirohelm = Экошлем музыканта
 loadout-group-musician-envirosuit = Экокостюм музыканта

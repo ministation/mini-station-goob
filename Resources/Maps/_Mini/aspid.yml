@@ -9,7 +9,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 13:46:49
-  entityCount: 11195
+  entityCount: 11202
 maps:
 - 1
 grids:
@@ -28147,7 +28147,7 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 32.40739,6.468591
-- proto: CryogenicSleepUnitTypan
+- proto: CryogenicSleepUnitSpawnerTypan
   entities:
   - uid: 3838
     components:
@@ -62478,6 +62478,21 @@ entities:
     - type: Transform
       parent: 2
       pos: -20.5,-21.5
+  - uid: 11204
+    components:
+    - type: Transform
+      parent: 2
+      pos: -21.5,-18.5
+  - uid: 11205
+    components:
+    - type: Transform
+      parent: 2
+      pos: -23.5,-19.5
+  - uid: 11206
+    components:
+    - type: Transform
+      parent: 2
+      pos: -21.5,-21.5
 - proto: SpawnPointLatejoinTypanResearchDirector
   entities:
   - uid: 8787
@@ -62632,6 +62647,21 @@ entities:
     - type: Transform
       parent: 2
       pos: -22.5,-21.5
+  - uid: 11201
+    components:
+    - type: Transform
+      parent: 2
+      pos: -21.5,-19.5
+  - uid: 11202
+    components:
+    - type: Transform
+      parent: 2
+      pos: -20.5,-18.5
+  - uid: 11203
+    components:
+    - type: Transform
+      parent: 2
+      pos: -21.5,-20.5
 - proto: SpawnTypanResearchDirector
   entities:
   - uid: 8809
@@ -75385,4 +75415,12 @@ entities:
     - type: Transform
       parent: 2
       pos: -22.5,-20.5
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 11207
+    components:
+    - type: Transform
+      parent: 2
+      pos: -27.5,18.5
 ...

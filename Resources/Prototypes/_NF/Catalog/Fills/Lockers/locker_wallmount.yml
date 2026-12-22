@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Minimal filled wall lockers for the ported Frontier shuttles.
+# They use the existing Nanotrasen wall closet sprite and our available EVA gear, fuel and materials.
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallColorCargo
+  name: cargo technician wall locker
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallEVAColorCargoFilled
+  name: cargo EVA wall locker
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingOuterHardsuitEVA
+    - id: ClothingHeadHelmetEVA
+    - id: ClothingMaskBreath
+    - id: ClothingShoesBootsMag
+    - id: JetpackMiniFilled
+    - id: DoubleEmergencyOxygenTankFilled
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallEVAColorParamedicFilled
+  name: paramedic EVA wall locker
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingOuterHardsuitEVA
+    - id: ClothingHeadHelmetEVA
+    - id: ClothingMaskBreath
+    - id: ClothingShoesBootsMag
+    - id: JetpackMiniFilled
+    - id: DoubleEmergencyOxygenTankFilled
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallEVAColorSalvageFilled
+  name: salvage EVA wall locker
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingOuterHardsuitEVA
+    - id: ClothingHeadHelmetEVA
+    - id: ClothingMaskBreath
+    - id: ClothingShoesBootsMag
+    - id: JetpackMiniFilled
+    - id: DoubleEmergencyOxygenTankFilled
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallMaterialsFuelPlasmaFilled
+  name: plasma fuel wall locker
+  suffix: Filled, Plasma
+  components:
+  - type: StorageFill
+    contents:
+    - id: SheetPlasma
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallMaterialsFuelWeldingFilled
+  name: welding fuel wall locker
+  suffix: Filled, Welding Fuel
+  components:
+  - type: StorageFill
+    contents:
+    - id: JugWeldingFuel
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallMaterialsBasic10Filled
+  name: service materials wall locker
+  suffix: Filled, Basic Materials (10)
+  components:
+  - type: StorageFill
+    contents:
+    - id: SheetSteel10
+    - id: SheetGlass10
+    - id: SheetPlastic10
+    - id: MaterialWoodPlank10
+    - id: MaterialCloth10
+
+- type: entity
+  parent: ClosetWallEmergencyFilledRandom
+  id: ClosetWallO2N2FilledRandom
+  name: emergency O2/N2 wall closet
+  suffix: Filled, Random

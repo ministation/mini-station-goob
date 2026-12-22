@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Portable generators that are anchored and started automatically on purchased shuttles.
+
+- type: entity
+  id: BaseGeneratorShuttle
+  abstract: true
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: PortableGenerator
+    startOnMapInit: true
+
+- type: entity
+  parent:
+  - BaseGeneratorShuttle
+  - PortableGeneratorPacman
+  id: PortableGeneratorPacmanShuttle
+  suffix: Plasma, 30 kW, Ship
+  components:
+  - type: MaterialStorage
+    storage:
+      Plasma: 3000
+
+- type: entity
+  parent:
+  - BaseGeneratorShuttle
+  - PortableGeneratorJrPacman
+  id: PortableGeneratorJrPacmanShuttle
+  suffix: Welding Fuel, 8 kW, Ship
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 1000
+        reagents:
+        - ReagentId: WeldingFuel
+          Quantity: 70

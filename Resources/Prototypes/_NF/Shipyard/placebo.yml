@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: vessel
+  id: Placebo
+  parent: BaseVessel
+  name: NC Placebo
+  description: "A small psychology vessel. Named after the famous Placebo effect."
+  price: 18500
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/_NF/Shuttles/placebo.yml
+  class:
+  - Medical
+  engine:
+  - Plasma

@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Linq;
+using System.Numerics;
+using Content.Server.Cargo.Systems;
+using Content.Server.Shuttles.Components;
+using Content.Server.Station.Systems;
+using Content.Shared._NF.Shipyard;
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._NF.Shipyard.Events;
+using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared.Access.Components;
+using Content.Shared.Cargo.Components;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Station.Components;
+using Content.Shared.UserInterface;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
+
+namespace Content.IntegrationTests.Tests._NF.Shipyard;
+
+// Tests inspect IFF flags directly to verify purchases apply vessel components.
+#pragma warning disable RA0002
+
+[TestFixture]
+public sealed class ShipyardPurchaseTest
+{
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: vessel
+  id: TestShipyardVessel
+  parent: BaseVessel
+  name: Test Vessel
+  description: A small shuttle used by shipyard tests.
+  price: 1000
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/Shuttles/emergency_relic.yml
+
+- type: vessel
+  id: TestShipyardBrokenVessel
+  parent: BaseVessel
+  name: Broken Test Vessel
+  description: A vessel whose map file does not exist.
+  price: 500
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/_NF/Shuttles/does_not_exist.yml
+";
+
+    [Test]
+    public async Task ShipyardPrototypesTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
+        var compFact = server.ResolveDependency<IComponentFactory>();
+
+        await server.WaitAssertion(() =>
+        {
+            var basic = protoMan.Index<EntityPrototype>("ComputerShipyard");
+            var scrap = protoMan.Index<EntityPrototype>("ComputerShipyardScrap");
+            var sr = protoMan.Index<EntityPrototype>("ComputerShipyardSr");
+
+            foreach (var proto in new[] { basic, scrap, sr })
+            {
+                Assert.Multiple(() =>
+                {
+                    Assert.That(proto.TryGetComponent<ShipyardConsoleComponent>(out _, compFact), Is.True,
+                        $"{proto.ID} needs ShipyardConsole");
+                    Assert.That(proto.TryGetComponent<AccessReaderComponent>(out _, compFact), Is.True,
+                        $"{proto.ID} needs AccessReader");
+                    Assert.That(proto.TryGetComponent<ActivatableUIComponent>(out var activatable, compFact), Is.True,
+                        $"{proto.ID} needs ActivatableUI");
+                    Assert.That(activatable!.Key, Is.EqualTo(ShipyardConsoleUiKey.Shipyard),
+                        $"{proto.ID} must use the shipyard UI key");
+                    Assert.That(proto.TryGetComponent<UserInterfaceComponent>(out _, compFact), Is.True,
+                        $"{proto.ID} needs UserInterface");
+                });
+            }
+
+            Assert.That(scrap.TryGetComponent<ShipyardConsoleComponent>(out var scrapComp, compFact), Is.True);
+            Assert.That(scrapComp!.Groups, Does.Contain(VesselGroup.Scrap));
+            Assert.That(sr.TryGetComponent<ShipyardConsoleComponent>(out var srComp, compFact), Is.True);
+            Assert.That(srComp!.Groups, Does.Contain(VesselGroup.Sr));
+
+            // Abstract prototypes are not instantiated/indexed in this engine version; verify inheritance
+            // through TestShipyardVessel, which inherits BaseVessel.
+            var vessel = protoMan.Index<VesselPrototype>("TestShipyardVessel");
+            Assert.Multiple(() =>
+            {
+                Assert.That(vessel.Abstract, Is.False);
+                Assert.That(vessel.Price, Is.EqualTo(1000));
+                Assert.That(vessel.Group, Is.EqualTo(VesselGroup.Shipyard));
+                Assert.That(vessel.AddComponents.TryGetValue("IFF", out var iffEntry), Is.True,
+                    "BaseVessel must add IFF to vessels");
+                Assert.That(iffEntry.Component, Is.InstanceOf<IFFComponent>());
+                Assert.That((((IFFComponent) iffEntry.Component!).Flags & IFFFlags.IsPlayerShuttle) != 0, Is.True,
+                    "BaseVessel IFF must mark the grid as a player shuttle");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShipyardPurchaseAndRefundTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var cargo = server.System<CargoSystem>();
+        var stationSystem = server.System<StationSystem>();
+
+        await server.WaitIdleAsync();
+
+        EntityUid station = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+        StationBankAccountComponent bank = default!;
+        ShipyardConsoleComponent consoleComp = default!;
+        AccessComponent access = default!;
+
+        await server.WaitPost(() =>
+        {
+            var grid = map.Grid.Owner;
+
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            bank = entMan.EnsureComponent<StationBankAccountComponent>(station);
+            stationSystem.AddGridToStation(station, grid);
+            cargo.TrySetBankAccount((station, bank), bank.PrimaryAccount, 5000);
+
+            console = entMan.SpawnEntity("ComputerShipyard", new EntityCoordinates(grid, 0.5f, 0.5f));
+            consoleComp = entMan.GetComponent<ShipyardConsoleComponent>(console);
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
+            access = entMan.EnsureComponent<AccessComponent>(actor);
+            access.Tags.Add("Cargo");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var mapSystem = entMan.System<SharedMapSystem>();
+
+            int Balance() => cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount);
+            void SetBalance(int amount) => cargo.TrySetBankAccount((station, bank), bank.PrimaryAccount, amount);
+            int GridCount() => mapSystem.GetAllGrids(map.MapId).Count();
+            void Purchase(string vesselId)
+            {
+                var msg = new ShipyardConsolePurchaseMessage(vesselId) { Actor = actor };
+                entMan.EventBus.RaiseLocalEvent(console, msg);
+            }
+
+            var gridsBefore = GridCount();
+            Assert.That(Balance(), Is.EqualTo(5000));
+
+            // Successful purchase: debits the primary station account and docks a shuttle.
+            Purchase("TestShipyardVessel");
+
+            Assert.That(Balance(), Is.EqualTo(4000), "Purchase must debit the station primary account");
+            Assert.That(GridCount(), Is.EqualTo(gridsBefore + 1), "Purchase must spawn one shuttle grid");
+
+            var shuttleGrid = mapSystem.GetAllGrids(map.MapId)
+                .Select(g => g.Owner)
+                .Single(g => g != map.Grid.Owner);
+
+            Assert.That(entMan.HasComponent<ShuttleComponent>(shuttleGrid), Is.True);
+            Assert.That(entMan.GetComponent<TransformComponent>(shuttleGrid).MapID, Is.EqualTo(map.MapId),
+                "Purchased shuttle must end up on the station map");
+            Assert.That(entMan.TryGetComponent<IFFComponent>(shuttleGrid, out var iff), Is.True);
+            Assert.That((iff!.Flags & IFFFlags.IsPlayerShuttle) != 0, Is.True,
+                "Vessel AddComponents must be applied to the shuttle");
+
+            // Repeated purchase within the cooldown must be ignored.
+            Purchase("TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(4000), "Cooldown must prevent a second debit");
+            Assert.That(GridCount(), Is.EqualTo(gridsBefore + 1), "Cooldown must prevent a second shuttle");
+
+            // Insufficient funds must not charge or spawn anything.
+            consoleComp.NextPurchaseTime = TimeSpan.Zero;
+            SetBalance(500);
+            Purchase("TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(500), "Insufficient funds must not change the balance");
+            Assert.That(GridCount(), Is.EqualTo(gridsBefore + 1), "Insufficient funds must not spawn a shuttle");
+
+            // Missing access must not charge or spawn anything.
+            consoleComp.NextPurchaseTime = TimeSpan.Zero;
+            SetBalance(5000);
+            access.Tags.Clear();
+            Purchase("TestShipyardVessel");
+            Assert.That(Balance(), Is.EqualTo(5000), "Access denial must not change the balance");
+            Assert.That(GridCount(), Is.EqualTo(gridsBefore + 1), "Access denial must not spawn a shuttle");
+
+            // Failed grid load must refund the full price.
+            consoleComp.NextPurchaseTime = TimeSpan.Zero;
+            access.Tags.Add("Command");
+            Purchase("TestShipyardBrokenVessel");
+            Assert.That(Balance(), Is.EqualTo(5000), "Failed load must refund the full price");
+            Assert.That(GridCount(), Is.EqualTo(gridsBefore + 1), "Failed load must not leave a shuttle grid");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+}

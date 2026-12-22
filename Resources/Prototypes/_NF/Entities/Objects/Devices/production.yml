@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  id: MaterialReclaimerMachineCircuitboard
+  parent: BaseMachineCircuitboard
+  name: material reclaimer machine board
+  description: A machine printed circuit board for a material reclaimer.
+  components:
+  - type: Sprite
+    state: supply
+  - type: MachineBoard
+    prototype: MaterialReclaimer
+    partRequirements:
+      Servo: 2
+    stackRequirements:
+      Steel: 5
+      Plastic: 5

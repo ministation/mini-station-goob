@@ -1,0 +1,29 @@
+<PanelContainer xmlns="https://spacestation14.io"
+                HorizontalExpand="True"
+                Margin="0 0 0 4"
+                StyleClasses="BackgroundPanel">
+    <BoxContainer Orientation="Horizontal"
+                  HorizontalExpand="True"
+                  Margin="6 4">
+        <BoxContainer Orientation="Vertical"
+                      HorizontalExpand="True"
+                      MaxWidth="500">
+            <RichTextLabel Name="NameLabel" />
+            <RichTextLabel Name="DescriptionLabel"
+                           HorizontalExpand="True" />
+            <Label Name="CategoryLabel"
+                   StyleClasses="LabelSubText" />
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical"
+                      MinWidth="140"
+                      HorizontalAlignment="Right">
+            <RichTextLabel Name="PriceLabel"
+                           HorizontalAlignment="Right"
+                           Margin="4 0" />
+            <Button Name="PurchaseButton"
+                    Text="{Loc 'shipyard-console-purchase'}"
+                    MinWidth="120"
+                    HorizontalAlignment="Right" />
+        </BoxContainer>
+    </BoxContainer>
+</PanelContainer>

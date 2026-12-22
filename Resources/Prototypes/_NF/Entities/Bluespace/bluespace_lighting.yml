@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Frontier bluespace event lighting, ported with our existing lighting prototypes.
+- type: entity
+  parent: BaseLightTubeCrystal
+  name: ultraviolet light tube
+  description: A high power high energy bulb which has a small colored crystal inside.
+  id: LightTubeUltraviolet
+  components:
+  - type: LightBulb
+    color: "#5D0CED"
+
+- type: entity
+  id: PoweredlightUltraviolet
+  suffix: UV
+  parent: Poweredlight
+  components:
+  - type: PoweredLight
+    hasLampOnSpawn: LightTubeUltraviolet
+
+- type: entity
+  id: PoweredLightPostSmallRed
+  suffix: Red
+  parent: PoweredLightPostSmall
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      map: [ "enum.PoweredLightLayers.Base" ]
+  - type: PoweredLight
+    hasLampOnSpawn: LightTubeCrystalRed

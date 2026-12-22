@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/03/2026 17:29:02
-  entityCount: 37591
+  entityCount: 37593
 maps:
 - 1
 grids:
@@ -192845,6 +192845,14 @@ entities:
     - type: Transform
       parent: 2
       pos: 4.5,26.5
+- proto: SpawnPointPilot
+  entities:
+  - uid: 37592
+    components:
+    - type: Transform
+      parent: 2
+      pos: 27.5,22.5
+
 - proto: SpawnPointQuartermaster
   entities:
   - uid: 29155
@@ -235714,4 +235722,12 @@ entities:
     - type: Transform
       parent: 2
       pos: 32.5,-57.5
+
+- proto: ComputerShipyard
+  entities:
+  - uid: 37593
+    components:
+    - type: Transform
+      parent: 2
+      pos: -39.5,-22.5
 ...

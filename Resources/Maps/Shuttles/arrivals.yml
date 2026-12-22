@@ -7,7 +7,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/25/2025 19:55:36
-  entityCount: 295
+  entityCount: 293
 maps: []
 grids:
 - 292
@@ -397,24 +397,6 @@ entities:
     missingComponents:
     - Construction
     - Destructible
-- proto: ArrivalsShuttleTimer
-  entities:
-  - uid: 294
-    components:
-    - type: Transform
-      pos: -4.5,3.5
-      parent: 292
-    - type: Godmode
-    missingComponents:
-    - Construction
-  - uid: 295
-    components:
-    - type: Transform
-      pos: 3.5,3.5
-      parent: 292
-    - type: Godmode
-    missingComponents:
-    - Construction
 - proto: AtmosDeviceFanDirectional
   entities:
   - uid: 164

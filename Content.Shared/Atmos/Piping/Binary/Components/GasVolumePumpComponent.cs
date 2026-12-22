@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.Atmos.Piping.Binary.Components;
@@ -42,4 +46,10 @@ public sealed partial class GasVolumePumpComponent : Component
 
     [DataField]
     public float LastMolesTransferred;
+
+    /// <summary>
+    /// Frontier - start the pump with the map.
+    /// </summary>
+    [DataField]
+    public bool StartOnMapInit { get; set; } = false;
 }

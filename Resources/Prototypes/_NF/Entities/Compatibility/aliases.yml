@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Compatibility aliases for Frontier shuttle prototypes that have existing Mini Station equivalents.
+
+- type: entity
+  parent: BoxCardboard
+  id: BoxPaper
+  name: paper box
+  description: A box full of papers.
+  components:
+  - type: StorageFill
+    contents:
+    - id: Paper
+      amount: 10
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,3,2
+    whitelist:
+      tags:
+      - Document
+  - type: StaticPrice
+    price: 10
+
+- type: entity
+  parent: ClothingBeltMedical
+  id: MedicalBag
+  name: medical bag
+  description: A medical bag for the medic on the go.
+
+- type: entity
+  parent: ClothingBeltMedical
+  id: MedicalPouch
+  name: medical pouch
+  description: Holds small medical items.
+
+- type: entity
+  parent: PlushieCarp
+  id: PlushieCatBlack
+  name: space carp plushie
+
+- type: entity
+  parent: CrateFreezer
+  id: CrateFreezerMcCargo
+  name: mccargo freezer
+
+- type: entity
+  parent: CrateNPCCat
+  id: CrateNPCEmotionalSupportSafe
+  name: emotional support animal crate
+
+- type: entity
+  parent: PosterLegitFruitBowl
+  id: PosterLegitBotanyFood
+  name: "Fruit Basket"
+  description: "Botany is always hard at work! Stop by and enjoy the best they can offer!"
+
+- type: entity
+  parent: PosterLegitSafetyMothEpi
+  id: NFPosterContrabandEmsCoords
+  name: "EMS Suit Coordinates Reminder"
+  description: "Remember to turn your suit coordinates! Make sure your next death is not your last!"
+
+- type: entity
+  parent: SignMedical
+  id: NFSignEms1
+  name: emergency medical service sign
+  description: A sign that indicates emergency medical services.
+
+- type: entity
+  parent: Table
+  id: TableFolding
+  name: folding table
+
+- type: entity
+  parent: ChemDispenser
+  id: MedicalAssembler
+  name: medical assembler
+  description: Great for medicine, apparently. You do not know how it works.
+
+- type: entity
+  parent: CargoTechFab
+  id: CargoTechFabNF
+  name: cargo techfab
+
+- type: entity
+  parent: CargoTechFab
+  id: SalvageTechfabNF
+  name: salvage techfab
+
+- type: entity
+  parent: Biogenerator
+  id: BiogeneratorFill
+  name: biogenerator
+  suffix: Biomass, 200
+  components:
+  - type: MaterialStorage
+    storage:
+      Biomass: 200
+  - type: ContainerFill
+    containers:
+      beaker_slot:
+      - LargeBeaker

@@ -228,7 +228,6 @@
           tags:
             - EnergySpeedloader
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 
@@ -463,7 +462,6 @@
     autoRechargeRate: 85
     autoRechargePauseTime: 5
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

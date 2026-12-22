@@ -26,4 +26,10 @@ public sealed partial class GasPressurePumpComponent : Component
     [DataField]
     [GuidebookData]
     public float MaxTargetPressure = Atmospherics.MaxOutputPressure;
+
+    /// <summary>
+    /// Frontier - start the pump with the map.
+    /// </summary>
+    [DataField]
+    public bool StartOnMapInit { get; set; } = false;
 }

@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Content.Shared._NF.Shipyard.Prototypes;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
+
+namespace Content.Shared._NF.Shipyard.BUI;
+
+[NetSerializable, Serializable]
+public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
+{
+    public readonly int Balance;
+    public readonly bool AccessGranted;
+    public readonly List<ProtoId<VesselPrototype>> Vessels;
+
+    public ShipyardConsoleInterfaceState(int balance, bool accessGranted, List<ProtoId<VesselPrototype>> vessels)
+    {
+        Balance = balance;
+        AccessGranted = accessGranted;
+        Vessels = vessels;
+    }
+}

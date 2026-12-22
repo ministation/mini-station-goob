@@ -50,7 +50,6 @@
   - type: NtrClientAccount
   - type: Speech
 # CorvaxGoob-start:
-  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

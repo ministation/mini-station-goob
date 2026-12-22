@@ -36,6 +36,7 @@ namespace Content.Server.Atmos.Piping.Trinary.EntitySystems
             base.Initialize();
 
             SubscribeLocalEvent<GasMixerComponent, ComponentInit>(OnInit);
+            SubscribeLocalEvent<GasMixerComponent, MapInitEvent>(OnMapInit);
             SubscribeLocalEvent<GasMixerComponent, AtmosDeviceUpdateEvent>(OnMixerUpdated);
             SubscribeLocalEvent<GasMixerComponent, ActivateInWorldEvent>(OnMixerActivate);
             SubscribeLocalEvent<GasMixerComponent, GasAnalyzerScanEvent>(OnMixerAnalyzed);
@@ -49,6 +50,15 @@ namespace Content.Server.Atmos.Piping.Trinary.EntitySystems
 
         private void OnInit(EntityUid uid, GasMixerComponent mixer, ComponentInit args)
         {
+            UpdateAppearance(uid, mixer);
+        }
+
+        private void OnMapInit(EntityUid uid, GasMixerComponent mixer, MapInitEvent args)
+        {
+            if (!mixer.StartOnMapInit)
+                return;
+
+            mixer.Enabled = true;
             UpdateAppearance(uid, mixer);
         }
 

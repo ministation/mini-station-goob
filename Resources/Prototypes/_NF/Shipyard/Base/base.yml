@@ -1,0 +1,14 @@
+# Base vessel prototype for Frontier shuttles ported to Mini Station.
+# Individual vessels live in Resources/Prototypes/_NF/Shipyard/<name>.yml and set price, category, shuttlePath.
+- type: vessel
+  id: BaseVessel
+  abstract: true
+  name: AAA Bikeshed
+  description: Questionably spaceworthy.
+  price: 50000
+  category: Medium
+  group: Shipyard
+  addComponents:
+  - type: IFF
+    color: '#FFFFFFFF'
+    flags: [IsPlayerShuttle]

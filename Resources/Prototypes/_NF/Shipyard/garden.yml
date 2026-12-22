@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: vessel
+  id: Garden
+  parent: BaseVessel
+  name: HS Garden
+  description: "A small botany vessel dedicated to horticultural experimentation."
+  price: 30000
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/_NF/Shuttles/garden.yml
+  class:
+  - Botany
+  engine:
+  - Plasma

@@ -18,7 +18,6 @@
     - BaseStationJobsSpawning
     - BaseStationRecords
     - BaseStationNtrTasks
-    - BaseStationArrivals
     - BaseStationGateway
     - BaseStationShuttles
     - BaseStationCentcomm
