@@ -14,15 +14,15 @@ public enum SectorDeflectorConsoleUiKey : byte
 [Serializable, NetSerializable]
 public sealed class SectorDeflectorConsoleState : BoundUserInterfaceState
 {
-    public bool Powered { get; }
-    public float Charge { get; }
-    public float Capacity { get; }
-    public int SmesCount { get; }
-    public float Radius { get; }
-    public int Hits { get; }
-    public bool Typan { get; }
-    public float LastHitAge { get; }
-    public float PowerDraw { get; }
+    public readonly bool Powered;
+    public readonly float Charge;
+    public readonly float Capacity;
+    public readonly int SmesCount;
+    public readonly float Radius;
+    public readonly int Hits;
+    public readonly bool Typan;
+    public readonly float LastHitAge;
+    public readonly float PowerDraw;
 
     public SectorDeflectorConsoleState(bool powered, float charge, float capacity, int smesCount,
         float radius, int hits, bool typan, float lastHitAge, float powerDraw)

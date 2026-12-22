@@ -8,11 +8,20 @@ namespace Content.Shared._Mini.TypanWar;
 
 /// <summary>Grid-local shield center and impact angle in radians from +X.</summary>
 [Serializable, NetSerializable]
-public sealed class SectorDeflectorHitEvent(NetEntity grid, Vector2 center, float radius, float angle, bool typan) : EntityEventArgs
+public sealed class SectorDeflectorHitEvent : EntityEventArgs
 {
-    public NetEntity Grid { get; } = grid;
-    public Vector2 Center { get; } = center;
-    public float Radius { get; } = radius;
-    public float Angle { get; } = angle;
-    public bool Typan { get; } = typan;
+    public readonly NetEntity Grid;
+    public readonly Vector2 Center;
+    public readonly float Radius;
+    public readonly float Angle;
+    public readonly bool Typan;
+
+    public SectorDeflectorHitEvent(NetEntity grid, Vector2 center, float radius, float angle, bool typan)
+    {
+        Grid = grid;
+        Center = center;
+        Radius = radius;
+        Angle = angle;
+        Typan = typan;
+    }
 }
