@@ -969,6 +969,10 @@ public sealed class MiniCCVars
     public static readonly CVarDef<bool> NeuroAHelpWarningsEnabled =
         CVarDef.Create("neuroahelp.warnings_enabled", true, CVar.SERVERONLY | CVar.ARCHIVE);
 
+    /// <summary>How many days an AI warning note is valid; 0 means no expiry (permanent).</summary>
+    public static readonly CVarDef<int> NeuroAHelpWarnExpiryDays =
+        CVarDef.Create("neuroahelp.warn_expiry_days", 30, CVar.SERVERONLY | CVar.ARCHIVE);
+
     /// <summary>
     /// How long the assistant stays silent in a ticket after any admin reply, minutes. While the
     /// window is running the player keeps talking to the human, and the AI only answers again
