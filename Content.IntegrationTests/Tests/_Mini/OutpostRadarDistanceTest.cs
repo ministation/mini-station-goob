@@ -72,8 +72,10 @@ public sealed class OutpostRadarDistanceTest
 
             // Only the two outpost groups; avoid loading cargo, security, ruins and wrecks in this test.
             var spawn = entMan.GetComponent<GridSpawnComponent>(station);
+#pragma warning disable RA0002
             foreach (var key in spawn.Groups.Keys.Where(k => k is not ("adventurer_trade" or "expedition_lodge")).ToList())
                 spawn.Groups.Remove(key);
+#pragma warning restore RA0002
 
             stationSys.AddGridToStation(station, map.Grid.Owner);
             var ev = new StationPostInitEvent((station, data));
