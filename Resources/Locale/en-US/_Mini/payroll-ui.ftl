@@ -37,11 +37,11 @@ payroll-exchange-buy = Buy
 payroll-exchange-price = Buy for { $cost } coins
 payroll-exchange-credits-title = Exchange for credits
 payroll-exchange-tc-title = Exchange for TC
-payroll-exchange-credits-rate = 1 coin = 100 cr
-payroll-exchange-tc-rate = 1 TC = 10 coins
-payroll-exchange-credits-tooltip = 1 coin = 100 cr
-payroll-exchange-tc-tooltip = 1 TC = 10 coins
-payroll-exchange-credits-invalid = Enter an amount from 100 to 100000 cr, in steps of 100.
+payroll-exchange-credits-rate = 1 coin = 500 cr
+payroll-exchange-tc-rate = 1 TC = 2 coins
+payroll-exchange-credits-tooltip = 1 coin = 500 cr
+payroll-exchange-tc-tooltip = 1 TC = 2 coins
+payroll-exchange-credits-invalid = Enter an amount from 500 to 100000 cr, in steps of 500.
 payroll-exchange-tc-invalid = Enter an amount from 1 to 100 TC.
 
 payroll-shift-rate = Crew multiplier:

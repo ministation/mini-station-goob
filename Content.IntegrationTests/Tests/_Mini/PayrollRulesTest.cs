@@ -72,20 +72,23 @@ public sealed class PayrollRulesTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(PayrollExchange.TryCreditsCost(100, out var coins), Is.True);
+            Assert.That(PayrollExchange.CreditsPerCoin, Is.EqualTo(500));
+            Assert.That(PayrollExchange.CoinsPerTelecrystal, Is.EqualTo(2));
+            Assert.That(PayrollExchange.TryCreditsCost(500, out var coins), Is.True);
             Assert.That(coins, Is.EqualTo(1));
             Assert.That(PayrollExchange.TryCreditsCost(1000, out coins), Is.True);
-            Assert.That(coins, Is.EqualTo(10));
-            Assert.That(PayrollExchange.TryCreditsCost(150, out _), Is.False);
+            Assert.That(coins, Is.EqualTo(2));
+            Assert.That(PayrollExchange.TryCreditsCost(750, out _), Is.False);
+            Assert.That(PayrollExchange.TryCreditsCost(100, out _), Is.False);
             Assert.That(PayrollExchange.TryCreditsCost(0, out _), Is.False);
             Assert.That(PayrollExchange.TryCreditsCost(PayrollExchange.MaxCredits, out coins), Is.True);
             Assert.That(coins, Is.EqualTo(PayrollExchange.MaxCredits / PayrollExchange.CreditsPerCoin));
-            Assert.That(PayrollExchange.TryCreditsCost(PayrollExchange.MaxCredits + 100, out _), Is.False);
+            Assert.That(PayrollExchange.TryCreditsCost(PayrollExchange.MaxCredits + PayrollExchange.CreditsPerCoin, out _), Is.False);
 
             Assert.That(PayrollExchange.TryTelecrystalsCost(1, out coins), Is.True);
-            Assert.That(coins, Is.EqualTo(PayrollExchange.CoinsPerTelecrystal));
+            Assert.That(coins, Is.EqualTo(2));
             Assert.That(PayrollExchange.TryTelecrystalsCost(PayrollExchange.MaxTelecrystals, out coins), Is.True);
-            Assert.That(coins, Is.EqualTo(PayrollExchange.MaxTelecrystals * PayrollExchange.CoinsPerTelecrystal));
+            Assert.That(coins, Is.EqualTo(PayrollExchange.MaxTelecrystals * 2));
             Assert.That(PayrollExchange.TryTelecrystalsCost(0, out _), Is.False);
             Assert.That(PayrollExchange.TryTelecrystalsCost(PayrollExchange.MaxTelecrystals + 1, out _), Is.False);
         });
