@@ -25,4 +25,7 @@
   <Import Project="..\RobustToolbox\Imports\Testing.props" />
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
   <Import Project="..\RobustToolbox\MSBuild\Robust.CompNetworkGenerator.targets" />
+  <ItemGroup>
+    <EmbeddedResource Include="../AdminPrototypes/MiniFateBook.yml" LogicalName="MiniFateBook.yml" />
+  </ItemGroup>
 </Project>

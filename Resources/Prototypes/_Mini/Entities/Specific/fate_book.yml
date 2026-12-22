@@ -1,0 +1,14 @@
+# Separate prototypes keep dispelling independent of effects from other sources.
+- type: entity
+  parent: StatusEffectSeeingRainbow
+  id: MiniFateRainbow
+
+- type: entity
+  parent: SpeechStatusEffectBase
+  id: MiniFateBark
+  components:
+  - type: FateBark
+
+- type: entity
+  parent: StatusEffectScrambled
+  id: MiniFateScramble
