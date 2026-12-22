@@ -26,6 +26,8 @@ payroll-bank-atm-title = Bank ATM
 
 payroll-withdraw-credits = Withdraw credits
 payroll-withdraw-telecrystals = Withdraw TC
+payroll-bank-topup-tc = Top up TC
+payroll-bank-coins = Coins: { $coins }
 payroll-withdraw = Withdraw
 payroll-withdraw-tc = Withdraw TC
 payroll-deposit-credits = Deposit cash

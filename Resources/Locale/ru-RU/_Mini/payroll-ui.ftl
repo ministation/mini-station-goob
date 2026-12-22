@@ -26,6 +26,8 @@ payroll-bank-atm-title = Банкомат
 
 payroll-withdraw-credits = Снять кредиты
 payroll-withdraw-telecrystals = Снять ТК
+payroll-bank-topup-tc = Пополнить ТК
+payroll-bank-coins = Монетки: { $coins }
 payroll-withdraw = Снять
 payroll-withdraw-tc = Снять ТК
 payroll-deposit-credits = Положить наличные

@@ -25,6 +25,7 @@ public static class PayrollExchange
     {
         PayrollAction.WithdrawCredits or PayrollAction.DepositCredits => !isTaipan,
         PayrollAction.WithdrawTelecrystals => isTaipan,
+        PayrollAction.BankExchangeTelecrystals => isTaipan,
         _ => true,
     };
 

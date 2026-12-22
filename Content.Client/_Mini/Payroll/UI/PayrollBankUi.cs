@@ -59,13 +59,17 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     private readonly Label _shiftRateValue;
     private readonly BoxContainer _actionsBody;
     private readonly BoxContainer _creditsActions;
+    private readonly BoxContainer _taipanActions;
     private readonly BoxContainer _telecrystalActions;
+    private readonly Label _bankCoinsLabel;
     private readonly RichTextLabel _message;
     private readonly SpinBox _creditsInput;
     private readonly Button _withdrawCredits;
     private readonly Button _depositCredits;
     private readonly SpinBox _telecrystalInput;
     private readonly Button _withdrawTelecrystals;
+    private readonly SpinBox _topUpTelecrystalInput;
+    private readonly Button _topUpTelecrystals;
 
     private bool _hasData;
     private bool _isTaipan;
@@ -333,7 +337,22 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         depositColumn.AddChild(_depositCredits);
         _creditsActions.AddChild(depositColumn);
 
-        // Taipan actions: telecrystals only, one full-width row.
+        // Taipan actions: withdraw TC and top up TC with coins.
+        _taipanActions = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 6,
+        };
+        _bankCoinsLabel = new Label
+        {
+            Name = "BankCoins",
+            StyleClasses = { "LabelBig" },
+            Modulate = PayrollControls.SubtitleColor,
+            VerticalAlignment = VAlignment.Center,
+        };
+        _taipanActions.AddChild(_bankCoinsLabel);
+
         _telecrystalActions = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
@@ -361,6 +380,40 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         };
         _withdrawTelecrystals.OnPressed += _ => OnWithdrawTelecrystals();
         _telecrystalActions.AddChild(_withdrawTelecrystals);
+        _taipanActions.AddChild(_telecrystalActions);
+
+        var topUpRow = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
+            SeparationOverride = 8,
+            VerticalAlignment = VAlignment.Center,
+        };
+        topUpRow.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-bank-topup-tc"),
+            StyleClasses = { "LabelBig" },
+            HorizontalExpand = true,
+            VerticalAlignment = VAlignment.Center,
+        });
+        _topUpTelecrystalInput = CreateAmountInput(1, PayrollExchange.MaxTelecrystals, 1);
+        _topUpTelecrystalInput.Name = "TopUpTelecrystalsInput";
+        _topUpTelecrystalInput.MinSize = new Vector2(110, 32);
+        topUpRow.AddChild(_topUpTelecrystalInput);
+        _topUpTelecrystals = new Button
+        {
+            Name = "TopUpTelecrystalsButton",
+            Text = Loc.GetString("payroll-exchange-buy"),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(140, 32),
+            VerticalAlignment = VAlignment.Center,
+        };
+        _topUpTelecrystals.OnPressed += _ => OnTopUpTelecrystals();
+        topUpRow.AddChild(_topUpTelecrystals);
+        _taipanActions.AddChild(topUpRow);
+        _topUpTelecrystalInput.ValueChanged += _ => UpdateTopUpTelecrystalPrice();
+        _topUpTelecrystalInput.LineEditControl.OnTextChanged += _ => UpdateTopUpTelecrystalPrice();
+        UpdateTopUpTelecrystalPrice();
 
         SetLoading();
     }
@@ -399,6 +452,10 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _balanceIconHost.RemoveAllChildren();
         _balanceIconHost.AddChild(_isTaipan ? _telecrystalBalanceIcon : _creditBalanceIcon);
         _balanceValue.Text = (_isTaipan ? state.Telecrystals : state.Credits).ToString();
+        _bankCoinsLabel.Visible = _isTaipan;
+        _bankCoinsLabel.Text = _isTaipan
+            ? Loc.GetString("payroll-bank-coins", ("coins", state.Coins))
+            : string.Empty;
 
         _salaryValue.Text = state.Salary.ToString();
         _salaryIconHost.RemoveAllChildren();
@@ -410,8 +467,9 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             : string.Empty;
 
         _actionsBody.RemoveAllChildren();
-        _actionsBody.AddChild(_isTaipan ? _telecrystalActions : _creditsActions);
+        _actionsBody.AddChild(_isTaipan ? _taipanActions : _creditsActions);
         UpdateActions();
+        UpdateTopUpTelecrystalPrice();
 
         if (string.IsNullOrEmpty(state.Message))
             HideMessage();
@@ -475,6 +533,29 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _system.RequestAction(Pda, PayrollAction.DepositCredits);
     }
 
+    private void OnTopUpTelecrystals()
+    {
+        if (!_hasData || !_isTaipan)
+            return;
+
+        if (!int.TryParse(_topUpTelecrystalInput.LineEditControl.Text, out var amount) ||
+            !PayrollExchange.TryTelecrystalsCost(amount, out _))
+        {
+            ShowMessage(Loc.GetString("payroll-exchange-tc-invalid"));
+            return;
+        }
+
+        _system.RequestAction(Pda, PayrollAction.BankExchangeTelecrystals, value: amount);
+    }
+
+    private void UpdateTopUpTelecrystalPrice()
+    {
+        _topUpTelecrystals.Text = int.TryParse(_topUpTelecrystalInput.LineEditControl.Text, out var amount) &&
+            PayrollExchange.TryTelecrystalsCost(amount, out var cost)
+            ? Loc.GetString("payroll-exchange-price", ("cost", cost))
+            : Loc.GetString("payroll-exchange-buy");
+    }
+
     private void SetLoading()
     {
         ResetData();
@@ -489,6 +570,8 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _tcRemaining = 0;
         _bankBadge.Visible = false;
         _bankBadgeLabel.Text = string.Empty;
+        _bankCoinsLabel.Visible = false;
+        _bankCoinsLabel.Text = string.Empty;
         _balanceIconHost.RemoveAllChildren();
         _balanceValue.Text = "?";
         _salaryValue.Text = "?";
@@ -508,6 +591,10 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         var canWithdrawTc = _hasData && _isTaipan && _tcRemaining > 0;
         _withdrawTelecrystals.Disabled = !canWithdrawTc;
         SetInputEnabled(_telecrystalInput, canWithdrawTc);
+
+        var canTopUpTc = _hasData && _isTaipan;
+        _topUpTelecrystals.Disabled = !canTopUpTc;
+        SetInputEnabled(_topUpTelecrystalInput, canTopUpTc);
     }
 
     private void ShowMessage(string text)

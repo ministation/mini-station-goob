@@ -15,6 +15,7 @@ public enum PayrollAction : byte
     DepositCredits,
     ExchangeCredits,
     ExchangeTelecrystals,
+    BankExchangeTelecrystals,
     SetRate,
     SetShiftRate,
     Dismiss,
