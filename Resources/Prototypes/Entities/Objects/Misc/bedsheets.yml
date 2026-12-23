@@ -28,9 +28,9 @@
       amount: 3
   - type: PhysicalComposition
     materialComposition:
-      Cloth: 150 #Goob end
+      Cloth: 140 #Goob end
   - type: StaticPrice
-    price: 7
+    price: 7 # recycling value: 140 Cloth * 0.05 = 7; 150 Cloth lathe recipe is unprofitable
   - type: Tag
     tags:
     - Recyclable #Goobstation

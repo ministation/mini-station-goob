@@ -77,6 +77,8 @@
       Steel: 100
     chemicalComposition:
       Silicon: 20
+  - type: StaticPrice
+    price: 35 # recycling value: 100 Glass + 100 Steel = 30; lathe recipe costs 125
 
 - type: entity
   parent: BaseAugmentElectronics
