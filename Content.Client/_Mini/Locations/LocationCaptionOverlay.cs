@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-using System.Globalization;
 using System.Numerics;
 using Content.Client.Resources;
 using Robust.Client.Graphics;
@@ -113,11 +112,27 @@ public sealed class LocationCaptionOverlay : Overlay
         if (progress <= 0f)
             return string.Empty;
 
-        var starts = StringInfo.ParseCombiningCharacters(text);
-        var count = (int) MathF.Ceiling(starts.Length * progress);
+        // Mini: StringInfo not in Robust's sandbox whitelist: any reference to it fails
+        // Content.Client type checks on startup. Rune/StringRuneEnumerator are allowed.
+        var total = 0;
+        foreach (var _ in text.EnumerateRunes())
+            total++;
+
+        var count = (int) MathF.Ceiling(total * progress);
         if (count <= 0)
             return string.Empty;
 
-        return count >= starts.Length ? text : text[..starts[count]];
+        if (count >= total)
+            return text;
+
+        var prefixLength = 0;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            prefixLength += rune.Utf16SequenceLength;
+            if (--count == 0)
+                break;
+        }
+
+        return text[..prefixLength];
     }
 }
