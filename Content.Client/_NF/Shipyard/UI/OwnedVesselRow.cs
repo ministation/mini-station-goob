@@ -16,7 +16,7 @@ namespace Content.Client._NF.Shipyard.UI;
 /// <summary>Row in the shipyard console's Dock tab: one owned shuttle with sell, repair and upgrade actions.</summary>
 public sealed class OwnedVesselRow : PanelContainer
 {
-    private static readonly Color SubtitleColor = Color.FromHex("#B4AFBF");
+    private static readonly Color SubtitleColor = Color.FromHex("#c7c2d3");
     private static readonly Color SuccessColor = Color.FromHex("#55d699");
     private static readonly Color ErrorColor = Color.FromHex("#ff9886");
 
@@ -29,6 +29,7 @@ public sealed class OwnedVesselRow : PanelContainer
         bool telecrystals, bool recallBlocked = false)
     {
         HorizontalExpand = true;
+        MouseFilter = MouseFilterMode.Pass;
 
         var accent = Color.FromHex("#55d699");
         StyleBoxFlat Card(bool hover) => new()
@@ -46,8 +47,8 @@ public sealed class OwnedVesselRow : PanelContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
-            SeparationOverride = 6,
-            Margin = new Thickness(6, 4),
+            SeparationOverride = 8,
+            Margin = new Thickness(12, 10),
         };
         AddChild(root);
 
@@ -55,7 +56,7 @@ public sealed class OwnedVesselRow : PanelContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
-            SeparationOverride = 8,
+            SeparationOverride = 14,
         };
         root.AddChild(top);
 
@@ -66,7 +67,6 @@ public sealed class OwnedVesselRow : PanelContainer
             var frame = new PanelContainer
             {
                 PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#100e17") },
-                Margin = new Thickness(0, 0, 14, 0),
                 VerticalAlignment = VAlignment.Center,
             };
             frame.AddChild(new TextureRect
@@ -84,7 +84,7 @@ public sealed class OwnedVesselRow : PanelContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
-            SeparationOverride = 2,
+            SeparationOverride = 5,
             VerticalAlignment = VAlignment.Center,
         };
         top.AddChild(info);
