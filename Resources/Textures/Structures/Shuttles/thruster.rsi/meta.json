@@ -4,7 +4,7 @@
     "x": 32,
     "y": 32
   },
-  "copyright": "Taken from https://github.com/Baystation12/Baystation12/tree/7274e5654c3cf82d4104dbf818ef00fdc0082aa8",
+  "copyright": "Mini Station tiered engines adapted from supplied artwork, animated exhaust by Mini Station. Original assets: Taken from https://github.com/Baystation12/Baystation12/tree/7274e5654c3cf82d4104dbf818ef00fdc0082aa8",
   "license": "CC-BY-SA-3.0",
   "states": [
     {
@@ -78,6 +78,15 @@
           0.1
         ]
       ]
-    }
+    },
+    {"name": "mini-body-1", "directions": 4},
+    {"name": "mini-body-2", "directions": 4},
+    {"name": "mini-body-3", "directions": 4},
+    {"name": "mini-tier-1", "directions": 4},
+    {"name": "mini-jet-1", "directions": 4, "delays": [[0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1]]},
+    {"name": "mini-tier-2", "directions": 4},
+    {"name": "mini-jet-2", "directions": 4, "delays": [[0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1]]},
+    {"name": "mini-tier-3", "directions": 4},
+    {"name": "mini-jet-3", "directions": 4, "delays": [[0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.1]]}
   ]
 }

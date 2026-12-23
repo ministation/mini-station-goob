@@ -21,6 +21,14 @@ public sealed class ThrusterSystem : VisualizerSystem<ThrusterComponent>
         || !AppearanceSystem.TryGetData<bool>(uid, ThrusterVisualState.State, out var state, args.Component))
             return;
 
+        if (AppearanceSystem.TryGetData<int>(uid, ThrusterVisualState.EngineTier, out var tier, args.Component)
+            && tier is >= 1 and <= 3)
+        {
+            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.Base, $"mini-body-{tier}");
+            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.ThrustOn, $"mini-tier-{tier}");
+            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.ThrustingUnshaded, $"mini-jet-{tier}");
+        }
+
         _sprite.LayerSetVisible((uid, args.Sprite), ThrusterVisualLayers.ThrustOn, state);
         SetThrusting(
             uid,

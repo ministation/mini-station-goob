@@ -10,6 +10,32 @@ public sealed class ShipyardShopOpenRequestEvent : EntityEventArgs
 {
 }
 
+[Serializable, NetSerializable]
+public enum ShipyardUpgrade : byte
+{
+    Shield,
+    Engines,
+}
+
+[Serializable, NetSerializable]
+public sealed class ShipyardUpgradeRequestEvent : EntityEventArgs
+{
+    public string Vessel { get; }
+    public int Slot { get; }
+    public ShipyardUpgrade Kind { get; }
+    public int TargetTier { get; }
+    public int QuotedCost { get; }
+
+    public ShipyardUpgradeRequestEvent(string vessel, int slot, ShipyardUpgrade kind, int targetTier, int quotedCost)
+    {
+        Vessel = vessel;
+        Slot = slot;
+        Kind = kind;
+        TargetTier = targetTier;
+        QuotedCost = quotedCost;
+    }
+}
+
 /// <summary>Client request to repair a stored vessel slot.</summary>
 [Serializable, NetSerializable]
 public sealed class ShipyardShopRepairRequestEvent : EntityEventArgs
@@ -50,13 +76,24 @@ public sealed class ShipyardShopVesselEntry
     public int Slot { get; }
     public int Damage { get; }
     public int RepairCost { get; }
+    public int ShieldTier { get; }
+    public int ShieldCost { get; }
+    public int EngineTier { get; }
+    public int EngineCount { get; }
+    public int EngineCost { get; }
 
-    public ShipyardShopVesselEntry(string vessel, string name, int slot, int damage, int repairCost)
+    public ShipyardShopVesselEntry(string vessel, string name, int slot, int damage, int repairCost,
+        int shieldTier = 0, int shieldCost = 0, int engineTier = 0, int engineCount = 0, int engineCost = 0)
     {
         Vessel = vessel;
         Name = name;
         Slot = slot;
         Damage = damage;
         RepairCost = repairCost;
+        ShieldTier = shieldTier;
+        ShieldCost = shieldCost;
+        EngineTier = engineTier;
+        EngineCount = engineCount;
+        EngineCost = engineCost;
     }
 }

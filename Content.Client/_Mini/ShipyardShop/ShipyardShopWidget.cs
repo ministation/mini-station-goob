@@ -26,6 +26,7 @@ public sealed class ShipyardShopWidget : PanelContainer
     private readonly Label _creditsLabel;
     private readonly RichTextLabel _messageLabel;
     private readonly BoxContainer _vesselsBox;
+    private readonly BoxContainer _upgradesBox;
     private bool _active;
 
     public ShipyardShopWidget(ShipyardShopUiSystem system)
@@ -42,28 +43,20 @@ public sealed class ShipyardShopWidget : PanelContainer
             ContentMarginBottomOverride = 12,
         };
 
-        var scroll = new ScrollContainer
-        {
-            HorizontalExpand = true,
-            VerticalExpand = true,
-            HScrollEnabled = false,
-        };
-        AddChild(scroll);
-
         var root = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
+            VerticalExpand = true,
             SeparationOverride = 12,
         };
-        scroll.AddChild(root);
+        AddChild(root);
 
         var header = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
             SeparationOverride = 12,
-            Margin = new Thickness(12, 0),
             VerticalAlignment = VAlignment.Center,
         };
         root.AddChild(header);
@@ -71,6 +64,7 @@ public sealed class ShipyardShopWidget : PanelContainer
         header.AddChild(new Label
         {
             Text = Loc.GetString("shipyard-shop-title"),
+            ClipText = true,
             HorizontalExpand = true,
             StyleClasses = { "LabelBig" },
             VerticalAlignment = VAlignment.Center,
@@ -93,30 +87,55 @@ public sealed class ShipyardShopWidget : PanelContainer
         refresh.OnPressed += _ => _system.RequestState();
         header.AddChild(refresh);
 
-        root.AddChild(new Label
-        {
-            Text = Loc.GetString("shipyard-shop-subtitle"),
-            Modulate = SubtitleColor,
-            Margin = new Thickness(12, 0),
-        });
-
         _messageLabel = new RichTextLabel
         {
-            Margin = new Thickness(12, 0),
+            HorizontalExpand = true,
             Visible = false,
         };
         root.AddChild(_messageLabel);
 
-        _vesselsBox = new BoxContainer
+        var tabs = new TabContainer { HorizontalExpand = true, VerticalExpand = true };
+        root.AddChild(tabs);
+        _vesselsBox = AddPage(tabs, "shipyard-repairs", "shipyard-shop-subtitle");
+        _upgradesBox = AddPage(tabs, "shipyard-upgrades", "shipyard-upgrade-hint");
+
+        UpdateState(null);
+    }
+
+    private static BoxContainer AddPage(TabContainer tabs, string title, string hint)
+    {
+        var scroll = new ScrollContainer
+        {
+            HorizontalExpand = true,
+            VerticalExpand = true,
+            HScrollEnabled = false,
+        };
+        tabs.AddChild(scroll);
+        TabContainer.SetTabTitle(scroll, Loc.GetString(title));
+        var content = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 12,
+            Margin = new Thickness(6),
+        };
+        scroll.AddChild(content);
+        content.AddChild(Description(hint));
+        var list = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
             HorizontalExpand = true,
             SeparationOverride = 8,
-            Margin = new Thickness(12, 0),
         };
-        root.AddChild(_vesselsBox);
+        content.AddChild(list);
+        return list;
+    }
 
-        UpdateState(null);
+    private static RichTextLabel Description(string key)
+    {
+        var label = new RichTextLabel { HorizontalExpand = true };
+        label.SetMessage(Loc.GetString(key), SubtitleColor);
+        return label;
     }
 
     public void Activate()
@@ -157,9 +176,11 @@ public sealed class ShipyardShopWidget : PanelContainer
     private void UpdateState(ShipyardShopStateEvent? state)
     {
         _vesselsBox.RemoveAllChildren();
+        _upgradesBox.RemoveAllChildren();
 
         if (state == null)
         {
+            _upgradesBox.AddChild(Description("shipyard-shop-loading"));
             _creditsLabel.Text = Loc.GetString("shipyard-shop-balance", ("amount", 0));
             _messageLabel.Visible = false;
             _vesselsBox.AddChild(new Label
@@ -184,26 +205,96 @@ public sealed class ShipyardShopWidget : PanelContainer
 
         if (state.Vessels.Count == 0)
         {
-            _vesselsBox.AddChild(new Label
-            {
-                Text = Loc.GetString("shipyard-shop-empty"),
-                StyleClasses = { "LabelBig" },
-            });
-            _vesselsBox.AddChild(new Label
-            {
-                Text = Loc.GetString("shipyard-shop-empty-hint"),
-                Modulate = SubtitleColor,
-            });
+            _upgradesBox.AddChild(Description("shipyard-shop-empty"));
+            _upgradesBox.AddChild(Description("shipyard-shop-empty-hint"));
+            var empty = new RichTextLabel { HorizontalExpand = true };
+            empty.SetMessage(Loc.GetString("shipyard-shop-empty"));
+            _vesselsBox.AddChild(empty);
+            _vesselsBox.AddChild(Description("shipyard-shop-empty-hint"));
             return;
         }
 
         foreach (var vessel in state.Vessels)
+        {
             _vesselsBox.AddChild(CreateVesselRow(vessel, state.Credits));
+            _upgradesBox.AddChild(CreateUpgrades(vessel, state.Credits));
+        }
     }
 
-    private Control CreateVesselRow(ShipyardShopVesselEntry vessel, int credits)
+    private Control CreateUpgrades(ShipyardShopVesselEntry vessel, int credits)
     {
-        var card = new PanelContainer
+        var card = CreateCard();
+        var list = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 8,
+        };
+        card.AddChild(list);
+        list.AddChild(new Label
+        {
+            Text = Loc.GetString("shipyard-upgrade-vessel", ("name", vessel.Name), ("slot", vessel.Slot + 1)),
+            ClipText = true,
+            ToolTip = vessel.Name,
+            StyleClasses = { "FontBold" },
+        });
+        if (vessel.ShieldTier == 0)
+        {
+            list.AddChild(Description("shipyard-upgrade-unavailable"));
+            return card;
+        }
+
+        void AddOption(ShipyardUpgrade kind, string text, int cost, string status)
+        {
+            var row = new BoxContainer
+            {
+                Orientation = LayoutOrientation.Horizontal,
+                HorizontalExpand = true,
+                SeparationOverride = 8,
+            };
+            list.AddChild(row);
+            var description = new RichTextLabel { HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
+            description.SetMessage(text);
+            row.AddChild(description);
+            if (cost == 0)
+            {
+                row.AddChild(new Label { Text = Loc.GetString(status), Modulate = SubtitleColor });
+                return;
+            }
+
+            var buy = new Button
+            {
+                Text = Loc.GetString("shipyard-upgrade-buy", ("cost", cost)),
+                Disabled = credits < cost,
+                VerticalAlignment = VAlignment.Center,
+                MinSize = new Vector2(160, 32),
+            };
+            if (buy.Disabled)
+                buy.ToolTip = Loc.GetString("shipyard-upgrade-poor");
+            buy.OnPressed += _ =>
+            {
+                buy.Disabled = true;
+                _system.RequestUpgrade(vessel, kind);
+            };
+            row.AddChild(buy);
+        }
+
+        AddOption(ShipyardUpgrade.Shield, Loc.GetString(vessel.ShieldTier == 2
+            ? "shipyard-upgrade-advanced" : "shipyard-upgrade-basic"), vessel.ShieldCost, "shipyard-upgrade-installed");
+        var tier = vessel.EngineTier;
+        var count = vessel.EngineCount;
+        var label = vessel.EngineCost > 0
+            ? Loc.GetString("shipyard-upgrade-engine", ("tier", tier), ("next", tier + 1),
+                ("from", tier * 20), ("to", (tier + 1) * 20), ("count", count), ("unit", vessel.EngineCost / count))
+            : Loc.GetString("shipyard-upgrade-speed", ("tier", tier), ("speed", tier * 20));
+        AddOption(ShipyardUpgrade.Engines, label, vessel.EngineCost,
+            count == 0 ? "shipyard-upgrade-no-engines" : "shipyard-upgrade-max");
+        return card;
+    }
+
+    private static PanelContainer CreateCard()
+    {
+        return new PanelContainer
         {
             HorizontalExpand = true,
             PanelOverride = new StyleBoxFlat
@@ -218,6 +309,11 @@ public sealed class ShipyardShopWidget : PanelContainer
             },
         };
 
+    }
+
+    private Control CreateVesselRow(ShipyardShopVesselEntry vessel, int credits)
+    {
+        var card = CreateCard();
         var row = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
@@ -238,6 +334,8 @@ public sealed class ShipyardShopWidget : PanelContainer
         info.AddChild(new Label
         {
             Text = vessel.Name,
+            ToolTip = vessel.Name,
+            ClipText = true,
             StyleClasses = { "FontBold" },
         });
         info.AddChild(new Label
@@ -253,17 +351,17 @@ public sealed class ShipyardShopWidget : PanelContainer
             Modulate = vessel.Damage > 0 ? ErrorColor : SuccessColor,
         });
 
-        var damaged = vessel.Damage > 0;
+        if (vessel.Damage <= 0)
+            return card;
+
         var button = new Button
         {
-            Text = damaged
-                ? Loc.GetString("shipyard-shop-vessel-repair", ("amount", vessel.RepairCost))
-                : Loc.GetString("shipyard-shop-vessel-healthy"),
-            MinSize = new Vector2(300, 32),
+            Text = Loc.GetString("shipyard-shop-vessel-repair", ("amount", vessel.RepairCost)),
+            MinSize = new Vector2(0, 32),
             VerticalAlignment = VAlignment.Center,
-            Disabled = !damaged || credits < vessel.RepairCost,
+            Disabled = credits < vessel.RepairCost,
         };
-        if (damaged && credits < vessel.RepairCost)
+        if (credits < vessel.RepairCost)
             button.ToolTip = Loc.GetString("shipyard-shop-vessel-poor", ("amount", vessel.RepairCost));
 
         var vesselId = vessel.Vessel;

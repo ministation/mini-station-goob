@@ -12,6 +12,8 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Server._Mini.AntagTokens;
 using Content.Server._Mini.Payroll;
+using Content.Server._Mini.ShipyardShop;
+using Content.Server._Mini.TypanWar;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Atmos.Components;
@@ -521,6 +523,15 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var shuttle = EnsureComp<ShuttleComponent>(ship);
+            if (TryComp<ShipyardDriveComponent>(ship, out var drive))
+                shuttle.BaseMaxLinearVelocity = drive.Speed;
+
+            if (TryComp<SectorDeflectorComponent>(ship, out var shield) && shield.ShuttleTier > 0)
+            {
+                shield.Typan = vessel.Group == VesselGroup.Syndicate ||
+                    (TryComp<SectorDeflectorComponent>(targetGrid, out var home) && home.Typan);
+            }
+
             _shuttle.TryFTLDock(ship, shuttle, targetGrid);
             if (Transform(ship).MapID != Transform(targetGrid).MapID)
             {

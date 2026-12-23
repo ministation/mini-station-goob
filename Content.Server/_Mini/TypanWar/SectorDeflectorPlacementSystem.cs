@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Numerics;
+using Content.Server.Power.SMES;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
@@ -26,6 +27,13 @@ public sealed class SectorDeflectorPlacementSystem : EntitySystem
             gridXform.MapID == MapId.Nullspace)
             return;
 
+        var hasConsole = false;
+        const int target = 3;
+        var generatorProto = TryComp<SectorDeflectorComponent>(grid, out var shield) && shield.Typan
+            ? "SectorDeflectorGeneratorTypan"
+            : "SectorDeflectorGenerator";
+        var generators = 0;
+        var powerTiles = new List<Vector2i>();
         EntityUid? anchor = null;
         var bestDistance = float.MaxValue;
         var mapId = gridXform.MapID;
@@ -38,7 +46,13 @@ public sealed class SectorDeflectorPlacementSystem : EntitySystem
             if (xform.GridUid != grid || meta.EntityPrototype?.ID is not { } protoId)
                 continue;
 
-            if (protoId == ConsoleProto)
+            hasConsole |= protoId == ConsoleProto;
+            if (xform.Anchored && HasComp<DeflectorGeneratorComponent>(uid))
+                generators++;
+            if (xform.Anchored && HasComp<SmesComponent>(uid))
+                powerTiles.Add(_map.TileIndicesFor(grid, mapGrid, new MapCoordinates(_transform.GetWorldPosition(xform), mapId)));
+
+            if (hasConsole && generators >= target)
                 return;
 
             if (!BridgeAnchors.Contains(protoId))
@@ -63,30 +77,51 @@ public sealed class SectorDeflectorPlacementSystem : EntitySystem
             anchorTile = _map.TileIndicesFor(grid, mapGrid, new MapCoordinates(Vector2.Transform(center, _transform.GetWorldMatrix(gridXform)), mapId));
         }
 
-        for (var radius = 1; radius <= 8; radius++)
+        if (!hasConsole && !TryPlace(anchorTile, ConsoleProto))
+            Log.Warning($"No space for deflector console on {ToPrettyString(grid)}.");
+
+        // Prefer separate SMES locations, with the bridge as a fallback for small grids.
+        foreach (var tile in powerTiles)
         {
-            for (var dx = -radius; dx <= radius; dx++)
-            {
-                for (var dy = -radius; dy <= radius; dy++)
-                {
-                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius)
-                        continue;
-
-                    var tile = anchorTile + new Vector2i(dx, dy);
-                    if (!_map.TryGetTileRef(grid, mapGrid, tile, out var tileRef) || tileRef.Tile.IsEmpty || _turf.IsSpace(tileRef))
-                        continue;
-
-                    if (_turf.IsTileBlocked(tileRef, CollisionGroup.MobMask))
-                        continue;
-
-                    var spawnCoords = new EntityCoordinates(grid, tile.X + 0.5f, tile.Y + 0.5f);
-                    var console = Spawn(ConsoleProto, spawnCoords);
-                    _transform.SetLocalRotation(console, 0f);
-                    return;
-                }
-            }
+            if (generators >= target)
+                return;
+            if (TryPlace(tile, generatorProto))
+                generators++;
         }
 
-        Log.Warning($"Sector deflector: no free tile near bridge console on grid {ToPrettyString(grid)}.");
+        while (generators < target && TryPlace(anchorTile, generatorProto))
+            generators++;
+
+        if (generators < target)
+            Log.Warning($"Only {generators} deflector generators fit on {ToPrettyString(grid)}.");
+
+        bool TryPlace(Vector2i origin, string prototype)
+        {
+            for (var radius = 1; radius <= 8; radius++)
+            {
+                for (var dx = -radius; dx <= radius; dx++)
+                {
+                    for (var dy = -radius; dy <= radius; dy++)
+                    {
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius)
+                            continue;
+
+                        var tile = origin + new Vector2i(dx, dy);
+                        if (!_map.TryGetTileRef(grid, mapGrid, tile, out var tileRef) || tileRef.Tile.IsEmpty || _turf.IsSpace(tileRef))
+                            continue;
+
+                        if (_turf.IsTileBlocked(tileRef, CollisionGroup.MobMask))
+                            continue;
+
+                        var coords = new EntityCoordinates(grid, tile.X + 0.5f, tile.Y + 0.5f);
+                        var machine = Spawn(prototype, coords);
+                        _transform.SetLocalRotation(machine, 0f);
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
     }
 }

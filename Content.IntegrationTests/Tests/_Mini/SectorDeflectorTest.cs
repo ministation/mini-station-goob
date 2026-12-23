@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Egorik1
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
@@ -26,6 +27,8 @@ public sealed class SectorDeflectorTest
         var entMan = pair.Server.EntMan;
         var xform = pair.Server.System<SharedTransformSystem>();
         var battery = pair.Server.System<SharedBatterySystem>();
+        var generator = entMan.SpawnEntity("SectorDeflectorGenerator", map.GridCoords);
+        xform.AnchorEntity(generator);
         var smes = entMan.SpawnEntity("SMESBasicEmpty", map.GridCoords);
         xform.AnchorEntity(smes);
         battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), charge);
@@ -241,6 +244,25 @@ public sealed class SectorDeflectorTest
 
             entMan.SpawnEntity("ComputerComms", map.GridCoords);
             placement.Place(map.Grid.Owner);
+            var generators = new List<EntityUid>();
+            var query = entMan.EntityQueryEnumerator<DeflectorGeneratorComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out var transform))
+            {
+                if (transform.GridUid == map.Grid.Owner && transform.Anchored)
+                    generators.Add(uid);
+            }
+
+            Assert.That(generators, Has.Count.EqualTo(3));
+            var shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            var power = server.System<SectorDeflectorPowerSystem>();
+            var smes = entMan.SpawnEntity("SMESBasicEmpty", map.GridCoords);
+            server.System<SharedTransformSystem>().AnchorEntity(smes);
+            server.System<SharedBatterySystem>().SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), 1_000_000f);
+            for (var i = 0; i < generators.Count; i++)
+            {
+                entMan.DeleteEntity(generators[i]);
+                Assert.That(power.TryPower(map.Grid, shield), Is.EqualTo(i < 2));
+            }
         });
 
         await server.WaitAssertion(() =>

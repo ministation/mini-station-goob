@@ -27,7 +27,7 @@ namespace Content.Server._Mini.ShipyardShop;
 ///     Lobby shop's shipyard tab: lists vessels persisted in the player's hangar and repairs their
 ///     saved damage for personal credits.
 /// </summary>
-public sealed class ShipyardShopSystem : EntitySystem
+public sealed partial class ShipyardShopSystem : EntitySystem
 {
     [Dependency] private readonly IServerDbManager _db = default!;
     [Dependency] private readonly IResourceManager _resources = default!;
@@ -41,7 +41,7 @@ public sealed class ShipyardShopSystem : EntitySystem
     public const string DamageSnapshotComponent = "StoredShipDamage";
     private const string SyntheticSnapshotComponent = "StoredShipDamageComponent";
 
-    private readonly HashSet<NetUserId> _repairing = new();
+    private readonly HashSet<NetUserId> _modifying = new();
     private ISawmill _sawmill = default!;
 
     public override void Initialize()
@@ -50,6 +50,7 @@ public sealed class ShipyardShopSystem : EntitySystem
         _sawmill = Logger.GetSawmill("shipyard-shop");
         SubscribeNetworkEvent<ShipyardShopOpenRequestEvent>(OnOpen);
         SubscribeNetworkEvent<ShipyardShopRepairRequestEvent>(OnRepair);
+        SubscribeNetworkEvent<ShipyardUpgradeRequestEvent>(OnUpgrade);
     }
 
     private async void OnOpen(ShipyardShopOpenRequestEvent msg, EntitySessionEventArgs args)
@@ -67,7 +68,7 @@ public sealed class ShipyardShopSystem : EntitySystem
     private async void OnRepair(ShipyardShopRepairRequestEvent msg, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
-        if (!_repairing.Add(session.UserId))
+        if (!_modifying.Add(session.UserId))
         {
             await SendState(session, Loc.GetString("shipyard-shop-busy"));
             return;
@@ -84,7 +85,8 @@ public sealed class ShipyardShopSystem : EntitySystem
             }
 
             var vesselName = LocalizedVesselName(file.Vessel);
-            var damage = ReadStoredDamage(file.Path);
+            var root = ReadSnapshot(file.Path);
+            var damage = root == null ? 0 : GetStoredDamage(root);
             if (damage <= 0)
             {
                 await SendState(session, Loc.GetString("shipyard-shop-already-repaired", ("vessel", vesselName)));
@@ -137,7 +139,7 @@ public sealed class ShipyardShopSystem : EntitySystem
         }
         finally
         {
-            _repairing.Remove(session.UserId);
+            _modifying.Remove(session.UserId);
         }
     }
 
@@ -177,13 +179,16 @@ public sealed class ShipyardShopSystem : EntitySystem
         var vessels = new List<ShipyardShopVesselEntry>();
         foreach (var file in _shipyard.GetStoredShipFiles(owner))
         {
-            var damage = ReadStoredDamage(file.Path);
+            var root = ReadSnapshot(file.Path);
+            var damage = root == null ? 0 : GetStoredDamage(root);
+            var offer = GetOffer(file.Vessel, root);
             vessels.Add(new ShipyardShopVesselEntry(
                 file.Vessel,
                 LocalizedVesselName(file.Vessel),
                 file.Slot,
                 (int) Math.Ceiling(damage),
-                GetRepairCost(damage)));
+                GetRepairCost(damage),
+                offer.ShieldTier, offer.ShieldCost, offer.EngineTier, offer.EngineCount, offer.EngineCost));
         }
 
         vessels.Sort((a, b) =>
@@ -223,21 +228,21 @@ public sealed class ShipyardShopSystem : EntitySystem
         return vesselId;
     }
 
-    private double ReadStoredDamage(ResPath path)
+    private MappingDataNode? ReadSnapshot(ResPath path)
     {
         try
         {
             if (!_resources.UserData.TryReadAllText(path, out var text))
-                return 0;
+                return null;
 
             using var reader = new StringReader(text);
             var document = DataNodeParser.ParseYamlStream(reader).FirstOrDefault();
-            return document?.Root is MappingDataNode root ? GetStoredDamage(root) : 0;
+            return document?.Root as MappingDataNode;
         }
         catch (Exception e)
         {
-            _sawmill.Warning($"Could not read stored damage of {path}: {e}");
-            return 0;
+            _sawmill.Warning($"Could not read stored ship {path}: {e}");
+            return null;
         }
     }
 
@@ -309,6 +314,20 @@ public sealed class ShipyardShopSystem : EntitySystem
             if (document?.Root is not MappingDataNode root || !RemoveDamageSnapshot(root))
                 return false;
 
+            return SaveSnapshot(path, root);
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to repair stored ship {path}: {e}");
+            return false;
+        }
+    }
+
+    private bool SaveSnapshot(ResPath path, MappingDataNode root)
+    {
+        var files = _resources.UserData;
+        try
+        {
             var temp = new ResPath($"{path}.tmp");
             var backup = new ResPath($"{path}.bak");
             using (var writer = files.OpenWriteText(temp))
@@ -330,13 +349,21 @@ public sealed class ShipyardShopSystem : EntitySystem
                 throw;
             }
 
-            if (files.Exists(backup))
-                files.Delete(backup);
+            // Once the rename succeeds, cleanup must not trigger a refund.
+            try
+            {
+                if (files.Exists(backup))
+                    files.Delete(backup);
+            }
+            catch (Exception cleanup)
+            {
+                _sawmill.Warning($"Failed to clean up {backup}: {cleanup}");
+            }
             return true;
         }
         catch (Exception e)
         {
-            _sawmill.Error($"Failed to repair stored ship {path}: {e}");
+            _sawmill.Error($"Failed to save stored ship {path}: {e}");
             return false;
         }
     }

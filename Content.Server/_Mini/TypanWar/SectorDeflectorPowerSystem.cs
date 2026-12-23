@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Egorik1
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
+using Content.Server.Spawners.Components;
 using Content.Server.Power.Components;
 using Content.Server.Power.SMES;
 using Content.Shared.Power.Components;
@@ -30,6 +31,18 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
         _elapsed = 0f;
     }
 
+    private bool HasGenerator(EntityUid grid)
+    {
+        var generators = EntityQueryEnumerator<DeflectorGeneratorComponent, TransformComponent>();
+        while (generators.MoveNext(out _, out var generator, out var transform))
+        {
+            if (transform.GridUid == grid && transform.Anchored && generator.Enabled)
+                return true;
+        }
+
+        return false;
+    }
+
     public bool TryPower(EntityUid grid, SectorDeflectorComponent shield)
     {
         Refresh(grid, shield, 0f);
@@ -41,6 +54,20 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
         shield.Charge = 0f;
         shield.Capacity = 0f;
         shield.SmesCount = 0;
+
+        // Integral shuttle modules do not require a station generator or a SMES.
+        if (shield.ShuttleTier > 0)
+        {
+            shield.Powered = true;
+            return;
+        }
+
+        // Other outposts have no mapped generator and retain their independent supply.
+        if ((!shield.Outpost || HasComp<AdventurerOutpostComponent>(grid)) && !HasGenerator(grid))
+        {
+            shield.Powered = false;
+            return;
+        }
 
         var smes = EntityQueryEnumerator<SmesComponent, BatteryComponent, PowerNetworkBatteryComponent, TransformComponent>();
         while (smes.MoveNext(out var uid, out _, out var battery, out var network, out var transform))

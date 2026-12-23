@@ -30,6 +30,14 @@ public sealed class ShipyardShopUiSystem : EntitySystem
         RaiseNetworkEvent(new ShipyardShopOpenRequestEvent());
     }
 
+    public void RequestUpgrade(ShipyardShopVesselEntry vessel, ShipyardUpgrade kind)
+    {
+        var shield = kind == ShipyardUpgrade.Shield;
+        RaiseNetworkEvent(new ShipyardUpgradeRequestEvent(vessel.Vessel, vessel.Slot, kind,
+            shield ? vessel.ShieldTier : vessel.EngineTier + 1,
+            shield ? vessel.ShieldCost : vessel.EngineCost));
+    }
+
     public void RequestRepair(string vessel, int slot)
     {
         RaiseNetworkEvent(new ShipyardShopRepairRequestEvent(vessel, slot));

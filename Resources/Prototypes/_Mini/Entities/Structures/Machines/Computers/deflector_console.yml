@@ -29,3 +29,30 @@
     radius: 1.5
     energy: 2.5
     color: "#64b9de"
+
+- type: entity
+  parent: BaseMachine
+  id: SectorDeflectorGenerator
+  name: генератор дефлекторных щитов
+  description: Для работы должен быть закреплён. На станции потребляет 50 кВт от СМЭС. В торговом центре глава гильдии может управлять щитом и объявлениями через контекстное меню.
+  components:
+  - type: DeflectorGenerator
+  - type: Sprite
+    sprite: _Mini/Structures/Machines/deflector.rsi
+    state: generator
+  - type: Icon
+    sprite: _Mini/Structures/Machines/deflector.rsi
+    state: generator
+  - type: Transform
+    anchored: true
+
+- type: entity
+  parent: SectorDeflectorGenerator
+  id: SectorDeflectorGeneratorTypan
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Machines/deflector.rsi
+    state: typan
+  - type: Icon
+    sprite: _Mini/Structures/Machines/deflector.rsi
+    state: typan
