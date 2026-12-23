@@ -543,6 +543,14 @@ entities:
     - type: Transform
       pos: 0.5,4.5
       parent: 1
+    - type: DeviceLinkSource
+      linkedPorts:
+        102:
+        - - ShuttleConsoleSender
+          - Trigger
+        52:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: GasPassiveVent
   entities:
   - uid: 141

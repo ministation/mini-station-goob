@@ -79,18 +79,16 @@
         adventurer_trade: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-trade-name
-          minimumDistance: 200
-          maximumDistance: 300
+          minimumDistance: 96
+          maximumDistance: 160
           addComponents:
             - type: ProtectedGrid
             - type: AdventurerOutpost
-            - type: IFF
-              flags: Hide
             - type: SectorDeflector
               outpost: true
             - type: LateJoinOutpost
               name: latejoin-outpost-trade-name
-              icon: /Textures/_Mini/Interface/LateJoin/trade_outpost.png
+              icon: /Textures/Structures/Wallmounts/flags.rsi/blank_flag.png
               jobs:
                 - AdventurerGuildMaster
                 - Passenger
@@ -99,17 +97,15 @@
         expedition_lodge: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-lodge-name
-          minimumDistance: 200
-          maximumDistance: 300
+          minimumDistance: 96
+          maximumDistance: 160
           addComponents:
             - type: ProtectedGrid
-            - type: IFF
-              flags: Hide
             - type: SectorDeflector
               outpost: true
             - type: LateJoinOutpost
               name: latejoin-outpost-lodge-name
-              icon: /Textures/_Mini/Interface/LateJoin/expedition_lodge.png
+              icon: /Textures/Structures/Wallmounts/flags.rsi/blank_flag.png
               jobs:
                 - Pilot
                 - Passenger
@@ -125,10 +121,15 @@
               outpost: true
             - type: LateJoinOutpost
               name: latejoin-outpost-security-name
-              icon: /Textures/_Mini/Interface/LateJoin/security_outpost.png
+              icon: /Textures/Structures/Wallmounts/flags.rsi/NT_flag.png
               jobs:
-                - Pilot
                 - WardenHelper
+                - SecurityOfficer
+                - SecurityCadet
+                - Pilot
+              jobCounts:
+                SecurityOfficer: 2
+                SecurityCadet: 2
           paths:
             - /Maps/_NF/POI/nfsd.yml # Frontier NFSD Outpost
         # Spawn last

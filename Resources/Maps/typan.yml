@@ -22362,6 +22362,14 @@ entities:
     - type: Transform
       parent: 5000
       pos: 3.5,4.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        5283:
+        - - ShuttleConsoleSender
+          - Trigger
+        5284:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: ComputerTechnologyDiskTerminalTypan
   entities:
   - uid: 7720
@@ -46534,6 +46542,14 @@ entities:
     - type: Transform
       parent: 5000
       pos: 0.5,11.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        5283:
+        - - ShuttleConsoleSender
+          - Trigger
+        5284:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: SyndicateComputerXenobiologyBounty
   entities:
   - uid: 1960

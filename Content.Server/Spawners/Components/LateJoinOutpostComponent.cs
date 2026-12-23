@@ -17,11 +17,18 @@ public sealed partial class LateJoinOutpostComponent : Component
     [DataField(required: true)]
     public LocId Name = string.Empty;
 
-    /// <summary>Small preview image shown next to the outpost in the late join list.</summary>
+    /// <summary>
+    /// Preview icon shown next to the outpost in the late join list.
+    /// RSI state paths (for example /Textures/Structures/Wallmounts/flags.rsi/NT_flag.png) are drawn as that state.
+    /// </summary>
     [DataField]
     public ResPath? Icon;
 
     /// <summary>Jobs that can spawn on this outpost.</summary>
     [DataField]
     public List<ProtoId<JobPrototype>> Jobs = new();
+
+    /// <summary>Advertised slot limits for outpost jobs; jobs without an entry use the owning station's slots.</summary>
+    [DataField]
+    public Dictionary<ProtoId<JobPrototype>, int> JobCounts = new();
 }

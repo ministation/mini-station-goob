@@ -763,6 +763,11 @@ entities:
     - type: Transform
       pos: 2.5,0.5
       parent: 1
+    - type: DeviceLinkSource
+      linkedPorts:
+        132:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: DefibrillatorCabinetFilled
   entities:
   - uid: 77

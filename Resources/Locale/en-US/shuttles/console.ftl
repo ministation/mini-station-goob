@@ -26,6 +26,10 @@ shuttle-console-nav-settings = Settings
 shuttle-console-iff-toggle = Show IFF
 shuttle-console-dock-toggle = Show docks
 
+# Device control
+shuttle-console-signal-settings = Device control
+shuttle-console-signal-toggle = Activate
+
 # MAP
 
 shuttle-console-ftl-label = FTL Status

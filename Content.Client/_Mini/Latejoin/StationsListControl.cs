@@ -124,11 +124,8 @@ public sealed partial class StationsListControl : BoxContainer
 
             var jobsAvailable = _gameTicker.JobsAvailable[key].Values.Sum(a => a ?? 0);
             Texture? icon = null;
-            if (_gameTicker.StationIcons.TryGetValue(key, out var iconPath) &&
-                _resourceCache.TryGetResource<TextureResource>(new ResPath(iconPath), out var iconRes))
-            {
-                icon = iconRes.Texture;
-            }
+            if (_gameTicker.StationIcons.TryGetValue(key, out var iconPath))
+                icon = LoadIcon(iconPath);
 
             var item = new ItemList.Item(StationsItemList)
             {
@@ -153,5 +150,24 @@ public sealed partial class StationsListControl : BoxContainer
         {
             Enumerable.First(StationsItemList).Selected = true;
         }
+    }
+
+    private Texture? LoadIcon(string iconPath)
+    {
+        var path = new ResPath(iconPath);
+        var directory = path.Directory;
+
+        // Icons use RSI state paths (".../flags.rsi/NT_flag.png"): draw that state frame, not the raw sheet.
+        if (directory.Filename.EndsWith(".rsi", StringComparison.Ordinal) &&
+            _resourceCache.TryGetResource<RSIResource>(directory, out var rsi) &&
+            rsi.RSI.TryGetState(path.FilenameWithoutExtension, out var state))
+        {
+            return state.Frame0;
+        }
+
+        if (_resourceCache.TryGetResource<TextureResource>(path, out var texture))
+            return texture.Texture;
+
+        return null;
     }
 }

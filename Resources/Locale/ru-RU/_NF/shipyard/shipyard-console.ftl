@@ -10,7 +10,7 @@ shipyard-console-purchase = Купить
 shipyard-console-purchase-unavailable = Недостаточно личных кредитов.
 shipyard-console-slots = Места: { $owned } / { $limit }
 shipyard-console-slot-limit = Нет свободных мест для этого корабля.
-shipyard-console-no-access = Нет доступа к этой консоли. Нужен доступ карго или командования.
+shipyard-console-no-access = Нет доступа к этой консоли.
 shipyard-console-empty = Нет доступных шаттлов.
 shipyard-console-footer = Оплата с личного счёта. Корабль с грузом сохраняется в конце раунда.
 

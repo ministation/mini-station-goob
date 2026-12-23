@@ -40,6 +40,7 @@ cargo-console-menu-account-action-option-transfer = Transfer Funds to {$code}
 
 # Orders
 cargo-console-order-not-allowed = Access not allowed
+cargo-console-fund-withdraw-disabled = Withdrawing funds from the cargo account is disabled.
 cargo-console-station-not-found = No available station
 cargo-console-invalid-product = Invalid product ID
 cargo-console-too-many = Too many approved orders

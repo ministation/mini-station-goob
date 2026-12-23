@@ -28,7 +28,7 @@ namespace Content.IntegrationTests.Tests._Mini;
 public sealed class OutpostRadarDistanceTest
 {
     [Test]
-    public async Task TradeAndExpeditionOutpostsSpawnFarAndHiddenFromRadar()
+    public async Task TradeAndExpeditionOutpostsSpawnNearAndVisibleOnRadar()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -56,7 +56,7 @@ public sealed class OutpostRadarDistanceTest
             tradeName = Loc.GetString("latejoin-outpost-trade-name");
             lodgeName = Loc.GetString("latejoin-outpost-lodge-name");
 
-            // A station-sized grid so the outposts land beyond the 256-tile radar radius.
+            // A station-sized grid so the outposts land within the station radar range.
             for (var x = -20; x <= 20; x++)
             {
                 for (var y = -20; y <= 20; y++)
@@ -93,10 +93,10 @@ public sealed class OutpostRadarDistanceTest
                 var name = entMan.GetComponent<MetaDataComponent>(uid).EntityName;
                 var grid = entMan.GetComponent<MapGridComponent>(uid);
                 var center = xformSys.GetWorldMatrix(uid).TransformBox(grid.LocalAABB).Center;
-                var iff = entMan.GetComponent<IFFComponent>(uid);
+                entMan.TryGetComponent<IFFComponent>(uid, out var iff);
                 var physics = entMan.GetComponent<PhysicsComponent>(uid);
-                outposts[name] = (center, iff.Flags, shuttles.CanDraw(uid, physics, iff),
-                    shuttles.GetIFFLabel(uid), shuttles.GetIFFLabel(uid, self: true));
+                outposts[name] = (center, iff?.Flags ?? IFFFlags.None, shuttles.CanDraw(uid, physics, iff),
+                    shuttles.GetIFFLabel(uid, component: iff), shuttles.GetIFFLabel(uid, self: true, component: iff));
             }
         });
 
@@ -109,12 +109,11 @@ public sealed class OutpostRadarDistanceTest
             {
                 var outpost = outposts[name];
                 var distance = Vector2.Distance(stationCenter, outpost.Center);
-                Assert.That(distance, Is.GreaterThan(256f), $"{name} must spawn beyond the 256-tile radar radius");
-                Assert.That(distance, Is.LessThan(1000f), $"{name} must stay within reachable sensor/sector range");
-                Assert.That((outpost.Flags & IFFFlags.Hide) != 0, $"{name} must have IFF hide enabled");
-                Assert.That(outpost.CanDraw, Is.False, $"{name} must not be drawn on other grids' radars");
-                Assert.That(outpost.OtherLabel, Is.Null, $"{name} must not expose an IFF label to other grids");
-                Assert.That(outpost.SelfLabel, Is.Not.Null.And.Not.Empty, $"{name} must still have its own grid label");
+                Assert.That(distance, Is.LessThan(220f), $"{name} must spawn within the station radar radius");
+                Assert.That((outpost.Flags & IFFFlags.Hide) == 0, $"{name} must not have IFF hide enabled");
+                Assert.That(outpost.CanDraw, Is.True, $"{name} must be drawn on other grids' radars");
+                Assert.That(outpost.OtherLabel, Is.Not.Null.And.Not.Empty, $"{name} must expose an IFF label to other grids");
+                Assert.That(outpost.SelfLabel, Is.Not.Null.And.Not.Empty, $"{name} must also have its own grid label");
             }
         });
 

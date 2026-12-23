@@ -4,17 +4,25 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.Server._Mini.Latejoin;
 using Content.Server.GameTicking;
+using Content.Server.Players.JobWhitelist;
+using Content.Server.Roles.Jobs;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Bed.Cryostorage;
+using Content.Shared.CCVar;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
+using Robust.Server.Player;
+using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.Spawn;
 
@@ -25,9 +33,11 @@ public sealed class NfsdOutpostSpawnTest
     private static readonly ProtoId<JobPrototype> WardenHelper = "WardenHelper";
     private static readonly ProtoId<JobPrototype> Passenger = "Passenger";
     private static readonly ProtoId<JobPrototype> SecurityOfficer = "SecurityOfficer";
+    private static readonly ProtoId<JobPrototype> SecurityCadet = "SecurityCadet";
+    private static readonly ProtoId<JobPrototype> HeadOfSecurity = "HeadOfSecurity";
 
     [Test]
-    public async Task PilotsAndWardenHelperSpawnAtSecurityOutpost()
+    public async Task SecurityStaffSpawnAtSecurityOutpost()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -49,7 +59,7 @@ public sealed class NfsdOutpostSpawnTest
                 Assert.That(result, Is.Not.Null, "Pilot spawn returned no entity.");
                 mobs.Add(result!.Value);
             }
-            foreach (var job in new[] { WardenHelper, Passenger, SecurityOfficer })
+            foreach (var job in new[] { WardenHelper, Passenger, SecurityOfficer, SecurityCadet })
             {
                 var result = spawning.SpawnPlayerCharacterOnStation(setup.Station, job, profile);
                 Assert.That(result, Is.Not.Null, $"{job} spawn returned no entity.");
@@ -91,9 +101,9 @@ public sealed class NfsdOutpostSpawnTest
                 Assert.Multiple(() =>
                 {
                     Assert.That(entMan.HasComponent<CryostorageContainedComponent>(other), Is.True,
-                        "Other jobs must still spawn in a cryo pod.");
+                        "Officers, cadets and other jobs must still spawn in a cryo pod without an outpost choice.");
                     Assert.That(entMan.GetComponent<TransformComponent>(other).GridUid, Is.Not.EqualTo(setup.OutpostGrid),
-                        "Other jobs must not spawn at the security outpost.");
+                        "Officers, cadets and other jobs must not spawn at the security outpost without an outpost choice.");
                 });
             }
         });
@@ -103,7 +113,7 @@ public sealed class NfsdOutpostSpawnTest
     }
 
     [Test]
-    public async Task LateJoinPilotsSpawnAtSecurityOutpost()
+    public async Task LateJoinSecurityStaffSpawnOnChosenOutpostOrStation()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
@@ -118,39 +128,137 @@ public sealed class NfsdOutpostSpawnTest
         var entMan = server.EntMan;
         var xformSys = server.System<SharedTransformSystem>();
         var spawning = server.System<StationSpawningSystem>();
+        var lateJoinSpawns = server.System<LateJoinSpawnSystem>();
+        var jobSystem = server.System<JobSystem>();
+        var session = pair.Player;
+        Assert.That(session, Is.Not.Null, "Connected pair must expose a player session.");
 
         var setup = await CreateNfsdStation(pair, map, withSecurityOutpost: true);
         HumanoidCharacterProfile profile = default!;
         await server.WaitPost(() => profile = HumanoidCharacterProfile.Random());
 
-        var mobs = new List<EntityUid>();
+        // Choosing the security outpost spawns security staff and pilots at their job markers.
+        var outpostMobs = new List<(ProtoId<JobPrototype> Job, EntityUid Mob)>();
         await server.WaitPost(() =>
         {
-            for (var i = 0; i < 5; i++)
+            var jobs = new[]
             {
-                var result = spawning.SpawnPlayerCharacterOnStation(setup.Station, Pilot, profile);
-                Assert.That(result, Is.Not.Null, "Pilot spawn returned no entity.");
-                mobs.Add(result!.Value);
+                Pilot,
+                WardenHelper,
+                SecurityOfficer,
+                SecurityOfficer,
+                SecurityCadet,
+                SecurityCadet,
+            };
+            foreach (var job in jobs)
+            {
+                lateJoinSpawns.Set(session!.UserId, setup.OutpostGrid);
+                var result = spawning.SpawnPlayerCharacterOnStation(setup.Station, job, profile, player: session);
+                Assert.That(result, Is.Not.Null, $"{job} spawn with an outpost choice returned no entity.");
+                outpostMobs.Add((job, result!.Value));
             }
-            var warden = spawning.SpawnPlayerCharacterOnStation(setup.Station, WardenHelper, profile);
-            Assert.That(warden, Is.Not.Null, "Warden helper spawn returned no entity.");
-            mobs.Add(warden!.Value);
         });
 
         await server.WaitAssertion(() =>
         {
-            foreach (var mob in mobs)
+            foreach (var (job, mob) in outpostMobs)
+            {
+                var xform = entMan.GetComponent<TransformComponent>(mob);
+                var pos = xformSys.GetWorldPosition(mob);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(xform.GridUid, Is.EqualTo(setup.OutpostGrid),
+                        $"{job} who picked the outpost must spawn on the outpost grid.");
+                    Assert.That(entMan.HasComponent<CryostorageContainedComponent>(mob), Is.False,
+                        $"{job} who picked the outpost must not spawn in a cryo pod.");
+                });
+
+                if (job == WardenHelper)
+                    Assert.That((pos - setup.WardenPosition).Length() < 0.01f, Is.True,
+                        "Warden helper must spawn on the warden helper spawn point.");
+                else if (job == Pilot)
+                    Assert.That(setup.PilotPositions.Any(p => (p - pos).Length() < 0.01f), Is.True,
+                        "Pilot must spawn on one of the pilot spawn points.");
+                else if (job == SecurityOfficer)
+                    Assert.That(setup.OfficerPositions.Any(p => (p - pos).Length() < 0.01f), Is.True,
+                        "Security officer must spawn on one of the security officer spawn points.");
+                else if (job == SecurityCadet)
+                    Assert.That(setup.CadetPositions.Any(p => (p - pos).Length() < 0.01f), Is.True,
+                        "Security cadet must spawn on one of the security cadet spawn points.");
+            }
+        });
+
+        // Choosing the station keeps officers and cadets in station cryo pods, not at the outpost.
+        var stationMobs = new List<EntityUid>();
+        await server.WaitPost(() =>
+        {
+            foreach (var job in new[] { SecurityOfficer, SecurityCadet })
+            {
+                lateJoinSpawns.Set(session!.UserId, EntityUid.Invalid);
+                var result = spawning.SpawnPlayerCharacterOnStation(setup.Station, job, profile, player: session);
+                Assert.That(result, Is.Not.Null, $"{job} spawn with a station choice returned no entity.");
+                stationMobs.Add(result!.Value);
+            }
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            foreach (var mob in stationMobs)
             {
                 Assert.Multiple(() =>
                 {
-                    Assert.That(entMan.GetComponent<TransformComponent>(mob).GridUid, Is.EqualTo(setup.OutpostGrid),
-                        "Pilots and warden helpers must spawn at the security outpost on late join.");
-                    Assert.That(entMan.HasComponent<CryostorageContainedComponent>(mob), Is.False,
-                        "Pilots and warden helpers must not spawn in a cryo pod on late join.");
+                    Assert.That(entMan.HasComponent<CryostorageContainedComponent>(mob), Is.True,
+                        "Security staff who picked the station must spawn in a station cryo pod.");
+                    Assert.That(entMan.GetComponent<TransformComponent>(mob).GridUid, Is.Not.EqualTo(setup.OutpostGrid),
+                        "Security staff who picked the station must not spawn at the security outpost.");
                 });
             }
-            Assert.That((xformSys.GetWorldPosition(mobs[^1]) - setup.WardenPosition).Length() < 0.01f, Is.True,
-                "Warden helper must spawn on the warden helper spawn point.");
+        });
+
+        // The greeting supervisors depend on whether the mob stands on the security outpost grid.
+        EntityUid outpostMob = default;
+        EntityUid stationMob = default;
+        await server.WaitPost(() =>
+        {
+            outpostMob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(setup.OutpostGrid, new Vector2(0.5f, 0.5f)));
+            stationMob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 2.5f)));
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var prototypes = server.ProtoMan;
+            var pilot = prototypes.Index<JobPrototype>(Pilot);
+            var warden = prototypes.Index<JobPrototype>(WardenHelper);
+            var officer = prototypes.Index<JobPrototype>(SecurityOfficer);
+            var cadet = prototypes.Index<JobPrototype>(SecurityCadet);
+            var hos = prototypes.Index<JobPrototype>(HeadOfSecurity);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(jobSystem.GetSupervisors(outpostMob, pilot).Id, Is.EqualTo("job-supervisors-warden-helper"),
+                    "Pilots at the security outpost answer to the warden assistant.");
+                Assert.That(jobSystem.GetSupervisors(outpostMob, officer).Id, Is.EqualTo("job-supervisors-warden-helper"),
+                    "Security officers at the security outpost answer to the warden assistant.");
+                Assert.That(jobSystem.GetSupervisors(outpostMob, cadet).Id, Is.EqualTo("job-supervisors-warden-helper"),
+                    "Security cadets at the security outpost answer to the warden assistant.");
+                Assert.That(jobSystem.GetSupervisors(outpostMob, warden).Id, Is.EqualTo("job-supervisors-command"),
+                    "Warden helpers at the security outpost answer to command.");
+                Assert.That(jobSystem.GetSupervisors(outpostMob, hos).Id, Is.EqualTo("job-supervisors-captain"),
+                    "Head of Security must still answer to the Captain.");
+
+                Assert.That(jobSystem.GetSupervisors(stationMob, officer).Id, Is.EqualTo("job-supervisors-hos"),
+                    "Security officers on the station must still answer to the Head of Security.");
+                Assert.That(jobSystem.GetSupervisors(stationMob, cadet).Id, Is.EqualTo("job-supervisors-security"),
+                    "Security cadets on the station must still answer to security.");
+                Assert.That(jobSystem.GetSupervisors(stationMob, pilot).Id, Is.EqualTo("job-supervisors-hos"),
+                    "Pilots on the station must still answer to the Head of Security.");
+                Assert.That(jobSystem.GetSupervisors(stationMob, warden).Id, Is.EqualTo("job-supervisors-command"),
+                    "Warden helpers answer to command by default.");
+            });
+
+            Assert.That(Loc.TryGetString("job-supervisors-warden-helper", out var wardenSupervisors)
+                && !string.IsNullOrEmpty(wardenSupervisors), Is.True,
+                "Warden helper supervisors localization key must exist.");
         });
 
         await server.WaitPost(() => entMan.DeleteEntity(setup.Station));
@@ -197,7 +305,84 @@ public sealed class NfsdOutpostSpawnTest
         await pair.CleanReturnAsync();
     }
 
-    private static async Task<(EntityUid Station, EntityUid OutpostGrid, List<Vector2> PilotPositions, Vector2 WardenPosition)> CreateNfsdStation(
+    [Test]
+    public async Task NfsdMapHasOutpostSpawnMarkers()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var mapLoader = server.System<MapLoaderSystem>();
+            var mapSystem = server.System<SharedMapSystem>();
+            mapSystem.CreateMap(out var mapId);
+            Assert.That(mapLoader.TryLoadGrid(mapId, new ResPath("/Maps/_NF/POI/nfsd.yml"), out var grid), Is.True,
+                "nfsd.yml must load as a grid.");
+
+            var counts = new Dictionary<string, int>();
+            var points = entMan.EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+            while (points.MoveNext(out _, out var spawnPoint, out var xform))
+            {
+                if (xform.GridUid != grid!.Value.Owner || spawnPoint.Job is not { } job)
+                    continue;
+
+                counts[job.Id] = counts.GetValueOrDefault(job.Id) + 1;
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(counts.GetValueOrDefault(Pilot.Id), Is.EqualTo(5), "Pilot spawn points");
+                Assert.That(counts.GetValueOrDefault(WardenHelper.Id), Is.EqualTo(1), "Warden helper spawn points");
+                Assert.That(counts.GetValueOrDefault(SecurityOfficer.Id), Is.EqualTo(2), "Security officer spawn points");
+                Assert.That(counts.GetValueOrDefault(SecurityCadet.Id), Is.EqualTo(2), "Security cadet spawn points");
+            });
+
+            mapSystem.DeleteMap(mapId);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HeadOfSecurityIsWhitelisted()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+            DummyTicker = false,
+            Connected = true,
+        });
+        var server = pair.Server;
+        var session = server.ResolveDependency<IPlayerManager>().Sessions.Single();
+        var whitelists = server.ResolveDependency<JobWhitelistManager>();
+
+        server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true);
+        await server.WaitAssertion(() =>
+        {
+            var proto = server.ProtoMan.Index<JobPrototype>(HeadOfSecurity);
+            Assert.Multiple(() =>
+            {
+                Assert.That(proto.Whitelisted, Is.True, "Head of Security must require a whitelist.");
+                Assert.That(whitelists.IsAllowed(session, HeadOfSecurity), Is.False,
+                    "A player without the whitelist must not be allowed to take Head of Security.");
+                Assert.That(whitelists.IsAllowed(session, SecurityOfficer), Is.True,
+                    "Non-whitelisted jobs must remain available.");
+            });
+        });
+
+        server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, false);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(whitelists.IsAllowed(session, HeadOfSecurity), Is.True,
+                "Disabling the role whitelist CVar must allow Head of Security again.");
+        });
+        server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true);
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static async Task<(EntityUid Station, EntityUid OutpostGrid, List<Vector2> PilotPositions, Vector2 WardenPosition, List<Vector2> OfficerPositions, List<Vector2> CadetPositions)> CreateNfsdStation(
         TestPair pair,
         TestMapData map,
         bool withSecurityOutpost)
@@ -213,6 +398,8 @@ public sealed class NfsdOutpostSpawnTest
         EntityUid outpostGrid = default;
         var pilotPositions = new List<Vector2>();
         var wardenPosition = Vector2.Zero;
+        var officerPositions = new List<Vector2>();
+        var cadetPositions = new List<Vector2>();
 
         await server.WaitPost(() =>
         {
@@ -237,7 +424,17 @@ public sealed class NfsdOutpostSpawnTest
             }
 
             if (withSecurityOutpost)
+            {
                 entMan.AddComponent<SecurityOutpostComponent>(outpostGrid);
+                var lateJoin = entMan.AddComponent<LateJoinOutpostComponent>(outpostGrid);
+                lateJoin.Name = "latejoin-outpost-security-name";
+                lateJoin.Jobs = new List<ProtoId<JobPrototype>> { WardenHelper, SecurityOfficer, SecurityCadet, Pilot };
+                lateJoin.JobCounts = new Dictionary<ProtoId<JobPrototype>, int>
+                {
+                    [SecurityOfficer] = 2,
+                    [SecurityCadet] = 2,
+                };
+            }
 
             stationSys.AddGridToStation(station, outpostGrid);
 
@@ -257,8 +454,22 @@ public sealed class NfsdOutpostSpawnTest
 
             var wardenMarker = entMan.SpawnEntity("SpawnPointWardenHelper", mapSys.GridTileToLocal(outpostGrid, outpost.Comp, new Vector2i(3, 0)));
             wardenPosition = xformSys.GetWorldPosition(wardenMarker);
+
+            var officerTiles = new[] { new Vector2i(4, 0), new Vector2i(4, 1) };
+            foreach (var tile in officerTiles)
+            {
+                var marker = entMan.SpawnEntity("SpawnPointSecurityOfficer", mapSys.GridTileToLocal(outpostGrid, outpost.Comp, tile));
+                officerPositions.Add(xformSys.GetWorldPosition(marker));
+            }
+
+            var cadetTiles = new[] { new Vector2i(3, 1), new Vector2i(3, 2) };
+            foreach (var tile in cadetTiles)
+            {
+                var marker = entMan.SpawnEntity("SpawnPointSecurityCadet", mapSys.GridTileToLocal(outpostGrid, outpost.Comp, tile));
+                cadetPositions.Add(xformSys.GetWorldPosition(marker));
+            }
         });
 
-        return (station, outpostGrid, pilotPositions, wardenPosition);
+        return (station, outpostGrid, pilotPositions, wardenPosition, officerPositions, cadetPositions);
     }
 }

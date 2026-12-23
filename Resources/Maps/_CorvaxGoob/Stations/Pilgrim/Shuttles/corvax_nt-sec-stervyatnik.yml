@@ -513,6 +513,14 @@ entities:
     - type: Transform
       pos: 0.5,4.5
       parent: 31171
+    - type: DeviceLinkSource
+      linkedPorts:
+        31218:
+        - - ShuttleConsoleSender
+          - Trigger
+        31220:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: EmergencyLight
   entities:
   - uid: 31201

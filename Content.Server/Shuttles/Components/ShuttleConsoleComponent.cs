@@ -36,7 +36,8 @@ namespace Content.Server.Shuttles.Components
             "SignalShuttleConsole1",
             "SignalShuttleConsole2",
             "SignalShuttleConsole3",
-            "SignalShuttleConsole4"
+            "SignalShuttleConsole4",
+            "ShuttleConsoleSender"
         };
         // End Frontier
         [DataField]

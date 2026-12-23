@@ -83,6 +83,9 @@ namespace Content.IntegrationTests.Tests
             "/Maps/Shuttles/ShuttleEvent/honki.yml", // Contains golden honker, clown's rubber stamp
             "/Maps/Shuttles/ShuttleEvent/instigator.yml", // Contains EXP-320g "Friendship"
             "/Maps/_NF/Shuttles/Nfsd/rogue.yml", // Contains EXP-320g "Friendship"
+            "/Maps/_NF/Shuttles/Nfsd/cleric.yml", // Contains LSE-400c "Svalinn machine gun"
+            "/Maps/_NF/Shuttles/Nfsd/fighter.yml", // Contains LSE-400c "Svalinn machine gun"
+            "/Maps/_NF/Shuttles/Syndicate/hunter.yml", // Contains EXP-320g "Friendship"
             "/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml", // Contains syndicate rubber stamp
             // Goobstation maps/map versions; it's kinda a big TODO rn
             "/Maps/_Goobstation/bagel.yml",

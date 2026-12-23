@@ -102,7 +102,7 @@ public sealed class ShipyardPurchaseTest
             var tabletopSecurity = protoMan.Index<EntityPrototype>("ComputerTabletopShipyardSecurity");
             var syndicate = protoMan.Index<EntityPrototype>("ComputerShipyardSyndicate");
 
-            foreach (var proto in new[] { basic })
+            foreach (var proto in new[] { basic, security, tabletopSecurity })
             {
                 Assert.Multiple(() =>
                 {
@@ -121,7 +121,7 @@ public sealed class ShipyardPurchaseTest
                 });
             }
 
-            foreach (var proto in new[] { publicConsole, scrap, sr, expedition, tabletopExpedition, security, tabletopSecurity })
+            foreach (var proto in new[] { publicConsole, scrap, sr, expedition, tabletopExpedition })
             {
                 Assert.Multiple(() =>
                 {
@@ -154,6 +154,14 @@ public sealed class ShipyardPurchaseTest
                 "Security console must not sell general shipyard vessels");
             Assert.That(tabletopSecurity.TryGetComponent<ShipyardConsoleComponent>(out var tabletopSecurityComp, compFact), Is.True);
             Assert.That(tabletopSecurityComp!.Groups, Does.Contain(VesselGroup.Security));
+            Assert.That(security.TryGetComponent<AccessReaderComponent>(out var securityReader, compFact), Is.True);
+            Assert.That(securityReader!.AccessLists.SelectMany(x => x).Select(x => x.Id),
+                Is.EquivalentTo(new[] { "Security", "HeadOfSecurity", "Armory", "Command" }),
+                "Security console must require security or command access");
+            Assert.That(tabletopSecurity.TryGetComponent<AccessReaderComponent>(out var tabletopSecurityReader, compFact), Is.True);
+            Assert.That(tabletopSecurityReader!.AccessLists.SelectMany(x => x).Select(x => x.Id),
+                Is.EquivalentTo(new[] { "Security", "HeadOfSecurity", "Armory", "Command" }),
+                "Tabletop security console must inherit the same access requirements");
 
             // Tabletop and wallmount support consoles used by security shuttles and the NFSD outpost.
             foreach (var id in new[]
@@ -600,9 +608,35 @@ public sealed class ShipyardPurchaseTest
                 yard.Order((targetConsole, comp), actor, buyer, msg, () => true, Pay);
             }
 
-            Assert.That(entMan.HasComponent<AccessReaderComponent>(console), Is.False);
-            Assert.That(entMan.HasComponent<AccessReaderComponent>(tabletopConsole), Is.False);
+            Assert.That(entMan.HasComponent<AccessReaderComponent>(console), Is.True);
+            Assert.That(entMan.HasComponent<AccessReaderComponent>(tabletopConsole), Is.True);
+            Assert.That(entMan.HasComponent<ActivatableUIRequiresAccessComponent>(console), Is.True);
+            Assert.That(entMan.HasComponent<ActivatableUIRequiresAccessComponent>(tabletopConsole), Is.True);
             Assert.That(Balance(), Is.EqualTo(1_000_000));
+
+            var access = entMan.GetComponent<AccessComponent>(actor);
+            access.Tags.Clear();
+
+            // A character without security or command access cannot buy security vessels.
+            var gridsBeforeNoAccess = Grids().ToList();
+            var balanceBeforeNoAccess = Balance();
+            Purchase(console, "TestShipyardSecurityVessel");
+            Purchase(tabletopConsole, "TestShipyardSecurityVessel");
+            Assert.That(Balance(), Is.EqualTo(balanceBeforeNoAccess),
+                "Security console must not charge without security or command access");
+            Assert.That(Grids().Count(), Is.EqualTo(gridsBeforeNoAccess.Count),
+                "Denied purchase must not spawn a shuttle");
+
+            // Non-security access such as cargo does not unlock security consoles either.
+            access.Tags.Add("Cargo");
+            Purchase(console, "TestShipyardSecurityVessel");
+            Assert.That(Balance(), Is.EqualTo(balanceBeforeNoAccess),
+                "Cargo access must not unlock security shipyard consoles");
+            Assert.That(Grids().Count(), Is.EqualTo(gridsBeforeNoAccess.Count),
+                "Denied purchase must not spawn a shuttle");
+
+            access.Tags.Clear();
+            access.Tags.Add("Security");
 
             // Tabletop security console sells a security vessel and docks it to the station map.
             var gridsBeforeTabletop = Grids().ToList();

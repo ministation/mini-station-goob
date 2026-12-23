@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/26/2026 23:26:05
-  entityCount: 4638
+  entityCount: 4642
 maps: []
 grids:
 - 1
@@ -34535,5 +34535,29 @@ entities:
     components:
     - type: Transform
       pos: 12.5,25.5
+      parent: 1
+- proto: SpawnPointSecurityOfficer
+  entities:
+  - uid: 4664
+    components:
+    - type: Transform
+      pos: 13.5,25.5
+      parent: 1
+  - uid: 4665
+    components:
+    - type: Transform
+      pos: 15.5,25.5
+      parent: 1
+- proto: SpawnPointSecurityCadet
+  entities:
+  - uid: 4666
+    components:
+    - type: Transform
+      pos: 13.5,26.5
+      parent: 1
+  - uid: 4667
+    components:
+    - type: Transform
+      pos: 15.5,26.5
       parent: 1
 ...

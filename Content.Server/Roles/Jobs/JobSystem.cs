@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using Content.Server.Chat.Managers;
+using Content.Server.Spawners.Components;
 using Content.Shared.Mind;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
@@ -56,7 +57,25 @@ public sealed class JobSystem : SharedJobSystem
         if (prototype.RequireAdminNotify)
             _chat.DispatchServerMessage(session, Loc.GetString("job-greet-important-disconnect-admin-notify"));
 
-        _chat.DispatchServerMessage(session, Loc.GetString("job-greet-supervisors-warning", ("jobName", prototype.LocalizedName), ("supervisors", Loc.GetString(prototype.Supervisors))));
+        var supervisors = GetSupervisors(component.OwnedEntity, prototype);
+        _chat.DispatchServerMessage(session, Loc.GetString("job-greet-supervisors-warning", ("jobName", prototype.LocalizedName), ("supervisors", Loc.GetString(supervisors))));
+    }
+
+    /// <summary>
+    /// Returns the supervisors localization key for a job. Security outpost crew answers to the warden assistant.
+    /// </summary>
+    public LocId GetSupervisors(EntityUid? mob, JobPrototype prototype)
+    {
+        if (mob is { } body &&
+            (prototype.ID is "Pilot" or "SecurityOfficer" or "SecurityCadet") &&
+            TryComp<TransformComponent>(body, out var xform) &&
+            xform.GridUid is { } grid &&
+            HasComp<SecurityOutpostComponent>(grid))
+        {
+            return "job-supervisors-warden-helper";
+        }
+
+        return prototype.Supervisors;
     }
 
     public void MindAddJob(EntityUid mindId, string jobPrototypeId)

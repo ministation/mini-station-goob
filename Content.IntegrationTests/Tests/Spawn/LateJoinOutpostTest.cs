@@ -11,6 +11,7 @@ using Content.Server.Station.Systems;
 using Content.Shared.Bed.Cryostorage;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
+using Robust.Client.ResourceManagement;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
@@ -28,8 +29,9 @@ public sealed class LateJoinOutpostTest
     private static readonly ProtoId<JobPrototype> Pilot = "Pilot";
     private static readonly ProtoId<JobPrototype> WardenHelper = "WardenHelper";
 
-    private const string SecurityOutpostIcon = "/Textures/_Mini/Interface/LateJoin/security_outpost.png";
-    private const string DefaultStationIcon = "/Textures/_Mini/Interface/LateJoin/station.png";
+    private const string NtFlagIcon = "/Textures/Structures/Wallmounts/flags.rsi/NT_flag.png";
+    private const string SyndieFlagIcon = "/Textures/Structures/Wallmounts/flags.rsi/syndie_flag.png";
+    private const string BlankFlagIcon = "/Textures/Structures/Wallmounts/flags.rsi/blank_flag.png";
 
     [Test]
     public async Task OutpostIsListedAsLateJoinStation()
@@ -46,19 +48,22 @@ public sealed class LateJoinOutpostTest
         var setup = await CreateStationWithOutpost(
             pair,
             map,
-            new ResPath(SecurityOutpostIcon),
+            new ResPath(NtFlagIcon),
             new[] { Pilot, WardenHelper },
-            withSecurityOutpost: true);
+            withSecurityOutpost: true,
+            jobCounts: new Dictionary<ProtoId<JobPrototype>, int> { [Pilot] = 2 });
 
         var serverEntMan = server.EntMan;
         NetEntity netStation = default;
         NetEntity netOutpost = default;
         var expectedOutpostName = string.Empty;
+        var stationKeepsWardenSlot = false;
         await server.WaitPost(() =>
         {
             netStation = serverEntMan.GetNetEntity(setup.Station);
             netOutpost = serverEntMan.GetNetEntity(setup.OutpostGrid);
             expectedOutpostName = Loc.GetString("latejoin-outpost-security-name");
+            stationKeepsWardenSlot = server.System<StationJobsSystem>().TryGetJobSlot(setup.Station, WardenHelper, out var slots) && slots == 2;
         });
 
         await pair.RunTicksSync(10);
@@ -74,10 +79,10 @@ public sealed class LateJoinOutpostTest
                     "Regular station must not be flagged as an outpost.");
                 Assert.That(clientTicker.StationNames[netOutpost], Is.EqualTo(expectedOutpostName),
                     "Outpost must be listed under its localized name.");
-                Assert.That(clientTicker.StationIcons[netOutpost], Is.EqualTo(SecurityOutpostIcon),
-                    "Outpost must use its configured preview icon.");
-                Assert.That(clientTicker.StationIcons[netStation], Is.EqualTo(DefaultStationIcon),
-                    "Regular stations must use the default preview icon.");
+                Assert.That(clientTicker.StationIcons[netOutpost], Is.EqualTo(NtFlagIcon),
+                    "Security outpost must use the NT flag.");
+                Assert.That(clientTicker.StationIcons[netStation], Is.EqualTo(NtFlagIcon),
+                    "Nanotrasen stations must use the NT flag.");
             });
 
             Assert.That(clientTicker.JobsAvailable.TryGetValue(netOutpost, out var outpostJobs), Is.True,
@@ -86,10 +91,16 @@ public sealed class LateJoinOutpostTest
             {
                 Assert.That(outpostJobs!.Keys, Is.EquivalentTo(new[] { Pilot, WardenHelper }),
                     "Outpost must expose only the jobs listed in LateJoinOutpostComponent.");
-                Assert.That(outpostJobs[Pilot], Is.EqualTo(5));
+                Assert.That(outpostJobs[Pilot], Is.EqualTo(2),
+                    "Outpost job counts must be capped by LateJoinOutpostComponent.JobCounts.");
                 Assert.That(outpostJobs[WardenHelper], Is.EqualTo(2));
+                Assert.That(clientTicker.JobsAvailable[netStation].ContainsKey(WardenHelper), Is.False,
+                    "WardenHelper must be advertised only at the outpost.");
             });
         });
+
+        Assert.That(stationKeepsWardenSlot, Is.True,
+            "Station must keep its WardenHelper slot for spawning at the outpost.");
 
         // Removing the component must refresh the list on the client.
         await server.WaitPost(() => serverEntMan.RemoveComponent<LateJoinOutpostComponent>(setup.OutpostGrid));
@@ -102,6 +113,8 @@ public sealed class LateJoinOutpostTest
                     "Removing LateJoinOutpostComponent must remove the pseudo-station.");
                 Assert.That(clientTicker.JobsAvailable.ContainsKey(netOutpost), Is.False,
                     "Removed outpost must not expose job slots anymore.");
+                Assert.That(clientTicker.JobsAvailable[netStation].ContainsKey(WardenHelper), Is.True,
+                    "Station must advertise WardenHelper again once no outpost offers it.");
             });
         });
 
@@ -122,7 +135,7 @@ public sealed class LateJoinOutpostTest
         var setup = await CreateStationWithOutpost(
             pair,
             map,
-            new ResPath(SecurityOutpostIcon),
+            new ResPath(NtFlagIcon),
             new[] { Pilot, WardenHelper },
             withSecurityOutpost: true);
 
@@ -214,6 +227,56 @@ public sealed class LateJoinOutpostTest
     }
 
     [Test]
+    public async Task StationIconsFollowStationFaction()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            DummyTicker = false,
+            Connected = true,
+        });
+        var server = pair.Server;
+        var client = pair.Client;
+        var cache = client.ResolveDependency<IResourceCache>();
+
+        EntityUid ntStation = default;
+        EntityUid typanStation = default;
+        NetEntity netNt = default;
+        NetEntity netTypan = default;
+        await server.WaitPost(() =>
+        {
+            var stationJobs = server.System<StationJobsSystem>();
+            ntStation = server.EntMan.SpawnEntity("StandardNanotrasenStation", MapCoordinates.Nullspace);
+            typanStation = server.EntMan.SpawnEntity("StandardTypanStation", MapCoordinates.Nullspace);
+            // Setting a slot marks the late-join list dirty and publishes it to the client.
+            stationJobs.TrySetJobSlot(ntStation, Passenger, 1, true);
+            stationJobs.TrySetJobSlot(typanStation, Passenger, 1, true);
+            netNt = server.EntMan.GetNetEntity(ntStation);
+            netTypan = server.EntMan.GetNetEntity(typanStation);
+        });
+        await pair.RunTicksSync(10);
+        await client.WaitAssertion(() =>
+        {
+            var ticker = client.System<ClientGameTicker>();
+            Assert.Multiple(() =>
+            {
+                Assert.That(ticker.StationIcons[netNt], Is.EqualTo(NtFlagIcon),
+                    "Nanotrasen stations must use the NT flag.");
+                Assert.That(ticker.StationIcons[netTypan], Is.EqualTo(SyndieFlagIcon),
+                    "Typan stations must use the syndicate flag.");
+            });
+            AssertFlagIconExists(cache, NtFlagIcon);
+            AssertFlagIconExists(cache, SyndieFlagIcon);
+        });
+
+        await server.WaitPost(() =>
+        {
+            server.EntMan.DeleteEntity(ntStation);
+            server.EntMan.DeleteEntity(typanStation);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task GuildMasterSpawnsAtTradeMallAtRoundStartAndLateJoin()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
@@ -225,7 +288,7 @@ public sealed class LateJoinOutpostTest
         var map = await pair.CreateTestMap();
         ProtoId<JobPrototype> job = "AdventurerGuildMaster";
         var setup = await CreateStationWithOutpost(pair, map,
-            new ResPath("/Textures/_Mini/Interface/LateJoin/trade_outpost.png"),
+            new ResPath(BlankFlagIcon),
             new[] { Passenger, job }, withSecurityOutpost: false);
 
         NetEntity station = default;
@@ -240,10 +303,15 @@ public sealed class LateJoinOutpostTest
         await pair.RunTicksSync(10);
         await pair.Client.WaitAssertion(() =>
         {
-            var jobs = pair.Client.System<ClientGameTicker>().JobsAvailable;
+            var ticker = pair.Client.System<ClientGameTicker>();
+            var jobs = ticker.JobsAvailable;
             Assert.That(jobs[outpost][job], Is.EqualTo(1));
             Assert.That(jobs[station].ContainsKey(job), Is.False);
             Assert.That(jobs[station].ContainsKey(Passenger), Is.True);
+            Assert.That(ticker.StationIcons[outpost], Is.EqualTo(BlankFlagIcon),
+                "Trade outpost must use the blank flag.");
+            Assert.That(ticker.StationIcons[station], Is.EqualTo(NtFlagIcon),
+                "Nanotrasen stations must use the NT flag.");
         });
 
         await server.WaitAssertion(() =>
@@ -284,12 +352,21 @@ public sealed class LateJoinOutpostTest
         await pair.CleanReturnAsync();
     }
 
+    private static void AssertFlagIconExists(IResourceCache cache, string iconPath)
+    {
+        var path = new ResPath(iconPath);
+        var rsi = cache.GetResource<RSIResource>(path.Directory);
+        Assert.That(rsi.RSI.TryGetState(path.FilenameWithoutExtension, out _), Is.True,
+            $"Icon {iconPath} must resolve to an RSI state.");
+    }
+
     private static async Task<(EntityUid Station, EntityUid OutpostGrid, Vector2 MarkerPosition)> CreateStationWithOutpost(
         TestPair pair,
         TestMapData map,
         ResPath icon,
         IReadOnlyList<ProtoId<JobPrototype>> outpostJobs,
-        bool withSecurityOutpost)
+        bool withSecurityOutpost,
+        IReadOnlyDictionary<ProtoId<JobPrototype>, int>? jobCounts = null)
     {
         var server = pair.Server;
         var entMan = server.EntMan;
@@ -338,6 +415,11 @@ public sealed class LateJoinOutpostTest
             lateJoin.Name = "latejoin-outpost-security-name";
             lateJoin.Icon = icon;
             lateJoin.Jobs = new List<ProtoId<JobPrototype>>(outpostJobs);
+            if (jobCounts != null)
+            {
+                foreach (var (job, count) in jobCounts)
+                    lateJoin.JobCounts[job] = count;
+            }
 
             var marker = entMan.SpawnEntity("SpawnPointPilot", mapSys.GridTileToLocal(outpostGrid, outpost.Comp, Vector2i.Zero));
             markerPosition = xformSys.GetWorldPosition(marker);
