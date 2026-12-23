@@ -2,7 +2,9 @@
 
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Numerics;
+using System.Threading.Tasks;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Database;
@@ -24,6 +26,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Mind.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
+using Content.Shared._Mini.ShipyardShop;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
@@ -31,6 +34,7 @@ using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._NF.Shipyard;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.ContentPack;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.EntitySerialization;
@@ -63,6 +67,9 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly IServerDbManager _db = default!;
 
     [Dependency] private readonly DamageableSystem _damage = default!;
+    [Dependency] private readonly ThrusterSystem _thrusters = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
     [Dependency] private readonly ShuttleSystem _shuttle = default!;
     [Dependency] private readonly StationSystem _station = default!;
@@ -74,6 +81,7 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly IResourceManager _resources = default!;
 
     private readonly Dictionary<ResPath, EntityUid> _deployed = new();
+    private readonly HashSet<Guid> _modifying = new();
     private int _round;
     private bool _ended;
     private EntityUid? _saving;
@@ -85,6 +93,7 @@ public sealed class ShipyardSystem : EntitySystem
             ? new($"/Shipyard/{owner:N}/{vessel}.yml")
             : new($"/Shipyard/{owner:N}/{vessel}.{slot}.yml");
 
+    // One shuttle slot per player, plus one extra total slot per sponsor level.
     private int GetSlotLimit(Guid owner)
     {
         var level = Math.Max(0, _donors.GetEffectiveSponsorLevel((NetUserId) owner));
@@ -198,24 +207,6 @@ public sealed class ShipyardSystem : EntitySystem
         return null;
     }
 
-    private int? FindFreeSlot(Guid owner, string vessel, int limit, SortedSet<int>? ownedSlots)
-    {
-        if ((ownedSlots?.Count ?? 0) >= limit)
-            return null;
-
-        for (var slot = 0; slot < limit; slot++)
-        {
-            if (ownedSlots?.Contains(slot) == true)
-                continue;
-
-            var path = Slot(owner, vessel, slot);
-            if (!_deployed.ContainsKey(path) && !_resources.UserData.Exists(path))
-                return slot;
-        }
-
-        return null;
-    }
-
     private string LocalizedVesselName(VesselPrototype vessel) =>
         Loc.TryGetString(vessel.Name, out var name) ? name : vessel.Name;
 
@@ -236,6 +227,9 @@ public sealed class ShipyardSystem : EntitySystem
 
         SubscribeLocalEvent<ShipyardConsoleComponent, BoundUIOpenedEvent>(OnUIOpened);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsolePurchaseMessage>(OnPurchaseMessage);
+        SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleSellMessage>(OnSellMessage);
+        SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleRepairMessage>(OnRepairMessage);
+        SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleUpgradeMessage>(OnUpgradeMessage);
         SubscribeLocalEvent<AfterSerializationEvent>(StripRoundLinks);
         SubscribeLocalEvent<RoundEndedEvent>(_ => SaveShips());
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
@@ -244,6 +238,7 @@ public sealed class ShipyardSystem : EntitySystem
     internal void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         _deployed.Clear();
+        _modifying.Clear();
         _round++;
         _ended = false;
         if (_shipyardMap is { } map && _map.MapExists(map))
@@ -322,33 +317,59 @@ public sealed class ShipyardSystem : EntitySystem
 
         var ownedSlots = GetOwnedSlots(owner);
         var slotLimit = GetSlotLimit(owner);
-        var state = new ShipyardConsoleInterfaceState(balance, accessGranted, vessels, telecrystals);
-        foreach (var id in vessels)
+        var state = new ShipyardConsoleInterfaceState(balance, accessGranted, vessels, telecrystals,
+            ownedSlots.Sum(pair => pair.Value.Count), slotLimit);
+        foreach (var (vesselId, slots) in ownedSlots)
         {
-            var vesselId = id.Id;
-            var slots = ownedSlots.GetValueOrDefault(vesselId);
-            var stored = 0;
-            var deployed = 0;
-            if (slots != null)
-            {
-                foreach (var slot in slots)
-                {
-                    var path = Slot(owner, vesselId, slot);
-                    if (_deployed.ContainsKey(path))
-                        deployed++;
-                    else if (_resources.UserData.Exists(path))
-                        stored++;
-                }
-            }
+            if (!_proto.TryIndex<VesselPrototype>(vesselId, out var vessel))
+                continue;
 
-            var owned = stored + deployed;
-            state.Availability.Add(new ShipyardVesselAvailability(id, stored, deployed, slotLimit,
-                owned < slotLimit));
-            if (stored > 0)
-                state.Stored.Add(vesselId);
-            if (deployed > 0)
-                state.Deployed.Add(vesselId);
+            foreach (var slot in slots)
+            {
+                var path = Slot(owner, vesselId, slot);
+                var deployed = _deployed.TryGetValue(path, out var deployedShip) && Exists(deployedShip);
+                double damage;
+                ShipyardShopSystem.Offer offer;
+                if (deployed)
+                {
+                    damage = GetLiveDamage(deployedShip);
+                    offer = GetLiveOffer(deployedShip, vessel.Category);
+                }
+                else
+                {
+                    if (!_resources.UserData.Exists(path))
+                        continue;
+                    var root = ShipyardShopSystem.ReadSnapshot(_resources, path, _sawmill);
+                    if (root == null)
+                        continue;
+                    damage = ShipyardShopSystem.GetStoredDamage(root);
+                    offer = ShipyardShopSystem.Quote(root, vessel.Category);
+                }
+
+                state.Owned.Add(new ShipyardOwnedVessel(
+                    vessel.ID,
+                    slot,
+                    deployed,
+                    (int) Math.Ceiling(damage),
+                    ShipyardShopSystem.ToConsoleCost(ShipyardShopSystem.GetRepairCost(damage), telecrystals),
+                    offer.ShieldTier,
+                    ShipyardShopSystem.ToConsoleCost(offer.ShieldCost, telecrystals),
+                    offer.EngineTier,
+                    offer.EngineCount,
+                    ShipyardShopSystem.ToConsoleCost(offer.EngineCost, telecrystals),
+                    ShipyardShopSystem.GetSellPrice(vessel, offer, telecrystals)));
+            }
         }
+
+        state.Owned.Sort((a, b) =>
+        {
+            var cmp = string.Compare(LocalizedVesselName(_proto.Index(a.Vessel)),
+                LocalizedVesselName(_proto.Index(b.Vessel)), StringComparison.CurrentCultureIgnoreCase);
+            if (cmp != 0)
+                return cmp;
+            cmp = string.CompareOrdinal(a.Vessel, b.Vessel);
+            return cmp != 0 ? cmp : a.Slot.CompareTo(b.Slot);
+        });
 
         _ui.ServerSendUiMessage(uid, ShipyardConsoleUiKey.Shipyard, state, actor);
     }
@@ -361,6 +382,12 @@ public sealed class ShipyardSystem : EntitySystem
         var console = ent.Owner;
         var round = _round;
         var telecrystals = ent.Comp.Telecrystals;
+        if (_modifying.Contains(owner))
+        {
+            Deny(ent, actor, Loc.GetString("shipyard-console-busy"));
+            return;
+        }
+
         bool CanDeliver() => round == _round && !_ended && Exists(console) &&
             _payroll.CanUseShipyard(actor, console, out var current) && current == owner;
         Order(ent, actor, owner, args, CanDeliver, (price, deliver) => _payroll.TryPurchase(actor, price, deliver, telecrystals));
@@ -396,7 +423,8 @@ public sealed class ShipyardSystem : EntitySystem
             return;
         }
 
-        if (!ent.Comp.Groups.Contains(vessel.Group))
+        var recall = args.Recall;
+        if (!recall && !ent.Comp.Groups.Contains(vessel.Group))
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-not-offered"));
             return;
@@ -410,8 +438,8 @@ public sealed class ShipyardSystem : EntitySystem
             return;
         }
 
-        var ownedSlots = GetOwnedSlots(owner).GetValueOrDefault(vessel.ID);
-        var recall = args.Recall;
+        var ownedAll = GetOwnedSlots(owner);
+        var ownedSlots = ownedAll.GetValueOrDefault(vessel.ID);
         int? selectedSlot;
         if (recall)
         {
@@ -424,12 +452,19 @@ public sealed class ShipyardSystem : EntitySystem
         }
         else
         {
-            selectedSlot = FindFreeSlot(owner, vessel.ID, GetSlotLimit(owner), ownedSlots);
-            if (selectedSlot == null)
+            if (ownedSlots is { Count: > 0 })
+            {
+                Deny(ent, actor, Loc.GetString("shipyard-console-already-owned"));
+                return;
+            }
+
+            if (ownedAll.Sum(pair => pair.Value.Count) >= GetSlotLimit(owner))
             {
                 Deny(ent, actor, Loc.GetString("shipyard-console-slot-limit"));
                 return;
             }
+
+            selectedSlot = 0;
         }
 
         var path = Slot(owner, vessel.ID, selectedSlot.Value);
@@ -442,7 +477,8 @@ public sealed class ShipyardSystem : EntitySystem
         bool Deliver()
         {
             if (!canDeliver() || _deployed.ContainsKey(path) || recall != _resources.UserData.Exists(path) ||
-                !TryComp<ShipyardConsoleComponent>(console, out var current) || !current.Groups.Contains(vessel.Group) ||
+                !TryComp<ShipyardConsoleComponent>(console, out var current) ||
+                (!recall && !current.Groups.Contains(vessel.Group)) ||
                 TryComp<AccessReaderComponent>(console, out var reader) && !_access.IsAllowed(actor, console, reader))
                 return false;
 
@@ -461,6 +497,505 @@ public sealed class ShipyardSystem : EntitySystem
         else
             pay(price, Deliver);
     }
+
+    private readonly record struct OwnedShip(
+        ResPath Path, bool Deployed, EntityUid Ship, VesselPrototype Proto, double Damage,
+        ShipyardShopSystem.Offer Offer);
+
+    private OwnedShip? FindOwned(Guid owner, ProtoId<VesselPrototype> vesselId, int slot)
+    {
+        if (!_proto.TryIndex(vesselId, out var vessel))
+            return null;
+
+        var path = Slot(owner, vesselId.Id, slot);
+        if (_deployed.TryGetValue(path, out var ship) && Exists(ship) && !TerminatingOrDeleted(ship))
+            return new OwnedShip(path, true, ship, vessel, GetLiveDamage(ship), GetLiveOffer(ship, vessel.Category));
+
+        if (!_resources.UserData.Exists(path))
+            return null;
+
+        var root = ShipyardShopSystem.ReadSnapshot(_resources, path, _sawmill);
+        if (root == null)
+            return null;
+
+        return new OwnedShip(path, false, EntityUid.Invalid, vessel,
+            ShipyardShopSystem.GetStoredDamage(root), ShipyardShopSystem.Quote(root, vessel.Category));
+    }
+
+    private bool TryGetActionContext(Entity<ShipyardConsoleComponent> ent, EntityUid actor, out Guid owner)
+    {
+        owner = default;
+        if (_ended || actor is not { Valid: true } || !_payroll.CanUseShipyard(actor, ent.Owner, out owner))
+            return false;
+
+        if (TryComp<AccessReaderComponent>(ent.Owner, out var reader) && !_access.IsAllowed(actor, ent.Owner, reader))
+        {
+            Deny(ent, actor, Loc.GetString("shipyard-console-access-denied"));
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task RefundAsync(Guid owner, bool telecrystals, int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        try
+        {
+            if (await _db.ChangePayrollBalance(owner, telecrystals, amount) == null)
+                throw new InvalidOperationException("Wallet rejected refund.");
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Shipyard refund of {amount} failed for {owner}: {e}");
+        }
+    }
+
+    private static string InsufficientKey(bool telecrystals) =>
+        telecrystals ? "shipyard-console-insufficient-tc" : "shipyard-console-insufficient-credits";
+
+    private void OnSellMessage(Entity<ShipyardConsoleComponent> ent, ref ShipyardConsoleSellMessage args) =>
+        _ = SellAsync(ent, args.Actor, args.Vessel, args.Slot, args.QuotedPrice);
+
+    private async Task SellAsync(Entity<ShipyardConsoleComponent> ent, EntityUid actor,
+        ProtoId<VesselPrototype> vessel, int slot, int quotedPrice)
+    {
+        if (!TryGetActionContext(ent, actor, out var owner))
+            return;
+
+        var console = ent.Owner;
+        var telecrystals = ent.Comp.Telecrystals;
+        if (!_modifying.Add(owner))
+        {
+            Deny(ent, actor, Loc.GetString("shipyard-console-busy"));
+            return;
+        }
+
+        var credited = 0;
+        try
+        {
+            if (FindOwned(owner, vessel, slot) is not { } owned)
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-not-owned"));
+                return;
+            }
+
+            var price = ShipyardShopSystem.GetSellPrice(owned.Proto, owned.Offer, telecrystals);
+            if (price <= 0 || quotedPrice != price)
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-stale"));
+                return;
+            }
+
+            if (await _db.ChangePayrollBalance(owner, telecrystals, price) == null)
+            {
+                Deny(console, actor, Loc.GetString(InsufficientKey(telecrystals), ("amount", price)));
+                return;
+            }
+            credited = price;
+
+            if (FindOwned(owner, vessel, slot) is not { } current || current.Path != owned.Path ||
+                ShipyardShopSystem.GetSellPrice(current.Proto, current.Offer, telecrystals) != price)
+            {
+                await RefundAsync(owner, telecrystals, price);
+                credited = 0;
+                Deny(console, actor, Loc.GetString("shipyard-console-stale"));
+                return;
+            }
+
+            var removed = current.Deployed
+                ? TryRemoveDeployedShip(current.Ship, console, current.Path)
+                : TryDeleteStoredShip(current.Path);
+            if (!removed)
+            {
+                await RefundAsync(owner, telecrystals, price);
+                credited = 0;
+                Deny(console, actor, Loc.GetString("shipyard-console-sell-failed"));
+                return;
+            }
+
+            credited = 0;
+            _popup.PopupCursor(Loc.GetString(telecrystals ? "shipyard-console-sold-tc" : "shipyard-console-sold-credits",
+                ("vessel", LocalizedVesselName(current.Proto)), ("amount", price)), actor);
+            if (TryComp<ShipyardConsoleComponent>(console, out var comp))
+                _audio.PlayPvs(comp.ConfirmSound, console);
+            UpdateUi(console, actor);
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Shipyard sale failed for {owner}: {e}");
+            if (credited > 0)
+                await RefundAsync(owner, telecrystals, credited);
+            Deny(console, actor, Loc.GetString("shipyard-console-sell-failed"));
+        }
+        finally
+        {
+            _modifying.Remove(owner);
+        }
+    }
+
+    private void OnRepairMessage(Entity<ShipyardConsoleComponent> ent, ref ShipyardConsoleRepairMessage args) =>
+        _ = RepairAsync(ent, args.Actor, args.Vessel, args.Slot, args.QuotedCost);
+
+    private async Task RepairAsync(Entity<ShipyardConsoleComponent> ent, EntityUid actor,
+        ProtoId<VesselPrototype> vessel, int slot, int quotedCost)
+    {
+        if (!TryGetActionContext(ent, actor, out var owner))
+            return;
+
+        var console = ent.Owner;
+        var telecrystals = ent.Comp.Telecrystals;
+        if (!_modifying.Add(owner))
+        {
+            Deny(ent, actor, Loc.GetString("shipyard-console-busy"));
+            return;
+        }
+
+        var charged = 0;
+        try
+        {
+            if (FindOwned(owner, vessel, slot) is not { } owned)
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-not-owned"));
+                return;
+            }
+
+            if (owned.Damage <= 0)
+            {
+                Deny(console, actor, Loc.GetString("shipyard-shop-already-repaired",
+                    ("vessel", LocalizedVesselName(owned.Proto))));
+                return;
+            }
+
+            var cost = ShipyardShopSystem.ToConsoleCost(ShipyardShopSystem.GetRepairCost(owned.Damage), telecrystals);
+            if (cost <= 0 || quotedCost != cost)
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-stale"));
+                return;
+            }
+
+            if (await _db.ChangePayrollBalance(owner, telecrystals, -cost) == null)
+            {
+                Deny(console, actor, Loc.GetString(InsufficientKey(telecrystals), ("amount", cost)));
+                return;
+            }
+            charged = cost;
+
+            if (FindOwned(owner, vessel, slot) is not { } current || current.Path != owned.Path ||
+                ShipyardShopSystem.ToConsoleCost(ShipyardShopSystem.GetRepairCost(current.Damage), telecrystals) != cost)
+            {
+                await RefundAsync(owner, telecrystals, cost);
+                charged = 0;
+                Deny(console, actor, Loc.GetString("shipyard-console-stale"));
+                return;
+            }
+
+            var repaired = current.Deployed
+                ? TryRepairDeployed(current.Ship)
+                : ShipyardShopSystem.TryRepairSnapshot(_resources, current.Path, _sawmill);
+            if (!repaired)
+            {
+                await RefundAsync(owner, telecrystals, cost);
+                charged = 0;
+                Deny(console, actor, Loc.GetString("shipyard-console-repair-failed"));
+                return;
+            }
+
+            charged = 0;
+            _popup.PopupCursor(Loc.GetString("shipyard-shop-repaired",
+                ("vessel", LocalizedVesselName(current.Proto))), actor);
+            if (TryComp<ShipyardConsoleComponent>(console, out var comp))
+                _audio.PlayPvs(comp.ConfirmSound, console);
+            UpdateUi(console, actor);
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Shipyard repair failed for {owner}: {e}");
+            if (charged > 0)
+            {
+                await RefundAsync(owner, telecrystals, charged);
+                charged = 0;
+            }
+            Deny(console, actor, Loc.GetString("shipyard-shop-error"));
+        }
+        finally
+        {
+            _modifying.Remove(owner);
+        }
+    }
+
+    private void OnUpgradeMessage(Entity<ShipyardConsoleComponent> ent, ref ShipyardConsoleUpgradeMessage args) =>
+        _ = UpgradeAsync(ent, args.Actor, args.Vessel, args.Slot, args.Kind, args.TargetTier, args.QuotedCost);
+
+    private async Task UpgradeAsync(Entity<ShipyardConsoleComponent> ent, EntityUid actor,
+        ProtoId<VesselPrototype> vessel, int slot, ShipyardUpgrade kind, int targetTier, int quotedCost)
+    {
+        if (!TryGetActionContext(ent, actor, out var owner))
+            return;
+
+        var console = ent.Owner;
+        var telecrystals = ent.Comp.Telecrystals;
+        if (!_modifying.Add(owner))
+        {
+            Deny(ent, actor, Loc.GetString("shipyard-console-busy"));
+            return;
+        }
+
+        var charged = 0;
+        try
+        {
+            if (FindOwned(owner, vessel, slot) is not { } owned)
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-not-owned"));
+                return;
+            }
+
+            if (!TryQuoteUpgrade(owned.Offer, kind, targetTier, telecrystals, out var cost) || cost <= 0 ||
+                quotedCost != cost)
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-stale"));
+                return;
+            }
+
+            if (await _db.ChangePayrollBalance(owner, telecrystals, -cost) == null)
+            {
+                Deny(console, actor, Loc.GetString(InsufficientKey(telecrystals), ("amount", cost)));
+                return;
+            }
+            charged = cost;
+
+            if (FindOwned(owner, vessel, slot) is not { } current || current.Path != owned.Path ||
+                !TryQuoteUpgrade(current.Offer, kind, targetTier, telecrystals, out var currentCost) ||
+                currentCost != cost)
+            {
+                await RefundAsync(owner, telecrystals, cost);
+                charged = 0;
+                Deny(console, actor, Loc.GetString("shipyard-console-stale"));
+                return;
+            }
+
+            var applied = current.Deployed
+                ? TryUpgradeDeployed(console, current.Ship, current.Proto, kind, targetTier)
+                : TryUpgradeStored(current.Path, current.Offer, kind, targetTier, currentCost, telecrystals);
+            if (!applied)
+            {
+                await RefundAsync(owner, telecrystals, cost);
+                charged = 0;
+                Deny(console, actor, Loc.GetString("shipyard-console-upgrade-failed"));
+                return;
+            }
+
+            charged = 0;
+            _popup.PopupCursor(Loc.GetString("shipyard-upgrade-success"), actor);
+            if (TryComp<ShipyardConsoleComponent>(console, out var comp))
+                _audio.PlayPvs(comp.ConfirmSound, console);
+            UpdateUi(console, actor);
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Shipyard upgrade failed for {owner}: {e}");
+            if (charged > 0)
+            {
+                await RefundAsync(owner, telecrystals, charged);
+                charged = 0;
+            }
+            Deny(console, actor, Loc.GetString("shipyard-console-upgrade-failed"));
+        }
+        finally
+        {
+            _modifying.Remove(owner);
+        }
+    }
+
+    private static bool TryQuoteUpgrade(ShipyardShopSystem.Offer offer, ShipyardUpgrade kind, int targetTier,
+        bool telecrystals, out int consoleCost)
+    {
+        consoleCost = 0;
+        int credits;
+        switch (kind)
+        {
+            case ShipyardUpgrade.Shield when targetTier == offer.ShieldTier && offer.ShieldCost > 0:
+                credits = offer.ShieldCost;
+                break;
+            case ShipyardUpgrade.Engines when targetTier == offer.EngineTier + 1 && offer.EngineCost > 0:
+                credits = offer.EngineCost;
+                break;
+            default:
+                return false;
+        }
+
+        consoleCost = ShipyardShopSystem.ToConsoleCost(credits, telecrystals);
+        return consoleCost > 0;
+    }
+
+    private bool TryUpgradeStored(ResPath path, ShipyardShopSystem.Offer offer, ShipyardUpgrade kind, int targetTier,
+        int consoleCost, bool telecrystals)
+    {
+        var credits = telecrystals ? consoleCost * 1000 : consoleCost;
+        var root = ShipyardShopSystem.ReadSnapshot(_resources, path, _sawmill);
+        if (root == null ||
+            !ShipyardShopSystem.ApplyUpgrade(root, offer, kind, targetTier, credits, out var applied) ||
+            applied != credits)
+            return false;
+
+        return ShipyardShopSystem.SaveSnapshot(_resources, path, root, _sawmill);
+    }
+
+    private bool TryUpgradeDeployed(EntityUid console, EntityUid ship, VesselPrototype vessel, ShipyardUpgrade kind,
+        int targetTier)
+    {
+        if (TerminatingOrDeleted(ship))
+            return false;
+
+        switch (kind)
+        {
+            case ShipyardUpgrade.Shield:
+                var shield = EnsureComp<SectorDeflectorComponent>(ship);
+                shield.ShuttleTier = targetTier;
+                var consoleGrid = Transform(console).GridUid;
+                shield.Typan = vessel.Group == VesselGroup.Syndicate ||
+                    (consoleGrid is { } grid && TryComp<SectorDeflectorComponent>(grid, out var home) && home.Typan);
+                return true;
+            case ShipyardUpgrade.Engines:
+                var drive = EnsureComp<ShipyardDriveComponent>(ship);
+                drive.Tier = targetTier;
+                if (TryComp<ShuttleComponent>(ship, out var shuttle))
+                    shuttle.BaseMaxLinearVelocity = drive.Speed;
+                _thrusters.RefreshEngineTier(ship);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private bool TryRepairDeployed(EntityUid ship)
+    {
+        var repaired = false;
+        ForEachSavedDescendant(ship, uid =>
+        {
+            if (!TryComp<DamageableComponent>(uid, out var damageable) || damageable.TotalDamage <= 0)
+                return;
+
+            _damage.SetDamageSpecifier((uid, damageable), new DamageSpecifier());
+            repaired = true;
+        });
+        return repaired;
+    }
+
+    private bool TryDeleteStoredShip(ResPath path)
+    {
+        try
+        {
+            if (_resources.UserData.Exists(path))
+                _resources.UserData.Delete(path);
+            return true;
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to delete stored ship {path}: {e}");
+            return false;
+        }
+    }
+
+    private bool TryRemoveDeployedShip(EntityUid ship, EntityUid console, ResPath path)
+    {
+        try
+        {
+            EvacuateCrew(ship, console);
+            if (_resources.UserData.Exists(path))
+                _resources.UserData.Delete(path);
+            _deployed.Remove(path);
+            QueueDel(ship);
+            return true;
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to sell deployed ship {ship} at {path}: {e}");
+            return false;
+        }
+    }
+
+    private void EvacuateCrew(EntityUid ship, EntityUid console)
+    {
+        var crew = new List<EntityUid>();
+        var query = EntityQueryEnumerator<TransformComponent>();
+        while (query.MoveNext(out var uid, out var xform))
+        {
+            if (xform.GridUid != ship || TerminatingOrDeleted(uid))
+                continue;
+            if (!HasComp<ActorComponent>(uid) && !HasComp<MindContainerComponent>(uid))
+                continue;
+            crew.Add(uid);
+        }
+
+        var consoleXform = Transform(console);
+        var consoleCoords = consoleXform.Coordinates;
+        var targetGrid = consoleXform.GridUid;
+        foreach (var uid in crew)
+        {
+            if (TerminatingOrDeleted(uid))
+                continue;
+
+            _containers.TryRemoveFromContainer(uid, true);
+            if (targetGrid is { } grid)
+                _transform.SetParent(uid, grid);
+            else
+                _transform.AttachToGridOrMap(uid);
+            _transform.SetCoordinates(uid, consoleCoords);
+        }
+    }
+
+    private double GetLiveDamage(EntityUid ship)
+    {
+        var total = 0.0;
+        ForEachSavedDescendant(ship, uid =>
+        {
+            if (TryComp<DamageableComponent>(uid, out var damageable) && damageable.TotalDamage > 0)
+                total += damageable.TotalDamage.Float();
+        });
+        return total;
+    }
+
+    private ShipyardShopSystem.Offer GetLiveOffer(EntityUid ship, VesselSize size)
+    {
+        var tier = 1;
+        if (TryComp<ShipyardDriveComponent>(ship, out var drive))
+            tier = Math.Clamp(drive.Tier, 1, 3);
+
+        var shieldInstalled = TryComp<SectorDeflectorComponent>(ship, out var shield) && shield.ShuttleTier > 0;
+        return ShipyardShopSystem.MakeOffer(size, tier, CountEngines(ship), shieldInstalled);
+    }
+
+    private int CountEngines(EntityUid ship)
+    {
+        var count = 0;
+        var query = EntityQueryEnumerator<ThrusterComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid != ship || !xform.Anchored)
+                continue;
+            if (MetaData(uid).EntityPrototype?.ID is "Thruster" or "SmallThruster" or "ThrusterLarge")
+                count++;
+        }
+        return count;
+    }
+
+    private void ForEachSavedDescendant(EntityUid parent, Action<EntityUid> action)
+    {
+        var children = Transform(parent).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (!IsSerializableForSave(child))
+                continue;
+            action(child);
+            ForEachSavedDescendant(child, action);
+        }
+    }
+
+    private bool IsSerializableForSave(EntityUid uid) =>
+        !IsCrew(uid) && MetaData(uid).EntityPrototype?.MapSavable != false;
 
     private bool Launch(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
         ResPath path, bool recall)
@@ -629,17 +1164,14 @@ public sealed class ShipyardSystem : EntitySystem
 
     private void CaptureDamage(EntityUid parent, StoredShipDamageComponent snapshot)
     {
-        var children = Transform(parent).ChildEnumerator;
-        while (children.MoveNext(out var child))
+        // Only entities that will actually be serialized may appear in the snapshot. Mobs and other
+        // save:false prototypes are skipped by the serializer, so their entity references would turn
+        // into duplicate "invalid" keys and abort the whole grid save.
+        ForEachSavedDescendant(parent, child =>
         {
-            if (IsCrew(child))
-                continue;
-
             if (TryComp<DamageableComponent>(child, out var damage) && damage.TotalDamage > 0)
                 snapshot.Damage[child] = new(damage.Damage.DamageDict);
-
-            CaptureDamage(child, snapshot);
-        }
+        });
     }
 
     // A saved vessel may be docked or in transit. Those links point outside its grid.
@@ -699,11 +1231,16 @@ public sealed class ShipyardSystem : EntitySystem
             serializable = false;
     }
 
-    private void Deny(Entity<ShipyardConsoleComponent> ent, EntityUid actor, string message)
+    private void Deny(Entity<ShipyardConsoleComponent> ent, EntityUid actor, string message) =>
+        Deny(ent.Owner, actor, message);
+
+    private void Deny(EntityUid console, EntityUid actor, string message)
     {
-        _popup.PopupCursor(message, actor);
-        _audio.PlayPvs(ent.Comp.ErrorSound, ent);
-        UpdateUi(ent.Owner, actor);
+        if (actor.Valid && Exists(actor))
+            _popup.PopupCursor(message, actor);
+        if (TryComp<ShipyardConsoleComponent>(console, out var comp))
+            _audio.PlayPvs(comp.ErrorSound, console);
+        UpdateUi(console, actor);
     }
 
     /// <summary>

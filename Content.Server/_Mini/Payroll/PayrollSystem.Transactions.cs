@@ -230,9 +230,7 @@ public sealed partial class PayrollSystem
 
     internal bool IsAdminTopUpDenied(ICommonSession session, PayrollAction action) =>
         _adminManager.GetAdminData(session) != null &&
-        action is PayrollAction.DepositCredits
-            or PayrollAction.DepositTelecrystals
-            or PayrollAction.ExchangeCredits
+        action is PayrollAction.ExchangeCredits
             or PayrollAction.ExchangeTelecrystals
             or PayrollAction.BankExchangeTelecrystals;
 

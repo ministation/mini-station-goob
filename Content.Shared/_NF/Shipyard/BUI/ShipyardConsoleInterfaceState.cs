@@ -9,39 +9,55 @@ namespace Content.Shared._NF.Shipyard.BUI;
 [NetSerializable, Serializable]
 public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceMessage
 {
-    public readonly HashSet<string> Stored = new();
-    public readonly HashSet<string> Deployed = new();
     public readonly int Balance;
     public readonly bool AccessGranted;
     public readonly bool Telecrystals;
+    public readonly int SlotsUsed;
+    public readonly int SlotLimit;
     public readonly List<ProtoId<VesselPrototype>> Vessels;
-    public readonly List<ShipyardVesselAvailability> Availability = new();
+    public readonly List<ShipyardOwnedVessel> Owned = new();
 
-    public ShipyardConsoleInterfaceState(int balance, bool accessGranted, List<ProtoId<VesselPrototype>> vessels, bool telecrystals = false)
+    public ShipyardConsoleInterfaceState(int balance, bool accessGranted, List<ProtoId<VesselPrototype>> vessels,
+        bool telecrystals = false, int slotsUsed = 0, int slotLimit = 1)
     {
         Balance = balance;
         AccessGranted = accessGranted;
         Telecrystals = telecrystals;
+        SlotsUsed = slotsUsed;
+        SlotLimit = slotLimit;
         Vessels = vessels;
     }
 }
 
+/// <summary>An owned vessel in the player's hangar, either stored on disk or currently deployed.</summary>
 [NetSerializable, Serializable]
-public sealed class ShipyardVesselAvailability
+public sealed class ShipyardOwnedVessel
 {
     public readonly ProtoId<VesselPrototype> Vessel;
-    public readonly int Stored;
-    public readonly int Deployed;
-    public readonly int Limit;
-    public readonly bool CanPurchase;
+    public readonly int Slot;
+    public readonly bool Deployed;
+    public readonly int Damage;
+    public readonly int RepairCost;
+    public readonly int ShieldTier;
+    public readonly int ShieldCost;
+    public readonly int EngineTier;
+    public readonly int EngineCount;
+    public readonly int EngineCost;
+    public readonly int SellPrice;
 
-    public ShipyardVesselAvailability(ProtoId<VesselPrototype> vessel, int stored, int deployed, int limit,
-        bool canPurchase)
+    public ShipyardOwnedVessel(ProtoId<VesselPrototype> vessel, int slot, bool deployed, int damage, int repairCost,
+        int shieldTier, int shieldCost, int engineTier, int engineCount, int engineCost, int sellPrice)
     {
         Vessel = vessel;
-        Stored = stored;
+        Slot = slot;
         Deployed = deployed;
-        Limit = limit;
-        CanPurchase = canPurchase;
+        Damage = damage;
+        RepairCost = repairCost;
+        ShieldTier = shieldTier;
+        ShieldCost = shieldCost;
+        EngineTier = engineTier;
+        EngineCount = engineCount;
+        EngineCost = engineCost;
+        SellPrice = sellPrice;
     }
 }

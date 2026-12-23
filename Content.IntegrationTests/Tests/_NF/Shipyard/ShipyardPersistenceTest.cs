@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using Content.Server._Mini.ShipyardShop;
+using Content.Server._NF.Shipyard.Systems;
+using Content.Server.Station.Systems;
+using Content.Shared.Access.Components;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
+using Content.Shared.GameTicking;
+using Content.Shared.Station.Components;
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._NF.Shipyard.Events;
+using Robust.Shared.ContentPack;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Markdown;
+using Robust.Shared.Serialization.Markdown.Mapping;
+using Robust.Shared.Utility;
+
+namespace Content.IntegrationTests.Tests._NF.Shipyard;
+
+[TestFixture]
+public sealed class ShipyardPersistenceTest
+{
+    [Test]
+    public async Task DamagedShipWithUnsaveableMobsSavesAndRecalls()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        var mapSystem = server.System<SharedMapSystem>();
+        var stationSystem = server.System<StationSystem>();
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+        var resources = server.ResolveDependency<IResourceManager>();
+        var blunt = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
+
+        EntityUid station = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+
+        await server.WaitPost(() =>
+        {
+            var mainGrid = map.Grid;
+            mapSystem.SetTile(mainGrid.Owner, mainGrid.Comp, new Vector2i(1, 0), new Tile(tileDef.TileId));
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            stationSystem.AddGridToStation(station, mainGrid.Owner);
+            console = entMan.SpawnEntity("ComputerShipyardPublic", new EntityCoordinates(mainGrid.Owner, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(mainGrid.Owner, 0.5f, 0.5f));
+            entMan.EnsureComponent<AccessComponent>(actor).Tags.Clear();
+        });
+        await server.WaitIdleAsync();
+
+        await server.WaitAssertion(() =>
+        {
+            const string vessel = "Garden";
+            const int price = 38000;
+            var yard = server.System<ShipyardSystem>();
+            var buyer = Guid.NewGuid();
+            var credits = 100_000;
+
+            void Pay(int cost, Func<bool> deliver)
+            {
+                if (credits < cost)
+                    return;
+                credits -= cost;
+                if (!deliver())
+                    credits += cost;
+            }
+
+            var consoleComp = entMan.GetComponent<ShipyardConsoleComponent>(console);
+            void Order(string id, bool recall = false)
+            {
+                consoleComp.NextPurchaseTime = TimeSpan.Zero;
+                yard.Order((console, consoleComp), actor, buyer,
+                    new ShipyardConsolePurchaseMessage(id, recall) { Actor = actor }, () => true, Pay);
+            }
+
+            Order(vessel);
+            Assert.That(credits, Is.EqualTo(100_000 - price));
+            var home = map.Grid.Owner;
+            var ship = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
+            var shipGrid = entMan.GetComponent<MapGridComponent>(ship);
+            var change = mapSystem.GetAllTiles(ship, shipGrid).First().GridIndices;
+            var tileCentre = new EntityCoordinates(ship, change.X + 0.5f, change.Y + 0.5f);
+
+            var metadata = server.System<MetaDataSystem>();
+            var damageable = server.System<DamageableSystem>();
+            var expectedDamage = 0.0;
+
+            // Two saveable damaged walls must be restored after recall.
+            for (var i = 0; i < 2; i++)
+            {
+                var wall = entMan.SpawnEntity("WallShuttle", tileCentre);
+                metadata.SetEntityName(wall, $"persist-wall-{i}");
+                damageable.TryChangeDamage(wall, new DamageSpecifier(blunt, 5), true);
+                expectedDamage += entMan.GetComponent<DamageableComponent>(wall).TotalDamage.Float();
+            }
+
+            // Save:false mobs are omitted by the map serializer. Two damaged mobs used to make the
+            // snapshot contain duplicate "invalid" entity keys and abort the whole grid save.
+            for (var i = 0; i < 2; i++)
+            {
+                var mob = entMan.SpawnEntity("MobMouse", tileCentre);
+                metadata.SetEntityName(mob, $"persist-mob-{i}");
+                damageable.TryChangeDamage(mob, new DamageSpecifier(blunt, 10), true);
+                Assert.That(entMan.GetComponent<DamageableComponent>(mob).TotalDamage.Float(), Is.GreaterThan(0));
+            }
+
+            yard.SaveShips();
+
+            // GetStoredShipFiles hides deployed ships, so check the snapshot file directly.
+            var path = new ResPath($"/Shipyard/{buyer:N}/{vessel}.yml");
+            Assert.That(resources.UserData.Exists(path), Is.True,
+                "the purchased ship must be saved even with damaged save:false mobs aboard");
+            Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
+            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(saved)), Is.EqualTo(expectedDamage).Within(0.001),
+                "only damage of serializable entities may be stored");
+
+            entMan.DeleteEntity(ship);
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+
+            Order(vessel, recall: true);
+            Assert.That(mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Count(g => g != home), Is.EqualTo(1),
+                "the purchased ship must be recallable in the next round");
+            var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
+            var restoredWalls = entMan.EntityQuery<MetaDataComponent>()
+                .Where(m => m.EntityName.StartsWith("persist-wall-") &&
+                            entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored)
+                .Select(m => m.Owner)
+                .ToList();
+            Assert.That(restoredWalls, Has.Count.EqualTo(2), "damaged walls must be restored");
+            foreach (var wall in restoredWalls)
+                Assert.That(entMan.GetComponent<DamageableComponent>(wall).TotalDamage.Float(), Is.EqualTo(5).Within(0.001));
+
+            Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName.StartsWith("persist-mob-")), Is.False,
+                "save:false mobs must not be part of the saved ship");
+
+            var directory = new ResPath($"/Shipyard/{buyer:N}");
+            if (resources.UserData.Exists(directory))
+                resources.UserData.Delete(directory);
+        });
+
+        await server.WaitPost(() => entMan.DeleteEntity(station));
+        await pair.CleanReturnAsync();
+    }
+
+    private static MappingDataNode Parse(string text)
+    {
+        using var reader = new StringReader(text);
+        return (MappingDataNode) DataNodeParser.ParseYamlStream(reader).First().Root;
+    }
+}

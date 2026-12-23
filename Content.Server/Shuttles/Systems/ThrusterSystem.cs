@@ -278,6 +278,17 @@ public sealed class ThrusterSystem : EntitySystem
         _appearance.SetData(uid, ThrusterVisualState.EngineTier, tier);
     }
 
+    /// <summary>Refreshes engine tier visuals after a live shipyard upgrade.</summary>
+    public void RefreshEngineTier(EntityUid grid)
+    {
+        var query = EntityQueryEnumerator<ThrusterComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid == grid)
+                UpdateEngineTier(uid, xform.Anchored);
+        }
+    }
+
     private void OnThrusterShutdown(EntityUid uid, ThrusterComponent component, ref ComponentShutdown args)
     {
         DisableThruster(uid, component);

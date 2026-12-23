@@ -11,6 +11,8 @@ namespace Content.Server._Mini.ShipyardShop;
 
 public sealed partial class ShipyardShopSystem
 {
+    public const int SellRefundPercent = 80;
+
     internal readonly record struct Offer(
         int ShieldTier, int ShieldCost, int EngineTier, int EngineCount, int EngineCost);
 
@@ -99,23 +101,59 @@ public sealed partial class ShipyardShopSystem
             (!TryGetString(drive, "tier", out var raw) || !int.TryParse(raw, out tier) || tier is < 1 or > 3))
             return default;
 
-        var large = size == VesselSize.Large;
-        var shieldCost = ComponentNode(components, "SectorDeflector") != null ? 0 : large ? 150_000 : 50_000;
-        var perEngine = tier switch { 1 => 5_000, 2 => 10_000, _ => 0 };
-        var price = (long) count * perEngine;
-        return new Offer(large ? 2 : 1, shieldCost, tier, count, price > int.MaxValue ? 0 : (int) price);
+        return MakeOffer(size, tier, count, ComponentNode(components, "SectorDeflector") != null);
     }
 
-    internal static bool ApplyUpgrade(MappingDataNode root, Offer offer, ShipyardUpgradeRequestEvent msg, out int cost)
+    internal static Offer MakeOffer(VesselSize size, int tier, int engineCount, bool shieldInstalled)
+    {
+        var large = size == VesselSize.Large;
+        var shieldCost = shieldInstalled ? 0 : large ? 150_000 : 50_000;
+        var perEngine = tier switch { 1 => 5_000, 2 => 10_000, _ => 0 };
+        var price = (long) engineCount * perEngine;
+        return new Offer(large ? 2 : 1, shieldCost, tier, engineCount, price > int.MaxValue ? 0 : (int) price);
+    }
+
+    /// <summary>
+    ///     Credits (or telecrystals) paid back when an owned vessel is sold. Installed upgrades count too,
+    ///     so a fully upgraded shuttle keeps a flat <see cref="SellRefundPercent"/> refund of what was invested.
+    /// </summary>
+    internal static int GetSellPrice(VesselPrototype vessel, Offer offer, bool telecrystals)
+    {
+        long basePrice = vessel.GetPrice(telecrystals);
+        long upgrades = 0;
+        if (offer.ShieldTier > 0 && offer.ShieldCost == 0)
+            upgrades += offer.ShieldTier >= 2 ? 150_000 : 50_000;
+        if (offer.EngineCount > 0 && offer.EngineTier >= 2)
+            upgrades += (long) offer.EngineCount * (offer.EngineTier >= 3 ? 15_000 : 5_000);
+
+        var upgradeValue = telecrystals ? (upgrades + 999) / 1000 : upgrades;
+        var total = basePrice + upgradeValue;
+        return (int) Math.Min(int.MaxValue, total * SellRefundPercent / 100);
+    }
+
+    /// <summary>Converts a credit price to the console currency (1000 credits per telecrystal, rounded up).</summary>
+    internal static int ToConsoleCost(int credits, bool telecrystals)
+    {
+        if (credits <= 0)
+            return 0;
+
+        return telecrystals ? Math.Max(1, (int) ((credits + 999L) / 1000)) : credits;
+    }
+
+    internal static bool ApplyUpgrade(MappingDataNode root, Offer offer, ShipyardUpgradeRequestEvent msg, out int cost) =>
+        ApplyUpgrade(root, offer, msg.Kind, msg.TargetTier, msg.QuotedCost, out cost);
+
+    internal static bool ApplyUpgrade(MappingDataNode root, Offer offer, ShipyardUpgrade kind, int targetTier,
+        int quotedCost, out int cost)
     {
         cost = 0;
         if (GridComponents(root, out _) is not { } components)
             return false;
 
-        switch (msg.Kind)
+        switch (kind)
         {
-            case ShipyardUpgrade.Shield when msg.TargetTier == offer.ShieldTier &&
-                offer.ShieldCost > 0 && msg.QuotedCost == offer.ShieldCost:
+            case ShipyardUpgrade.Shield when targetTier == offer.ShieldTier &&
+                offer.ShieldCost > 0 && quotedCost == offer.ShieldCost:
                 components.Add(new MappingDataNode
                 {
                     ["type"] = new ValueDataNode("SectorDeflector"),
@@ -123,8 +161,8 @@ public sealed partial class ShipyardShopSystem
                 });
                 cost = offer.ShieldCost;
                 return true;
-            case ShipyardUpgrade.Engines when msg.TargetTier == offer.EngineTier + 1 &&
-                offer.EngineCost > 0 && msg.QuotedCost == offer.EngineCost:
+            case ShipyardUpgrade.Engines when targetTier == offer.EngineTier + 1 &&
+                offer.EngineCost > 0 && quotedCost == offer.EngineCost:
                 var drive = ComponentNode(components, "ShipyardDrive");
                 if (drive == null)
                 {
@@ -132,7 +170,7 @@ public sealed partial class ShipyardShopSystem
                     components.Add(drive);
                 }
 
-                drive["tier"] = new ValueDataNode(msg.TargetTier.ToString(CultureInfo.InvariantCulture));
+                drive["tier"] = new ValueDataNode(targetTier.ToString(CultureInfo.InvariantCulture));
                 cost = offer.EngineCost;
                 return true;
             default:
