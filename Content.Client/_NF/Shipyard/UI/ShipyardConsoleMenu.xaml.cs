@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Robust.Client.Graphics;
+using Robust.Shared.Maths;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Prototypes;
@@ -15,12 +17,38 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
+    private readonly List<VesselRow> _rows = new();
+    private readonly Label _noMatches = new() { Text = Loc.GetString("shipyard-console-no-match") };
+
     public event Action<ProtoId<VesselPrototype>, bool>? OnPurchase;
 
     public ShipyardConsoleMenu()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        Surface.PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#0e0c14") };
+        Toolbar.PanelOverride = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#1a1622"),
+            BorderColor = Color.FromHex("#8c7da8"),
+            BorderThickness = new Thickness(0, 0, 0, 2),
+        };
+        StatusLabel.Modulate = Color.FromHex("#ff9886");
+        Search.OnTextChanged += _ => FilterRows();
+        Owned.OnToggled += _ => FilterRows();
+    }
+
+    private void FilterRows()
+    {
+        var query = Search.Text.Trim();
+        var any = false;
+        foreach (var row in _rows)
+        {
+            row.Visible = row.Matches(query, Owned.Pressed);
+            any |= row.Visible;
+        }
+
+        _noMatches.Visible = !any;
     }
 
     public void UpdateState(ShipyardConsoleInterfaceState state)
@@ -36,6 +64,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         if (!state.AccessGranted)
             StatusLabel.Text = Loc.GetString("shipyard-console-no-access");
 
+        _rows.Clear();
         Vessels.RemoveAllChildren();
 
         if (state.Vessels.Count == 0)
@@ -76,7 +105,11 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             var row = new VesselRow(vessel, availability, state.Balance >= price, state.AccessGranted,
                 state.Telecrystals);
             row.OnPurchase += (id, recall) => OnPurchase?.Invoke(id, recall);
+            _rows.Add(row);
             Vessels.AddChild(row);
         }
+
+        Vessels.AddChild(_noMatches);
+        FilterRows();
     }
 }

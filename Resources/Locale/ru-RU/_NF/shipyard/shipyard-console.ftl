@@ -33,3 +33,7 @@ shipyard-console-owned = Ваш корабль
 shipyard-console-recall = Вызвать
 shipyard-console-deployed = Выдан
 shipyard-console-recalled = Шаттл «{ $vessel }» возвращён из ангара.
+
+shipyard-console-search = Название или класс шаттла…
+shipyard-console-owned = Мои шаттлы
+shipyard-console-no-match = Нет совпадений. Измените запрос или фильтр.

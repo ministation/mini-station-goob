@@ -33,3 +33,7 @@ shipyard-console-owned = Owned
 shipyard-console-recall = Recall
 shipyard-console-deployed = Deployed
 shipyard-console-recalled = Recalled { $vessel } from storage.
+
+shipyard-console-search = Shuttle name or class…
+shipyard-console-owned = My shuttles
+shipyard-console-no-match = No matches. Change your search or filter.
