@@ -389,4 +389,102 @@ public sealed class BubblegumParityTest
 
         await pair.CleanReturnAsync();
     }
+
+    [Test]
+    public async Task BloodSpraySplattersStayWithinBudget()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var mapSys = entMan.System<SharedMapSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var sys = server.System<BubblegumSystem>();
+
+        var testMap = await pair.CreateTestMap();
+        EntityUid boss = default;
+        EntityUid cow = default;
+        EntityUid grid = default;
+
+        await server.WaitPost(() =>
+        {
+            var tile = testMap.Tile.Tile;
+            for (var x = -14; x <= 14; x++)
+            {
+                for (var y = -14; y <= 14; y++)
+                    mapSys.SetTile(testMap.Grid, new Vector2i(x, y), tile);
+            }
+
+            boss = entMan.SpawnEntity(BossProto, testMap.GridCoords);
+            cow = entMan.SpawnEntity("MobCow", testMap.GridCoords.Offset(new Vector2(8f, 0f)));
+            grid = testMap.Grid;
+
+            var aggressive = entMan.GetComponent<AggressiveComponent>(boss);
+            entMan.System<AggressorsSystem>().AddAggressor((boss, aggressive), cow);
+        });
+
+        await server.WaitRunTicks(2);
+
+        await server.WaitPost(() =>
+        {
+            var bubblegum = entMan.GetComponent<BubblegumComponent>(boss);
+            var now = timing.CurTime;
+            bubblegum.MaxActiveBloodSplatters = 3;
+            bubblegum.MaxBloodSplattersPerTick = 1;
+            bubblegum.NextAttack = now + TimeSpan.FromMinutes(1);
+            bubblegum.NextBloodReaction = now + TimeSpan.FromMinutes(1);
+            bubblegum.NextSummon = now + TimeSpan.FromMinutes(1);
+            bubblegum.BusyUntil = now + TimeSpan.FromMinutes(1);
+
+            for (var i = 0; i < 2; i++)
+            {
+                bubblegum.PendingBloodTiles.Add(new BubblegumPendingBloodTile
+                {
+                    Grid = grid,
+                    Tile = new Vector2i(i + 2, 0),
+                    SpawnAt = now,
+                    Fake = true,
+                });
+            }
+        });
+
+        await server.WaitRunTicks(1);
+        await server.WaitAssertion(() =>
+        {
+            var bubblegum = entMan.GetComponent<BubblegumComponent>(boss);
+            Assert.That(bubblegum.PendingBloodTiles.Count, Is.EqualTo(0),
+                "pending blood tiles must be drained");
+            Assert.That(bubblegum.ActiveBloodSplatters.Count, Is.EqualTo(1),
+                "one tick must spawn at most MaxBloodSplattersPerTick splatters");
+        });
+
+        await server.WaitPost(() =>
+        {
+            var bubblegum = entMan.GetComponent<BubblegumComponent>(boss);
+            var now = timing.CurTime;
+            bubblegum.MaxBloodSplattersPerTick = 12;
+
+            for (var i = 0; i < 12; i++)
+            {
+                bubblegum.PendingBloodTiles.Add(new BubblegumPendingBloodTile
+                {
+                    Grid = grid,
+                    Tile = new Vector2i(i - 6, 0),
+                    SpawnAt = now,
+                    Fake = true,
+                });
+            }
+        });
+
+        await server.WaitRunTicks(1);
+        await server.WaitAssertion(() =>
+        {
+            var bubblegum = entMan.GetComponent<BubblegumComponent>(boss);
+            Assert.That(bubblegum.PendingBloodTiles.Count, Is.EqualTo(0),
+                "pending blood tiles must be drained even when the splatter budget is full");
+            Assert.That(bubblegum.ActiveBloodSplatters.Count, Is.EqualTo(3),
+                "active splatters must stop at MaxActiveBloodSplatters");
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }
