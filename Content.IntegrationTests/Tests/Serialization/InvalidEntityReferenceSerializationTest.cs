@@ -36,9 +36,13 @@ public sealed partial class InvalidEntityReferenceSerializationTest
     private const string SavableScanTargetId = "SavableHealthAnalyzerTargetSaveTestDummy";
     private const string SavableDockingShuttleId = "SavableDockingShuttleSaveTestDummy";
     private const string DockingConsoleId = "DockingConsoleSaveTestDummy";
+    private const string DockingConsoleShuttleTag = "DockingConsoleSaveTestShuttle";
 
     [TestPrototypes]
     private const string Prototypes = $@"
+- type: Tag
+  id: {DockingConsoleShuttleTag}
+
 - type: entity
   id: {SavableActorId}
   components:
@@ -60,6 +64,9 @@ public sealed partial class InvalidEntityReferenceSerializationTest
   - type: Transform
   - type: MiningShuttle
   - type: DockingShuttle
+  - type: Tag
+    tags:
+    - {DockingConsoleShuttleTag}
 
 - type: entity
   id: {DockingConsoleId}
@@ -68,8 +75,8 @@ public sealed partial class InvalidEntityReferenceSerializationTest
   - type: DockingConsole
     windowTitle: mining-console-window-title
     shuttleWhitelist:
-      components:
-      - MiningShuttle
+      tags:
+      - {DockingConsoleShuttleTag}
 ";
 
     [Test]
@@ -303,12 +310,16 @@ public sealed partial class InvalidEntityReferenceSerializationTest
         var map = await pair.CreateTestMap();
         var entMan = server.ResolveDependency<IEntityManager>();
         var mapLoader = entMan.System<MapLoaderSystem>();
+        var mapSystem = entMan.System<SharedMapSystem>();
         var logMan = server.ResolveDependency<ILogManager>();
 
         var saveErrors = new ErrorLogCapture();
         logMan.RootSawmill.AddHandler(saveErrors);
 
         EntityUid console = default;
+        EntityUid shuttle = default;
+        MapId shuttleMapId = default;
+        MapId loadedMapId = default;
         var yaml = string.Empty;
 
         try
@@ -316,8 +327,8 @@ public sealed partial class InvalidEntityReferenceSerializationTest
             await server.WaitAssertion(() =>
             {
                 // The shuttle is on another map, so it is not part of the saved grid.
-                entMan.System<SharedMapSystem>().CreateMap(out var shuttleMapId);
-                var shuttle = entMan.SpawnEntity(SavableDockingShuttleId, new MapCoordinates(Vector2.Zero, shuttleMapId));
+                mapSystem.CreateMap(out shuttleMapId);
+                shuttle = entMan.SpawnEntity(SavableDockingShuttleId, new MapCoordinates(Vector2.Zero, shuttleMapId));
 
                 console = entMan.SpawnEntity(DockingConsoleId, map.GridCoords);
                 var consoleComp = entMan.GetComponent<DockingConsoleComponent>(console);
@@ -357,8 +368,9 @@ public sealed partial class InvalidEntityReferenceSerializationTest
             await server.WaitAssertion(() =>
             {
                 using var reader = new StringReader(yaml);
-                Assert.That(mapLoader.TryLoadGrid(reader, "docking-console-save-test.yml", out _, out _),
+                Assert.That(mapLoader.TryLoadGrid(reader, "docking-console-save-test.yml", out var loadedMap, out _),
                     Is.True, "the saved grid must load back");
+                loadedMapId = loadedMap!.Value.Comp.MapId;
             });
         }
         finally
@@ -370,6 +382,19 @@ public sealed partial class InvalidEntityReferenceSerializationTest
             .Where(message => message.Contains("Encountered invalid EntityUid reference"))
             .ToArray();
         Assert.That(invalidReferences, Is.Empty, string.Join('\n', invalidReferences));
+
+        // The test map is cleaned up by the pair, but these two maps were created by the test itself.
+        await server.WaitAssertion(() =>
+        {
+            if (mapSystem.MapExists(loadedMapId))
+                mapSystem.DeleteMap(loadedMapId);
+            if (mapSystem.MapExists(shuttleMapId))
+                mapSystem.DeleteMap(shuttleMapId);
+
+            Assert.That(mapSystem.MapExists(loadedMapId), Is.False, "the loaded map must be removed before returning the pair");
+            Assert.That(mapSystem.MapExists(shuttleMapId), Is.False, "the shuttle map must be removed before returning the pair");
+            Assert.That(entMan.Deleted(shuttle), Is.True, "the shuttle must be removed before returning the pair");
+        });
 
         await pair.CleanReturnAsync();
     }
