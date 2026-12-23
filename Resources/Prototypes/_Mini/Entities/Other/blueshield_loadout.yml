@@ -97,7 +97,7 @@
   name: bso-set-selector-pistol
   description: bso-set-selector-pistol-desc
   sprite:
-    sprite: Objects/Weapons/Guns/Battery/laser_retro.rsi
+    sprite: _Mini/Objects/Weapons/Guns/Battery/laser_retro.rsi
     state: base
   content:
   - WeaponLaserGun
