@@ -164,6 +164,47 @@ public sealed class SectorDeflectorTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task ShuttleInsideFieldIsNotBouncedAtHull()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var maps = server.System<SharedMapSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid shuttle = default;
+
+        await server.WaitAssertion(() =>
+        {
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            shield.Outpost = true;
+            deflector.RefreshBounds(map.Grid, shield);
+
+            var grid = maps.CreateGridEntity(map.MapId);
+            shuttle = grid.Owner;
+            maps.SetTile(grid, Vector2i.Zero, map.Tile.Tile);
+            var shieldCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
+            var shipCenter = Vector2.Transform(grid.Comp.LocalAABB.Center, xform.GetWorldMatrix(shuttle));
+            // Spawn the shuttle already inside the field and fly it straight into the station hull.
+            xform.SetWorldPosition(shuttle, xform.GetWorldPosition(shuttle) + shieldCenter + new Vector2(5f, 0f) - shipCenter);
+            var body = entMan.GetComponent<PhysicsComponent>(shuttle);
+            physics.SetLinearDamping(shuttle, body, 0f);
+            physics.SetLinearVelocity(shuttle, -Vector2.UnitX * 12f, body: body);
+        });
+
+        await server.WaitRunTicks(30);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Hits, Is.EqualTo(0),
+                "a shuttle that is already inside the field must not be deflected at the hull");
+        });
+        await pair.CleanReturnAsync();
+    }
+
     private static EntityUid SpawnShuttle(TestPair pair, TestMapData map, SectorDeflectorComponent shield, float speed)
     {
         var entMan = pair.Server.EntMan;

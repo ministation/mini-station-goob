@@ -137,6 +137,7 @@
       state: generic_panel_open
   - type: ResearchClient
   - type: ResearchConsole
+    announcementChannel: Typan
   - type: ActiveRadio
     channels:
     - Syndicate
