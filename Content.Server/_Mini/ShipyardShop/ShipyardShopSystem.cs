@@ -1,0 +1,392 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Content.Server.Database;
+using Content.Server._NF.Shipyard.Systems;
+using Content.Shared._Mini.ShipyardShop;
+using Content.Shared._NF.Shipyard.Prototypes;
+using Robust.Server.Player;
+using Robust.Shared.ContentPack;
+using Robust.Shared.Localization;
+using Robust.Shared.Log;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Markdown;
+using Robust.Shared.Serialization.Markdown.Mapping;
+using Robust.Shared.Serialization.Markdown.Sequence;
+using Robust.Shared.Serialization.Markdown.Value;
+using Robust.Shared.Utility;
+
+namespace Content.Server._Mini.ShipyardShop;
+
+/// <summary>
+///     Lobby shop's shipyard tab: lists vessels persisted in the player's hangar and repairs their
+///     saved damage for personal credits.
+/// </summary>
+public sealed class ShipyardShopSystem : EntitySystem
+{
+    [Dependency] private readonly IServerDbManager _db = default!;
+    [Dependency] private readonly IResourceManager _resources = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly IPlayerManager _players = default!;
+    [Dependency] private readonly ShipyardSystem _shipyard = default!;
+
+    public const int RepairBaseCost = 50;
+    public const int RepairCostPerDamage = 5;
+    // Robust strips the "Component" suffix when saving component type ids.
+    public const string DamageSnapshotComponent = "StoredShipDamage";
+    private const string SyntheticSnapshotComponent = "StoredShipDamageComponent";
+
+    private readonly HashSet<NetUserId> _repairing = new();
+    private ISawmill _sawmill = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        _sawmill = Logger.GetSawmill("shipyard-shop");
+        SubscribeNetworkEvent<ShipyardShopOpenRequestEvent>(OnOpen);
+        SubscribeNetworkEvent<ShipyardShopRepairRequestEvent>(OnRepair);
+    }
+
+    private async void OnOpen(ShipyardShopOpenRequestEvent msg, EntitySessionEventArgs args)
+    {
+        try
+        {
+            await SendState(args.SenderSession);
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to send shipyard shop state: {e}");
+        }
+    }
+
+    private async void OnRepair(ShipyardShopRepairRequestEvent msg, EntitySessionEventArgs args)
+    {
+        var session = args.SenderSession;
+        if (!_repairing.Add(session.UserId))
+        {
+            await SendState(session, Loc.GetString("shipyard-shop-busy"));
+            return;
+        }
+
+        var owner = session.UserId.UserId;
+        var charged = 0;
+        try
+        {
+            if (FindStored(owner, msg.Vessel, msg.Slot) is not { } file)
+            {
+                await SendState(session, Loc.GetString("shipyard-shop-not-found"));
+                return;
+            }
+
+            var vesselName = LocalizedVesselName(file.Vessel);
+            var damage = ReadStoredDamage(file.Path);
+            if (damage <= 0)
+            {
+                await SendState(session, Loc.GetString("shipyard-shop-already-repaired", ("vessel", vesselName)));
+                return;
+            }
+
+            var cost = GetRepairCost(damage);
+            var wallet = await _db.ChangePayrollBalance(owner, false, 0);
+            if (wallet is not { } currentWallet || currentWallet.Credits < cost)
+            {
+                await SendState(session, Loc.GetString("shipyard-shop-insufficient", ("amount", cost)));
+                return;
+            }
+
+            if (await _db.ChangePayrollBalance(owner, false, -cost) is null)
+            {
+                await SendState(session, Loc.GetString("shipyard-shop-insufficient", ("amount", cost)));
+                return;
+            }
+
+            charged = cost;
+            if (!TryRepairStoredShip(file.Path))
+            {
+                charged = 0;
+                await _db.ChangePayrollBalance(owner, false, cost);
+                await SendState(session, Loc.GetString("shipyard-shop-error"));
+                return;
+            }
+
+            charged = 0;
+            await SendState(session,
+                Loc.GetString("shipyard-shop-repaired", ("vessel", vesselName)), true);
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Shipyard repair failed for {session.UserId}: {e}");
+            if (charged > 0)
+            {
+                try
+                {
+                    await _db.ChangePayrollBalance(owner, false, charged);
+                }
+                catch (Exception refundError)
+                {
+                    _sawmill.Error($"Shipyard repair refund failed for {session.UserId}: {refundError}");
+                }
+            }
+
+            await SendState(session, Loc.GetString("shipyard-shop-error"));
+        }
+        finally
+        {
+            _repairing.Remove(session.UserId);
+        }
+    }
+
+    private ShipyardSystem.StoredShipFile? FindStored(Guid owner, string vessel, int slot)
+    {
+        foreach (var file in _shipyard.GetStoredShipFiles(owner))
+        {
+            if (file.Vessel == vessel && file.Slot == slot)
+                return file;
+        }
+
+        return null;
+    }
+
+    private async Task SendState(ICommonSession session, string? message = null, bool success = false)
+    {
+        var owner = session.UserId.UserId;
+        var credits = 0;
+        var haveWallet = true;
+        try
+        {
+            var wallet = await _db.ChangePayrollBalance(owner, false, 0);
+            if (wallet is { } current)
+                credits = current.Credits;
+            else
+                haveWallet = false;
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to read shipyard shop wallet for {session.UserId}: {e}");
+            haveWallet = false;
+        }
+
+        if (!haveWallet && message == null)
+            message = Loc.GetString("shipyard-shop-unavailable");
+
+        var vessels = new List<ShipyardShopVesselEntry>();
+        foreach (var file in _shipyard.GetStoredShipFiles(owner))
+        {
+            var damage = ReadStoredDamage(file.Path);
+            vessels.Add(new ShipyardShopVesselEntry(
+                file.Vessel,
+                LocalizedVesselName(file.Vessel),
+                file.Slot,
+                (int) Math.Ceiling(damage),
+                GetRepairCost(damage)));
+        }
+
+        vessels.Sort((a, b) =>
+        {
+            var cmp = string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
+            if (cmp != 0)
+                return cmp;
+            cmp = string.CompareOrdinal(a.Vessel, b.Vessel);
+            return cmp != 0 ? cmp : a.Slot.CompareTo(b.Slot);
+        });
+
+        if (!_players.TryGetSessionById(session.UserId, out var currentSession) || currentSession != session)
+            return;
+
+        RaiseNetworkEvent(new ShipyardShopStateEvent(credits, vessels, message, success), session);
+    }
+
+    /// <summary>Cost in personal credits to repair the given amount of saved damage.</summary>
+    public static int GetRepairCost(double damage)
+    {
+        if (damage <= 0)
+            return 0;
+
+        var points = Math.Ceiling(damage);
+        var cost = RepairBaseCost + points * RepairCostPerDamage;
+        return (int) Math.Min(int.MaxValue, cost);
+    }
+
+    private string LocalizedVesselName(string vesselId)
+    {
+        if (_prototypes.TryIndex<VesselPrototype>(vesselId, out var vessel) &&
+            Loc.TryGetString(vessel.Name, out var name))
+        {
+            return name;
+        }
+
+        return vesselId;
+    }
+
+    private double ReadStoredDamage(ResPath path)
+    {
+        try
+        {
+            if (!_resources.UserData.TryReadAllText(path, out var text))
+                return 0;
+
+            using var reader = new StringReader(text);
+            var document = DataNodeParser.ParseYamlStream(reader).FirstOrDefault();
+            return document?.Root is MappingDataNode root ? GetStoredDamage(root) : 0;
+        }
+        catch (Exception e)
+        {
+            _sawmill.Warning($"Could not read stored damage of {path}: {e}");
+            return 0;
+        }
+    }
+
+    /// <summary>Sums every damage value stored in StoredShipDamageComponent entries of a saved map.</summary>
+    public static double GetStoredDamage(MappingDataNode root)
+    {
+        var total = 0.0;
+        if (!root.TryGet<SequenceDataNode>("entities", out var groups))
+            return 0;
+
+        foreach (var groupNode in groups)
+        {
+            if (groupNode is not MappingDataNode group ||
+                !group.TryGet<SequenceDataNode>("entities", out var entities))
+                continue;
+
+            foreach (var entityNode in entities)
+            {
+                if (entityNode is not MappingDataNode entity ||
+                    !entity.TryGet<SequenceDataNode>("components", out var components))
+                    continue;
+
+                foreach (var componentNode in components)
+                {
+                    if (componentNode is not MappingDataNode component ||
+                        !TryGetString(component, "type", out var type) ||
+                        !IsDamageSnapshot(type) ||
+                        !component.TryGet<MappingDataNode>("damage", out var damage))
+                        continue;
+
+                    foreach (var (_, damageNode) in damage.Children)
+                        AccumulateDamage(damageNode, ref total);
+                }
+            }
+        }
+
+        return total;
+    }
+
+    private static void AccumulateDamage(DataNode node, ref double total)
+    {
+        switch (node)
+        {
+            case MappingDataNode mapping:
+                foreach (var (_, child) in mapping.Children)
+                    AccumulateDamage(child, ref total);
+                break;
+            case SequenceDataNode sequence:
+                foreach (var child in sequence)
+                    AccumulateDamage(child, ref total);
+                break;
+            case ValueDataNode value:
+                if (double.TryParse(value.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount))
+                    total += amount;
+                break;
+        }
+    }
+
+    internal bool TryRepairStoredShip(ResPath path)
+    {
+        var files = _resources.UserData;
+        try
+        {
+            if (!files.TryReadAllText(path, out var text))
+                return false;
+
+            using var reader = new StringReader(text);
+            var document = DataNodeParser.ParseYamlStream(reader).FirstOrDefault();
+            if (document?.Root is not MappingDataNode root || !RemoveDamageSnapshot(root))
+                return false;
+
+            var temp = new ResPath($"{path}.tmp");
+            var backup = new ResPath($"{path}.bak");
+            using (var writer = files.OpenWriteText(temp))
+                root.Write(writer);
+
+            if (files.Exists(backup))
+                files.Delete(backup);
+            if (files.Exists(path))
+                files.Rename(path, backup);
+
+            try
+            {
+                files.Rename(temp, path);
+            }
+            catch
+            {
+                if (files.Exists(backup) && !files.Exists(path))
+                    files.Rename(backup, path);
+                throw;
+            }
+
+            if (files.Exists(backup))
+                files.Delete(backup);
+            return true;
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to repair stored ship {path}: {e}");
+            return false;
+        }
+    }
+
+    private static bool RemoveDamageSnapshot(MappingDataNode root)
+    {
+        if (!root.TryGet<SequenceDataNode>("entities", out var groups))
+            return false;
+
+        var removed = false;
+        foreach (var groupNode in groups)
+        {
+            if (groupNode is not MappingDataNode group ||
+                !group.TryGet<SequenceDataNode>("entities", out var entities))
+                continue;
+
+            foreach (var entityNode in entities)
+            {
+                if (entityNode is not MappingDataNode entity ||
+                    !entity.TryGet<SequenceDataNode>("components", out var components))
+                    continue;
+
+                for (var i = components.Count - 1; i >= 0; i--)
+                {
+                    if (components[i] is MappingDataNode component &&
+                        TryGetString(component, "type", out var type) &&
+                        IsDamageSnapshot(type))
+                    {
+                        components.RemoveAt(i);
+                        removed = true;
+                    }
+                }
+            }
+        }
+
+        return removed;
+    }
+
+    private static bool TryGetString(MappingDataNode mapping, string key, out string value)
+    {
+        if (mapping.TryGet<ValueDataNode>(key, out var node))
+        {
+            value = node.Value;
+            return true;
+        }
+
+        value = string.Empty;
+        return false;
+    }
+
+    private static bool IsDamageSnapshot(string type) =>
+        type == DamageSnapshotComponent || type == SyntheticSnapshotComponent;
+}

@@ -2,7 +2,6 @@
 
 using Content.Client.GameTicking.Managers;
 using Content.Shared.GameTicking;
-using Content.Shared.Ghost;
 using Content.Shared.Station.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -113,12 +112,6 @@ public sealed class LocationCaptionSystem : EntitySystem
         {
             ResetTracking();
             ActiveText = null;
-            return;
-        }
-
-        if (HasComp<GhostComponent>(entity))
-        {
-            ResetTracking();
             return;
         }
 

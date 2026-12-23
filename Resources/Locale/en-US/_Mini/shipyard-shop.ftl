@@ -1,0 +1,21 @@
+shop-tab-shipyard = Shuttle shipyard
+
+shipyard-shop-title = Shuttle shipyard
+shipyard-shop-subtitle = Repairs restore the durability of damaged shuttles stored in your hangar. The price depends on the damage taken.
+shipyard-shop-balance = Personal balance: { $amount } cr
+shipyard-shop-refresh = Refresh
+shipyard-shop-loading = Loading hangar...
+shipyard-shop-empty = You have no stored shuttles yet.
+shipyard-shop-empty-hint = Shuttles bought from shipyard consoles are stored after the round ends and will appear here.
+shipyard-shop-vessel-slot = Slot { $slot }
+shipyard-shop-vessel-damage = Damage: { $amount }
+shipyard-shop-vessel-healthy = Intact
+shipyard-shop-vessel-repair = Repair for { $amount } cr
+shipyard-shop-vessel-poor = Not enough credits: repairs cost { $amount } cr.
+shipyard-shop-busy = Please wait: a repair is already in progress.
+shipyard-shop-not-found = That shuttle is not in the hangar.
+shipyard-shop-already-repaired = The { $vessel } is already intact.
+shipyard-shop-insufficient = Not enough credits: { $amount } cr required.
+shipyard-shop-error = Could not repair the shuttle.
+shipyard-shop-repaired = Repaired the { $vessel }.
+shipyard-shop-unavailable = Could not load shipyard data.

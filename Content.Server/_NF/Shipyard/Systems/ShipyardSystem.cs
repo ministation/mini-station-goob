@@ -119,6 +119,33 @@ public sealed class ShipyardSystem : EntitySystem
         return result;
     }
 
+    internal readonly record struct StoredShipFile(string Vessel, int Slot, ResPath Path);
+
+    /// <summary>
+    ///     Lists the player's vessels that are currently stored on disk (not deployed on a map).
+    /// </summary>
+    internal List<StoredShipFile> GetStoredShipFiles(Guid owner)
+    {
+        var result = new List<StoredShipFile>();
+        var directory = OwnerDirectory(owner);
+        if (!_resources.UserData.Exists(directory) || !_resources.UserData.IsDir(directory))
+            return result;
+
+        foreach (var entry in _resources.UserData.DirectoryEntries(directory))
+        {
+            if (!TryParseFileName(entry, out var vessel, out var slot))
+                continue;
+
+            var path = Slot(owner, vessel, slot);
+            if (_deployed.ContainsKey(path) || !_resources.UserData.Exists(path))
+                continue;
+
+            result.Add(new StoredShipFile(vessel, slot, path));
+        }
+
+        return result;
+    }
+
     private static bool TryParseFileName(string fileName, out string vessel, out int slot)
     {
         vessel = string.Empty;

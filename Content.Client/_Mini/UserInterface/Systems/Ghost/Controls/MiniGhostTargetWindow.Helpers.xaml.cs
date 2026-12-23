@@ -56,6 +56,52 @@ public sealed partial class MiniGhostTargetWindow
     }
 
     /// <summary>
+    ///     Formats a location name for a ghost teleport button. Long names are wrapped into two lines
+    ///     at a word boundary (or split in half when there is no whitespace) instead of being truncated.
+    /// </summary>
+    private static string FormatLocationButtonText(string? input, int maxLength)
+    {
+        if (string.IsNullOrEmpty(input) || input.Length <= maxLength)
+            return input ?? string.Empty;
+
+        var bestBreak = -1;
+        var bestStart = -1;
+        var bestWidth = int.MaxValue;
+        for (var i = 0; i < input.Length; i++)
+        {
+            if (!char.IsWhiteSpace(input[i]))
+                continue;
+
+            var leftEnd = i;
+            while (leftEnd > 0 && char.IsWhiteSpace(input[leftEnd - 1]))
+                leftEnd--;
+
+            var rightStart = i + 1;
+            while (rightStart < input.Length && char.IsWhiteSpace(input[rightStart]))
+                rightStart++;
+
+            if (leftEnd == 0 || rightStart >= input.Length)
+                continue;
+
+            var width = Math.Max(leftEnd, input.Length - rightStart);
+            if (width >= bestWidth)
+                continue;
+
+            bestWidth = width;
+            bestBreak = leftEnd;
+            bestStart = rightStart;
+        }
+
+        if (bestBreak <= 0)
+        {
+            var half = input.Length / 2;
+            return input[..half] + "\n" + input[half..];
+        }
+
+        return input[..bestBreak] + "\n" + input[bestStart..];
+    }
+
+    /// <summary>
     /// Создает название для кнопки с игроком. Вставляет перед именем иконку профессии через теги
     /// <remarks>
     /// Кнопка должна поддерживать <see cref="RichTextLabel"/>, чтобы иконка отображалась
