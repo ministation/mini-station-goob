@@ -40,3 +40,15 @@
         Quantity: 15
     solution: bloodstream
     targetUser: true
+
+- type: entity
+  parent: MindShieldImplant
+  id: SyndicateMindShieldImplant
+  name: syndicate mindshield implant
+  description: This implant protects against mind control and brainwashing. Its signal shows as a red mindshield on security HUDs, giving away your syndicate affiliation.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SubdermalImplant
+    implantComponents:
+    - type: MindShield
+      mindShieldStatusIcon: SyndicateMindShieldIcon
