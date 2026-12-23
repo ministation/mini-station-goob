@@ -60,7 +60,14 @@ jobs:
 
       - name: Setup Submodule
         run: |
-          git submodule update --init --recursive
+          for attempt in 1 2 3 4; do
+            if git submodule update --init --recursive; then
+              exit 0
+            fi
+            echo "::warning::Submodule update failed (attempt $attempt), retrying"
+            sleep $((attempt * 10))
+          done
+          exit 1
 
       - name: Pull engine updates
         uses: space-wizards/submodule-dependency@v0.1.5
@@ -68,7 +75,14 @@ jobs:
       - name: Update Engine Submodules
         run: |
           cd RobustToolbox/
-          git submodule update --init --recursive
+          for attempt in 1 2 3 4; do
+            if git submodule update --init --recursive; then
+              exit 0
+            fi
+            echo "::warning::Engine submodule update failed (attempt $attempt), retrying"
+            sleep $((attempt * 10))
+          done
+          exit 1
 
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v6.0.0

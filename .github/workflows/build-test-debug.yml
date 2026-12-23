@@ -40,7 +40,15 @@ jobs:
         fetch-depth: 1
 
     - name: Setup Submodule
-      run: git submodule update --init --recursive
+      run: |
+        for attempt in 1 2 3 4; do
+          if git submodule update --init --recursive; then
+            exit 0
+          fi
+          echo "::warning::Submodule update failed (attempt $attempt), retrying"
+          sleep $((attempt * 10))
+        done
+        exit 1
 
     - &submodule_pull
       name: Pull engine updates
@@ -49,7 +57,14 @@ jobs:
     - name: Update Engine Submodules
       run: |
         cd RobustToolbox/
-        git submodule update --init --recursive
+        for attempt in 1 2 3 4; do
+          if git submodule update --init --recursive; then
+            exit 0
+          fi
+          echo "::warning::Engine submodule update failed (attempt $attempt), retrying"
+          sleep $((attempt * 10))
+        done
+        exit 1
 
     - &dotnet
       name: Setup .NET Core
