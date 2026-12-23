@@ -19,6 +19,7 @@ using Content.Shared.Traits.Assorted;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Timing;
 using Content.Server.Body.Systems;
 
@@ -69,6 +70,7 @@ public sealed class HealthAnalyzerSystem : EntitySystem
         SubscribeLocalEvent<HealthAnalyzerComponent, EntGotInsertedIntoContainerMessage>(OnInsertedIntoContainer);
         SubscribeLocalEvent<HealthAnalyzerComponent, ItemToggledEvent>(OnToggled);
         SubscribeLocalEvent<HealthAnalyzerComponent, DroppedEvent>(OnDropped);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization); // Goob - don't serialize non-saved scan targets
         // Shitmed Change Start
         Subs.BuiEvents<HealthAnalyzerComponent>(HealthAnalyzerUiKey.Key, subs =>
         {
@@ -184,6 +186,56 @@ public sealed class HealthAnalyzerSystem : EntitySystem
     {
         if (uid.Comp.ScannedEntity is { } patient)
             _toggle.TryDeactivate(uid.Owner);
+    }
+
+    // Goob - don't serialize scan targets the save skips, otherwise entity_serializer writes
+    // "invalid" and entity_deserializer logs "Encountered invalid EntityUid reference".
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = EntityQueryEnumerator<HealthAnalyzerComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var comp, out _))
+        {
+            if (!IsSaved(uid, ev.Entities))
+                continue;
+
+            if (comp.ScannedEntity is not { } patient)
+            {
+                if (comp.CurrentBodyPart is { } orphan && !IsSaved(orphan, ev.Entities))
+                    comp.CurrentBodyPart = null;
+                continue;
+            }
+
+            if (IsSaved(patient, ev.Entities)
+                && (comp.CurrentBodyPart is not { } part || IsSaved(part, ev.Entities)))
+                continue;
+
+            StopAnalyzingEntity((uid, comp), patient);
+        }
+    }
+
+    /// <summary>
+    /// Whether the entity is part of the current save: it is savable and is one of the save roots
+    /// or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     private void OpenUserInterface(EntityUid user, EntityUid analyzer)
