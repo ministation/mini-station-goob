@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: entity
   parent: BaseComputer
   id: MiniSyndieComputerId
@@ -137,6 +141,7 @@
       state: generic_panel_open
   - type: ResearchClient
   - type: ResearchConsole
+    announcementChannel: Typan
   - type: ActiveRadio
     channels:
     - Syndicate

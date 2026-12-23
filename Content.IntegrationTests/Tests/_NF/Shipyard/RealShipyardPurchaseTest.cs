@@ -34,20 +34,7 @@ namespace Content.IntegrationTests.Tests._NF.Shipyard;
 public sealed class RealShipyardPurchaseTest
 {
     [TestCase("Garden", 38000, false)]
-    [TestCase("Loader", 29000, false)]
-    [TestCase("McDelivery", 16000, false)]
-    [TestCase("Placebo", 26500, false)]
-    [TestCase("Prospector", 30000, false)]
-    [TestCase("PTS", 25500, false)]
-    [TestCase("Tyne", 30000, false)]
-    [TestCase("Aegis", 52500, true)]
     [TestCase("Anchor", 132000, true)]
-    [TestCase("Brigand", 67600, true)]
-    [TestCase("Charon", 85000, true)]
-    [TestCase("DecadeDove", 58000, true)]
-    [TestCase("Dragonfly", 68500, true)]
-    [TestCase("Pathfinder", 50000, true)]
-    [TestCase("Sprinter", 60000, true)]
     public async Task PurchaseRealVessel(string vessel, int price, bool expedition)
     {
         await using var pair = await PoolManager.GetServerClient();

@@ -2,6 +2,7 @@
 
 using System.Linq;
 using Content.Server.Cargo.Components;
+using Content.Server.Spawners.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
@@ -240,6 +241,19 @@ public sealed partial class CargoSystem
         if (!SellPallets(gridUid, station, out var goods))
             return;
 
+        // Trade outposts pay the seller directly in cash instead of crediting the station cargo account.
+        // This mirrors Frontier's cargo sale consoles and makes selling on outposts useful to visitors.
+        if (HasComp<TradeStationComponent>(gridUid) || HasComp<AdventurerOutpostComponent>(gridUid))
+        {
+            var payout = (int) Math.Round(goods.Sum(g => g.Item3));
+            if (payout > 0 && args.Actor is { Valid: true } actor)
+                PayOutpostSeller(actor, payout);
+
+            _audio.PlayPvs(ApproveSound, uid);
+            UpdatePalletConsoleInterface(uid);
+            return;
+        }
+
         var baseDistribution = CreateAccountDistribution((station, bankAccount));
         foreach (var (_, sellComponent, value) in goods)
         {
@@ -264,6 +278,13 @@ public sealed partial class CargoSystem
         Dirty(station, bankAccount);
         _audio.PlayPvs(ApproveSound, uid);
         UpdatePalletConsoleInterface(uid);
+    }
+
+    private void PayOutpostSeller(EntityUid actor, int amount)
+    {
+        var cash = Spawn("SpaceCash", Transform(actor).Coordinates);
+        _stack.SetCount((cash, null), amount);
+        _hands.TryPickupAnyHand(actor, cash);
     }
 
     #endregion

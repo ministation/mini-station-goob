@@ -139,6 +139,84 @@ public sealed class LocationCaptionTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task GhostCaptionFollowsLocationChanges()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Connected = true,
+            Dirty = true,
+        });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        var locations = await SetupLocations(pair, map);
+        var serverEnt = server.EntMan;
+        var mapSystem = server.System<SharedMapSystem>();
+        var transformSystem = server.System<SharedTransformSystem>();
+        var captions = client.System<LocationCaptionSystem>();
+        EntityUid ghost = default;
+
+        await server.WaitPost(() =>
+        {
+            ghost = serverEnt.SpawnEntity("MobObserver",
+                mapSystem.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, ghost, true);
+        });
+        await pair.RunTicksSync(10);
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(captions.ActiveText, Is.Null,
+                "the first ghost location is the baseline and shows no caption");
+        });
+
+        await server.WaitPost(() => transformSystem.SetCoordinates(ghost,
+            mapSystem.GridTileToLocal(locations.OutpostGrid.Owner, locations.OutpostGrid.Comp, Vector2i.Zero)));
+        await pair.RunTicksSync(10);
+        await client.WaitAssertion(() =>
+            Assert.That(captions.ActiveText, Is.EqualTo(locations.OutpostName),
+                "warping as a ghost must show the new location caption"));
+
+        await server.WaitPost(() => transformSystem.SetCoordinates(ghost,
+            mapSystem.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero)));
+        await pair.RunTicksSync(10);
+        await client.WaitAssertion(() =>
+            Assert.That(captions.ActiveText, Is.EqualTo(locations.StationName)));
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public void LongLocationCaptionSplitsIntoTwoLines()
+    {
+        static float Measure(string text) => text.Length * 10f;
+
+        Assert.That(LocationCaptionOverlay.TrySplitIntoTwoLines("Short name", Measure, 500f,
+            out var shortFirst, out var shortSecond, out _), Is.False);
+        Assert.Multiple(() =>
+        {
+            Assert.That(shortFirst, Is.EqualTo("Short name"));
+            Assert.That(shortSecond, Is.Empty);
+        });
+
+        const string name = "Очень длинное название станции";
+        Assert.That(LocationCaptionOverlay.TrySplitIntoTwoLines(name, Measure, 200f,
+            out var first, out var second, out var secondStart), Is.True);
+        Assert.Multiple(() =>
+        {
+            Assert.That(first, Is.Not.Empty);
+            Assert.That(second, Is.Not.Empty);
+            Assert.That(first + " " + second, Is.EqualTo(name), "splitting must keep every word");
+            Assert.That(secondStart, Is.EqualTo(name.Length - second.Length));
+            Assert.That(Math.Max(Measure(first), Measure(second)), Is.LessThan(Measure(name)),
+                "both lines must be narrower than the original caption");
+        });
+
+        Assert.That(LocationCaptionOverlay.TrySplitIntoTwoLines("Супердлинноесловобезпробелов", Measure, 50f,
+            out _, out _, out _), Is.False, "a word without whitespace falls back to scaling down");
+    }
+
     private static async Task<TestLocations> SetupLocations(TestPair pair, TestMapData map)
     {
         var server = pair.Server;

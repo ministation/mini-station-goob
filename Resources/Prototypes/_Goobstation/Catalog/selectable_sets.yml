@@ -435,6 +435,27 @@
 
 ## voidsuit selectors
 
+# security
+- type: selectableSet
+  id: VoidsuitSelectorSecurityVoidsuit
+  name: selectable-set-security-voidsuit-name
+  description: selectable-set-security-voidsuit-desc
+  sprite:
+    sprite: _Goobstation/Clothing/OuterClothing/Voidsuits/security.rsi
+    state: icon
+  content:
+  - ClothingOuterVoidsuitSecurity
+
+- type: selectableSet
+  id: VoidsuitSelectorSecurityHardsuit
+  name: selectable-set-security-modsuit-name
+  description: selectable-set-security-modsuit-desc
+  sprite:
+    sprite: _Goobstation/Clothing/Back/Modsuits/security.rsi
+    state: control
+  content:
+  - ClothingModsuitSecurityPowerCell
+
 # paramedic
 - type: selectableSet
   id: HosSmgSet

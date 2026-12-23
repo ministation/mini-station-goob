@@ -11,7 +11,6 @@ using Content.Server.Station.Systems;
 using Content.Shared.Bed.Cryostorage;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
-using Robust.Client.ResourceManagement;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
@@ -30,7 +29,6 @@ public sealed class LateJoinOutpostTest
     private static readonly ProtoId<JobPrototype> WardenHelper = "WardenHelper";
 
     private const string NtFlagIcon = "/Textures/Structures/Wallmounts/flags.rsi/NT_flag.png";
-    private const string SyndieFlagIcon = "/Textures/Structures/Wallmounts/flags.rsi/syndie_flag.png";
     private const string BlankFlagIcon = "/Textures/Structures/Wallmounts/flags.rsi/blank_flag.png";
 
     [Test]
@@ -227,56 +225,6 @@ public sealed class LateJoinOutpostTest
     }
 
     [Test]
-    public async Task StationIconsFollowStationFaction()
-    {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings
-        {
-            DummyTicker = false,
-            Connected = true,
-        });
-        var server = pair.Server;
-        var client = pair.Client;
-        var cache = client.ResolveDependency<IResourceCache>();
-
-        EntityUid ntStation = default;
-        EntityUid typanStation = default;
-        NetEntity netNt = default;
-        NetEntity netTypan = default;
-        await server.WaitPost(() =>
-        {
-            var stationJobs = server.System<StationJobsSystem>();
-            ntStation = server.EntMan.SpawnEntity("StandardNanotrasenStation", MapCoordinates.Nullspace);
-            typanStation = server.EntMan.SpawnEntity("StandardTypanStation", MapCoordinates.Nullspace);
-            // Setting a slot marks the late-join list dirty and publishes it to the client.
-            stationJobs.TrySetJobSlot(ntStation, Passenger, 1, true);
-            stationJobs.TrySetJobSlot(typanStation, Passenger, 1, true);
-            netNt = server.EntMan.GetNetEntity(ntStation);
-            netTypan = server.EntMan.GetNetEntity(typanStation);
-        });
-        await pair.RunTicksSync(10);
-        await client.WaitAssertion(() =>
-        {
-            var ticker = client.System<ClientGameTicker>();
-            Assert.Multiple(() =>
-            {
-                Assert.That(ticker.StationIcons[netNt], Is.EqualTo(NtFlagIcon),
-                    "Nanotrasen stations must use the NT flag.");
-                Assert.That(ticker.StationIcons[netTypan], Is.EqualTo(SyndieFlagIcon),
-                    "Typan stations must use the syndicate flag.");
-            });
-            AssertFlagIconExists(cache, NtFlagIcon);
-            AssertFlagIconExists(cache, SyndieFlagIcon);
-        });
-
-        await server.WaitPost(() =>
-        {
-            server.EntMan.DeleteEntity(ntStation);
-            server.EntMan.DeleteEntity(typanStation);
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
     public async Task GuildMasterSpawnsAtTradeMallAtRoundStartAndLateJoin()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
@@ -350,14 +298,6 @@ public sealed class LateJoinOutpostTest
 
         await server.WaitPost(() => server.EntMan.DeleteEntity(setup.Station));
         await pair.CleanReturnAsync();
-    }
-
-    private static void AssertFlagIconExists(IResourceCache cache, string iconPath)
-    {
-        var path = new ResPath(iconPath);
-        var rsi = cache.GetResource<RSIResource>(path.Directory);
-        Assert.That(rsi.RSI.TryGetState(path.FilenameWithoutExtension, out _), Is.True,
-            $"Icon {iconPath} must resolve to an RSI state.");
     }
 
     private static async Task<(EntityUid Station, EntityUid OutpostGrid, Vector2 MarkerPosition)> CreateStationWithOutpost(

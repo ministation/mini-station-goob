@@ -7,6 +7,7 @@ using Content.IntegrationTests.Pair;
 using Content.Server._Mini.TypanWar;
 using Content.Server.Cargo.Components;
 using Content.Server.Shuttles.Components;
+using Content.Server.Station.Systems;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Station.Components;
 using NUnit.Framework;
@@ -35,11 +36,14 @@ public sealed class SectorTradeVisibilityTest
         var xform = server.System<SharedTransformSystem>();
         var meta = server.System<MetaDataSystem>();
         var sector = server.System<SectorExpeditionSystem>();
+        var stationSystem = server.System<StationSystem>();
 
         EntityUid typanMain = default;
         EntityUid typanTrade = default;
         EntityUid ntMain = default;
         EntityUid ntTrade = default;
+        EntityUid typanStation = default;
+        EntityUid ntStation = default;
         EntityUid typanConsole = default;
         EntityUid ntConsole = default;
 
@@ -73,18 +77,20 @@ public sealed class SectorTradeVisibilityTest
             meta.SetEntityName(ntMain, "Станция НТ");
             meta.SetEntityName(ntTrade, "Торговый аванпост");
 
-            var typanData = new StationDataComponent();
-            typanData.Grids.Add(typanMain);
-            typanData.Grids.Add(typanTrade);
+            typanStation = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(typanStation);
+            stationSystem.AddGridToStation(typanStation, typanMain);
+            stationSystem.AddGridToStation(typanStation, typanTrade);
 
-            var ntData = new StationDataComponent();
-            ntData.Grids.Add(ntMain);
-            ntData.Grids.Add(ntTrade);
+            ntStation = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(4800f, 0f), map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(ntStation);
+            stationSystem.AddGridToStation(ntStation, ntMain);
+            stationSystem.AddGridToStation(ntStation, ntTrade);
 
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var tagStationSide = typeof(SectorExpeditionSystem).GetMethod("TagStationSide", flags)!;
-            tagStationSide.Invoke(sector, new object[] { typanMain, typanData, TypanWarSide.Typan });
-            tagStationSide.Invoke(sector, new object[] { ntMain, ntData, TypanWarSide.Nanotrasen });
+            tagStationSide.Invoke(sector, new object[] { typanStation, entMan.GetComponent<StationDataComponent>(typanStation), TypanWarSide.Typan });
+            tagStationSide.Invoke(sector, new object[] { ntStation, entMan.GetComponent<StationDataComponent>(ntStation), TypanWarSide.Nanotrasen });
 
             typeof(SectorExpeditionSystem).GetField("_layoutApplied", flags)!.SetValue(sector, true);
             typeof(SectorExpeditionSystem).GetField("_ntGrid", flags)!.SetValue(sector, ntMain);

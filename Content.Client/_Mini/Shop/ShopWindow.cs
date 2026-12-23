@@ -6,6 +6,7 @@ using System.Numerics;
 using Content.Client._Mini.CustomGhost;
 using Content.Client._Mini.DonorPets;
 using Content.Client._Mini.Payroll.UI;
+using Content.Client._Mini.ShipyardShop;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -21,10 +22,12 @@ public sealed class ShopWindow : DefaultWindow
 {
     private readonly GhostShopSystem _ghost;
     private readonly DonorPetUiSystem _pets;
+    private readonly ShipyardShopWidget _shipyard;
     private readonly TabContainer _tabs;
     private readonly PayrollBalancesWidget? _balances;
 
-    public ShopWindow(GhostShopSystem ghost, DonorPetUiSystem pets, PayrollUiSystem? payroll = null)
+    public ShopWindow(GhostShopSystem ghost, DonorPetUiSystem pets, ShipyardShopUiSystem shipyard,
+        PayrollUiSystem? payroll = null)
     {
         _ghost = ghost;
         _pets = pets;
@@ -36,6 +39,7 @@ public sealed class ShopWindow : DefaultWindow
 
         var ghostWindow = ghost.CreateEmbeddedWindow();
         var petWindow = pets.CreateEmbeddedWindow();
+        _shipyard = new ShipyardShopWidget(shipyard);
 
         _tabs = new TabContainer
         {
@@ -66,15 +70,21 @@ public sealed class ShopWindow : DefaultWindow
 
         AddTab(ghostWindow, "shop-tab-ghosts");
         AddTab(petWindow, "shop-tab-pets");
+        AddTab(_shipyard, "shop-tab-shipyard");
         if (_balances != null)
         {
             _tabs.AddChild(_balances);
             TabContainer.SetTabTitle(_balances, Loc.GetString("shop-tab-bank"));
         }
 
-        OnOpen += () => _balances?.Activate();
+        OnOpen += () =>
+        {
+            _balances?.Activate();
+            _shipyard.Activate();
+        };
         OnClose += () =>
         {
+            _shipyard.Deactivate();
             _balances?.Deactivate();
             _ghost.ReleaseEmbeddedWindow();
             _pets.ReleaseEmbeddedWindow();
@@ -84,7 +94,10 @@ public sealed class ShopWindow : DefaultWindow
     protected override void Dispose(bool disposing)
     {
         if (disposing)
+        {
+            _shipyard.Deactivate();
             _balances?.Dispose();
+        }
         _ghost.ReleaseEmbeddedWindow();
         _pets.ReleaseEmbeddedWindow();
         base.Dispose(disposing);
@@ -104,6 +117,15 @@ public sealed class ShopWindow : DefaultWindow
             child.VerticalExpand = true;
         }
 
+        _tabs.AddChild(content);
+        TabContainer.SetTabTitle(content, Loc.GetString(titleKey));
+    }
+
+    private void AddTab(Control content, string titleKey)
+    {
+        content.Margin = new Thickness(0);
+        content.HorizontalExpand = true;
+        content.VerticalExpand = true;
         _tabs.AddChild(content);
         TabContainer.SetTabTitle(content, Loc.GetString(titleKey));
     }

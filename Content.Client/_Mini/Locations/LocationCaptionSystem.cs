@@ -2,7 +2,6 @@
 
 using Content.Client.GameTicking.Managers;
 using Content.Shared.GameTicking;
-using Content.Shared.Ghost;
 using Content.Shared.Station.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -21,6 +20,7 @@ public sealed class LocationCaptionSystem : EntitySystem
     public const float HoldDuration = 2.4f;
     public const float FadeOutDuration = 0.65f;
     public const float TotalDuration = TypeDuration + HoldDuration + FadeOutDuration;
+    private static readonly TimeSpan TotalDurationSpan = TimeSpan.FromSeconds(TotalDuration);
 
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IOverlayManager _overlays = default!;
@@ -33,6 +33,12 @@ public sealed class LocationCaptionSystem : EntitySystem
     private EntityUid? _trackedEntity;
     private bool _hasLocation;
     private EntityUid? _lastLocation;
+
+    private EntityUid? _resolvedGrid;
+    private bool _hasResolvedLocation;
+    private EntityUid? _cachedLocation;
+    private string _cachedLocationName = string.Empty;
+    private int _tickerDataStamp = -1;
 
     /// <summary>Text of the caption currently being shown, or null when hidden.</summary>
     public string? ActiveText { get; private set; }
@@ -82,13 +88,23 @@ public sealed class LocationCaptionSystem : EntitySystem
         _trackedEntity = null;
         _hasLocation = false;
         _lastLocation = null;
+        InvalidateResolution();
+    }
+
+    private void InvalidateResolution()
+    {
+        _resolvedGrid = null;
+        _hasResolvedLocation = false;
+        _cachedLocation = null;
+        _cachedLocationName = string.Empty;
+        _tickerDataStamp = -1;
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        if (ActiveText != null && _timing.RealTime - ActiveStart >= TimeSpan.FromSeconds(TotalDuration))
+        if (ActiveText != null && _timing.RealTime - ActiveStart >= TotalDurationSpan)
             ActiveText = null;
 
         var local = _player.LocalEntity;
@@ -99,28 +115,40 @@ public sealed class LocationCaptionSystem : EntitySystem
             return;
         }
 
-        if (HasComp<GhostComponent>(entity))
-        {
-            ResetTracking();
-            return;
-        }
-
         if (_trackedEntity != entity)
         {
             _trackedEntity = entity;
+            InvalidateResolution();
             _hasLocation = false;
             _lastLocation = null;
         }
 
-        EntityUid? location = null;
-        var locationName = string.Empty;
-        if (TryComp(entity, out TransformComponent? xform) &&
-            xform.GridUid is { } grid &&
-            TryResolveLocation(grid, out var resolvedLocation, out var resolvedName))
+        EntityUid? grid = null;
+        if (TryComp(entity, out TransformComponent? xform))
+            grid = xform.GridUid;
+
+        // Location resolution touches station metadata and net entities; cache it until the grid
+        // or late-join station data changes instead of rebuilding it every frame.
+        var ticker = GetTicker();
+        var tickerStamp = ticker == null ? -1 : ticker.StationNames.Count * 31 + ticker.OutpostStations.Count;
+        if (!_hasResolvedLocation || _resolvedGrid != grid || _tickerDataStamp != tickerStamp)
         {
-            location = resolvedLocation;
-            locationName = resolvedName;
+            _resolvedGrid = grid;
+            _tickerDataStamp = tickerStamp;
+            _hasResolvedLocation = true;
+            _cachedLocation = null;
+            _cachedLocationName = string.Empty;
+
+            if (grid is { } gridUid &&
+                TryResolveLocation(gridUid, out var resolvedLocation, out var resolvedName))
+            {
+                _cachedLocation = resolvedLocation;
+                _cachedLocationName = resolvedName;
+            }
         }
+
+        var location = _cachedLocation;
+        var locationName = _cachedLocationName;
 
         // The first seen location (spawn, new mob, round start) is the baseline and shows no caption:
         // the round intro already announces the station there.

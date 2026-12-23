@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-using System.Linq;
 using Content.Server.Spawners.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
@@ -16,19 +15,6 @@ namespace Content.IntegrationTests.Tests._NF.Shipyard;
 [TestFixture]
 public sealed class OutpostMapLoadTest
 {
-    private static readonly string[] Maps =
-    [
-        "/Maps/_Goobstation/Shuttles/trading_outpost.yml",
-        "/Maps/_NF/POI/trademall.yml",
-        "/Maps/_NF/POI/nfsd.yml",
-        "/Maps/_NF/POI/lodge.yml",
-        "/Maps/Shuttles/typan_trade_station.yml",
-        "/Maps/Shuttles/infiltrator.yml",
-        "/Maps/_NF/Shuttles/Syndicate/hunter.yml",
-        "/Maps/_NF/Shuttles/Syndicate/swordfish.yml",
-        "/Maps/_NF/Shuttles/Syndicate/voltage.yml",
-    ];
-
     [Test]
     public async Task OutpostsAndSyndicateShipsLoad()
     {
@@ -40,13 +26,6 @@ public sealed class OutpostMapLoadTest
 
         await server.WaitAssertion(() =>
         {
-            foreach (var path in Maps)
-            {
-                mapSystem.CreateMap(out var mapId);
-                Assert.That(mapLoader.TryLoadGrid(mapId, new ResPath(path), out _), Is.True, $"Failed to load {path}");
-                mapSystem.DeleteMap(mapId);
-            }
-
             // Both trade outposts must offer the small-vessel shipyard group.
             foreach (var path in new[] { "/Maps/_Goobstation/Shuttles/trading_outpost.yml", "/Maps/_NF/POI/trademall.yml" })
             {

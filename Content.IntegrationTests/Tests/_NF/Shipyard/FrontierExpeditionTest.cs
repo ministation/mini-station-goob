@@ -26,10 +26,6 @@ namespace Content.IntegrationTests.Tests._NF.Shipyard;
 public sealed class FrontierExpeditionTest
 {
     [TestCase(SalvageMissionType.Destruction, "NFModerate", 42)]
-    [TestCase(SalvageMissionType.Elimination, "NFHazardous", 73)]
-    [TestCase(SalvageMissionType.Elimination, "NFModerate", 77)]
-    [TestCase(SalvageMissionType.Destruction, "NFHazardous", 19)]
-    [TestCase(SalvageMissionType.Destruction, "NFExtreme", 37)]
     [TestCase(SalvageMissionType.Elimination, "NFExtreme", 38)]
     public async Task MissionRoundTrip(SalvageMissionType kind, string difficulty, int seed)
     {

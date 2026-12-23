@@ -7,6 +7,8 @@
   description: He can count
   suffix: AI, DEBUG
   components:
+    - type: TTS
+      voice: ""
     - type: HTN
       rootTask:
         task: DebugCounterCompound
@@ -25,6 +27,8 @@
   description: He can randomize
   suffix: AI, DEBUG
   components:
+    - type: TTS
+      voice: ""
     - type: HTN
       rootTask:
         task: DebugRandomCounterCompound
@@ -43,6 +47,8 @@
   description: He can lessing
   suffix: AI, DEBUG
   components:
+    - type: TTS
+      voice: ""
     - type: HTN
       rootTask:
         task: DebugRandomLessCompound

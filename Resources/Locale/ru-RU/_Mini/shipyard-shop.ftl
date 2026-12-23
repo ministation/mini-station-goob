@@ -1,0 +1,21 @@
+shop-tab-shipyard = Верфь шаттлов
+
+shipyard-shop-title = Верфь шаттлов
+shipyard-shop-subtitle = Ремонт восстанавливает прочность повреждённых шаттлов, сохранённых в вашем ангаре. Стоимость зависит от полученных повреждений.
+shipyard-shop-balance = Личный счёт: { $amount } кр.
+shipyard-shop-refresh = Обновить
+shipyard-shop-loading = Загрузка ангара...
+shipyard-shop-empty = В ангаре пока нет сохранённых шаттлов.
+shipyard-shop-empty-hint = Купленные в консоли верфи шаттлы сохраняются после окончания раунда и появятся здесь.
+shipyard-shop-vessel-slot = Слот { $slot }
+shipyard-shop-vessel-damage = Повреждения: { $amount }
+shipyard-shop-vessel-healthy = Исправен
+shipyard-shop-vessel-repair = Отремонтировать за { $amount } кр.
+shipyard-shop-vessel-poor = Не хватает кредитов: ремонт стоит { $amount } кр.
+shipyard-shop-busy = Подождите: ремонт уже выполняется.
+shipyard-shop-not-found = Шаттл не найден в ангаре.
+shipyard-shop-already-repaired = Шаттл «{ $vessel }» уже исправен.
+shipyard-shop-insufficient = Недостаточно кредитов: нужно { $amount } кр.
+shipyard-shop-error = Не удалось отремонтировать шаттл.
+shipyard-shop-repaired = Шаттл «{ $vessel }» отремонтирован.
+shipyard-shop-unavailable = Не удалось получить данные о верфи.
