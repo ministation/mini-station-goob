@@ -4,25 +4,19 @@
 using System.Numerics;
 using Content.Shared._Mini.TypanWar;
 using Robust.Client.Graphics;
-using Robust.Client.ResourceManagement;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
 using Robust.Shared.Enums;
-using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using Robust.Shared.Utility;
 
 namespace Content.Client._Mini.TypanWar;
 
 public sealed class SectorDeflectorOverlaySystem : EntitySystem
 {
-    private static readonly ResPath ShieldRsi = new("/Textures/_Orion/Effects/EnergyDome/energydome_medium.rsi");
-
     [Dependency] private readonly IOverlayManager _overlays = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IResourceCache _resources = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     [Dependency] private readonly Robust.Client.Audio.AudioSystem _audio = default!;
@@ -117,19 +111,11 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
     {
         base.Initialize();
 
-        var rsi = _resources.GetResource<RSIResource>(ShieldRsi).RSI;
-        if (!rsi.TryGetState("medium", out var state))
-        {
-            Log.Error($"Sector deflector: sprite state medium is missing in {ShieldRsi}.");
-            return;
-        }
-
         var overlay = new SectorDeflectorOverlay(
             this,
             EntityManager,
             _transform,
-            _prototypes.Index<ShaderPrototype>("unshaded").Instance(),
-            state);
+            _prototypes.Index<ShaderPrototype>("unshaded").Instance());
         _overlays.AddOverlay(overlay);
         SubscribeNetworkEvent<SectorDeflectorFieldEvent>(ev =>
             _fields[ev.Field.Grid] = (ev.Field, _clock + 1.1f));
@@ -152,13 +138,16 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
         SectorDeflectorOverlaySystem system,
         IEntityManager entities,
         SharedTransformSystem transform,
-        ShaderInstance shader,
-        RSI.State shieldState) : Overlay
+        ShaderInstance shader) : Overlay
     {
         private const float Lifetime = 0.42f;
-        private const int Segments = 64;
-        private const float InnerRadiusFactor = 0.68f;
-        private const float OuterRadiusFactor = 0.995f;
+        private const int Segments = 128;
+        private const int MaxColumns = 320;
+        private const int MaxRows = 5;
+        private readonly DrawVertexUV2DColor[] _rim = new DrawVertexUV2DColor[2 * (Segments + 1)];
+        private readonly DrawVertexUV2DColor[] _inner = new DrawVertexUV2DColor[2 * (Segments + 1)];
+        private readonly DrawVertexUV2DColor[] _halo = new DrawVertexUV2DColor[2 * (Segments + 1)];
+        private readonly DrawVertexUV2DColor[] _lines = new DrawVertexUV2DColor[6 * (MaxColumns + 2) * MaxRows];
         private readonly List<(SectorDeflectorHitEvent Hit, float Age)> _hits = new();
 
         public override OverlaySpace Space => OverlaySpace.WorldSpace;
@@ -171,7 +160,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             {
                 var (hit, age) = _hits[i];
                 age += args.DeltaSeconds;
-                if (age >= (hit.Shuttle ? 1.15f : Lifetime))
+                if (age >= Duration(hit))
                     _hits.RemoveAt(i);
                 else
                     _hits[i] = (hit, age);
@@ -187,7 +176,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             handle.UseShader(shader);
             handle.SetTransform(Matrix3x2.Identity);
             var eye = system._eyes.CurrentEye.Position;
-            foreach (var (field, _) in system._fields.Values)
+            foreach (var (field, expiry) in system._fields.Values)
             {
                 if (field.Map != args.MapId || eye.MapId != field.Map)
                     continue;
@@ -195,8 +184,9 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
                 var center = system.WorldCenter(field);
                 var delta = eye.Position - center;
                 var opacity = Proximity(MathF.Abs(delta.Length() - field.Radius));
+                opacity *= Math.Clamp((expiry - system._clock) / 0.25f, 0f, 1f);
                 if (opacity > 0f)
-                    DrawRim(handle, field, center, MathF.Atan2(delta.Y, delta.X), opacity, -1f);
+                    DrawArc(handle, field, center, MathF.Atan2(delta.Y, delta.X), opacity, -1f);
             }
 
             foreach (var (hit, age) in _hits)
@@ -204,134 +194,125 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
                 if (hit.Map != args.MapId)
                     continue;
 
-                var matrix = Matrix3x2.CreateTranslation(-hit.Center)
-                    * Matrix3x2.CreateRotation(hit.WorldAngle - hit.Angle)
-                    * Matrix3x2.CreateTranslation(hit.WorldCenter);
+                // Project the contact into world space so its cells align with the passive field.
+                var center = hit.WorldCenter;
+                var angle = hit.WorldAngle;
                 if (entities.TryGetEntity(hit.Grid, out var grid) &&
                     entities.TryGetComponent<TransformComponent>(grid, out var xform) && xform.MapID == args.MapId)
-                    matrix = transform.GetWorldMatrix(xform);
+                {
+                    var matrix = transform.GetWorldMatrix(xform);
+                    center = Vector2.Transform(hit.Center, matrix);
+                    angle = hit.Angle + MathF.Atan2(matrix.M12, matrix.M11);
+                }
 
-                handle.SetTransform(matrix);
-                DrawShieldPiece(handle, hit, age);
-                if (hit.Shuttle)
-                    DrawRim(handle, hit, hit.Center, hit.Angle, 1f, age / 1.15f);
+                DrawArc(handle, hit, center, angle, 1f, age / Duration(hit));
             }
-            handle.SetTransform(Matrix3x2.Identity);
+
             handle.UseShader(null);
         }
 
-        private void DrawRim(DrawingHandleWorld handle, SectorDeflectorHitEvent field,
+        private static float Duration(SectorDeflectorHitEvent hit) => hit.Shuttle ? 1.15f : Lifetime;
+
+        private static Color ShieldColor(SectorDeflectorHitEvent field) =>
+            Color.FromSrgb(field.Typan ? new Color(1f, 0.24f, 0.17f)
+                : field.Outpost ? new Color(0.26f, 1f, 0.56f) : new Color(0.18f, 0.74f, 1f));
+
+        private void DrawArc(DrawingHandleWorld handle, SectorDeflectorHitEvent field,
             Vector2 center, float angle, float opacity, float progress)
         {
-            var impact = progress >= 0f;
-            var tint = field.Typan ? new Color(1f, 0.23f, 0.19f)
-                : field.Outpost ? new Color(0.3f, 1f, 0.55f) : new Color(0.3f, 0.8f, 1f);
-            var extent = MathF.Min(MathF.PI, 24f / field.Radius);
-            var previous = Vector2.Zero;
-            for (var i = 0; i <= Segments; i++)
-            {
-                var t = 2f * i / Segments - 1f;
-                var theta = angle + extent * t;
-                var normal = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
-                if (i > 0)
-                {
-                    var wave = MathF.Abs(MathF.Abs(t) - progress);
-                    var intensity = impact
-                        ? (1f - progress) * MathF.Max(0f, 1f - wave * 7f)
-                        : 0.48f + 0.08f * MathF.Sin(6f * theta + system._clock * 2f);
-                    var alpha = opacity * intensity * (1f - t * t);
-                    if (alpha > 0.001f)
-                    {
-                        // Closely spaced contours at the limb, wider and dimmer toward the interior.
-                        for (var j = 0; j < 9; j++)
-                        {
-                            var radius = field.Radius - j * j * 0.035f;
-                            var color = tint.WithAlpha(alpha * (1f - j / 9f));
-                            handle.DrawLine(center + previous * radius, center + normal * radius, color);
-                        }
-                        if (impact)
-                            handle.DrawLine(center + previous * field.Radius, center + normal * field.Radius,
-                                Color.White.WithAlpha(alpha));
-                    }
-                }
-
-                previous = normal;
-            }
-        }
-
-        private void DrawShieldPiece(DrawingHandleWorld handle, SectorDeflectorHitEvent hit, float age)
-        {
-            var frame = GetFrame(age);
-            if (frame is not AtlasTexture atlas)
+            var radius = field.Radius;
+            if (radius <= 0f)
                 return;
 
-            var source = atlas.SourceTexture;
-            var width = source.Width;
-            var height = source.Height;
-            var sub = atlas.SubRegion;
-            // AtlasTexture.NormalizedSubRegion in Robust uses this exact mapping.
-            var uvLeft = sub.Left / width;
-            var uvRight = sub.Right / width;
-            var uvBottom = (height - sub.Bottom) / height;
-            var uvTop = (height - sub.Top) / height;
+            var impact = progress >= 0f;
+            var extent = impact
+                ? MathF.Min(MathF.PI, SectorDeflectorHitEvent.BaseTotalHalfAngle * field.ArcScale)
+                : MathF.Min(MathF.PI, 24f / radius);
+            if (extent <= 0f)
+                return;
 
-            var progress = age / (hit.Shuttle ? 1.15f : Lifetime);
-            var fade = 1f - progress;
-            // A giant curved piece of the Turtle dome sprite along the hit edge of the shield circle.
-            var scale = MathF.Max(0.01f, hit.ArcScale);
-            var halfAngle = SectorDeflectorHitEvent.BaseHalfAngle * scale;
-            var featherAngle = SectorDeflectorHitEvent.BaseFeatherAngle * scale;
-            var tint = Color.FromSrgb(hit.Typan
-                ? new Color(1f, 0.08f, 0.06f)
-                : hit.Outpost
-                    ? new Color(0.15f, 0.9f, 0.35f)
-                    : new Color(0.1f, 0.55f, 1f));
-            var totalHalfAngle = halfAngle + featherAngle;
-            // Client assemblies are IL-verified and reject stackalloc, so use a small array per hit.
-            var strip = new DrawVertexUV2DColor[2 * (Segments + 1)];
+            var tint = ShieldColor(field);
+            var fade = impact ? 1f - progress : opacity;
+            var wave = impact ? 1f - fade * fade : 0f;
+            var rows = impact ? (field.Shuttle ? MaxRows : 3) : 2;
+            var pitch = MathF.Min(0.85f, radius / (MaxRows + 1));
+            var depth = pitch * rows;
+            var halfLength = radius * extent;
+            var segments = Math.Clamp((int) MathF.Ceiling(halfLength * 3f), 24, Segments);
 
-            for (var i = 0; i <= Segments; i++)
+            // Three connected bands: diffuse inner field, bright contact edge and outer halo.
+            for (var i = 0; i <= segments; i++)
             {
-                var offset = -totalHalfAngle + 2f * totalHalfAngle * i / Segments;
-                var direction = new Vector2(MathF.Cos(hit.Angle + offset), MathF.Sin(hit.Angle + offset));
-                // The main piece stays untouched; only extra fading sprites are drawn past both arc ends.
-                var distance = MathF.Abs(offset);
-                var angularFade = 1f;
-                if (distance > halfAngle)
+                var t = 2f * i / segments - 1f;
+                var theta = angle + extent * t;
+                var normal = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
+                var edge = center + normal * radius;
+                var pulse = Strength(t, wave, impact);
+                var alpha = fade * pulse;
+                var core = Color.InterpolateBetween(tint, Color.White, impact ? 0.75f * pulse : 0.13f);
+                var j = 2 * i;
+                _inner[j] = Vertex(edge - normal * depth, tint, 0f);
+                _inner[j + 1] = Vertex(edge - normal * 0.06f, tint, alpha * 0.48f);
+                _rim[j] = Vertex(edge - normal * 0.06f, core, alpha);
+                _rim[j + 1] = Vertex(edge + normal * 0.04f, core, alpha);
+                _halo[j] = Vertex(edge + normal * 0.04f, tint, alpha * 0.55f);
+                _halo[j + 1] = Vertex(edge + normal * 0.42f, tint, 0f);
+            }
+
+            var count = 2 * (segments + 1);
+            var white = Texture.White;
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _inner.AsSpan(0, count));
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _rim.AsSpan(0, count));
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _halo.AsSpan(0, count));
+
+            // Anchor columns to the circumference, so walking along the field doesn't drag the grid.
+            var columns = Math.Clamp((int) MathF.Round(MathF.Tau * radius / 1.1f), 12, MaxColumns);
+            var step = MathF.Tau / columns;
+            var first = (int) MathF.Floor((angle - extent) / step);
+            var last = (int) MathF.Ceiling((angle + extent) / step);
+            var used = 0;
+            for (var col = first; col < last; col++)
+            {
+                for (var row = 0; row < rows; row++)
                 {
-                    var edge = Math.Clamp((halfAngle + featherAngle - distance) / featherAngle, 0f, 1f);
-                    angularFade = edge * edge * (3f - 2f * edge);
+                    // Each cell contributes two slanted edges and one vertical edge.
+                    var left = (col + 0.5f * (row % 2)) * step;
+                    var mid = left + step * 0.5f;
+                    var inset = row * pitch;
+                    var a = GridVertex(left, inset + pitch / 3f);
+                    var b = GridVertex(mid, inset);
+                    var c = GridVertex(left + step, inset + pitch / 3f);
+                    var d = GridVertex(left, inset + pitch);
+                    _lines[used++] = a;
+                    _lines[used++] = b;
+                    _lines[used++] = b;
+                    _lines[used++] = c;
+                    _lines[used++] = a;
+                    _lines[used++] = d;
                 }
-                var color = tint.WithAlpha(fade * angularFade);
-                var inner = hit.Center + direction * (hit.Radius * InnerRadiusFactor);
-                var outer = hit.Center + direction * (hit.Radius * OuterRadiusFactor);
-                strip[2 * i] = new DrawVertexUV2DColor(inner, ToUv(inner, hit, uvLeft, uvRight, uvBottom, uvTop), color);
-                strip[2 * i + 1] = new DrawVertexUV2DColor(outer, ToUv(outer, hit, uvLeft, uvRight, uvBottom, uvTop), color);
             }
+            handle.DrawPrimitives(DrawPrimitiveTopology.LineList, white, _lines.AsSpan(0, used));
 
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, source, strip);
-        }
-
-        private Texture GetFrame(float age)
-        {
-            var frames = shieldState.GetFrames(RsiDirection.South);
-            var time = age % shieldState.AnimationLength;
-            var index = 0;
-            while (index < shieldState.Delays.Length - 1 && time >= shieldState.Delays[index])
+            DrawVertexUV2DColor GridVertex(float theta, float inset)
             {
-                time -= shieldState.Delays[index];
-                index++;
+                var t = (theta - angle) / extent;
+                var alpha = fade * Strength(t, wave, impact) * (1f - inset / depth);
+                var direction = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
+                return Vertex(center + direction * (radius - inset), tint, alpha * 0.85f);
             }
-
-            return frames[Math.Min(index, frames.Length - 1)];
         }
 
-        private static Vector2 ToUv(Vector2 local, SectorDeflectorHitEvent hit, float left, float right, float bottom, float top)
+        private static DrawVertexUV2DColor Vertex(Vector2 point, Color tint, float alpha) =>
+            new(point, Vector2.Zero, tint.WithAlpha(Math.Clamp(alpha, 0f, 1f)));
+
+        private static float Strength(float t, float wave, bool impact)
         {
-            // The whole dome texture maps onto the station-sized shield circle. Only the hit sector is drawn.
-            var u = 0.5f + (local.X - hit.Center.X) / (2f * hit.Radius);
-            var v = 0.5f + (local.Y - hit.Center.Y) / (2f * hit.Radius);
-            return new Vector2(left + u * (right - left), bottom + v * (top - bottom));
+            var envelope = MathF.Max(0f, 1f - t * t);
+            if (!impact)
+                return 0.52f * envelope;
+
+            var distance = (MathF.Abs(t) - wave) * 7f;
+            return envelope * (0.3f + 0.7f / (1f + distance * distance));
         }
     }
 }
