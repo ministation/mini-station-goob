@@ -65,7 +65,7 @@
       groups:
         trade: !type:GridSpawnGroup
           minimumDistance: 200
-          maximumDistance: 300
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: TradeStation
@@ -77,8 +77,8 @@
         adventurer_trade: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-trade-name
-          minimumDistance: 96
-          maximumDistance: 160
+          minimumDistance: 200
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: AdventurerOutpost
@@ -95,8 +95,8 @@
         expedition_lodge: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-lodge-name
-          minimumDistance: 96
-          maximumDistance: 160
+          minimumDistance: 200
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: SectorDeflector
@@ -113,7 +113,7 @@
           nameGrid: false
           nameLoc: latejoin-outpost-security-name
           minimumDistance: 200
-          maximumDistance: 300
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: SecurityOutpost
