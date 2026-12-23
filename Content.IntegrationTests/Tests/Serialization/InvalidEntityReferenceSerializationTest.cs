@@ -10,7 +10,9 @@ using Content.Server.Medical;
 using Content.Server.Medical.Components;
 using Content.Server.Store.Components;
 using Content.Shared._ES.Interaction.ForcedFacing;
+using Content.Shared._Lavaland.Shuttles.Components;
 using Content.Shared.DoAfter;
+using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Log;
@@ -32,6 +34,8 @@ public sealed partial class InvalidEntityReferenceSerializationTest
     private const string SavableActorId = "SavableForcedFacingActorSaveTestDummy";
     private const string SavableStoreId = "SavableStoreRefundStoreSaveTestDummy";
     private const string SavableScanTargetId = "SavableHealthAnalyzerTargetSaveTestDummy";
+    private const string SavableDockingShuttleId = "SavableDockingShuttleSaveTestDummy";
+    private const string DockingConsoleId = "DockingConsoleSaveTestDummy";
 
     [TestPrototypes]
     private const string Prototypes = $@"
@@ -49,6 +53,23 @@ public sealed partial class InvalidEntityReferenceSerializationTest
   id: {SavableScanTargetId}
   components:
   - type: Transform
+
+- type: entity
+  id: {SavableDockingShuttleId}
+  components:
+  - type: Transform
+  - type: MiningShuttle
+  - type: DockingShuttle
+
+- type: entity
+  id: {DockingConsoleId}
+  components:
+  - type: Transform
+  - type: DockingConsole
+    windowTitle: mining-console-window-title
+    shuttleWhitelist:
+      components:
+      - MiningShuttle
 ";
 
     [Test]
@@ -269,6 +290,138 @@ public sealed partial class InvalidEntityReferenceSerializationTest
             var savableComp = entMan.GetComponent<HealthAnalyzerComponent>(savableAnalyzer);
             Assert.That(savableComp.ScannedEntity, Is.EqualTo(savableTarget),
                 "a scan target that is part of the save must stay referenced");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DockingConsoleSerializationDropsUnsavedShuttle()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var mapLoader = entMan.System<MapLoaderSystem>();
+        var logMan = server.ResolveDependency<ILogManager>();
+
+        var saveErrors = new ErrorLogCapture();
+        logMan.RootSawmill.AddHandler(saveErrors);
+
+        EntityUid console = default;
+        var yaml = string.Empty;
+
+        try
+        {
+            await server.WaitAssertion(() =>
+            {
+                // The shuttle is on another map, so it is not part of the saved grid.
+                entMan.System<SharedMapSystem>().CreateMap(out var shuttleMapId);
+                var shuttle = entMan.SpawnEntity(SavableDockingShuttleId, new MapCoordinates(Vector2.Zero, shuttleMapId));
+
+                console = entMan.SpawnEntity(DockingConsoleId, map.GridCoords);
+                var consoleComp = entMan.GetComponent<DockingConsoleComponent>(console);
+                Assert.That(consoleComp.Shuttle, Is.EqualTo(shuttle),
+                    "the console must reference the shuttle to reproduce the dangling reference");
+                Assert.That(consoleComp.HasShuttle, Is.True);
+
+                using var writer = new StringWriter();
+                Assert.That(mapLoader.TrySaveGrid(map.Grid.Owner, writer,
+                    new SerializationOptions { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }),
+                    Is.True, "failed to save the grid");
+                yaml = writer.ToString();
+            });
+        }
+        finally
+        {
+            logMan.RootSawmill.RemoveHandler(saveErrors);
+        }
+
+        Assert.That(GetReferenceErrors(saveErrors), Is.Empty, string.Join('\n', GetReferenceErrors(saveErrors)));
+        Assert.That(yaml, Does.Contain(DockingConsoleId), "the console entity must be part of the save");
+        Assert.That(yaml, Does.Not.Contain("shuttle: invalid"), "the saved grid must not contain an invalid shuttle reference");
+        Assert.That(yaml, Does.Not.Contain("- invalid"), "the saved grid must not contain invalid entity references");
+
+        await server.WaitAssertion(() =>
+        {
+            var consoleComp = entMan.GetComponent<DockingConsoleComponent>(console);
+            Assert.That(consoleComp.Shuttle, Is.Null, "the unsaved shuttle reference must be cleared before serialization");
+            Assert.That(consoleComp.HasShuttle, Is.False, "a console without a saved shuttle must not claim to have one");
+        });
+
+        // Loading the saved grid reproduces the production error signature if the dangling reference is written.
+        var loadErrors = new ErrorLogCapture();
+        logMan.RootSawmill.AddHandler(loadErrors);
+        try
+        {
+            await server.WaitAssertion(() =>
+            {
+                using var reader = new StringReader(yaml);
+                Assert.That(mapLoader.TryLoadGrid(reader, "docking-console-save-test.yml", out _, out _),
+                    Is.True, "the saved grid must load back");
+            });
+        }
+        finally
+        {
+            logMan.RootSawmill.RemoveHandler(loadErrors);
+        }
+
+        var invalidReferences = loadErrors.Snapshot()
+            .Where(message => message.Contains("Encountered invalid EntityUid reference"))
+            .ToArray();
+        Assert.That(invalidReferences, Is.Empty, string.Join('\n', invalidReferences));
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DockingConsoleSerializationKeepsSavedShuttle()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var mapLoader = entMan.System<MapLoaderSystem>();
+        var logMan = server.ResolveDependency<ILogManager>();
+
+        var errors = new ErrorLogCapture();
+        logMan.RootSawmill.AddHandler(errors);
+
+        EntityUid console = default;
+        EntityUid shuttle = default;
+        var yaml = string.Empty;
+
+        try
+        {
+            await server.WaitAssertion(() =>
+            {
+                shuttle = entMan.SpawnEntity(SavableDockingShuttleId, map.GridCoords);
+                console = entMan.SpawnEntity(DockingConsoleId, map.GridCoords);
+
+                var consoleComp = entMan.GetComponent<DockingConsoleComponent>(console);
+                Assert.That(consoleComp.Shuttle, Is.EqualTo(shuttle),
+                    "the console must reference the shuttle to reproduce the saved reference");
+
+                using var writer = new StringWriter();
+                Assert.That(mapLoader.TrySaveGrid(map.Grid.Owner, writer), Is.True, "failed to save the grid");
+                yaml = writer.ToString();
+            });
+        }
+        finally
+        {
+            logMan.RootSawmill.RemoveHandler(errors);
+        }
+
+        Assert.That(GetReferenceErrors(errors), Is.Empty, string.Join('\n', GetReferenceErrors(errors)));
+        Assert.That(yaml, Does.Match(@"shuttle: \d+"),
+            "a shuttle that is part of the save must stay referenced in the saved grid");
+        Assert.That(yaml, Does.Not.Contain("shuttle: invalid"));
+
+        await server.WaitAssertion(() =>
+        {
+            var consoleComp = entMan.GetComponent<DockingConsoleComponent>(console);
+            Assert.That(consoleComp.Shuttle, Is.EqualTo(shuttle), "savable shuttles must not be pruned");
+            Assert.That(consoleComp.HasShuttle, Is.True);
         });
 
         await pair.CleanReturnAsync();
