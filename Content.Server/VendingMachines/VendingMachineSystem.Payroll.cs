@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server._Mini.Payroll;
+using Content.Server.Cargo.Components;
+using Content.Server.Spawners.Components;
 using Content.Shared._Mini.Typan;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Interaction;
@@ -63,7 +65,7 @@ public sealed partial class VendingMachineSystem
     };
 
     // Department gear, work supplies and service equipment stay free for anyone who can use the machine.
-    // Ordinary consumer goods are priced in PackPrices above.
+    // Ordinary consumer goods are priced in PackPrices above. Trade post machines charge for everything.
     private static readonly HashSet<string> ExemptVendingPacks = new()
     {
         // Department clothing
@@ -139,10 +141,12 @@ public sealed partial class VendingMachineSystem
 
     public override int GetVendPrice(string packId, string itemId, EntityUid? machine = null)
     {
-        if (machine != null && IsTypanMachine(machine.Value))
+        var tradePost = machine != null && IsTradePostMachine(machine.Value);
+
+        if (!tradePost && machine != null && IsTypanMachine(machine.Value))
             return 0;
 
-        if (ExemptVendingPacks.Contains(packId))
+        if (!tradePost && ExemptVendingPacks.Contains(packId))
             return 0;
 
         if (PackPrices.TryGetValue(packId, out var price))
@@ -162,6 +166,15 @@ public sealed partial class VendingMachineSystem
     public bool IsTypanMachine(EntityUid machine)
     {
         return _station.GetOwningStation(machine) is { } station && HasComp<TypanStationComponent>(station);
+    }
+
+    /// <summary>
+    /// Trade post vending machines charge credits even for packs that are free on stations.
+    /// </summary>
+    private bool IsTradePostMachine(EntityUid machine)
+    {
+        return Transform(machine).GridUid is { } grid &&
+               (HasComp<AdventurerOutpostComponent>(grid) || HasComp<TradeStationComponent>(grid));
     }
 
     public override void AuthorizedVend(EntityUid uid, EntityUid sender, InventoryType type, string itemId, VendingMachineComponent component)

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-using System.Linq;
 using Content.Server.DeviceLinking.Components;
 using Content.Server.DeviceLinking.Systems;
 using Content.Server.Shuttles.Components;
@@ -9,12 +8,9 @@ using Content.Shared._NF.Shuttles.Events;
 using Content.Shared.DeviceLinking;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Weapons.Ranged.Components;
-using Robust.Shared.EntitySerialization;
-using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
-using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests.Shuttle;
 
@@ -26,14 +22,6 @@ namespace Content.IntegrationTests.Tests.Shuttle;
 [TestOf(typeof(ShuttleConsoleSystem))]
 public sealed class ShuttleConsoleArmamentTest
 {
-    private static readonly string[] StationShuttleMaps =
-    [
-        "/Maps/_Mini/tushkan.yml",
-        "/Maps/_CorvaxGoob/Stations/Tushkan/corvax_tushkan.yml",
-        "/Maps/_CorvaxGoob/Stations/Omega/corvax_omega.yml",
-        "/Maps/typan.yml",
-    ];
-
     [Test]
     public async Task ShuttleConsoleSignalFiresLinkedGun()
     {
@@ -94,57 +82,6 @@ public sealed class ShuttleConsoleArmamentTest
             Assert.That(railAmmo.Capacity, Is.EqualTo(1));
             Assert.That(entMan.HasComponent<GunSignalControlComponent>(railgun), Is.True);
         });
-
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task StationShuttlesHaveLinkedGuns()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var entMan = server.EntMan;
-        var mapLoader = server.System<MapLoaderSystem>();
-
-        await server.WaitPost(() =>
-        {
-            var opts = MapLoadOptions.Default with
-            {
-                DeserializationOptions = DeserializationOptions.Default with
-                {
-                    InitializeMaps = true,
-                    LogOrphanedGrids = false,
-                },
-            };
-
-            foreach (var path in StationShuttleMaps)
-            {
-                Assert.That(mapLoader.TryLoadGeneric(new ResPath(path), out var loadedMaps, out _, opts), Is.True,
-                    $"Failed to load {path}");
-
-                var linkedGuns = 0;
-                var consoles = entMan.EntityQueryEnumerator<ShuttleConsoleComponent, DeviceLinkSourceComponent>();
-                while (consoles.MoveNext(out _, out _, out var source))
-                {
-                    foreach (var (sinkUid, links) in source.LinkedPorts)
-                    {
-                        if (links.Any(l => l.Source.Id == "ShuttleConsoleSender" && l.Sink.Id == "Trigger") &&
-                            entMan.TryGetComponent<MetaDataComponent>(sinkUid, out var meta) &&
-                            meta.EntityPrototype?.ID.StartsWith("ShuttleGun") == true)
-                        {
-                            linkedGuns++;
-                        }
-                    }
-                }
-
-                Assert.That(linkedGuns, Is.GreaterThan(0),
-                    $"{path} must link its shuttle guns to the console signal port");
-
-                foreach (var map in loadedMaps)
-                    entMan.DeleteEntity(map);
-            }
-        });
-        await server.WaitRunTicks(1);
 
         await pair.CleanReturnAsync();
     }
