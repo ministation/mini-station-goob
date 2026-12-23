@@ -1,15 +1,20 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
-  id: ComputerSalvageExpeditionDebug
+  id: ComputerExpeditionConsole
   parent: ComputerSalvageExpedition
+  # Mini Station: distinct ID so the Lavaland migration does not rename shuttle expedition consoles.
+
+- type: entity
+  id: ComputerSalvageExpeditionDebug
+  parent: ComputerExpeditionConsole
   suffix: Debug
   components:
     - type: SalvageExpeditionConsole
       debug: true
 
 - type: entity
-  parent: [BaseStructureComputerTabletop, ComputerSalvageExpedition]
+  parent: [BaseStructureComputerTabletop, ComputerExpeditionConsole]
   id: ComputerTabletopSalvageExpedition
   components:
   - type: Sprite

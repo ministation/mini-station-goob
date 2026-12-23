@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/25/2026 14:07:32
-  entityCount: 25350
+  entityCount: 25349
 maps:
 - 1743
 grids:
@@ -17110,7 +17110,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 44.5,126.5
-- proto: AirlockExternalGlassShuttleLocked
+- proto: AirlockExternalGlassShuttleStationTransitLocked
   entities:
   - uid: 12204
     components:
@@ -165852,12 +165852,4 @@ entities:
     - type: Transform
       parent: 1
       pos: 162.5,102.5
-
-- proto: ComputerSalvageExpedition
-  entities:
-  - uid: 9923358
-    components:
-    - type: Transform
-      parent: 1
-      pos: 65.5,56.5
 ...

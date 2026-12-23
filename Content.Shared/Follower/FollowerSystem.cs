@@ -232,6 +232,11 @@ public sealed class FollowerSystem : EntitySystem
         if (TryComp<JointComponent>(follower, out var joints))
             _jointSystem.ClearJoints(follower, joints);
 
+        // Reparenting can move the follower to another grid, map or into the target's container.
+        // The engine drops fixture proxies in that case without destroying contacts, so drop them
+        // first or the next physics step logs "Found invalid contact index" for the stale contact.
+        DestroyFollowerContacts(follower);
+
         var xform = Transform(follower);
         _containerSystem.AttachParentToContainerOrGrid((follower, xform));
 
@@ -298,6 +303,10 @@ public sealed class FollowerSystem : EntitySystem
             // Never touch the transform of an entity that is already being deleted.
             // AttachToGridOrMap would return early, but the null-space branch below
             // could still queue the dying entity for deletion a second time.
+            // Also clear contacts here: deparenting or the caller's follow-up teleport may
+            // change broadphase, and a stale contact would fail the next physics step.
+            DestroyFollowerContacts(uid);
+
             if (!deparent || TerminatingOrDeleted(uid) || !TryComp(uid, out TransformComponent? xform))
                 return;
 
@@ -421,6 +430,32 @@ public sealed class FollowerSystem : EntitySystem
     {
         foreach (var follower in followed.Following)
             pending.Push((target, follower));
+    }
+
+    /// <summary>
+    ///     Destroys physics contacts of a follower and any followers chained under it.
+    ///     Their fixture proxies are released together when a parent changes broadphase.
+    /// </summary>
+    private void DestroyFollowerContacts(EntityUid uid)
+    {
+        var pending = new Stack<EntityUid>();
+        var visited = new HashSet<EntityUid>();
+        pending.Push(uid);
+
+        while (pending.TryPop(out var current))
+        {
+            if (!visited.Add(current))
+                continue;
+
+            if (TryComp<PhysicsComponent>(current, out var body))
+                _physicsSystem.DestroyContacts(body);
+
+            if (!TryComp<FollowedComponent>(current, out var followed))
+                continue;
+
+            foreach (var follower in followed.Following)
+                pending.Push(follower);
+        }
     }
 
     /// <summary>

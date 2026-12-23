@@ -31,12 +31,22 @@
   - Librarian
   - Mime
   - Musician
-  - AdventurerGuildMaster
-  - Passenger
+  # AdventurerGuildMaster и Passenger перенесены в отдел Adventurers (Mini)
   - Reporter
   - Visitor
   - ServiceWorker
   - PartyMaker # event-restricted, Goobstation
+
+# Mini: отдел авантюристов, вынесен из сервисного отдела.
+- type: department
+  id: Adventurers
+  name: department-Adventurers
+  description: department-Adventurers-description
+  color: "#348681"
+  weight: -5
+  roles:
+  - AdventurerGuildMaster
+  - Passenger
 
 - type: department
   id: CentralCommand

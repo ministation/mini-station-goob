@@ -377,6 +377,9 @@ ent-ComputerTabletopShipyardExpedition = { ent-ComputerShipyardExpedition }
 ent-ComputerShipyardSecurity = консоль верфи СБ
     .desc = Используется для покупки кораблей службы безопасности.
 
+ent-ComputerExpeditionConsole = { ent-ComputerSalvageExpedition }
+    .desc = { ent-ComputerSalvageExpedition.desc }
+
 ent-ComputerSalvageExpeditionDebug = { ent-ComputerSalvageExpedition }
     .desc = { ent-ComputerSalvageExpedition.desc }
     .suffix = Отладка

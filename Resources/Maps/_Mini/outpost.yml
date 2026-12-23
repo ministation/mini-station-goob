@@ -9,7 +9,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 14:59:58
-  entityCount: 21305
+  entityCount: 21304
 maps:
 - 1
 grids:
@@ -20689,7 +20689,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -28.5,-64.5
-- proto: AirlockExternalGlassShuttleLocked
+- proto: AirlockExternalGlassShuttleStationTransitLocked
   entities:
   - uid: 283
     components:
@@ -147440,12 +147440,4 @@ entities:
     - type: Transform
       parent: 2
       pos: -25.5,-57.5
-
-- proto: ComputerSalvageExpedition
-  entities:
-  - uid: 21308
-    components:
-    - type: Transform
-      parent: 2
-      pos: -3.5,36.5
 ...

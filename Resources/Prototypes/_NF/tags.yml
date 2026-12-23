@@ -59,3 +59,9 @@
 
 - type: Tag
   id: WhoopieCushion
+
+- type: Tag
+  id: DockTransitTradeExpress
+
+- type: Tag
+  id: DockTransitMinorPOIs

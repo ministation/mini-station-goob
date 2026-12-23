@@ -58,6 +58,23 @@
     job: AdventurerGuildMaster
 
 - type: entity
+  parent: PassengerIDCard
+  id: AdventurerIDCard
+  name: adventurer ID card
+  description: Identifies you as a member of the Adventurers’ Guild.
+
+- type: entity
+  parent: BasePDA
+  id: AdventurerPDA
+  name: adventurer PDA
+  description: A teal-trimmed PDA for logging finds and coordinating expeditions.
+  components:
+  - type: Pda
+    id: AdventurerIDCard
+  - type: PdaBorderColor
+    borderColor: "#348681"
+
+- type: entity
   parent: BasePDA
   id: GuildMasterPDA
   name: guild master’s PDA

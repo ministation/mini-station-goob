@@ -311,7 +311,7 @@ public sealed partial class DockingSystem
     {
         return config.Docks.Any(docks =>
             TryComp<PriorityDockComponent>(docks.DockBUid, out var priority)
-            && priority.Tag?.Equals(priorityTag) == true);
+            && priority.Matches(priorityTag));
     }
 
     /// <summary>

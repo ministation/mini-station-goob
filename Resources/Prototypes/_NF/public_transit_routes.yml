@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Bus routes (ported from Frontier Station 14)
+
+- type: publicTransitRoute
+  id: SpawnPoints
+  routeNumber: 1
+  stationsPerBus: 4
+  dockTag: DockTransit
+  busVessels:
+  - Cheetah
+  liveryColor: "#aa4444"
+
+- type: publicTransitRoute
+  id: TradeExpress
+  routeNumber: 2
+  dockTag: DockTransitTradeExpress
+  busVessels:
+  - Cheetah
+  - McBus
+  liveryColor: "#44aa44"

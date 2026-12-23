@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 05/08/2026 04:56:30
-  entityCount: 2573
+  entityCount: 2572
 maps: []
 grids:
 - 1
@@ -3134,7 +3134,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -21.5,24.5
       parent: 1
-- proto: AirlockGlassShuttle
+- proto: AirlockExternalGlassShuttleTransit
   entities:
   - uid: 151
     components:
@@ -5277,7 +5277,7 @@ entities:
     - type: Transform
       pos: -6.632983,17.52343
       parent: 1
-- proto: SignShipDock
+- proto: BusSchedule
   entities:
   - uid: 602
     components:
@@ -7806,14 +7806,6 @@ entities:
     components:
     - type: Transform
       pos: -12.5,23.5
-      parent: 1
-- proto: ComputerSalvageExpedition
-  entities:
-  - uid: 2585
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 15.5,9.5
       parent: 1
 - proto: ComputerTabletopRadar
   entities:
@@ -14253,7 +14245,7 @@ entities:
     - type: Transform
       pos: 0.5,11.5
       parent: 1
-- proto: VendingMachineSec
+- proto: LessLethalVendingMachinePOI
   entities:
   - uid: 2530
     components:
@@ -14546,7 +14538,7 @@ entities:
     - type: Transform
       pos: 7.5947943,15.324534
       parent: 1
-- proto: VendingMachineAmmo
+- proto: NonLethalVendingMachine
   entities:
   - uid: 1768
     components:
@@ -16724,14 +16716,14 @@ entities:
           - Forward
         - - Middle
           - Off
-- proto: VendingMachineAmmo
+- proto: VendingMachineAmmoPOI
   entities:
   - uid: 597
     components:
     - type: Transform
       pos: 11.5,11.5
       parent: 1
-- proto: VendingMachineClothing
+- proto: VendingMachineAstroVendPOI
   entities:
   - uid: 2052
     components:
@@ -16745,7 +16737,7 @@ entities:
     - type: Transform
       pos: -1.5,11.5
       parent: 1
-- proto: VendingMachineSec
+- proto: VendingMachineBountyVendPOI
   entities:
   - uid: 1052
     components:
@@ -16759,35 +16751,35 @@ entities:
     - type: Transform
       pos: -0.5,11.5
       parent: 1
-- proto: VendingMachineMedical
+- proto: VendingMachineCiviMedPlus
   entities:
   - uid: 2032
     components:
     - type: Transform
       pos: -11.5,17.5
       parent: 1
-- proto: VendingMachineEngivend
+- proto: VendingMachineEngivendPOI
   entities:
   - uid: 2531
     components:
     - type: Transform
       pos: -5.5,19.5
       parent: 1
-- proto: VendingMachineVendomat
+- proto: VendingMachineExpeditionaryFlatpackVend
   entities:
   - uid: 1169
     components:
     - type: Transform
       pos: -12.5,4.5
       parent: 1
-- proto: VendingMachineTankDispenserEngineering
+- proto: VendingMachineFuelVend
   entities:
   - uid: 2532
     components:
     - type: Transform
       pos: 6.5,23.5
       parent: 1
-- proto: VendingMachineAmmo
+- proto: VendingMachinePickNPackPOI
   entities:
   - uid: 1049
     components:
@@ -16801,7 +16793,7 @@ entities:
     - type: Transform
       pos: -11.5,4.5
       parent: 1
-- proto: VendingMachineTankDispenserEVA
+- proto: VendingMachineTankDispenserEVAPOI
   entities:
   - uid: 385
     components:
@@ -16813,14 +16805,14 @@ entities:
     - type: Transform
       pos: 2.5,3.5
       parent: 1
-- proto: VendingMachineVendomat
+- proto: VendingMachineVendomatPOI
   entities:
   - uid: 2188
     components:
     - type: Transform
       pos: 6.5,19.5
       parent: 1
-- proto: VendingMachineYouTool
+- proto: VendingMachineYouToolPOI
   entities:
   - uid: 2187
     components:
