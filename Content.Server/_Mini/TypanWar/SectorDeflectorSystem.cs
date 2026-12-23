@@ -71,21 +71,6 @@ public sealed class SectorDeflectorSystem : EntitySystem
         shield.Radius = MathF.Max(4f, new Vector2(box.Width, box.Height).Length() * 0.5f + SectorDeflectorComponent.ShieldMargin);
     }
 
-    /// <summary>Called by the shuttle collision handler as a last line of defence when a shield missed a crossing.</summary>
-    public bool TryDeflectContact(EntityUid shuttle, EntityUid shieldGrid, PhysicsComponent shuttleBody,
-        PhysicsComponent stationBody, Vector2 worldPoint)
-    {
-        if (!TryComp<SectorDeflectorComponent>(shieldGrid, out var shield) ||
-            !TryComp<TransformComponent>(shieldGrid, out var shieldXform))
-            return false;
-
-        if (!_power.TryPower(shieldGrid, shield))
-            return false;
-
-        var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(shieldXform));
-        return BounceShuttle(shuttle, new ShieldInfo(shieldGrid, shield, shieldXform, stationBody, center), ShuttleArcScale, reposition: true);
-    }
-
     private TimeSpan _nextFieldUpdate;
 
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent ev)
@@ -215,6 +200,8 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 (TryComp<SectorStationSideComponent>(shuttle, out var side) && side.HideOnRadar))
                 continue;
 
+            // Only a shuttle that crosses the field from the outside is bounced, and only at the field border.
+            // A shuttle that is already inside (docked, slow entry, FTL arrival) is not touched by the shield.
             var center = Vector2.Transform(mapGrid.LocalAABB.Center, _transform.GetWorldMatrix(xform));
             var shipRadius = new Vector2(mapGrid.LocalAABB.Width, mapGrid.LocalAABB.Height).Length() * 0.5f;
 

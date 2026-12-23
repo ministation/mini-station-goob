@@ -150,11 +150,24 @@
   description: Used to purchase shuttles with telecrystals.
   components:
   - type: ShipyardConsole
-    groups: [Shipyard, Syndicate]
+    groups: [Syndicate]
     telecrystals: true
   - type: AccessReader
     access: [["TypanCommand"], ["TypanCargo"]]
   - type: ActivatableUIRequiresAccess
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_blackmarket
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: shipyard_blackmarket
+    - map: ["computerLayerKeys"]
+      state: blackmarket_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
 
 - type: entity
   parent: ComputerShipyardPublic

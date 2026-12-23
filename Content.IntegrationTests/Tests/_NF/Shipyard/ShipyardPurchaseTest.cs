@@ -198,7 +198,7 @@ public sealed class ShipyardPurchaseTest
                     !v.Abstract && v.Group == VesselGroup.Security && v.ID != "TestShipyardSecurityVessel"),
                 Is.EqualTo(securityVessels.Length), "Security group must contain exactly the 11 NFSD shuttles");
 
-            // Syndicate shipyard console sells general and Syndicate vessels for telecrystals.
+            // Syndicate (Taipan) shipyard console sells only Syndicate vessels for telecrystals.
             Assert.That(syndicate.TryGetComponent<ShipyardConsoleComponent>(out var syndicateComp, compFact), Is.True);
             Assert.That(syndicate.TryGetComponent<AccessReaderComponent>(out var syndicateReader, compFact), Is.True);
             Assert.That(syndicate.TryGetComponent<ActivatableUIRequiresAccessComponent>(out _, compFact), Is.True);
@@ -209,8 +209,11 @@ public sealed class ShipyardPurchaseTest
                 Assert.That(publicConsole.TryGetComponent<ShipyardConsoleComponent>(out var publicComp, compFact), Is.True);
                 Assert.That(publicComp!.Telecrystals, Is.False, "Public console must charge credits");
                 Assert.That(syndicateComp!.Telecrystals, Is.True, "Taipan console must charge telecrystals");
-                Assert.That(syndicateComp.Groups, Does.Contain(VesselGroup.Shipyard));
                 Assert.That(syndicateComp.Groups, Does.Contain(VesselGroup.Syndicate));
+                Assert.That(syndicateComp.Groups, Does.Not.Contain(VesselGroup.Shipyard),
+                    "Taipan console must not sell general shipyard vessels");
+                Assert.That(syndicateComp.Groups, Is.EquivalentTo(new[] { VesselGroup.Syndicate }),
+                    "Taipan console must only sell Syndicate vessels");
                 Assert.That(syndicateReader!.AccessLists.SelectMany(x => x).Any(x => x.Id == "TypanCommand" || x.Id == "TypanCargo"), Is.True,
                     "Taipan console must require Typan command or cargo access");
             });
