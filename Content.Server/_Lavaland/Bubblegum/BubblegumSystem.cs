@@ -689,19 +689,28 @@ public sealed class BubblegumSystem : EntitySystem
         TimeSpan now)
     {
         var playedSound = false;
-        for (var i = bubblegum.PendingBloodTiles.Count - 1; i >= 0; i--)
+        var splattersThisTick = 0;
+        // Forward order: real sprays are queued before clone fakes, so they win the splatter budget.
+        for (var i = 0; i < bubblegum.PendingBloodTiles.Count;)
         {
             var pending = bubblegum.PendingBloodTiles[i];
             if (pending.SpawnAt > now)
+            {
+                i++;
                 continue;
+            }
 
             if (pending.Grid == gridUid && IsInsideCombatArea(bubblegum, pending.Tile))
             {
                 if (!pending.Fake)
                     TrySpillBlood(bubblegum, gridUid, grid, pending.Tile);
 
-                if (pending.Fake || _random.Prob(0.65f))
-                    SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, pending.Tile);
+                if ((pending.Fake || _random.Prob(0.65f)) &&
+                    splattersThisTick < Math.Max(0, bubblegum.MaxBloodSplattersPerTick) &&
+                    SpawnBloodSplatter(bubblegum, gridUid, grid, pending.Tile))
+                {
+                    splattersThisTick++;
+                }
 
                 if (!playedSound)
                 {
@@ -812,9 +821,9 @@ public sealed class BubblegumSystem : EntitySystem
         destination = ClampToCombatArea(bubblegum, destination);
 
         _audio.PlayPvs(bubblegum.EnterBloodSound, boss, AudioParams.Default.WithVolume(-2f));
-        SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, bossTile.Value);
+        SpawnBloodSplatter(bubblegum, gridUid, grid, bossTile.Value);
         _transform.SetCoordinates(boss, _map.GridTileToLocal(gridUid, grid, destination));
-        SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, destination);
+        SpawnBloodSplatter(bubblegum, gridUid, grid, destination);
         _audio.PlayPvs(bubblegum.ExitBloodSound, boss, AudioParams.Default.WithVolume(-2f));
         StartEnrage(boss, bubblegum, gridUid, grid, bossTile.Value, destination);
         return true;
@@ -1107,9 +1116,9 @@ public sealed class BubblegumSystem : EntitySystem
             }
 
             if (_random.Prob(0.65f))
-                SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, currentTile.Value);
+                SpawnBloodSplatter(bubblegum, gridUid, grid, currentTile.Value);
 
-            SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, nextTile);
+            SpawnBloodSplatter(bubblegum, gridUid, grid, nextTile);
             _transform.SetCoordinates(charge.Entity, _map.GridTileToLocal(gridUid, grid, nextTile));
             DamageCloneChargeTile(boss, bubblegum, charge, gridUid, grid, nextTile);
 
@@ -1273,7 +1282,7 @@ public sealed class BubblegumSystem : EntitySystem
         if (direction == Vector2i.Zero)
             direction = _random.Pick(Cardinals);
 
-        SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, sourceTile);
+        SpawnBloodSplatter(bubblegum, gridUid, grid, sourceTile);
 
         for (var step = 1; step <= range; step++)
         {
@@ -1366,8 +1375,8 @@ public sealed class BubblegumSystem : EntitySystem
             return false;
         }
 
-        SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, bossTile.Value);
-        SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, cloneTile.Value);
+        SpawnBloodSplatter(bubblegum, gridUid, grid, bossTile.Value);
+        SpawnBloodSplatter(bubblegum, gridUid, grid, cloneTile.Value);
 
         _audio.PlayPvs(bubblegum.EnterBloodSound, _map.GridTileToLocal(gridUid, grid, bossTile.Value), AudioParams.Default.WithVolume(-3f));
         _transform.SetCoordinates(boss, _map.GridTileToLocal(gridUid, grid, cloneTile.Value));
@@ -1385,7 +1394,7 @@ public sealed class BubblegumSystem : EntitySystem
         MapGridComponent grid,
         Vector2i tile)
     {
-        SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, tile);
+        SpawnBloodSplatter(bubblegum, gridUid, grid, tile);
         _audio.PlayPvs(bubblegum.ImpactSound, _map.GridTileToLocal(gridUid, grid, tile), AudioParams.Default.WithVolume(-5f));
         DeleteClone(bubblegum, clone);
     }
@@ -1499,19 +1508,42 @@ public sealed class BubblegumSystem : EntitySystem
         return true;
     }
 
-    private void SpawnAnchored(string prototype, EntityUid gridUid, MapGridComponent grid, Vector2i index)
+    private bool SpawnBloodSplatter(
+        BubblegumComponent bubblegum,
+        EntityUid gridUid,
+        MapGridComponent grid,
+        Vector2i tile)
+    {
+        for (var i = bubblegum.ActiveBloodSplatters.Count - 1; i >= 0; i--)
+        {
+            if (!Exists(bubblegum.ActiveBloodSplatters[i]))
+                bubblegum.ActiveBloodSplatters.RemoveAt(i);
+        }
+
+        if (bubblegum.ActiveBloodSplatters.Count >= Math.Max(1, bubblegum.MaxActiveBloodSplatters))
+            return false;
+
+        var uid = SpawnAnchored(bubblegum.BloodSplatterPrototype, gridUid, grid, tile);
+        if (uid == null)
+            return false;
+
+        bubblegum.ActiveBloodSplatters.Add(uid.Value);
+        return true;
+    }
+
+    private EntityUid? SpawnAnchored(string prototype, EntityUid gridUid, MapGridComponent grid, Vector2i index)
     {
         if (string.IsNullOrWhiteSpace(prototype) ||
             !_prototype.HasIndex<EntityPrototype>(prototype))
         {
-            return;
+            return null;
         }
 
         var uid = Spawn(prototype, _map.GridTileToLocal(gridUid, grid, index));
-        if (!TryComp(uid, out TransformComponent? xform) || xform.Anchored)
-            return;
+        if (TryComp(uid, out TransformComponent? xform) && !xform.Anchored)
+            _transform.AnchorEntity((uid, xform), (gridUid, grid), index);
 
-        _transform.AnchorEntity((uid, xform), (gridUid, grid), index);
+        return uid;
     }
 
     private void GetPoolsAround(EntityUid gridUid, MapGridComponent grid, Vector2i center, int range, List<Vector2i> output)
@@ -1824,6 +1856,7 @@ public sealed class BubblegumSystem : EntitySystem
         bubblegum.EnrageUntil = TimeSpan.Zero;
 
         bubblegum.SpilledPuddles.Clear();
+        bubblegum.ActiveBloodSplatters.Clear();
 
         foreach (var summon in bubblegum.Slaughterlings)
         {

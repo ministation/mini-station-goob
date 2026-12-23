@@ -153,6 +153,19 @@ public sealed partial class BubblegumComponent : Component
     [DataField]
     public int MaxPendingBloodTiles = 80;
 
+    /// <summary>
+    /// Maximum number of live blood splatter visuals. Splatters are purely visual and live 1.2 s;
+    /// without a cap a Bubblegum fight spawns over a hundred short-lived entities per second.
+    /// </summary>
+    [DataField]
+    public int MaxActiveBloodSplatters = 48;
+
+    /// <summary>
+    /// Maximum blood splatters spawned in a single tick, to spread a spray burst over several ticks.
+    /// </summary>
+    [DataField]
+    public int MaxBloodSplattersPerTick = 2;
+
     [DataField]
     public int ChargeMaxSteps = 36;
 
@@ -366,6 +379,9 @@ public sealed partial class BubblegumComponent : Component
 
     [ViewVariables]
     public readonly List<EntityUid> SpilledPuddles = new();
+
+    [ViewVariables]
+    public readonly List<EntityUid> ActiveBloodSplatters = new();
 
     [ViewVariables]
     public readonly List<EntityUid> Slaughterlings = new();

@@ -127,8 +127,30 @@ public sealed partial class TTSSystem : EntitySystem
         if (TerminatingOrDeleted(uid))
             return;
 
-        var originalSoundData = await GenerateTTS(message, speaker);
-        var obfuscatedSoundData = await GenerateTTS(obfMessage, speaker);
+        // Mini: synthesize only the variants someone in PVS can actually hear. Most speech is in
+        // a language everyone nearby understands, so the obfuscated clip was pure waste and
+        // doubled the TTS API load on every message.
+        var needOriginal = false;
+        var needObfuscated = false;
+        foreach (var pvsSession in Filter.Pvs(uid).Recipients)
+        {
+            if (!pvsSession.AttachedEntity.HasValue)
+                continue;
+
+            if (NeedsObfuscatedSpeech(pvsSession.AttachedEntity.Value, language))
+                needObfuscated = true;
+            else
+                needOriginal = true;
+
+            if (needOriginal && needObfuscated)
+                break;
+        }
+
+        if (!needOriginal && !needObfuscated)
+            return;
+
+        var originalSoundData = needOriginal ? await GenerateTTS(message, speaker) : null;
+        var obfuscatedSoundData = needObfuscated ? await GenerateTTS(obfMessage, speaker) : null;
 
         // Mini: за время генерации TTS сущность могли удалить, Filter.Pvs и GetNetEntity на ней падают.
         if (TerminatingOrDeleted(uid))
@@ -139,17 +161,19 @@ public sealed partial class TTSSystem : EntitySystem
             if (!pvsSession.AttachedEntity.HasValue)
                 continue;
 
-            if (obfuscatedSoundData is not null)
-                if (HasComp<LanguageKnowledgeComponent>(pvsSession.AttachedEntity.Value))
-                    if (!_lang.CanUnderstand(pvsSession.AttachedEntity.Value, language))
-                    {
-                        RaiseNetworkEvent(new PlayTTSEvent(obfuscatedSoundData, GetNetEntity(uid), pitch: pitch), pvsSession.AttachedEntity.Value);
-                        continue;
-                    }
+            var listener = pvsSession.AttachedEntity.Value;
+            var soundData = NeedsObfuscatedSpeech(listener, language)
+                ? obfuscatedSoundData ?? originalSoundData
+                : originalSoundData;
 
-            if (originalSoundData is not null)
-                RaiseNetworkEvent(new PlayTTSEvent(originalSoundData, GetNetEntity(uid), pitch: pitch), pvsSession.AttachedEntity.Value);
+            if (soundData is not null)
+                RaiseNetworkEvent(new PlayTTSEvent(soundData, GetNetEntity(uid), pitch: pitch), listener);
         }
+    }
+
+    private bool NeedsObfuscatedSpeech(EntityUid listener, LanguagePrototype language)
+    {
+        return HasComp<LanguageKnowledgeComponent>(listener) && !_lang.CanUnderstand(listener, language);
     }
 
     private async void HandleWhisper(EntityUid uid, string message, string obfMessage, LanguagePrototype language, string speaker, float? pitch = null)
