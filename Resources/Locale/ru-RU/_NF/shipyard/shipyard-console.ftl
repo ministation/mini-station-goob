@@ -29,7 +29,6 @@ shipyard-console-insufficient-funds = Недостаточно средств: �
 shipyard-console-load-failed = Не удалось загрузить шаттл.
 shipyard-console-dock-failed = Не удалось доставить шаттл.
 shipyard-console-purchased = Куплен шаттл «{ $vessel }».
-shipyard-console-owned = Ваш корабль
 shipyard-console-recall = Вызвать
 shipyard-console-deployed = Выдан
 shipyard-console-recalled = Шаттл «{ $vessel }» возвращён из ангара.

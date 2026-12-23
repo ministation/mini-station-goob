@@ -29,7 +29,6 @@ shipyard-console-insufficient-funds = Insufficient funds: { $cost } [credit/] re
 shipyard-console-load-failed = Failed to load the vessel.
 shipyard-console-dock-failed = Failed to deliver the vessel.
 shipyard-console-purchased = Purchased { $vessel }.
-shipyard-console-owned = Owned
 shipyard-console-recall = Recall
 shipyard-console-deployed = Deployed
 shipyard-console-recalled = Recalled { $vessel } from storage.
