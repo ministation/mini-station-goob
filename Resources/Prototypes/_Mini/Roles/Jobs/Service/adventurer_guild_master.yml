@@ -9,14 +9,18 @@
   startingGear: AdventurerGuildMasterGear
   icon: JobIconAdventurerGuildMaster
   supervisors: job-supervisors-hop
+  canBeAntag: false
   accessGroups:
   - AllAccess
   skills:
   - All
   special:
+  - !type:AddImplantSpecial
+    implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
     - type: GuildMallManager
+    - type: CommandStaff
     - type: NpcFactionMember
       factions:
       - NanoTrasen
@@ -32,17 +36,17 @@
     shoes: ClothingShoesGuildMaster
     head: ClothingHeadGuildMaster
     neck: ClothingNeckGuildMaster
-    outerClothing: ClothingOuterArmorBasic
+    outerClothing: ClothingOuterHardsuitExperimentalNanorep
     gloves: ClothingHandsGlovesCombat
     belt: ClothingBeltUtilityFilled
     pocket1: Flash
     pocket2: TelescopicBaton
   storage:
     back:
-    - WeaponPistolMk58Empty
-    - MagazinePistol
-    - MagazinePistol
-    - MagazinePistolRubber
+    - WeaponPistolN1984
+    - MagazineMagnum
+    - MagazineMagnum
+    - WeaponDisabler
     - MedkitBrute
     - HandheldStationMap
     - BoxFolderClipboardThreePapers

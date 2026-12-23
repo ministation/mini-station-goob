@@ -1,12 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: additionalMap
   id: Dev
   maps:
     - Typan
     - Aspid
-- type: additionalMap
-  id: Typan
-  maps:
-    - Empty
 
 # tgstation maps (CorvaxGoob copies under Maps/_Mini)
 - type: additionalMap

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Recolored and combined for the Typan shipyard console. Body, keys, screen and maintenance panel adapted from _NF/Structures/Machines/computers.rsi (computer_blackmarket, blackmarket_key, shipyard, generic_panel_open; base sprites taken from tgstation at commit https://github.com/tgstation/tgstation/commit/bd6873fd4dd6a61d7e46f1d75cd4d90f64c40894, generic_panel_open made by Errant at https://github.com/space-wizards/space-station-14/pull/32273). Keyboard adapted from _Mini/Structures/Machines/Typan/computers.rsi (generic_keyboard, recolored by andrew_fenriz (discord) for Space Station 14 server Мёртвый Космос).",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "computer",
+      "directions": 4
+    },
+    {
+      "name": "keyboard",
+      "directions": 4
+    },
+    {
+      "name": "screen",
+      "directions": 4,
+      "delays": [
+        [
+          1,
+          0.3,
+          1,
+          0.3
+        ],
+        [
+          1,
+          0.3,
+          1,
+          0.3
+        ],
+        [
+          1,
+          0.3,
+          1,
+          0.3
+        ],
+        [
+          1,
+          0.3,
+          1,
+          0.3
+        ]
+      ]
+    },
+    {
+      "name": "keys",
+      "directions": 4
+    },
+    {
+      "name": "panel_open",
+      "directions": 4
+    }
+  ]
+}
