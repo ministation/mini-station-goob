@@ -36,7 +36,7 @@
   - MedicalEquipment
   special:
   - !type:AddImplantSpecial
-    implants: [ DeathRattleImplantTypan ]
+    implants: [ DeathRattleImplantTypan, SyndicateMindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: AntagImmune

@@ -21,6 +21,8 @@
   skills: # CorvaxGoob-Skills
     - Shooting
   special:
+  - !type:AddImplantSpecial
+    implants: [ SyndicateMindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: AntagImmune

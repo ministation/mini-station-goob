@@ -24,6 +24,8 @@
     - Surgery
     - MedicalEquipment
   special:
+  - !type:AddImplantSpecial
+    implants: [ SyndicateMindShieldImplant ]
   - !type:AddComponentSpecial
     components:
     #start-_CorvaxNext: surgery

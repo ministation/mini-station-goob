@@ -24,6 +24,8 @@
     - ShuttleControl
     - Butchering
   special:
+  - !type:AddImplantSpecial
+    implants: [ SyndicateMindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: AntagImmune
