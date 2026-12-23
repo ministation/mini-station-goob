@@ -17,7 +17,13 @@ public sealed partial class SectorDeflectorComponent : Component
     public int SmesCount;
     public float Radius;
     public Vector2 Center;
+    [DataField]
     public bool Typan;
+
+    // Zero denotes the external station or outpost installation.
+    [DataField]
+    public int ShuttleTier;
+
     [DataField]
     public bool Outpost;
     public int Hits;

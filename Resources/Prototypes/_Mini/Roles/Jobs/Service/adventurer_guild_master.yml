@@ -16,6 +16,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: GuildMallManager
     - type: NpcFactionMember
       factions:
       - NanoTrasen

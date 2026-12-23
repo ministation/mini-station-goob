@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/21/2026 03:57:50
-  entityCount: 7830
+  entityCount: 7832
 maps:
 - 1
 grids:
@@ -54516,4 +54516,18 @@ entities:
     - type: Transform
       parent: 2
       pos: 16.5,17.5
+- proto: ComputerSectorDeflector
+  entities:
+  - uid: 7852
+    components:
+    - type: Transform
+      parent: 2
+      pos: 31.5,0.5
+- proto: SectorDeflectorGeneratorTypan
+  entities:
+  - uid: 7853
+    components:
+    - type: Transform
+      parent: 2
+      pos: 29.5,-3.5
 ...

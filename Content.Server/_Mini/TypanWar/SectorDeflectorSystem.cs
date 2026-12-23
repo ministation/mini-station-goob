@@ -68,7 +68,10 @@ public sealed class SectorDeflectorSystem : EntitySystem
 
         var box = mapGrid.LocalAABB;
         shield.Center = box.Center;
-        shield.Radius = MathF.Max(4f, new Vector2(box.Width, box.Height).Length() * 0.5f + SectorDeflectorComponent.ShieldMargin);
+        var hullRadius = new Vector2(box.Width, box.Height).Length() * 0.5f;
+        shield.Radius = shield.ShuttleTier > 0
+            ? hullRadius + 0.5f
+            : MathF.Max(4f, hullRadius + SectorDeflectorComponent.ShieldMargin);
     }
 
     private TimeSpan _nextFieldUpdate;
@@ -113,7 +116,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
             if (xform.MapID == MapId.Nullspace)
                 continue;
 
-            if (shield.Radius <= 0f)
+            if (shield.ShuttleTier > 0 || shield.Radius <= 0f)
                 RefreshBounds(grid, shield);
 
             var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(xform));
@@ -196,7 +199,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 continue;
 
             // The shielded station itself and its home grids never count as attackers.
-            if (HasComp<SectorDeflectorComponent>(shuttle) ||
+            if ((TryComp<SectorDeflectorComponent>(shuttle, out var ownShield) && ownShield.ShuttleTier == 0) ||
                 (TryComp<SectorStationSideComponent>(shuttle, out var side) && side.HideOnRadar))
                 continue;
 
@@ -207,7 +210,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
 
             foreach (var info in shields)
             {
-                if (info.Xform.MapID != xform.MapID)
+                if (info.Grid == shuttle || info.Xform.MapID != xform.MapID)
                     continue;
 
                 var delta = center - info.WorldCenter;

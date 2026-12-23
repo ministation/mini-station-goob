@@ -9,5 +9,6 @@ namespace Content.Shared.Shuttles.Components
     {
         State,
         Thrusting,
+        EngineTier,
     }
 }

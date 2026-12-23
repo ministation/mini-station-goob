@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Server.Audio;
+using Content.Server._Mini.ShipyardShop;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Damage.Systems;
@@ -235,6 +236,7 @@ public sealed class ThrusterSystem : EntitySystem
 
     private void OnAnchorChange(EntityUid uid, ThrusterComponent component, ref AnchorStateChangedEvent args)
     {
+        UpdateEngineTier(uid, args.Anchored);
         if (args.Anchored && CanEnable(uid, component))
         {
             EnableThruster(uid, component);
@@ -248,6 +250,7 @@ public sealed class ThrusterSystem : EntitySystem
     private void OnThrusterInit(EntityUid uid, ThrusterComponent component, ComponentInit args)
     {
         _ambient.SetAmbience(uid, false);
+        UpdateEngineTier(uid, Transform(uid).Anchored);
 
         if (!component.Enabled)
         {
@@ -263,6 +266,16 @@ public sealed class ThrusterSystem : EntitySystem
     private void OnMapInit(Entity<ThrusterComponent> ent, ref MapInitEvent args)
     {
         ent.Comp.NextFire = _timing.CurTime + ent.Comp.FireCooldown;
+    }
+
+    private void UpdateEngineTier(EntityUid uid, bool anchored)
+    {
+        if (MetaData(uid).EntityPrototype?.ID is not ("Thruster" or "SmallThruster"))
+            return;
+
+        var tier = anchored && TryComp<ShipyardDriveComponent>(Transform(uid).GridUid, out var drive)
+            ? drive.Tier : 1;
+        _appearance.SetData(uid, ThrusterVisualState.EngineTier, tier);
     }
 
     private void OnThrusterShutdown(EntityUid uid, ThrusterComponent component, ref ComponentShutdown args)

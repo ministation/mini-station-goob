@@ -32574,7 +32574,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,38.5
-- proto: PottedPlantRandomPlastic
+- proto: SectorDeflectorGenerator
   entities:
   - uid: 3071
     components:

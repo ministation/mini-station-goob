@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using Content.Client._Mini.ShipyardShop;
 using Content.Server._Mini.ShipyardShop;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Shared._Mini.ShipyardShop;
+using Content.Shared._NF.Shipyard.Prototypes;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Maths;
 using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Utility;
@@ -81,6 +87,56 @@ public sealed class ShipyardShopTest
         await pair.CleanReturnAsync();
     }
 
+    [TestCase(VesselSize.Small, 1, 50000)]
+    [TestCase(VesselSize.Medium, 1, 50000)]
+    [TestCase(VesselSize.Large, 2, 150000)]
+    public void UpgradeSequence(VesselSize size, int shieldTier, int shieldCost)
+    {
+        var root = Parse("""
+            grids: [1]
+            entities:
+            - proto: ""
+              entities:
+              - uid: 1
+                components: [{type: MapGrid}]
+            - proto: Thruster
+              entities:
+              - uid: 2
+                components: [{type: Transform, parent: 1}]
+              - uid: 3
+                components: [{type: Transform, parent: 1, anchored: false}]
+            - proto: SmallThruster
+              entities:
+              - uid: 4
+                components: [{type: Transform, parent: 1}]
+            - proto: Gyroscope
+              entities:
+              - uid: 5
+                components: [{type: Transform, parent: 1}]
+            """);
+
+        bool Buy(ShipyardUpgrade kind, int tier, int price)
+        {
+            var request = new ShipyardUpgradeRequestEvent("TestVessel", 0, kind, tier, price);
+            return ShipyardShopSystem.ApplyUpgrade(root, ShipyardShopSystem.Quote(root, size), request, out _);
+        }
+
+        Assert.That(ShipyardShopSystem.Quote(root, size).EngineCount, Is.EqualTo(2));
+        Assert.That(Buy(ShipyardUpgrade.Engines, 3, 20000), Is.False);
+        Assert.That(Buy(ShipyardUpgrade.Engines, 2, 5000), Is.False);
+        Assert.That(Buy(ShipyardUpgrade.Engines, 2, 10000), Is.True);
+        Assert.That(Buy(ShipyardUpgrade.Engines, 2, 10000), Is.False);
+        Assert.That(Buy(ShipyardUpgrade.Shield, shieldTier, shieldCost), Is.True);
+        Assert.That(Buy(ShipyardUpgrade.Shield, shieldTier, shieldCost), Is.False);
+        Assert.That(Buy(ShipyardUpgrade.Engines, 3, 20000), Is.True);
+        using var writer = new StringWriter();
+        root.Write(writer);
+        var saved = ShipyardShopSystem.Quote(Parse(writer.ToString()), size);
+        Assert.That(saved.EngineTier, Is.EqualTo(3));
+        Assert.That(saved.EngineCost, Is.Zero);
+        Assert.That(saved.ShieldCost, Is.Zero);
+    }
+
     private static MappingDataNode Parse(string text)
     {
         using var reader = new StringReader(text);
@@ -138,7 +194,19 @@ public sealed class ShipyardShopTest
             Assert.That(state.Vessels[0].Vessel, Is.EqualTo("TestVessel"));
             Assert.That(state.Vessels[0].Damage, Is.EqualTo(8));
             Assert.That(state.Vessels[0].RepairCost, Is.EqualTo(ShipyardShopSystem.GetRepairCost(8)));
-            widget!.Dispose();
+
+            var size = new Vector2(720, 360);
+            widget!.Measure(size);
+            widget.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+            var buttons = Descendants(widget).OfType<Button>().ToArray();
+            Assert.That(buttons, Has.Length.EqualTo(2), "refresh and repair");
+            foreach (var button in buttons)
+            {
+                Assert.That(button.Width, Is.GreaterThan(0f));
+                Assert.That(button.GlobalRect.Right, Is.LessThanOrEqualTo(widget.GlobalRect.Right));
+            }
+
+            widget.Dispose();
             widget = null;
         });
 
@@ -149,5 +217,15 @@ public sealed class ShipyardShopTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    private static IEnumerable<Control> Descendants(Control parent)
+    {
+        foreach (var child in parent.Children)
+        {
+            yield return child;
+            foreach (var nested in Descendants(child))
+                yield return nested;
+        }
     }
 }
