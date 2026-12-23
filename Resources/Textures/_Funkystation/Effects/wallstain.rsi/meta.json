@@ -9,7 +9,27 @@
     "states": [
         {
             "name": "splatter"
-
+        },
+        {
+            "name": "splatter1"
+        },
+        {
+            "name": "splatter2"
+        },
+        {
+            "name": "splatter3"
+        },
+        {
+            "name": "drip"
+        },
+        {
+            "name": "drip1"
+        },
+        {
+            "name": "drip2"
+        },
+        {
+            "name": "drip3"
         }
     ]
 }
