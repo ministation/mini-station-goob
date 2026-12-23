@@ -10,6 +10,7 @@ using Content.Server.Spawners.Components;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Station.Components;
 using NUnit.Framework;
@@ -109,7 +110,10 @@ public sealed class OutpostRadarDistanceTest
             {
                 var outpost = outposts[name];
                 var distance = Vector2.Distance(stationCenter, outpost.Center);
-                Assert.That(distance, Is.LessThan(220f), $"{name} must spawn within the station radar radius");
+                // The spawn offset is measured from the station AABB expanded by the outpost size,
+                // so the grid center can land close to the radar range even at 160 tiles offset.
+                Assert.That(distance, Is.LessThan(SharedRadarConsoleSystem.DefaultMaxRange),
+                    $"{name} must spawn within the station radar radius");
                 Assert.That((outpost.Flags & IFFFlags.Hide) == 0, $"{name} must not have IFF hide enabled");
                 Assert.That(outpost.CanDraw, Is.True, $"{name} must be drawn on other grids' radars");
                 Assert.That(outpost.OtherLabel, Is.Not.Null.And.Not.Empty, $"{name} must expose an IFF label to other grids");

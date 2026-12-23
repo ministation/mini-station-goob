@@ -100,6 +100,7 @@
       - SignalShuttleConsole2
       - SignalShuttleConsole3
       - SignalShuttleConsole4
+      - ShuttleConsoleSender
   - type: Tag
     tags:
     - DroneShuttleLinkable # used for definition a linkable drone console from usual one
