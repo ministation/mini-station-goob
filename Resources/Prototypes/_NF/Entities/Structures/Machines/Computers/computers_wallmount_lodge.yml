@@ -92,6 +92,8 @@
     interfaces:
       enum.BankATMUiKey.Key:
         type: BankATMBoundUserInterface
+  - type: Anchorable
+    flags: None
   - type: Sprite
     netsync: false
     sprite: _NF/Structures/Machines/atm/wall_atm.rsi
@@ -118,6 +120,8 @@
     interfaces:
       enum.BankATMUiKey.Key:
         type: BankATMBoundUserInterface
+  - type: Anchorable
+    flags: None
   - type: Sprite
     netsync: false
     sprite: _NF/Structures/Machines/atm/wall_atm.rsi

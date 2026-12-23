@@ -31730,6 +31730,8 @@ entities:
   entities:
   - uid: 5479
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 27.5,1.5
@@ -32306,6 +32308,8 @@ entities:
   entities:
   - uid: 6163
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 28.5,1.5
@@ -37028,31 +37032,43 @@ entities:
   entities:
   - uid: 5473
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -28.5,1.5
   - uid: 5654
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -0.5,-36.5
   - uid: 5656
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 1.5,37.5
   - uid: 5657
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -26.5,1.5
   - uid: 5658
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 1.5,34.5
   - uid: 5659
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -0.5,-33.5
@@ -38518,6 +38534,8 @@ entities:
   entities:
   - uid: 5462
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -0.5,-35.5
@@ -38525,6 +38543,8 @@ entities:
   entities:
   - uid: 5461
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 1.5,36.5
@@ -38532,6 +38552,8 @@ entities:
   entities:
   - uid: 1753
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 11.5,23.5
@@ -38539,6 +38561,8 @@ entities:
   entities:
   - uid: 5361
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -3.5,-15.5
@@ -38546,6 +38570,8 @@ entities:
   entities:
   - uid: 5516
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 47.5,3.5
@@ -38553,6 +38579,8 @@ entities:
   entities:
   - uid: 4682
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 5.5,-4.5
@@ -38560,6 +38588,8 @@ entities:
   entities:
   - uid: 5372
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -6.5,9.5
@@ -38567,6 +38597,8 @@ entities:
   entities:
   - uid: 5368
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 11.5,22.5
@@ -38574,6 +38606,8 @@ entities:
   entities:
   - uid: 2357
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -5.5,15.5
@@ -38581,6 +38615,8 @@ entities:
   entities:
   - uid: 5472
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 2.5,13.5
@@ -38588,6 +38624,8 @@ entities:
   entities:
   - uid: 5369
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 2.5,21.5
@@ -38595,6 +38633,8 @@ entities:
   entities:
   - uid: 5371
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 44.5,1.5
@@ -38602,6 +38642,8 @@ entities:
   entities:
   - uid: 6310
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 1.5,35.5
@@ -38609,6 +38651,8 @@ entities:
   entities:
   - uid: 1388
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -6.5,-9.5
@@ -38616,6 +38660,8 @@ entities:
   entities:
   - uid: 1040
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -6.5,-7.5
@@ -38623,6 +38669,8 @@ entities:
   entities:
   - uid: 1041
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -6.5,-6.5
@@ -38630,6 +38678,8 @@ entities:
   entities:
   - uid: 3745
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -21.5,-1.5
@@ -38637,6 +38687,8 @@ entities:
   entities:
   - uid: 5451
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -27.5,1.5
@@ -38644,6 +38696,8 @@ entities:
   entities:
   - uid: 5365
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 2.5,15.5
@@ -38651,6 +38705,8 @@ entities:
   entities:
   - uid: 5660
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: -0.5,-34.5
@@ -38658,6 +38714,8 @@ entities:
   entities:
   - uid: 3092
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 26.5,12.5
@@ -38665,6 +38723,8 @@ entities:
   entities:
   - uid: 5364
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 2.5,22.5
@@ -38672,6 +38732,8 @@ entities:
   entities:
   - uid: 1405
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 6.5,-15.5
@@ -38679,6 +38741,8 @@ entities:
   entities:
   - uid: 5381
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 2.5,12.5
@@ -38686,6 +38750,8 @@ entities:
   entities:
   - uid: 5661
     components:
+    - type: Anchorable
+      flags: None
     - type: Transform
       parent: 1
       pos: 2.5,14.5
