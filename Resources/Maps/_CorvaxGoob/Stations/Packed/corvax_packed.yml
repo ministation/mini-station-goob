@@ -91307,7 +91307,7 @@ entities:
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
-      pos: 7.5,11.5
+      pos: 7.5,11.3
       parent: 2
     - type: Fixtures
       fixtures: {}
@@ -91340,7 +91340,7 @@ entities:
   - uid: 9903
     components:
     - type: Transform
-      pos: 60.5,46.5
+      pos: 60.5,46.3
       parent: 2
     - type: Fixtures
       fixtures: {}
@@ -91381,7 +91381,7 @@ entities:
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
-      pos: 7.5,11.5
+      pos: 7.5,11.7
       parent: 2
     - type: Fixtures
       fixtures: {}

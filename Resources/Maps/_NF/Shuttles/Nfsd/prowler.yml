@@ -4045,7 +4045,7 @@ entities:
   - uid: 397
     components:
     - type: Transform
-      pos: 3.5,0.5
+      pos: 3.5,0.3
       parent: 1
     - type: Fixtures
       fixtures: {}

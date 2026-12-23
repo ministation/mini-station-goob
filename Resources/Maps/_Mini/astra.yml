@@ -290745,7 +290745,7 @@ entities:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
-      pos: 62.5,-69.5
+      pos: 62.5,-69.7
     - type: Fixtures
       fixtures: {}
   - uid: 32435

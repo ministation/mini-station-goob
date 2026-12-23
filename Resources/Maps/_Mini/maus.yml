@@ -100934,7 +100934,7 @@ entities:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
-      pos: -43.5,-53.5
+      pos: -43.5,-53.7
     - type: Fixtures
       fixtures: {}
 - proto: SignDirectionalSalvage

@@ -15719,7 +15719,7 @@ entities:
   - uid: 1163
     components:
     - type: Transform
-      pos: -11.5,18.5
+      pos: -11.5,18.3
       parent: 1
     - type: Fixtures
       fixtures: {}
