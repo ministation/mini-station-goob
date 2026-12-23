@@ -1,9 +1,14 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Linq;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.MouseRotator;
 using Content.Shared.Movement.Components;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._ES.Interaction.ForcedFacing;
@@ -30,6 +35,7 @@ public sealed class ESForcedFacingSystem : EntitySystem
 
         SubscribeLocalEvent<ESForcedFacingComponent, ComponentShutdown>(OnForcedFacingShutdown);
         SubscribeLocalEvent<ESForcedFacingTargetComponent, ComponentShutdown>(OnForcedFacingTargetShutdown);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
     }
 
     private void OnBoundUiOpened(Entity<ESForcedFacingUiComponent> ent, ref BoundUIOpenedEvent args)
@@ -101,6 +107,110 @@ public sealed class ESForcedFacingSystem : EntitySystem
             if (!TerminatingOrDeleted(facing))
                 RefreshForcedFacing(facing);
         }
+    }
+
+    // Goob - don't serialize facing references to entities the save skips, otherwise
+    // entity_serializer writes "invalid" and entity_deserializer logs
+    // "Encountered invalid EntityUid reference". Non-savable entities (player mobs use
+    // "save: false") and entities outside the saved grid are not written by map saving.
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        List<EntityUid>? emptyActors = null;
+
+        var actorQuery = AllEntityQuery<ESForcedFacingComponent, TransformComponent>();
+        while (actorQuery.MoveNext(out var uid, out var comp, out _))
+        {
+            if (comp.Targets.Count == 0)
+                continue;
+
+            var actorSaved = IsSaved(uid, ev.Entities);
+            var changed = false;
+            foreach (var target in comp.Targets.ToArray())
+            {
+                if (actorSaved == IsSaved(target, ev.Entities))
+                    continue;
+
+                StopFacing((uid, comp), target);
+                changed = true;
+            }
+
+            if (!changed)
+                continue;
+
+            if (comp.Targets.Count == 0)
+                (emptyActors ??= new()).Add(uid);
+            else
+                Dirty(uid, comp);
+        }
+
+        if (emptyActors != null)
+        {
+            foreach (var uid in emptyActors)
+            {
+                RemComp<ESForcedFacingComponent>(uid);
+                RefreshNoRotateOnMove(uid);
+                RefreshNoRotateOnInteract(uid);
+            }
+        }
+
+        // Also clear stale references whose actor component is already gone or never listed the target.
+        List<EntityUid>? emptyTargets = null;
+
+        var targetQuery = AllEntityQuery<ESForcedFacingTargetComponent, TransformComponent>();
+        while (targetQuery.MoveNext(out var uid, out var comp, out _))
+        {
+            if (comp.Facing.Count == 0 || !IsSaved(uid, ev.Entities))
+                continue;
+
+            var changed = false;
+            foreach (var facing in comp.Facing.ToArray())
+            {
+                if (IsSaved(facing, ev.Entities))
+                    continue;
+
+                comp.Facing.Remove(facing);
+                changed = true;
+            }
+
+            if (!changed)
+                continue;
+
+            if (comp.Facing.Count == 0)
+                (emptyTargets ??= new()).Add(uid);
+            else
+                Dirty(uid, comp);
+        }
+
+        if (emptyTargets != null)
+        {
+            foreach (var uid in emptyTargets)
+                RemComp<ESForcedFacingTargetComponent>(uid);
+        }
+    }
+
+    /// <summary>
+    /// Whether the entity is part of the current save: it is savable and is one of the save roots
+    /// or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     public void RefreshNoRotateOnMove(EntityUid uid)
