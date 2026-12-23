@@ -1741,6 +1741,17 @@
   - UplinkImplants
 
 - type: listing
+  id: UplinkSyndicateMindshield
+  name: uplink-syndicate-mindshield-name
+  description: uplink-syndicate-mindshield-desc
+  icon: { sprite: _Mini/Interface/Actions/syndicate_mindshield.rsi, state: icon }
+  productEntity: SyndicateMindShieldImplanter
+  cost:
+    Telecrystal: 4
+  categories:
+  - UplinkImplants
+
+- type: listing
   id: UplinkJetpack
   name: uplink-black-jetpack-name
   description: uplink-black-jetpack-desc

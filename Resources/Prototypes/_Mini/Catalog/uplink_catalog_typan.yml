@@ -877,6 +877,17 @@
   categories:
   - TypanUplinkImplants
 
+- type: listing
+  id: TypanUplinkSyndicateMindshield
+  name: uplink-syndicate-mindshield-name
+  description: uplink-syndicate-mindshield-desc
+  icon: { sprite: _Mini/Interface/Actions/syndicate_mindshield.rsi, state: icon }
+  productEntity: SyndicateMindShieldImplanter
+  cost:
+    Telecrystal: 4
+  categories:
+  - TypanUplinkImplants
+
 
 # Wearables
 

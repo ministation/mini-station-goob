@@ -13,6 +13,8 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Components;
 using Content.Server.Store.Systems;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.Implants;
+using Content.Shared.Mindshield.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Components;
@@ -45,6 +47,7 @@ public sealed class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComponent>
     [Dependency] private readonly RoundEndSystem _roundEndSystem = default!;
     [Dependency] private readonly StoreSystem _store = default!;
     [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private readonly SharedSubdermalImplantSystem _implants = default!;
     // goob edit
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
@@ -54,6 +57,8 @@ public sealed class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComponent>
     private static readonly ProtoId<TagPrototype> NukeOpsUplinkTagPrototype = "NukeOpsUplink";
 
     private static readonly ProtoId<TagPrototype> NukeOpsReinforcementUplinkTagPrototype = "NukeOpsReinforcementUplink"; // Goobstation
+    private static readonly ProtoId<TagPrototype> UnimplantableTagPrototype = "Unimplantable";
+    private static readonly EntProtoId SyndicateMindShieldImplant = "SyndicateMindShieldImplant";
 
     public override void Initialize()
     {
@@ -64,6 +69,7 @@ public sealed class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComponent>
         SubscribeLocalEvent<NukeDisarmSuccessEvent>(OnNukeDisarm);
 
         SubscribeLocalEvent<NukeOperativeComponent, ComponentRemove>(OnComponentRemove);
+        SubscribeLocalEvent<NukeOperativeComponent, MapInitEvent>(OnOperativeMapInit);
         SubscribeLocalEvent<NukeOperativeComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<NukeOperativeComponent, EntityZombifiedEvent>(OnOperativeZombified);
 
@@ -278,6 +284,15 @@ public sealed class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleComponent>
     private void OnComponentRemove(EntityUid uid, NukeOperativeComponent component, ComponentRemove args)
     {
         CheckRoundShouldEnd(false); // Goobstation
+    }
+
+    private void OnOperativeMapInit(Entity<NukeOperativeComponent> ent, ref MapInitEvent args)
+    {
+        // Every nuclear operative gets the Syndicate mindshield, except silicon and other unmodifiable mobs.
+        if (HasComp<MindShieldComponent>(ent.Owner) || _tag.HasTag(ent.Owner, UnimplantableTagPrototype))
+            return;
+
+        _implants.AddImplant(ent.Owner, SyndicateMindShieldImplant);
     }
 
     private void OnMobStateChanged(EntityUid uid, NukeOperativeComponent component, MobStateChangedEvent ev)

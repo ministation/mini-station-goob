@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: job
   id: TypanBotanist
   name: job-name-typan-botanist
@@ -21,6 +25,8 @@
   skills: # CorvaxGoob-Skills
     - Shooting
   special:
+  - !type:AddImplantSpecial
+    implants: [ SyndicateMindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: AntagImmune

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: job
   id: TypanAtmosTech
   name: job-name-typan-atmos-tech
@@ -24,6 +28,8 @@
     - ShuttleControl
     - AdvancedBuilding
   special:
+  - !type:AddImplantSpecial
+    implants: [ SyndicateMindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: AntagImmune

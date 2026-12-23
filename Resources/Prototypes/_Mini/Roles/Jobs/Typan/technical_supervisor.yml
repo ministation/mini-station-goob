@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: job
   id: TypanTechnicalOperationsSupervisor
   name: job-name-typan-technical-supervisor
@@ -36,7 +40,7 @@
   - MedicalEquipment
   special:
   - !type:AddImplantSpecial
-    implants: [ DeathRattleImplantTypan ]
+    implants: [ DeathRattleImplantTypan, SyndicateMindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: AntagImmune
