@@ -19,6 +19,8 @@
   skills: # CorvaxGoob-Skills
   - Shooting
   access:
+  - HeadOfSecurity
+  - Command
   - Security
   - Brig
   - Armory

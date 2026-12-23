@@ -35,6 +35,8 @@ public sealed class NfsdOutpostSpawnTest
     private static readonly ProtoId<JobPrototype> SecurityOfficer = "SecurityOfficer";
     private static readonly ProtoId<JobPrototype> SecurityCadet = "SecurityCadet";
     private static readonly ProtoId<JobPrototype> HeadOfSecurity = "HeadOfSecurity";
+    private static readonly ProtoId<JobPrototype> Captain = "Captain";
+    private static readonly ProtoId<JobPrototype> AdventurerGuildMaster = "AdventurerGuildMaster";
 
     [Test]
     public async Task SecurityStaffSpawnAtSecurityOutpost()
@@ -376,6 +378,53 @@ public sealed class NfsdOutpostSpawnTest
         {
             Assert.That(whitelists.IsAllowed(session, HeadOfSecurity), Is.True,
                 "Disabling the role whitelist CVar must allow Head of Security again.");
+        });
+        server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true);
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CaptainAndGuildMasterAreWhitelisted()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+            DummyTicker = false,
+            Connected = true,
+        });
+        var server = pair.Server;
+        var session = server.ResolveDependency<IPlayerManager>().Sessions.Single();
+        var whitelists = server.ResolveDependency<JobWhitelistManager>();
+
+        server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true);
+        await server.WaitAssertion(() =>
+        {
+            var captain = server.ProtoMan.Index<JobPrototype>(Captain);
+            var guildMaster = server.ProtoMan.Index<JobPrototype>(AdventurerGuildMaster);
+            Assert.Multiple(() =>
+            {
+                Assert.That(captain.Whitelisted, Is.True, "Captain must require a whitelist.");
+                Assert.That(guildMaster.Whitelisted, Is.True, "Adventurer guild master must require a whitelist.");
+                Assert.That(whitelists.IsAllowed(session, Captain), Is.False,
+                    "A player without the whitelist must not be allowed to take Captain.");
+                Assert.That(whitelists.IsAllowed(session, AdventurerGuildMaster), Is.False,
+                    "A player without the whitelist must not be allowed to take AdventurerGuildMaster.");
+                Assert.That(whitelists.IsAllowed(session, Passenger), Is.True,
+                    "Non-whitelisted jobs must remain available.");
+            });
+        });
+
+        server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, false);
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(whitelists.IsAllowed(session, Captain), Is.True,
+                    "Disabling the role whitelist CVar must allow Captain again.");
+                Assert.That(whitelists.IsAllowed(session, AdventurerGuildMaster), Is.True,
+                    "Disabling the role whitelist CVar must allow AdventurerGuildMaster again.");
+            });
         });
         server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true);
 

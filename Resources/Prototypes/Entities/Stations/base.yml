@@ -69,8 +69,6 @@
           addComponents:
             - type: ProtectedGrid
             - type: TradeStation
-            - type: IFF
-              flags: Hide
             - type: SectorDeflector
               outpost: true
           paths:
@@ -114,6 +112,8 @@
         security_outpost: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-security-name
+          minimumDistance: 200
+          maximumDistance: 300
           addComponents:
             - type: ProtectedGrid
             - type: SecurityOutpost

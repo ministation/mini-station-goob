@@ -5,11 +5,13 @@
   name: job-name-adventurer-guild-master
   description: job-description-adventurer-guild-master
   playTimeTracker: JobAdventurerGuildMaster
+  whitelisted: true
   startingGear: AdventurerGuildMasterGear
   icon: JobIconAdventurerGuildMaster
   supervisors: job-supervisors-hop
   access:
   - Maintenance
+  - External
   skills:
   - All
   special:

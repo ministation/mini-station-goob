@@ -48,13 +48,14 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
             if (transform.GridUid != grid || !transform.Anchored || !network.Enabled || !network.CanDischarge || network.MaxSupply <= 0f)
                 continue;
 
-            if (remaining > 0f)
+            // Outpost shields stay powered by their grid and never drain SMES.
+            if (remaining > 0f && !shield.Outpost)
                 remaining += _battery.ChangeCharge((uid, battery), -remaining);
             shield.Charge += _battery.GetCharge((uid, battery));
             shield.Capacity += battery.MaxCharge;
             shield.SmesCount++;
         }
 
-        shield.Powered = shield.Charge > 0f;
+        shield.Powered = shield.Outpost || shield.Charge > 0f;
     }
 }

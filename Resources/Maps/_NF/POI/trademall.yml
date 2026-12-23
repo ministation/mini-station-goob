@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/16/2026 20:43:33
-  entityCount: 6325
+  entityCount: 6329
 maps: []
 grids:
 - 1
@@ -29373,6 +29373,36 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 6.5,21.5
+- proto: GeneratorBasic15kW
+  entities:
+  - uid: 6338
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5,18.5
+    - type: PowerSupplier
+      supplyRate: 30000
+  - uid: 6339
+    components:
+    - type: Transform
+      parent: 1
+      pos: 20.5,19.5
+    - type: PowerSupplier
+      supplyRate: 30000
+  - uid: 6340
+    components:
+    - type: Transform
+      parent: 1
+      pos: 20.5,20.5
+    - type: PowerSupplier
+      supplyRate: 30000
+  - uid: 6341
+    components:
+    - type: Transform
+      parent: 1
+      pos: 20.5,21.5
+    - type: PowerSupplier
+      supplyRate: 30000
 - proto: GravityGenerator
   entities:
   - uid: 189

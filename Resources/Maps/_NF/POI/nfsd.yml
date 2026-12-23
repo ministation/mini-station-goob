@@ -34507,7 +34507,7 @@ entities:
   - uid: 4658
     components:
     - type: Transform
-      pos: 2.5,21.5
+      pos: 12.5,26.5
       parent: 1
   - uid: 4659
     components:
