@@ -1047,6 +1047,9 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
         var ev = new AttemptRelayActionComponentChangeEvent();
         RaiseLocalEvent(ent.Owner, ref ev);
+        if (ev.Cancelled)
+            return;
+
         var target = ev.Target ?? ent.Owner;
 
         args.Handled = true;

@@ -26,4 +26,5 @@ public sealed partial class RelayedActionComponentChangeEvent : ActionComponentC
 public record struct AttemptRelayActionComponentChangeEvent
 {
     public EntityUid? Target;
+    public bool Cancelled;
 }

@@ -1,8 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared.Actions.Events;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
+using Robust.Shared.Physics;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 using System.Diagnostics.CodeAnalysis;
@@ -112,10 +117,16 @@ public abstract partial class SharedStationAiSystem
 
     private void OnHeldRelay(Entity<StationAiHeldComponent> ent, ref AttemptRelayActionComponentChangeEvent args)
     {
-        if (!TryGetCore(ent.Owner, out var core))
+        // Relayed changes add fixtures (camera lights), which a fixtureless projection cannot support.
+        if (!TryGetCore(ent.Owner, out var core) ||
+            core.Comp?.RemoteEntity is not { } target ||
+            !HasComp<FixturesComponent>(target))
+        {
+            args.Cancelled = true;
             return;
+        }
 
-        args.Target = core.Comp?.RemoteEntity;
+        args.Target = target;
     }
 
     private void OnRadialMessage(StationAiRadialMessage ev)
