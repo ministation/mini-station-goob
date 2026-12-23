@@ -14,9 +14,9 @@
   - type: Item
     size: Normal
   - type: Battery
-    pricePerJoule: 0.15
     maxCharge: 5200
     startingCharge: 5200
+  - type: CargoSellBlacklist
   - type: BatterySelfRecharger
     autoRechargeRate: 40
   - type: EmpImmune
@@ -196,7 +196,8 @@
   - type: Sprite
     sprite: _Goobstation/Xenobiology/Specific/Xenobiology/adamantine_bar.rsi
     state: icon
+  - type: CargoSellBlacklist
   - type: StaticPrice
-    price: 10000 # goida
+    price: 1000
 
 # todo mind transfer potion

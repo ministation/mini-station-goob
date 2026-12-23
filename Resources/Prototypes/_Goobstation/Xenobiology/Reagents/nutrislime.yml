@@ -15,4 +15,4 @@
         - !type:MetabolizerTypeCondition
           type: [ Slime, Animal ]
         factor: 15
-  pricePerUnit: 20
+  pricePerUnit: 2

@@ -159,7 +159,7 @@
 
 - type: cargoBounty
   id: BountySalvageDiamond
-  reward: 14000
+  reward: 3000
   description: bounty-description-diamond
   group: SalvageJobTier3
   sprite:

@@ -4,9 +4,11 @@ using Content.Shared.Anomaly.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Examine;
+using Content.Shared.Tag;
 using Content.Shared.Weapons.Melee.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Anomaly;
@@ -19,6 +21,9 @@ public sealed class SharedAnomalyCoreSystem : EntitySystem
     [Dependency] private readonly IGameTiming _gameTiming = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private readonly TagSystem _tag = default!;
+
+    private static readonly ProtoId<TagPrototype> DecayedAnomalyCoreTag = "DecayedAnomalyCore";
 
     public override void Initialize()
     {
@@ -109,6 +114,7 @@ public sealed class SharedAnomalyCoreSystem : EntitySystem
     {
         _appearance.SetData(uid, AnomalyCoreVisuals.Decaying, false);
         component.IsDecayed = true;
+        _tag.AddTag(uid, DecayedAnomalyCoreTag);
         Dirty(uid, component);
     }
 }

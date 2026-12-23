@@ -24,7 +24,7 @@
     - type: Item
       size: Tiny
     - type: StaticPrice
-      price: 20
+      price: 0
     - type: PhysicalComposition
 
 - type: entity

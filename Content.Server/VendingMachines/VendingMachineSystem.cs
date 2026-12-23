@@ -13,6 +13,7 @@ using Content.Server.Vocalization.Systems;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
 using Content.Shared.Power;
+using Content.Shared.Stacks;
 using Content.Shared.Throwing;
 using Content.Shared.VendingMachines;
 using Content.Shared.Wall;
@@ -39,6 +40,7 @@ namespace Content.Server.VendingMachines
             SubscribeLocalEvent<VendingMachineComponent, TryVocalizeEvent>(OnTryVocalize);
 
             SubscribeLocalEvent<VendingMachineComponent, VendingMachineSelfDispenseEvent>(OnSelfDispense);
+            SubscribeLocalEvent<VendedItemComponent, StackSplitEvent>(OnVendedStackSplit);
 
             SubscribeLocalEvent<VendingMachineRestockComponent, PriceCalculationEvent>(OnPriceCalculation);
 
@@ -221,6 +223,9 @@ namespace Content.Server.VendingMachines
                 : Spawn(vendComponent.NextItemToEject, spawnCoordinates);
             // CorvaxGoob End
 
+            // Mark dispensed and returned items so cargo refuses to buy vended stock back.
+            EnsureComp<VendedItemComponent>(ent);
+
             if (vendComponent.ThrowNextItem)
             {
                 var range = vendComponent.NonLimitedEjectRange;
@@ -231,6 +236,12 @@ namespace Content.Server.VendingMachines
 
             vendComponent.NextItemToEject = null;
             vendComponent.ThrowNextItem = false;
+        }
+
+        private void OnVendedStackSplit(Entity<VendedItemComponent> ent, ref StackSplitEvent args)
+        {
+            // Split stacks spawn a fresh prototype, so carry the marker over to the new stack.
+            EnsureComp<VendedItemComponent>(args.NewId);
         }
 
         public override void Update(float frameTime)

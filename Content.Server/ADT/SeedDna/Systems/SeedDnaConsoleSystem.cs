@@ -3,6 +3,7 @@ using Content.Server.Botany.Components;
 using Content.Shared.ADT.SeedDna;
 using Content.Shared.ADT.SeedDna.Components;
 using Content.Shared.ADT.SeedDna.Systems;
+using Content.Shared.Atmos;
 using JetBrains.Annotations;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
@@ -14,6 +15,14 @@ namespace Content.Server.ADT.SeedDna.Systems;
 public sealed class SeedDnaConsoleSystem : SharedSeedDnaConsoleSystem
 {
     [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
+
+    private static readonly Gas[] AllowedGases =
+    {
+        Gas.Oxygen,
+        Gas.Nitrogen,
+        Gas.CarbonDioxide,
+        Gas.WaterVapor,
+    };
 
     public override void Initialize()
     {
@@ -33,12 +42,138 @@ public sealed class SeedDnaConsoleSystem : SharedSeedDnaConsoleSystem
 
     private void OnWriteToTargetSeedDataMessage(EntityUid uid, SeedDnaConsoleComponent component, WriteToTargetSeedDataMessage args)
     {
-        if (args.Target == TargetSeedData.Seed && component.SeedSlot.Item is { Valid: true } seedItem)
-            RewriteSeedData(seedItem, args.SeedDataDto);
-        else if (args.Target == TargetSeedData.DnaDisk && component.DnaDiskSlot.Item is { Valid: true } dnaDiskItem)
-            RewriteDnaDiskData(dnaDiskItem, args.SeedDataDto);
+        if (args.SeedDataDto == null)
+        {
+            UpdateUserInterface(uid, component);
+            return;
+        }
+
+        var seedData = component.SeedSlot.Item is { Valid: true } seedItem
+            ? EntityManager.GetComponent<SeedComponent>(seedItem).Seed
+            : null;
+        var diskData = component.DnaDiskSlot.Item is { Valid: true } diskItem
+            ? EntityManager.GetComponent<DnaDiskComponent>(diskItem).SeedData
+            : null;
+
+        var allowedChemicals = new HashSet<string>();
+        if (seedData?.Chemicals != null)
+            allowedChemicals.UnionWith(seedData.Chemicals.Keys);
+        if (diskData?.Chemicals != null)
+            allowedChemicals.UnionWith(diskData.Chemicals.Keys);
+
+        var sanitizedDto = SanitizeSeedDataDto(args.SeedDataDto, allowedChemicals);
+
+        if (args.Target == TargetSeedData.Seed && component.SeedSlot.Item is { Valid: true } targetSeed)
+            RewriteSeedData(targetSeed, sanitizedDto);
+        else if (args.Target == TargetSeedData.DnaDisk && component.DnaDiskSlot.Item is { Valid: true } targetDisk)
+            RewriteDnaDiskData(targetDisk, sanitizedDto);
 
         UpdateUserInterface(uid, component);
+    }
+
+    private static SeedDataDto SanitizeSeedDataDto(SeedDataDto dto, HashSet<string> allowedChemicals)
+    {
+        return new SeedDataDto
+        {
+            ConsumeGasses = SanitizeGases(dto.ConsumeGasses),
+            ExudeGasses = SanitizeGases(dto.ExudeGasses),
+            NutrientConsumption = ClampFinite(dto.NutrientConsumption, 0f, 10f),
+            WaterConsumption = ClampFinite(dto.WaterConsumption, 0f, 10f),
+            IdealHeat = ClampFinite(dto.IdealHeat, 0f, 1000f),
+            HeatTolerance = ClampFinite(dto.HeatTolerance, 0f, 100f),
+            ToxinsTolerance = ClampFinite(dto.ToxinsTolerance, 0f, 100f),
+            LowPressureTolerance = ClampFinite(dto.LowPressureTolerance, 0f, 1000f),
+            HighPressureTolerance = ClampFinite(dto.HighPressureTolerance, 0f, 1000f),
+            PestTolerance = ClampFinite(dto.PestTolerance, 0f, 100f),
+            WeedTolerance = ClampFinite(dto.WeedTolerance, 0f, 100f),
+            Endurance = ClampFinite(dto.Endurance, 1f, 500f),
+            Yield = dto.Yield is { } yieldValue ? Math.Clamp(yieldValue, 0, 10) : null,
+            Lifespan = ClampFinite(dto.Lifespan, 1f, 200f),
+            Maturation = ClampFinite(dto.Maturation, 1f, 100f),
+            Production = ClampFinite(dto.Production, 1f, 100f),
+            HarvestRepeat = dto.HarvestRepeat is { } repeat && (byte) repeat <= 2 ? repeat : null,
+            Potency = ClampFinite(dto.Potency, 0f, 100f),
+            Seedless = dto.Seedless,
+            Viable = dto.Viable,
+            Ligneous = dto.Ligneous,
+            CanScream = dto.CanScream,
+            Chemicals = SanitizeChemicals(dto.Chemicals, allowedChemicals),
+        };
+    }
+
+    private static float? ClampFinite(float? value, float min, float max)
+    {
+        if (value is not { } v || float.IsNaN(v) || float.IsInfinity(v))
+            return null;
+
+        return Math.Clamp(v, min, max);
+    }
+
+    private static Dictionary<Gas, float>? SanitizeGases(Dictionary<Gas, float>? source)
+    {
+        if (source == null)
+            return null;
+
+        var result = new Dictionary<Gas, float>();
+        foreach (var (gas, amount) in source)
+        {
+            if (!AllowedGases.Contains(gas))
+                continue;
+            if (float.IsNaN(amount) || float.IsInfinity(amount))
+                continue;
+
+            var clamped = Math.Clamp(amount, 0f, 0.5f);
+            if (clamped <= 0f)
+                continue;
+
+            result[gas] = clamped;
+        }
+
+        // Reject the whole update instead of wiping existing gases when the DTO only contains disallowed entries.
+        if (result.Count == 0 && source.Count > 0)
+            return null;
+
+        return result;
+    }
+
+    private static Dictionary<string, SeedChemQuantityDto>? SanitizeChemicals(
+        Dictionary<string, SeedChemQuantityDto>? source,
+        HashSet<string> allowedChemicals)
+    {
+        if (source == null)
+            return null;
+
+        var result = new Dictionary<string, SeedChemQuantityDto>();
+        var remainingVolume = 100;
+
+        foreach (var (key, value) in source)
+        {
+            if (!allowedChemicals.Contains(key))
+                continue;
+
+            var min = Math.Clamp(value.Min, 0, 25);
+            var max = Math.Clamp(value.Max, 0, 25);
+            max = Math.Min(max, remainingVolume);
+            if (max <= 0)
+                continue;
+            if (min > max)
+                min = max;
+
+            result[key] = new SeedChemQuantityDto
+            {
+                Min = min,
+                Max = max,
+                PotencyDivisor = Math.Clamp(value.PotencyDivisor, 1, 1000),
+                Inherent = value.Inherent,
+            };
+            remainingVolume -= max;
+        }
+
+        // Reject the whole update instead of wiping existing chemicals when the DTO only contains disallowed entries.
+        if (result.Count == 0 && source.Count > 0)
+            return null;
+
+        return result;
     }
 
     private void UpdateUserInterface(EntityUid uid, SeedDnaConsoleComponent component)
@@ -71,9 +206,11 @@ public sealed class SeedDnaConsoleSystem : SharedSeedDnaConsoleSystem
     {
         var seedComponent = EntityManager.GetComponent<SeedComponent>(seed);
         var originalSeedData = seedComponent.Seed;
+        if (originalSeedData == null)
+            return;
 
         // Clone the original seed to preserve appearance data like PlantRsi
-        var seedData = originalSeedData?.Clone() ?? new SeedData();
+        var seedData = originalSeedData.Clone();
         seedComponent.Seed = seedData;
 
         //@formatter:off

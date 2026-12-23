@@ -3,12 +3,15 @@
 using System.Linq;
 using Content.Server.Cargo.Components;
 using Content.Server.Spawners.Components;
+using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.CCVar;
+using Content.Shared.VendingMachines;
 using JetBrains.Annotations;
 using Content.Shared.GameTicking;
 using Robust.Shared.Audio;
@@ -199,7 +202,11 @@ public sealed partial class CargoSystem
 
     private bool CanSell(EntityUid uid, TransformComponent xform)
     {
-        if (_mobQuery.HasComponent(uid))
+        // Gas containers cannot be sold: free gas miners and value-multiplying reactions turn gas into infinite credits.
+        // Vended items cannot be sold: buying vendor stock back at appraisal would print credits.
+        if (_mobQuery.HasComponent(uid) || _blacklistQuery.HasComponent(uid) ||
+            HasComp<GasCanisterComponent>(uid) || HasComp<GasTankComponent>(uid) ||
+            HasComp<VendedItemComponent>(uid))
         {
             return false;
         }

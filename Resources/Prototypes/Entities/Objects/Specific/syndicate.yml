@@ -19,6 +19,7 @@
     stackType: Telecrystal
   - type: StaticPrice
     price: 0
+  - type: CargoSellBlacklist
   - type: StackPrice
     price: 1000
   - type: Currency

@@ -76,6 +76,7 @@
     - MouseWearable # Goobstation
     - WhitelistChameleon
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -220,6 +221,7 @@
     - MouseWearable # Goobstation
     - WhitelistChameleon
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -246,6 +248,7 @@
   - type: Clothing
     sprite: Clothing/Head/Hats/beret_warden.rsi
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -291,6 +294,7 @@
   - type: Clothing
     sprite: Clothing/Head/Hats/beret_brigmedic.rsi
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -379,6 +383,7 @@
     - MouseWearable # Goobstation
     - WhitelistChameleon
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -420,6 +425,7 @@
   - type: Clothing
     sprite: Clothing/Head/Hats/centcom.rsi
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -593,6 +599,7 @@
     - MouseWearable # Goobstation
     - WhitelistChameleon
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -939,6 +946,7 @@
   - type: StealTarget
     stealGroup: ClothingHeadHatWarden
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -1407,6 +1415,7 @@
     weight: 0.0002 # 5,000 times less likely than 1 regular animal
   - type: BlockMovement
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:
@@ -1444,6 +1453,7 @@
     - HamsterWearable
     - MouseWearable # Goobstation
   - type: Armor # Goob
+    priceMultiplier: 0
     coverage:
     - Head
     traumaDeductions:

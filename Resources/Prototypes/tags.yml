@@ -450,6 +450,9 @@
 
 ## D ##
 
+- type: Tag
+  id: DecayedAnomalyCore # CargoBounty: BountyAnomalyCore rejects decayed and inert anomaly cores.
+
 - type: Tag # Exists on diagonal walls and windows
   id: Diagonal # Used by TileWallsCommand and FixRotationsCommand
 
