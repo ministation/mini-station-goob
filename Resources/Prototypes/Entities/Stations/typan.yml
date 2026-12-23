@@ -41,6 +41,8 @@
         trade: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-typan-trade-name
+          minimumDistance: 200
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: TradeStation

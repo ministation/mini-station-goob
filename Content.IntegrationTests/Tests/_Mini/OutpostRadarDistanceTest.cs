@@ -10,7 +10,6 @@ using Content.Server.Spawners.Components;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared.Shuttles.Components;
-using Content.Shared.Shuttles.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Station.Components;
 using NUnit.Framework;
@@ -29,7 +28,7 @@ namespace Content.IntegrationTests.Tests._Mini;
 public sealed class OutpostRadarDistanceTest
 {
     [Test]
-    public async Task TradeAndExpeditionOutpostsSpawnNearAndVisibleOnRadar()
+    public async Task TradeAndExpeditionOutpostsSpawnAtConfiguredDistanceAndVisibleOnRadar()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -110,10 +109,10 @@ public sealed class OutpostRadarDistanceTest
             {
                 var outpost = outposts[name];
                 var distance = Vector2.Distance(stationCenter, outpost.Center);
-                // The spawn offset is measured from the station AABB expanded by the outpost size,
-                // so the grid center can land close to the radar range even at 160 tiles offset.
-                Assert.That(distance, Is.LessThan(SharedRadarConsoleSystem.DefaultMaxRange),
-                    $"{name} must spawn within the station radar radius");
+                Assert.That(distance, Is.GreaterThanOrEqualTo(199.5f),
+                    $"{name} must not spawn closer than 200 tiles to the station");
+                Assert.That(distance, Is.LessThanOrEqualTo(800.5f),
+                    $"{name} must not spawn further than 800 tiles from the station");
                 Assert.That((outpost.Flags & IFFFlags.Hide) == 0, $"{name} must not have IFF hide enabled");
                 Assert.That(outpost.CanDraw, Is.True, $"{name} must be drawn on other grids' radars");
                 Assert.That(outpost.OtherLabel, Is.Not.Null.And.Not.Empty, $"{name} must expose an IFF label to other grids");
@@ -204,10 +203,10 @@ public sealed class OutpostRadarDistanceTest
             {
                 var outpost = outposts[name];
                 var distance = Vector2.Distance(stationCenter, outpost.Center);
-                Assert.That(distance, Is.GreaterThan(180f),
-                    $"{name} must spawn far from the station");
-                Assert.That(distance, Is.LessThan(1000f),
-                    $"{name} must stay within reach of the station");
+                Assert.That(distance, Is.GreaterThanOrEqualTo(199.5f),
+                    $"{name} must not spawn closer than 200 tiles to the station");
+                Assert.That(distance, Is.LessThanOrEqualTo(800.5f),
+                    $"{name} must not spawn further than 800 tiles from the station");
                 Assert.That((outpost.Flags & IFFFlags.Hide) == 0, $"{name} must not have IFF hide enabled");
                 Assert.That(outpost.CanDraw, Is.True, $"{name} must be drawn on other grids' radars");
                 Assert.That(outpost.OtherLabel, Is.Not.Null.And.Not.Empty, $"{name} must expose an IFF label to other grids");
@@ -216,5 +215,100 @@ public sealed class OutpostRadarDistanceTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task OutpostsKeepMinimumDistanceFromStationAndEachOther()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var mapSys = server.System<SharedMapSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var stationSys = server.System<StationSystem>();
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+
+        var stationCenter = Vector2.Zero;
+        var stationBox = new Box2();
+        var outpostBoxes = new List<Box2>();
+
+        await server.WaitPost(() =>
+        {
+            var cfg = server.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(CCVars.EmergencyShuttleEnabled, false);
+            cfg.SetCVar(CCVars.GridFill, true);
+
+            for (var x = -20; x <= 20; x++)
+            {
+                for (var y = -20; y <= 20; y++)
+                    mapSys.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(tileDef.TileId));
+            }
+
+            var station = entMan.SpawnEntity("StandardNanotrasenStation", MapCoordinates.Nullspace);
+            var data = entMan.GetComponent<StationDataComponent>(station);
+            entMan.RemoveComponent<StationCargoShuttleComponent>(station);
+            entMan.RemoveComponent<StationEmergencyShuttleComponent>(station);
+            entMan.RemoveComponent<StationArrivalsComponent>(station);
+            entMan.RemoveComponent<StationCentcommComponent>(station);
+
+            var spawn = entMan.GetComponent<GridSpawnComponent>(station);
+#pragma warning disable RA0002
+            foreach (var key in spawn.Groups.Keys.Where(k => k is not ("trade" or "adventurer_trade" or "expedition_lodge" or "security_outpost")).ToList())
+                spawn.Groups.Remove(key);
+#pragma warning restore RA0002
+
+            stationSys.AddGridToStation(station, map.Grid.Owner);
+            var ev = new StationPostInitEvent((station, data));
+            entMan.EventBus.RaiseLocalEvent(station, ref ev, true);
+
+            stationBox = xformSys.GetWorldMatrix(map.Grid.Owner).TransformBox(map.Grid.Comp.LocalAABB);
+            stationCenter = stationBox.Center;
+
+            foreach (var grid in mapSys.GetAllGrids(map.MapId))
+            {
+                if (grid.Owner == map.Grid.Owner)
+                    continue;
+
+                outpostBoxes.Add(xformSys.GetWorldMatrix(grid).TransformBox(grid.Comp.LocalAABB));
+            }
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(outpostBoxes, Has.Count.EqualTo(4), "all four station outposts must spawn");
+
+            foreach (var box in outpostBoxes)
+            {
+                var centerDistance = Vector2.Distance(stationCenter, box.Center);
+                Assert.That(centerDistance, Is.GreaterThanOrEqualTo(199.5f),
+                    "outpost must not spawn closer than 200 tiles to the station");
+                Assert.That(centerDistance, Is.LessThanOrEqualTo(800.5f),
+                    "outpost must not spawn further than 800 tiles from the station");
+                Assert.That(BoxGap(box, stationBox), Is.GreaterThanOrEqualTo(199.5f),
+                    "outpost must keep at least 200 tiles of clear space from the station");
+            }
+
+            for (var i = 0; i < outpostBoxes.Count; i++)
+            {
+                for (var j = i + 1; j < outpostBoxes.Count; j++)
+                {
+                    var centerDistance = Vector2.Distance(outpostBoxes[i].Center, outpostBoxes[j].Center);
+                    Assert.That(centerDistance, Is.GreaterThanOrEqualTo(199.5f),
+                        "outposts must not spawn closer than 200 tiles to each other");
+                    Assert.That(BoxGap(outpostBoxes[i], outpostBoxes[j]), Is.GreaterThanOrEqualTo(199.5f),
+                        "outposts must keep at least 200 tiles of clear space from each other");
+                }
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static float BoxGap(Box2 a, Box2 b)
+    {
+        var dx = MathF.Max(0f, MathF.Max(a.Left - b.Right, b.Left - a.Right));
+        var dy = MathF.Max(0f, MathF.Max(a.Bottom - b.Top, b.Bottom - a.Top));
+        return MathF.Sqrt(dx * dx + dy * dy);
     }
 }
