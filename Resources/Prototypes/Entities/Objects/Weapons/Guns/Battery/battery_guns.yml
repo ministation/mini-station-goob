@@ -604,6 +604,8 @@
   id: WeaponParticleDecelerator
   description: A portable particle decelerator capable of decomposing a tesla or singularity.
   components:
+    - type: StaticPrice
+      price: 250
     - type: Item
       size: Ginormous
     - type: MultiHandedItem

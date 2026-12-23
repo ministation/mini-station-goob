@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Shared.Cargo.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Stacks;
 using Content.Shared.Whitelist;
@@ -27,6 +28,9 @@ public sealed partial class PolymorphOnItemsGivenSystem : EntitySystem
 
     private void OnInteract(Entity<PolymorphOnItemsGivenComponent> ent, ref InteractUsingEvent args)
     {
+        if (HasComp<CounterfeitComponent>(args.Used))
+            return;
+
         if (_stack.GetCount(args.Used) < ent.Comp.Amount || !_whitelist.IsWhitelistPass(ent.Comp.Whitelist, args.Used))
             return;
 

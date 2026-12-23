@@ -80,28 +80,28 @@
   result: BioSynthHeart
   completetime: 10
   materials:
-    Biomass: 10
+    Biomass: 200
 
 - type: latheRecipe
   id: SynthLungs
   result: BioSynthLungs
   completetime: 10
   materials:
-    Biomass: 10
+    Biomass: 400
 
 - type: latheRecipe
   id: SynthLiver
   result: BioSynthLiver
   completetime: 10
   materials:
-    Biomass: 10
+    Biomass: 200
 
 - type: latheRecipe
   id: SynthEyes
   result: BioSynthEyes
   completetime: 10
   materials:
-    Biomass: 10
+    Biomass: 200
 
 - type: latheRecipe
   id: SynthHeadEmpty

@@ -387,6 +387,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         if (!_layoutApplied || !TryGetObserverPosition(observer, out var observerPos))
             return result;
 
+        var observerMap = Transform(observer).MapID;
         if (observerSide is { } side)
         {
             var grid = side == TypanWarSide.Nanotrasen ? _ntGrid : _typanGrid;
@@ -399,6 +400,26 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
                     color,
                     SectorNavMarkerKind.Station,
                     GetNetEntity(home)));
+            }
+
+            // Own trade posts are hidden by side from PVS, so expose them as long-range markers of the same side.
+            var tradePosts = EntityQueryEnumerator<SectorStationSideComponent, TradeStationComponent, TransformComponent>();
+            while (tradePosts.MoveNext(out var tradeGrid, out var tradeSide, out _, out var tradeXform))
+            {
+                if (!tradeSide.HideOnRadar || tradeSide.Side != side || tradeXform.MapID != observerMap)
+                    continue;
+
+                var tradeColor = side == TypanWarSide.Nanotrasen ? TypanWarColors.Nanotrasen : TypanWarColors.Typan;
+                var tradeName = MetaData(tradeGrid).EntityName;
+                if (string.IsNullOrEmpty(tradeName))
+                    tradeName = Loc.GetString("shuttle-console-unknown");
+
+                result.Add(new SectorNavMarker(
+                    tradeName,
+                    GetGridCenter(tradeGrid),
+                    tradeColor,
+                    SectorNavMarkerKind.Station,
+                    GetNetEntity(tradeGrid)));
             }
         }
 
@@ -413,7 +434,6 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         }
 
         // Registered shuttles are detected only within 1000 tiles; stations and the SOS signal are long-range.
-        var observerMap = Transform(observer).MapID;
         var observerGrid = TryGetGrid(observer, out var ownGrid) ? ownGrid : EntityUid.Invalid;
         var shuttles = EntityQueryEnumerator<SectorStationSideComponent, ShuttleComponent, TransformComponent>();
         while (shuttles.MoveNext(out var grid, out var gridSide, out _, out var gridXform))

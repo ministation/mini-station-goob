@@ -28,7 +28,7 @@
     state: cloth
   completetime: 1
   materials:
-    Biomass: 10
+    Biomass: 50
 
 - type: latheRecipe
   id: BioGenMaterialCardboard1
@@ -40,7 +40,7 @@
     state: cardboard
   completetime: 1
   materials:
-    Biomass: 5
+    Biomass: 25
 
 - type: latheRecipe
   id: BioGenPaper
@@ -49,7 +49,7 @@
   - Materials
   completetime: 1
   materials:
-    Biomass: 2
+    Biomass: 10
 
 - type: latheRecipe
   id: BioGenPaperRolling1

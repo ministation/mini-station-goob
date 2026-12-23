@@ -60,7 +60,7 @@
 
 - type: prize
   id: QmMinor
-  weight: 0.5
+  weight: 0.25
   winSound: !type:SoundPathSpecifier
     path: /Audio/_Goobstation/Machines/SlotMachine/slotmachine_bigwin.ogg
   prizeTable: !type:NestedSelector
@@ -69,7 +69,7 @@
 
 - type: prize
   id: QmJackpot
-  weight: 0.1
+  weight: 0.05 # high-roller payout stays below the 100k spin cost
   winSound: !type:SoundPathSpecifier
     path: /Audio/_Goobstation/Machines/SlotMachine/slotmachine_jackpotwin.ogg
   prizeTable: !type:NestedSelector

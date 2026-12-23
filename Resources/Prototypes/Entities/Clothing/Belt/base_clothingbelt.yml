@@ -36,7 +36,7 @@
       Cloth: 25
       Steel: 12
   - type: StaticPrice
-    price: 20
+    price: 10
   - type: Armor # provide minimal covering to your groin
     coverage:
     - Groin

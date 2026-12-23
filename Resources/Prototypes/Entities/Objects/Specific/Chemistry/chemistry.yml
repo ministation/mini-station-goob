@@ -435,7 +435,7 @@
     inHandsMaxFillLevels: 1
     inHandsFillBaseName: -fill-
   - type: StaticPrice
-    price: 40
+    price: 15
   - type: DnaSubstanceTrace
   - type: Tag
     tags:

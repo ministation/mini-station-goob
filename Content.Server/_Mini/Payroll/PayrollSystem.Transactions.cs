@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Threading.Tasks;
+using Content.Server.Administration.Managers;
 using Content.Server._Mini.AntagTokens;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Popups;
@@ -20,8 +21,10 @@ public sealed partial class PayrollSystem
     [Dependency] private readonly SharedStackSystem _stacks = default!;
     [Dependency] private readonly AntagTokenSystem _antagTokens = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly IAdminManager _adminManager = default!;
 
     private static readonly SoundPathSpecifier PayrollPaidSound = new("/Audio/Machines/beep.ogg");
+    private const string TelecrystalStackType = "Telecrystal";
 
     private readonly HashSet<NetUserId> _spending = new();
     private readonly Dictionary<(NetUserId, PayrollAction), TimeSpan> _nextRequest = new();
@@ -32,7 +35,7 @@ public sealed partial class PayrollSystem
         var user = session.UserId;
         var view = msg.Action switch
         {
-            PayrollAction.WithdrawCredits or PayrollAction.WithdrawTelecrystals or PayrollAction.DepositCredits => PayrollAction.Bank,
+            PayrollAction.WithdrawCredits or PayrollAction.WithdrawTelecrystals or PayrollAction.DepositCredits or PayrollAction.DepositTelecrystals => PayrollAction.Bank,
             PayrollAction.BankExchangeTelecrystals => PayrollAction.Bank,
             PayrollAction.ExchangeCredits or PayrollAction.ExchangeTelecrystals => PayrollAction.Shop,
             PayrollAction.SetRate or PayrollAction.SetShiftRate or PayrollAction.Dismiss => PayrollAction.Management,
@@ -50,6 +53,12 @@ public sealed partial class PayrollSystem
         {
             if (_players.TryGetSessionById(user, out var current) && current == session)
                 RaiseNetworkEvent(new PayrollStateEvent(msg.Pda, view, -1, -1, -1, false, -1, -1, [], Loc.GetString(reason)), session);
+        }
+
+        if (IsAdminTopUpDenied(session, msg.Action))
+        {
+            Deny("payroll-admin-denied");
+            return;
         }
 
         async Task SendShop(string message)
@@ -117,6 +126,11 @@ public sealed partial class PayrollSystem
             {
                 var (error, amount) = await DepositCash(session, mob, msg.Pda);
                 result = error.Length != 0 ? error : Loc.GetString("payroll-deposited", ("amount", amount));
+            }
+            else if (msg.Action == PayrollAction.DepositTelecrystals)
+            {
+                var (error, amount) = await DepositTelecrystals(session, mob, msg.Pda);
+                result = error.Length != 0 ? error : Loc.GetString("payroll-deposited-tc", ("amount", amount));
             }
             else if (msg.Action != PayrollAction.Bank)
             {
@@ -214,45 +228,105 @@ public sealed partial class PayrollSystem
         }
     }
 
+    internal bool IsAdminTopUpDenied(ICommonSession session, PayrollAction action) =>
+        _adminManager.GetAdminData(session) != null &&
+        action is PayrollAction.DepositCredits
+            or PayrollAction.DepositTelecrystals
+            or PayrollAction.ExchangeCredits
+            or PayrollAction.ExchangeTelecrystals
+            or PayrollAction.BankExchangeTelecrystals;
+
+    internal (EntityUid Stack, string ErrorKey) FindDepositCash(EntityUid mob)
+    {
+        var hasCounterfeit = false;
+        foreach (var held in _hands.EnumerateHeld(mob))
+        {
+            if (!HasComp<CashComponent>(held) || !TryComp<StackComponent>(held, out var stack))
+                continue;
+
+            if (stack.Count <= 0)
+                continue;
+
+            if (HasComp<CounterfeitComponent>(held))
+            {
+                hasCounterfeit = true;
+                continue;
+            }
+
+            return (held, string.Empty);
+        }
+
+        return (EntityUid.Invalid, hasCounterfeit ? "payroll-counterfeit" : "payroll-no-cash");
+    }
+
+    internal (EntityUid Stack, string ErrorKey) FindDepositTelecrystals(EntityUid mob)
+    {
+        foreach (var held in _hands.EnumerateHeld(mob))
+        {
+            if (TryComp<StackComponent>(held, out var stack) &&
+                stack.Count > 0 &&
+                stack.StackTypeId.Id == TelecrystalStackType)
+                return (held, string.Empty);
+        }
+
+        return (EntityUid.Invalid, "payroll-no-tc");
+    }
+
     private async Task<(string Error, int Amount)> DepositCash(ICommonSession session, EntityUid mob, NetEntity pda)
     {
-        var user = session.UserId;
         if (!Controls(session, mob) || !_blocker.CanInteract(mob, null))
             return (Loc.GetString("payroll-denied"), 0);
 
-        var cash = EntityUid.Invalid;
-        foreach (var held in _hands.EnumerateHeld(mob))
-        {
-            if (HasComp<CashComponent>(held) && TryComp<StackComponent>(held, out var stack) && stack.Count > 0)
-            {
-                cash = held;
-                break;
-            }
-        }
-
+        var (cash, errorKey) = FindDepositCash(mob);
         if (cash == EntityUid.Invalid)
-            return (Loc.GetString("payroll-no-cash"), 0);
+            return (Loc.GetString(errorKey), 0);
 
+        return await DepositHeldStack(session, mob, pda, cash, false, PayrollAction.DepositCredits, "payroll-no-cash");
+    }
+
+    private async Task<(string Error, int Amount)> DepositTelecrystals(ICommonSession session, EntityUid mob, NetEntity pda)
+    {
+        if (!Controls(session, mob) || !_blocker.CanInteract(mob, null))
+            return (Loc.GetString("payroll-denied"), 0);
+
+        var (tc, errorKey) = FindDepositTelecrystals(mob);
+        if (tc == EntityUid.Invalid)
+            return (Loc.GetString(errorKey), 0);
+
+        return await DepositHeldStack(session, mob, pda, tc, true, PayrollAction.DepositTelecrystals, "payroll-no-tc");
+    }
+
+    private async Task<(string Error, int Amount)> DepositHeldStack(
+        ICommonSession session,
+        EntityUid mob,
+        NetEntity pda,
+        EntityUid held,
+        bool telecrystals,
+        PayrollAction action,
+        string emptyKey)
+    {
+        var user = session.UserId;
         if (!_spending.Add(user))
             return (Loc.GetString("payroll-busy"), 0);
 
         try
         {
-            var amount = _stacks.GetCount(cash);
+            var amount = _stacks.GetCount(held);
             if (amount <= 0)
-                return (Loc.GetString("payroll-no-cash"), 0);
+                return (Loc.GetString(emptyKey), 0);
 
-            if (await _db.ChangePayrollBalance(user.UserId, false, amount) == null)
+            if (await _db.ChangePayrollBalance(user.UserId, telecrystals, amount) == null)
                 return (Loc.GetString("payroll-unavailable"), 0);
 
             var consumed = false;
             try
             {
-                consumed = CanUseBank(session, mob, pda, PayrollAction.DepositCredits) &&
-                    Exists(cash) && _hands.IsHolding(mob, cash) &&
-                    _stacks.GetCount(cash) == amount;
+                consumed = CanUseBank(session, mob, pda, action) &&
+                    Exists(held) && _hands.IsHolding(mob, held) &&
+                    _stacks.GetCount(held) == amount &&
+                    IsDepositStack(held, telecrystals);
                 if (consumed)
-                    QueueDel(cash);
+                    QueueDel(held);
 
                 return consumed
                     ? (string.Empty, amount)
@@ -260,14 +334,23 @@ public sealed partial class PayrollSystem
             }
             finally
             {
-                if (!consumed && await _db.ChangePayrollBalance(user.UserId, false, -amount) == null)
-                    throw new InvalidOperationException($"Deposit refund failed for {user}: {amount}");
+                if (!consumed && await _db.ChangePayrollBalance(user.UserId, telecrystals, -amount) == null)
+                    throw new InvalidOperationException($"Deposit refund failed for {user}: {amount}, TC={telecrystals}");
             }
         }
         finally
         {
             _spending.Remove(user);
         }
+    }
+
+    private bool IsDepositStack(EntityUid held, bool telecrystals)
+    {
+        if (telecrystals)
+            return TryComp<StackComponent>(held, out var tcStack) &&
+                tcStack.StackTypeId.Id == TelecrystalStackType;
+
+        return HasComp<CashComponent>(held) && !HasComp<CounterfeitComponent>(held);
     }
 
     private void NotifyPaid(NetUserId user, bool taipan, int amount)

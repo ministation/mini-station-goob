@@ -2,6 +2,7 @@
 
 - type: latheRecipe
   id: VehicleWheelchairFolded
+  applyMaterialDiscount: false
   result: VehicleWheelchairFolded
   materials:
     Plastic: 500

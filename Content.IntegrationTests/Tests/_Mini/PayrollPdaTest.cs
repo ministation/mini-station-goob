@@ -70,6 +70,8 @@ public sealed class PayrollPdaTest
             Assert.That(bankChildren.OfType<Label>().Any(l =>
                 l.Text == Loc.GetString("payroll-withdraw-telecrystals")), Is.False,
                 "в банке станции не должно быть снятия ТК");
+            Assert.That(bankChildren.OfType<Button>().Any(b => b.Name == "DepositTelecrystalsButton"), Is.False,
+                "в банке станции не должно быть кнопки внесения ТК");
             Assert.That(bankChildren.OfType<Label>().Any(l => l.Name == "BankCoins"), Is.False,
                 "в банке станции не должно быть баланса монеток");
             bank.Clear();
@@ -99,6 +101,11 @@ public sealed class PayrollPdaTest
                 "в банке Тайпана должна быть кнопка пополнения ТК");
             Assert.That(bankChildren.OfType<SpinBox>().Any(s => s.Name == "TopUpTelecrystalsInput"), Is.True,
                 "в банке Тайпана должно быть поле количества ТК для пополнения");
+            Assert.That(bankChildren.OfType<Button>().Any(b => b.Name == "DepositTelecrystalsButton"), Is.True,
+                "в банке Тайпана должна быть кнопка внесения ТК");
+            Assert.That(bankChildren.OfType<Label>().Any(l =>
+                l.Text == Loc.GetString("payroll-deposit-telecrystals")), Is.True,
+                "в банке Тайпана должна быть подпись внесения ТК");
             Assert.That(bankChildren.OfType<TelecrystalIcon>(), Is.Not.Empty,
                 "в банке Тайпана должна быть иконка ТК");
             Assert.That(bankChildren.OfType<CreditIcon>(), Is.Empty,

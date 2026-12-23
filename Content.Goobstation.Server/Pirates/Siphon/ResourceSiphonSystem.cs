@@ -151,6 +151,12 @@ public sealed partial class ResourceSiphonSystem : EntitySystem
 
     private void OnInteractUsing(Entity<ResourceSiphonComponent> ent, ref InteractUsingEvent args)
     {
+        if (HasComp<CounterfeitComponent>(args.Used))
+        {
+            _chat.TrySendInGameICMessage(ent, Loc.GetString("counterfeit-cash-rejected"), InGameICChatType.Speak, false);
+            return;
+        }
+
         if (HasComp<CashComponent>(args.Used))
         {
             var price = _pricing.GetPrice(args.Used);

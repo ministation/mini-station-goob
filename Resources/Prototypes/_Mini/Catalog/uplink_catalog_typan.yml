@@ -513,16 +513,6 @@
   categories:
   - TypanUplinkDeception
 
-- type: listing
-  id: TypanUplinkBribe
-  name: uplink-bribe-name
-  description: uplink-bribe-desc
-  productEntity: BriefcaseSyndieLobbyingBundleFilled
-  cost:
-    Telecrystal: 6
-  categories:
-    - TypanUplinkDeception
-
 # - type: listing
 #   id: TypanUplinkGigacancerScanner
 #   name: Ultragigacancer Health Analyzer

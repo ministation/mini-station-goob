@@ -16,4 +16,4 @@
       - DroneUsable # Goobstation
       - StationMapElectronics
   - type: StaticPrice
-    price: 30
+    price: 15

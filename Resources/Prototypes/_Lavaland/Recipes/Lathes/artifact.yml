@@ -1,5 +1,6 @@
 - type: latheRecipe
   id: ArtifactFragment1
+  applyMaterialDiscount: false
   result: ArtifactFragment1
   completetime: 0
   materials:

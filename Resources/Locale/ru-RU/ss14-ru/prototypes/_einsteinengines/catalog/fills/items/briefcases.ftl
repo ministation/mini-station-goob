@@ -1,6 +1,3 @@
-ent-BriefcaseSyndieLobbyingBundlePlasmamanFilled = { ent-BriefcaseSyndie }
-    .suffix = Синдикат, Кредиты, Плазмалюд
-    .desc = { ent-BriefcaseSyndie.desc }
 ent-ClothingOuterCoatJensenFilled = { ent-ClothingOuterCoatJensen }
     .suffix = Флаг Синдиката
     .desc = { ent-ClothingOuterCoatJensen.desc }

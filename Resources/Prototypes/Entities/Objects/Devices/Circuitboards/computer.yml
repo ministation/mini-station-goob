@@ -16,7 +16,7 @@
       tags:
         - DroneUsable # Goobstation
     - type: StaticPrice
-      price: 100
+      price: 40
     - type: PhysicalComposition #Goobstation - Recycle update
       materialComposition:
         Steel: 25
@@ -536,7 +536,7 @@
     - type: Sprite
       state: cpu_service
     - type: StaticPrice
-      price: 150
+      price: 40
     - type: ComputerBoard
       prototype: ComputerMassMedia
 

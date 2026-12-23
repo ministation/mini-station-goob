@@ -1,13 +1,13 @@
 ### Localization for role ban command
 
 cmd-roleban-desc = Запрещает пользователю играть на роли
-cmd-roleban-help = Использование: roleban <name or user ID> <job> <reason> [продолжительность в минутах, не указывать или 0 для навсегда]
+cmd-roleban-help = Использование: roleban <имя или ID пользователя> <роль> <причина> [продолжительность в минутах, не указывать или 0 для навсегда]
 
 ## Completion result hints
 
-cmd-roleban-hint-1 = <name or user ID>
-cmd-roleban-hint-2 = <job>
-cmd-roleban-hint-3 = <reason>
+cmd-roleban-hint-1 = <имя или ID пользователя>
+cmd-roleban-hint-2 = <роль>
+cmd-roleban-hint-3 = <причина>
 cmd-roleban-hint-4 = [продолжительность в минутах, не указывать или 0 для навсегда]
 cmd-roleban-hint-5 = [тяжесть]
 cmd-roleban-hint-duration-1 = Навсегда
@@ -20,23 +20,23 @@ cmd-roleban-hint-duration-6 = 1 месяц
 ### Localization for role unban command
 
 cmd-roleunban-desc = Возвращает пользователю возможность играть на роли
-cmd-roleunban-help = Использование: roleunban <role ban id>
+cmd-roleunban-help = Использование: roleunban <ID бана роли>
 cmd-roleunban-unable-to-parse-id =
-    Не удалось спарсить { $id } как ban id integer.
+    Не удалось распарсить { $id } как числовой ID бана.
     { $help }
 
 ## Completion result hints
 
-cmd-roleunban-hint-1 = <role ban id>
+cmd-roleunban-hint-1 = <ID бана роли>
 
 ### Localization for roleban list command
 
 cmd-rolebanlist-desc = Список запретов ролей игрока
-cmd-rolebanlist-help = Использование: <name or user ID> [include unbanned]
+cmd-rolebanlist-help = Использование: <имя или ID пользователя> [include unbanned]
 
 ## Completion result hints
 
-cmd-rolebanlist-hint-1 = <name or user ID>
+cmd-rolebanlist-hint-1 = <имя или ID пользователя>
 cmd-rolebanlist-hint-2 = [include unbanned]
 cmd-roleban-minutes-parse = { $time } — недопустимое количество минут.\n{ $help }
 cmd-roleban-severity-parse = ${ severity } не является валидной тяжестью\n{ $help }.
@@ -49,4 +49,4 @@ cmd-roleban-inf = навсегда
 cmd-roleban-until = до { $expires }
 # Department bans
 cmd-departmentban-desc = Запрещает пользователю играть на ролях, входящих в отдел
-cmd-departmentban-help = Использование: departmentban <name or user ID> <department> <reason> [продолжительность в минутах, не указывать или 0 для навсегда]
+cmd-departmentban-help = Использование: departmentban <имя или ID пользователя> <отдел> <причина> [продолжительность в минутах, не указывать или 0 для навсегда]

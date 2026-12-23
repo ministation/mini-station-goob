@@ -111,6 +111,7 @@
 
 - type: latheRecipe
   id: SheetPlasteel1
+  applyMaterialDiscount: false
   result: SheetPlasteel1
   completetime: 0
   materials:
@@ -239,7 +240,7 @@
   result: MaterialSheetMeat1
   completetime: 6.4
   materials:
-    Meaterial: 200
+    Meaterial: 520
 
 - type: latheRecipe
   id: SheetPaper
@@ -253,7 +254,7 @@
   result: MaterialCloth1
   completetime: 1
   materials:
-    Cotton: 200 #my pyrocloth keeps catching on fire whenever I make it!
+    Cotton: 500 #my pyrocloth keeps catching on fire whenever I make it!
 
 - type: latheRecipe
   id: MaterialDurathread
@@ -261,5 +262,5 @@
   applyMaterialDiscount: false
   completetime: 0
   materials:
-    Cloth: 100
+    Cloth: 300
     Plastic: 100

@@ -32,6 +32,7 @@
 
 - type: latheRecipe
   id: Dropper
+  applyMaterialDiscount: false
   result: Dropper
   completetime: 2
   materials:
@@ -94,6 +95,7 @@
 
 - type: latheRecipe
   id: ChemistryEmptyVial
+  applyMaterialDiscount: false
   result: ChemistryEmptyVial
   completetime: 2
   materials:
@@ -102,6 +104,7 @@
 
 - type: latheRecipe
   id: ChemistryEmptyVialSmall
+  applyMaterialDiscount: false
   result: ChemistryEmptyVialSmall
   completetime: 2
   materials:

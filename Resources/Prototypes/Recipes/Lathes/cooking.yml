@@ -31,6 +31,7 @@
 - type: latheRecipe
   parent: DrinkMug
   id: DrinkMugMetal
+  applyMaterialDiscount: false
   result: DrinkMugMetal
   materials:
     Steel: 100

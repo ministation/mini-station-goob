@@ -2,6 +2,7 @@
 
 - type: latheRecipe
   id: ConveyorBeltAssembly
+  applyMaterialDiscount: false
   result: ConveyorBeltAssembly
   completetime: 4
   materials:

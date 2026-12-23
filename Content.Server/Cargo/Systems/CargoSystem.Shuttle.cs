@@ -181,7 +181,7 @@ public sealed partial class CargoSystem
                     continue;
                 }
 
-                if (_blacklistQuery.HasComponent(ent))
+                if (!CanSellOnPallet(ent))
                     continue;
 
                 var price = _pricing.GetPrice(ent);
@@ -192,6 +192,9 @@ public sealed partial class CargoSystem
             }
         }
     }
+
+    internal bool CanSellOnPallet(EntityUid uid) =>
+        !_blacklistQuery.HasComponent(uid) && !HasComp<CounterfeitComponent>(uid);
 
     private bool CanSell(EntityUid uid, TransformComponent xform)
     {

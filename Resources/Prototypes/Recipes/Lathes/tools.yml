@@ -4,6 +4,7 @@
 - type: latheRecipe
   abstract: true
   id: BaseToolRecipe
+  applyMaterialDiscount: false
   categories:
   - Tools
   completetime: 2

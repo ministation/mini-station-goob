@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Goobstation.Common.Silo;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Stacks;
@@ -391,6 +392,9 @@ public abstract class SharedMaterialStorageSystem : EntitySystem
             return false;
 
         if (!Resolve(toInsert, ref material, ref composition, false))
+            return false;
+        // Counterfeit cash is paper: it must never be converted into Credit material and real cash.
+        if (HasComp<CounterfeitComponent>(toInsert))
             return false;
         // CorvaxGoob-changes-start:
         if (storage.Blacklist != null && !_whitelistSystem.IsWhitelistFail(storage.Blacklist, toInsert))

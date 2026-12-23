@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Damage.Systems; // CorvaxGoob-DiceOfFate
 using Content.Shared.DoAfter;
 using Content.Shared.Popups;
@@ -39,6 +40,7 @@ namespace Content.Goobstation.Shared.SlotMachine
             base.Initialize();
 
             SubscribeLocalEvent<SlotMachineComponent, ActivateInWorldEvent>(OnInteractHandEvent);
+            SubscribeLocalEvent<SlotMachineComponent, ItemSlotInsertAttemptEvent>(OnInsertAttempt);
             SubscribeLocalEvent<SlotMachineComponent, SlotMachineDoAfterEvent>(OnSlotMachineDoAfter);
             SubscribeLocalEvent<SlotMachineComponent, SlotMachineEmagDoAfterEvent>(OnSlotMachineEmagDoAfter);
             // SubscribeLocalEvent<SlotMachineComponent, GotEmaggedEvent>(OnEmagged); // CorvaxGoob-Reverts
@@ -116,8 +118,19 @@ namespace Content.Goobstation.Shared.SlotMachine
             else
             {
                 if (!_itemSlots.TryGetSlot(ent.Owner, "money", out var slot)
-                    || slot.Item is not { } item
-                    || _stackSystem.GetCount(item) < ent.Comp.SpinCost)
+                    || slot.Item is not { } item)
+                {
+                    _popupSystem.PopupPredicted(Loc.GetString("slotmachine-no-money"), ent.Owner, args.User); // No Money
+                    return;
+                }
+
+                if (HasComp<CounterfeitComponent>(item))
+                {
+                    _popupSystem.PopupPredicted(Loc.GetString("counterfeit-cash-rejected"), ent.Owner, args.User);
+                    return;
+                }
+
+                if (_stackSystem.GetCount(item) < ent.Comp.SpinCost)
                 {
                     _popupSystem.PopupPredicted(Loc.GetString("slotmachine-no-money"), ent.Owner, args.User); // No Money
                     return;
@@ -177,6 +190,16 @@ namespace Content.Goobstation.Shared.SlotMachine
             if (ent.Comp.DeleteOnWin && prize.PrizeTable != null && _net.IsServer)
                 QueueDel(ent.Owner);
             // CorvaxGoob-DiceOfFate-end
+        }
+
+        private void OnInsertAttempt(Entity<SlotMachineComponent> ent, ref ItemSlotInsertAttemptEvent args)
+        {
+            if (args.Slot.ID != "money" || !HasComp<CounterfeitComponent>(args.Item))
+                return;
+
+            args.Cancelled = true;
+            if (args.User is { } user)
+                _popupSystem.PopupPredicted(Loc.GetString("counterfeit-cash-rejected"), ent.Owner, user);
         }
     }
 }

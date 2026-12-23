@@ -262,7 +262,7 @@
       Uranium: 37
       BSCrystal: 50
   - type: StaticPrice #Goobstation - Recycle update
-    price: 1850
+    price: 800
   - type: HideContrabandContent #Goobstation Contraband detector
 
 - type: entity

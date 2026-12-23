@@ -70,6 +70,7 @@
 - type: latheRecipe
   parent: BaseLightRecipe
   id: FlashlightLantern
+  applyMaterialDiscount: false
   result: EmptyFlashlightLantern
   materials:
     Steel: 100
@@ -101,6 +102,7 @@
 
 - type: latheRecipe
   id: SynthesizerInstrument
+  applyMaterialDiscount: false
   result: SynthesizerInstrument
   completetime: 4
   materials:
@@ -148,6 +150,7 @@
 
 - type: latheRecipe
   id: ClothingShoesBootsMagSci
+  applyMaterialDiscount: false
   result: ClothingShoesBootsMagSci
   completetime: 10
   materials:
@@ -156,6 +159,7 @@
 
 - type: latheRecipe
   id: ClothingShoesBootsMoon
+  applyMaterialDiscount: false
   result: ClothingShoesBootsMoon
   completetime: 2
   materials:
@@ -198,6 +202,7 @@
 
 - type: latheRecipe
   id: ClothingHeadHatWelding
+  applyMaterialDiscount: false
   result: ClothingHeadHatWelding
   completetime: 2
   materials:
@@ -206,6 +211,7 @@
 
 - type: latheRecipe
   id: ClothingHeadHatCone
+  applyMaterialDiscount: false
   result: ClothingHeadHatCone
   completetime: 3
   materials:
@@ -213,6 +219,7 @@
 
 - type: latheRecipe
   id: ClothingOuterVestTank
+  applyMaterialDiscount: false
   result: ClothingOuterVestTank
   completetime: 2
   materials:
@@ -228,6 +235,7 @@
 
 - type: latheRecipe
   id: BoxFolderClipboardEmpty
+  applyMaterialDiscount: false
   result: BoxFolderClipboardEmpty
   completetime: 2
   materials:
@@ -236,6 +244,7 @@
 
 - type: latheRecipe
   id: BoxFolderPlasticClipboardEmpty
+  applyMaterialDiscount: false
   result: BoxFolderPlasticClipboardEmpty
   completetime: 2
   materials:
@@ -244,6 +253,7 @@
 
 - type: latheRecipe
   id: TowelColorWhite
+  applyMaterialDiscount: false
   result: TowelColorWhite
   completetime: 2
   materials:

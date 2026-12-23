@@ -43,6 +43,7 @@
 
 - type: latheRecipe
   id: ChemicalPayload
+  applyMaterialDiscount: false
   result: ChemicalPayload
   categories:
   - Weapons
@@ -78,6 +79,7 @@
 
 - type: latheRecipe
   id: Signaller
+  applyMaterialDiscount: false
   result: RemoteSignaller
   categories:
   - Parts
@@ -90,6 +92,7 @@
 - type: latheRecipe
   parent: BasePartRecipe
   id: VoiceSensor
+  applyMaterialDiscount: false
   result: voicesensor
   materials:
     Steel: 100
@@ -206,6 +209,7 @@
 
 - type: latheRecipe
   id: ClothingMaskWeldingGas
+  applyMaterialDiscount: false
   result: ClothingMaskWeldingGas
   completetime: 3
   materials:
@@ -287,6 +291,7 @@
 
 - type: latheRecipe
   id: EmptyDetonator
+  applyMaterialDiscount: false
   result: EmptyDetonator
   categories:
   - Weapons
