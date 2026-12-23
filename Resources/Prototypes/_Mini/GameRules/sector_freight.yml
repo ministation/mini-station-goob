@@ -16,4 +16,6 @@
     reoccurrenceDelay: 360
     maxOccurrences: 1
     occursDuringRoundEnd: false
+  - type: GameRule
+    chaosScore: 0
   - type: SectorFreightRule
