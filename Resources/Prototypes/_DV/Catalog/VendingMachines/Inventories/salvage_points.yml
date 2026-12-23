@@ -48,8 +48,6 @@
     cost: 650
   - id: ClothingMaskWeldingGas
     cost: 750
-  - id: SpaceCash5000
-    cost: 750
   - id: MiningDrill
     cost: 800
   - id: OreBagMagnetic
@@ -100,7 +98,7 @@
     cost: 2250
     #TODO: super resonator for 2500
   - id: ClothingOuterHardsuitLuxury
-    cost: 3000 #still costs more than just buying it with spesos you got from vendor but whatever
+    cost: 3000
   - id: MedkitCombatFilled
     cost: 3000
   - id: ShelterCapsuleLuxury
