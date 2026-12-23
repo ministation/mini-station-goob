@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared.Light.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 
@@ -32,8 +33,11 @@ public sealed class LightCollideSystem : EntitySystem
         if (TerminatingOrDeleted(ent.Owner))
             return;
 
+        if (!TryComp<FixturesComponent>(ent.Owner, out var fixtures) || fixtures.FixtureCount == 0)
+            return;
+
         // Regenerate contacts for everything we were colliding with.
-        var contacts = _physics.GetContacts(ent.Owner);
+        var contacts = _physics.GetContacts((ent.Owner, fixtures));
 
         while (contacts.MoveNext(out var contact))
         {
