@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Administration;
+using Content.Server._Mini.Administration;
 using Content.Shared.Administration;
 using Content.Shared.EntityList;
 using Robust.Shared.Console;
@@ -12,6 +13,7 @@ namespace Content.Server.EntityList
     public sealed class SpawnEntityListCommand : LocalizedEntityCommands
     {
         [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+        [Dependency] private readonly AdminMoneyGuardSystem _moneyGuard = default!;
 
         public override string Command => "spawnentitylist";
 
@@ -44,11 +46,25 @@ namespace Content.Server.EntityList
             }
 
             var i = 0;
+            var skipped = 0;
+            var blockMoney = _moneyGuard.IsActiveAdmin(player);
 
             foreach (var entity in prototype.GetEntities(_prototypeManager))
             {
+                if (blockMoney && _moneyGuard.IsMoneyPrototype(entity.ID))
+                {
+                    skipped++;
+                    continue;
+                }
+
                 EntityManager.SpawnEntity(entity.ID, EntityManager.GetComponent<TransformComponent>(attached).Coordinates);
                 i++;
+            }
+
+            if (skipped > 0)
+            {
+                shell.WriteError(Loc.GetString("admin-money-guard-spawnentitylist", ("count", skipped)));
+                _moneyGuard.LogBlockedCommand(player, "spawnentitylist", prototype.ID);
             }
 
             shell.WriteLine(Loc.GetString($"cmd-spawnentitylist-success", ("count", i)));

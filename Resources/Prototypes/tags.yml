@@ -1447,6 +1447,11 @@
 - type: Tag
   id: Syndicate # FTLDestination whitelist in nukieplanet.yml. Tag exists on ComputerShuttleSyndie and infiltrator.yml
 
+## SyntheticOrgan: bio-synthetic organs, excluded from BountyLung/BountyOrgans
+
+- type: Tag
+  id: SyntheticOrgan # Bio-synthetic organs; excluded from BountyLung/BountyOrgans
+
 - type: Tag
   id: Syringe # Storage whitelist: ClothingBeltPlant, ChemBag, SmartFridge. CargoBounty: BountySyringe
 

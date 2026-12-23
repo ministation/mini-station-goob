@@ -60,6 +60,12 @@ namespace Content.Server.Cargo.Systems
 
         private void OnInteractUsingCash(EntityUid uid, CargoOrderConsoleComponent component, ref InteractUsingEvent args)
         {
+            if (HasComp<CounterfeitComponent>(args.Used))
+            {
+                ConsolePopup(args.User, Loc.GetString("counterfeit-cash-rejected"));
+                return;
+            }
+
             var price = _pricing.GetPrice(args.Used);
 
             if (price == 0)

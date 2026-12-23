@@ -19,6 +19,7 @@ public enum PayrollAction : byte
     SetRate,
     SetShiftRate,
     Dismiss,
+    DepositTelecrystals,
 }
 
 [Serializable, NetSerializable]

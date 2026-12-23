@@ -100,6 +100,9 @@ public sealed class AntagTokenAddCommand : IConsoleCommand
         if (!DailyRewardCommandHelpers.TryResolveSession(shell, args, _playerManager, out var session, out var consumedArgs))
             return;
 
+        if (DailyRewardCommandHelpers.RejectSelfTarget(shell, session))
+            return;
+
         if (!int.TryParse(args[consumedArgs], out var amount) || amount <= 0)
         {
             shell.WriteError("Amount must be a positive integer.");
@@ -138,6 +141,9 @@ public sealed class AntagTokenSetBalanceCommand : IConsoleCommand
         }
 
         if (!DailyRewardCommandHelpers.TryResolveSession(shell, args, _playerManager, out var session, out var consumedArgs))
+            return;
+
+        if (DailyRewardCommandHelpers.RejectSelfTarget(shell, session))
             return;
 
         if (!int.TryParse(args[consumedArgs], out var amount) || amount < 0)
@@ -281,6 +287,9 @@ public sealed class AntagTokenSetSponsorCommand : IConsoleCommand
         if (!DailyRewardCommandHelpers.TryResolveSession(shell, args, _playerManager, out var session, out var consumedArgs))
             return;
 
+        if (DailyRewardCommandHelpers.RejectSelfTarget(shell, session))
+            return;
+
         int? sponsorLevel = null;
         var value = args[consumedArgs];
         if (!value.Equals("clear", StringComparison.OrdinalIgnoreCase))
@@ -321,6 +330,9 @@ public sealed class AntagTokenSetMonthlyEarnedCommand : IConsoleCommand
         }
 
         if (!DailyRewardCommandHelpers.TryResolveSession(shell, args, _playerManager, out var session, out var consumedArgs))
+            return;
+
+        if (DailyRewardCommandHelpers.RejectSelfTarget(shell, session))
             return;
 
         if (!int.TryParse(args[consumedArgs], out var earned) || earned < 0)

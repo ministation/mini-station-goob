@@ -3,6 +3,7 @@
 using Content.Server.Administration.UI;
 using Content.Server.Clothing.Systems;
 using Content.Server.EUI;
+using Content.Server._Mini.Administration;
 using Content.Shared.Administration;
 using Content.Shared.Inventory;
 using Robust.Shared.Console;
@@ -14,6 +15,7 @@ namespace Content.Server.Administration.Commands
     {
         [Dependency] private readonly EuiManager _euiManager = default!;
         [Dependency] private readonly OutfitSystem _outfitSystem = default!;
+        [Dependency] private readonly AdminMoneyGuardSystem _moneyGuard = default!;
 
         public override string Command => "setoutfit";
         public override string Description => Loc.GetString("cmd-setoutfit-desc", ("requiredComponent", nameof(InventoryComponent)));
@@ -70,6 +72,15 @@ namespace Content.Server.Administration.Commands
                     shell.WriteLine(Loc.GetString("shell-argument-must-be-boolean"));
                     return;
                 }
+            }
+
+            if (shell.Player is { } admin &&
+                _moneyGuard.IsActiveAdmin(admin) &&
+                _moneyGuard.StartingGearHasMoney(args[1]))
+            {
+                shell.WriteError(Loc.GetString("admin-money-guard-setoutfit"));
+                _moneyGuard.LogBlockedCommand(admin, "setoutfit", args[1]);
+                return;
             }
 
             if (!_outfitSystem.SetOutfit(target.Value, args[1], doSpecial: doSpecial)) // Goobstation dospecial

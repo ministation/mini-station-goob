@@ -60,6 +60,8 @@
   name: exosuit upgrade kit
   description: This kit allows you to assemble an exosuit Ripley MK-II.
   components:
+    - type: StaticPrice
+      price: 60
     - type: Item
       storedRotation: 0
     - type: Sprite

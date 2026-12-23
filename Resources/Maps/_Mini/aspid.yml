@@ -9,7 +9,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 13:46:49
-  entityCount: 11202
+  entityCount: 11201
 maps:
 - 1
 grids:
@@ -75406,15 +75406,6 @@ entities:
       pos: -11.55456,-17.46911
     - type: Physics
       canCollide: False
-
-# tgstation: терминал арсенала ГСБ
-- proto: MiniHosArsenalTerminal
-  entities:
-  - uid: 11192
-    components:
-    - type: Transform
-      parent: 2
-      pos: -22.5,-20.5
 
 - proto: ComputerShipyardSyndicate
   entities:

@@ -105,7 +105,7 @@
     tags:
     - HolofanProjector
   - type: StaticPrice
-    price: 80
+    price: 55
   - type: PhysicalComposition #Goobstation - Recycle update
     materialComposition:
       Steel: 75

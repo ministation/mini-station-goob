@@ -4,6 +4,7 @@
 - type: latheRecipe
   abstract: true
   id: BaseShieldRecipe
+  applyMaterialDiscount: false
   categories:
   - Tools
   completetime: 4
@@ -21,6 +22,7 @@
 - type: latheRecipe
   abstract: true
   id: BaseWeaponRecipe
+  applyMaterialDiscount: false
   categories:
   - Weapons
 

@@ -88,7 +88,7 @@
       entity_storage: !type:Container
       paper_label: !type:ContainerSlot
   - type: StaticPrice
-    price: 50
+    price: 25
   - type: Damageable #Goobstation - Damageable body bag
     damageContainer: StructuralInorganic
     damageModifierSet: Web

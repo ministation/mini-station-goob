@@ -66,6 +66,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     private readonly SpinBox _creditsInput;
     private readonly Button _withdrawCredits;
     private readonly Button _depositCredits;
+    private readonly Button _depositTelecrystals;
     private readonly SpinBox _telecrystalInput;
     private readonly Button _withdrawTelecrystals;
     private readonly SpinBox _topUpTelecrystalInput;
@@ -382,6 +383,32 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _telecrystalActions.AddChild(_withdrawTelecrystals);
         _taipanActions.AddChild(_telecrystalActions);
 
+        var depositTcRow = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
+            SeparationOverride = 8,
+            VerticalAlignment = VAlignment.Center,
+        };
+        depositTcRow.AddChild(new Label
+        {
+            Text = Loc.GetString("payroll-deposit-telecrystals"),
+            StyleClasses = { "LabelBig" },
+            HorizontalExpand = true,
+            VerticalAlignment = VAlignment.Center,
+        });
+        _depositTelecrystals = new Button
+        {
+            Name = "DepositTelecrystalsButton",
+            Text = Loc.GetString("payroll-deposit-tc"),
+            StyleClasses = { "ButtonBig" },
+            MinSize = new Vector2(140, 32),
+            VerticalAlignment = VAlignment.Center,
+        };
+        _depositTelecrystals.OnPressed += _ => OnDepositTelecrystals();
+        depositTcRow.AddChild(_depositTelecrystals);
+        _taipanActions.AddChild(depositTcRow);
+
         var topUpRow = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
@@ -533,6 +560,14 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         _system.RequestAction(Pda, PayrollAction.DepositCredits);
     }
 
+    private void OnDepositTelecrystals()
+    {
+        if (!_hasData || !_isTaipan)
+            return;
+
+        _system.RequestAction(Pda, PayrollAction.DepositTelecrystals);
+    }
+
     private void OnTopUpTelecrystals()
     {
         if (!_hasData || !_isTaipan)
@@ -591,6 +626,8 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         var canWithdrawTc = _hasData && _isTaipan && _tcRemaining > 0;
         _withdrawTelecrystals.Disabled = !canWithdrawTc;
         SetInputEnabled(_telecrystalInput, canWithdrawTc);
+
+        _depositTelecrystals.Disabled = !(_hasData && _isTaipan);
 
         var canTopUpTc = _hasData && _isTaipan;
         _topUpTelecrystals.Disabled = !canTopUpTc;

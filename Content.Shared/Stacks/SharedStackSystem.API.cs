@@ -1,4 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared.Hands.Components;
+using Content.Shared.Cargo.Components;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 
@@ -31,6 +36,10 @@ public abstract partial class SharedStackSystem
             return false;
 
         if (recipient.Comp.StackTypeId != donor.Comp.StackTypeId)
+            return false;
+
+        // Counterfeit cash must never merge into real cash or vice versa.
+        if (HasComp<CounterfeitComponent>(donor.Owner) != HasComp<CounterfeitComponent>(recipient.Owner))
             return false;
 
         // The most we can transfer

@@ -1,4 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Goob Station Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared.Chat;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Coordinates;
 using Content.Shared.DoAfter;
@@ -32,7 +37,18 @@ public sealed partial class CoinFlipperMachineSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<CoinFliperComponent, ActivateInWorldEvent>(OnInteractHandEvent);
+        SubscribeLocalEvent<CoinFliperComponent, ItemSlotInsertAttemptEvent>(OnInsertAttempt);
         SubscribeLocalEvent<CoinFliperComponent, CoinFlipperDoAfterEvent>(OnSlotMachineDoAfter);
+    }
+
+    private void OnInsertAttempt(Entity<CoinFliperComponent> ent, ref ItemSlotInsertAttemptEvent args)
+    {
+        if (args.Slot.ID != "money" || !HasComp<CounterfeitComponent>(args.Item))
+            return;
+
+        args.Cancelled = true;
+        if (args.User is { } user)
+            _popupSystem.PopupPredicted(Loc.GetString("counterfeit-cash-rejected"), ent.Owner, user);
     }
 
     private void OnInteractHandEvent(Entity<CoinFliperComponent> ent, ref ActivateInWorldEvent args)
@@ -44,6 +60,12 @@ public sealed partial class CoinFlipperMachineSystem : EntitySystem
             || slot.Item is not { } item)
         {
             _popupSystem.PopupPredicted(Loc.GetString("slotmachine-no-money"), ent.Owner, args.User); // No Money
+            return;
+        }
+
+        if (HasComp<CounterfeitComponent>(item))
+        {
+            _popupSystem.PopupPredicted(Loc.GetString("counterfeit-cash-rejected"), ent.Owner, args.User);
             return;
         }
 

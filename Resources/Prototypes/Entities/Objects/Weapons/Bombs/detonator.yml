@@ -46,7 +46,7 @@
           Primed: { state: primed }
           Unprimed: { state: complete }
   - type: StaticPrice
-    price: 25
+    price: 10
 
 - type: entity
   parent: EmptyDetonator

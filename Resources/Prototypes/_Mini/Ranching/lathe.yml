@@ -11,6 +11,7 @@
 
 - type: latheRecipe
   id: RanchScanner
+  applyMaterialDiscount: false
   result: RanchScanner
   completetime: 4
   materials:

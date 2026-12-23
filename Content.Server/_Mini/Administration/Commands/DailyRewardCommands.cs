@@ -82,6 +82,9 @@ public sealed class DailyRewardSetStreakCommand : IConsoleCommand
             if (DailyRewardCommandHelpers.TryResolveOnlineSession(new[] { args[0] }, _playerManager, shell,
                     out var session, out _))
             {
+                if (DailyRewardCommandHelpers.RejectSelfTarget(shell, session))
+                    return;
+
                 if (!system.SetStreak(session.UserId, streak))
                     shell.WriteError("Failed to update streak.");
                 else
@@ -103,6 +106,12 @@ public sealed class DailyRewardSetStreakCommand : IConsoleCommand
                 return;
             }
 
+            if (shell.Player is { } self && self.UserId == record.UserId)
+            {
+                shell.WriteError(Loc.GetString("admin-money-guard-self-target"));
+                return;
+            }
+
             if (!await system.SetStreakForPlayerAsync(record.UserId, streak))
             {
                 shell.WriteError("Failed to update streak.");
@@ -119,10 +128,7 @@ public sealed class DailyRewardSetStreakCommand : IConsoleCommand
             return;
         }
 
-        if (!system.SetStreak(shell.Player.UserId, streak))
-            shell.WriteError("Failed to update streak.");
-        else
-            shell.WriteLine($"Set streak for {shell.Player.Name} to {streak}.");
+        shell.WriteError(Loc.GetString("admin-money-guard-self-target"));
     }
 }
 
@@ -145,6 +151,9 @@ public sealed class DailyRewardSetLastClaimCommand : IConsoleCommand
         }
 
         if (!DailyRewardCommandHelpers.TryResolveSession(shell, args, _playerManager, out var session, out var consumedArgs))
+            return;
+
+        if (DailyRewardCommandHelpers.RejectSelfTarget(shell, session))
             return;
 
         DateTime? lastClaim;
@@ -197,6 +206,9 @@ public sealed class DailyRewardSetTimeCommand : IConsoleCommand
         if (!DailyRewardCommandHelpers.TryResolveSession(shell, args, _playerManager, out var session, out var consumedArgs))
             return;
 
+        if (DailyRewardCommandHelpers.RejectSelfTarget(shell, session))
+            return;
+
         if (!double.TryParse(args[consumedArgs], out var minutes) || minutes < 0)
         {
             shell.WriteError("Minutes must be a non-negative number.");
@@ -233,6 +245,9 @@ public sealed class DailyRewardReadyCommand : IConsoleCommand
         }
 
         if (!DailyRewardCommandHelpers.TryResolveSession(shell, args, _playerManager, out var session))
+            return;
+
+        if (DailyRewardCommandHelpers.RejectSelfTarget(shell, session))
             return;
 
         var system = _entities.System<DailyRewardSystem>();
@@ -418,6 +433,15 @@ internal static class DailyRewardCommandHelpers
         }
 
         return false;
+    }
+
+    public static bool RejectSelfTarget(IConsoleShell shell, ICommonSession target)
+    {
+        if (shell.Player is not { } self || self.UserId != target.UserId)
+            return false;
+
+        shell.WriteError(Loc.GetString("admin-money-guard-self-target"));
+        return true;
     }
 
     internal static string NormalizeTarget(string rawTarget)

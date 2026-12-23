@@ -16,7 +16,7 @@
       - DroneUsable # Goobstation
       - FirelockElectronics
     - type: StaticPrice
-      price: 61
+      price: 15
     - type: PhysicalComposition
       materialComposition:
         Glass: 0

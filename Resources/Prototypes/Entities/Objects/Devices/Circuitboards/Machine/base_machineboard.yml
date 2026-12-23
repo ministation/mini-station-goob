@@ -17,7 +17,7 @@
       tags:
         - DroneUsable # Goobstation
     - type: StaticPrice
-      price: 100
+      price: 40
     - type: PhysicalComposition #Goobstation - Recycle update
       materialComposition:
         Glass: 125
@@ -25,4 +25,3 @@
       chemicalComposition:
         Silicon: 20
     - type: Circuitboard
-

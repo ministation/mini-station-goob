@@ -6,7 +6,7 @@
   parent: BaseToolRecipe
   id: BaseSurgicalRecipe
   materials:
-    Steel: 200
+    Steel: 400
 
 # Recipes
 
@@ -71,7 +71,7 @@
   result: Gauze1
   completetime: 1
   materials:
-    Cloth: 100 # lathe more efficient than handcrafting
+    Cloth: 200 # lathe more efficient than handcrafting
 
 - type: latheRecipe
   id: HandheldHealthAnalyzer
@@ -194,6 +194,7 @@
 
 - type: latheRecipe
   id: RollerBedSpawnFolded
+  applyMaterialDiscount: false
   result: RollerBedSpawnFolded
   completetime: 1
   materials:

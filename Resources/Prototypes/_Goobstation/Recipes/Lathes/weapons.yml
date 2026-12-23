@@ -2,6 +2,7 @@
 
 - type: latheRecipe
   id: WeaponPlasmaCutter
+  applyMaterialDiscount: false
   result: WeaponPlasmaCutterEmpty
   completetime: 3
   materials:

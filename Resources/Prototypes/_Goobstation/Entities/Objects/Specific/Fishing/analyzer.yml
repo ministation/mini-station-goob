@@ -21,4 +21,4 @@
       enum.FishAnalyzerUiKey.Key:
         type: FishAnalyzerBoundUserInterface
   - type: StaticPrice
-    price: 300
+    price: 80

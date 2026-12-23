@@ -5,7 +5,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 13:57:51
-  entityCount: 60104
+  entityCount: 60103
 maps:
 - 1
 grids:
@@ -56841,13 +56841,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 22.2964,-6.963731
-- proto: BriefcaseSyndieLobbyingBundleFilled
-  entities:
-  - uid: 2765
-    components:
-    - type: Transform
-      parent: 2
-      pos: 18.553005,-86.346565
 - proto: BrigmedicPDA
   entities:
   - uid: 2767

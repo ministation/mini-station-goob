@@ -32,9 +32,6 @@
       weight: 0.5
     - id: ClothingBackpackDuffelSyndicateDecoyKitFilled
       weight: 0.75
-    - id: BriefcaseSyndieLobbyingBundleFilled
-      amount: !type:RangeNumberSelector
-        range: 1, 2
     - id: ChameleonProjector
     - id: CameraBug
     - id: SyndicateJawsOfLife

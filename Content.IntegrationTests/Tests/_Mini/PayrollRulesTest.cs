@@ -108,12 +108,14 @@ public sealed class PayrollRulesTest
             // Station roles use only the credit bank.
             Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.WithdrawCredits), Is.True);
             Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.DepositCredits), Is.True);
+            Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.DepositTelecrystals), Is.False);
             Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.WithdrawTelecrystals), Is.False);
             Assert.That(PayrollExchange.IsBankActionAllowed(false, PayrollAction.BankExchangeTelecrystals), Is.False);
 
             // Taipan roles use only the telecrystal bank.
             Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.WithdrawCredits), Is.False);
             Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.DepositCredits), Is.False);
+            Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.DepositTelecrystals), Is.True);
             Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.WithdrawTelecrystals), Is.True);
             Assert.That(PayrollExchange.IsBankActionAllowed(true, PayrollAction.BankExchangeTelecrystals), Is.True);
 

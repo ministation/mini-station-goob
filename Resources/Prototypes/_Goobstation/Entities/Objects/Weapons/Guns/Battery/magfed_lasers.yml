@@ -132,6 +132,8 @@
   id: WeaponLaserCellRevolver
   description: Originally designed as a sidearm for NanoTrasen security teams, the Taro is an obscure break action laser revolver platform. It was quickly scrapped due to an annoying firerate cap included to prevent overheating. Takes revolver power cells.
   components:
+  - type: StaticPrice
+    price: 250
   - type: Item
     size: Small
     shape:

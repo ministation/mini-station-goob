@@ -38,7 +38,7 @@ ent-ClothingUniformDancer = платье танцовщицы
     .desc = Платье для ярких выступлений.
 
 ent-ClothingOuterMusicianJacket = кожанка музыканта
-    .desc = Rock you like a hurricane!
+    .desc = Прокачу тебя, как ураган!
 
 ent-ClothingUniformNun = платье монашки
     .desc = Скромное готическое чёрное платье.

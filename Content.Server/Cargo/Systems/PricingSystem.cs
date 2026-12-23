@@ -3,6 +3,7 @@
 using Content.Server.Administration;
 using Content.Server.Body.Systems;
 using Content.Server.Cargo.Components;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Administration;
 using Content.Shared.Body.Components;
@@ -189,6 +190,9 @@ public sealed class PricingSystem : EntitySystem
     /// </summary>
     public double GetEstimatedPrice(EntityPrototype prototype)
     {
+        if (prototype.HasComp<CounterfeitComponent>(Factory))
+            return 0;
+
         var ev = new EstimatedPriceCalculationEvent(prototype);
 
         RaiseLocalEvent(ref ev);
@@ -224,6 +228,9 @@ public sealed class PricingSystem : EntitySystem
     /// </remarks>
     public double GetPrice(EntityUid uid, bool includeContents = true)
     {
+        if (HasComp<CounterfeitComponent>(uid))
+            return 0;
+
         var ev = new PriceCalculationEvent();
         RaiseLocalEvent(uid, ref ev);
 

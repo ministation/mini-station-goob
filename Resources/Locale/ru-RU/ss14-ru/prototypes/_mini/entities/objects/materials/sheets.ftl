@@ -3,3 +3,4 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 ent-InkPrinter = чернила
+    .desc = Лист материала, широко используемого на станции для различных целей.

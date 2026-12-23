@@ -1,6 +1,7 @@
 - type: latheRecipe
   abstract: true
   id: BaseBorgModuleRecipe
+  applyMaterialDiscount: false
   categories:
     - Modules
   completetime: 3

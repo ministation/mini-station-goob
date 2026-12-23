@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/21/2026 03:57:50
-  entityCount: 7831
+  entityCount: 7830
 maps:
 - 1
 grids:
@@ -54508,15 +54508,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 26.221886,14.567988
-
-# tgstation: терминал арсенала ГСБ
-- proto: MiniHosArsenalTerminal
-  entities:
-  - uid: 7839
-    components:
-    - type: Transform
-      parent: 2
-      pos: 27.5,-12.5
 
 - proto: ComputerShipyardSyndicate
   entities:

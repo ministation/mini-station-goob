@@ -6,6 +6,11 @@
   id: SpaceCashCounterfeit
   name: suspicious spesos
   description: This looks like painted-on paper.
+  components:
+  - type: Counterfeit
+  - type: CargoSellBlacklist
+  - type: Stack
+    stackType: CounterfeitCredit
 
 - type: entity
   parent: SpaceCashCounterfeit
@@ -42,3 +47,9 @@
     state: cash_100000
   - type: Stack
     count: 100000
+
+- type: stack
+  id: CounterfeitCredit
+  name: stack-counterfeit-credit
+  icon: { sprite: /Textures/Objects/Economy/cash.rsi, state: cash }
+  spawn: SpaceCashCounterfeit
