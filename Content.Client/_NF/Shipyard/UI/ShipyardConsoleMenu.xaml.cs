@@ -50,6 +50,8 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
         var ownedIds = state.Owned.Select(o => o.Vessel).ToHashSet();
         var noFreeSlots = state.SlotsUsed >= state.SlotLimit;
+        var expeditionConsole = state.Vessels.Any(id =>
+            _proto.TryIndex(id, out var offered) && offered.Group == VesselGroup.Expedition);
         if (state.Vessels.Count == 0)
         {
             Vessels.AddChild(new Label
@@ -88,7 +90,9 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             if (!_proto.TryIndex(owned.Vessel, out var vessel))
                 continue;
 
-            var row = new OwnedVesselRow(vessel, owned, state.AccessGranted, state.Balance, state.Telecrystals);
+            var recallBlocked = vessel.Group == VesselGroup.Expedition && !expeditionConsole;
+            var row = new OwnedVesselRow(vessel, owned, state.AccessGranted, state.Balance, state.Telecrystals,
+                recallBlocked);
             row.OnRecall += () => OnPurchase?.Invoke(owned.Vessel, true);
             row.OnSell += () => OnSell?.Invoke(owned.Vessel, owned.Slot, owned.SellPrice);
             row.OnRepair += () => OnRepair?.Invoke(owned.Vessel, owned.Slot, owned.RepairCost);

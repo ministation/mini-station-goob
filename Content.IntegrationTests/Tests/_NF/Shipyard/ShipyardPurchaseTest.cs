@@ -1018,7 +1018,7 @@ public sealed class ShipyardPurchaseTest
     }
 
     [Test]
-    public async Task OwnedVesselCanBeRecalledAtAnyShipyardConsole()
+    public async Task ExpeditionVesselCanOnlyBeRecalledAtExpeditionConsole()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -1082,7 +1082,7 @@ public sealed class ShipyardPurchaseTest
                     new ShipyardConsolePurchaseMessage(vesselId, recall) { Actor = actor }, () => true, Pay);
             }
 
-            // Buy an expedition vessel through the magazine console, then recall it at the public one.
+            // Buy an expedition vessel through the lodge console; it is stored for the next round.
             Order(consoleExpedition, "TestShipyardExpeditionVessel");
             Assert.That(credits, Is.EqualTo(4000));
             var ship = mapSystem.GetAllGrids(outpostMapId).Select(g => g.Owner).Single(g => g != outpostGrid);
@@ -1090,12 +1090,19 @@ public sealed class ShipyardPurchaseTest
             entMan.DeleteEntity(ship);
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
 
+            // Other shipyards list owned vessels but cannot recall an expedition shuttle without a suitable dock.
             Order(consolePublic, "TestShipyardExpeditionVessel", recall: true);
             Assert.That(credits, Is.EqualTo(4000), "Recall must not charge credits");
-            var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != map.Grid.Owner);
+            Assert.That(mapSystem.GetAllGrids(map.MapId).Count(g => g.Owner != map.Grid.Owner), Is.Zero,
+                "An expedition vessel must not be recalled at a non-expedition console");
+
+            // The expedition lodge console is the only place that can recall it.
+            Order(consoleExpedition, "TestShipyardExpeditionVessel", recall: true);
+            Assert.That(credits, Is.EqualTo(4000), "Recall must not charge credits");
+            var restored = mapSystem.GetAllGrids(outpostMapId).Select(g => g.Owner).Single(g => g != outpostGrid);
             Assert.That(entMan.HasComponent<IFFComponent>(restored), Is.True);
             Assert.That(stationSystem.GetOwningStation(restored), Is.EqualTo(station),
-                "An owned expedition vessel remains part of the station when recalled at another console");
+                "An owned expedition vessel remains part of the station when recalled at the lodge console");
 
             var ownerDir = new ResPath($"/Shipyard/{buyer:N}");
             if (resources.UserData.Exists(ownerDir))

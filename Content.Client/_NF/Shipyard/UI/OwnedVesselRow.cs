@@ -26,7 +26,7 @@ public sealed class OwnedVesselRow : PanelContainer
     public event Action<ShipyardUpgrade, int, int>? OnUpgrade;
 
     public OwnedVesselRow(VesselPrototype vessel, ShipyardOwnedVessel owned, bool accessGranted, int balance,
-        bool telecrystals)
+        bool telecrystals, bool recallBlocked = false)
     {
         HorizontalExpand = true;
         Margin = new Thickness(0, 0, 0, 6);
@@ -103,8 +103,23 @@ public sealed class OwnedVesselRow : PanelContainer
 
         if (!owned.Deployed)
         {
-            actions.AddChild(CreateButton(Loc.GetString("shipyard-console-recall"), accessGranted, null,
-                () => OnRecall?.Invoke()));
+            if (recallBlocked)
+            {
+                var noDock = new Label
+                {
+                    Text = Loc.GetString("shipyard-console-no-dock"),
+                    Modulate = ErrorColor,
+                    HorizontalAlignment = HAlignment.Right,
+                    VerticalAlignment = VAlignment.Center,
+                };
+                noDock.ToolTip = Loc.GetString("shipyard-console-no-dock-hint");
+                actions.AddChild(noDock);
+            }
+            else
+            {
+                actions.AddChild(CreateButton(Loc.GetString("shipyard-console-recall"), accessGranted, null,
+                    () => OnRecall?.Invoke()));
+            }
         }
 
         actions.AddChild(CreateButton(

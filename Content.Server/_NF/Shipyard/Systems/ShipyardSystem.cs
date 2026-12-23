@@ -424,6 +424,12 @@ public sealed class ShipyardSystem : EntitySystem
         }
 
         var recall = args.Recall;
+        if (recall && vessel.Group == VesselGroup.Expedition && !ent.Comp.Groups.Contains(VesselGroup.Expedition))
+        {
+            Deny(ent, actor, Loc.GetString("shipyard-console-no-dock"));
+            return;
+        }
+
         if (!recall && !ent.Comp.Groups.Contains(vessel.Group))
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-not-offered"));
