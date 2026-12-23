@@ -1,9 +1,11 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Linq;
 using Content.Shared.Cargo.Components;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
-using Content.Shared.Emag.Systems;
-using Content.Shared.IdentityManagement;
 using Content.Shared.UserInterface;
 
 namespace Content.Server.Cargo.Systems;
@@ -26,66 +28,9 @@ public sealed partial class CargoSystem
 
     private void OnWithdrawFunds(Entity<CargoOrderConsoleComponent> ent, ref CargoConsoleWithdrawFundsMessage args)
     {
-        if (_station.GetOwningStation(ent) is not { } station ||
-            !TryComp<StationBankAccountComponent>(station, out var bank))
-            return;
-
-        if (args.Account == ent.Comp.Account ||
-            args.Amount <= 0 ||
-            args.Amount > GetBalanceFromAccount((station, bank), ent.Comp.Account) * ent.Comp.TransferLimit)
-            return;
-
-        if (Timing.CurTime < ent.Comp.NextAccountActionTime)
-            return;
-
-        if (!_accessReaderSystem.IsAllowed(args.Actor, ent))
-        {
-            ConsolePopup(args.Actor, Loc.GetString("cargo-console-order-not-allowed"));
-            PlayDenySound(ent, ent.Comp);
-            return;
-        }
-
-        ent.Comp.NextAccountActionTime = Timing.CurTime + ent.Comp.AccountActionDelay;
-        UpdateBankAccount((station, bank), -args.Amount,  ent.Comp.Account, dirty: false);
-        _audio.PlayPvs(ApproveSound, ent);
-
-        var tryGetIdentityShortInfoEvent = new TryGetIdentityShortInfoEvent(ent, args.Actor);
-        RaiseLocalEvent(tryGetIdentityShortInfoEvent);
-
-        var ourAccount = _protoMan.Index(ent.Comp.Account);
-        if (args.Account == null)
-        {
-            var stackPrototype = _protoMan.Index(ent.Comp.CashType);
-            _stack.SpawnAtPosition(args.Amount, stackPrototype, Transform(ent).Coordinates);
-
-            if (!_emag.CheckFlag(ent, EmagType.Interaction))
-            {
-                var msg = Loc.GetString("cargo-console-fund-withdraw-broadcast",
-                    ("name", tryGetIdentityShortInfoEvent.Title ?? Loc.GetString("cargo-console-fund-transfer-user-unknown")),
-                    ("amount", args.Amount),
-                    ("name1", Loc.GetString(ourAccount.Name)),
-                    ("code1", Loc.GetString(ourAccount.Code)));
-                _radio.SendRadioMessage(ent, msg, ourAccount.RadioChannel, ent, escapeMarkup: false);
-            }
-        }
-        else
-        {
-            var otherAccount = _protoMan.Index(args.Account.Value);
-            UpdateBankAccount((station, bank), args.Amount, args.Account.Value);
-
-            if (!_emag.CheckFlag(ent, EmagType.Interaction))
-            {
-                var msg = Loc.GetString("cargo-console-fund-transfer-broadcast",
-                    ("name", tryGetIdentityShortInfoEvent.Title ?? Loc.GetString("cargo-console-fund-transfer-user-unknown")),
-                    ("amount", args.Amount),
-                    ("name1", Loc.GetString(ourAccount.Name)),
-                    ("code1", Loc.GetString(ourAccount.Code)),
-                    ("name2", Loc.GetString(otherAccount.Name)),
-                    ("code2", Loc.GetString(otherAccount.Code)));
-                _radio.SendRadioMessage(ent, msg, ourAccount.RadioChannel, ent, escapeMarkup: false);
-                _radio.SendRadioMessage(ent, msg, otherAccount.RadioChannel, ent, escapeMarkup: false);
-            }
-        }
+        // Withdrawing and transferring funds from the station cargo account is disabled.
+        ConsolePopup(args.Actor, Loc.GetString("cargo-console-fund-withdraw-disabled"));
+        PlayDenySound(ent, ent.Comp);
     }
 
     private void OnToggleLimit(Entity<CargoOrderConsoleComponent> ent, ref CargoConsoleToggleLimitMessage args)

@@ -8,6 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                   HorizontalAlignment="Center">
     <BoxContainer Orientation="Horizontal">
         <Button Name="ReturnToBodyButton" Text="{Loc ghost-gui-return-to-body-button}" />
+        <Button Name="ReturnToRoundButton" Text="{Loc ghost-gui-return-to-round-button}" />
         <Button Name="GhostWarpButton" Text="{Loc ghost-gui-ghost-warp-button}" />
         <Button Name="GhostRolesButton" />
         <Button Name="AntagTokensButton" Text="{Loc antag-token-window-roles-title}" />

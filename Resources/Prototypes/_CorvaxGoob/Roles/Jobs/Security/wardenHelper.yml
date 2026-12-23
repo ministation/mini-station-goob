@@ -13,12 +13,14 @@
       - Abductor
   startingGear: WardenHelperGear
   icon: "JobIconWardenHelper"
-  supervisors: job-supervisors-hos
+  supervisors: job-supervisors-command
   weight: 5
   canBeAntag: false
   skills: # CorvaxGoob-Skills
   - Shooting
   access:
+  - HeadOfSecurity
+  - Command
   - Security
   - Brig
   - Armory

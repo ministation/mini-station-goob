@@ -1174,6 +1174,14 @@ entities:
     - type: Transform
       pos: 0.5,7.5
       parent: 1
+    - type: DeviceLinkSource
+      linkedPorts:
+        281:
+        - - ShuttleConsoleSender
+          - Trigger
+        273:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: DecalSpawnerDirtMonospace
   entities:
   - uid: 285

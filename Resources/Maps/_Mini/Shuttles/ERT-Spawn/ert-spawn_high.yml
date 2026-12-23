@@ -3845,6 +3845,20 @@ entities:
     - type: Transform
       parent: 1
       pos: 15.5,12.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        157:
+        - - ShuttleConsoleSender
+          - Trigger
+        205:
+        - - ShuttleConsoleSender
+          - Trigger
+        206:
+        - - ShuttleConsoleSender
+          - Trigger
+        207:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: CrateSecure
   entities:
   - uid: 453

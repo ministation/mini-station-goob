@@ -22,6 +22,10 @@ shuttle-console-nav-settings = Настройки
 shuttle-console-iff-toggle = Показ системы опознавания
 shuttle-console-dock-toggle = Показ стыковочных портов
 
+# Управление устройствами
+shuttle-console-signal-settings = Управление устройствами
+shuttle-console-signal-toggle = Активировать
+
 # MAP
 
 shuttle-console-ftl-label = Статус БСС

@@ -6,6 +6,7 @@ job-supervisors-typan-technical-supervisor = the technical operations supervisor
 job-supervisors-captain = the Captain
 job-supervisors-hop = the Head of Personnel
 job-supervisors-hos = the Head of Security
+job-supervisors-warden-helper = the warden assistant
 job-supervisors-ce = the Chief Engineer
 job-supervisors-cmo = the Chief Medical Officer
 job-supervisors-rd = the Research Director

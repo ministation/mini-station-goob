@@ -1534,6 +1534,11 @@ entities:
     - type: Transform
       pos: -1.5,16.5
       parent: 1
+    - type: DeviceLinkSource
+      linkedPorts:
+        161:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: ComputerSurveillanceCameraMonitor
   entities:
   - uid: 176

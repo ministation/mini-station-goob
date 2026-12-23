@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original guild insignia and pixel art for Mini Station.",
+  "copyright": "Based on the standard PDA sprite template (Resources/Textures/Objects/Devices/pda.rsi; original template from https://github.com/tgstation/tgstation/commit/59f2a4e10e5ba36033c9734ddebfbbdc6157472d, CC-BY-SA-3.0); guild master variant and in-hand sprites drawn for Mini Station. Overlays are taken from the standard PDA set.",
   "size": {
     "x": 32,
     "y": 32

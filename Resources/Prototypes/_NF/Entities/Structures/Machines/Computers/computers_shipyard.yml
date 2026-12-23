@@ -164,6 +164,9 @@
   components:
   - type: ShipyardConsole
     groups: [Security]
+  - type: AccessReader
+    access: [["Security"], ["HeadOfSecurity"], ["Armory"], ["Command"]]
+  - type: ActivatableUIRequiresAccess
   - type: Sprite
     sprite: _NF/Structures/Machines/computers.rsi
     layers:

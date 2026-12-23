@@ -550,6 +550,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,4.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        78:
+        - - ShuttleConsoleSender
+          - Trigger
+        79:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: GeneratorWallmountAPU
   entities:
   - uid: 54

@@ -30,6 +30,11 @@
   copyright: "Created by MIXnikita for Space Station 14"
   source: "https://github.com/MIXnikita"
 
+- files: ["ship_railgun.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Ships railgun by Roper"
+  source: "https://creativecommons.org/licenses/by-sa/3.0/"
+
 - files: ["syringe_gun.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "Taken from vgstation"

@@ -16,9 +16,9 @@
   access:
   - Cargo
   - Maintenance
+  - External # goobstation
   extendedAccess:
   - Salvage
-  - External # goobstation
   special:
   - !type:GiveItemOnHolidaySpecial
     holiday: BoxingDay

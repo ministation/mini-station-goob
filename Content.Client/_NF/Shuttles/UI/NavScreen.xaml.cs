@@ -37,6 +37,7 @@ public sealed partial class NavScreen
         DeviceButton2.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole2");
         DeviceButton3.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole3");
         DeviceButton4.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole4");
+        SignalButton.OnPressed += _ => OnPortButtonPressed("ShuttleConsoleSender");
 
         // Send off a request to get the current dampening mode.
         _entManager.TryGetNetEntity(_shuttleEntity, out var shuttle);

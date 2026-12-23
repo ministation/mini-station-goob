@@ -44043,6 +44043,11 @@ entities:
     - type: Transform
       parent: 14900
       pos: 0.5,8.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        15054:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: ComputerShuttleCargo
   entities:
   - uid: 5603

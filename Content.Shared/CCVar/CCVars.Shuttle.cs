@@ -193,14 +193,14 @@ public sealed partial class CCVars
     /// </summary>
     [CVarControl(AdminFlags.Server | AdminFlags.Mapping, min: 0, max: int.MaxValue)]
     public static readonly CVarDef<int> EmergencyShuttleAutoCallTime =
-        CVarDef.Create("shuttle.auto_call_time", 100, CVar.SERVERONLY); // Mini: автозапрос на 100-й минуте (1ч40), системный конец раунда около 115-й (100 + 10 на прилёт + ~5 на стоянку и транзит).
+        CVarDef.Create("shuttle.auto_call_time", 240, CVar.SERVERONLY); // Mini: автозапрос на 240-й минуте (4 часа), системный конец раунда около 255-й (240 + 10 на прилёт + ~5 на стоянку и транзит).
 
     /// <summary>
     ///     Time in minutes after the round was extended (by recalling the shuttle) to call
     ///     the shuttle again.
     /// </summary>
     public static readonly CVarDef<int> EmergencyShuttleAutoCallExtensionTime =
-        CVarDef.Create("shuttle.auto_call_extension_time", 15, CVar.SERVERONLY); // Mini: 45 -> 15, чтобы отзыв автозапроса не растягивал раунд до двух часов.
+        CVarDef.Create("shuttle.auto_call_extension_time", 15, CVar.SERVERONLY); // Mini: 45 -> 15, отзыв автозапроса даёт ещё 15 минут до повторного автозапроса.
 
     /// <summary>
     ///     Impulse multiplier for player interactions that move grids (other than shuttle thrusters, gyroscopes and grid collisons).

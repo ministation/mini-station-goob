@@ -764,6 +764,14 @@ entities:
       parent: 40765
     - type: ShuttleConsole
       zoom: 2,2
+    - type: DeviceLinkSource
+      linkedPorts:
+        40870:
+        - - ShuttleConsoleSender
+          - Trigger
+        40871:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: FirelockEdge
   entities:
   - uid: 40833

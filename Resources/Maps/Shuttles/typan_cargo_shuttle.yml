@@ -1310,6 +1310,11 @@ entities:
     - type: Transform
       pos: -2.5,8.5
       parent: 173
+    - type: DeviceLinkSource
+      linkedPorts:
+        103:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: Multitool
   entities:
   - uid: 112

@@ -434,6 +434,14 @@ entities:
     - type: Transform
       pos: 1.5,2.5
       parent: 1
+    - type: DeviceLinkSource
+      linkedPorts:
+        108:
+        - - ShuttleConsoleSender
+          - Trigger
+        109:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: ExtinguisherCabinet
   entities:
   - uid: 104
@@ -808,5 +816,19 @@ entities:
     components:
     - type: Transform
       pos: -0.5,3.5
+      parent: 1
+- proto: ShuttleGunSvalinnMachineGun
+  entities:
+  - uid: 108
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -0.5,2.5
+      parent: 1
+  - uid: 109
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 0.5,-2.5
       parent: 1
 ...

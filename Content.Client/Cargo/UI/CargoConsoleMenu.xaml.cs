@@ -89,6 +89,8 @@ namespace Content.Client.Cargo.UI
 
             TabContainer.SetTabTitle(0, Loc.GetString("cargo-console-menu-tab-title-orders"));
             TabContainer.SetTabTitle(1, Loc.GetString("cargo-console-menu-tab-title-funds"));
+            // Withdrawing and transferring funds from the station cargo account is disabled.
+            TabContainer.SetTabVisible(1, false);
 
             ActionOptions.OnItemSelected += idx =>
             {

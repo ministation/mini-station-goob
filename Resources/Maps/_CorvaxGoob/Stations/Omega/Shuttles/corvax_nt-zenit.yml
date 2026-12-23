@@ -623,6 +623,11 @@ entities:
     - type: Transform
       pos: 0.5,8.5
       parent: 1
+    - type: DeviceLinkSource
+      linkedPorts:
+        155:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: DrinkMREFlask
   entities:
   - uid: 60

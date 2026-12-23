@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original guild insignia and pixel art for Mini Station.",
+  "copyright": "Based on the standard Adventurer job icon and the gold-trimmed command job icon template (Resources/Textures/Interface/Misc/job_icons.rsi, CC-BY-SA-3.0, see its meta.json for original credits); guild master variant drawn for Mini Station.",
   "size": {
     "x": 8,
     "y": 8

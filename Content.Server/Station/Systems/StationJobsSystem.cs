@@ -5,9 +5,11 @@ using System.Linq;
 using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Components;
+using Content.Shared._Mini.Typan;
 using Content.Shared.CCVar;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Content.Shared.Station.Components;
@@ -31,6 +33,7 @@ public sealed partial class StationJobsSystem : EntitySystem
     [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly NpcFactionSystem _factions = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -485,7 +488,28 @@ public sealed partial class StationJobsSystem : EntitySystem
 
     private TickerJobsAvailableEvent _cachedAvailableJobs = new(new(), new());
 
-    private const string DefaultStationIcon = "/Textures/_Mini/Interface/LateJoin/station.png";
+    private const string DefaultStationIcon = "/Textures/Structures/Wallmounts/flags.rsi/NT_flag.png";
+    private const string SyndicateStationIcon = "/Textures/Structures/Wallmounts/flags.rsi/syndie_flag.png";
+    private const string PirateStationIcon = "/Textures/Structures/Wallmounts/flags.rsi/pirate_flag.png";
+    private const string PirateFactionId = "PirateFaction";
+    private const string SyndicateFactionId = "Syndicate";
+
+    private string GetStationIcon(EntityUid station, StationJobsComponent comp)
+    {
+        if (HasComp<TypanStationComponent>(station))
+            return SyndicateStationIcon;
+
+        if (_factions.IsMember(station, PirateFactionId))
+            return PirateStationIcon;
+
+        if (_factions.IsMember(station, SyndicateFactionId))
+            return SyndicateStationIcon;
+
+        if (comp.JobList.ContainsKey("PirateCaptain"))
+            return PirateStationIcon;
+
+        return DefaultStationIcon;
+    }
 
     /// <summary>
     /// Assembles an event from the current available-to-play jobs.
@@ -511,7 +535,7 @@ public sealed partial class StationJobsSystem : EntitySystem
             var list = comp.JobList.ToDictionary(x => x.Key, x => x.Value);
             jobs.Add(netStation, list);
             stationNames.Add(netStation, Name(station));
-            stationIcons.Add(netStation, DefaultStationIcon);
+            stationIcons.Add(netStation, GetStationIcon(station, comp));
         }
 
         // Outposts are listed as separate late-join pseudo-stations keyed by their grid.
@@ -527,18 +551,30 @@ public sealed partial class StationJobsSystem : EntitySystem
             var outpostJobs = new Dictionary<ProtoId<JobPrototype>, int?>();
             foreach (var job in outpost.Jobs)
             {
-                if (TryGetJobSlot(member.Station, job.Id, out var slots, owningJobs))
-                    outpostJobs[job] = slots;
+                if (!TryGetJobSlot(member.Station, job.Id, out var slots, owningJobs))
+                    continue;
+
+                // The outpost may advertise fewer slots than the station owns; the rest stay on the station.
+                if (slots is { } available && outpost.JobCounts.TryGetValue(job, out var cap))
+                    slots = Math.Min(available, cap);
+
+                outpostJobs[job] = slots;
             }
 
             if (outpostJobs.Count == 0)
                 continue;
 
-            // The guild master has one station slot, advertised only at the trade mall.
+            // The guild master and the warden helper are advertised only at their outposts;
+            // the station keeps the slots for spawn assignment.
             ProtoId<JobPrototype> guildMaster = "AdventurerGuildMaster";
-            if (outpostJobs.ContainsKey(guildMaster) &&
-                jobs.TryGetValue(GetNetEntity(member.Station), out var stationJobs))
-                stationJobs.Remove(guildMaster);
+            ProtoId<JobPrototype> wardenHelper = "WardenHelper";
+            if (jobs.TryGetValue(GetNetEntity(member.Station), out var stationJobs))
+            {
+                if (outpostJobs.ContainsKey(guildMaster))
+                    stationJobs.Remove(guildMaster);
+                if (outpostJobs.ContainsKey(wardenHelper))
+                    stationJobs.Remove(wardenHelper);
+            }
 
             var netOutpost = GetNetEntity(outpostUid);
             jobs.Add(netOutpost, outpostJobs);

@@ -2535,6 +2535,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 7.5,-7.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        125:
+        - - ShuttleConsoleSender
+          - Trigger
+        126:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: CrateMedicalSecure
   entities:
   - uid: 265

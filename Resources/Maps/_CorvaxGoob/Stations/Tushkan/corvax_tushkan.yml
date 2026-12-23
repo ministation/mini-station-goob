@@ -31160,6 +31160,11 @@ entities:
       pos: 0.5,41.5
       parent: 2
     - type: StationAiWhitelist
+    - type: DeviceLinkSource
+      linkedPorts:
+        811:
+        - - ShuttleConsoleSender
+          - Trigger
 - proto: ComputerShuttleCargo
   entities:
   - uid: 2947

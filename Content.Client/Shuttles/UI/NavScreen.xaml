@@ -124,6 +124,23 @@ SPDX-License-Identifier: MIT
                     </controls:BoxContainer>
                     <!-- End Frontier - Maximum IFF Distance -->
 
+                    <!-- Signal button -->
+                    <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True"
+                                           Name="SignalSettingsBox">
+                        <controls1:StripeBack
+                            MinSize="48 48"
+                            Margin="0 5 0 0">
+                            <controls:Label Text="{controls:Loc 'shuttle-console-signal-settings'}"
+                                   VerticalExpand="False"
+                                   HorizontalAlignment="Center"/>
+                        </controls1:StripeBack>
+                        <controls:Button Name="SignalButton"
+                                         Text="{controls:Loc 'shuttle-console-signal-toggle'}"
+                                         TextAlign="Center"
+                                         Margin="0 2 0 2"/>
+                    </controls:BoxContainer>
+                    <!-- End Signal button -->
+
                     <!-- Network Port Buttons -->
                     <controls:BoxContainer Orientation="Vertical" HorizontalExpand="True">
                         <controls1:StripeBack
@@ -137,8 +154,8 @@ SPDX-License-Identifier: MIT
                         <controls:PanelContainer>
                             <controls:ScrollContainer
                                 HorizontalExpand="True"
-                                MinHeight="150"
-                                MaxHeight="150">
+                                MinHeight="100"
+                                MaxHeight="100">
                                 <controls:BoxContainer Orientation="Vertical"
                                              HorizontalExpand="True"
                                              Name="NetworkPortsBox">
