@@ -32,6 +32,7 @@ public sealed partial class GhostGui : UIWidget
     public event Action? ThunderdomePressed; // Goobstation - Thunderdome
     public event Action? ReturnToRoundPressed; // FREAKY EDIT / Mini
     private int _prevImportantRoles;
+    private int? _lastReturnToRoundSeconds;
 
     public GhostGui()
     {
@@ -70,6 +71,7 @@ public sealed partial class GhostGui : UIWidget
         if (_players.LocalEntity is not { } player || !_entMan.TryGetComponent<GhostComponent>(player, out var ghost))
         {
             ReturnToRoundButton.Visible = false;
+            _lastReturnToRoundSeconds = null;
             return;
         }
 
@@ -77,9 +79,16 @@ public sealed partial class GhostGui : UIWidget
         var respawnTime = TimeSpan.FromMinutes(_cfg.GetCVar(WhiteCVars.GhostRespawnTime));
         // TimeOfDeath is a server RealTime timestamp; ServerTime brings it to the local clock.
         var remaining = ghost.TimeOfDeath + respawnTime - _timing.ServerTime;
-        if (remaining > TimeSpan.Zero)
+        var displaySeconds = remaining > TimeSpan.Zero
+            ? (int) remaining.TotalMinutes * 60 + remaining.Seconds
+            : -1;
+        if (displaySeconds == _lastReturnToRoundSeconds)
+            return;
+
+        _lastReturnToRoundSeconds = displaySeconds;
+        if (displaySeconds >= 0)
         {
-            var time = $"{(int) remaining.TotalMinutes:D2}:{remaining.Seconds:D2}";
+            var time = $"{(int) remaining.TotalMinutes:D2}:{displaySeconds % 60:D2}";
             ReturnToRoundButton.Text = Loc.GetString("ghost-gui-return-to-round-button-waiting", ("time", time));
             ReturnToRoundButton.Disabled = true;
             return;
