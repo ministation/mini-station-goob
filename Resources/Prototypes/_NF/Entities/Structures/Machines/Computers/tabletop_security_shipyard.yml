@@ -217,6 +217,8 @@
     interfaces:
       enum.BankATMUiKey.Key:
         type: BankATMBoundUserInterface
+  - type: Anchorable
+    flags: None
   - type: Sprite
     drawdepth: SmallObjects
     layers:
@@ -252,20 +254,17 @@
     interfaces:
       enum.BankATMUiKey.Key:
         type: BankATMBoundUserInterface
+  - type: Anchorable
+    flags: None
   - type: Sprite
-    sprite: Structures/Machines/computers.rsi
+    netsync: false
+    noRot: true
+    sprite: _NF/Structures/Machines/atm/atm.rsi
     layers:
     - map: ["computerLayerBody"]
-      state: computer
-    - map: ["computerLayerKeyboard"]
-      state: generic_keyboard
+      state: icon
     - map: ["computerLayerScreen"]
-      sprite: _NF/Structures/Machines/computers.rsi
-      state: station_atm
-    - map: ["computerLayerKeys"]
-      state: id_key
-    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
-      state: generic_panel_open
+      state: unshaded
 
 - type: entity
   parent: [ BaseStructureComputerTabletop, ComputerMassMedia ]
