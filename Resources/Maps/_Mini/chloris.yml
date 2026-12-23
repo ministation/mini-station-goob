@@ -295335,7 +295335,7 @@ entities:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
-      pos: 114.5,142.5
+      pos: 114.5,142.3541
     - type: Fixtures
       fixtures: {}
 - proto: SignDirectionalCryo
@@ -295432,7 +295432,7 @@ entities:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
-      pos: 33.537643,129.55742
+      pos: 33.537643,129.7
     - type: Fixtures
       fixtures: {}
 - proto: SignDirectionalDorms

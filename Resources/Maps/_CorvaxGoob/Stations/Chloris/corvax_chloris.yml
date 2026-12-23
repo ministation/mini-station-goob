@@ -295269,7 +295269,7 @@ entities:
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
-      pos: 114.5,142.5
+      pos: 114.5,142.3541
       parent: 2
     - type: Fixtures
       fixtures: {}
@@ -295366,7 +295366,7 @@ entities:
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
-      pos: 33.537643,129.55742
+      pos: 33.537643,129.7
       parent: 2
     - type: Fixtures
       fixtures: {}

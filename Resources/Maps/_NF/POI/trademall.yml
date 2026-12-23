@@ -35538,7 +35538,7 @@ entities:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
-      pos: 2.5,2.5
+      pos: 2.5,2.3
     - type: Fixtures
       fixtures: {}
 - proto: SignDirectionalCryo
@@ -35584,7 +35584,7 @@ entities:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
-      pos: -1.5,2.5
+      pos: -1.5,2.3
     - type: Fixtures
       fixtures: {}
   - uid: 3842
@@ -35592,7 +35592,7 @@ entities:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
-      pos: 22.5,2.5
+      pos: 22.5,2.3
     - type: Fixtures
       fixtures: {}
   - uid: 5548
@@ -35600,7 +35600,7 @@ entities:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
-      pos: 48.5,2.5
+      pos: 48.5,2.3
     - type: Fixtures
       fixtures: {}
 - proto: SignDirectionalSec
@@ -35627,7 +35627,7 @@ entities:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
-      pos: 48.5,2.5
+      pos: 48.5,2.7
     - type: Fixtures
       fixtures: {}
 - proto: SignDirectionalSupply
@@ -35694,7 +35694,7 @@ entities:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
-      pos: 2.5,2.5
+      pos: 2.5,2.7
     - type: Fixtures
       fixtures: {}
 - proto: SignDirectionalWash

@@ -305678,21 +305678,21 @@ entities:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
-      pos: 2.47,-42.4025
+      pos: 2.47,-42.5625
     - type: Fixtures
       fixtures: {}
   - uid: 42989
     components:
     - type: Transform
       parent: 2
-      pos: 2.47,-23.6025
+      pos: 2.47,-23.7625
     - type: Fixtures
       fixtures: {}
   - uid: 42990
     components:
     - type: Transform
       parent: 2
-      pos: -15.535,-2.4025
+      pos: -15.535,-2.5625
     - type: Fixtures
       fixtures: {}
 - proto: SignDirectionalCryo
@@ -306129,7 +306129,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -15.5,-2.7425
+      pos: -15.5,-2.7625
     - type: Fixtures
       fixtures: {}
   - uid: 43044
