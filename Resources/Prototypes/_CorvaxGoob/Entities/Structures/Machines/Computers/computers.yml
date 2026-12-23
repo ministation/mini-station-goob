@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: entity
   parent: BaseComputerAiAccess
   id: NuclearReactorMonitor
@@ -100,6 +104,7 @@
       - SignalShuttleConsole2
       - SignalShuttleConsole3
       - SignalShuttleConsole4
+      - ShuttleConsoleSender
   - type: Tag
     tags:
     - DroneShuttleLinkable # used for definition a linkable drone console from usual one
