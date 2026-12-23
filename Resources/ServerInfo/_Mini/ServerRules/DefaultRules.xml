@@ -1,4 +1,4 @@
-﻿<Document>
+<Document>
   <ColorBox Color="#1C1C2855" OutlineColor="#DAA52033" OutlineThickness="1" Margin="2">
     <Box Orientation="Vertical">
       <Box Orientation="Horizontal" HorizontalAlignment="Center">
@@ -33,7 +33,9 @@
         - [textlink="8. Эротический контент" link="DefaultRule8"]
         - [textlink="9. Нечестная игра" link="DefaultRule9"]
         - [textlink="10. Злоупотребление АХелпом / спам" link="DefaultRule10"]
-        - [textlink="Голосовой чат" link="VoiceChatRule"]
+        - [textlink="11. Силиконы и законы" link="DefaultRule110"]
+        - [textlink="12. СБ и командование" link="DefaultRule120"]
+        - [textlink="Правила голосового чата" link="VoiceChatRule"]
       </Box>
     </Box>
   </ColorBox>

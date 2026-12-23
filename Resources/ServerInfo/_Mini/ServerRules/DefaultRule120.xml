@@ -1,0 +1,15 @@
+﻿<Document>
+  <ColorBox Color="#2A1F0C55" OutlineColor="#FBBF2433" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#FBBF24][head=2]Правило 12. СБ и командование[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Сотрудники СБ, главы отделов и командование отвечают за порядок на станции и подают пример остальным. К ним предъявляются более строгие требования, чем к остальному экипажу. Правило распространяется на тех, кто получил должность или исполняет обязанности СБ и командования в течение раунда.
+
+        - [textlink="12.1. Стандарты СБ" link="DefaultRule121"]
+        - [textlink="12.2. Стандарты командования" link="DefaultRule122"]
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

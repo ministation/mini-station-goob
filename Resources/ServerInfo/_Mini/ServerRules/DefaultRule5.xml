@@ -1,4 +1,4 @@
-﻿<Document>
+<Document>
   <ColorBox Color="#281C1C55" OutlineColor="#F8717133" OutlineThickness="1" Margin="2">
     <Box Orientation="Vertical">
       <Box Orientation="Horizontal" HorizontalAlignment="Center">
@@ -7,11 +7,15 @@
       <Box Orientation="Vertical" Margin="12">
         Цель антагониста: сделать раунд интересным, захватывающим и опасным, но в разумных пределах. Антагонист не обязан убивать всех подряд.
 
-        Обязательно ознакомьтесь с разделом «Правила антагонистов» на вики. Незнание не освобождает от ответственности.
+        Обязательно ознакомьтесь с правилами своей роли, подправилами 5.4-5.7 и разделом «Антагонисты» на вики. Незнание не освобождает от ответственности.
 
         - [textlink="5.1. Цель «Умереть славной смертью»" link="DefaultRule51"]
         - [textlink="5.2. Взрывчатка" link="DefaultRule52"]
         - [textlink="5.3. Отказ от роли" link="DefaultRule53"]
+        - [textlink="5.4. Лишние жертвы и тела" link="DefaultRule54"]
+        - [textlink="5.5. Пределы ущерба и крупный саботаж" link="DefaultRule55"]
+        - [textlink="5.6. Команда и лидер" link="DefaultRule56"]
+        - [textlink="5.7. Эвакуация и затягивание раунда" link="DefaultRule57"]
       </Box>
     </Box>
   </ColorBox>

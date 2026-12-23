@@ -8,16 +8,35 @@
   - DefaultRule0
   - DefaultRule1
   - DefaultRule11
+  - DefaultRule12
+  - DefaultRule13
+  - DefaultRule14
   - DefaultRule2
   - DefaultRule21
   - DefaultRule22
   - DefaultRule23
+  - DefaultRule24
+  - DefaultRule25
+  - DefaultRule26
+  - DefaultRule27
   - DefaultRule3
+  - DefaultRule31
+  - DefaultRule32
+  - DefaultRule33
+  - DefaultRule34
+  - DefaultRule35
+  - DefaultRule36
   - DefaultRule4
+  - DefaultRule41
+  - DefaultRule42
   - DefaultRule5
   - DefaultRule51
   - DefaultRule52
   - DefaultRule53
+  - DefaultRule54
+  - DefaultRule55
+  - DefaultRule56
+  - DefaultRule57
   - DefaultRule6
   - DefaultRule61
   - DefaultRule62
@@ -33,7 +52,14 @@
   - DefaultRule9
   - DefaultRule91
   - DefaultRule92
+  - DefaultRule93
   - DefaultRule10
+  - DefaultRule110
+  - DefaultRule111
+  - DefaultRule112
+  - DefaultRule120
+  - DefaultRule121
+  - DefaultRule122
   - VoiceChatRule
   - DefaultTypanRuleset
 
@@ -344,3 +370,185 @@
   priority: 33
   ruleEntry: true
   text: "/ServerInfo/_Mini/ServerRules/VoiceChatRule.xml"
+
+- type: guideEntry
+  id: DefaultRule12
+  name: guide-entry-default-rule12
+  priority: 3
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule12.xml"
+
+- type: guideEntry
+  id: DefaultRule13
+  name: guide-entry-default-rule13
+  priority: 3
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule13.xml"
+
+- type: guideEntry
+  id: DefaultRule14
+  name: guide-entry-default-rule14
+  priority: 3
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule14.xml"
+
+- type: guideEntry
+  id: DefaultRule24
+  name: guide-entry-default-rule24
+  priority: 6
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule24.xml"
+
+- type: guideEntry
+  id: DefaultRule25
+  name: guide-entry-default-rule25
+  priority: 6
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule25.xml"
+
+- type: guideEntry
+  id: DefaultRule26
+  name: guide-entry-default-rule26
+  priority: 6
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule26.xml"
+
+- type: guideEntry
+  id: DefaultRule27
+  name: guide-entry-default-rule27
+  priority: 6
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule27.xml"
+
+- type: guideEntry
+  id: DefaultRule31
+  name: guide-entry-default-rule31
+  priority: 9
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule31.xml"
+
+- type: guideEntry
+  id: DefaultRule32
+  name: guide-entry-default-rule32
+  priority: 9
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule32.xml"
+
+- type: guideEntry
+  id: DefaultRule33
+  name: guide-entry-default-rule33
+  priority: 9
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule33.xml"
+
+- type: guideEntry
+  id: DefaultRule34
+  name: guide-entry-default-rule34
+  priority: 9
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule34.xml"
+
+- type: guideEntry
+  id: DefaultRule35
+  name: guide-entry-default-rule35
+  priority: 9
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule35.xml"
+
+- type: guideEntry
+  id: DefaultRule36
+  name: guide-entry-default-rule36
+  priority: 9
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule36.xml"
+
+- type: guideEntry
+  id: DefaultRule41
+  name: guide-entry-default-rule41
+  priority: 18
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule41.xml"
+
+- type: guideEntry
+  id: DefaultRule42
+  name: guide-entry-default-rule42
+  priority: 18
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule42.xml"
+
+- type: guideEntry
+  id: DefaultRule54
+  name: guide-entry-default-rule54
+  priority: 23
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule54.xml"
+
+- type: guideEntry
+  id: DefaultRule55
+  name: guide-entry-default-rule55
+  priority: 23
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule55.xml"
+
+- type: guideEntry
+  id: DefaultRule56
+  name: guide-entry-default-rule56
+  priority: 23
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule56.xml"
+
+- type: guideEntry
+  id: DefaultRule57
+  name: guide-entry-default-rule57
+  priority: 23
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule57.xml"
+
+- type: guideEntry
+  id: DefaultRule93
+  name: guide-entry-default-rule93
+  priority: 31
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule93.xml"
+
+- type: guideEntry
+  id: DefaultRule110
+  name: guide-entry-default-rule110
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule110.xml"
+
+- type: guideEntry
+  id: DefaultRule111
+  name: guide-entry-default-rule111
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule111.xml"
+
+- type: guideEntry
+  id: DefaultRule112
+  name: guide-entry-default-rule112
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule112.xml"
+
+- type: guideEntry
+  id: DefaultRule120
+  name: guide-entry-default-rule120
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule120.xml"
+
+- type: guideEntry
+  id: DefaultRule121
+  name: guide-entry-default-rule121
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule121.xml"
+
+- type: guideEntry
+  id: DefaultRule122
+  name: guide-entry-default-rule122
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule122.xml"

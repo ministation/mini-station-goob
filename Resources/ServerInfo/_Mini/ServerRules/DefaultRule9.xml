@@ -1,4 +1,4 @@
-﻿<Document>
+<Document>
   <ColorBox Color="#1C1C2866" OutlineColor="#E2E8F022" OutlineThickness="1" Margin="2">
     <Box Orientation="Vertical">
       <Box Orientation="Horizontal" HorizontalAlignment="Center">
@@ -9,6 +9,7 @@
 
         - [textlink="9.1. Экономика" link="DefaultRule91"]
         - [textlink="9.2. Читы и баги" link="DefaultRule92"]
+        - [textlink="9.3. Аккаунты и обход наказаний" link="DefaultRule93"]
       </Box>
     </Box>
   </ColorBox>

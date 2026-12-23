@@ -1,4 +1,4 @@
-﻿<Document>
+<Document>
   <ColorBox Color="#281C1C55" OutlineColor="#F8717133" OutlineThickness="1" Margin="2">
     <Box Orientation="Vertical">
       <Box Orientation="Horizontal" HorizontalAlignment="Center">
@@ -7,13 +7,17 @@
       <Box Orientation="Vertical" Margin="12">
         Убийство требует веского обоснования. Это не действие, которое можно совершать по прихоти.
 
-        Если у вас есть сомнения, обращайтесь в АХелп. Если вы довели конфликт до точки убийства без разрешения администратора, окончательное решение остаётся за администрацией.
+        Если у вас есть сомнения, обращайтесь в АХелп. Решение о том, было ли нападение или убийство оправданным, принимает администрация.
 
         Специально раздувать конфликт ради убийства запрещено и будет наказано баном.
 
         - [textlink="2.1. Самооборона" link="DefaultRule21"]
         - [textlink="2.2. Мелкие конфликты" link="DefaultRule22"]
         - [textlink="2.3. Массовое убийство" link="DefaultRule23"]
+        - [textlink="2.4. Эскалация конфликта" link="DefaultRule24"]
+        - [textlink="2.5. Косвенное убийство" link="DefaultRule25"]
+        - [textlink="2.6. Защищённые зоны" link="DefaultRule26"]
+        - [textlink="2.7. Корабли и абордаж" link="DefaultRule27"]
       </Box>
     </Box>
   </ColorBox>

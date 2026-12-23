@@ -1,0 +1,15 @@
+﻿<Document>
+  <ColorBox Color="#0F1B2A55" OutlineColor="#38BDF833" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#38BDF8][head=2]Правило 11. Силиконы и законы[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Силиконы (станционный ИИ, борги и дроны) обязаны соблюдать свои законы, даже если они противоречат Корпоративному Закону. При этом законы и приказы не отменяют правила сервера: если закон или приказ требует их нарушить, силикон его не выполняет.
+
+        - [textlink="11.1. Законы и приоритет" link="DefaultRule111"]
+        - [textlink="11.2. Приказы, экипаж и вред" link="DefaultRule112"]
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>
