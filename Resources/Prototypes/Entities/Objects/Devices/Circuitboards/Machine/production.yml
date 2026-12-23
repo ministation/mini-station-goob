@@ -806,6 +806,8 @@
       Steel: 25
       Glass: 125
       Gold: 25
+  - type: StaticPrice
+    price: 45 # recycling value: 25 Steel + 125 Glass + 25 Gold = 41.25; lathe recipe costs 165
 
 - type: entity
   id: SubstationMachineCircuitboard

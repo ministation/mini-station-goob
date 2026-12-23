@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: entity
   abstract: true
   parent: BaseAugment
@@ -77,6 +81,8 @@
       Steel: 100
     chemicalComposition:
       Silicon: 20
+  - type: StaticPrice
+    price: 35 # recycling value: 100 Glass + 100 Steel = 30; lathe recipe costs 125
 
 - type: entity
   parent: BaseAugmentElectronics
