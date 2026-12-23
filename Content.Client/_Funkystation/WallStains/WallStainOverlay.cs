@@ -66,6 +66,17 @@ public sealed partial class WallStainOverlay : Overlay
 
     // how far individual splat instances can stray from the stain's origin
     private const float SplatSpread = 0.5f;
+    private static readonly ResPath StainRsi = new("/Textures/_Funkystation/Effects/wallstain.rsi");
+    private static readonly SpriteSpecifier.Rsi[] SplatterStates =
+    {
+        new(StainRsi, "splatter"), new(StainRsi, "splatter1"),
+        new(StainRsi, "splatter2"), new(StainRsi, "splatter3"),
+    };
+    private static readonly SpriteSpecifier.Rsi[] DripStates =
+    {
+        new(StainRsi, "drip"), new(StainRsi, "drip1"),
+        new(StainRsi, "drip2"), new(StainRsi, "drip3"),
+    };
 
     private readonly record struct SplatInstance(Vector2 Offset);
 
@@ -281,38 +292,17 @@ public sealed partial class WallStainOverlay : Overlay
             if (!_transformQuery.TryGetComponent(uid, out var xform))
                 continue;
 
-            var state = string.IsNullOrEmpty(stain.StainState) ? "splatter" : stain.StainState;
-            var rsiSpec = new SpriteSpecifier.Rsi(new ResPath("/Textures/Effects/crayondecals.rsi"), state);
-
-            Texture? texture;
-            try
-            {
-                texture = _spriteSystem.GetFrame(rsiSpec, realTime);
-            }
-            catch (Exception)
-            {
-                try
-                {
-                    var fallbackSpec = new SpriteSpecifier.Rsi(new ResPath("/Textures/Effects/crayondecals.rsi"), "splatter");
-                    texture = _spriteSystem.GetFrame(fallbackSpec, realTime);
-                }
-                catch (Exception)
-                {
-                    continue;
-                }
-            }
-
-            var halfWidth = texture.Width / DblPixelsPerMeter;
-            var halfHeight = texture.Height / DblPixelsPerMeter;
-            var rect = new Box2(-halfWidth, -halfHeight, halfWidth, halfHeight);
-
+            var variants = stain.StainState == "drip" ? DripStates : SplatterStates;
+            var first = Math.Abs(stain.SplatSeed % variants.Length);
             var (_, _, worldMatrix) = _transformSystem.GetWorldPositionRotationMatrix(xform);
-
-            // scatter a bunch of decals around instead of stretching one decal
-            var layout = GetSplatLayout(stainEntity);
-
-            foreach (var instance in layout.Instances)
+            var instances = GetSplatLayout(stainEntity).Instances;
+            for (var i = 0; i < instances.Length; i++)
             {
+                var instance = instances[i];
+                var texture = _spriteSystem.GetFrame(variants[(first + i) % variants.Length], realTime);
+                var halfWidth = texture.Width / DblPixelsPerMeter;
+                var halfHeight = texture.Height / DblPixelsPerMeter;
+                var rect = new Box2(-halfWidth, -halfHeight, halfWidth, halfHeight);
                 var instanceMatrix = Matrix3x2.CreateTranslation(instance.Offset);
                 worldHandle.SetTransform(Matrix3x2.Multiply(instanceMatrix, worldMatrix));
 
