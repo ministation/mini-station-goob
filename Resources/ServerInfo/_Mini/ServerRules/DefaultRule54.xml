@@ -1,0 +1,12 @@
+﻿<Document>
+  <ColorBox Color="#281C1C55" OutlineColor="#F8717133" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#F87171][head=2]5.4. Лишние жертвы и тела[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Антагонист не должен убивать всех подряд. Убить постороннего можно только в том случае, если он мешает выполнению цели или угрожает вам; убийство без причины запрещено. Не мешайте возвращению игроков в раунд без необходимости: не расчленяйте, не прячьте и не выбрасывайте тела в космос, если это не требуется для вашей цели. После убийства цели по возможности дайте другим её найти.
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>

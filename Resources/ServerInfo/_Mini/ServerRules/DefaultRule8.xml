@@ -1,4 +1,4 @@
-﻿<Document>
+<Document>
   <ColorBox Color="#2A1A2866" OutlineColor="#C084FC33" OutlineThickness="1" Margin="2">
     <Box Orientation="Vertical">
       <Box Orientation="Horizontal" HorizontalAlignment="Center">
@@ -6,6 +6,8 @@
       </Box>
       <Box Orientation="Vertical" Margin="12">
         ERP (Erotic Role Play): всё, что серьёзнее поцелуев и обнимашек, запрещено.
+
+        Запрещён шок-контент: эмоуты и описания испражнений, натуралистичные сцены увечий и другие описания, рассчитанные на то, чтобы выбить других игроков из равновесия вне игры. Реалистичные описания ранений в рамках отыгрыша допустимы, если не переходят в шок-контент.
 
         - [textlink="8.1. Эротическое содержание" link="DefaultRule81"]
         - [textlink="8.2. Высказывания" link="DefaultRule82"]

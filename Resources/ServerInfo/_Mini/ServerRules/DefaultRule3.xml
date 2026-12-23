@@ -1,4 +1,4 @@
-﻿<Document>
+<Document>
   <ColorBox Color="#1C1C2866" OutlineColor="#E2E8F022" OutlineThickness="1" Margin="2">
     <Box Orientation="Vertical">
       <Box Orientation="Horizontal" HorizontalAlignment="Center">
@@ -9,9 +9,16 @@
 
         Запрещён намеренный выход в ССД или Ghost при любом РП-взаимодействии с другим игроком или при конвертации в антагониста (например, во время допроса).
 
-        При любых ИРЛ или технических обстоятельствах рекомендуется сообщить об этом через LOOC.
+        При любых ИРЛ или технических обстоятельствах рекомендуется сообщить о них через LOOC.
 
         Играйте свою роль честно и ответственно. Мы находимся в далёком будущем, в эпохе исследований и открытий.
+
+        - [textlink="3.1. Метагейминг и новая жизнь" link="DefaultRule31"]
+        - [textlink="3.2. IC, OOC, LOOC и метакоммуникация" link="DefaultRule32"]
+        - [textlink="3.3. Самоубийство и уход из игры" link="DefaultRule33"]
+        - [textlink="3.4. Имена и описание персонажа" link="DefaultRule34"]
+        - [textlink="3.5. Язык, речь и объявления" link="DefaultRule35"]
+        - [textlink="3.6. Повергейминг" link="DefaultRule36"]
       </Box>
     </Box>
   </ColorBox>
