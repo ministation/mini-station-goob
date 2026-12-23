@@ -182,10 +182,12 @@ public sealed partial class MiniGhostTargetWindow
 
         foreach (var place in places)
         {
+            var placeText = FormatLocationButtonText(place.Name, MaxLenghtWithoutIcons);
+            var twoLines = placeText.Contains('\n');
             var placeButton = new RichTextButton
             {
                 ModulateSelfOverride = PlaceButtonColor,
-                Text = TruncateWithEllipsis(place.Name, MaxLenghtWithoutIcons),
+                Text = placeText,
                 TextAlign = Label.AlignMode.Right,
                 HorizontalAlignment = HAlignment.Center,
                 VerticalAlignment = VAlignment.Center,
@@ -193,7 +195,7 @@ public sealed partial class MiniGhostTargetWindow
                 ToolTip = GenerateGenericTooltip(place.Name, place.Description),
                 TooltipDelay = DefaultTooltipDelay,
                 SetWidth = DefaultButtonWidth,
-                SetHeight = DefaultButtonHeight,
+                SetHeight = twoLines ? DefaultButtonHeight * 2 : DefaultButtonHeight,
             };
 
             placeButton.OnPressed += _ => WarpClicked?.Invoke(place.Entity);

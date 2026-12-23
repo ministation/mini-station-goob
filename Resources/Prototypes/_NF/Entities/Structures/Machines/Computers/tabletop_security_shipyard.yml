@@ -221,22 +221,14 @@
     flags: None
   - type: Sprite
     drawdepth: SmallObjects
+    netsync: false
+    noRot: true
+    sprite: _NF/Structures/Machines/atm/atm.rsi
     layers:
     - map: ["computerLayerBody"]
-      sprite: _NF/Structures/Machines/computer_tabletop.rsi
-      state: computer_tabletop
-    - map: ["computerLayerKeyboard"]
-      sprite: _NF/Structures/Machines/computer_tabletop.rsi
-      state: generic_keyboard_tabletop
+      state: icon
     - map: ["computerLayerScreen"]
-      sprite: _NF/Structures/Machines/computers.rsi
-      state: station_atm
-    - map: ["computerLayerKeys"]
-      sprite: Structures/Machines/computers.rsi
-      state: id_key
-    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
-      sprite: Structures/Machines/computers.rsi
-      state: generic_panel_open
+      state: unshaded
 
 - type: entity
   parent: BaseComputer
@@ -318,4 +310,3 @@
       path: /Audio/Machines/windoor_open.ogg
     openSound:
       path: /Audio/Machines/windoor_open.ogg
-
