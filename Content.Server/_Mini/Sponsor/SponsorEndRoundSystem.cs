@@ -77,10 +77,27 @@ public sealed class SponsorSystem : EntitySystem
         TryScheduleLoad("периодического обновления", logSuccess: true);
     }
 
+    private NpgsqlConnectionStringBuilder GetPostgresConnectionStringBuilder() => new()
+    {
+        Host = _cfg.GetCVar<string>("database.pg_host"),
+        Port = _cfg.GetCVar<int>("database.pg_port"),
+        Database = _cfg.GetCVar<string>("database.pg_database"),
+        Username = _cfg.GetCVar<string>("database.pg_username"),
+        Password = _cfg.GetCVar<string>("database.pg_password")
+    };
+
     private void TryScheduleLoad(string source, bool logSuccess, bool initial = false)
     {
         if (_timing.CurTime < _nextRetryAt)
             return;
+
+        // Check before Task.Run: with no database there is nothing to load, and a background task
+        // can outlive the caller and log while pooled tests have no active log context.
+        if (IsPostgresUnconfigured(GetPostgresConnectionStringBuilder()))
+        {
+            Log.Warning("[Sponsors] PostgreSQL is not configured, skipping sponsor sync.");
+            return;
+        }
 
         if (Interlocked.CompareExchange(ref _loadInProgress, 1, 0) != 0)
             return;
@@ -108,14 +125,7 @@ public sealed class SponsorSystem : EntitySystem
 
     public async Task<bool> LoadSponsors()
     {
-        var builder = new NpgsqlConnectionStringBuilder
-        {
-            Host = _cfg.GetCVar<string>("database.pg_host"),
-            Port = _cfg.GetCVar<int>("database.pg_port"),
-            Database = _cfg.GetCVar<string>("database.pg_database"),
-            Username = _cfg.GetCVar<string>("database.pg_username"),
-            Password = _cfg.GetCVar<string>("database.pg_password")
-        };
+        var builder = GetPostgresConnectionStringBuilder();
 
         if (IsPostgresUnconfigured(builder))
         {
