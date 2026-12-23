@@ -51,3 +51,7 @@ rcd-component-vents = Vents
 rcd-component-deconstruct = deconstruct
 rcd-component-floor-steel = steel tile
 rcd-component-plating = hull plate
+
+# RPLD mode change
+rpld-component-change-mode = The RPLD is now set to '{$mode}' mode.
+rpld-component-change-build-mode = The RPLD is now set to build {MAKEPLURAL($name)}.

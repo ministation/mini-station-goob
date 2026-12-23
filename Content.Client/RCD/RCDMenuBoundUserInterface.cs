@@ -31,6 +31,10 @@ public sealed class RCDMenuBoundUserInterface : BoundUserInterface
             ["AtmosphericUtility"] = ("rcd-component-atmosphericutility", new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RPD/port.png"))),
             ["PumpsValves"] = ("rcd-component-pumpsvalves", new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RPD/pump_volume.png"))),
             ["Vents"] = ("rcd-component-vents", new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RPD/vent_passive.png"))),
+            // RPLD (Plumbing)
+            ["PlumbingDucts"] = ("rpld-component-ducts", new SpriteSpecifier.Texture(new ResPath("/Textures/_Starlight/Interface/Radial/RPLD/category_ducts.png"))),
+            ["PlumbingSupply"] = ("rpld-component-supply", new SpriteSpecifier.Texture(new ResPath("/Textures/_Starlight/Interface/Radial/RPLD/tank.png"))),
+            ["PlumbingProduction"] = ("rpld-component-production", new SpriteSpecifier.Texture(new ResPath("/Textures/_Starlight/Interface/Radial/RPLD/reaction_chamber.png"))),
         };
 
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
@@ -125,19 +129,21 @@ public sealed class RCDMenuBoundUserInterface : BoundUserInterface
         if (_playerManager.LocalSession?.AttachedEntity == null)
             return;
 
-        var msg = Loc.GetString("rcd-component-change-mode", ("mode", Loc.GetString(proto.SetName)));
+        var isRpld = EntMan.TryGetComponent<RCDComponent>(Owner, out var rcd) && rcd.IsRPLD;
+        var msg = Loc.GetString(isRpld ? "rpld-component-change-mode" : "rcd-component-change-mode",
+            ("mode", Loc.GetString(proto.SetName)));
 
         if (proto.Mode is RcdMode.ConstructTile or RcdMode.ConstructObject)
         {
             var name = Loc.GetString(proto.SetName);
 
             if (proto.Prototype != null &&
-                _prototypeManager.TryIndex(proto.Prototype, out var entProto)) // don't use Resolve because this can be a tile
+                _prototypeManager.TryIndex<EntityPrototype>(proto.Prototype, out var entProto))
             {
                 name = entProto.Name;
             }
 
-            msg = Loc.GetString("rcd-component-change-build-mode", ("name", name));
+            msg = Loc.GetString(isRpld ? "rpld-component-change-build-mode" : "rcd-component-change-build-mode", ("name", name));
         }
 
         // Popup message
@@ -151,14 +157,17 @@ public sealed class RCDMenuBoundUserInterface : BoundUserInterface
 
         if (proto.Mode is RcdMode.ConstructTile or RcdMode.ConstructObject
             && proto.Prototype != null
-            && _prototypeManager.TryIndex(proto.Prototype, out var entProto)) // don't use Resolve because this can be a tile
+            && _prototypeManager.TryIndex<EntityPrototype>(proto.Prototype, out var entProto))
         {
-            tooltip = Loc.GetString(entProto.Name);
+            tooltip = entProto.Name;
         }
         else
         {
             tooltip = Loc.GetString(proto.SetName);
         }
+
+        if (string.IsNullOrEmpty(tooltip))
+            return tooltip;
 
         tooltip = OopsConcat(char.ToUpper(tooltip[0]).ToString(), tooltip.Remove(0, 1));
 

@@ -20,3 +20,5 @@ research-experiment-goal-condition-ipcorcyborg = КПБ или киборг
 research-experiment-goal-condition-hasaugmentedorgans = аугментированные органы
 research-experiment-goal-condition-nonbaselinehumanoid = не человек и не КПБ
 research-experiment-goal-condition-damaged = повреждённый объект
+research-experiment-goal-detail-quantity = не менее { $value } ед.
+research-experiment-goal-detail-scanning-reagent-procenylazide = Условие: ёмкость с 30 ед. Проценил-лазида.

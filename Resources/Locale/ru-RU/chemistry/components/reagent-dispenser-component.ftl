@@ -17,3 +17,5 @@ reagent-dispenser-window-no-container-loaded-text = Контейнер не за
 reagent-dispenser-window-reagent-name-not-found-text = Имя реагента не найдено
 reagent-dispenser-window-unknown-reagent-text = Неизвестный реагент
 reagent-dispenser-window-quantity-label-text = { $quantity } ед.
+reagent-dispenser-window-valve-open = Вентиль: Открыт
+reagent-dispenser-window-valve-closed = Вентиль: Закрыт

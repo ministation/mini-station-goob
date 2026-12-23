@@ -256,7 +256,12 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
         if (!Resolve(reclaimer, ref reclaimerComponent, ref xform))
             return;
 
-        efficiency *= reclaimerComponent.Efficiency;
+        // Starlight: scale yield by completion, machine efficiency, and stack count,
+        // so a full stack yields proportionally more than a single item.
+        var stackCount = CompOrNull<StackComponent>(item)?.Count ?? 1;
+        efficiency *= reclaimerComponent.Efficiency * stackCount;
+        if (efficiency <= 0)
+            return;
 
         var totalChemicals = new Solution();
 
@@ -265,7 +270,9 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
             foreach (var (key, value) in composition.ChemicalComposition)
             {
                 // TODO use ReagentQuantity
-                totalChemicals.AddReagent(key, value * efficiency, false);
+                var quantity = value * efficiency;
+                if (quantity > 0)
+                    totalChemicals.AddReagent(key, quantity, false);
             }
         }
 
@@ -276,7 +283,9 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
             // Are we a recycler? Only use drainable solution.
             if (_solutionContainer.TryGetDrainableSolution(item, out _, out var drainableSolution))
             {
-                totalChemicals.AddSolution(drainableSolution, _prototype);
+                var scaledSolution = new Solution(drainableSolution);
+                scaledSolution.ScaleSolution(efficiency);
+                totalChemicals.AddSolution(scaledSolution, _prototype);
             }
         }
         else
@@ -284,9 +293,14 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
             // Are we an industrial reagent grinder? Use extractable solution.
             if (_solutionContainer.TryGetExtractableSolution(item, out _, out var extractableSolution))
             {
-                totalChemicals.AddSolution(extractableSolution, _prototype);
+                var scaledSolution = new Solution(extractableSolution);
+                scaledSolution.ScaleSolution(efficiency);
+                totalChemicals.AddSolution(scaledSolution, _prototype);
             }
         }
+
+        if (totalChemicals.Volume <= 0)
+            return;
 
         if (!_solutionContainer.TryGetSolution(reclaimer, reclaimerComponent.SolutionContainerId, out var outputSolution) ||
             !_solutionContainer.TryTransferSolution(outputSolution.Value, totalChemicals, totalChemicals.Volume) ||

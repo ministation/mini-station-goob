@@ -25,7 +25,7 @@ namespace Content.Client.Verbs.UI
     ///     open a verb menu for a given entity, add verbs to it, and add server-verbs when the server response is
     ///     received.
     /// </remarks>
-    public sealed class VerbMenuUIController : UIController,
+    public sealed partial class VerbMenuUIController : UIController,
         IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>,
         IOnStateEntered<MappingState>, IOnStateExited<MappingState>
     {
@@ -127,7 +127,7 @@ namespace Content.Client.Verbs.UI
 
             // Show the menu at mouse pos
             menu.SetPositionLast();
-            var box = UIBox2.FromDimensions(UIManager.MousePositionScaled.Position, new Vector2(1, 1));
+            var box = UIBox2.FromDimensions(GetVerbMenuPosition(menu), new Vector2(1, 1));
             menu.Open(box);
         }
 
@@ -162,6 +162,7 @@ namespace Content.Client.Verbs.UI
                     AddVerbCategory(category, popup);
             }
 
+            AddEntries(popup); // Starlight
             popup.InvalidateMeasure();
         }
 
