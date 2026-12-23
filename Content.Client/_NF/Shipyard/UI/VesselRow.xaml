@@ -1,43 +1,38 @@
 <PanelContainer xmlns="https://spacestation14.io"
-                    HorizontalExpand="True"
-                    MouseFilter="Pass">
-        <BoxContainer Orientation="Horizontal"
+                HorizontalExpand="True"
+                MouseFilter="Pass">
+    <BoxContainer Orientation="Horizontal"
+                  HorizontalExpand="True"
+                  Margin="12 10">
+        <PanelContainer Name="Frame" Margin="0 0 14 0" VerticalAlignment="Center">
+            <TextureRect Name="Preview"
+                         CanShrink="True" MinSize="110 110"
+                         Stretch="KeepAspectCentered"
+                         VerticalAlignment="Center"
+                         Margin="5" />
+        </PanelContainer>
+        <BoxContainer Orientation="Vertical"
                       HorizontalExpand="True"
-                      Margin="12 10">
-            <PanelContainer Name="Frame" Margin="0 0 14 0" VerticalAlignment="Center">
-                <TextureRect Name="Preview"
-                             CanShrink="True" MinSize="110 110"
-                             Stretch="KeepAspectCentered"
-                             VerticalAlignment="Center"
-                             Margin="5" />
-            </PanelContainer>
-            <BoxContainer Orientation="Vertical"
-                          HorizontalExpand="True"
-                          VerticalAlignment="Center" SeparationOverride="5">
-                <RichTextLabel Name="NameLabel" StyleClasses="FontBold" />
-                <RichTextLabel Name="DescriptionLabel"
-                               HorizontalExpand="True" />
-                <Label Name="CategoryLabel"
-                       StyleClasses="LabelSubText" />
-            </BoxContainer>
-            <BoxContainer Orientation="Vertical"
-                          MinWidth="154" Margin="12 0 0 0" SeparationOverride="4" VerticalAlignment="Center"
-                          HorizontalAlignment="Right">
-                <RichTextLabel Name="PriceLabel"
-                               HorizontalAlignment="Right"
-                               Margin="4 0" />
-                <Label Name="SlotsLabel"
-                       HorizontalAlignment="Right"
-                       StyleClasses="LabelSubText" />
-                <Button Name="PurchaseButton"
-                        Text="{Loc 'shipyard-console-purchase'}"
-                        MinSize="150 32"
-                        HorizontalAlignment="Right" />
-                <Button Name="RecallButton"
-                        Text="{Loc 'shipyard-console-recall'}"
-                        MinSize="150 32"
-                        HorizontalAlignment="Right"
-                        Margin="0 2 0 0" />
-            </BoxContainer>
+                      VerticalAlignment="Center" SeparationOverride="5">
+            <RichTextLabel Name="NameLabel" StyleClasses="FontBold" />
+            <RichTextLabel Name="DescriptionLabel"
+                           HorizontalExpand="True" />
+            <Label Name="CategoryLabel"
+                   StyleClasses="LabelSubText" />
+            <Label Name="OwnedLabel"
+                   Visible="False"
+                   StyleClasses="LabelSubText" />
         </BoxContainer>
+        <BoxContainer Orientation="Vertical"
+                      MinWidth="154" Margin="12 0 0 0" SeparationOverride="4" VerticalAlignment="Center"
+                      HorizontalAlignment="Right">
+            <RichTextLabel Name="PriceLabel"
+                           HorizontalAlignment="Right"
+                           Margin="4 0" />
+            <Button Name="PurchaseButton"
+                    Text="{Loc 'shipyard-console-purchase'}"
+                    MinSize="150 32"
+                    HorizontalAlignment="Right" />
+        </BoxContainer>
+    </BoxContainer>
 </PanelContainer>

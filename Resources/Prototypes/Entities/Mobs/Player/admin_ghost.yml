@@ -86,6 +86,8 @@
     delayBetweenAnnouncements: 10
     initialDelay: 0
     global: true
+    canCallShuttle: false
+    canRecallShuttle: false
   - type: RadarConsole
     followEntity: true
   - type: CargoOrderConsole

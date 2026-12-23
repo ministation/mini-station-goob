@@ -8,27 +8,46 @@
             <PanelContainer Name="Toolbar">
                 <BoxContainer Orientation="Horizontal" Margin="12 10" SeparationOverride="6">
                     <LineEdit Name="Search" HorizontalExpand="True" PlaceHolder="{Loc 'shipyard-console-search'}" />
-                    <Button Name="Owned" ToggleMode="True" Text="{Loc 'shipyard-console-owned'}" Margin="0 0 12 0" />
                     <Label Name="BalanceTitleLabel"
                            Text="{Loc 'shipyard-console-balance-label'}"
+                           VerticalAlignment="Center"
                            StyleClasses="LabelKeyText" />
                     <RichTextLabel Name="BalanceLabel"
                                    Text="0"
                                    VerticalAlignment="Center" />
+                    <Label Name="SlotsLabel"
+                           VerticalAlignment="Center"
+                           StyleClasses="LabelSubText" />
                 </BoxContainer>
             </PanelContainer>
             <Label Name="StatusLabel"
                    Visible="False"
                    StyleClasses="LabelSubText"
                    Margin="0 0 0 4" />
-            <ScrollContainer HorizontalExpand="True"
-                             VerticalExpand="True"
-                             HScrollEnabled="False">
-                <BoxContainer Name="Vessels" SeparationOverride="8"
-                              Orientation="Vertical"
-                              HorizontalExpand="True"
-                              VerticalExpand="True" />
-            </ScrollContainer>
+            <TabContainer Name="Tabs"
+                          HorizontalExpand="True"
+                          VerticalExpand="True">
+                <ScrollContainer Name="YardPage"
+                                 HorizontalExpand="True"
+                                 VerticalExpand="True"
+                                 HScrollEnabled="False">
+                    <BoxContainer Name="Vessels"
+                                  Orientation="Vertical"
+                                  SeparationOverride="8"
+                                  HorizontalExpand="True"
+                                  VerticalExpand="True" />
+                </ScrollContainer>
+                <ScrollContainer Name="DockPage"
+                                 HorizontalExpand="True"
+                                 VerticalExpand="True"
+                                 HScrollEnabled="False">
+                    <BoxContainer Name="Owned"
+                                  Orientation="Vertical"
+                                  SeparationOverride="8"
+                                  HorizontalExpand="True"
+                                  VerticalExpand="True" />
+                </ScrollContainer>
+            </TabContainer>
             <Label Text="{Loc 'shipyard-console-footer'}"
                    StyleClasses="WindowFooterText"
                    Margin="0 4 0 4" />

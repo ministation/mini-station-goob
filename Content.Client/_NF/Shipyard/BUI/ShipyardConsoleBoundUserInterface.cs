@@ -3,9 +3,7 @@
 using Content.Client._NF.Shipyard.UI;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Events;
-using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Client.UserInterface;
-using Robust.Shared.Prototypes;
 
 namespace Content.Client._NF.Shipyard.BUI;
 
@@ -23,6 +21,10 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
 
         _menu = this.CreateWindow<ShipyardConsoleMenu>();
         _menu.OnPurchase += (vessel, recall) => SendMessage(new ShipyardConsolePurchaseMessage(vessel, recall));
+        _menu.OnSell += (vessel, slot, price) => SendMessage(new ShipyardConsoleSellMessage(vessel, slot, price));
+        _menu.OnRepair += (vessel, slot, cost) => SendMessage(new ShipyardConsoleRepairMessage(vessel, slot, cost));
+        _menu.OnUpgrade += (vessel, slot, kind, tier, cost) =>
+            SendMessage(new ShipyardConsoleUpgradeMessage(vessel, slot, kind, tier, cost));
     }
 
     protected override void ReceiveMessage(BoundUserInterfaceMessage state)

@@ -36,6 +36,8 @@
     - type: CommunicationsConsole
       title: comms-console-announcement-title-centcom
       global: true
+      canCallShuttle: false
+      canRecallShuttle: false
 
 - type: entity
   parent: BaseComputer

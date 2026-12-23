@@ -3,6 +3,7 @@
 using System.Numerics;
 using Content.Shared._Mini.ShipyardShop;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
@@ -321,6 +322,19 @@ public sealed class ShipyardShopWidget : PanelContainer
             SeparationOverride = 12,
         };
         card.AddChild(row);
+
+        var cache = IoCManager.Resolve<IResourceCache>();
+        if (cache.TryGetResource<TextureResource>($"/Textures/_Mini/Interface/Shipyard/Previews/{vessel.Vessel}.png",
+                out var preview))
+        {
+            row.AddChild(new TextureRect
+            {
+                Texture = preview.Texture,
+                SetSize = new Vector2(64, 64),
+                Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                VerticalAlignment = VAlignment.Center,
+            });
+        }
 
         var info = new BoxContainer
         {

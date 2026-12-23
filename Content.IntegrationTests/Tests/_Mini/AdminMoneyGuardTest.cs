@@ -85,11 +85,13 @@ public sealed class AdminMoneyGuardTest
         await server.WaitAssertion(() =>
         {
             Assert.That(guard.IsActiveAdmin(session), Is.True, "PromoteHost must make the session an active admin");
-            Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.DepositCredits), Is.True);
-            Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.DepositTelecrystals), Is.True);
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.ExchangeCredits), Is.True);
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.ExchangeTelecrystals), Is.True);
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.BankExchangeTelecrystals), Is.True);
+            Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.DepositCredits), Is.False,
+                "depositing cash is not a self top-up: the cash is removed from the game");
+            Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.DepositTelecrystals), Is.False,
+                "depositing TC is not a self top-up: the TC is removed from the game");
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.WithdrawCredits), Is.False,
                 "withdrawals remain available to admins");
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.WithdrawTelecrystals), Is.False);
@@ -224,7 +226,9 @@ public sealed class AdminMoneyGuardTest
         await server.WaitAssertion(() =>
         {
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.DepositCredits), Is.False,
-                "a de-adminned admin may top up the account again");
+                "a de-adminned admin may deposit cash");
+            Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.ExchangeCredits), Is.False,
+                "a de-adminned admin may exchange coins again");
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.DepositTelecrystals), Is.False);
 
             var coords = entMan.GetComponent<TransformComponent>(mob).Coordinates;
