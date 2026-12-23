@@ -10,7 +10,8 @@
   - type: Sprite
     sprite: Structures/dispensers.rsi
     state: industrial-working
-    snapCardinals: true
+    # Starlight: 4-direction plumbing connectors require non-cardinal rotation
+    snapCardinals: false
   - type: Storage
     openOnActivate: false
     whitelist:
