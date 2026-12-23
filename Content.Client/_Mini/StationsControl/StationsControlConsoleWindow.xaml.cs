@@ -18,15 +18,10 @@ public sealed partial class StationsControlConsoleWindow : FancyWindow
     private StationsControlConsoleState? _state;
     private NetEntity? _selectedStation;
     private string? _selectedAlertLevel;
-    private bool _countdownStarted;
-    private TimeSpan? _countdownEnd;
 
     [Dependency] private ILocalizationManager _loc = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
 
     public event Action<NetEntity, string>? SetAlertLevelRequested;
-    public event Action<TimeSpan>? CallEvacRequested;
-    public event Action? RecallEvacRequested;
 
     public StationsControlConsoleWindow()
     {
@@ -44,28 +39,6 @@ public sealed partial class StationsControlConsoleWindow : FancyWindow
             AlertLevelSelector.SelectId(args.Id);
             if (AlertLevelSelector.GetItemMetadata(args.Id) is string level)
                 _selectedAlertLevel = level;
-        };
-        CallEvacButton.OnPressed += _ =>
-        {
-            if (_selectedStation == null)
-                return;
-
-            if (!TryParseEvacTime(EvacTimeInput.Text, out var countdownTime))
-            {
-                return;
-            }
-
-            if (countdownTime < TimeSpan.FromMinutes(2) || countdownTime > TimeSpan.FromMinutes(30))
-            {
-                return;
-            }
-
-            CallEvacRequested?.Invoke(countdownTime);
-        };
-        RecallEvacButton.OnPressed += _ =>
-        {
-            if (_selectedStation != null)
-                RecallEvacRequested?.Invoke();
         };
     }
 
@@ -87,13 +60,6 @@ public sealed partial class StationsControlConsoleWindow : FancyWindow
         }
         else
             SetAlertLevelButton.Disabled = true;
-
-        _countdownStarted = state.ShuttleTimeLeft.HasValue;
-        _countdownEnd = state.ShuttleTimeLeft.HasValue
-            ? _gameTiming.CurTime + state.ShuttleTimeLeft.Value
-            : null;
-
-        UpdateCountdown();
     }
 
     private void SelectStation(int index)
@@ -152,39 +118,5 @@ public sealed partial class StationsControlConsoleWindow : FancyWindow
         {
             SetAlertLevelButton.Disabled = false;
         });
-    }
-
-    private bool TryParseEvacTime(string input, out TimeSpan result)
-    {
-        result = default;
-        var parts = input.Split(':');
-        if (parts.Length != 2)
-            return false;
-        if (!int.TryParse(parts[0], out var minutes) || !int.TryParse(parts[1], out var seconds))
-            return false;
-        if (minutes < 0 || seconds < 0 || seconds >= 60)
-            return false;
-        result = TimeSpan.FromSeconds(minutes * 60 + seconds);
-        return true;
-    }
-
-    protected override void FrameUpdate(FrameEventArgs args)
-    {
-        base.FrameUpdate(args);
-        UpdateCountdown();
-    }
-
-    private void UpdateCountdown()
-    {
-        if (!_countdownStarted || _countdownEnd == null)
-        {
-            CountdownLabel.Text = "00:00";
-            return;
-        }
-
-        var countdown = Math.Max(_countdownEnd.Value.Subtract(_gameTiming.CurTime).TotalSeconds, 0);
-        var remainingWholeSeconds = (int)Math.Ceiling(countdown);
-        var message = (remainingWholeSeconds / 60).ToString("D2") + ":" + (remainingWholeSeconds % 60).ToString("D2");
-        CountdownLabel.Text = message;
     }
 }

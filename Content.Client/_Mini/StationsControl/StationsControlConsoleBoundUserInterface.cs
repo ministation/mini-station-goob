@@ -21,8 +21,6 @@ public sealed class StationsControlConsoleBoundUserInterface : BoundUserInterfac
 
         _window = this.CreateWindow<StationsControlConsoleWindow>();
         _window.SetAlertLevelRequested += (station, alertLevel) => SendMessage(new StationsControlConsoleSetAlertLevelMessage(station, alertLevel));
-        _window.CallEvacRequested += time => SendMessage(new StationsControlConsoleCallEvacMessage(time));
-        _window.RecallEvacRequested += () => SendMessage(new StationsControlConsoleRecallEvacMessage());
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
