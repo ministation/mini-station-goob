@@ -389,6 +389,14 @@ ent-ComputerTabletopShuttle = { ent-ComputerShuttle }
     .desc = { ent-ComputerShuttle.desc }
     .suffix = Настольная
 
+ent-ComputerTabletopCargoOrders = { ent-ComputerCargoOrders }
+    .desc = { ent-ComputerCargoOrders.desc }
+    .suffix = Настольная
+
+ent-ComputerTabletopPalletConsole = { ent-ComputerPalletConsole }
+    .desc = { ent-ComputerPalletConsole.desc }
+    .suffix = Настольная
+
 ent-ComputerTabletopStationRecords = { ent-ComputerStationRecords }
     .desc = { ent-ComputerStationRecords.desc }
     .suffix = Настольная
