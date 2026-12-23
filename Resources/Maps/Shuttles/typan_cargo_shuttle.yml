@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Grid
@@ -314,7 +318,7 @@ entities:
       shakeTimes: 10
     - type: GasTileOverlay
     - type: IFF
-      color: '#880000FF'
+      color: '#FF6666FF'
     - type: FTLDrive
 - proto: AirlockExternalGlassShuttleTypanLocked
   entities:
@@ -938,6 +942,9 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -1.5,7.5
       parent: 173
+    # Keep the shuttle visible on radar until the crew hides it via the IFF console.
+    - type: IFFConsole
+      hideOnInit: false
 - proto: ComputerRadar
   entities:
   - uid: 242

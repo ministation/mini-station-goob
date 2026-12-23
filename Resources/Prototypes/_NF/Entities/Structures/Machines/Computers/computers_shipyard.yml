@@ -156,18 +156,18 @@
     access: [["TypanCommand"], ["TypanCargo"]]
   - type: ActivatableUIRequiresAccess
   - type: Sprite
-    sprite: _NF/Structures/Machines/computers.rsi
+    sprite: _Mini/Structures/Machines/Typan/shipyard_console.rsi
     layers:
     - map: ["computerLayerBody"]
-      state: computer_blackmarket
+      state: computer
     - map: ["computerLayerKeyboard"]
-      state: generic_keyboard
+      state: keyboard
     - map: ["computerLayerScreen"]
-      state: shipyard_blackmarket
+      state: screen
     - map: ["computerLayerKeys"]
-      state: blackmarket_key
+      state: keys
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
-      state: generic_panel_open
+      state: panel_open
 
 - type: entity
   parent: ComputerShipyardPublic
