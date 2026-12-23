@@ -6,6 +6,12 @@ using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server._Mini.AntagTokens;
 using Content.Server._Mini.Payroll;
+using Content.Server._Mini.TypanWar;
+using Content.Shared._Mini.ShipyardShop;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Shared.GameTicking;
 using System.Numerics;
@@ -45,6 +51,36 @@ public sealed class ShipyardPurchaseTest
   parent: BaseVessel
   name: Test Vessel
   description: A small shuttle used by shipyard tests.
+  price: 1000
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/Shuttles/emergency_relic.yml
+
+- type: vessel
+  id: TestShipyardVesselB
+  parent: BaseVessel
+  name: Test Vessel B
+  description: A second small shuttle used by shipyard slot tests.
+  price: 1000
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/Shuttles/emergency_relic.yml
+
+- type: vessel
+  id: TestShipyardVesselC
+  parent: BaseVessel
+  name: Test Vessel C
+  description: A third small shuttle used by shipyard slot tests.
+  price: 1000
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/Shuttles/emergency_relic.yml
+
+- type: vessel
+  id: TestShipyardVesselD
+  parent: BaseVessel
+  name: Test Vessel D
+  description: A fourth small shuttle used by shipyard slot tests.
   price: 1000
   category: Small
   group: Shipyard
@@ -425,6 +461,9 @@ public sealed class ShipyardPurchaseTest
         {
             var yard = server.System<ShipyardSystem>();
             var buyer = Guid.NewGuid();
+            var donors = server.System<AntagTokenSystem>();
+            var buyerId = new NetUserId(buyer);
+            donors.SetSponsorLevelOverride(buyerId, 2);
             var credits = 5000;
             int Balance() => credits;
             void Pay(int priceToPay, Func<bool> deliver)
@@ -474,6 +513,8 @@ public sealed class ShipyardPurchaseTest
                 "Expedition shuttle must dock to the console's outpost grid map");
             Assert.That(entMan.TryGetComponent<IFFComponent>(shuttleGrid, out var iff), Is.True);
             Assert.That((iff!.Flags & IFFFlags.IsPlayerShuttle) != 0, Is.True);
+
+            donors.SetSponsorLevelOverride(buyerId, null);
         });
 
         await server.WaitPost(() =>
@@ -592,6 +633,10 @@ public sealed class ShipyardPurchaseTest
         {
             var yard = server.System<ShipyardSystem>();
             var buyer = Guid.NewGuid();
+            var donors = server.System<AntagTokenSystem>();
+            var buyerId = new NetUserId(buyer);
+            // The test buys a whole fleet to verify every security vessel offer.
+            donors.SetSponsorLevelOverride(buyerId, 20);
             var credits = 1_000_000;
             int Balance() => credits;
             void Pay(int priceToPay, Func<bool> deliver)
@@ -690,6 +735,8 @@ public sealed class ShipyardPurchaseTest
                 "Security console must not sell vessels outside the Security group");
             Assert.That(Grids().Count(), Is.EqualTo(gridsBeforeDenied),
                 "Denied purchase must not spawn a shuttle");
+
+            donors.SetSponsorLevelOverride(buyerId, null);
         });
 
         await server.WaitPost(() => entMan.DeleteEntity(station));
@@ -817,7 +864,7 @@ public sealed class ShipyardPurchaseTest
     }
 
     [Test]
-    public async Task DonorShipyardSlotsPreserveLegacyAndRecallAfterDowngrade()
+    public async Task ShipyardSlotsAreGlobalAndRecallAfterDowngrade()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -888,62 +935,76 @@ public sealed class ShipyardPurchaseTest
             }
 
             var ownerDir = new ResPath($"/Shipyard/{buyer:N}");
-            var legacyPath = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVessel.yml");
-            var slot1Path = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVessel.1.yml");
-            var slot2Path = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVessel.2.yml");
+            var pathA = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVessel.yml");
+            var pathB = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVesselB.yml");
+            var pathC = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVesselC.yml");
+            var pathD = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVesselD.yml");
 
-            // Default sponsor level 0 keeps a single slot at the legacy path.
+            // Base limit is one shuttle in total, stored in the legacy slot-0 path.
             Order("TestShipyardVessel");
             Assert.That(Balance(), Is.EqualTo(99_000));
             Assert.That(ShuttleGridCount(), Is.EqualTo(1));
+            Order("TestShipyardVessel");
+            Order("TestShipyardVesselB");
+            Assert.That(Balance(), Is.EqualTo(99_000), "A non-donor may own only one shuttle in total");
+            Assert.That(ShuttleGridCount(), Is.EqualTo(1), "Denied purchases must not spawn shuttles");
+
             yard.SaveShips();
-            Assert.That(resources.UserData.Exists(legacyPath), Is.True,
-                "The legacy single-slot save must stay at the original path");
+            Assert.That(resources.UserData.Exists(pathA), Is.True,
+                "The single-slot save must stay at the original path");
             DeleteShuttles();
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
 
-            // Sponsor level 2 grants two additional slots for each vessel model.
+            // A stored shuttle still occupies the only slot.
+            Order("TestShipyardVesselB");
+            Assert.That(Balance(), Is.EqualTo(99_000));
+            Assert.That(ShuttleGridCount(), Is.Zero);
+
+            // Sponsor level 2 raises the total limit to three shuttles of different models.
             donors.SetSponsorLevelOverride(userId, 2);
-            Order("TestShipyardVessel");
+            Order("TestShipyardVesselB");
             Assert.That(Balance(), Is.EqualTo(98_000));
             Assert.That(ShuttleGridCount(), Is.EqualTo(1));
-            Order("TestShipyardVessel");
+            Order("TestShipyardVesselC");
             Assert.That(Balance(), Is.EqualTo(97_000));
             Assert.That(ShuttleGridCount(), Is.EqualTo(2));
-            Order("TestShipyardVessel");
-            Assert.That(Balance(), Is.EqualTo(97_000), "Must not buy past the donor slot limit");
+            Order("TestShipyardVesselD");
+            Assert.That(Balance(), Is.EqualTo(97_000), "Must not buy past the global donor slot limit");
             Assert.That(ShuttleGridCount(), Is.EqualTo(2));
+            Order("TestShipyardVesselB");
+            Assert.That(Balance(), Is.EqualTo(97_000), "The same vessel model cannot be bought twice");
 
             yard.SaveShips();
             Assert.Multiple(() =>
             {
-                Assert.That(resources.UserData.Exists(legacyPath), Is.True, "Slot 0 must remain untouched");
-                Assert.That(resources.UserData.Exists(slot1Path), Is.True);
-                Assert.That(resources.UserData.Exists(slot2Path), Is.True);
+                Assert.That(resources.UserData.Exists(pathA), Is.True, "Slot 0 must remain untouched");
+                Assert.That(resources.UserData.Exists(pathB), Is.True);
+                Assert.That(resources.UserData.Exists(pathC), Is.True);
+                Assert.That(resources.UserData.Exists(pathD), Is.False, "Denied purchase must not be stored");
             });
             DeleteShuttles();
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
 
             // Losing donor status blocks new purchases but must not hide already owned ships.
             donors.SetSponsorLevelOverride(userId, 0);
-            Order("TestShipyardVessel");
+            Order("TestShipyardVesselD");
             Assert.That(Balance(), Is.EqualTo(97_000));
             Assert.That(ShuttleGridCount(), Is.Zero);
 
             Order("TestShipyardVessel", recall: true);
             Assert.That(ShuttleGridCount(), Is.EqualTo(1));
-            Order("TestShipyardVessel", recall: true);
+            Order("TestShipyardVesselB", recall: true);
             Assert.That(ShuttleGridCount(), Is.EqualTo(2));
-            Order("TestShipyardVessel", recall: true);
+            Order("TestShipyardVesselC", recall: true);
             Assert.That(ShuttleGridCount(), Is.EqualTo(3));
             Order("TestShipyardVessel", recall: true);
-            Assert.That(ShuttleGridCount(), Is.EqualTo(3));
+            Assert.That(ShuttleGridCount(), Is.EqualTo(3), "An already deployed shuttle cannot be recalled twice");
             Assert.That(Balance(), Is.EqualTo(97_000), "Recalling owned ships must not charge credits");
 
             donors.SetSponsorLevelOverride(userId, null);
             DeleteShuttles();
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
-            foreach (var file in new[] { legacyPath, slot1Path, slot2Path })
+            foreach (var file in new[] { pathA, pathB, pathC, pathD })
             {
                 if (resources.UserData.Exists(file))
                     resources.UserData.Delete(file);
@@ -953,6 +1014,213 @@ public sealed class ShipyardPurchaseTest
         });
 
         await server.WaitPost(() => entMan.DeleteEntity(station));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ExpeditionVesselCanOnlyBeRecalledAtExpeditionConsole()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var stationSystem = server.System<StationSystem>();
+        var mapSystem = server.System<SharedMapSystem>();
+        var resources = server.ResolveDependency<IResourceManager>();
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+
+        await server.WaitIdleAsync();
+
+        EntityUid station = default;
+        EntityUid consolePublic = default;
+        EntityUid consoleExpedition = default;
+        EntityUid actor = default;
+        EntityUid outpostGrid = default;
+        MapId outpostMapId = default;
+
+        await server.WaitPost(() =>
+        {
+            var mainGrid = map.Grid;
+            mapSystem.SetTile(mainGrid.Owner, mainGrid.Comp, new Vector2i(1, 0), new Tile(tileDef.TileId));
+            mapSystem.CreateMap(out outpostMapId);
+            var outpost = mapSystem.CreateGridEntity(outpostMapId);
+            outpostGrid = outpost.Owner;
+            mapSystem.SetTile(outpost.Owner, outpost.Comp, Vector2i.Zero, new Tile(tileDef.TileId));
+
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            stationSystem.AddGridToStation(station, mainGrid.Owner);
+            stationSystem.AddGridToStation(station, outpostGrid);
+
+            consolePublic = entMan.SpawnEntity("ComputerShipyardPublic", new EntityCoordinates(mainGrid.Owner, 0.5f, 0.5f));
+            consoleExpedition = entMan.SpawnEntity("ComputerTabletopShipyardExpedition",
+                new EntityCoordinates(outpostGrid, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(mainGrid.Owner, 0.5f, 0.5f));
+            entMan.EnsureComponent<AccessComponent>(actor).Tags.Clear();
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var yard = server.System<ShipyardSystem>();
+            var buyer = Guid.NewGuid();
+            var credits = 5000;
+
+            void Pay(int price, Func<bool> deliver)
+            {
+                if (credits < price)
+                    return;
+                credits -= price;
+                if (!deliver())
+                    credits += price;
+            }
+
+            void Order(EntityUid console, string vesselId, bool recall = false)
+            {
+                var comp = entMan.GetComponent<ShipyardConsoleComponent>(console);
+                comp.NextPurchaseTime = TimeSpan.Zero;
+                yard.Order((console, comp), actor, buyer,
+                    new ShipyardConsolePurchaseMessage(vesselId, recall) { Actor = actor }, () => true, Pay);
+            }
+
+            // Buy an expedition vessel through the lodge console; it is stored for the next round.
+            Order(consoleExpedition, "TestShipyardExpeditionVessel");
+            Assert.That(credits, Is.EqualTo(4000));
+            var ship = mapSystem.GetAllGrids(outpostMapId).Select(g => g.Owner).Single(g => g != outpostGrid);
+            yard.SaveShips();
+            entMan.DeleteEntity(ship);
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+
+            // Other shipyards list owned vessels but cannot recall an expedition shuttle without a suitable dock.
+            Order(consolePublic, "TestShipyardExpeditionVessel", recall: true);
+            Assert.That(credits, Is.EqualTo(4000), "Recall must not charge credits");
+            Assert.That(mapSystem.GetAllGrids(map.MapId).Count(g => g.Owner != map.Grid.Owner), Is.Zero,
+                "An expedition vessel must not be recalled at a non-expedition console");
+
+            // The expedition lodge console is the only place that can recall it.
+            Order(consoleExpedition, "TestShipyardExpeditionVessel", recall: true);
+            Assert.That(credits, Is.EqualTo(4000), "Recall must not charge credits");
+            var restored = mapSystem.GetAllGrids(outpostMapId).Select(g => g.Owner).Single(g => g != outpostGrid);
+            Assert.That(entMan.HasComponent<IFFComponent>(restored), Is.True);
+            Assert.That(stationSystem.GetOwningStation(restored), Is.EqualTo(station),
+                "An owned expedition vessel remains part of the station when recalled at the lodge console");
+
+            var ownerDir = new ResPath($"/Shipyard/{buyer:N}");
+            if (resources.UserData.Exists(ownerDir))
+                resources.UserData.Delete(ownerDir);
+        });
+
+        await server.WaitPost(() =>
+        {
+            entMan.DeleteEntity(station);
+            mapSystem.DeleteMap(outpostMapId);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShipyardConsoleRepairsUpgradesAndSellsOwnedShuttle()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+            DummyTicker = false,
+            InLobby = true,
+        });
+
+        var server = pair.Server;
+        var ticker = server.System<GameTicker>();
+        await server.WaitPost(() =>
+        {
+            ticker.SetGamePreset("Sandbox");
+            ticker.ClearGameRules();
+            ticker.ToggleReadyAll(true);
+            ticker.StartRound(force: true);
+        });
+
+        await PoolManager.WaitUntil(server,
+            () => ticker.RunLevel == GameRunLevel.InRound && pair.Player?.AttachedEntity != null,
+            maxTicks: 600);
+
+        var session = pair.Player!;
+        var mob = session.AttachedEntity!.Value;
+        var db = server.ResolveDependency<IServerDbManager>();
+        var user = session.UserId.UserId;
+        await db.ChangePayrollBalance(user, false, 100_000);
+
+        var entities = server.ResolveDependency<IEntityManager>();
+        var maps = server.System<SharedMapSystem>();
+        var stations = server.System<StationSystem>();
+        var map = await pair.CreateTestMap();
+        var mapId = map.MapId;
+        EntityUid console = default;
+        await server.WaitAssertion(() =>
+        {
+            var station = entities.SpawnEntity(null, new MapCoordinates(Vector2.Zero, mapId));
+            entities.EnsureComponent<StationDataComponent>(station);
+            stations.AddGridToStation(station, map.Grid.Owner);
+            var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
+            server.System<SharedTransformSystem>().SetCoordinates(mob, coords);
+            console = entities.SpawnEntity("ComputerShipyardPublic", coords);
+            Assert.That(server.System<PayrollSystem>().CanUseShipyard(mob, console, out var owner), Is.True);
+            Assert.That(owner, Is.EqualTo(user));
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsolePurchaseMessage("TestShipyardVessel") { Actor = mob });
+        });
+
+        await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() > 1, maxTicks: 600);
+
+        var ship = EntityUid.Invalid;
+        EntityUid wall = default;
+        await server.WaitAssertion(() =>
+        {
+            ship = maps.GetAllGrids(mapId).Select(g => g.Owner).Single(g => g != map.Grid.Owner);
+            var shipGrid = entities.GetComponent<MapGridComponent>(ship);
+            var change = maps.GetAllTiles(ship, shipGrid).First().GridIndices;
+            var center = new EntityCoordinates(ship, change.X + 0.5f, change.Y + 0.5f);
+            wall = entities.SpawnEntity("WallShuttle", center);
+            var blunt = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
+            server.System<DamageableSystem>().TryChangeDamage(wall, new DamageSpecifier(blunt, 10), true);
+        });
+
+        var afterBuy = (await db.ChangePayrollBalance(user, false, 0))!.Value.Credits;
+
+        // Repair the deployed shuttle: 50 + 5 * 10 damage = 100 credits.
+        await server.WaitAssertion(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsoleRepairMessage("TestShipyardVessel", 0, 100) { Actor = mob });
+        });
+        await PoolManager.WaitUntil(server,
+            () => entities.GetComponent<DamageableComponent>(wall).TotalDamage <= 0, maxTicks: 600);
+        Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(afterBuy - 100));
+
+        // Install the basic deflector shield on the deployed small shuttle.
+        await server.WaitAssertion(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsoleUpgradeMessage("TestShipyardVessel", 0, ShipyardUpgrade.Shield, 1, 50_000)
+                    { Actor = mob });
+        });
+        await PoolManager.WaitUntil(server,
+            () => entities.TryGetComponent<SectorDeflectorComponent>(ship, out var shield) && shield.ShuttleTier == 1,
+            maxTicks: 600);
+        var afterUpgrade = (await db.ChangePayrollBalance(user, false, 0))!.Value.Credits;
+        Assert.That(afterUpgrade, Is.EqualTo(afterBuy - 100 - 50_000));
+
+        // Sell the deployed shuttle: (1000 + 50000 upgrades) * 80% = 40800 credits; the grid must disappear.
+        await server.WaitAssertion(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsoleSellMessage("TestShipyardVessel", 0, 40_800) { Actor = mob });
+        });
+        await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() == 1, maxTicks: 600);
+        Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits,
+            Is.EqualTo(afterUpgrade + 40_800));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.Deleted(ship), Is.True, "A sold deployed shuttle must be removed from the map");
+        });
+
         await pair.CleanReturnAsync();
     }
 }

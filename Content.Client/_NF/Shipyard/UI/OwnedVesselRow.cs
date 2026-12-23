@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Numerics;
+using Content.Client.Administration.UI.CustomControls;
+using Content.Shared._Mini.ShipyardShop;
+using Content.Shared._NF.Shipyard.BUI;
+using Content.Shared._NF.Shipyard.Prototypes;
+using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using static Robust.Client.UserInterface.Controls.BoxContainer;
+
+namespace Content.Client._NF.Shipyard.UI;
+
+/// <summary>Row in the shipyard console's Dock tab: one owned shuttle with sell, repair and upgrade actions.</summary>
+public sealed class OwnedVesselRow : PanelContainer
+{
+    private static readonly Color SubtitleColor = Color.FromHex("#B4AFBF");
+    private static readonly Color SuccessColor = Color.FromHex("#3fb950");
+    private static readonly Color ErrorColor = Color.FromHex("#f0883e");
+
+    public event Action? OnRecall;
+    public event Action? OnSell;
+    public event Action? OnRepair;
+    public event Action<ShipyardUpgrade, int, int>? OnUpgrade;
+
+    public OwnedVesselRow(VesselPrototype vessel, ShipyardOwnedVessel owned, bool accessGranted, int balance,
+        bool telecrystals, bool recallBlocked = false)
+    {
+        HorizontalExpand = true;
+        Margin = new Thickness(0, 0, 0, 6);
+        StyleClasses.Add("BackgroundPanel");
+
+        var root = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 6,
+            Margin = new Thickness(6, 4),
+        };
+        AddChild(root);
+
+        var top = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
+            SeparationOverride = 8,
+        };
+        root.AddChild(top);
+
+        var cache = IoCManager.Resolve<IResourceCache>();
+        if (cache.TryGetResource<TextureResource>($"/Textures/_Mini/Interface/Shipyard/Previews/{vessel.ID}.png",
+                out var preview))
+        {
+            top.AddChild(new TextureRect
+            {
+                Texture = preview.Texture,
+                SetSize = new Vector2(64, 64),
+                Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                VerticalAlignment = VAlignment.Center,
+            });
+        }
+
+        var info = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            SeparationOverride = 2,
+            VerticalAlignment = VAlignment.Center,
+        };
+        top.AddChild(info);
+
+        var name = Loc.TryGetString(vessel.Name, out var localized) ? localized : vessel.Name;
+        info.AddChild(new Label
+        {
+            Text = name,
+            ClipText = true,
+            ToolTip = name,
+            StyleClasses = { "FontBold" },
+        });
+        info.AddChild(new Label
+        {
+            Text = Loc.GetString(owned.Deployed ? "shipyard-console-deployed" : "shipyard-console-stored"),
+            Modulate = SubtitleColor,
+        });
+        info.AddChild(new Label
+        {
+            Text = owned.Damage > 0
+                ? Loc.GetString("shipyard-shop-vessel-damage", ("amount", owned.Damage))
+                : Loc.GetString("shipyard-shop-vessel-healthy"),
+            Modulate = owned.Damage > 0 ? ErrorColor : SuccessColor,
+        });
+
+        var actions = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            MinWidth = 200,
+            SeparationOverride = 4,
+            VerticalAlignment = VAlignment.Center,
+        };
+        top.AddChild(actions);
+
+        if (!owned.Deployed)
+        {
+            if (recallBlocked)
+            {
+                var noDock = new Label
+                {
+                    Text = Loc.GetString("shipyard-console-no-dock"),
+                    Modulate = ErrorColor,
+                    HorizontalAlignment = HAlignment.Right,
+                    VerticalAlignment = VAlignment.Center,
+                };
+                noDock.ToolTip = Loc.GetString("shipyard-console-no-dock-hint");
+                actions.AddChild(noDock);
+            }
+            else
+            {
+                actions.AddChild(CreateButton(Loc.GetString("shipyard-console-recall"), accessGranted, null,
+                    () => OnRecall?.Invoke()));
+            }
+        }
+
+        actions.AddChild(CreateButton(
+            Loc.GetString("shipyard-console-sell", ("price", FormatPrice(owned.SellPrice, telecrystals))),
+            accessGranted, null, () => OnSell?.Invoke()));
+
+        if (owned.Damage > 0)
+        {
+            var affordable = balance >= owned.RepairCost;
+            actions.AddChild(CreateButton(
+                Loc.GetString("shipyard-console-repair", ("price", FormatPrice(owned.RepairCost, telecrystals))),
+                accessGranted && affordable,
+                accessGranted ? "shipyard-console-poor" : "shipyard-console-no-access",
+                () => OnRepair?.Invoke()));
+        }
+
+        root.AddChild(new HSeparator());
+
+        if (owned.ShieldTier <= 0 && owned.EngineTier <= 0)
+        {
+            root.AddChild(new Label
+            {
+                Text = Loc.GetString("shipyard-upgrade-unavailable"),
+                Modulate = SubtitleColor,
+            });
+            return;
+        }
+
+        if (owned.ShieldTier > 0)
+        {
+            var shieldRow = CreateUpgradeRow(root);
+            var shieldName = Loc.GetString(owned.ShieldTier >= 2
+                ? "shipyard-upgrade-advanced"
+                : "shipyard-upgrade-basic");
+            shieldRow.AddChild(new Label
+            {
+                Text = shieldName,
+                HorizontalExpand = true,
+                VerticalAlignment = VAlignment.Center,
+            });
+            if (owned.ShieldCost <= 0)
+            {
+                shieldRow.AddChild(new Label
+                {
+                    Text = Loc.GetString("shipyard-upgrade-installed"),
+                    Modulate = SubtitleColor,
+                    VerticalAlignment = VAlignment.Center,
+                });
+            }
+            else
+            {
+                var affordable = balance >= owned.ShieldCost;
+                shieldRow.AddChild(CreateButton(
+                    Loc.GetString("shipyard-console-install", ("price", FormatPrice(owned.ShieldCost, telecrystals))),
+                    accessGranted && affordable,
+                    accessGranted ? "shipyard-console-poor" : "shipyard-console-no-access",
+                    () => OnUpgrade?.Invoke(ShipyardUpgrade.Shield, owned.ShieldTier, owned.ShieldCost)));
+            }
+        }
+
+        if (owned.EngineTier > 0)
+        {
+            var engineRow = CreateUpgradeRow(root);
+            if (owned.EngineCount <= 0)
+            {
+                engineRow.AddChild(new Label
+                {
+                    Text = Loc.GetString("shipyard-upgrade-no-engines"),
+                    Modulate = SubtitleColor,
+                    HorizontalExpand = true,
+                    VerticalAlignment = VAlignment.Center,
+                });
+            }
+            else
+            {
+                engineRow.AddChild(new Label
+                {
+                    Text = owned.EngineCost > 0
+                        ? Loc.GetString("shipyard-console-engines-upgrade",
+                            ("tier", owned.EngineTier), ("next", owned.EngineTier + 1),
+                            ("speed", owned.EngineTier * 20), ("nextSpeed", (owned.EngineTier + 1) * 20))
+                        : Loc.GetString("shipyard-console-engines",
+                            ("tier", owned.EngineTier), ("speed", owned.EngineTier * 20)),
+                    HorizontalExpand = true,
+                    VerticalAlignment = VAlignment.Center,
+                });
+                if (owned.EngineCost > 0)
+                {
+                    var affordable = balance >= owned.EngineCost;
+                    engineRow.AddChild(CreateButton(
+                        Loc.GetString("shipyard-console-upgrade-buy",
+                            ("price", FormatPrice(owned.EngineCost, telecrystals))),
+                        accessGranted && affordable,
+                        accessGranted ? "shipyard-console-poor" : "shipyard-console-no-access",
+                        () => OnUpgrade?.Invoke(ShipyardUpgrade.Engines, owned.EngineTier + 1, owned.EngineCost)));
+                }
+                else
+                {
+                    engineRow.AddChild(new Label
+                    {
+                        Text = Loc.GetString("shipyard-upgrade-max"),
+                        Modulate = SubtitleColor,
+                        VerticalAlignment = VAlignment.Center,
+                    });
+                }
+            }
+        }
+    }
+
+    private static BoxContainer CreateUpgradeRow(BoxContainer parent)
+    {
+        var row = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
+            SeparationOverride = 8,
+        };
+        parent.AddChild(row);
+        return row;
+    }
+
+    private static Button CreateButton(string text, bool enabled, string? disabledTooltip, Action onPressed)
+    {
+        var button = new Button
+        {
+            Text = text,
+            Disabled = !enabled,
+            MinSize = new Vector2(0, 30),
+            VerticalAlignment = VAlignment.Center,
+        };
+        if (!enabled && disabledTooltip != null)
+            button.ToolTip = Loc.GetString(disabledTooltip);
+
+        button.OnPressed += _ =>
+        {
+            button.Disabled = true;
+            onPressed();
+        };
+        return button;
+    }
+
+    private static string FormatPrice(int amount, bool telecrystals) =>
+        Loc.GetString(telecrystals ? "shipyard-console-amount-tc" : "shipyard-console-amount-credits",
+            ("amount", amount));
+}

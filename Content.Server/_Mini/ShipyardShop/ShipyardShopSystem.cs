@@ -228,11 +228,13 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         return vesselId;
     }
 
-    private MappingDataNode? ReadSnapshot(ResPath path)
+    private MappingDataNode? ReadSnapshot(ResPath path) => ReadSnapshot(_resources, path, _sawmill);
+
+    internal static MappingDataNode? ReadSnapshot(IResourceManager resources, ResPath path, ISawmill? log = null)
     {
         try
         {
-            if (!_resources.UserData.TryReadAllText(path, out var text))
+            if (!resources.UserData.TryReadAllText(path, out var text))
                 return null;
 
             using var reader = new StringReader(text);
@@ -241,7 +243,7 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         }
         catch (Exception e)
         {
-            _sawmill.Warning($"Could not read stored ship {path}: {e}");
+            log?.Warning($"Could not read stored ship {path}: {e}");
             return null;
         }
     }
@@ -302,30 +304,29 @@ public sealed partial class ShipyardShopSystem : EntitySystem
     }
 
     internal bool TryRepairStoredShip(ResPath path)
+        => TryRepairSnapshot(_resources, path, _sawmill);
+
+    internal static bool TryRepairSnapshot(IResourceManager resources, ResPath path, ISawmill? log = null)
     {
-        var files = _resources.UserData;
         try
         {
-            if (!files.TryReadAllText(path, out var text))
+            if (ReadSnapshot(resources, path, log) is not { } root || !RemoveDamageSnapshot(root))
                 return false;
 
-            using var reader = new StringReader(text);
-            var document = DataNodeParser.ParseYamlStream(reader).FirstOrDefault();
-            if (document?.Root is not MappingDataNode root || !RemoveDamageSnapshot(root))
-                return false;
-
-            return SaveSnapshot(path, root);
+            return SaveSnapshot(resources, path, root, log);
         }
         catch (Exception e)
         {
-            _sawmill.Error($"Failed to repair stored ship {path}: {e}");
+            log?.Error($"Failed to repair stored ship {path}: {e}");
             return false;
         }
     }
 
-    private bool SaveSnapshot(ResPath path, MappingDataNode root)
+    private bool SaveSnapshot(ResPath path, MappingDataNode root) => SaveSnapshot(_resources, path, root, _sawmill);
+
+    internal static bool SaveSnapshot(IResourceManager resources, ResPath path, MappingDataNode root, ISawmill? log = null)
     {
-        var files = _resources.UserData;
+        var files = resources.UserData;
         try
         {
             var temp = new ResPath($"{path}.tmp");
@@ -357,18 +358,18 @@ public sealed partial class ShipyardShopSystem : EntitySystem
             }
             catch (Exception cleanup)
             {
-                _sawmill.Warning($"Failed to clean up {backup}: {cleanup}");
+                log?.Warning($"Failed to clean up {backup}: {cleanup}");
             }
             return true;
         }
         catch (Exception e)
         {
-            _sawmill.Error($"Failed to save stored ship {path}: {e}");
+            log?.Error($"Failed to save stored ship {path}: {e}");
             return false;
         }
     }
 
-    private static bool RemoveDamageSnapshot(MappingDataNode root)
+    internal static bool RemoveDamageSnapshot(MappingDataNode root)
     {
         if (!root.TryGet<SequenceDataNode>("entities", out var groups))
             return false;
