@@ -83,7 +83,7 @@ public sealed class MarketPriceTest
 
                 // Only the gas part swings; the 200 credit canister itself does not double.
                 Assert.That(market.GetSellPrice(canister), Is.GreaterThan(baseCanister));
-                Assert.That(market.GetSellPrice(canister), Is.LessThan(baseCanister + 1), "Gas value must stay modest.");
+                Assert.That(market.GetSellPrice(canister), Is.LessThan(baseCanister + 50), "Only the gas part should double, not the canister.");
             });
             market.ResetModifiers();
         });

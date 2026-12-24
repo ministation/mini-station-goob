@@ -5,16 +5,16 @@
   result: SheetSteel1
   completetime: 0
   materials:
-    RawIron: 100
-    Coal: 50
+    RawIron: 50
+    Coal: 25
 
 - type: latheRecipe
   id: SheetSteel30
   result: SheetSteel
   completetime: 2
   materials:
-    RawIron: 3000
-    Coal: 1500
+    RawIron: 1500
+    Coal: 750
 
 - type: latheRecipe
   id: SheetGlass1
@@ -183,14 +183,14 @@
   result: IngotSilver
   completetime: 2
   materials:
-    RawSilver: 4500
+    RawSilver: 3000
 
 - type: latheRecipe
   id: MaterialBananium10
   result: MaterialBananium
   completetime: 2
   materials:
-    RawBananium: 1500
+    RawBananium: 2000
 
 - type: latheRecipe
   id: MaterialDiamond
@@ -218,7 +218,7 @@
   result: IngotSilver1
   completetime: 0
   materials:
-    RawSilver: 150
+    RawSilver: 100
 
 - type: latheRecipe
   id: SheetPlastic
@@ -233,7 +233,7 @@
   result: MaterialBananium1
   completetime: 0
   materials:
-    RawBananium: 150
+    RawBananium: 200
 
 - type: latheRecipe
   id: MaterialSheetMeat

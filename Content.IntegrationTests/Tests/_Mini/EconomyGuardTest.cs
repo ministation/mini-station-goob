@@ -247,13 +247,23 @@ public sealed class EconomyGuardTest
             var nutrislime = entMan.SpawnEntity("Nutrislime", map.GridCoords);
             var bar = entMan.SpawnEntity("XenobioAdamantineBar", map.GridCoords);
             var organ = entMan.SpawnEntity("XenobioVolatileOrgan", map.GridCoords);
+            var greyExtract = entMan.SpawnEntity("GreySlimeExtract", map.GridCoords);
+            var blueExtract = entMan.SpawnEntity("BlueSlimeExtract", map.GridCoords);
+            var yellowExtract = entMan.SpawnEntity("YellowSlimeExtract", map.GridCoords);
+            var redExtract = entMan.SpawnEntity("RedSlimeExtract", map.GridCoords);
+            var adamantineExtract = entMan.SpawnEntity("AdamantineSlimeExtract", map.GridCoords);
 
             Assert.Multiple(() =>
             {
                 Assert.That(pricing.GetPrice(seed), Is.EqualTo(5).Within(0.01), "Seed packets must have a small positive value.");
                 Assert.That(pricing.GetPrice(nutrislime), Is.EqualTo(15).Within(0.01), "Nutrislime must stay cheap because grey extract multiplies slimes.");
-                Assert.That(pricing.GetPrice(bar), Is.EqualTo(1500).Within(0.01), "Adamantine bar must have a balanced value.");
+                Assert.That(pricing.GetPrice(bar), Is.EqualTo(300).Within(0.01), "Adamantine bar must be cheap enough for the slime loop.");
                 Assert.That(pricing.GetPrice(organ), Is.EqualTo(260).Within(0.01), "Volatile organ must be worth its balanced battery charge.");
+                Assert.That(pricing.GetPrice(greyExtract), Is.EqualTo(2).Within(0.01), "Tier 0 extract price.");
+                Assert.That(pricing.GetPrice(blueExtract), Is.EqualTo(4).Within(0.01), "Tier 1 extract price.");
+                Assert.That(pricing.GetPrice(yellowExtract), Is.EqualTo(8).Within(0.01), "Tier 2 extract price.");
+                Assert.That(pricing.GetPrice(redExtract), Is.EqualTo(15).Within(0.01), "Tier 3 extract price.");
+                Assert.That(pricing.GetPrice(adamantineExtract), Is.EqualTo(30).Within(0.01), "Tier 4 extract price.");
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageSmall").Result?.Id, Is.EqualTo("PowerCageSmallEmpty"));
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageMedium").Result?.Id, Is.EqualTo("PowerCageMediumEmpty"));
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageHigh").Result?.Id, Is.EqualTo("PowerCageHighEmpty"));

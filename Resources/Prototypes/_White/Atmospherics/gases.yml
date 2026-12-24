@@ -9,7 +9,7 @@
   molarMass: 2
   color: FFFFFF
   reagent: Hydrogen
-  pricePerMole: 0.0075
+  pricePerMole: 0.004
 
 - type: gas
   id: HyperNoblium
@@ -23,7 +23,7 @@
   gasVisbilityFactor: 1000
   color: 33cccc
   reagent: Hyper-Noblium
-  pricePerMole: 0.04
+  pricePerMole: 0.06
 
 - type: gas
   id: ProtoNitrate
@@ -37,7 +37,7 @@
   gasVisbilityFactor: 1000
   color: 009933
   reagent: Proto-Nitrate
-  pricePerMole: 0.0075
+  pricePerMole: 0.006
 
 - type: gas
   id: Zauker
@@ -65,7 +65,7 @@
   gasVisbilityFactor: 500
   color: e3574d
   reagent: Halon
-  pricePerMole: 0.01
+  pricePerMole: 0.005
 
 - type: gas
   id: Helium
@@ -75,7 +75,7 @@
   molarMass: 4
   color: 005959
   reagent: Helium
-  pricePerMole: 0.000005
+  pricePerMole: 0.00001
 
 - type: gas
   id: AntiNoblium
@@ -89,4 +89,4 @@
   gasVisbilityFactor: 100
   color: 525151
   reagent: Anti-Noblium
-  pricePerMole: 0.01
+  pricePerMole: 0.005

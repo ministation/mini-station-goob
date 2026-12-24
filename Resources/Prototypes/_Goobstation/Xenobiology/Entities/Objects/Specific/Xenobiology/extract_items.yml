@@ -201,6 +201,6 @@
   - type: MarketCategory
     category: Xenobiology
   - type: StaticPrice
-    price: 1500
+    price: 300
 
 # todo mind transfer potion
