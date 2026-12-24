@@ -393,28 +393,6 @@
     bufferSolutionName: buffer
     outputSolutionName: output
     inletName: inlet
-    # Base reagent list matching the filled Chemical Dispenser (all ChemDispenser jugs).
-    availableReagents:
-    - Aluminium
-    - Carbon
-    - Chlorine
-    - Copper
-    - Ethanol
-    - Fluorine
-    - Sugar
-    - Hydrogen
-    - Iodine
-    - Iron
-    - Lithium
-    - Mercury
-    - Nitrogen
-    - Oxygen
-    - Phosphorus
-    - Potassium
-    - Radium
-    - Silicon
-    - Sodium
-    - Sulfur
   - type: PlumbingInlet
     solutionName: buffer
     inletNames:

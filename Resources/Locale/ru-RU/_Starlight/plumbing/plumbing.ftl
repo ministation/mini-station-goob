@@ -15,7 +15,7 @@ plumbing-reactor-temperature = Целевая темп.:
 plumbing-reactor-set = Задать
 plumbing-reactor-reset = Сбросить
 plumbing-reactor-add-reagent = Добавить реагент
-plumbing-reactor-reagent-id = ID реагента
+plumbing-reactor-reagent-id = Название или ID реагента
 plumbing-reactor-quantity = Количество
 plumbing-reactor-add = Добавить
 plumbing-reactor-targets = Рецепт реакции
@@ -23,6 +23,7 @@ plumbing-reactor-clear = Очистить всё
 plumbing-reactor-remove-selected = Удалить выбранное
 plumbing-reactor-output = Содержимое выхода
 plumbing-reactor-invalid-reagent = Неизвестный реагент: {$reagent}
+plumbing-reactor-unknown-reagent = Неизвестный реагент
 
 # Filter UI
 plumbing-starlight-filter-window-title = Сантехнический фильтр

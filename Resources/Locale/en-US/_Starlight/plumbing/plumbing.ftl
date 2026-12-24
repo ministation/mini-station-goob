@@ -15,7 +15,7 @@ plumbing-reactor-temperature = Target Temp:
 plumbing-reactor-set = Set
 plumbing-reactor-reset = Reset
 plumbing-reactor-add-reagent = Add Reagent
-plumbing-reactor-reagent-id = Reagent ID
+plumbing-reactor-reagent-id = Reagent name or ID
 plumbing-reactor-quantity = Quantity
 plumbing-reactor-add = Add
 plumbing-reactor-targets = Reaction Recipe
@@ -23,6 +23,7 @@ plumbing-reactor-clear = Clear All
 plumbing-reactor-remove-selected = Remove Selected
 plumbing-reactor-output = Output Contents
 plumbing-reactor-invalid-reagent = Unknown reagent: {$reagent}
+plumbing-reactor-unknown-reagent = Unknown reagent
 
 # Filter UI
 plumbing-starlight-filter-window-title = Plumbing Filter

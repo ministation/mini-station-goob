@@ -83,6 +83,8 @@ public sealed partial class PlumbingReactorWindow : DefaultWindow
             UpdateSuggestions(ReagentIdInput.Text);
         };
 
+        ReagentIdInput.OnFocusEnter += _ => UpdateSuggestions(ReagentIdInput.Text);
+
         SuggestionList.OnItemSelected += args =>
         {
             if (args.ItemList[args.ItemIndex].Metadata is string selected)
@@ -167,7 +169,7 @@ public sealed partial class PlumbingReactorWindow : DefaultWindow
     private string GetReagentDisplayName(string reagentId)
         => _prototypeManager.TryIndex<ReagentPrototype>(reagentId, out var proto)
             ? proto.LocalizedName
-            : reagentId;
+            : Loc.GetString("plumbing-reactor-unknown-reagent");
 
     private string? ResolveAvailableReagentId(string input)
     {
@@ -188,13 +190,8 @@ public sealed partial class PlumbingReactorWindow : DefaultWindow
     {
         SuggestionList.Clear();
 
-        if (string.IsNullOrWhiteSpace(filter))
-        {
-            SuggestionList.Visible = false;
-            return;
-        }
-
         var lowerFilter = filter.Trim().ToLowerInvariant();
+        var hasFilter = lowerFilter.Length > 0;
         var matches = new List<(string Id, string Name)>();
 
         foreach (var reagentId in _availableReagentIds)
@@ -202,9 +199,10 @@ public sealed partial class PlumbingReactorWindow : DefaultWindow
             if (!_prototypeManager.TryIndex<ReagentPrototype>(reagentId, out var reagent))
                 continue;
 
-            var displayName = GetReagentDisplayName(reagentId);
-            if (!reagent.ID.ToLowerInvariant().Contains(lowerFilter) &&
-                !displayName.ToLowerInvariant().Contains(lowerFilter))
+            var displayName = reagent.LocalizedName;
+            if (hasFilter &&
+                !reagent.ID.Contains(lowerFilter, StringComparison.OrdinalIgnoreCase) &&
+                !displayName.Contains(lowerFilter, StringComparison.OrdinalIgnoreCase))
                 continue;
 
             matches.Add((reagent.ID, displayName));
