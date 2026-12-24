@@ -6,7 +6,7 @@
     sprite: Structures/Storage/canister.rsi
     state: grey
   product: AirCanister
-  cost: 250 # Goobstation - IF YOU SEE THIS IN A MERGE CONFLICT, USE THE GOOB VERSION
+  cost: 800 # Goobstation - gas now has value; keep cargo above appraisal
   category: cargoproduct-category-name-atmospherics
   group: market
 
@@ -16,7 +16,7 @@
     sprite: Structures/Storage/canister.rsi
     state: blue
   product: OxygenCanister
-  cost: 250 # Goobstation
+  cost: 800 # Goobstation
   category: cargoproduct-category-name-atmospherics
   group: market
 
@@ -26,7 +26,7 @@
     sprite: Structures/Storage/canister.rsi
     state: blue
   product: LiquidOxygenCanister
-  cost: 600 # Goobstation # you literally get infinite gas at atmos
+  cost: 3400 # Goobstation
   category: cargoproduct-category-name-atmospherics
   group: market
 
@@ -36,7 +36,7 @@
     sprite: Structures/Storage/canister.rsi
     state: red
   product: NitrogenCanister
-  cost: 250 # Goobstation
+  cost: 800 # Goobstation
   category: cargoproduct-category-name-atmospherics
   group: market
 
@@ -46,7 +46,7 @@
     sprite: Structures/Storage/canister.rsi
     state: red
   product: LiquidNitrogenCanister
-  cost: 600 # Goobstation
+  cost: 3400 # Goobstation
   category: cargoproduct-category-name-atmospherics
   group: market
 
@@ -56,7 +56,7 @@
     sprite: Structures/Storage/canister.rsi
     state: black
   product: CarbonDioxideCanister
-  cost: 400 # even though it's poisonous, it comes locked and only damages you slowly even with high amounts (tested)
+  cost: 800 # even though it's poisonous, it comes locked and only damages you slowly even with high amounts (tested)
   category: cargoproduct-category-name-atmospherics
   group: market
 
@@ -66,7 +66,7 @@
     sprite: Structures/Storage/canister.rsi
     state: black
   product: LiquidCarbonDioxideCanister
-  cost: 1600 # Goobstation # much less deadly than the plasma can (this has been tested) even though this is cold+poison
+  cost: 3600 # Goobstation
   category: cargoproduct-category-name-atmospherics
   group: market
 
@@ -87,7 +87,7 @@
     sprite: Structures/Storage/canister.rsi
     state: water_vapor
   product: WaterVaporCanister
-  cost: 250
+  cost: 800
   category: cargoproduct-category-name-atmospherics
   group: market
 

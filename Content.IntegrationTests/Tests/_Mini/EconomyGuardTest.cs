@@ -97,8 +97,8 @@ public sealed class EconomyGuardTest
         {
             Assert.Multiple(() =>
             {
-                Assert.That(canisterPrice, Is.GreaterThan(200), "A gas canister must keep its container value.");
-                Assert.That(canisterPrice, Is.LessThan(500), "Gas must stay a modest bonus on top of the canister, not a money printer.");
+                Assert.That(canisterPrice, Is.GreaterThan(600), "A gas canister must have a normal sale value.");
+                Assert.That(canisterPrice, Is.LessThan(2000), "Gas must not return to the old money-printer prices.");
                 Assert.That(expectedCash, Is.GreaterThan(0), "A normal apple must have a sell value.");
             });
 
