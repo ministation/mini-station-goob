@@ -1,6 +1,6 @@
 - type: xenobiologyBounty
   id: BountyExtractAnyThree
-  pointsAwarded: 2000
+  pointsAwarded: 1000
   entries:
   - name: bounty-item-extract-any-three
     amount: 3
@@ -10,7 +10,7 @@
 
 - type: xenobiologyBounty
   id: BountyExtractAnyThreeTier1
-  pointsAwarded: 3500
+  pointsAwarded: 1750
   entries:
   - name: bounty-item-extract-any-three-tier1
     amount: 3
@@ -23,7 +23,7 @@
 
 - type: xenobiologyBounty
   id: BountyExtractAnyThreeTier2
-  pointsAwarded: 10000
+  pointsAwarded: 5000
   entries:
   - name: bounty-item-extract-any-three-tier2
     amount: 3
@@ -40,7 +40,7 @@
 
 - type: xenobiologyBounty
   id: BountyExtractAnyThreeTier3
-  pointsAwarded: 17500
+  pointsAwarded: 8750
   entries:
   - name: bounty-item-extract-any-three-tier3
     amount: 3
@@ -53,7 +53,7 @@
 
 - type: xenobiologyBounty
   id: BountyExtractAnyThreeTier4
-  pointsAwarded: 25000
+  pointsAwarded: 12500
   entries:
   - name: bounty-item-extract-any-three-tier4
     amount: 3
@@ -66,7 +66,7 @@
 
 - type: xenobiologyBounty
   id: BountyGreyExtract
-  pointsAwarded: 500 #you're going to be shitting out grey extract if you play correctly
+  pointsAwarded: 300 #you're going to be shitting out grey extract if you play correctly
   entries:
   - name: bounty-item-grey-extract
     amount: 1
@@ -76,7 +76,7 @@
 
 - type: xenobiologyBounty
   id: BountyGreyExtractBulk
-  pointsAwarded: 3000
+  pointsAwarded: 1500
   entries:
   - name: bounty-item-grey-extract
     amount: 5
@@ -86,7 +86,7 @@
 
 - type: xenobiologyBounty
   id: BountyOrangeExtract
-  pointsAwarded: 1500
+  pointsAwarded: 750
   entries:
   - name: bounty-item-orange-extract
     amount: 1
@@ -96,7 +96,7 @@
 
 - type: xenobiologyBounty
   id: BountyPurpleExtract
-  pointsAwarded: 1500
+  pointsAwarded: 750
   entries:
   - name: bounty-item-purple-extract
     amount: 1
@@ -106,7 +106,7 @@
 
 - type: xenobiologyBounty
   id: BountyBlueExtract
-  pointsAwarded: 1500
+  pointsAwarded: 750
   entries:
   - name: bounty-item-blue-extract
     amount: 1
@@ -116,7 +116,7 @@
 
 - type: xenobiologyBounty
   id: BountyMetalExtract
-  pointsAwarded: 1500
+  pointsAwarded: 750
   entries:
   - name: bounty-item-metal-extract
     amount: 1
@@ -126,7 +126,7 @@
 
 - type: xenobiologyBounty
   id: BountyYellowExtract
-  pointsAwarded: 3000
+  pointsAwarded: 1500
   entries:
   - name: bounty-item-yellow-extract
     amount: 1
@@ -136,7 +136,7 @@
 
 - type: xenobiologyBounty
   id: BountyDarkPurpleExtract
-  pointsAwarded: 3000
+  pointsAwarded: 1500
   entries:
   - name: bounty-item-dark-purple-extract
     amount: 1
@@ -146,7 +146,7 @@
 
 - type: xenobiologyBounty
   id: BountyDarkBlueExtract
-  pointsAwarded: 3000
+  pointsAwarded: 1500
   entries:
   - name: bounty-item-dark-blue-extract
     amount: 1
@@ -156,7 +156,7 @@
 
 - type: xenobiologyBounty
   id: BountySilverExtract
-  pointsAwarded: 3000
+  pointsAwarded: 1500
   entries:
   - name: bounty-item-silver-extract
     amount: 1
@@ -166,7 +166,7 @@
 
 - type: xenobiologyBounty
   id: BountyBluespaceExtract
-  pointsAwarded: 5000
+  pointsAwarded: 2500
   entries:
   - name: bounty-item-bluespace-extract
     amount: 1
@@ -176,7 +176,7 @@
 
 - type: xenobiologyBounty
   id: BountySepiaExtract
-  pointsAwarded: 5000
+  pointsAwarded: 2500
   entries:
   - name: bounty-item-sepia-extract
     amount: 1
@@ -186,7 +186,7 @@
 
 - type: xenobiologyBounty
   id: BountyCeruleanExtract
-  pointsAwarded: 5000
+  pointsAwarded: 2500
   entries:
   - name: bounty-item-cerulean-extract
     amount: 1
@@ -196,7 +196,7 @@
 
 - type: xenobiologyBounty
   id: BountyPyriteExtract
-  pointsAwarded: 5000
+  pointsAwarded: 2500
   entries:
   - name: bounty-item-pyrite-extract
     amount: 1
@@ -206,7 +206,7 @@
 
 - type: xenobiologyBounty
   id: BountyRedExtract
-  pointsAwarded: 7500
+  pointsAwarded: 3750
   entries:
   - name: bounty-item-red-extract
     amount: 1
@@ -216,7 +216,7 @@
 
 - type: xenobiologyBounty
   id: BountyGreenExtract
-  pointsAwarded: 7500
+  pointsAwarded: 3750
   entries:
   - name: bounty-item-green-extract
     amount: 1
@@ -226,7 +226,7 @@
 
 - type: xenobiologyBounty
   id: BountyPinkExtract
-  pointsAwarded: 7500
+  pointsAwarded: 3750
   entries:
   - name: bounty-item-pink-extract
     amount: 1
@@ -236,7 +236,7 @@
 
 - type: xenobiologyBounty
   id: BountyGoldExtract
-  pointsAwarded: 7500
+  pointsAwarded: 3750
   entries:
   - name: bounty-item-gold-extract
     amount: 1
@@ -246,7 +246,7 @@
 
 - type: xenobiologyBounty
   id: BountyOilExtract
-  pointsAwarded: 12000
+  pointsAwarded: 6000
   entries:
   - name: bounty-item-oil-extract
     amount: 1
@@ -256,7 +256,7 @@
 
 - type: xenobiologyBounty
   id: BountyLightPinkExtract
-  pointsAwarded: 12000
+  pointsAwarded: 6000
   entries:
   - name: bounty-item-light-pink-extract
     amount: 1
@@ -266,7 +266,7 @@
 
 - type: xenobiologyBounty
   id: BountyBlackExtract
-  pointsAwarded: 12000
+  pointsAwarded: 6000
   entries:
   - name: bounty-item-black-extract
     amount: 1
@@ -276,11 +276,10 @@
 
 - type: xenobiologyBounty
   id: BountyAdamantineExtract
-  pointsAwarded: 12000
+  pointsAwarded: 6000
   entries:
   - name: bounty-item-adamantine-extract
     amount: 1
     whitelist:
       tags:
       - XenobiologyAdamantineExtract
-

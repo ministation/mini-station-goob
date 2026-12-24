@@ -62,6 +62,18 @@ public sealed partial class XenobiologyBountyConsoleSystem : EntitySystem
             || !TryComp<StationXenobiologyBountyDatabaseComponent>(station, out var db))
             return;
 
+        if (TryComp<AccessReaderComponent>(console, out var accessReaderComponent) &&
+            (args.Actor is not { Valid: true } actor || !_access.IsAllowed(actor, console, accessReaderComponent)))
+        {
+            if (_timing.CurTime >= console.Comp.NextDenySoundTime)
+            {
+                console.Comp.NextDenySoundTime = _timing.CurTime + console.Comp.DenySoundDelay;
+                _audio.PlayPvs(console.Comp.DenySound, console);
+            }
+
+            return;
+        }
+
         if (!IsBountyComplete(args.Actor, bounty, out var bountyEntities))
         {
             if (_timing.CurTime >= console.Comp.NextDenySoundTime)

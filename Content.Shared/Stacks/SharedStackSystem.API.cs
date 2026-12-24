@@ -4,6 +4,7 @@
 
 using Content.Shared.Hands.Components;
 using Content.Shared.Cargo.Components;
+using Content.Shared.VendingMachines;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 
@@ -40,6 +41,10 @@ public abstract partial class SharedStackSystem
 
         // Counterfeit cash must never merge into real cash or vice versa.
         if (HasComp<CounterfeitComponent>(donor.Owner) != HasComp<CounterfeitComponent>(recipient.Owner))
+            return false;
+
+        // Vended items must not merge with regular stock, or the sell restriction could be stripped.
+        if (HasComp<VendedItemComponent>(donor.Owner) != HasComp<VendedItemComponent>(recipient.Owner))
             return false;
 
         // The most we can transfer

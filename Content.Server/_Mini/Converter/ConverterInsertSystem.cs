@@ -3,6 +3,8 @@
 using Content.Server.Power.EntitySystems;
 using Content.Server.Stack;
 using Content.Shared._Mini.Converter;
+using Content.Shared.Access.Components;
+using Content.Shared.Access.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Research.TechnologyDisk.Components;
@@ -23,6 +25,7 @@ public sealed class ConverterInsertSystem : EntitySystem
     [Dependency] private readonly StackSystem _stack = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
+    [Dependency] private readonly AccessReaderSystem _access = default!;
 
     public override void Initialize()
     {
@@ -36,6 +39,10 @@ public sealed class ConverterInsertSystem : EntitySystem
             return;
 
         if (!TryComp<TechnologyDiskComponent>(args.Used, out var disk))
+            return;
+
+        if (TryComp<AccessReaderComponent>(ent.Owner, out var accessReader) &&
+            !_access.IsAllowed(args.User, ent.Owner, accessReader))
             return;
 
         if (ent.Comp.PointsPerTelecrystal <= 0)

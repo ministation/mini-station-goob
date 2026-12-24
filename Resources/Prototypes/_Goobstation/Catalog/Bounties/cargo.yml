@@ -2,7 +2,7 @@
 
 - type: cargoBounty
   id: BountyMedicalPatch
-  reward: 300
+  reward: 150
   description: goobstation-medicalpatch-bounty-desc
   entries:
   - name: goobstation-medicalpatch-bounty-name
