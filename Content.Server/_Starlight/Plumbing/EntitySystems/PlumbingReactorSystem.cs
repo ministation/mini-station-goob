@@ -64,6 +64,27 @@ public sealed partial class PlumbingReactorSystem : EntitySystem
         SubscribeLocalEvent<PlumbingReactorComponent, PlumbingReactorClearTargetsMessage>(OnClearTargets);
         SubscribeLocalEvent<PlumbingReactorComponent, PlumbingReactorSetTemperatureMessage>(OnSetTemperature);
         SubscribeLocalEvent<PlumbingReactorComponent, BoundUIOpenedEvent>(OnUIOpened);
+        SubscribeLocalEvent<PlumbingReactorComponent, ComponentStartup>(OnComponentStartup);
+    }
+
+    private void OnComponentStartup(Entity<PlumbingReactorComponent> ent, ref ComponentStartup args)
+    {
+        PopulateAvailableReagents(ent.Comp);
+    }
+
+    private void PopulateAvailableReagents(PlumbingReactorComponent component)
+    {
+        var availableReagents = new List<ProtoId<ReagentPrototype>>();
+        foreach (var reagent in _prototypeManager.EnumeratePrototypes<ReagentPrototype>())
+        {
+            if (reagent.Abstract)
+                continue;
+
+            availableReagents.Add(new ProtoId<ReagentPrototype>(reagent.ID));
+        }
+
+        availableReagents.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        component.AvailableReagents = availableReagents;
     }
 
     private void OnReactorUpdate(Entity<PlumbingReactorComponent> ent, ref PlumbingDeviceUpdateEvent args)
@@ -216,12 +237,13 @@ public sealed partial class PlumbingReactorSystem : EntitySystem
             return;
         }
 
-        if (!_prototypeManager.HasIndex<ReagentPrototype>(args.ReagentId) ||
+        if (!_prototypeManager.TryIndex<ReagentPrototype>(args.ReagentId, out var reagentProto) ||
+            reagentProto.Abstract ||
             !IsAvailableReagent(ent.Comp, args.ReagentId))
         {
-            var displayName = _prototypeManager.TryIndex<ReagentPrototype>(args.ReagentId, out var reagentProto)
+            var displayName = reagentProto != null
                 ? reagentProto.LocalizedName
-                : args.ReagentId;
+                : Loc.GetString("plumbing-reactor-unknown-reagent");
             _popup.PopupEntity(Loc.GetString("plumbing-reactor-invalid-reagent", ("reagent", displayName)), ent.Owner, args.Actor);
             return;
         }

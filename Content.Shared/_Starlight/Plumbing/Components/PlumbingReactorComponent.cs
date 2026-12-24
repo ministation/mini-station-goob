@@ -54,9 +54,8 @@ public sealed partial class PlumbingReactorComponent : Component
 
     /// <summary>
     ///     Reagents that can be selected as reaction inputs in the UI.
-    ///     Defaults to the base Chemical Dispenser reagent list from the prototype.
+    ///     Populated dynamically on the server from all non-abstract reagent prototypes.
     /// </summary>
-    [DataField]
     public List<ProtoId<ReagentPrototype>> AvailableReagents = new();
 
     /// <summary>
