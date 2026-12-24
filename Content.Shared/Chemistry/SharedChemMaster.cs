@@ -22,6 +22,7 @@ namespace Content.Shared.Chemistry
         public const string InputSlotName = "beakerSlot";
         public const string OutputSlotName = "outputSlot";
         public const string PillSolutionName = "food";
+        public const string PatchSolutionName = "patch";
         public const string BottleSolutionName = "drink";
         public const uint LabelMaxLength = 50;
 
@@ -135,6 +136,14 @@ namespace Content.Shared.Chemistry
     public sealed class ChemMasterOutputDrawSourceMessage(ChemMasterDrawSource drawSource) : BoundUserInterfaceMessage
     {
         public readonly ChemMasterDrawSource DrawSource = drawSource;
+    }
+
+    /// <summary>
+    /// Toggles the plumbing outlet valve on a ChemMaster.
+    /// </summary>
+    [Serializable, NetSerializable]
+    public sealed class ChemMasterToggleValveMessage : BoundUserInterfaceMessage
+    {
     }
 
     public enum ChemMasterMode

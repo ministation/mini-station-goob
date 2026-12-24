@@ -1,0 +1,12 @@
+plumbing-smart-dispenser-window-title = Умный раздатчик
+plumbing-smart-dispenser-reagent-entry = {$reagent}: {$amount}u
+plumbing-smart-dispenser-empty = Нет реагентов.
+plumbing-smart-dispenser-total = {$count} реагент(ов) — всего {$total}u
+plumbing-smart-dispenser-no-container = Контейнер не установлен.
+plumbing-smart-dispenser-hint = Используйте подписанный контейнер для автовыдачи или обычный контейнер для ручной выдачи.
+plumbing-smart-dispenser-row-tooltip = {$reagent}: {$stored}u / {$max}u.
+plumbing-smart-dispenser-not-in-stock = {$reagent} отсутствует.
+plumbing-smart-dispenser-jug-full = Контейнер уже полон.
+plumbing-smart-dispenser-filled = Выдано {$amount}u {$reagent}.
+plumbing-smart-dispenser-not-powered = Для автовыдачи требуется питание.
+plumbing-smart-dispenser-access-denied = Доступ запрещён.

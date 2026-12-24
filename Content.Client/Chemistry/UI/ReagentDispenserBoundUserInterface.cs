@@ -2,6 +2,7 @@
 
 using Content.Client.Guidebook.Components;
 using Content.Client.UserInterface.Controls;
+using Content.Shared._Starlight.Plumbing.Components;
 using Content.Shared.Chemistry;
 using Content.Shared.Containers.ItemSlots;
 using JetBrains.Annotations;
@@ -43,6 +44,7 @@ namespace Content.Client.Chemistry.UI
 
             _window.OnDispenseReagentButtonPressed += (location) => SendMessage(new ReagentDispenserDispenseReagentMessage(location));
             _window.OnEjectJugButtonPressed += (location) => SendMessage(new ReagentDispenserEjectContainerMessage(location));
+            _window.ValveButton.OnPressed += _ => SendMessage(new ReagentDispenserToggleValveMessage());
         }
 
         /// <summary>
@@ -58,6 +60,10 @@ namespace Content.Client.Chemistry.UI
 
             var castState = (ReagentDispenserBoundUserInterfaceState) state;
             _window?.UpdateState(castState); //Update window state
+
+            var valveOpen = EntMan.TryGetComponent<PlumbingOutletComponent>(Owner, out var plumbingOutlet)
+                && plumbingOutlet.Enabled;
+            _window?.UpdateValveState(valveOpen);
         }
     }
 }

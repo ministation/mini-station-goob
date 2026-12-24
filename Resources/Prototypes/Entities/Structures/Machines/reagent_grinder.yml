@@ -82,11 +82,16 @@
       machine_parts: !type:Container
 
 - type: entity
-  parent: [ Recycler, BaseAutomatedMachine ] #too different so different parent # Goob: Automation
+  parent: [ Recycler ] #too different so different parent # Starlight: Goob automation bindings removed (plumbing port)
   id: ReagentGrinderIndustrial
   name: industrial reagent grinder
   description: An industrial reagent grinder.
   components:
+  - type: Appearance
+  # Starlight: Plumbing connector visuals
+  - type: PlumbingConnectorAppearance
+    offset: 0.09375
+  - type: AtmosPipeColor
   - type: SolutionContainerManager
     solutions:
       output:
@@ -106,11 +111,6 @@
     sprite: Structures/Machines/recycling.rsi
     layers:
       - state: grinder-b0
-  - type: AutomationSlots # Goobstation
-    slots:
-    - !type:AutomatedSolution
-      output: PlumbingOutput
-      solutionName: output
   - type: Machine
     board: ReagentGrinderIndustrialMachineCircuitboard
   - type: GenericVisualizer
@@ -134,3 +134,30 @@
     solution: output
   - type: ExaminableSolution
     solution: output
+  # Starlight: Plumbing integration
+  - type: PlumbingOutlet
+    solutionName: output
+    connectedOutlets: true
+    outletNames:
+    - outletNorth
+    - outletEast
+    - outletSouth
+    - outletWest
+  - type: NodeContainer
+    nodes:
+      outletNorth:
+        !type:PlumbingNode
+        nodeGroupID: Plumbing
+        pipeDirection: North
+      outletEast:
+        !type:PlumbingNode
+        nodeGroupID: Plumbing
+        pipeDirection: East
+      outletSouth:
+        !type:PlumbingNode
+        nodeGroupID: Plumbing
+        pipeDirection: South
+      outletWest:
+        !type:PlumbingNode
+        nodeGroupID: Plumbing
+        pipeDirection: West

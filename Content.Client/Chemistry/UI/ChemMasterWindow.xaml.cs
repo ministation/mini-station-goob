@@ -446,6 +446,13 @@ namespace Content.Client.Chemistry.UI
             set => LabelLineEdit.Text = value;
         }
 
+        public void UpdateValveState(bool open)
+        {
+            ValveButton.Text = Loc.GetString(open
+                ? "chem-master-window-valve-open"
+                : "chem-master-window-valve-closed");
+        }
+
         private void SetBufferText(FixedPoint2? volume, string text)
         {
             BufferCurrentVolume.Text = $" {volume ?? FixedPoint2.Zero}u";

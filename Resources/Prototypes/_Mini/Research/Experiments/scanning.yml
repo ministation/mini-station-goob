@@ -330,3 +330,19 @@
       amount: 500
     - type: Experimental
       amount: 150
+
+- type: researchExperiment
+  id: ScanningReagentProcenylazide
+  name: research-experiment-scanning-reagent-procenylazide-name
+  description: research-experiment-scanning-reagent-procenylazide-desc
+  category: Scanning
+  objective: !type:ScanSamplesExperimentObjective
+    requiredReagent: ProcenylLazide
+    minReagentQuantity: 30
+    goalDetail: research-experiment-goal-detail-scanning-reagent-procenylazide
+  reward:
+    pointRewards:
+    - type: General
+      amount: 500
+    - type: Experimental
+      amount: 150

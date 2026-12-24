@@ -60,3 +60,5 @@ research-experiment-scanning-reagent-cryostylane-name = Pure Cryostylane Scan
 research-experiment-scanning-reagent-cryostylane-desc = It appears that the Cryostylane reagent can potentially halt all physiological processes in the human body. Produce Cryostylane at the required purity and scan the beaker.
 research-experiment-scanning-reagent-haloperidol-name = Pure Haloperidol Scan
 research-experiment-scanning-reagent-haloperidol-desc = We require testing related to the long-term treatment of chronic psychiatric disorders. Produce Haloperidol at the required purity and scan the beaker.
+research-experiment-scanning-reagent-procenylazide-name = Pharmaceutical Scanning: Procenylazide
+research-experiment-scanning-reagent-procenylazide-desc = Our analysts are interested in Procenylazide — a potent wound-healing drug with outstanding regenerative effects on severe tissue damage. Synthesize a pure sample and provide the center with data on its structure and effects.

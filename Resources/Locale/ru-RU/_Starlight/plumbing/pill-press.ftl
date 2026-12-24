@@ -1,0 +1,19 @@
+# Pill Press UI
+plumbing-pill-press-window-title = Таблеточный пресс
+plumbing-pill-press-status = Статус:
+plumbing-pill-press-enabled = Включён
+plumbing-pill-press-disabled = Отключён
+plumbing-pill-press-output-mode = Выход:
+plumbing-pill-press-mode-pill = Таблетки
+plumbing-pill-press-mode-patch = Пластыри
+plumbing-pill-press-dosage = Дозировка (u):
+plumbing-pill-press-label = Этикетка:
+plumbing-pill-press-set = Задать
+plumbing-pill-press-pill-type = Тип таблетки
+plumbing-pill-press-patch-type = Тип пластыря:
+plumbing-pill-press-patch-option = {$patch} ({$capacity}u)
+plumbing-pill-press-patch-capacity-warning = Дозировка превышает вместимость пластыря «{$patch}» ({$capacity}u) и будет ограничена.
+plumbing-pill-press-patch-unknown = Неизвестный пластырь
+plumbing-pill-press-mixing-mode = Режим смешивания (В/З входы)
+plumbing-pill-press-east-ratio = Восток:
+plumbing-pill-press-west-ratio = Запад:

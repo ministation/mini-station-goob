@@ -126,6 +126,18 @@ public partial record ScanEntityExperimentObjective : ExperimentObjective
     [DataField]
     public float? MinReagentPurity;
 
+    /// <summary>
+    /// Minimum total quantity of <see cref="RequiredReagent"/> the scanned container must hold.
+    /// </summary>
+    [DataField]
+    public float? MinReagentQuantity;
+
+    /// <summary>
+    /// Optional locale key overriding the generated goal details line.
+    /// </summary>
+    [DataField]
+    public LocId? GoalDetail;
+
     [DataField]
     public string? RequiredGas;
 

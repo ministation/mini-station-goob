@@ -746,6 +746,7 @@
     - MedicalMisc
     - MedicalMiscRestricted
     - MedicalVehiclesAdvanced
+    - MedicalPlumbing # Mini - RPLD
     - MedicalBoards
     - MedicalBoardsGoob
     - Janitor

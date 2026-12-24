@@ -97,6 +97,14 @@ namespace Content.Shared.Chemistry
 
     }
 
+    /// <summary>
+    ///     Message sent by the user interface to toggle the plumbing valve.
+    /// </summary>
+    [Serializable, NetSerializable]
+    public sealed class ReagentDispenserToggleValveMessage : BoundUserInterfaceMessage
+    {
+    }
+
     public enum ReagentDispenserDispenseAmount
     {
         U1 = 1,
