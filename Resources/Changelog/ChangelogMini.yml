@@ -4183,3 +4183,19 @@ Entries:
       message: Карточки купленных шаттлов во вкладке «Док» подсвечиваются при наведении.
   id: 447
   time: '2026-12-23T20:13:42.0000000+00:00'
+- author: Fikusovich09
+  changes:
+    - type: Add
+      message: 'Портирована сантехническая система Plumbing из Starlight: трубы, сантехнические машины, guidebook и локализация EN/RU.'
+    - type: Add
+      message: Добавлены RPLD, технология RapidPlumbingDevice и рецепты строительства сантехнических воздуховодов.
+    - type: Add
+      message: Добавлены умные дозаторы, Pill Press с поддержкой медицинских пластырей Goobstation и сантехнические разъёмы у ChemMaster и ReagentDispenser.
+    - type: Tweak
+      message: Синтезатор и реактор поддерживают все 20 базовых реагентов ChemDispenser, включая Hydrogen.
+    - type: Fix
+      message: Исправлен выход промышленного измельчителя реагентов с учётом количества предметов в стеке и КПД.
+    - type: Fix
+      message: Исправлено падение `DispenserTest.InsertEjectBuiTest` из-за `snapCardinals` у `ChemDispenserEmpty`.
+  id: 448
+  time: '2026-12-24T00:57:14.0000000+00:00'
