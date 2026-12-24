@@ -5,7 +5,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 14:56:48
-  entityCount: 17353
+  entityCount: 17368
 maps:
 - 1
 grids:
@@ -73557,11 +73557,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -9.5,-57.5
-  - uid: 9391
-    components:
-    - type: Transform
-      parent: 2
-      pos: 6.5,43.5
   - uid: 9392
     components:
     - type: Transform
@@ -78310,6 +78305,82 @@ entities:
         11625:
         - - Pressed
           - Toggle
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17363
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 8.5,56.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        17362:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17365
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 6.5,51.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        17364:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17367
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 14.5,51.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        17366:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17369
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 6.5,53.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        17368:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17371
+    components:
+    - type: Transform
+      parent: 2
+      pos: 7.5,48.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        17370:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17373
+    components:
+    - type: Transform
+      parent: 2
+      pos: 13.5,48.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        17372:
+        - - Pressed
+          - Trigger
     - type: Fixtures
       fixtures: {}
 - proto: LockableButtonDetective
@@ -87636,11 +87707,6 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 60.5,-0.5
-  - uid: 11155
-    components:
-    - type: Transform
-      parent: 2
-      pos: 6.5,43.5
   - uid: 11156
     components:
     - type: Transform
@@ -106645,6 +106711,21 @@ entities:
     - type: Transform
       parent: 15124
       pos: -11.5,10.5
+  - uid: 14277
+    components:
+    - type: Transform
+      parent: 2
+      pos: 18.5,44.5
+  - uid: 14278
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.5,40.5
+  - uid: 11155
+    components:
+    - type: Transform
+      parent: 2
+      pos: 6.5,43.5
 - proto: WallShuttle
   entities:
   - uid: 15082
@@ -108319,16 +108400,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 15.5,33.5
-  - uid: 14277
-    components:
-    - type: Transform
-      parent: 2
-      pos: 18.5,44.5
-  - uid: 14278
-    components:
-    - type: Transform
-      parent: 2
-      pos: 10.5,40.5
   - uid: 14279
     components:
     - type: Transform
@@ -110559,6 +110630,26 @@ entities:
     - type: Transform
       parent: 2
       pos: 13.5,49.5
+  - uid: 17358
+    components:
+    - type: Transform
+      parent: 2
+      pos: 8.5,52.5
+  - uid: 17359
+    components:
+    - type: Transform
+      parent: 2
+      pos: 12.5,52.5
+  - uid: 17360
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.5,55.5
+  - uid: 17361
+    components:
+    - type: Transform
+      parent: 2
+      pos: 9.5,49.5
 - proto: WeaponLaserCannon
   entities:
   - uid: 14685
@@ -111960,4 +112051,55 @@ entities:
     - type: Transform
       parent: 2
       pos: -7.5,-35.5
+
+- proto: MountedFlash
+  entities:
+  - uid: 17362
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 9.5,54.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17364
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 6.5,52.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17366
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 14.5,52.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17368
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 6.5,54.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17370
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 8.5,48.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 17372
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 12.5,48.5
+    - type: Fixtures
+      fixtures: {}
 ...

@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseWallmountMachine
+  id: MountedFlash
+  components:
+  - type: WallMount
+    arc: 175
+  - type: Sprite
+    sprite: _Mini/Structures/Wallmounts/mounted_flash.rsi
+    drawdepth: WallMountedItems
+    layers:
+    - state: base
+      map: ["enum.FlashVisualLayers.BaseLayer"]
+    - state: glow
+      map: ["enum.FlashVisualLayers.LightLayer"]
+      shader: unshaded
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.FlashVisuals.Flashing:
+        enum.FlashVisualLayers.LightLayer:
+          True: { visible: true }
+          False: { visible: false }
+  - type: PointLight
+    enabled: false
+    color: "#FFE4CE"
+    energy: 5
+    radius: 8
+    softness: 1
+  - type: StationAiWhitelist
+  - type: MountedFlash
+  - type: FlashOnTrigger
+    range: 3
+    duration: 5
+  - type: EmitSoundOnTrigger
+    predicted: true
+    sound:
+      path: /Audio/Weapons/flash.ogg
+  - type: UseDelay
+    delay: 15
+  - type: UseDelayOnTrigger
+  - type: UseDelayTriggerCondition
+  - type: TriggerOnSignal
+  - type: TriggerOnActivate
+    requireComplex: false
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+  - type: WirelessNetworkConnection
+    range: 200
+  - type: DeviceLinkSink
+    ports:
+    - Trigger
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 120
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+          params:
+            volume: -8
