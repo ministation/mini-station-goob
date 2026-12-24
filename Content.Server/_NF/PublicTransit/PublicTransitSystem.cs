@@ -4,6 +4,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Server.GameTicking;
+using Content.Server.Screens.Components;
+using Content.Shared.TextScreen;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Server.Shuttles.Systems;
@@ -37,6 +39,7 @@ namespace Content.Server._NF.PublicTransit;
 public sealed partial class PublicTransitSystem : EntitySystem
 {
     [Dependency] private readonly IConfigurationManager _cfgManager = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly GameTicker _ticker = default!;
     [Dependency] private readonly MapSystem _map = default!;
@@ -294,6 +297,20 @@ public sealed partial class PublicTransitSystem : EntitySystem
         return true;
     }
 
+    private void SetDeparture(EntityUid bus, TransitShuttleComponent transit, TimeSpan departure)
+    {
+        transit.NextTransfer = departure;
+        var children = Transform(bus).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (!HasComp<ScreenComponent>(child))
+                continue;
+
+            _appearance.SetData(child, TextScreenVisuals.ScreenText, ShuttleTimerMasks.ETD);
+            _appearance.SetData(child, TextScreenVisuals.TargetTime, departure);
+        }
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -324,14 +341,13 @@ public sealed partial class PublicTransitSystem : EntitySystem
             if (!_state.Routes.TryGetValue(comp.RouteId, out var route))
                 continue;
 
-            comp.NextTransfer = curTime + route.Prototype.TravelTime + route.Prototype.WaitTime;
-
             if (!TryGetNextStop(route, comp.CurrentGrid, out var nextGrid))
                 continue;
 
             var hyperspaceTime = MathF.Max(0.0f, (float)route.Prototype.TravelTime.TotalSeconds - _shuttles.DefaultStartupTime);
             _shuttles.FTLToDock(uid, shuttle, nextGrid, startupTime: _shuttles.DefaultStartupTime, hyperspaceTime: hyperspaceTime, priorityTag: comp.DockTag);
             comp.CurrentGrid = nextGrid;
+            SetDeparture(uid, comp, curTime + route.Prototype.TravelTime + route.Prototype.WaitTime);
         }
     }
 
@@ -471,7 +487,8 @@ public sealed partial class PublicTransitSystem : EntitySystem
                 var nextGrid = route.GridStops.Values[relativeIndex];
                 _shuttles.FTLToDock(shuttleEnt, shuttleComp, nextGrid, hyperspaceTime: (float)initialHyperspaceTime.TotalSeconds, priorityTag: transitComp.DockTag);
                 transitComp.CurrentGrid = nextGrid;
-                transitComp.NextTransfer = _timing.CurTime + route.Prototype.WaitTime + extraTime + initialHyperspaceTime;
+                SetDeparture(shuttleEnt.Owner, transitComp,
+                    _timing.CurTime + route.Prototype.WaitTime + extraTime + initialHyperspaceTime);
 
                 numBuses++;
                 createdAny = true;

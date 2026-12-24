@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 using Content.Shared.TextScreen;
+using Content.Shared._NF.PublicTransit.Components;
 using Content.Server.Screens.Components;
 using Content.Server.DeviceNetwork.Components;
 using Content.Server.DeviceNetwork.Systems;
@@ -32,6 +33,10 @@ public sealed class ScreenSystem : EntitySystem
     /// </summary>
     private void OnPacketReceived(EntityUid uid, ScreenComponent component, DeviceNetworkPacketEvent args)
     {
+        // Station-wide shuttle broadcasts must not replace the bus departure time.
+        if (HasComp<TransitShuttleComponent>(Transform(uid).GridUid))
+            return;
+
         if (args.Data.TryGetValue(ShuttleTimerMasks.ShuttleMap, out _))
             ShuttleTimer(uid, component, args);
         else
