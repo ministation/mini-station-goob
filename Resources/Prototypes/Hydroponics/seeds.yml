@@ -1438,6 +1438,8 @@
   maturation: 25
   production: 25
   yield: 1
+  seedless: true # No seed multiplication: gatfruit revolvers would otherwise print credits.
+  seedExtractable: false # Keeps seed extraction closed even if Seedless is toggled in the DNA console.
   potency: 10
   growthStages: 2
   idealLight: 6

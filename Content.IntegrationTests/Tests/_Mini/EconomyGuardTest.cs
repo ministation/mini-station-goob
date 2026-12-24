@@ -10,6 +10,7 @@ using Content.Server.Botany.Components;
 using Content.Server.Botany.Systems;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
+using Content.Server.Power.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.ADT.SeedDna;
 using Content.Shared.ADT.SeedDna.Components;
@@ -17,6 +18,7 @@ using Content.Shared.Atmos;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Interaction;
 using Content.Shared.Research.Prototypes;
 using Content.Shared.Stacks;
 using Content.Shared.Station.Components;
@@ -107,6 +109,119 @@ public sealed class EconomyGuardTest
                 Assert.That(entMan.Deleted(adamantineBar), Is.False, "Blacklisted adamantine bars must not be sold to cargo.");
                 Assert.That(entMan.Deleted(normalApple), Is.True, "Regular items must still be sold.");
                 Assert.That(GetCash(entMan), Is.EqualTo(expectedCash), "Gas canister and regular apple must be paid out.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task GatfruitRevolverSaleAndSeedFarmingAreBlocked()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
+        var botany = server.System<BotanySystem>();
+        var cargo = server.System<CargoSystem>();
+        var pricing = server.System<PricingSystem>();
+        var itemSlots = server.System<ItemSlotsSystem>();
+
+        EntityUid actor = default;
+        EntityUid python = default;
+        EntityUid pythonAp = default;
+        EntityUid inspector = default;
+        EntityUid extractor = default;
+        EntityUid grownProduce = default;
+        EntityUid wheatProduce = default;
+        EntityUid dnaConsole = default;
+        EntityUid seedPacket = default;
+        EntityUid tray = default;
+        EntityUid clippers = default;
+        var pythonPrice = 0.0;
+
+        await server.WaitPost(() =>
+        {
+            var coords = map.GridCoords;
+            actor = entMan.SpawnEntity("MobHuman", coords);
+            python = entMan.SpawnEntity("WeaponRevolverPython", coords);
+            pythonAp = entMan.SpawnEntity("WeaponRevolverPythonAP", coords);
+            inspector = entMan.SpawnEntity("WeaponRevolverInspector", coords);
+            pythonPrice = pricing.GetPrice(python);
+
+            extractor = entMan.SpawnEntity("SeedExtractor", coords);
+            entMan.RemoveComponent<ApcPowerReceiverComponent>(extractor);
+
+            var gatfruitSeed = protoMan.Index<SeedPrototype>("gatfruit");
+            grownProduce = botany.GenerateProduct(gatfruitSeed, coords).First();
+            wheatProduce = entMan.SpawnEntity("WheatBushel", coords);
+
+            dnaConsole = entMan.SpawnEntity("ADTComputerBotanicalSeedDNAManipulator", coords);
+            seedPacket = botany.SpawnSeedPacket(gatfruitSeed, coords, dnaConsole);
+            Assert.That(itemSlots.TryInsert(dnaConsole, SeedDnaConsoleComponent.SeedSlotId, seedPacket, null), Is.True);
+
+            tray = entMan.SpawnEntity("hydroponicsTray", coords);
+            clippers = entMan.SpawnEntity("HydroponicsToolClippers", coords);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(pythonPrice, Is.GreaterThan(0), "Revolver keeps its appraisal value.");
+                Assert.That(cargo.CanSellOnPallet(python), Is.False, "Python must not be sellable to cargo.");
+                Assert.That(cargo.CanSellOnPallet(pythonAp), Is.False, "Armor-piercing Python must not be sellable either.");
+                Assert.That(cargo.CanSellOnPallet(inspector), Is.True, "Other revolvers must still be sellable.");
+            });
+
+            var extractorCoords = entMan.GetComponent<TransformComponent>(extractor).Coordinates;
+
+            // Harvested gatfruit cannot be converted into seeds.
+            entMan.EventBus.RaiseLocalEvent(extractor,
+                new InteractUsingEvent(actor, grownProduce, extractor, extractorCoords));
+            Assert.That(entMan.IsQueuedForDeletion(grownProduce), Is.False,
+                "Gatfruit must not be consumed by the seed extractor.");
+
+            // Other plants must still be extractable.
+            entMan.EventBus.RaiseLocalEvent(extractor,
+                new InteractUsingEvent(actor, wheatProduce, extractor, extractorCoords));
+            Assert.That(entMan.IsQueuedForDeletion(wheatProduce), Is.True,
+                "Regular produce must still be accepted by the seed extractor.");
+
+            // Clearing Seedless through the DNA console must not unlock seed farming.
+            entMan.EventBus.RaiseLocalEvent(dnaConsole,
+                new WriteToTargetSeedDataMessage(TargetSeedData.Seed, new SeedDataDto { Seedless = false }));
+            var editedSeed = entMan.GetComponent<SeedComponent>(seedPacket).Seed;
+            Assert.That(editedSeed, Is.Not.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(editedSeed!.Seedless, Is.False);
+                Assert.That(editedSeed.SeedExtractable, Is.False, "DNA console must not unlock seed extraction.");
+            });
+
+            var bypassProduce = botany.GenerateProduct(editedSeed, extractorCoords).First();
+            entMan.EventBus.RaiseLocalEvent(extractor,
+                new InteractUsingEvent(actor, bypassProduce, extractor, extractorCoords));
+            Assert.That(entMan.IsQueuedForDeletion(bypassProduce), Is.False,
+                "DNA-edited gatfruit must still refuse seed extraction.");
+
+            // Sampling a gatfruit plant must not spawn a seed packet.
+            var trayComp = entMan.GetComponent<PlantHolderComponent>(tray);
+            trayComp.Seed = editedSeed;
+            trayComp.Age = 100;
+            trayComp.Health = 100;
+            trayComp.Dead = false;
+            trayComp.Sampled = false;
+            var trayCoords = entMan.GetComponent<TransformComponent>(tray).Coordinates;
+            var seedPacketsBefore = CountSeedEntities(entMan);
+            entMan.EventBus.RaiseLocalEvent(tray,
+                new InteractUsingEvent(actor, clippers, tray, trayCoords));
+            Assert.Multiple(() =>
+            {
+                Assert.That(trayComp.Sampled, Is.False, "Gatfruit plant must not be sampled for seeds.");
+                Assert.That(CountSeedEntities(entMan), Is.EqualTo(seedPacketsBefore),
+                    "Sampling must not spawn a seed packet.");
             });
         });
 
@@ -229,5 +344,14 @@ public sealed class EconomyGuardTest
         return entMan.EntityQuery<StackComponent>()
             .Where(stack => entMan.GetComponent<MetaDataComponent>(stack.Owner).EntityPrototype?.ID == "SpaceCash")
             .Sum(stack => stack.Count);
+    }
+
+    private static int CountSeedEntities(IEntityManager entMan)
+    {
+        var count = 0;
+        var query = entMan.EntityQueryEnumerator<SeedComponent>();
+        while (query.MoveNext(out _, out _))
+            count++;
+        return count;
     }
 }
