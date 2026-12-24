@@ -11,8 +11,7 @@
     - GlassAirlock
     - EmagImmune
   - type: WiresPanelSecurity
-    wiresAccessible: false
-    examine: wires-panel-component-on-examine-security-level7
+    securityLevel: superMaxSecurity
   - type: RCDDeconstructable
     deconstructable: false
   - type: Destructible
