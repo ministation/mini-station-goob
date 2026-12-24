@@ -4,7 +4,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Content.Goobstation.Shared.Xenobiology.Components;
 using Content.Server.Botany;
 using Content.Server.Botany.Components;
 using Content.Server.Botany.Systems;
@@ -88,7 +87,7 @@ public sealed class EconomyGuardTest
             normalApple = entMan.SpawnEntity("FoodApple", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 1.4f)));
 
             canisterPrice = pricing.GetPrice(canister);
-            expectedCash = (int) Math.Round(canisterPrice + pricing.GetPrice(normalApple));
+            expectedCash = (int) Math.Round(canisterPrice + pricing.GetPrice(adamantineBar) + pricing.GetPrice(normalApple));
         });
 
         await server.WaitAssertion(() =>
@@ -106,9 +105,9 @@ public sealed class EconomyGuardTest
                 Assert.That(entMan.Deleted(canister), Is.True, "Gas canisters must be sellable in cargo again.");
                 Assert.That(entMan.Deleted(vendedApple), Is.False, "Vended items must not be sold to cargo.");
                 Assert.That(entMan.Deleted(telecrystal), Is.False, "Blacklisted telecrystals must not be sold to cargo.");
-                Assert.That(entMan.Deleted(adamantineBar), Is.False, "Blacklisted adamantine bars must not be sold to cargo.");
+                Assert.That(entMan.Deleted(adamantineBar), Is.True, "Adamantine bars must be sellable in cargo again.");
                 Assert.That(entMan.Deleted(normalApple), Is.True, "Regular items must still be sold.");
-                Assert.That(GetCash(entMan), Is.EqualTo(expectedCash), "Gas canister and regular apple must be paid out.");
+                Assert.That(GetCash(entMan), Is.EqualTo(expectedCash), "Gas canister, adamantine bar and regular apple must be paid out.");
             });
         });
 
@@ -247,8 +246,8 @@ public sealed class EconomyGuardTest
             Assert.Multiple(() =>
             {
                 Assert.That(pricing.GetPrice(seed), Is.EqualTo(0), "Seed packets must have no resale value.");
-                Assert.That(pricing.GetPrice(nutrislime), Is.EqualTo(30).Within(0.01), "Nutrislime must not be a money printer.");
-                Assert.That(pricing.GetPrice(bar), Is.EqualTo(1000).Within(0.01), "Adamantine bar value must be sane.");
+                Assert.That(pricing.GetPrice(nutrislime), Is.EqualTo(300).Within(0.01), "Nutrislime must keep its restored old value.");
+                Assert.That(pricing.GetPrice(bar), Is.EqualTo(10000).Within(0.01), "Adamantine bar must keep its restored old value.");
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageSmall").Result?.Id, Is.EqualTo("PowerCageSmallEmpty"));
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageMedium").Result?.Id, Is.EqualTo("PowerCageMediumEmpty"));
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageHigh").Result?.Id, Is.EqualTo("PowerCageHighEmpty"));
@@ -311,29 +310,6 @@ public sealed class EconomyGuardTest
                 Assert.That(data.ExudeGasses.ContainsKey(Gas.Tritium), Is.False);
                 Assert.That(data.ConsumeGasses.ContainsKey(Gas.AntiNoblium), Is.False);
             });
-        });
-
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task XenobioSlimeExtractYieldIsSingle()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var map = await pair.CreateTestMap();
-        var entMan = server.ResolveDependency<IEntityManager>();
-
-        EntityUid slime = default;
-        await server.WaitPost(() =>
-        {
-            slime = entMan.SpawnEntity("MobSlimeXenobioBaby", map.GridCoords);
-        });
-        await server.WaitRunTicks(1);
-
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(entMan.GetComponent<SlimeComponent>(slime).ExtractsProduced, Is.EqualTo(1));
         });
 
         await pair.CleanReturnAsync();

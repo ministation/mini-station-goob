@@ -57,12 +57,12 @@ public sealed partial class SlimeGrinderSystem : EntitySystem
             if (grinder.ProcessingTimer > 0)
                 continue;
 
-            foreach (var yield in grinder.YieldQueue)
+            foreach (var (extract, quantity) in grinder.YieldQueue)
             {
-                for (int i = 0; i < yield.Value; i++)
-                    SpawnNextToOrDrop(yield.Key, uid);
-                grinder.YieldQueue.Remove(yield.Key);
+                for (var i = 0; i < quantity; i++)
+                    SpawnNextToOrDrop(extract, uid);
             }
+            grinder.YieldQueue.Clear();
 
             if (HasComp<ActiveSlimeGrinderComponent>(uid))
                 RemCompDeferred<ActiveSlimeGrinderComponent>(uid);
@@ -144,8 +144,7 @@ public sealed partial class SlimeGrinderSystem : EntitySystem
     {
         if (!Transform(grinder).Anchored
         || !HasComp<SlimeComponent>(dragged)
-        || (TryComp<MobStateComponent>(dragged, out var mobState) && mobState.CurrentState != MobState.Dead)
-        || (TryComp<MobGrowthComponent>(dragged, out var growth) && growth.IsFirstStage))
+        || (TryComp<MobStateComponent>(dragged, out var mobState) && mobState.CurrentState != MobState.Dead))
             return false;
 
         return !TryComp<ApcPowerReceiverComponent>(grinder, out var power) || power.Powered;
