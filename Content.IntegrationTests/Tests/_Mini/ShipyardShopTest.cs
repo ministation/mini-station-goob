@@ -185,7 +185,9 @@ public sealed class ShipyardShopTest
             widget.Activate();
         });
 
-        for (var i = 0; i < 60 && ui.State == null; i++)
+        // The client system is reused by the pool and may already hold an empty state from a previous
+        // lobby-shop test, so wait for the fresh response that contains our saved vessel.
+        for (var i = 0; i < 60 && ui.State?.Vessels.Any(v => v.Vessel == "TestVessel") != true; i++)
             await pair.RunTicksSync(1);
 
         await client.WaitAssertion(() =>
