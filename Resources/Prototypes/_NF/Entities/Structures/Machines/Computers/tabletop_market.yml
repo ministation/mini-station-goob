@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Tabletop cargo market consoles ported from Frontier Station.
+
+- type: entity
+  parent: [BaseStructureComputerTabletop, ComputerMarketConsoleNFLow]
+  id: ComputerTabletopMarketConsoleNFLow
+  suffix: Low, Tabletop
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers: &cargoMarketSprite
+    - map: ["computerLayerBody"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: computer_tabletop
+    - map: ["computerLayerKeyboard"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: generic_keyboard_tabletop
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: cargo_market
+    - map: ["computerLayerKeys"]
+      sprite: Structures/Machines/computers.rsi
+      state: tech_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      sprite: Structures/Machines/computers.rsi
+      state: generic_panel_open
+
+- type: entity
+  parent: [BaseStructureComputerTabletop, ComputerMarketConsoleNFNormal]
+  id: ComputerTabletopMarketConsoleNFNormal
+  suffix: Normal, Tabletop
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers: *cargoMarketSprite
+
+- type: entity
+  parent: [BaseStructureComputerTabletop, ComputerMarketConsoleNFHigh]
+  id: ComputerTabletopMarketConsoleNFHigh
+  suffix: High, Tabletop
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers: *cargoMarketSprite

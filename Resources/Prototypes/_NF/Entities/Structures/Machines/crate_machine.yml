@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Ported from Frontier Station. Static prop: the original crate machine behavior
-# depends on the Frontier market system, which this port does not include.
+# Ported from Frontier Station: the market crate machine.
 
 - type: entity
   id: CrateMachine
@@ -9,13 +8,34 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: ItemPlacer
+    whitelist:
+      # Should match crates.
+      requireAll: true
+      components:
+      - EntityStorage
+      - PaperLabel
+      - ContainerContainer
+  - type: CrateMachine
+  - type: MarketItemSpawner
   - type: Sprite
     sprite: _NF/Structures/Machines/crate_machine.rsi
     snapCardinals: true
     drawdepth: HighFloorObjects
     layers:
     - state: background
+      map: [ "enum.CrateMachineVisualLayers.Base" ]
+    - state: opening
+      map: [ "enum.CrateMachineVisualLayers.Opening" ]
+    - state: open
+      map: [ "enum.CrateMachineVisualLayers.Open" ]
+    - state: crate
+      map: [ "enum.CrateMachineVisualLayers.Crate" ]
+    - state: closing
+      map: [ "enum.CrateMachineVisualLayers.Closing" ]
     - state: closed
+      map: [ "enum.CrateMachineVisualLayers.Closed" ]
+  - type: AnimationPlayer
   - type: Transform
     anchored: true
   - type: Physics
@@ -36,6 +56,7 @@
         - LowImpassable
         hard: False
   - type: InteractionOutline
+  - type: Appearance
   - type: ApcPowerReceiver
     powerLoad: 0
   - type: Tag

@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/16/2026 20:43:33
-  entityCount: 6329
+  entityCount: 6332
 maps: []
 grids:
 - 1
@@ -19406,6 +19406,25 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 47.5,8.5
+- proto: ComputerTabletopMarketConsoleNFNormal
+  entities:
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      pos: 46.5,-7.5
+  - uid: 621
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 54.5,8.5
+  - uid: 622
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 58.5,-3.5
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 1408

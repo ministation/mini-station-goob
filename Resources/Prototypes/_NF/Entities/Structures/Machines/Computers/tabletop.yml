@@ -107,9 +107,12 @@
   parent: [ BaseStructureComputerTabletop, ComputerCargoOrders ]
   id: ComputerTabletopCargoOrders
   components:
-  # Outpost orders are paid from the buyer's personal account, so adventurers may approve them too.
+  # Trade mall consoles are public: orders are paid from the buyer's personal account and fulfilled at once.
   - type: AccessReader
-    access: [["Cargo"], ["Shipyard"]]
+    access: []
+  - type: CargoOrderConsole
+    allowedGroups: [ market ]
+    editableRequesterName: true
   - type: Sprite
     drawdepth: SmallObjects
     layers:

@@ -66,14 +66,15 @@ public sealed class CargoOutpostPaymentTest
         var stationSystem = server.System<StationSystem>();
         var cargo = server.System<CargoSystem>();
         var uiSystem = server.System<SharedUserInterfaceSystem>();
-        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+        var tileDef = server.ResolveDependency<ITileDefinitionManager>()[ "Plating" ];
         var map = await pair.CreateTestMap();
 
         EntityUid station = default;
-        EntityUid console = default;
+        EntityUid outpostConsole = default;
+        EntityUid stationConsole = default;
         StationBankAccountComponent bank = default!;
         StationCargoOrderDatabaseComponent orderDb = default!;
-        CargoOrderConsoleComponent consoleComp = default!;
+        CargoOrderConsoleComponent outpostConsoleComp = default!;
         var plainConsole = false;
         var adventurerOutpost = false;
         var tradeOutpost = false;
@@ -81,16 +82,16 @@ public sealed class CargoOutpostPaymentTest
 
         await server.WaitPost(() =>
         {
-            var grid = map.Grid.Owner;
+            var stationGrid = map.Grid.Owner;
             station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
             entMan.EnsureComponent<StationDataComponent>(station);
             bank = entMan.EnsureComponent<StationBankAccountComponent>(station);
             orderDb = entMan.EnsureComponent<StationCargoOrderDatabaseComponent>(station);
             orderDb.Orders[bank.PrimaryAccount] = new List<CargoOrderData>();
             cargo.TrySetBankAccount((station, bank), bank.PrimaryAccount, 5000);
-            stationSystem.AddGridToStation(station, grid);
+            stationSystem.AddGridToStation(station, stationGrid);
 
-            // A separate trade grid fulfills the orders, so the console grid itself only carries the outpost marker.
+            // A separate trade grid fulfills the orders, so the console grids only carry the outpost markers.
             mapSystem.CreateMap(out var tradeMapId);
             var tradeGrid = mapSystem.CreateGridEntity(tradeMapId);
             for (var x = 0; x <= 2; x++)
@@ -103,23 +104,45 @@ public sealed class CargoOutpostPaymentTest
                 transform.AnchorEntity(pallet);
             }
 
-            console = entMan.SpawnEntity("ComputerTabletopCargoOrders", new EntityCoordinates(grid, 0.5f, 0.5f));
-            consoleComp = entMan.GetComponent<CargoOrderConsoleComponent>(console);
-            entMan.EnsureComponent<AccessComponent>(mob).Tags.Add("Cargo");
-            transform.SetCoordinates(mob, new EntityCoordinates(grid, 0.5f, 0.5f));
+            mapSystem.CreateMap(out var outpostMapId);
+            var outpostGrid = mapSystem.CreateGridEntity(outpostMapId);
+            mapSystem.SetTile(outpostGrid.Owner, outpostGrid.Comp, new Vector2i(0, 0), new Tile(tileDef.TileId));
+            stationSystem.AddGridToStation(station, outpostGrid.Owner);
+            outpostConsole = entMan.SpawnEntity("ComputerTabletopCargoOrders", new EntityCoordinates(outpostGrid.Owner, 0.5f, 0.5f));
+            outpostConsoleComp = entMan.GetComponent<CargoOrderConsoleComponent>(outpostConsole);
 
-            plainConsole = cargo.IsOutpostConsole(console);
-            entMan.EnsureComponent<AdventurerOutpostComponent>(grid);
-            adventurerOutpost = cargo.IsOutpostConsole(console);
-            entMan.RemoveComponent<AdventurerOutpostComponent>(grid);
-            entMan.EnsureComponent<TradeStationComponent>(grid);
-            tradeOutpost = cargo.IsOutpostConsole(console);
-            entMan.RemoveComponent<TradeStationComponent>(grid);
-            entMan.EnsureComponent<LateJoinOutpostComponent>(grid);
-            lateJoinOutpost = cargo.IsOutpostConsole(console);
-            entMan.RemoveComponent<LateJoinOutpostComponent>(grid);
-            entMan.EnsureComponent<AdventurerOutpostComponent>(grid);
+            stationConsole = entMan.SpawnEntity("ComputerCargoOrders", new EntityCoordinates(stationGrid, 0.5f, 0.5f));
+
+            // The trade mall console is public: the player must not need Cargo access.
+            var mobAccess = entMan.EnsureComponent<AccessComponent>(mob);
+            mobAccess.Tags.Remove("Cargo");
+            mobAccess.Tags.Remove("Shipyard");
+            transform.SetCoordinates(mob, new EntityCoordinates(stationGrid, 0.5f, 0.5f));
+
+            plainConsole = cargo.IsOutpostConsole(outpostConsole);
+            entMan.EnsureComponent<AdventurerOutpostComponent>(outpostGrid.Owner);
+            adventurerOutpost = cargo.IsOutpostConsole(outpostConsole);
+            entMan.RemoveComponent<AdventurerOutpostComponent>(outpostGrid.Owner);
+            entMan.EnsureComponent<TradeStationComponent>(outpostGrid.Owner);
+            tradeOutpost = cargo.IsOutpostConsole(outpostConsole);
+            entMan.RemoveComponent<TradeStationComponent>(outpostGrid.Owner);
+            entMan.EnsureComponent<LateJoinOutpostComponent>(outpostGrid.Owner);
+            lateJoinOutpost = cargo.IsOutpostConsole(outpostConsole);
+            entMan.RemoveComponent<LateJoinOutpostComponent>(outpostGrid.Owner);
+            entMan.EnsureComponent<AdventurerOutpostComponent>(outpostGrid.Owner);
         });
+
+        int CountCrates()
+        {
+            var count = 0;
+            var query = entMan.EntityQueryEnumerator<MetaDataComponent>();
+            while (query.MoveNext(out _, out var meta))
+            {
+                if (meta.EntityPrototype?.ID == "CrateFoodPizza")
+                    count++;
+            }
+            return count;
+        }
 
         await server.WaitAssertion(() =>
         {
@@ -129,49 +152,81 @@ public sealed class CargoOutpostPaymentTest
                 Assert.That(adventurerOutpost, Is.True, "Adventurer outpost consoles must use the personal account");
                 Assert.That(tradeOutpost, Is.True, "Trade station consoles must use the personal account");
                 Assert.That(lateJoinOutpost, Is.True, "Late join outpost consoles must use the personal account");
+                Assert.That(entMan.GetComponent<AccessReaderComponent>(outpostConsole).AccessLists, Is.Empty,
+                    "The trade mall cargo console must be public");
+                Assert.That(outpostConsoleComp.AllowedGroups, Has.Count.EqualTo(1));
+                Assert.That(outpostConsoleComp.AllowedGroups[0].Id, Is.EqualTo("market"),
+                    "The trade mall cargo console must only offer market products");
+                Assert.That(outpostConsoleComp.EditableRequesterName, Is.True);
+                Assert.That(CountCrates(), Is.EqualTo(0));
             });
-
-            entMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleAddOrderMessage(null, null, null, ProductId, 1) { Actor = mob });
-            Assert.That(orderDb.Orders[bank.PrimaryAccount], Has.Count.EqualTo(1));
-            Assert.That(uiSystem.TryGetUiState<CargoConsoleInterfaceState>(console, CargoConsoleUiKey.Orders, out var state), Is.True);
-            Assert.That(state!.PersonalAccount, Is.True);
         });
 
-        await server.WaitAssertion(() =>
+        // An outpost order is paid from the personal account and delivered immediately, without approval.
+        await server.WaitPost(() =>
         {
-            var orderId = orderDb.Orders[bank.PrimaryAccount][0].OrderId;
-            entMan.EventBus.RaiseLocalEvent(console, new CargoConsoleApproveOrderMessage(orderId) { Actor = mob });
+            entMan.EventBus.RaiseLocalEvent(outpostConsole,
+                new CargoConsoleAddOrderMessage("Adventurer", null, null, ProductId, 1) { Actor = mob });
         });
 
-        await PoolManager.WaitUntil(server, () => orderDb.Orders[bank.PrimaryAccount].Count == 0, maxTicks: 600);
+        await PoolManager.WaitUntil(server,
+            async () => (await db.ChangePayrollBalance(user, false, 0))?.Credits == 4000 - ProductCost,
+            maxTicks: 600);
 
         var afterOutpost = await db.ChangePayrollBalance(user, false, 0);
         Assert.That(afterOutpost?.Credits, Is.EqualTo(4000 - ProductCost), "The outpost order must debit the personal account");
         await server.WaitAssertion(() =>
         {
+            Assert.That(orderDb.Orders[bank.PrimaryAccount], Is.Empty,
+                "An outpost order must not be stored in the station order database");
             Assert.That(cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount), Is.EqualTo(5000),
                 "An outpost order must not use the station cargo account");
+            Assert.That(uiSystem.TryGetUiState<CargoConsoleInterfaceState>(outpostConsole, CargoConsoleUiKey.Orders, out var state), Is.True);
+            Assert.That(state!.PersonalAccount, Is.True);
+            Assert.That(state.Orders, Is.Empty, "The outpost console must not show station orders");
+            Assert.That(state.Count, Is.EqualTo(0));
+            Assert.That(CountCrates(), Is.EqualTo(1), "The outpost order must be delivered");
         });
 
-        // The same console on a regular station grid must fall back to the station bank.
-        await server.WaitAssertion(() =>
+        // A regular station console still requires approval and uses the station bank.
+        await server.WaitPost(() =>
         {
-            entMan.RemoveComponent<AdventurerOutpostComponent>(map.Grid.Owner);
-            entMan.EventBus.RaiseLocalEvent(console,
+            entMan.EnsureComponent<AccessComponent>(mob).Tags.Add("Cargo");
+            entMan.EventBus.RaiseLocalEvent(stationConsole,
                 new CargoConsoleAddOrderMessage(null, null, null, ProductId, 1) { Actor = mob });
-            Assert.That(orderDb.Orders[bank.PrimaryAccount], Has.Count.EqualTo(1));
-            Assert.That(uiSystem.TryGetUiState<CargoConsoleInterfaceState>(console, CargoConsoleUiKey.Orders, out var state), Is.True);
-            Assert.That(state!.PersonalAccount, Is.False);
         });
 
+        var stationOrderId = 0;
         await server.WaitAssertion(() =>
         {
-            var orderId = orderDb.Orders[bank.PrimaryAccount][0].OrderId;
-            entMan.EventBus.RaiseLocalEvent(console, new CargoConsoleApproveOrderMessage(orderId) { Actor = mob });
+            Assert.That(orderDb.Orders[bank.PrimaryAccount], Has.Count.EqualTo(1));
+            Assert.That(orderDb.Orders[bank.PrimaryAccount][0].Approved, Is.False);
+            Assert.That(uiSystem.TryGetUiState<CargoConsoleInterfaceState>(stationConsole, CargoConsoleUiKey.Orders, out var state), Is.True);
+            Assert.That(state!.PersonalAccount, Is.False);
+            stationOrderId = orderDb.Orders[bank.PrimaryAccount][0].OrderId;
+
+            // The outpost console shares the station database, but it must not approve or remove station orders.
+            entMan.EventBus.RaiseLocalEvent(outpostConsole, new CargoConsoleApproveOrderMessage(stationOrderId) { Actor = mob });
+            entMan.EventBus.RaiseLocalEvent(outpostConsole, new CargoConsoleRemoveOrderMessage(stationOrderId));
+            Assert.That(orderDb.Orders[bank.PrimaryAccount], Has.Count.EqualTo(1),
+                "An outpost console must not approve or remove station orders");
+            Assert.That(cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount), Is.EqualTo(5000));
+            Assert.That(uiSystem.TryGetUiState<CargoConsoleInterfaceState>(outpostConsole, CargoConsoleUiKey.Orders, out var outpostState), Is.True);
+            Assert.That(outpostState!.Orders, Is.Empty, "The outpost console must not show station orders");
         });
 
-        await PoolManager.WaitUntil(server, () => orderDb.Orders[bank.PrimaryAccount].Count == 0, maxTicks: 600);
+        var walletBeforeApprove = await db.ChangePayrollBalance(user, false, 0);
+        Assert.That(walletBeforeApprove?.Credits, Is.EqualTo(4000 - ProductCost));
+
+        await server.WaitPost(() =>
+        {
+            entMan.EventBus.RaiseLocalEvent(stationConsole, new CargoConsoleApproveOrderMessage(stationOrderId) { Actor = mob });
+        });
+
+        await PoolManager.WaitUntil(server,
+            () => orderDb.Orders[bank.PrimaryAccount].Count == 0 &&
+                  cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount) == 5000 - ProductCost,
+            maxTicks: 600);
 
         var afterStation = await db.ChangePayrollBalance(user, false, 0);
         Assert.That(afterStation?.Credits, Is.EqualTo(4000 - ProductCost), "A station console must not debit the personal account");
@@ -179,25 +234,20 @@ public sealed class CargoOutpostPaymentTest
         {
             Assert.That(cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount), Is.EqualTo(5000 - ProductCost),
                 "A station console must still debit the station cargo account");
+            Assert.That(CountCrates(), Is.EqualTo(2));
         });
 
-        // A failed delivery must refund the personal debit and leave the order unapproved.
-        await server.WaitAssertion(() =>
+        // A failed outpost delivery must refund the personal debit, leave no order and play the deny sound.
+        var walletBeforeFailure = await db.ChangePayrollBalance(user, false, 0);
+        Assert.That(walletBeforeFailure?.Credits, Is.EqualTo(4000 - ProductCost));
+
+        await server.WaitPost(() =>
         {
-            entMan.EnsureComponent<AdventurerOutpostComponent>(map.Grid.Owner);
-            entMan.EventBus.RaiseLocalEvent(console,
+            entMan.EventBus.RaiseLocalEvent(outpostConsole,
                 new CargoConsoleAddOrderMessage(null, null, null, ProductId, 1) { Actor = mob });
-            Assert.That(orderDb.Orders[bank.PrimaryAccount], Has.Count.EqualTo(1));
         });
 
-        await server.WaitAssertion(() =>
-        {
-            var orderId = orderDb.Orders[bank.PrimaryAccount][0].OrderId;
-            entMan.EventBus.RaiseLocalEvent(console, new CargoConsoleApproveOrderMessage(orderId) { Actor = mob });
-        });
-
-        // The deny sound fires inside the delivery callback, after the debit and before the refund finishes.
-        await PoolManager.WaitUntil(server, () => consoleComp.NextDenySoundTime != TimeSpan.Zero, maxTicks: 600);
+        await PoolManager.WaitUntil(server, () => outpostConsoleComp.NextDenySoundTime != TimeSpan.Zero, maxTicks: 600);
         await PoolManager.WaitUntil(server,
             async () => (await db.ChangePayrollBalance(user, false, 0))?.Credits == 4000 - ProductCost,
             maxTicks: 600);
@@ -206,10 +256,12 @@ public sealed class CargoOutpostPaymentTest
         Assert.That(afterFailure?.Credits, Is.EqualTo(4000 - ProductCost), "A failed delivery must refund the personal debit");
         await server.WaitAssertion(() =>
         {
-            Assert.That(orderDb.Orders[bank.PrimaryAccount], Has.Count.EqualTo(1));
-            Assert.That(orderDb.Orders[bank.PrimaryAccount][0].Approved, Is.False);
+            Assert.That(orderDb.Orders[bank.PrimaryAccount], Is.Empty,
+                "A failed outpost order must not stay in the order database");
             Assert.That(cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount), Is.EqualTo(5000 - ProductCost),
                 "A failed outpost order must not touch the station cargo account");
+            Assert.That(CountCrates(), Is.EqualTo(2), "A failed outpost order must not deliver anything");
+            Assert.That(outpostConsoleComp.NextDenySoundTime, Is.Not.EqualTo(TimeSpan.Zero));
         });
 
         await pair.CleanReturnAsync();

@@ -95,6 +95,48 @@
             - type: StationTransit
               routes:
                 TradeExpress: 10
+            - type: CargoMarketData
+              whitelist: #whitelist won't work if the item doesn't have a price, unless sold in a box with other items
+                tags:
+                - Ore
+                - Sheet
+                - Metal
+                - Ingot
+                - ArtifactFragment
+                components:
+                - Material
+                - MachinePart
+                - VendingMachineRestock
+                - Seed # do we really need that if everyone has a biogenerator already? It just clogs up the UI
+                - MachineBoard
+                - ComputerBoard
+              blacklist:
+                tags:
+                - Trash
+                - Mail
+                - Paper
+                components:
+                - Actor
+                - Ammo
+                - Anchorable # No structures, they won't fit in crates
+                - Body # No corpses
+                - Contraband
+                - Currency # No selling money.
+                - Edible
+                - Explosive
+                - GasTank # Default containers won't be empty
+                - Gun
+                - Mind # Players
+                - MindContainer # Positronic brains
+                - MobPrice # Animals (live or dead) and the like
+                - RCD # Dup charges
+                - SpaceGarbage
+                - Storage # Till fixed
+                - StorageFill # Till fixed
+                - XenoArtifact # Unique, abusable for research points
+              whitelistOverride:
+                tags:
+                - RawMaterial
           paths:
             - /Maps/_NF/POI/trademall.yml # Frontier Trade Mall
         expedition_lodge: !type:GridSpawnGroup
