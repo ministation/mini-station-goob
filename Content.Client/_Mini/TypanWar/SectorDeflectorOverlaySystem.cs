@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Numerics;
+using Content.Client.Parallax;
 using Content.Shared._Mini.TypanWar;
 using Robust.Client.Graphics;
 using Robust.Shared.Audio;
@@ -18,6 +19,8 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
     [Dependency] private readonly IOverlayManager _overlays = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedMapSystem _maps = default!;
+    [Dependency] private readonly OccluderSystem _occluders = default!;
 
     [Dependency] private readonly Robust.Client.Audio.AudioSystem _audio = default!;
     [Dependency] private readonly IEyeManager _eyes = default!;
@@ -115,7 +118,10 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             this,
             EntityManager,
             _transform,
-            _prototypes.Index<ShaderPrototype>("unshaded").Instance());
+            _prototypes.Index<ShaderPrototype>("unshaded").Instance())
+        {
+            ZIndex = ParallaxSystem.ParallaxZIndex + 1,
+        };
         _overlays.AddOverlay(overlay);
         SubscribeNetworkEvent<SectorDeflectorFieldEvent>(ev =>
             _fields[ev.Field.Grid] = (ev.Field, _clock + 1.1f));
@@ -148,9 +154,16 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
         private readonly DrawVertexUV2DColor[] _inner = new DrawVertexUV2DColor[2 * (Segments + 1)];
         private readonly DrawVertexUV2DColor[] _halo = new DrawVertexUV2DColor[2 * (Segments + 1)];
         private readonly DrawVertexUV2DColor[] _lines = new DrawVertexUV2DColor[6 * (MaxColumns + 2) * MaxRows];
+        private readonly bool[] _sampleSolid = new bool[Segments + 1];
+        private readonly bool[] _sampleVisible = new bool[Segments + 1];
+        private readonly float[] _sampleDistance = new float[Segments + 1];
+        private readonly float[] _sampleAngle = new float[Segments + 1];
+        private readonly float[] _sampleDisp = new float[Segments + 1];
+        private readonly float[] _sampleGlow = new float[Segments + 1];
         private readonly List<(SectorDeflectorHitEvent Hit, float Age)> _hits = new();
 
-        public override OverlaySpace Space => OverlaySpace.WorldSpace;
+        // Below grids and entities, so walls and shuttle tiles cover the field; FOV darkens it behind walls.
+        public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowWorld;
 
         public void AddHit(SectorDeflectorHitEvent hit) => _hits.Add((hit, 0f));
 
@@ -176,6 +189,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             handle.UseShader(shader);
             handle.SetTransform(Matrix3x2.Identity);
             var eye = system._eyes.CurrentEye.Position;
+            var view = args.WorldAABB;
             foreach (var (field, expiry) in system._fields.Values)
             {
                 if (field.Map != args.MapId || eye.MapId != field.Map)
@@ -186,7 +200,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
                 var opacity = Proximity(MathF.Abs(delta.Length() - field.Radius));
                 opacity *= Math.Clamp((expiry - system._clock) / 0.25f, 0f, 1f);
                 if (opacity > 0f)
-                    DrawArc(handle, field, center, MathF.Atan2(delta.Y, delta.X), opacity, -1f);
+                    DrawArc(handle, field, center, MathF.Atan2(delta.Y, delta.X), opacity, -1f, args.MapId, eye, view);
             }
 
             foreach (var (hit, age) in _hits)
@@ -205,7 +219,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
                     angle = hit.Angle + MathF.Atan2(matrix.M12, matrix.M11);
                 }
 
-                DrawArc(handle, hit, center, angle, 1f, age / Duration(hit));
+                DrawArc(handle, hit, center, angle, 1f, age / Duration(hit), args.MapId, eye, view);
             }
 
             handle.UseShader(null);
@@ -217,8 +231,22 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             Color.FromSrgb(field.Typan ? new Color(1f, 0.24f, 0.17f)
                 : field.Outpost ? new Color(0.26f, 1f, 0.56f) : new Color(0.18f, 0.74f, 1f));
 
+        private static bool ArcTouchesView(Vector2 center, float radius, float depth, in Box2 view)
+        {
+            var closest = Vector2.Clamp(center, view.BottomLeft, view.TopRight);
+            var outer = radius + 2f;
+            if (Vector2.DistanceSquared(closest, center) > outer * outer)
+                return false;
+
+            var far = MathF.Max(
+                MathF.Max(Vector2.DistanceSquared(view.BottomLeft, center), Vector2.DistanceSquared(view.BottomRight, center)),
+                MathF.Max(Vector2.DistanceSquared(view.TopLeft, center), Vector2.DistanceSquared(view.TopRight, center)));
+            var inner = MathF.Max(0f, radius - depth - 2f);
+            return far >= inner * inner;
+        }
+
         private void DrawArc(DrawingHandleWorld handle, SectorDeflectorHitEvent field,
-            Vector2 center, float angle, float opacity, float progress)
+            Vector2 center, float angle, float opacity, float progress, MapId mapId, MapCoordinates eye, in Box2 view)
         {
             var radius = field.Radius;
             if (radius <= 0f)
@@ -233,6 +261,8 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
 
             var tint = ShieldColor(field);
             var fade = impact ? 1f - progress : opacity;
+            if (fade <= 0f)
+                return;
             var wave = impact ? 1f - fade * fade : 0f;
             var rows = impact ? (field.Shuttle ? MaxRows : 3) : 2;
             var pitch = MathF.Min(0.85f, radius / (MaxRows + 1));
@@ -240,32 +270,101 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             var halfLength = radius * extent;
             var segments = Math.Clamp((int) MathF.Ceiling(halfLength * 3f), 24, Segments);
 
-            // Three connected bands: diffuse inner field, bright contact edge and outer halo.
-            for (var i = 0; i <= segments; i++)
+            if (!ArcTouchesView(center, radius, depth, view))
+                return;
+
+            var startAngle = angle - extent;
+            var sampleStep = 2f * extent / segments;
+            var arcStep = radius * sampleStep;
+            var sampleCount = segments + 1;
+
+            // Sample the arc: grid tiles are contacts (the shield enters the wall) and occluders hide parts behind walls.
+            for (var i = 0; i < sampleCount; i++)
             {
-                var t = 2f * i / segments - 1f;
-                var theta = angle + extent * t;
+                var theta = startAngle + sampleStep * i;
                 var normal = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
                 var edge = center + normal * radius;
-                var pulse = Strength(t, wave, impact);
-                var alpha = fade * pulse;
-                var core = Color.InterpolateBetween(tint, Color.White, impact ? 0.75f * pulse : 0.13f);
-                var j = 2 * i;
-                _inner[j] = Vertex(edge - normal * depth, tint, 0f);
-                _inner[j + 1] = Vertex(edge - normal * 0.06f, tint, alpha * 0.48f);
-                _rim[j] = Vertex(edge - normal * 0.06f, core, alpha);
-                _rim[j + 1] = Vertex(edge + normal * 0.04f, core, alpha);
-                _halo[j] = Vertex(edge + normal * 0.04f, tint, alpha * 0.55f);
-                _halo[j + 1] = Vertex(edge + normal * 0.42f, tint, 0f);
+                var solid = system._maps.TryFindGridAt(mapId, edge, out _, out _);
+                if (!solid)
+                {
+                    var inner = center + normal * (radius - depth);
+                    solid = system._maps.TryFindGridAt(mapId, inner, out _, out _);
+                    _sampleVisible[i] = system._occluders.InRangeUnoccluded(
+                        eye, new MapCoordinates(edge, mapId), 0f, ignoreTouching: false);
+                }
+                else
+                {
+                    // Hidden under the grid, so keep the run continuous for a pixel-tight clip.
+                    _sampleVisible[i] = true;
+                }
+                _sampleSolid[i] = solid;
             }
 
-            var count = 2 * (segments + 1);
-            var white = Texture.White;
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _inner.AsSpan(0, count));
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _rim.AsSpan(0, count));
-            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _halo.AsSpan(0, count));
+            SectorDeflectorArcGeometry.FindContactSamples(_sampleSolid.AsSpan(0, sampleCount), startAngle, sampleStep, arcStep,
+                _sampleDistance.AsSpan(0, sampleCount), _sampleAngle.AsSpan(0, sampleCount));
 
-            // Anchor columns to the circumference, so walking along the field doesn't drag the grid.
+            for (var i = 0; i < sampleCount; i++)
+            {
+                _sampleDisp[i] = 0f;
+                _sampleGlow[i] = 1f;
+                if (_sampleSolid[i] || !_sampleVisible[i])
+                    continue;
+
+                var distance = _sampleDistance[i];
+                var envelope = SectorDeflectorArcGeometry.ContactEnvelope(distance);
+                if (envelope <= 0f)
+                    continue;
+
+                var phase = system._clock * SectorDeflectorArcGeometry.ContactSpeed -
+                    distance * SectorDeflectorArcGeometry.ContactWaveNumber + _sampleAngle[i];
+                _sampleDisp[i] = envelope * SectorDeflectorArcGeometry.ContactDisplacement * MathF.Sin(phase);
+                _sampleGlow[i] = 1f + envelope * SectorDeflectorArcGeometry.ContactGlow * MathF.Cos(phase);
+            }
+
+            var white = Texture.White;
+            var runStart = 0;
+            while (runStart < sampleCount)
+            {
+                while (runStart < sampleCount && !_sampleVisible[runStart])
+                    runStart++;
+                if (runStart >= sampleCount)
+                    break;
+
+                var runEnd = runStart;
+                while (runEnd + 1 < sampleCount && _sampleVisible[runEnd + 1])
+                    runEnd++;
+
+                var count = 2 * (runEnd - runStart + 1);
+                var vertexIndex = 0;
+                for (var i = runStart; i <= runEnd; i++)
+                {
+                    var t = 2f * i / segments - 1f;
+                    var theta = startAngle + sampleStep * i;
+                    var normal = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
+                    var edge = center + normal * (radius + _sampleDisp[i]);
+                    var pulse = Strength(t, wave, impact);
+                    var glow = _sampleGlow[i];
+                    var alpha = Math.Clamp(fade * pulse * glow, 0f, 1f);
+                    var core = Color.InterpolateBetween(tint, Color.White,
+                        impact ? 0.75f * pulse : 0.13f + 0.1f * MathF.Max(0f, glow - 1f));
+                    var j = 2 * vertexIndex;
+                    _inner[j] = Vertex(edge - normal * depth, tint, 0f);
+                    _inner[j + 1] = Vertex(edge - normal * 0.06f, tint, alpha * 0.48f);
+                    _rim[j] = Vertex(edge - normal * 0.06f, core, alpha);
+                    _rim[j + 1] = Vertex(edge + normal * 0.04f, core, alpha);
+                    _halo[j] = Vertex(edge + normal * 0.04f, tint, alpha * 0.55f);
+                    _halo[j + 1] = Vertex(edge + normal * 0.42f, tint, 0f);
+                    vertexIndex++;
+                }
+
+                handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _inner.AsSpan(0, count));
+                handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _rim.AsSpan(0, count));
+                handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, white, _halo.AsSpan(0, count));
+
+                runStart = runEnd + 1;
+            }
+
+            // Grid lines follow the same samples, so contact oscillation bends them with the rim.
             var columns = Math.Clamp((int) MathF.Round(MathF.Tau * radius / 1.1f), 12, MaxColumns);
             var step = MathF.Tau / columns;
             var first = (int) MathF.Floor((angle - extent) / step);
@@ -275,30 +374,56 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             {
                 for (var row = 0; row < rows; row++)
                 {
-                    // Each cell contributes two slanted edges and one vertical edge.
                     var left = (col + 0.5f * (row % 2)) * step;
                     var mid = left + step * 0.5f;
+                    var right = left + step;
                     var inset = row * pitch;
-                    var a = GridVertex(left, inset + pitch / 3f);
-                    var b = GridVertex(mid, inset);
-                    var c = GridVertex(left + step, inset + pitch / 3f);
-                    var d = GridVertex(left, inset + pitch);
-                    _lines[used++] = a;
-                    _lines[used++] = b;
-                    _lines[used++] = b;
-                    _lines[used++] = c;
-                    _lines[used++] = a;
-                    _lines[used++] = d;
+                    var hasA = TryGridVertex(left, inset + pitch / 3f, out var a);
+                    var hasB = TryGridVertex(mid, inset, out var b);
+                    var hasC = TryGridVertex(right, inset + pitch / 3f, out var c);
+                    var hasD = TryGridVertex(left, inset + pitch, out var d);
+                    if (hasA && hasB)
+                    {
+                        _lines[used++] = a;
+                        _lines[used++] = b;
+                    }
+                    if (hasB && hasC)
+                    {
+                        _lines[used++] = b;
+                        _lines[used++] = c;
+                    }
+                    if (hasA && hasD)
+                    {
+                        _lines[used++] = a;
+                        _lines[used++] = d;
+                    }
                 }
             }
             handle.DrawPrimitives(DrawPrimitiveTopology.LineList, white, _lines.AsSpan(0, used));
 
-            DrawVertexUV2DColor GridVertex(float theta, float inset)
+            bool TryGridVertex(float theta, float inset, out DrawVertexUV2DColor vertex)
             {
+                vertex = default;
+                var f = (theta - startAngle) / sampleStep;
+                if (f < -0.0001f || f > segments + 0.0001f)
+                    return false;
+
+                var clamped = Math.Clamp(f, 0f, segments);
+                var index = Math.Min((int) MathF.Floor(clamped), segments - 1);
+                if (!_sampleVisible[index] || !_sampleVisible[index + 1])
+                    return false;
+
+                var frac = clamped - index;
+                var disp = _sampleDisp[index] + (_sampleDisp[index + 1] - _sampleDisp[index]) * frac;
+                var glow = _sampleGlow[index] + (_sampleGlow[index + 1] - _sampleGlow[index]) * frac;
                 var t = (theta - angle) / extent;
-                var alpha = fade * Strength(t, wave, impact) * (1f - inset / depth);
+                var alpha = Math.Clamp(fade * Strength(t, wave, impact) * (1f - inset / depth) * 0.85f * glow, 0f, 1f);
+                if (alpha <= 0.001f)
+                    return false;
+
                 var direction = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
-                return Vertex(center + direction * (radius - inset), tint, alpha * 0.85f);
+                vertex = Vertex(center + direction * (radius - inset + disp), tint, alpha);
+                return true;
             }
         }
 

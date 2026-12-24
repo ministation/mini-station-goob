@@ -243,7 +243,7 @@
   unit: materials-unit-piece
   icon: { sprite: Objects/Materials/materials.rsi, state: diamond }
   color: "#80ffff"
-  price: 5 # big diamond gaslit us so hard diamonds actually became extremely rare
+  price: 10 # big diamond gaslit us so hard diamonds actually became extremely rare
   properties: # CorvaxGoob - Nuclear Reactor
     electrical: 3
     thermal: 3
