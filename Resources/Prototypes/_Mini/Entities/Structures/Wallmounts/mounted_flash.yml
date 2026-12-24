@@ -7,7 +7,7 @@
   - type: WallMount
     arc: 175
   - type: Sprite
-    sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+    sprite: _Mini/Structures/Wallmounts/mounted_flash.rsi
     drawdepth: WallMountedItems
     layers:
     - state: base
