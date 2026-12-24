@@ -45,6 +45,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Value;
@@ -76,6 +77,7 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly StationSystem _station = default!;
     [Dependency] private readonly AccessReaderSystem _access = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly ITileDefinitionManager _tileDefs = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
@@ -270,6 +272,14 @@ public sealed class ShipyardSystem : EntitySystem
     private MapId? _shipyardMap;
     private float _shuttleIndex;
 
+    private readonly Dictionary<ResPath, BlueprintInfo?> _blueprints = new();
+
+    private sealed class BlueprintInfo
+    {
+        public Dictionary<Vector2i, Tile> Tiles = new();
+        public Dictionary<(Vector2i Tile, string Prototype), int> AnchoredParts = new();
+    }
+
     private const float SpawnOffsetX = 500f;
     private const float SpawnOffsetY = 1f;
     private const float SpawnBuffer = 1f;
@@ -394,7 +404,7 @@ public sealed class ShipyardSystem : EntitySystem
                 ShipyardShopSystem.Offer offer;
                 if (deployed)
                 {
-                    damage = GetLiveDamage(deployedShip);
+                    damage = GetLiveDamage(deployedShip, vessel);
                     offer = GetLiveOffer(deployedShip, vessel.Category);
                 }
                 else
@@ -591,7 +601,7 @@ public sealed class ShipyardSystem : EntitySystem
 
         var path = Slot(owner, vesselId.Id, slot);
         if (_deployed.TryGetValue(path, out var ship) && Exists(ship) && !TerminatingOrDeleted(ship))
-            return new OwnedShip(path, true, ship, vessel, GetLiveDamage(ship), GetLiveOffer(ship, vessel.Category));
+            return new OwnedShip(path, true, ship, vessel, GetLiveDamage(ship, vessel), GetLiveOffer(ship, vessel.Category));
 
         if (!_resources.UserData.Exists(path))
             return null;
@@ -787,8 +797,8 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var repaired = current.Deployed
-                ? TryRepairDeployed(current.Ship)
-                : ShipyardShopSystem.TryRepairSnapshot(_resources, current.Path, _sawmill);
+                ? TryRepairDeployed(current.Ship, current.Proto)
+                : TryRepairStored(current.Path, current.Proto);
             if (!repaired)
             {
                 await RefundAsync(owner, telecrystals, cost);
@@ -970,19 +980,235 @@ public sealed class ShipyardSystem : EntitySystem
         }
     }
 
-    private bool TryRepairDeployed(EntityUid ship)
+    internal bool TryRepairDeployed(EntityUid ship, VesselPrototype vessel)
+    {
+        var repaired = ClearAllDamage(ship);
+        if (RestoreFromBlueprint(ship, vessel.ShuttlePath))
+            repaired = true;
+        return repaired;
+    }
+
+    private bool ClearAllDamage(EntityUid ship)
     {
         var repaired = false;
+        if (TryComp<DamageableComponent>(ship, out var rootDamageable) && rootDamageable.TotalDamage > 0)
+        {
+            _damage.SetAllDamage((ship, rootDamageable), 0);
+            repaired = true;
+        }
+
         ForEachSavedDescendant(ship, uid =>
         {
             if (!TryComp<DamageableComponent>(uid, out var damageable) || damageable.TotalDamage <= 0)
                 return;
 
-            _damage.SetDamageSpecifier((uid, damageable), new DamageSpecifier());
+            _damage.SetAllDamage((uid, damageable), 0);
             repaired = true;
         });
         return repaired;
     }
+
+    internal bool TryRepairStored(ResPath path, VesselPrototype vessel)
+    {
+        if (!_resources.ContentFileExists(vessel.ShuttlePath))
+            return ShipyardShopSystem.TryRepairSnapshot(_resources, path, _sawmill);
+        if (!_resources.UserData.TryReadAllText(path, out var saved))
+            return false;
+
+        _map.CreateMap(out var tempMap);
+        try
+        {
+            using var reader = new StringReader(saved);
+            if (!_mapLoader.TryLoadGrid(tempMap, reader, path.ToString(), out var loaded) || loaded is not { } loadedGrid)
+                return ShipyardShopSystem.TryRepairSnapshot(_resources, path, _sawmill);
+
+            var grid = loadedGrid.Owner;
+            RemComp<StoredShipDamageComponent>(grid);
+            ClearAllDamage(grid);
+            RestoreFromBlueprint(grid, vessel.ShuttlePath);
+
+            using var writer = new StringWriter();
+            if (!_mapLoader.TrySaveGrid(grid, writer, new SerializationOptions
+                { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
+                return false;
+
+            using var yaml = new StringReader(writer.ToString());
+            if (DataNodeParser.ParseYamlStream(yaml).FirstOrDefault()?.Root is not MappingDataNode root)
+                return false;
+
+            return ShipyardShopSystem.SaveSnapshot(_resources, path, root, _sawmill);
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to repair stored ship {path}: {e}");
+            return false;
+        }
+        finally
+        {
+            if (_map.MapExists(tempMap))
+                _map.DeleteMap(tempMap);
+        }
+    }
+
+    private BlueprintInfo? GetBlueprintInfo(VesselPrototype vessel)
+    {
+        if (_blueprints.TryGetValue(vessel.ShuttlePath, out var cached))
+            return cached;
+
+        BlueprintInfo? info = null;
+        if (_resources.ContentFileExists(vessel.ShuttlePath))
+        {
+            _map.CreateMap(out var tempMap);
+            try
+            {
+                if (_mapLoader.TryLoadGrid(tempMap, vessel.ShuttlePath, out var grid) && grid is { } loadedGrid)
+                    info = CaptureBlueprint(loadedGrid.Owner, loadedGrid.Comp);
+            }
+            catch (Exception e)
+            {
+                _sawmill.Warning($"Failed to read blueprint {vessel.ShuttlePath}: {e}");
+            }
+            finally
+            {
+                if (_map.MapExists(tempMap))
+                    _map.DeleteMap(tempMap);
+            }
+        }
+
+        _blueprints[vessel.ShuttlePath] = info;
+        return info;
+    }
+
+    private BlueprintInfo CaptureBlueprint(EntityUid gridUid, MapGridComponent grid)
+    {
+        var info = new BlueprintInfo();
+        foreach (var tileRef in _map.GetAllTiles(gridUid, grid))
+        {
+            if (!tileRef.Tile.IsEmpty)
+                info.Tiles[tileRef.GridIndices] = tileRef.Tile;
+        }
+        info.AnchoredParts = CollectAnchoredParts(gridUid);
+        return info;
+    }
+
+    private int CountMissingParts(EntityUid ship, VesselPrototype vessel)
+    {
+        if (GetBlueprintInfo(vessel) is not { } blueprint || !TryComp<MapGridComponent>(ship, out var grid))
+            return 0;
+
+        var missing = 0;
+        foreach (var (indices, original) in blueprint.Tiles)
+        {
+            if (!_map.TryGetTile(grid, indices, out var current))
+                current = default;
+            if (IsDestroyedTile(original, current))
+                missing++;
+        }
+
+        var present = CollectAnchoredParts(ship);
+        foreach (var (key, count) in blueprint.AnchoredParts)
+            missing += Math.Max(0, count - present.GetValueOrDefault(key));
+        return missing;
+    }
+
+    private bool IsDestroyedTile(Tile original, Tile current)
+    {
+        if (original.IsEmpty || original.TypeId == current.TypeId)
+            return false;
+        if (current.IsEmpty)
+            return true;
+        if (!_tileDefs.TryGetDefinition(current.TypeId, out var currentDef))
+            return false;
+        return currentDef.ID is "Space" or "Lattice" or "Plating";
+    }
+
+    private Dictionary<(Vector2i Tile, string Prototype), int> CollectAnchoredParts(EntityUid grid)
+    {
+        var parts = new Dictionary<(Vector2i, string), int>();
+        var children = Transform(grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (TerminatingOrDeleted(child) || !TryComp<TransformComponent>(child, out var xform) || !xform.Anchored)
+                continue;
+
+            var prototype = MetaData(child).EntityPrototype?.ID;
+            if (string.IsNullOrEmpty(prototype))
+                continue;
+
+            var key = (TileIndex(xform.LocalPosition), prototype);
+            parts[key] = parts.GetValueOrDefault(key) + 1;
+        }
+        return parts;
+    }
+
+    private bool RestoreFromBlueprint(EntityUid target, ResPath blueprintPath)
+    {
+        if (!_resources.ContentFileExists(blueprintPath) || !TryComp<MapGridComponent>(target, out var targetGrid))
+            return false;
+
+        _map.CreateMap(out var tempMap);
+        try
+        {
+            if (!_mapLoader.TryLoadGrid(tempMap, blueprintPath, out var blueprint) || blueprint is not { } blueprintGrid)
+                return false;
+
+            var restored = false;
+            foreach (var tileRef in _map.GetAllTiles(blueprintGrid.Owner, blueprintGrid.Comp))
+            {
+                var original = tileRef.Tile;
+                if (original.IsEmpty)
+                    continue;
+                if (!_map.TryGetTile(targetGrid, tileRef.GridIndices, out var current))
+                    current = default;
+                if (!IsDestroyedTile(original, current))
+                    continue;
+
+                _map.SetTile(target, targetGrid, tileRef.GridIndices, original);
+                restored = true;
+            }
+
+            var present = CollectAnchoredParts(target);
+            var children = Transform(blueprintGrid.Owner).ChildEnumerator;
+            while (children.MoveNext(out var child))
+            {
+                if (TerminatingOrDeleted(child) || !TryComp<TransformComponent>(child, out var xform) || !xform.Anchored)
+                    continue;
+
+                var prototype = MetaData(child).EntityPrototype?.ID;
+                if (string.IsNullOrEmpty(prototype))
+                    continue;
+
+                var key = (TileIndex(xform.LocalPosition), prototype);
+                if (present.GetValueOrDefault(key) > 0)
+                {
+                    present[key]--;
+                    continue;
+                }
+
+                var spawned = Spawn(prototype, new EntityCoordinates(target, xform.LocalPosition));
+                var spawnedXform = Transform(spawned);
+                _transform.SetLocalRotation(spawned, xform.LocalRotation, spawnedXform);
+                if (!spawnedXform.Anchored)
+                    _transform.AnchorEntity(spawned, spawnedXform);
+                restored = true;
+            }
+
+            return restored;
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to restore blueprint {blueprintPath} on {target}: {e}");
+            return false;
+        }
+        finally
+        {
+            if (_map.MapExists(tempMap))
+                _map.DeleteMap(tempMap);
+        }
+    }
+
+    private static Vector2i TileIndex(Vector2 localPosition) =>
+        new((int) MathF.Floor(localPosition.X), (int) MathF.Floor(localPosition.Y));
 
     private bool TryDeleteStoredShip(ResPath path)
     {
@@ -1047,7 +1273,7 @@ public sealed class ShipyardSystem : EntitySystem
         }
     }
 
-    private double GetLiveDamage(EntityUid ship)
+    private double GetLiveDamage(EntityUid ship, VesselPrototype vessel)
     {
         var total = 0.0;
         ForEachSavedDescendant(ship, uid =>
@@ -1055,6 +1281,10 @@ public sealed class ShipyardSystem : EntitySystem
             if (TryComp<DamageableComponent>(uid, out var damageable) && damageable.TotalDamage > 0)
                 total += damageable.TotalDamage.Float();
         });
+
+        var missingParts = CountMissingParts(ship, vessel);
+        if (missingParts > 0)
+            total += missingParts * ShipyardShopSystem.StructuralDamagePerPart;
         return total;
     }
 
@@ -1276,8 +1506,11 @@ public sealed class ShipyardSystem : EntitySystem
                 _mapLoader.OnIsSerializable += ExcludeCrew;
                 try
                 {
+                    VesselPrototype? vessel = null;
+                    if (TryParseFileName(path.Filename, out var vesselId, out _))
+                        _proto.TryIndex(vesselId, out vessel);
                     var snapshot = EnsureComp<StoredShipDamageComponent>(ship);
-                    CaptureDamage(ship, snapshot);
+                    CaptureDamage(ship, snapshot, vessel);
                     if (!_mapLoader.TrySaveGrid(ship, writer, new SerializationOptions
                         { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
                         continue;
@@ -1324,7 +1557,7 @@ public sealed class ShipyardSystem : EntitySystem
         }
     }
 
-    private void CaptureDamage(EntityUid parent, StoredShipDamageComponent snapshot)
+    private void CaptureDamage(EntityUid parent, StoredShipDamageComponent snapshot, VesselPrototype? vessel)
     {
         // Only entities that will actually be serialized may appear in the snapshot. Mobs and other
         // save:false prototypes are skipped by the serializer, so their entity references would turn
@@ -1334,6 +1567,9 @@ public sealed class ShipyardSystem : EntitySystem
             if (TryComp<DamageableComponent>(child, out var damage) && damage.TotalDamage > 0)
                 snapshot.Damage[child] = new(damage.Damage.DamageDict);
         });
+
+        var missingParts = vessel == null ? 0 : CountMissingParts(parent, vessel);
+        snapshot.StructuralDamage = missingParts * ShipyardShopSystem.StructuralDamagePerPart;
     }
 
     // A saved vessel may be docked or in transit. Those links point outside its grid.

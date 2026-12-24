@@ -1361,6 +1361,13 @@ public sealed class ShipyardPurchaseTest
             () => entities.GetComponent<DamageableComponent>(wall).TotalDamage <= 0, maxTicks: 600);
         Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(afterBuy - 100));
 
+        await server.WaitAssertion(() =>
+        {
+            var damageable = entities.GetComponent<DamageableComponent>(wall);
+            Assert.That(damageable.Damage.DamageDict.ContainsKey("Blunt"), Is.True,
+                "Repair must preserve the wall's supported damage types");
+        });
+
         // Install the basic deflector shield on the deployed small shuttle.
         await server.WaitAssertion(() =>
         {

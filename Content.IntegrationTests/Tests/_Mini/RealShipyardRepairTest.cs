@@ -14,6 +14,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Station.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
+using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -108,14 +109,12 @@ public sealed class RealShipyardRepairTest
             Assert.That(stored, Has.Count.EqualTo(1), "the bought vessel must be stored in the hangar");
             var path = stored[0].Path;
             Assert.That(resources.UserData.TryReadAllText(path, out var beforeRepair), Is.True);
-            Assert.That(ShipyardShopSystem.GetStoredDamage((Robust.Shared.Serialization.Markdown.Mapping.MappingDataNode)
-                Parse(beforeRepair)), Is.GreaterThan(0), "the saved ship must remember its damage");
+            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(beforeRepair)), Is.GreaterThan(0), "the saved ship must remember its damage");
 
             Assert.That(shop.TryRepairStoredShip(path), Is.True);
             Assert.That(resources.UserData.TryReadAllText(path, out var afterRepair), Is.True);
             Assert.That(afterRepair, Does.Not.Contain("StoredShipDamageComponent"));
-            Assert.That(ShipyardShopSystem.GetStoredDamage((Robust.Shared.Serialization.Markdown.Mapping.MappingDataNode)
-                Parse(afterRepair)), Is.Zero);
+            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(afterRepair)), Is.Zero);
 
             Order(vessel, recall: true);
             var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
@@ -132,9 +131,154 @@ public sealed class RealShipyardRepairTest
         await pair.CleanReturnAsync();
     }
 
-    private static Robust.Shared.Serialization.Markdown.DataNode Parse(string text)
+    [Test]
+    public async Task RepairedStoredShipRestoresDestroyedWallsAndFloors()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        var mapSystem = server.System<SharedMapSystem>();
+        var stationSystem = server.System<StationSystem>();
+        var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
+        var resources = server.ResolveDependency<IResourceManager>();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+        var plating = tileDefs["Plating"];
+
+        EntityUid station = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+
+        await server.WaitPost(() =>
+        {
+            var mainGrid = map.Grid;
+            mapSystem.SetTile(mainGrid.Owner, mainGrid.Comp, new Vector2i(1, 0), new Tile(tileDefs["Plating"].TileId));
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            stationSystem.AddGridToStation(station, mainGrid.Owner);
+            console = entMan.SpawnEntity("ComputerShipyardPublic", new EntityCoordinates(mainGrid.Owner, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(mainGrid.Owner, 0.5f, 0.5f));
+            entMan.EnsureComponent<AccessComponent>(actor).Tags.Clear();
+        });
+        await server.WaitIdleAsync();
+
+        await server.WaitAssertion(() =>
+        {
+            const string vessel = "Garden";
+            const int price = 38000;
+            var yard = server.System<ShipyardSystem>();
+            var shop = server.System<ShipyardShopSystem>();
+            var vesselProto = prototypes.Index<VesselPrototype>(vessel);
+            var buyer = Guid.NewGuid();
+            var credits = 100_000;
+
+            void Pay(int cost, Func<bool> deliver)
+            {
+                if (credits < cost)
+                    return;
+                credits -= cost;
+                if (!deliver())
+                    credits += cost;
+            }
+
+            var consoleComp = entMan.GetComponent<ShipyardConsoleComponent>(console);
+            void Order(bool recall = false)
+            {
+                consoleComp.NextPurchaseTime = TimeSpan.Zero;
+                yard.Order((console, consoleComp), actor, buyer,
+                    new ShipyardConsolePurchaseMessage(vessel, recall) { Actor = actor }, () => true, Pay);
+            }
+
+            Order();
+            Assert.That(credits, Is.EqualTo(100_000 - price));
+            var home = map.Grid.Owner;
+            var ship = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
+            var shipGrid = entMan.GetComponent<MapGridComponent>(ship);
+
+            // An intact vessel must not be reported as missing any blueprint parts.
+            Assert.That(yard.TryRepairDeployed(ship, vesselProto), Is.False,
+                "an intact shuttle must not need structural repair");
+
+            var wall = entMan.EntityQuery<MetaDataComponent>(true)
+                .Select(m => m.Owner)
+                .First(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "WallShuttle" &&
+                              entMan.GetComponent<TransformComponent>(uid).GridUid == ship &&
+                              entMan.GetComponent<TransformComponent>(uid).Anchored);
+            var wallXform = entMan.GetComponent<TransformComponent>(wall);
+            var wallPosition = wallXform.LocalPosition;
+            var wallTile = new Vector2i((int) MathF.Floor(wallPosition.X),
+                (int) MathF.Floor(wallPosition.Y));
+
+            var floor = mapSystem.GetAllTiles(ship, shipGrid)
+                .First(t => tileDefs[t.Tile.TypeId].ID.StartsWith("Floor", StringComparison.Ordinal));
+            var floorTile = floor.GridIndices;
+            var originalFloor = floor.Tile;
+
+            void DestroyParts()
+            {
+                var targetWall = entMan.EntityQuery<MetaDataComponent>(true)
+                    .Select(m => m.Owner)
+                    .First(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "WallShuttle" &&
+                                  entMan.GetComponent<TransformComponent>(uid).GridUid == ship &&
+                                  entMan.GetComponent<TransformComponent>(uid).LocalPosition == wallPosition);
+                entMan.DeleteEntity(targetWall);
+                mapSystem.SetTile(ship, shipGrid, floorTile, new Tile(plating.TileId));
+            }
+
+            void AssertPartsRestored(EntityUid grid)
+            {
+                var gridComp = entMan.GetComponent<MapGridComponent>(grid);
+                Assert.That(mapSystem.GetAllTiles(grid, gridComp)
+                        .Any(t => t.GridIndices == floorTile && t.Tile.TypeId == originalFloor.TypeId), Is.True,
+                    "destroyed floor tile must be restored from the blueprint");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true)
+                        .Any(m => m.EntityPrototype?.ID == "WallShuttle" &&
+                                  entMan.GetComponent<TransformComponent>(m.Owner).GridUid == grid &&
+                                  entMan.GetComponent<TransformComponent>(m.Owner).Anchored &&
+                                  new Vector2i((int) MathF.Floor(entMan.GetComponent<TransformComponent>(m.Owner).LocalPosition.X),
+                                      (int) MathF.Floor(entMan.GetComponent<TransformComponent>(m.Owner).LocalPosition.Y)) == wallTile),
+                    Is.True, "destroyed wall must be restored from the blueprint");
+            }
+
+            DestroyParts();
+            Assert.That(yard.TryRepairDeployed(ship, vesselProto), Is.True,
+                "repairing a deployed shuttle must restore destroyed parts");
+            AssertPartsRestored(ship);
+            Assert.That(yard.TryRepairDeployed(ship, vesselProto), Is.False,
+                "repair must be a no-op once every destroyed part is restored");
+
+            DestroyParts();
+            yard.SaveShips();
+            var path = new Robust.Shared.Utility.ResPath($"/Shipyard/{buyer:N}/{vessel}.yml");
+            Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
+            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(saved)), Is.GreaterThan(0),
+                "missing hull parts must count towards the stored repair cost");
+
+            entMan.DeleteEntity(ship);
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+
+            Assert.That(shop.TryRepairStoredShip(path, vesselProto), Is.True,
+                "stored repair must restore destroyed hull parts");
+            Assert.That(resources.UserData.TryReadAllText(path, out var repaired), Is.True);
+            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(repaired)), Is.Zero);
+            Assert.That(repaired, Does.Not.Contain("StoredShipDamageComponent"));
+
+            Order(recall: true);
+            var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
+            AssertPartsRestored(restored);
+
+            var directory = new Robust.Shared.Utility.ResPath($"/Shipyard/{buyer:N}");
+            if (resources.UserData.Exists(directory))
+                resources.UserData.Delete(directory);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static Robust.Shared.Serialization.Markdown.Mapping.MappingDataNode Parse(string text)
     {
         using var reader = new System.IO.StringReader(text);
-        return Robust.Shared.Serialization.Markdown.DataNodeParser.ParseYamlStream(reader).First().Root;
+        return (Robust.Shared.Serialization.Markdown.Mapping.MappingDataNode)
+            Robust.Shared.Serialization.Markdown.DataNodeParser.ParseYamlStream(reader).First().Root;
     }
 }

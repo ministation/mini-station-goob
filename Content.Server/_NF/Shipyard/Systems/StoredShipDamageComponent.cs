@@ -10,4 +10,11 @@ public sealed partial class StoredShipDamageComponent : Component
 {
     [DataField]
     public Dictionary<EntityUid, Dictionary<string, FixedPoint2>> Damage = new();
+
+    /// <summary>
+    /// Repair estimate saved for hull tiles and structures that were destroyed before the snapshot
+    /// was taken. Missing parts are not entities anymore, so they cannot carry Damageable damage.
+    /// </summary>
+    [DataField]
+    public double StructuralDamage;
 }

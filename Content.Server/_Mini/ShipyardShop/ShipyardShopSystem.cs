@@ -37,6 +37,8 @@ public sealed partial class ShipyardShopSystem : EntitySystem
 
     public const int RepairBaseCost = 50;
     public const int RepairCostPerDamage = 5;
+    /// <summary>Repair estimate per destroyed hull tile or anchored structure missing from the blueprint.</summary>
+    public const double StructuralDamagePerPart = 10;
     // Robust strips the "Component" suffix when saving component type ids.
     public const string DamageSnapshotComponent = "StoredShipDamage";
     private const string SyntheticSnapshotComponent = "StoredShipDamageComponent";
@@ -108,7 +110,8 @@ public sealed partial class ShipyardShopSystem : EntitySystem
             }
 
             charged = cost;
-            if (!TryRepairStoredShip(file.Path))
+            var vessel = _prototypes.TryIndex<VesselPrototype>(file.Vessel, out var proto) ? proto : null;
+            if (!TryRepairStoredShip(file.Path, vessel))
             {
                 charged = 0;
                 await _db.ChangePayrollBalance(owner, false, cost);
@@ -271,12 +274,18 @@ public sealed partial class ShipyardShopSystem : EntitySystem
                 {
                     if (componentNode is not MappingDataNode component ||
                         !TryGetString(component, "type", out var type) ||
-                        !IsDamageSnapshot(type) ||
-                        !component.TryGet<MappingDataNode>("damage", out var damage))
+                        !IsDamageSnapshot(type))
                         continue;
 
-                    foreach (var (_, damageNode) in damage.Children)
-                        AccumulateDamage(damageNode, ref total);
+                    if (component.TryGet<MappingDataNode>("damage", out var damage))
+                    {
+                        foreach (var (_, damageNode) in damage.Children)
+                            AccumulateDamage(damageNode, ref total);
+                    }
+
+                    if (component.TryGet<ValueDataNode>("structuralDamage", out var structural) &&
+                        double.TryParse(structural.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var missingParts))
+                        total += missingParts;
                 }
             }
         }
@@ -303,8 +312,13 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         }
     }
 
-    internal bool TryRepairStoredShip(ResPath path)
-        => TryRepairSnapshot(_resources, path, _sawmill);
+    internal bool TryRepairStoredShip(ResPath path, VesselPrototype? vessel = null)
+    {
+        if (vessel != null)
+            return _shipyard.TryRepairStored(path, vessel);
+
+        return TryRepairSnapshot(_resources, path, _sawmill);
+    }
 
     internal static bool TryRepairSnapshot(IResourceManager resources, ResPath path, ISawmill? log = null)
     {
