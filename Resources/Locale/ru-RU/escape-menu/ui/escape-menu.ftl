@@ -8,4 +8,4 @@ ui-escape-wiki = Вики
 ui-escape-disconnect = Отключиться
 ui-escape-quit = Выйти
 ui-escape-character = Редактор персонажей
-ui-escape-ghosts = Призраки
+ui-escape-shop = Магазин

@@ -5,6 +5,8 @@ using System.Numerics;
 using Content.Server.Mining;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mini.TypanWar;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Hitscan.Components;
@@ -54,6 +56,9 @@ public sealed class SectorDeflectorSystem : EntitySystem
         SubscribeLocalEvent<SectorDeflectorComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(OnBeforeSolve);
         SubscribeLocalEvent<HitscanBasicRaycastComponent, AttemptHitscanRaycastFiredEvent>(OnHitscanAttempt);
+        // TransformComponent is present on every damageable entity and its event pair is free;
+        // DamageableComponent already has a directed handler for this event in Goobstation.
+        SubscribeLocalEvent<TransformComponent, BeforeDamageChangedEvent>(OnBeforeDamageChanged);
     }
 
     private void OnStartup(EntityUid uid, SectorDeflectorComponent component, ComponentStartup args)
@@ -141,35 +146,41 @@ public sealed class SectorDeflectorSystem : EntitySystem
 
             var position = _transform.GetWorldPosition(xform);
             var hadPrevious = _projectilePrev.TryGetValue(uid, out var previous) && previous.Map == xform.MapID;
+            var isMeteor = HasComp<MeteorComponent>(uid);
             var intercepted = false;
-            if (hadPrevious)
+            foreach (var info in shields)
             {
-                foreach (var info in shields)
+                if (info.Xform.MapID != xform.MapID)
+                    continue;
+
+                var hit = position;
+                var crossing = hadPrevious && TrySegmentCircle(previous.Position, position, info.WorldCenter, info.Comp.Radius, out hit);
+                // Meteors are external hazards even when they first appear inside the field
+                // (spawned inside, or the shuttle flew into them). Grenades still only bounce on entry.
+                var alreadyInside = !crossing && !hadPrevious && isMeteor &&
+                    Vector2.DistanceSquared(position, info.WorldCenter) <= info.Comp.Radius * info.Comp.Radius;
+                if (!crossing && !alreadyInside)
+                    continue;
+
+                var cost = isMeteor ? SectorDeflectorComponent.ShuttleMeteorCost : SectorDeflectorComponent.ShuttleGrenadeCost;
+                if (!TryInterceptPower(info, cost))
+                    continue;
+
+                var arcScale = isMeteor ? MeteorArcScale : GrenadeArcScale;
+                if (IsGrenadeProjectile(uid))
                 {
-                    if (info.Xform.MapID != xform.MapID)
-                        continue;
-
-                    if (!TrySegmentCircle(previous.Position, position, info.WorldCenter, info.Comp.Radius, out var hit))
-                        continue;
-
-                    if (!_power.TryPower(info.Grid, info.Comp))
-                        continue;
-
-                    var arcScale = HasComp<MeteorComponent>(uid) ? MeteorArcScale : GrenadeArcScale;
-                    if (IsGrenadeProjectile(uid))
-                    {
-                        ReflectGrenade(uid, body, info, previous.Position, position, hit);
-                        _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
-                    }
-                    else
-                    {
-                        QueueDel(uid);
-                        _projectilePrev.Remove(uid);
-                    }
-                    Intercept(info, hit, arcScale);
-                    intercepted = true;
-                    break;
+                    ReflectGrenade(uid, body, info, previous.Position, position, hit);
+                    _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
                 }
+                else
+                {
+                    QueueDel(uid);
+                    // Keep tracking until the deletion is processed, otherwise alreadyInside repeats each physics step.
+                    _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
+                }
+                Intercept(info, hit, arcScale);
+                intercepted = true;
+                break;
             }
 
             if (!intercepted)
@@ -230,7 +241,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
                     var movingInward = Vector2.Dot(relativeVelocity, delta) < 0f;
                     if (movingInward &&
                         relativeVelocity.LengthSquared() >= SectorDeflectorComponent.ActivationSpeed * SectorDeflectorComponent.ActivationSpeed &&
-                        _power.TryPower(info.Grid, info.Comp))
+                        TryInterceptPower(info, SectorDeflectorComponent.ShuttleCollisionMinCost))
                     {
                         if (BounceShuttle(shuttle, info, ShuttleArcScale, reposition: true))
                         {
@@ -297,13 +308,56 @@ public sealed class SectorDeflectorSystem : EntitySystem
             if (!TryRayCircle(origin, direction, info.WorldCenter, info.Comp.Radius, out var hit))
                 continue;
 
-            if (!_power.TryPower(info.Grid, info.Comp))
+            if (!TryInterceptPower(info, SectorDeflectorComponent.ShuttleHitscanCost))
                 continue;
 
             args.Cancelled = true;
             Intercept(info, hit, GetBulletArcScale(info.Comp.Radius));
             return;
         }
+    }
+
+    private bool TryInterceptPower(in ShieldInfo info, float cost)
+    {
+        return info.Comp.ShuttleTier > 0
+            ? _power.TryConsume(info.Grid, info.Comp, cost)
+            : _power.TryPower(info.Grid, info.Comp);
+    }
+
+    private void OnBeforeDamageChanged(EntityUid uid, TransformComponent xform, ref BeforeDamageChangedEvent args)
+    {
+        if (args.Cancelled || !args.Damage.AnyPositive())
+            return;
+
+        // The shield protects the hull, not meteor or projectile entities themselves.
+        if (HasComp<MeteorComponent>(uid) || HasComp<ProjectileComponent>(uid))
+            return;
+
+        if (xform.GridUid is not { } grid ||
+            !TryComp<SectorDeflectorComponent>(grid, out var shield) || shield.ShuttleTier <= 0)
+            return;
+
+        // Damage dealt by someone standing on the same grid is internal and passes through.
+        if (args.Origin is { } origin && origin != uid &&
+            !HasComp<MeteorComponent>(origin) && !HasComp<ProjectileComponent>(origin) &&
+            TryComp<TransformComponent>(origin, out var originXform) && originXform.GridUid == grid)
+            return;
+
+        var damage = 0f;
+        foreach (var value in args.Damage.DamageDict.Values)
+        {
+            if (value > 0)
+                damage += value.Float();
+        }
+
+        if (damage <= 0f || !_power.TryConsume(grid, shield, damage * SectorDeflectorComponent.ShuttleDamageCost))
+            return;
+
+        args.Cancelled = true;
+        var gridXform = Transform(grid);
+        var info = new ShieldInfo(grid, shield, gridXform, null,
+            Vector2.Transform(shield.Center, _transform.GetWorldMatrix(gridXform)));
+        Intercept(info, _transform.GetWorldPosition(xform), GrenadeArcScale);
     }
 
     private bool BounceShuttle(EntityUid shuttle, in ShieldInfo info, float arcScale, bool reposition)

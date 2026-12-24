@@ -1,9 +1,9 @@
 <PanelContainer xmlns="https://spacestation14.io"
+                xmlns:ui="clr-namespace:Content.Client._NF.Shipyard.UI"
                 HorizontalExpand="True"
                 MouseFilter="Pass">
-    <BoxContainer Orientation="Horizontal"
-                  HorizontalExpand="True"
-                  Margin="12 10">
+    <ui:VesselRowLayout HorizontalExpand="True"
+                        Margin="12 10">
         <PanelContainer Name="Frame" Margin="0 0 14 0" VerticalAlignment="Center">
             <TextureRect Name="Preview"
                          CanShrink="True" MinSize="110 110"
@@ -16,7 +16,8 @@
                       VerticalAlignment="Center" SeparationOverride="5">
             <RichTextLabel Name="NameLabel" StyleClasses="FontBold" />
             <RichTextLabel Name="DescriptionLabel"
-                           HorizontalExpand="True" />
+                           HorizontalExpand="True"
+                           RectClipContent="True" />
             <Label Name="CategoryLabel"
                    StyleClasses="LabelSubText" />
             <Label Name="OwnedLabel"
@@ -34,5 +35,5 @@
                     MinSize="150 32"
                     HorizontalAlignment="Right" />
         </BoxContainer>
-    </BoxContainer>
+    </ui:VesselRowLayout>
 </PanelContainer>

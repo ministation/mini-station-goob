@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Client.Administration.UI.CustomControls;
+using Content.Client._Mini.ShipyardShop;
 using Content.Shared._Mini.ShipyardShop;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Prototypes;
@@ -119,25 +120,23 @@ public sealed class OwnedVesselRow : PanelContainer
         };
         top.AddChild(actions);
 
-        if (!owned.Deployed)
+        if (recallBlocked)
         {
-            if (recallBlocked)
+            var noDock = new Label
             {
-                var noDock = new Label
-                {
-                    Text = Loc.GetString("shipyard-console-no-dock"),
-                    Modulate = ErrorColor,
-                    HorizontalAlignment = HAlignment.Right,
-                    VerticalAlignment = VAlignment.Center,
-                };
-                noDock.ToolTip = Loc.GetString("shipyard-console-no-dock-hint");
-                actions.AddChild(noDock);
-            }
-            else
-            {
-                actions.AddChild(CreateButton(Loc.GetString("shipyard-console-recall"), accessGranted, null,
-                    () => OnRecall?.Invoke()));
-            }
+                Text = Loc.GetString("shipyard-console-no-dock"),
+                Modulate = ErrorColor,
+                HorizontalAlignment = HAlignment.Right,
+                VerticalAlignment = VAlignment.Center,
+            };
+            noDock.ToolTip = Loc.GetString("shipyard-console-no-dock-hint");
+            actions.AddChild(noDock);
+        }
+        else
+        {
+            actions.AddChild(CreateButton(
+                Loc.GetString(owned.Deployed ? "shipyard-console-return-to-dock" : "shipyard-console-recall"),
+                accessGranted, null, () => OnRecall?.Invoke()));
         }
 
         actions.AddChild(CreateButton(
@@ -169,6 +168,7 @@ public sealed class OwnedVesselRow : PanelContainer
         if (owned.ShieldTier > 0)
         {
             var shieldRow = CreateUpgradeRow(root);
+            shieldRow.AddChild(ShipyardUpgradeIcon.CreateShield());
             var shieldName = Loc.GetString(owned.ShieldTier >= 2
                 ? "shipyard-upgrade-advanced"
                 : "shipyard-upgrade-basic");
@@ -213,14 +213,11 @@ public sealed class OwnedVesselRow : PanelContainer
             }
             else
             {
+                var engineTier = owned.EngineCost > 0 ? owned.EngineTier + 1 : owned.EngineTier;
+                engineRow.AddChild(ShipyardUpgradeIcon.CreateEngine(engineTier));
                 engineRow.AddChild(new Label
                 {
-                    Text = owned.EngineCost > 0
-                        ? Loc.GetString("shipyard-console-engines-upgrade",
-                            ("tier", owned.EngineTier), ("next", owned.EngineTier + 1),
-                            ("speed", owned.EngineTier * 20), ("nextSpeed", (owned.EngineTier + 1) * 20))
-                        : Loc.GetString("shipyard-console-engines",
-                            ("tier", owned.EngineTier), ("speed", owned.EngineTier * 20)),
+                    Text = Loc.GetString("shipyard-upgrade-engines"),
                     HorizontalExpand = true,
                     VerticalAlignment = VAlignment.Center,
                 });

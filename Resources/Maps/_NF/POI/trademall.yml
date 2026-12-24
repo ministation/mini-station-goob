@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/16/2026 20:43:33
-  entityCount: 6329
+  entityCount: 6332
 maps: []
 grids:
 - 1
@@ -6161,7 +6161,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -3.5,17.5
-- proto: AirlockCommandGlassLocked
+- proto: AirlockCentralCommandBridgeGlassLocked
   entities:
   - uid: 196
     components:
@@ -19371,7 +19371,7 @@ entities:
         4533:
         - - OrderSender
           - OrderReceiver
-- proto: ComputerComms
+- proto: ComputerGuildMasterConsole
   entities:
   - uid: 4331
     components:
@@ -19406,18 +19406,20 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 47.5,8.5
-  - uid: 6334
+- proto: ComputerTabletopMarketConsoleNFNormal
+  entities:
+  - uid: 27
     components:
     - type: Transform
       parent: 1
       pos: 46.5,-7.5
-  - uid: 6335
+  - uid: 621
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 54.5,8.5
-  - uid: 6336
+  - uid: 622
     components:
     - type: Transform
       parent: 1
@@ -32580,7 +32582,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: -15.5,2.5
+      pos: 16.5,-8.5
 - proto: PowerCellMedium
   entities:
   - uid: 5383
@@ -41916,7 +41918,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: -16.5,2.5
+      pos: 12.5,-8.5
 - proto: SpawnPointPassenger
   entities:
   - uid: 6319
@@ -44142,4 +44144,16 @@ entities:
     - type: Transform
       parent: 1
       pos: -30.5,1.5
+- proto: WeaponEnergyTurretGuildMaster
+  entities:
+  - uid: 6342
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-6.5
+  - uid: 6343
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-8.5
 ...

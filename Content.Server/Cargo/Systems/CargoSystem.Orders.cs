@@ -2,8 +2,10 @@
 
 using Content.Goobstation.Common.Pirates;
 using Content.Goobstation.Common.AlmanacBlade; // Goobstation
+using Content.Server._Mini.Payroll;
 using Content.Server.Access.Systems;
 using Content.Server.Cargo.Components;
+using Content.Server.Spawners.Components;
 using Content.Server.Storage.EntitySystems;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
@@ -39,6 +41,7 @@ namespace Content.Server.Cargo.Systems
         [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
         [Dependency] private readonly EmagSystem _emag = default!;
         [Dependency] private readonly IGameTiming _timing = default!;
+        [Dependency] private readonly PayrollSystem _payroll = default!;
 
         // CorvaxGoob-CargoFeatures-Start
         [Dependency] private readonly EntityStorageSystem _entityStorage = default!;
@@ -84,6 +87,9 @@ namespace Content.Server.Cargo.Systems
 
         private void OnInteractUsingSlip(Entity<CargoOrderConsoleComponent> ent, ref InteractUsingEvent args, CargoSlipComponent slip)
         {
+            if (IsOutpostConsole(ent.Owner))
+                return;
+
             if (slip.OrderQuantity <= 0)
                 return;
 
@@ -172,6 +178,9 @@ namespace Content.Server.Cargo.Systems
 
         private void OnApproveOrderMessage(EntityUid uid, CargoOrderConsoleComponent component, CargoConsoleApproveOrderMessage args)
         {
+            if (IsOutpostConsole(uid))
+                return;
+
             if (args.Actor is not { Valid: true } player)
                 return;
 
@@ -259,22 +268,11 @@ namespace Content.Server.Cargo.Systems
             }
 
             // GoobStation - cooldown on Cargo Orders (specifically gamba)
-            if (order.Cooldown > 0)
+            if (GetOrderCooldownError(orderDatabase, order) is { } cooldownError)
             {
-                if (orderDatabase.ProductCooldownTime.TryGetValue(order.ProductId, out var cooldownTime) && cooldownTime > _timing.CurTime)
-                {
-                    var timeLeft = (cooldownTime - _timing.CurTime);
-                    (int count, string units) timeInfo = (timeLeft.Minutes > 0) ? (timeLeft.Minutes, "minutes") : (timeLeft.Seconds, "seconds");
-                    ConsolePopup(args.Actor, Loc.GetString("cargo-console-cooldown-active", ("product", order.ProductName), ("timeCount", timeInfo.count), ("timeUnits", timeInfo.units)));
-                    PlayDenySound(uid, component);
-                    return;
-                }
-                if (order.OrderQuantity > 1)
-                {
-                    ConsolePopup(args.Actor, Loc.GetString("cargo-console-cooldown-count", ("product", order.ProductName)));
-                    PlayDenySound(uid, component);
-                    return;
-                }
+                ConsolePopup(args.Actor, cooldownError);
+                PlayDenySound(uid, component);
+                return;
             }
 
             var ev = new FulfillCargoOrderEvent((station.Value, stationData), order, (uid, component));
@@ -329,6 +327,35 @@ namespace Content.Server.Cargo.Systems
             orderDatabase.Orders[component.Account].Remove(order);
             UpdateBankAccount((station.Value, bank), -cost, order.Account);
             UpdateOrders(station.Value);
+        }
+
+        /// <summary>
+        /// Whether the console is on a trade outpost where orders are paid from the player's personal account.
+        /// </summary>
+        public bool IsOutpostConsole(EntityUid console)
+        {
+            return Transform(console).GridUid is { } grid &&
+                   (HasComp<AdventurerOutpostComponent>(grid) ||
+                    HasComp<TradeStationComponent>(grid) ||
+                    HasComp<LateJoinOutpostComponent>(grid));
+        }
+
+        private string? GetOrderCooldownError(StationCargoOrderDatabaseComponent orderDatabase, CargoOrderData order)
+        {
+            if (order.Cooldown <= 0)
+                return null;
+
+            if (orderDatabase.ProductCooldownTime.TryGetValue(order.ProductId, out var cooldownTime) && cooldownTime > _timing.CurTime)
+            {
+                var timeLeft = cooldownTime - _timing.CurTime;
+                (int count, string units) timeInfo = timeLeft.Minutes > 0 ? (timeLeft.Minutes, "minutes") : (timeLeft.Seconds, "seconds");
+                return Loc.GetString("cargo-console-cooldown-active", ("product", order.ProductName), ("timeCount", timeInfo.count), ("timeUnits", timeInfo.units));
+            }
+
+            if (order.OrderQuantity > 1)
+                return Loc.GetString("cargo-console-cooldown-count", ("product", order.ProductName));
+
+            return null;
         }
 
         private EntityUid? TryFulfillOrder(Entity<StationDataComponent> stationData, ProtoId<CargoAccountPrototype> account, CargoOrderData order, StationCargoOrderDatabaseComponent orderDatabase)
@@ -397,6 +424,9 @@ namespace Content.Server.Cargo.Systems
 
         private void OnRemoveOrderMessage(EntityUid uid, CargoOrderConsoleComponent component, CargoConsoleRemoveOrderMessage args)
         {
+            if (IsOutpostConsole(uid))
+                return;
+
             var station = _station.GetOwningStation(uid);
 
             if (component.Mode != CargoOrderConsoleMode.DirectOrder)
@@ -461,7 +491,9 @@ namespace Content.Server.Cargo.Systems
             if (!TryGetOrderDatabase(stationUid, out var orderDatabase))
                 return;
 
-            if (!TryComp<StationBankAccountComponent>(stationUid, out var bank))
+            var isOutpost = IsOutpostConsole(uid);
+            StationBankAccountComponent? bank = null;
+            if (!isOutpost && !TryComp(stationUid, out bank))
                 return;
 
             if (!_protoMan.TryIndex<CargoProductPrototype>(args.CargoProductId, out var product))
@@ -491,7 +523,13 @@ namespace Content.Server.Cargo.Systems
                 return;
             }
 
-            var targetAccount = component.Mode == CargoOrderConsoleMode.SendToPrimary ? bank.PrimaryAccount : component.Account;
+            if (isOutpost)
+            {
+                AddOutpostOrder(uid, component, player, stationUid!.Value, orderDatabase, args, product, requester);
+                return;
+            }
+
+            var targetAccount = component.Mode == CargoOrderConsoleMode.SendToPrimary ? bank!.PrimaryAccount : component.Account;
 
             // CorvaxGoob-CargoFeatures : Добавлены новые аргументы
             var data = GetOrderData(args, product, GenerateOrderId(orderDatabase), component.Account, requester, args.SecuredDelivery ? component.SecureOrderCost : default);
@@ -508,6 +546,166 @@ namespace Content.Server.Cargo.Systems
                 // CorvaxGoob-CargoFeatures : Рефактор старых названий
                 $"{ToPrettyString(player):user} added order [orderId:{data.OrderId}, quantity:{data.OrderQuantity}, product:{data.ProductId}, requester:{data.Requester}, deliveryDestination: {data.DeliveryDestination}, note:{data.Note}]");
 
+        }
+
+        /// <summary>
+        /// Trade outpost consoles are public and pay from the buyer's personal account.
+        /// The order is fulfilled immediately and never stored in the station order database.
+        /// </summary>
+        private void AddOutpostOrder(
+            EntityUid uid,
+            CargoOrderConsoleComponent component,
+            EntityUid player,
+            EntityUid stationUid,
+            StationCargoOrderDatabaseComponent orderDatabase,
+            CargoConsoleAddOrderMessage args,
+            CargoProductPrototype product,
+            string requester)
+        {
+            if (!TryComp<StationDataComponent>(stationUid, out var stationData))
+                return;
+
+            var capacity = orderDatabase.Capacity;
+            var pending = GetOutpostPendingOrders(uid);
+            if (pending >= capacity)
+            {
+                ConsolePopup(player, Loc.GetString("cargo-console-too-many"));
+                PlayDenySound(uid, component);
+                return;
+            }
+
+            // Cap orders so someone can't spam thousands.
+            var amount = Math.Min(capacity - pending, args.Amount);
+            if (amount != args.Amount)
+            {
+                args.Amount = amount;
+                ConsolePopup(player, Loc.GetString("cargo-console-snip-snip"));
+                PlayDenySound(uid, component);
+            }
+
+            var data = GetOrderData(args, product, GenerateOrderId(orderDatabase), component.Account, requester, args.SecuredDelivery ? component.SecureOrderCost : default);
+
+            if (GetOrderCooldownError(orderDatabase, data) is { } cooldownError)
+            {
+                ConsolePopup(player, cooldownError);
+                PlayDenySound(uid, component);
+                return;
+            }
+
+            var cost = data.Price * data.OrderQuantity;
+            var notified = false;
+
+            bool Deliver()
+            {
+                if (!TryDeliverOutpostOrder(uid, component, player, stationUid, stationData, orderDatabase, data, args.CargoProductId, cost, out var destination, out var error))
+                {
+                    if (Exists(player) && !TerminatingOrDeleted(uid))
+                    {
+                        ConsolePopup(player, error ?? Loc.GetString("cargo-console-unfulfilled"));
+                        PlayDenySound(uid, component);
+                    }
+                    notified = true;
+                    return false;
+                }
+
+                _audio.PlayPvs(ApproveSound, uid);
+                ConsolePopup(player, Loc.GetString("cargo-console-trade-station", ("destination", MetaData(destination).EntityName)));
+                _adminLogger.Add(LogType.Action,
+                    LogImpact.Low,
+                    $"{ToPrettyString(player):user} placed outpost order [orderId:{data.OrderId}, quantity:{data.OrderQuantity}, product:{data.ProductId}, requester:{data.Requester}, deliveryDestination: {data.DeliveryDestination}, note:{data.Note}] with personal account charged {cost}");
+                UpdateOrders(stationUid);
+                return true;
+            }
+
+            if (cost <= 0)
+            {
+                Deliver();
+                return;
+            }
+
+            _payroll.TryPurchase(player, cost, Deliver, onError: reason =>
+            {
+                if (notified || !Exists(player) || TerminatingOrDeleted(uid))
+                    return;
+
+                ConsolePopup(player, reason);
+                PlayDenySound(uid, component);
+            });
+        }
+
+        private bool TryDeliverOutpostOrder(
+            EntityUid uid,
+            CargoOrderConsoleComponent component,
+            EntityUid player,
+            EntityUid stationUid,
+            StationDataComponent stationData,
+            StationCargoOrderDatabaseComponent orderDatabase,
+            CargoOrderData order,
+            ProtoId<CargoProductPrototype> productId,
+            int cost,
+            out EntityUid destination,
+            out string? error)
+        {
+            destination = default;
+            error = null;
+
+            if (TerminatingOrDeleted(uid) || !Exists(player))
+                return false;
+
+            if (!_accessReaderSystem.IsAllowed(player, uid))
+            {
+                error = Loc.GetString("cargo-console-order-not-allowed");
+                return false;
+            }
+
+            if (!_protoMan.TryIndex<CargoProductPrototype>(productId, out var product) ||
+                !GetAvailableProducts((uid, component)).Contains(productId))
+            {
+                error = Loc.GetString("cargo-console-invalid-product");
+                return false;
+            }
+
+            if (!_protoMan.HasIndex<EntityPrototype>(order.ProductId) ||
+                product.Product != order.ProductId ||
+                product.Cost + (order.SecuredDelivery ? component.SecureOrderCost : 0) != order.Price ||
+                order.Price * order.OrderQuantity != cost)
+            {
+                error = Loc.GetString("cargo-console-invalid-product");
+                return false;
+            }
+
+            if (GetOutpostPendingOrders(uid) + order.OrderQuantity > orderDatabase.Capacity)
+            {
+                error = Loc.GetString("cargo-console-too-many");
+                return false;
+            }
+
+            if (GetOrderCooldownError(orderDatabase, order) is { } cooldownError)
+            {
+                error = cooldownError;
+                return false;
+            }
+
+            var ev = new FulfillCargoOrderEvent((stationUid, stationData), order, (uid, component));
+            RaiseLocalEvent(ref ev);
+
+            if (!ev.Handled)
+                ev.FulfillmentEntity = TryFulfillOrder((stationUid, stationData), order.Account, order, orderDatabase);
+
+            if (ev.FulfillmentEntity is not { } fulfillment)
+            {
+                error = Loc.GetString("cargo-console-unfulfilled");
+                return false;
+            }
+
+            // GoobStation - cooldown on Cargo Orders (specifically gamba)
+            if (order.Cooldown > 0)
+            {
+                orderDatabase.ProductCooldownTime[order.ProductId] = _timing.CurTime + TimeSpan.FromSeconds(order.Cooldown);
+            }
+
+            destination = fulfillment;
+            return true;
         }
 
         private void OnOrderUIOpened(EntityUid uid, CargoOrderConsoleComponent component, BoundUIOpenedEvent args)
@@ -528,15 +726,21 @@ namespace Content.Server.Cargo.Systems
 
             if (_uiSystem.HasUi(consoleUid, CargoConsoleUiKey.Orders))
             {
+                var personalAccount = IsOutpostConsole(consoleUid);
+                var count = personalAccount
+                    ? GetOutpostPendingOrders(consoleUid)
+                    : GetOutstandingOrderCount((station!.Value, orderDatabase), console.Account);
+
                 _uiSystem.SetUiState(consoleUid,
                     CargoConsoleUiKey.Orders,
                     new CargoConsoleInterfaceState(
                     MetaData(station.Value).EntityName,
-                    GetOutstandingOrderCount((station!.Value, orderDatabase), console.Account),
+                    count,
                     orderDatabase.Capacity,
                     GetNetEntity(station.Value),
                     RelevantOrders((station!.Value, orderDatabase), (consoleUid, console)),
-                    GetAvailableProducts((consoleUid, console))
+                    GetAvailableProducts((consoleUid, console)),
+                    personalAccount
                 ));
             }
         }
@@ -546,6 +750,9 @@ namespace Content.Server.Cargo.Systems
         /// </summary>
         private List<CargoOrderData> RelevantOrders(Entity<StationCargoOrderDatabaseComponent> station, Entity<CargoOrderConsoleComponent> console)
         {
+            if (IsOutpostConsole(console.Owner))
+                return [];
+
             if (!TryComp<StationBankAccountComponent>(station, out var bank))
                 return [];
 

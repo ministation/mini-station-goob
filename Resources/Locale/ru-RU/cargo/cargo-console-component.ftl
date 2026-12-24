@@ -5,6 +5,7 @@ cargo-console-menu-account-name-label = Аккаунт:{ " " }
 cargo-console-menu-flavor-left = Закажите ещё больше пиццы, чем обычно!
 cargo-console-menu-flavor-right = v2.1
 cargo-console-menu-account-name-none-text = Нет
+cargo-console-menu-personal-account-name = Личный счёт
 cargo-console-menu-account-name-format = [bold][color={ $color }]{ $name }[/color][/bold] [font="Monospace"]\[{ $code }\][/font]
 cargo-console-menu-shuttle-name-label = Название шаттла:{ " " }
 cargo-console-menu-shuttle-name-none-text = Нет

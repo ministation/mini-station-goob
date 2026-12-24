@@ -239,13 +239,13 @@ public sealed class ShipyardShopWidget : PanelContainer
             ToolTip = vessel.Name,
             StyleClasses = { "FontBold" },
         });
-        if (vessel.ShieldTier == 0)
+        if (vessel.ShieldTier == 0 && vessel.EngineTier == 0)
         {
             list.AddChild(Description("shipyard-upgrade-unavailable"));
             return card;
         }
 
-        void AddOption(ShipyardUpgrade kind, string text, int cost, string status)
+        void AddOption(ShipyardUpgrade kind, Control? icon, string text, int cost, string status)
         {
             var row = new BoxContainer
             {
@@ -254,6 +254,8 @@ public sealed class ShipyardShopWidget : PanelContainer
                 SeparationOverride = 8,
             };
             list.AddChild(row);
+            if (icon != null)
+                row.AddChild(icon);
             var description = new RichTextLabel { HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
             description.SetMessage(text);
             row.AddChild(description);
@@ -280,16 +282,22 @@ public sealed class ShipyardShopWidget : PanelContainer
             row.AddChild(buy);
         }
 
-        AddOption(ShipyardUpgrade.Shield, Loc.GetString(vessel.ShieldTier == 2
-            ? "shipyard-upgrade-advanced" : "shipyard-upgrade-basic"), vessel.ShieldCost, "shipyard-upgrade-installed");
-        var tier = vessel.EngineTier;
-        var count = vessel.EngineCount;
-        var label = vessel.EngineCost > 0
-            ? Loc.GetString("shipyard-upgrade-engine", ("tier", tier), ("next", tier + 1),
-                ("from", tier * 20), ("to", (tier + 1) * 20), ("count", count), ("unit", vessel.EngineCost / count))
-            : Loc.GetString("shipyard-upgrade-speed", ("tier", tier), ("speed", tier * 20));
-        AddOption(ShipyardUpgrade.Engines, label, vessel.EngineCost,
-            count == 0 ? "shipyard-upgrade-no-engines" : "shipyard-upgrade-max");
+        if (vessel.ShieldTier > 0)
+        {
+            AddOption(ShipyardUpgrade.Shield, ShipyardUpgradeIcon.CreateShield(),
+                Loc.GetString(vessel.ShieldTier == 2 ? "shipyard-upgrade-advanced" : "shipyard-upgrade-basic"),
+                vessel.ShieldCost, "shipyard-upgrade-installed");
+        }
+
+        if (vessel.EngineTier > 0)
+        {
+            var engineTier = vessel.EngineCost > 0 ? vessel.EngineTier + 1 : vessel.EngineTier;
+            var engineIcon = vessel.EngineCount > 0 ? ShipyardUpgradeIcon.CreateEngine(engineTier) : null;
+            AddOption(ShipyardUpgrade.Engines, engineIcon, Loc.GetString("shipyard-upgrade-engines"),
+                vessel.EngineCost,
+                vessel.EngineCount == 0 ? "shipyard-upgrade-no-engines" : "shipyard-upgrade-max");
+        }
+
         return card;
     }
 

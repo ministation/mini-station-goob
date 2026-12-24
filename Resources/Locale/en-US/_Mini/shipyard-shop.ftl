@@ -1,6 +1,6 @@
-shop-tab-shipyard = Shuttle shipyard
+shop-tab-shipyard = Shuttles
 
-shipyard-shop-title = Shuttle shipyard
+shipyard-shop-title = Shuttles
 shipyard-shop-subtitle = Repairs restore the durability of damaged shuttles stored in your hangar. The price depends on the damage taken.
 shipyard-shop-balance = Personal balance: { $amount } cr
 shipyard-shop-refresh = Refresh
@@ -26,9 +26,7 @@ shipyard-upgrade-hint = Shields cover the hull. Large shuttles require an advanc
 shipyard-upgrade-vessel = Slot { $slot } · { $name }
 shipyard-upgrade-basic = Deflector shield
 shipyard-upgrade-advanced = Advanced deflector shield
-shipyard-upgrade-engine = Engines { $tier } → { $next } · { $from } → { $to } m/s
-    { $count } × { $unit } cr.
-shipyard-upgrade-speed = Engines { $tier } · { $speed } m/s
+shipyard-upgrade-engines = Engines
 shipyard-upgrade-installed = Installed
 shipyard-upgrade-no-engines = No engines
 shipyard-upgrade-max = Maximum tier

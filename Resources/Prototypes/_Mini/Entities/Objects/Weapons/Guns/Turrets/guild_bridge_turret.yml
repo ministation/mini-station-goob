@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: WeaponEnergyTurretCommand
+  id: WeaponEnergyTurretGuildMaster
+  name: турель моста торгового центра
+  description: Турель центрального командования, охраняющая мост торгового центра. Не атакует главу гильдии и лиц с доступом командования.
+  suffix: Центком
+  components:
+  - type: TurretTargetSettings
+    exemptAccessLevels:
+    - CentralCommand
+    - Command
+    - Borg
+    - BasicSilicon
+  - type: DeployableTurret
+    enabled: true
+  - type: HTN
+    enabled: true

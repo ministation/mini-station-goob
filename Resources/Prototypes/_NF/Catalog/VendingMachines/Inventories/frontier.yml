@@ -60,16 +60,11 @@
 - type: vendingMachineInventory
   id: AstroVendPOIInventory
   startingInventory:
-    ClothingHeadHatBeretSecurityPilot: 6
     ClothingHeadHelmetEVA: 6
-    ClothingHeadHelmetHardsuitSecPilot: 6
     ClothingMaskGas: 4294967295
     ClothingOuterCoatBomber: 3
-    ClothingOuterHardsuitSecPilot: 6
     ClothingOuterHardsuitSpatio: 4294967295
-    ClothingOuterWinterPilot: 6
     ClothingShoesBootsMag: 4294967295
-    ClothingUniformJumpsuitPilot: 9
     EncryptionKeyCargo: 4294967295
     EncryptionKeyCommon: 4294967295
     EncryptionKeyEngineering: 4294967295
@@ -82,16 +77,11 @@
 - type: vendingMachineInventory
   id: AstroVendInventory
   startingInventory:
-    ClothingHeadHatBeretSecurityPilot: 2
     ClothingHeadHelmetEVA: 2
-    ClothingHeadHelmetHardsuitSecPilot: 2
     ClothingMaskGas: 14
     ClothingOuterCoatBomber: 3
-    ClothingOuterHardsuitSecPilot: 2
     ClothingOuterHardsuitSpatio: 7
-    ClothingOuterWinterPilot: 2
     ClothingShoesBootsMag: 17
-    ClothingUniformJumpsuitPilot: 5
     EncryptionKeyCargo: 7
     EncryptionKeyCommon: 7
     EncryptionKeyEngineering: 7
@@ -147,25 +137,12 @@
   startingInventory:
     BoxFolderClipboard: 10
     BoxForensicPad: 4294967295
-    ClothingBackpackDuffelSecurity: 4294967295
-    ClothingBackpackMessengerSecurity: 4294967295
-    ClothingBackpackSatchelSecurity: 4294967295
-    ClothingBackpackSecurity: 4294967295
     ClothingBeltMilitaryWebbing: 4294967295
-    ClothingBeltSecurity: 4294967295
     ClothingEyesGlassesMercenary: 4294967295
     ClothingEyesGlassesNoir: 4294967295
-    ClothingEyesGlassesSecurity: 10
     ClothingEyesGlassesSunglasses: 4294967295
-    ClothingHeadHatBeretSecurity: 4294967295
     ClothingHeadHatDetGadget: 4294967295
-    ClothingHeadsetSecurity: 10
-    ClothingOuterArmorBasic: 4294967295
-    ClothingOuterArmorBulletproof: 10
-    ClothingOuterArmorReflective: 4294967295
-    ClothingOuterArmorRiot: 10
     ClothingShoesBootsCombat: 4294967295
-    ClothingShoesBootsJack: 4294967295
     ClothingUniformJumpsuitMercenary: 4294967295
     Flash: 4294967295
     ForensicScanner: 4294967295
@@ -175,7 +152,6 @@
     PinpointerUniversal: 4294967295
     Stunbaton: 4294967295
     WeaponDisabler: 4294967295
-    WeaponDisablerSEC: 20
     WeaponGrapplingGun: 4294967295
     Zipties: 4294967295
 
@@ -184,25 +160,12 @@
   startingInventory:
     BoxFolderClipboard: 2
     BoxForensicPad: 6
-    ClothingBackpackDuffelSecurity: 3
-    ClothingBackpackMessengerSecurity: 3
-    ClothingBackpackSatchelSecurity: 3
-    ClothingBackpackSecurity: 6
     ClothingBeltMilitaryWebbing: 3
-    ClothingBeltSecurity: 6
     ClothingEyesGlassesMercenary: 3
     ClothingEyesGlassesNoir: 1
-    ClothingEyesGlassesSecurity: 3
     ClothingEyesGlassesSunglasses: 6
-    ClothingHeadHatBeretSecurity: 6
     ClothingHeadHatDetGadget: 1
-    ClothingHeadsetSecurity: 3
-    ClothingOuterArmorBasic: 5
-    ClothingOuterArmorBulletproof: 2
-    ClothingOuterArmorReflective: 3
-    ClothingOuterArmorRiot: 2
     ClothingShoesBootsCombat: 6
-    ClothingShoesBootsJack: 3
     ClothingUniformJumpsuitMercenary: 3
     Flash: 14
     ForensicScanner: 5
@@ -212,7 +175,6 @@
     PinpointerUniversal: 9
     Stunbaton: 14
     WeaponDisabler: 14
-    WeaponDisablerSEC: 4
     WeaponGrapplingGun: 9
     Zipties: 24
 

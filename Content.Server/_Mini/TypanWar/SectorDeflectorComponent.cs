@@ -9,11 +9,24 @@ namespace Content.Server._Mini.TypanWar;
 public sealed partial class SectorDeflectorComponent : Component
 {
     public const float ActivationSpeed = 10f;
-    public const float ShieldMargin = 8f;
+    public const float ShieldMargin = 10f;
+
+    public const float ShuttleShieldCapacity = 2_000_000f;
+    public const float ShuttleShieldRegen = 25_000f;
+    public const float ShuttleActivationCharge = 100_000f;
+    public const float ShuttleDamageCost = 1_000f;
+    public const float ShuttleMeteorCost = 100_000f;
+    public const float ShuttleGrenadeCost = 20_000f;
+    public const float ShuttleHitscanCost = 5_000f;
+    public const float ShuttleCollisionCostFactor = 100f;
+    public const float ShuttleCollisionMinCost = 5_000f;
+    public const float ShuttleCollisionMaxCost = 1_000_000f;
 
     public bool Powered;
     public float Charge;
     public float Capacity;
+    public float BufferCharge;
+    public float BufferCapacity;
     public int SmesCount;
     public float Radius;
     public Vector2 Center;

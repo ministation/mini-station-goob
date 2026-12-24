@@ -72,6 +72,7 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
     [Dependency] private readonly ShuttleSystem _shuttle = default!;
+    [Dependency] private readonly DockingSystem _docking = default!;
     [Dependency] private readonly StationSystem _station = default!;
     [Dependency] private readonly AccessReaderSystem _access = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
@@ -93,12 +94,51 @@ public sealed class ShipyardSystem : EntitySystem
             ? new($"/Shipyard/{owner:N}/{vessel}.yml")
             : new($"/Shipyard/{owner:N}/{vessel}.{slot}.yml");
 
-    // One shuttle slot per player, plus one extra total slot per sponsor level.
+    private enum ShipyardFaction : byte
+    {
+        Civilian,
+        Security,
+        Syndicate,
+    }
+
+    // One slot per faction, any donation adds one and Giga Unati adds a third.
     private int GetSlotLimit(Guid owner)
     {
         var level = Math.Max(0, _donors.GetEffectiveSponsorLevel((NetUserId) owner));
-        return 1 + level;
+        return Math.Min(3, 1 + (level >= 1 ? 1 : 0) + (level >= 5 ? 1 : 0));
     }
+
+    private static ShipyardFaction GetFaction(VesselGroup group) => group switch
+    {
+        VesselGroup.Security => ShipyardFaction.Security,
+        VesselGroup.Syndicate => ShipyardFaction.Syndicate,
+        _ => ShipyardFaction.Civilian,
+    };
+
+    private static ShipyardFaction GetConsoleFaction(ShipyardConsoleComponent comp) =>
+        comp.Groups.Count > 0 ? GetFaction(comp.Groups[0]) : ShipyardFaction.Civilian;
+
+    private int CountOwnedInFaction(Dictionary<string, SortedSet<int>> owned, ShipyardFaction faction)
+    {
+        var count = 0;
+        foreach (var (vesselId, slots) in owned)
+        {
+            if (_proto.TryIndex<VesselPrototype>(vesselId, out var vessel) && GetFaction(vessel.Group) == faction)
+                count += slots.Count;
+        }
+
+        return count;
+    }
+
+    private static bool IsOffered(ShipyardConsoleComponent comp, VesselPrototype vessel) =>
+        comp.Groups.Contains(vessel.Group);
+
+    private static bool CanManage(ShipyardConsoleComponent comp, VesselPrototype vessel) =>
+        GetFaction(vessel.Group) == GetConsoleFaction(comp);
+
+    private static bool CanRecall(ShipyardConsoleComponent comp, VesselPrototype vessel) =>
+        CanManage(comp, vessel) &&
+        (vessel.Group != VesselGroup.Expedition || comp.Groups.Contains(VesselGroup.Expedition));
 
     private Dictionary<string, SortedSet<int>> GetOwnedSlots(Guid owner)
     {
@@ -207,6 +247,21 @@ public sealed class ShipyardSystem : EntitySystem
         return null;
     }
 
+    private int? FindDeployedSlot(Guid owner, string vessel, SortedSet<int>? ownedSlots)
+    {
+        if (ownedSlots == null)
+            return null;
+
+        foreach (var slot in ownedSlots)
+        {
+            var path = Slot(owner, vessel, slot);
+            if (_deployed.TryGetValue(path, out var ship) && Exists(ship) && !TerminatingOrDeleted(ship))
+                return slot;
+        }
+
+        return null;
+    }
+
     private string LocalizedVesselName(VesselPrototype vessel) =>
         Loc.TryGetString(vessel.Name, out var name) ? name : vessel.Name;
 
@@ -293,10 +348,17 @@ public sealed class ShipyardSystem : EntitySystem
         if (TryComp<AccessReaderComponent>(uid, out var reader))
             accessGranted = _access.IsAllowed(actor, uid, reader);
 
+        var state = BuildState(comp, owner, balance, accessGranted, telecrystals);
+        _ui.ServerSendUiMessage(uid, ShipyardConsoleUiKey.Shipyard, state, actor);
+    }
+
+    internal ShipyardConsoleInterfaceState BuildState(ShipyardConsoleComponent comp, Guid owner, int balance,
+        bool accessGranted, bool telecrystals)
+    {
         var vessels = new List<ProtoId<VesselPrototype>>();
         foreach (var vessel in _proto.EnumeratePrototypes<VesselPrototype>())
         {
-            if (vessel.Abstract || !comp.Groups.Contains(vessel.Group))
+            if (vessel.Abstract || !IsOffered(comp, vessel))
                 continue;
 
             vessels.Add(vessel.ID);
@@ -318,10 +380,10 @@ public sealed class ShipyardSystem : EntitySystem
         var ownedSlots = GetOwnedSlots(owner);
         var slotLimit = GetSlotLimit(owner);
         var state = new ShipyardConsoleInterfaceState(balance, accessGranted, vessels, telecrystals,
-            ownedSlots.Sum(pair => pair.Value.Count), slotLimit);
+            CountOwnedInFaction(ownedSlots, GetConsoleFaction(comp)), slotLimit);
         foreach (var (vesselId, slots) in ownedSlots)
         {
-            if (!_proto.TryIndex<VesselPrototype>(vesselId, out var vessel))
+            if (!_proto.TryIndex<VesselPrototype>(vesselId, out var vessel) || !CanManage(comp, vessel))
                 continue;
 
             foreach (var slot in slots)
@@ -371,7 +433,7 @@ public sealed class ShipyardSystem : EntitySystem
             return cmp != 0 ? cmp : a.Slot.CompareTo(b.Slot);
         });
 
-        _ui.ServerSendUiMessage(uid, ShipyardConsoleUiKey.Shipyard, state, actor);
+        return state;
     }
 
     private void OnPurchaseMessage(Entity<ShipyardConsoleComponent> ent, ref ShipyardConsolePurchaseMessage args)
@@ -424,15 +486,17 @@ public sealed class ShipyardSystem : EntitySystem
         }
 
         var recall = args.Recall;
-        if (recall && vessel.Group == VesselGroup.Expedition && !ent.Comp.Groups.Contains(VesselGroup.Expedition))
+        if (!recall && !IsOffered(ent.Comp, vessel))
         {
-            Deny(ent, actor, Loc.GetString("shipyard-console-no-dock"));
+            Deny(ent, actor, Loc.GetString("shipyard-console-not-offered"));
             return;
         }
 
-        if (!recall && !ent.Comp.Groups.Contains(vessel.Group))
+        if (recall && !CanRecall(ent.Comp, vessel))
         {
-            Deny(ent, actor, Loc.GetString("shipyard-console-not-offered"));
+            Deny(ent, actor, Loc.GetString(vessel.Group == VesselGroup.Expedition
+                ? "shipyard-console-no-dock"
+                : "shipyard-console-not-offered"));
             return;
         }
 
@@ -452,7 +516,19 @@ public sealed class ShipyardSystem : EntitySystem
             selectedSlot = FindRecallSlot(owner, vessel.ID, ownedSlots);
             if (selectedSlot == null)
             {
-                UpdateUi(console, actor);
+                if (FindDeployedSlot(owner, vessel.ID, ownedSlots) is not { } deployedSlot)
+                {
+                    UpdateUi(console, actor);
+                    return;
+                }
+
+                if (TryReturnDeployedToDock(ent, actor, vessel, Slot(owner, vessel.ID, deployedSlot)))
+                {
+                    _popup.PopupCursor(Loc.GetString("shipyard-console-returned-to-dock",
+                        ("vessel", LocalizedVesselName(vessel))), actor);
+                    _audio.PlayPvs(ent.Comp.ConfirmSound, console);
+                    UpdateUi(console, actor);
+                }
                 return;
             }
         }
@@ -464,7 +540,7 @@ public sealed class ShipyardSystem : EntitySystem
                 return;
             }
 
-            if (ownedAll.Sum(pair => pair.Value.Count) >= GetSlotLimit(owner))
+            if (CountOwnedInFaction(ownedAll, GetFaction(vessel.Group)) >= GetSlotLimit(owner))
             {
                 Deny(ent, actor, Loc.GetString("shipyard-console-slot-limit"));
                 return;
@@ -484,7 +560,7 @@ public sealed class ShipyardSystem : EntitySystem
         {
             if (!canDeliver() || _deployed.ContainsKey(path) || recall != _resources.UserData.Exists(path) ||
                 !TryComp<ShipyardConsoleComponent>(console, out var current) ||
-                (!recall && !current.Groups.Contains(vessel.Group)) ||
+                !(recall ? CanRecall(current, vessel) : IsOffered(current, vessel)) ||
                 TryComp<AccessReaderComponent>(console, out var reader) && !_access.IsAllowed(actor, console, reader))
                 return false;
 
@@ -588,6 +664,12 @@ public sealed class ShipyardSystem : EntitySystem
                 return;
             }
 
+            if (!CanManage(ent.Comp, owned.Proto))
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-not-offered"));
+                return;
+            }
+
             var price = ShipyardShopSystem.GetSellPrice(owned.Proto, owned.Offer, telecrystals);
             if (price <= 0 || quotedPrice != price)
             {
@@ -665,6 +747,12 @@ public sealed class ShipyardSystem : EntitySystem
             if (FindOwned(owner, vessel, slot) is not { } owned)
             {
                 Deny(console, actor, Loc.GetString("shipyard-console-not-owned"));
+                return;
+            }
+
+            if (!CanManage(ent.Comp, owned.Proto))
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-not-offered"));
                 return;
             }
 
@@ -755,6 +843,12 @@ public sealed class ShipyardSystem : EntitySystem
             if (FindOwned(owner, vessel, slot) is not { } owned)
             {
                 Deny(console, actor, Loc.GetString("shipyard-console-not-owned"));
+                return;
+            }
+
+            if (!CanManage(ent.Comp, owned.Proto))
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-not-offered"));
                 return;
             }
 
@@ -1003,23 +1097,85 @@ public sealed class ShipyardSystem : EntitySystem
     private bool IsSerializableForSave(EntityUid uid) =>
         !IsCrew(uid) && MetaData(uid).EntityPrototype?.MapSavable != false;
 
-    private bool Launch(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
-        ResPath path, bool recall)
+    private bool TryGetDockTarget(EntityUid console, out EntityUid station, out StationDataComponent stationData,
+        out EntityUid targetGrid)
+    {
+        station = default;
+        stationData = default!;
+        targetGrid = default;
+
+        if (_station.GetOwningStation(console) is not { Valid: true } owning ||
+            !TryComp<StationDataComponent>(owning, out var data) ||
+            _station.GetLargestGrid((owning, data)) is not { } largestGrid)
+            return false;
+
+        station = owning;
+        stationData = data;
+        // Consoles on outpost grids (trade mall, expedition lodge) dock to their own grid;
+        // consoles on the main station keep docking to the largest station grid.
+        targetGrid = Transform(console).GridUid is { } consoleGrid && consoleGrid != largestGrid
+            ? consoleGrid
+            : largestGrid;
+        return true;
+    }
+
+    private bool TryReturnDeployedToDock(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
+        ResPath path)
     {
         var console = ent.Owner;
-        if (_station.GetOwningStation(console) is not { Valid: true } station ||
-            !TryComp<StationDataComponent>(station, out var stationData) ||
-            _station.GetLargestGrid((station, stationData)) is not { } largestGrid)
+        if (!_deployed.TryGetValue(path, out var ship) || !Exists(ship) || TerminatingOrDeleted(ship))
+            return false;
+
+        if (!TryGetDockTarget(console, out var station, out var stationData, out var targetGrid))
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-invalid-station"));
             return false;
         }
 
-        // Consoles on outpost grids (trade mall, expedition lodge) dock to their own grid;
-        // consoles on the main station keep docking to the largest station grid.
-        var targetGrid = Transform(console).GridUid is { } consoleGrid && consoleGrid != largestGrid
-            ? consoleGrid
-            : largestGrid;
+        if (IsDockedTo(ship, targetGrid))
+            return true;
+
+        if (!TryComp<ShuttleComponent>(ship, out var shuttle))
+            return false;
+
+        _docking.UndockDocks(ship);
+        _shuttle.TryFTLDock(ship, shuttle, targetGrid);
+        if (Transform(ship).MapID != Transform(targetGrid).MapID)
+        {
+            Deny(ent, actor, Loc.GetString("shipyard-console-dock-failed"));
+            return false;
+        }
+
+        if (vessel.Group == VesselGroup.Expedition && _station.GetOwningStation(ship) != station &&
+            TryComp<MapGridComponent>(ship, out var grid))
+            _station.AddGridToStation(station, ship, grid, stationData);
+
+        return true;
+    }
+
+    private bool IsDockedTo(EntityUid ship, EntityUid targetGrid)
+    {
+        var query = EntityQueryEnumerator<DockingComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var dock, out var xform))
+        {
+            if (xform.GridUid != ship || dock.DockedWith is not { } other)
+                continue;
+            if (Transform(other).GridUid == targetGrid)
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool Launch(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
+        ResPath path, bool recall)
+    {
+        var console = ent.Owner;
+        if (!TryGetDockTarget(console, out var station, out var stationData, out var targetGrid))
+        {
+            Deny(ent, actor, Loc.GetString("shipyard-console-invalid-station"));
+            return false;
+        }
 
         if (EnsureShipyardMap() is not { } shipyardMap)
             return false;

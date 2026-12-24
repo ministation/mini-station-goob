@@ -39,6 +39,7 @@ namespace Content.Client.Cargo.UI
         private readonly TimeSpan _accountPopulateInterval = TimeSpan.FromSeconds(5);
         private int _lastBalance = int.MinValue;
         private double _lastTransferLimit = double.NaN;
+        private bool _personalAccount;
         // CorvaxGoob-CargoFeatures-End
 
         public event Action<ButtonEventArgs>? OnItemSelected;
@@ -251,7 +252,7 @@ namespace Content.Client.Cargo.UI
                             "cargo-console-menu-order-row-title",
                             ("productName", productName),
                             ("orderAmount", order.OrderQuantity),
-                            ("orderPrice", order.Price)),
+                            ("orderPrice", order.Price * order.OrderQuantity)),
                     },
 
                     Stride =
@@ -430,12 +431,44 @@ namespace Content.Client.Cargo.UI
             _station = station;
         }
 
+        public void SetPersonalAccount(bool personal)
+        {
+            if (_personalAccount == personal)
+                return;
+
+            _personalAccount = personal;
+            if (!personal)
+                return;
+
+            var account = Loc.GetString("cargo-console-menu-personal-account-name");
+            AccountNameLabel.Text = account;
+            AccountNameLabelFundsTransfer.Text = account;
+            PointsLabel.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", "?"));
+            PointsLabelFundsTransfer.Text = PointsLabel.Text;
+        }
+
+        public void SetPersonalBalance(int balance)
+        {
+            var text = Loc.GetString("cargo-console-menu-points-amount", ("amount", balance));
+            PointsLabel.Text = text;
+            PointsLabelFundsTransfer.Text = text;
+        }
+
         protected override void FrameUpdate(FrameEventArgs args)
         {
             base.FrameUpdate(args);
 
-            if (!_bankQuery.TryComp(_station, out var bankAccount) ||
-                !_orderConsoleQuery.TryComp(_owner, out var orderConsole))
+            if (!_orderConsoleQuery.TryComp(_owner, out var orderConsole))
+                return;
+
+            if (_personalAccount)
+            {
+                UnlimitedNotifier.Visible = orderConsole.TransferUnbounded;
+                RightPart.Visible = orderConsole.Mode != CargoOrderConsoleMode.PrintSlip;
+                return;
+            }
+
+            if (!_bankQuery.TryComp(_station, out var bankAccount))
             {
                 return;
             }

@@ -31,10 +31,42 @@
     color: "#64b9de"
 
 - type: entity
+  parent: BaseComputer
+  id: ComputerGuildMasterConsole
+  name: консоль главы гильдии
+  description: "Управление торговым аванпостом: щит, объявления и код сектора. Доступ только у главы гильдии."
+  components:
+  - type: Sprite
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: power_monitor
+    - map: ["computerLayerKeys"]
+      state: generic_keys
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: GuildMallConsole
+  - type: AccessReader
+    access: [["CentralCommand"]]
+  - type: ActivatableUI
+    key: enum.GuildMallConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.GuildMallConsoleUiKey.Key:
+        type: GuildMallConsoleBoundUserInterface
+  - type: PointLight
+    radius: 1.5
+    energy: 2.5
+    color: "#64b9de"
+
+- type: entity
   parent: BaseMachine
   id: SectorDeflectorGenerator
   name: генератор дефлекторных щитов
-  description: Для работы должен быть закреплён. На станции потребляет 50 кВт от СМЭС. В торговом центре глава гильдии может управлять щитом и объявлениями через контекстное меню.
+  description: Для работы должен быть закреплён. На станции потребляет 15 кВт от СМЭС. В торговом центре глава гильдии управляет щитом, объявлениями и кодом сектора с консоли на мосту.
   components:
   - type: DeflectorGenerator
   - type: Sprite

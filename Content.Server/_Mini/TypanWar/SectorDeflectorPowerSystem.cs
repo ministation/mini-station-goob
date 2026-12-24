@@ -11,7 +11,7 @@ namespace Content.Server._Mini.TypanWar;
 
 public sealed class SectorDeflectorPowerSystem : EntitySystem
 {
-    public const float PowerDraw = 50000f;
+    public const float PowerDraw = 15000f;
 
     [Dependency] private readonly SharedBatterySystem _battery = default!;
 
@@ -24,11 +24,16 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
         if (_elapsed < 1f)
             return;
 
+        var elapsed = _elapsed;
+        _elapsed = 0f;
         var shields = EntityQueryEnumerator<SectorDeflectorComponent>();
         while (shields.MoveNext(out var grid, out var shield))
-            Refresh(grid, shield, PowerDraw * _elapsed);
-
-        _elapsed = 0f;
+        {
+            if (shield.ShuttleTier > 0)
+                RegenShuttle(grid, shield, elapsed);
+            else
+                Refresh(grid, shield, PowerDraw * elapsed);
+        }
     }
 
     private bool HasGenerator(EntityUid grid)
@@ -49,16 +54,95 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
         return shield.Powered;
     }
 
+    /// <summary>
+    /// Spends shield energy on an interception. Station shields keep their continuous draw,
+    /// shuttle shields pay per hit from grid batteries and then from the built-in buffer.
+    /// </summary>
+    public bool TryConsume(EntityUid grid, SectorDeflectorComponent shield, float energy)
+    {
+        Refresh(grid, shield, 0f);
+        if (!shield.Powered)
+            return false;
+
+        if (shield.ShuttleTier <= 0)
+            return true;
+
+        if (shield.Charge < energy)
+            return false;
+
+        var left = energy;
+        var batteries = EntityQueryEnumerator<BatteryComponent, TransformComponent>();
+        while (batteries.MoveNext(out var uid, out var battery, out var transform))
+        {
+            if (left <= 0f)
+                break;
+            if (transform.GridUid != grid || !transform.Anchored)
+                continue;
+            if (_battery.GetCharge((uid, battery)) <= 0f)
+                continue;
+            left += _battery.ChangeCharge((uid, battery), -left);
+        }
+
+        if (left > 0f)
+            shield.BufferCharge = MathF.Max(0f, shield.BufferCharge - left);
+
+        Refresh(grid, shield, 0f);
+        return true;
+    }
+
+    /// <summary>Absorbs a grid collision on a shielded shuttle so neither hull tiles nor crew take damage.</summary>
+    public bool TryAbsorbImpact(EntityUid grid, float impactEnergy)
+    {
+        if (impactEnergy <= 0f || !TryComp<SectorDeflectorComponent>(grid, out var shield) || shield.ShuttleTier <= 0)
+            return false;
+
+        var cost = Math.Clamp(impactEnergy * SectorDeflectorComponent.ShuttleCollisionCostFactor,
+            SectorDeflectorComponent.ShuttleCollisionMinCost, SectorDeflectorComponent.ShuttleCollisionMaxCost);
+        return TryConsume(grid, shield, cost);
+    }
+
+    private void RegenShuttle(EntityUid grid, SectorDeflectorComponent shield, float elapsed)
+    {
+        EnsureShuttleBuffer(shield);
+        shield.BufferCharge = MathF.Min(shield.BufferCapacity,
+            shield.BufferCharge + SectorDeflectorComponent.ShuttleShieldRegen * elapsed);
+        Refresh(grid, shield, 0f);
+    }
+
+    private static void EnsureShuttleBuffer(SectorDeflectorComponent shield)
+    {
+        if (shield.BufferCapacity > 0f)
+            return;
+        shield.BufferCapacity = SectorDeflectorComponent.ShuttleShieldCapacity;
+        shield.BufferCharge = shield.BufferCapacity;
+    }
+
     private void Refresh(EntityUid grid, SectorDeflectorComponent shield, float remaining)
     {
         shield.Charge = 0f;
         shield.Capacity = 0f;
         shield.SmesCount = 0;
 
-        // Integral shuttle modules do not require a station generator or a SMES.
+        // Integral shuttle shields live on grid batteries plus a regenerating internal buffer.
         if (shield.ShuttleTier > 0)
         {
-            shield.Powered = true;
+            EnsureShuttleBuffer(shield);
+            var batteryCharge = 0f;
+            var batteryCapacity = 0f;
+            var batteries = EntityQueryEnumerator<BatteryComponent, TransformComponent>();
+            while (batteries.MoveNext(out var uid, out var battery, out var transform))
+            {
+                if (transform.GridUid != grid || !transform.Anchored)
+                    continue;
+                batteryCharge += _battery.GetCharge((uid, battery));
+                batteryCapacity += battery.MaxCharge;
+                shield.SmesCount++;
+            }
+
+            shield.Charge = batteryCharge + shield.BufferCharge;
+            shield.Capacity = batteryCapacity + shield.BufferCapacity;
+            shield.Powered = batteryCharge > 0f ||
+                shield.BufferCharge >= SectorDeflectorComponent.ShuttleActivationCharge;
             return;
         }
 

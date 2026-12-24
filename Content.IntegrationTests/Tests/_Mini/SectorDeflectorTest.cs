@@ -7,6 +7,11 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mini.TypanWar;
 using Content.Server.Shuttles.Components;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Projectiles;
@@ -16,6 +21,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Mini;
 
@@ -33,6 +39,42 @@ public sealed class SectorDeflectorTest
         xform.AnchorEntity(smes);
         battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), charge);
         return smes;
+    }
+
+    private static EntityUid CreateShuttleGrid(TestPair pair, TestMapData map, Vector2 position)
+    {
+        var maps = pair.Server.System<SharedMapSystem>();
+        var xform = pair.Server.System<SharedTransformSystem>();
+        var grid = maps.CreateGridEntity(map.MapId);
+        for (var x = 0; x < 2; x++)
+        {
+            for (var y = 0; y < 2; y++)
+                maps.SetTile(grid, new Vector2i(x, y), map.Tile.Tile);
+        }
+
+        xform.SetWorldPosition(grid.Owner, position);
+        return grid.Owner;
+    }
+
+    private static EntityUid SpawnSmesAt(TestPair pair, EntityCoordinates coords, float charge)
+    {
+        var entMan = pair.Server.EntMan;
+        var xform = pair.Server.System<SharedTransformSystem>();
+        var battery = pair.Server.System<SharedBatterySystem>();
+        var smes = entMan.SpawnEntity("SMESBasicEmpty", coords);
+        xform.AnchorEntity(smes);
+        battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), charge);
+        return smes;
+    }
+
+    private static SectorDeflectorComponent AddShuttleShield(TestPair pair, EntityUid shuttle)
+    {
+        var entMan = pair.Server.EntMan;
+        var deflector = pair.Server.System<SectorDeflectorSystem>();
+        var shield = entMan.AddComponent<SectorDeflectorComponent>(shuttle);
+        shield.ShuttleTier = 1;
+        deflector.RefreshBounds(shuttle, shield);
+        return shield;
     }
 
     private static EntityUid SpawnBullet(TestPair pair, TestMapData map, SectorDeflectorComponent shield, float yOffset = 0f)
@@ -270,6 +312,171 @@ public sealed class SectorDeflectorTest
             var consoles = entMan.EntityQuery<MetaDataComponent>()
                 .Count(meta => meta.EntityPrototype?.ID == "ComputerSectorDeflector");
             Assert.That(consoles, Is.EqualTo(1), "bridge must receive one deflector console");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShuttleShieldAbsorbsDamageAndUsesEnergy()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var xform = server.System<SharedTransformSystem>();
+        var power = server.System<SectorDeflectorPowerSystem>();
+        var battery = server.System<SharedBatterySystem>();
+        var damageable = server.System<DamageableSystem>();
+        var blunt = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
+
+        EntityUid shuttle = default;
+        EntityUid wall = default;
+        EntityUid attacker = default;
+        EntityUid smes = default;
+        SectorDeflectorComponent shield = default!;
+
+        await server.WaitAssertion(() =>
+        {
+            shuttle = CreateShuttleGrid(pair, map, new Vector2(100f, 100f));
+            wall = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(shuttle, 0.5f, 0.5f));
+            xform.AnchorEntity(wall);
+            attacker = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(shuttle, 1.5f, 0.5f));
+            xform.AnchorEntity(attacker);
+            smes = SpawnSmesAt(pair, new EntityCoordinates(shuttle, 1.5f, 1.5f), 500_000f);
+            shield = AddShuttleShield(pair, shuttle);
+            Assert.That(power.TryPower(shuttle, shield), Is.True, "charged shuttle must power its shield");
+            Assert.That(shield.BufferCapacity, Is.EqualTo(SectorDeflectorComponent.ShuttleShieldCapacity));
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var wallDamage = entMan.GetComponent<DamageableComponent>(wall);
+            var smesBattery = entMan.GetComponent<BatteryComponent>(smes);
+            var chargeBefore = shield.Charge;
+            var smesBefore = battery.GetCharge((smes, smesBattery));
+
+            damageable.TryChangeDamage((wall, wallDamage), new DamageSpecifier(blunt, 50), true);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(wallDamage.TotalDamage, Is.EqualTo(FixedPoint2.Zero), "active shield must absorb external hull damage");
+                Assert.That(shield.Charge, Is.LessThan(chargeBefore), "absorbing a hit must drain shield energy");
+                Assert.That(battery.GetCharge((smes, smesBattery)), Is.LessThan(smesBefore), "grid battery must pay for the shield first");
+                Assert.That(shield.Hits, Is.EqualTo(1));
+            });
+
+            chargeBefore = shield.Charge;
+            Assert.That(power.TryAbsorbImpact(shuttle, 1000f), Is.True, "active shield must absorb a hull collision");
+            Assert.That(shield.Charge, Is.LessThan(chargeBefore), "collision absorption must drain shield energy");
+
+            var internalDamage = damageable.TryChangeDamage((wall, wallDamage), new DamageSpecifier(blunt, 10), true, origin: attacker);
+            Assert.That(internalDamage, Is.True, "damage from inside the shuttle must pass through");
+            Assert.That(wallDamage.TotalDamage, Is.GreaterThan(FixedPoint2.Zero), "internal damage must be applied");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var wallDamage = entMan.GetComponent<DamageableComponent>(wall);
+            var smesBattery = entMan.GetComponent<BatteryComponent>(smes);
+            battery.SetCharge((smes, smesBattery), 0f);
+            shield.BufferCharge = 0f;
+            Assert.That(power.TryPower(shuttle, shield), Is.False, "shield must switch off without energy");
+
+            var before = wallDamage.TotalDamage;
+            damageable.TryChangeDamage((wall, wallDamage), new DamageSpecifier(blunt, 20), true);
+            Assert.That(wallDamage.TotalDamage, Is.GreaterThan(before), "damage must pass through when the shield has no energy");
+        });
+
+        await server.WaitRunTicks(60);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.BufferCharge, Is.GreaterThan(0f), "shuttle shield buffer must regenerate passively");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShuttleShieldInterceptsMeteor()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var power = server.System<SectorDeflectorPowerSystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid shuttle = default;
+        EntityUid wall = default;
+        EntityUid meteor = default;
+
+        await server.WaitAssertion(() =>
+        {
+            shuttle = CreateShuttleGrid(pair, map, new Vector2(100f, 100f));
+            wall = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(shuttle, 0.5f, 0.5f));
+            xform.AnchorEntity(wall);
+            shield = AddShuttleShield(pair, shuttle);
+            Assert.That(power.TryPower(shuttle, shield), Is.True, "shuttle shield must run on its internal buffer without a SMES");
+
+            var center = Vector2.Transform(shield.Center, xform.GetWorldMatrix(shuttle));
+            meteor = entMan.SpawnEntity("MeteorSmall", new MapCoordinates(center - new Vector2(shield.Radius + 3f, 0f), map.MapId));
+            physics.SetLinearVelocity(meteor, Vector2.UnitX * 25f, body: entMan.GetComponent<PhysicsComponent>(meteor));
+        });
+
+        await server.WaitRunTicks(30);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.EntityExists(meteor), Is.False, "active shuttle shield must destroy an incoming meteor");
+            Assert.That(shield.Hits, Is.GreaterThanOrEqualTo(1), "shield must register the meteor interception");
+            Assert.That(shield.BufferCharge, Is.LessThan(SectorDeflectorComponent.ShuttleShieldCapacity), "interception must spend energy");
+            Assert.That(entMan.GetComponent<DamageableComponent>(wall).TotalDamage, Is.EqualTo(FixedPoint2.Zero),
+                "a meteor must not damage the hull while the shield has energy");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            shield.BufferCharge = 0f;
+            Assert.That(power.TryPower(shuttle, shield), Is.False);
+            meteor = entMan.SpawnEntity("MeteorSmall", new MapCoordinates(xform.GetWorldPosition(wall), map.MapId));
+        });
+
+        await server.WaitRunTicks(30);
+        await server.WaitAssertion(() =>
+        {
+            var damaged = !entMan.EntityExists(wall) ||
+                entMan.GetComponent<DamageableComponent>(wall).TotalDamage > FixedPoint2.Zero;
+            Assert.That(damaged, Is.True, "a meteor must damage the hull when the shield has no energy");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task StationShieldDrawIsReduced()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var deflector = server.System<SectorDeflectorSystem>();
+        var power = server.System<SectorDeflectorPowerSystem>();
+        SectorDeflectorComponent shield = default!;
+
+        Assert.That(SectorDeflectorPowerSystem.PowerDraw, Is.InRange(10_000f, 20_000f));
+
+        await server.WaitAssertion(() =>
+        {
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            deflector.RefreshBounds(map.Grid, shield);
+            SpawnSmes(pair, map, 1_000_000f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.True);
+        });
+
+        await server.WaitRunTicks(45);
+        await server.WaitAssertion(() =>
+        {
+            var drained = 1_000_000f - shield.Charge;
+            Assert.That(drained, Is.GreaterThan(0f), "station shield must still draw power");
+            Assert.That(drained, Is.LessThan(50_000f), "station shield must draw much less than the old 50 kW");
         });
         await pair.CleanReturnAsync();
     }

@@ -33,9 +33,6 @@ public sealed partial class CargoSystem
         var query = EntityQueryEnumerator<CargoTelepadComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var tele, out var xform))
         {
-            if (tele.CurrentState != CargoTelepadState.Idle)
-                continue;
-
             if (!this.IsPowered(uid, EntityManager))
                 continue;
 
@@ -47,15 +44,35 @@ public sealed partial class CargoSystem
                 console.Value.Owner != args.OrderConsole.Owner)
                 continue;
 
+            var startDelay = tele.CurrentState == CargoTelepadState.Idle && tele.CurrentOrders.Count == 0;
             for (var i = 0; i < args.Order.OrderQuantity; i++)
             {
                 tele.CurrentOrders.Add(args.Order);
             }
-            tele.Accumulator = tele.Delay;
+
+            if (startDelay)
+                tele.Accumulator = tele.Delay;
+
             args.Handled = true;
             args.FulfillmentEntity = uid;
             return;
         }
+    }
+
+    /// <summary>
+    /// Counts order units still queued on telepads linked to the given console.
+    /// </summary>
+    private int GetOutpostPendingOrders(EntityUid consoleUid)
+    {
+        var amount = 0;
+        var query = EntityQueryEnumerator<CargoTelepadComponent>();
+        while (query.MoveNext(out var uid, out var tele))
+        {
+            if (TryGetLinkedConsole((uid, tele), out var console) && console.Value.Owner == consoleUid)
+                amount += tele.CurrentOrders.Count;
+        }
+
+        return amount;
     }
 
     private bool TryGetLinkedConsole(Entity<CargoTelepadComponent> ent,
@@ -111,12 +128,12 @@ public sealed partial class CargoSystem
             {
                 _audio.PlayPvs(_audio.ResolveSound(comp.TeleportSound), uid, AudioParams.Default.WithVolume(-8f));
 
-                if (_station.GetOwningStation(uid) is { } station)
-                    UpdateOrders(station);
-
                 comp.CurrentOrders.Remove(currentOrder);
                 comp.CurrentState = CargoTelepadState.Teleporting;
                 _appearance.SetData(uid, CargoTelepadVisuals.State, CargoTelepadState.Teleporting, appearance);
+
+                if (_station.GetOwningStation(uid) is { } station)
+                    UpdateOrders(station);
             }
 
             comp.Accumulator += comp.Delay;

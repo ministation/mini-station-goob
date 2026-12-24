@@ -387,7 +387,7 @@ public sealed partial class PayrollSystem
                _blocker.CanInteract(actor, console) && _interaction.InRangeUnobstructed(actor, console);
     }
 
-    public async void TryPurchase(EntityUid actor, int credits, Func<bool> deliver, bool telecrystals = false)
+    public async void TryPurchase(EntityUid actor, int credits, Func<bool> deliver, bool telecrystals = false, Action<string>? onError = null)
     {
         if (credits <= 0 || !TryComp<ActorComponent>(actor, out var component))
             return;
@@ -396,13 +396,20 @@ public sealed partial class PayrollSystem
         try
         {
             var error = await Spend(session, actor, telecrystals, credits, deliver);
-            if (error.Length != 0 && session.AttachedEntity == actor)
-                _popup.PopupEntity(error, actor, actor);
+            if (error.Length != 0)
+            {
+                if (onError != null)
+                    onError(error);
+                else if (session.AttachedEntity == actor)
+                    _popup.PopupEntity(error, actor, actor);
+            }
         }
         catch (Exception ex)
         {
             Log.Error($"Credit purchase failed for {session.UserId}: {ex}");
-            if (session.AttachedEntity == actor)
+            if (onError != null)
+                onError(Loc.GetString("payroll-unavailable"));
+            else if (session.AttachedEntity == actor)
                 _popup.PopupEntity(Loc.GetString("payroll-unavailable"), actor, actor);
         }
     }

@@ -49,7 +49,7 @@
   description: Used to purchase shuttles using the station cargo budget.
   components:
   - type: AccessReader
-    access: [["Cargo"], ["Command"], ["TypanCommand"], ["TypanCargo"]]
+    access: [["Shipyard"], ["Cargo"], ["Command"], ["TypanCommand"], ["TypanCargo"]]
   - type: ActivatableUIRequiresAccess
 
 - type: entity

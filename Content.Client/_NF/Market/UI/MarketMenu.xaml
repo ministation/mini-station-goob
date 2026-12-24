@@ -1,0 +1,105 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:customControls="clr-namespace:Content.Client.Administration.UI.CustomControls"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      SetSize="1000 580"
+                      MinSize="820 460"
+                      Title="{Loc 'market-console-menu-title'}">
+    <BoxContainer Name="ViewContainer"
+                  Orientation="Vertical"
+                  HorizontalExpand="True"
+                  VerticalExpand="True"
+                  Margin="8"
+                  SeparationOverride="6">
+        <BoxContainer Orientation="Horizontal"
+                      Margin="5 0 5 0"
+                      VerticalExpand="True"
+                      HorizontalExpand="True"
+                      SeparationOverride="10">
+            <!-- Market data container -->
+            <PanelContainer VerticalExpand="True" HorizontalExpand="True">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#777777" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical"
+                              VerticalExpand="True"
+                              HorizontalExpand="True">
+                    <BoxContainer Orientation="Horizontal" Margin="5">
+                        <Label Text="{Loc 'market-bank-balance'}"
+                               StyleClasses="LabelKeyText"
+                               VerticalAlignment="Center" />
+                        <RichTextLabel Name="BalanceLabel"
+                                       Text="..."
+                                       VerticalAlignment="Center" />
+                    </BoxContainer>
+                    <customControls:HSeparator StyleClasses="LowDivider" />
+                    <ScrollContainer HorizontalExpand="True"
+                                     VerticalExpand="True"
+                                     VScrollEnabled="True"
+                                     HScrollEnabled="False">
+                        <BoxContainer Name="Products"
+                                      Orientation="Vertical"
+                                      HorizontalExpand="True"
+                                      VerticalExpand="True"
+                                      MinSize="50 50"
+                                      Margin="4" />
+                    </ScrollContainer>
+                </BoxContainer>
+            </PanelContainer>
+
+            <!-- Cart data container -->
+            <PanelContainer VerticalExpand="True" HorizontalExpand="True">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#777777" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical"
+                              VerticalExpand="True"
+                              HorizontalExpand="True">
+                    <BoxContainer Orientation="Horizontal" Margin="5">
+                        <Label Text="{Loc 'market-cart-prefix'}"
+                               StyleClasses="LabelKeyText"
+                               VerticalAlignment="Center" />
+                        <RichTextLabel Name="CartBalanceLabel"
+                                       HorizontalExpand="True"
+                                       Text="..."
+                                       VerticalAlignment="Center" />
+                        <Label Name="CartEntitiesCount" VerticalAlignment="Center" />
+                    </BoxContainer>
+                    <customControls:HSeparator StyleClasses="LowDivider" />
+                    <ScrollContainer HorizontalExpand="True"
+                                     VerticalExpand="True"
+                                     VScrollEnabled="True"
+                                     HScrollEnabled="False">
+                        <BoxContainer Name="Cart"
+                                      Orientation="Vertical"
+                                      HorizontalExpand="True"
+                                      VerticalExpand="True"
+                                      MinSize="50 50"
+                                      Margin="4" />
+                    </ScrollContainer>
+                </BoxContainer>
+            </PanelContainer>
+        </BoxContainer>
+
+        <BoxContainer Orientation="Horizontal">
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="5 0 5 0">
+                <Label Text="{Loc 'market-search'}"
+                       StyleClasses="LabelSubText"
+                       Margin="0 0 5 0"
+                       VerticalAlignment="Center" />
+                <LineEdit Name="SearchText"
+                          Access="Public"
+                          HorizontalExpand="True"
+                          MinHeight="30"
+                          MinWidth="60" />
+                <Button Name="ClearSearchButton" Access="Public" Text="✖" />
+            </BoxContainer>
+            <Button Name="PurchaseCart"
+                    Access="Public"
+                    HorizontalExpand="True"
+                    Margin="5 0 5 0"
+                    Text="{Loc 'market-purchase-cart-button-empty'}"
+                    StyleClasses="LabelSubText" />
+        </BoxContainer>
+    </BoxContainer>
+</controls:FancyWindow>
