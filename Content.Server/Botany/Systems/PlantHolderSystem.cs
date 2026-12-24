@@ -272,7 +272,7 @@ public sealed partial class PlantHolderSystem : EntitySystem // Goob
                 return;
             }
 
-            if (component.Seed.Seedless)
+            if (component.Seed.Seedless || !component.Seed.SeedExtractable)
             {
                 _popup.PopupCursor(Loc.GetString("seed-extractor-component-no-seeds", ("name", uid)), args.User, PopupType.MediumCaution);
                 return;

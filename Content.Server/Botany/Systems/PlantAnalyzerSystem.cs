@@ -95,7 +95,7 @@ public sealed class PlantAnalyzerSystem : AbstractAnalyzerSystem<PlantAnalyzerCo
                     chemicals: [.. plantHolder.Seed.Chemicals.Keys],
                     produce: plantHolder.Seed.ProductPrototypes.Select(p => p.ToString()).ToList(),
                     exudeGasses: [.. plantHolder.Seed.ExudeGasses.Keys],
-                    seedless: plantHolder.Seed.Seedless
+                    seedless: plantHolder.Seed.Seedless || !plantHolder.Seed.SeedExtractable
                 );
             }
             trayData = new PlantAnalyzerTrayData(
