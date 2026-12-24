@@ -279,8 +279,12 @@ public sealed partial class ShipyardShopSystem : EntitySystem
 
                     if (component.TryGet<MappingDataNode>("damage", out var damage))
                     {
-                        foreach (var (_, damageNode) in damage.Children)
+                        foreach (var (entityKey, damageNode) in damage.Children)
+                        {
+                            if (entityKey == "invalid")
+                                continue;
                             AccumulateDamage(damageNode, ref total);
+                        }
                     }
 
                     if (component.TryGet<ValueDataNode>("structuralDamage", out var structural) &&

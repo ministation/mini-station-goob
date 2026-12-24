@@ -1,7 +1,7 @@
 shop-tab-shipyard = Shuttles
 
 shipyard-shop-title = Shuttles
-shipyard-shop-subtitle = Repairs restore the durability of damaged shuttles stored in your hangar. The price depends on the damage taken.
+shipyard-shop-subtitle = Repairs restore durability, hull and atmosphere of damaged shuttles stored in your hangar. The price depends on the damage taken.
 shipyard-shop-balance = Personal balance: { $amount } cr
 shipyard-shop-refresh = Refresh
 shipyard-shop-loading = Loading hangar...

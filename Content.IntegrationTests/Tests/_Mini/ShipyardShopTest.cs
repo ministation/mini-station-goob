@@ -51,6 +51,8 @@ public sealed class ShipyardShopTest
             "          Blunt: 12.5",
             "        3:",
             "          Burn: 7.5",
+            "        invalid:",
+            "          Blunt: 40",
             "",
         });
 

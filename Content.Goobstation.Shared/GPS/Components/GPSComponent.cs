@@ -8,10 +8,11 @@ public sealed partial class GPSComponent : Component
     [DataField, AutoNetworkedField]
     public string GpsName = "";
 
-    [DataField, AutoNetworkedField]
+    // Runtime UI cache; GpsEntry is not a data definition and cannot be map-serialized.
+    [AutoNetworkedField]
     public List<GpsEntry> GpsEntries = new();
 
-    [DataField, AutoNetworkedField]
+    [AutoNetworkedField]
     public NetEntity? TrackedEntity;
 
     [DataField, AutoNetworkedField]

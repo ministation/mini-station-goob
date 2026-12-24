@@ -2,14 +2,20 @@
 
 using System.Linq;
 using System.Numerics;
+using Content.Server.Atmos.EntitySystems;
+using Content.Server.Atmos.Piping.Components;
 using Content.Server._Mini.ShipyardShop;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Station.Systems;
+using Content.Goobstation.Shared.GPS;
+using Content.Goobstation.Shared.GPS.Components;
 using Content.Shared.Access.Components;
+using Content.Shared.Atmos;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Station.Components;
 using Content.Shared._NF.Shipyard.Components;
@@ -194,6 +200,8 @@ public sealed class RealShipyardRepairTest
             var home = map.Grid.Owner;
             var ship = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
             var shipGrid = entMan.GetComponent<MapGridComponent>(ship);
+            var metadata = server.System<MetaDataSystem>();
+            var atmosphere = server.System<AtmosphereSystem>();
 
             // An intact vessel must not be reported as missing any blueprint parts.
             Assert.That(yard.TryRepairDeployed(ship, vesselProto), Is.False,
@@ -213,6 +221,51 @@ public sealed class RealShipyardRepairTest
                 .First(t => tileDefs[t.Tile.TypeId].ID.StartsWith("Floor", StringComparison.Ordinal));
             var floorTile = floor.GridIndices;
             var originalFloor = floor.Tile;
+            var floorCoords = new EntityCoordinates(ship, floorTile.X + 0.5f, floorTile.Y + 0.5f);
+
+            var prefix = Guid.NewGuid().ToString();
+            var passengerName = prefix + "-passenger";
+            var appleName = prefix + "-apple";
+            var crateName = prefix + "-crate";
+            var gpsName = prefix + "-gps";
+            var shipName = prefix + "-ship";
+            var passenger = entMan.SpawnEntity("MobHuman", floorCoords);
+            metadata.SetEntityName(passenger, passengerName);
+            var apple = entMan.SpawnEntity("FoodApple", floorCoords);
+            metadata.SetEntityName(apple, appleName);
+            var crate = entMan.SpawnEntity("CrateGenericSteel", floorCoords);
+            metadata.SetEntityName(crate, crateName);
+            var gps = entMan.SpawnEntity("HandheldGPSBasic", floorCoords);
+            metadata.SetEntityName(gps, gpsName);
+            var gpsComp = entMan.GetComponent<GPSComponent>(gps);
+            gpsComp.GpsEntries.Add(new GpsEntry(default, "test", null, false, Color.White,
+                new MapCoordinates(Vector2.Zero, map.MapId)));
+            gpsComp.TrackedEntity = entMan.GetNetEntity(gps);
+            metadata.SetEntityName(ship, shipName);
+
+            var airAlarm = entMan.EntityQuery<MetaDataComponent>(true)
+                .Select(m => m.Owner)
+                .First(uid => entMan.GetComponent<TransformComponent>(uid).GridUid == ship &&
+                              entMan.TryGetComponent<DeviceListComponent>(uid, out var list) && list.Devices.Count > 0);
+            var airAlarmProto = entMan.GetComponent<MetaDataComponent>(airAlarm).EntityPrototype!.ID;
+            var airAlarmPosition = entMan.GetComponent<TransformComponent>(airAlarm).LocalPosition;
+            var airAlarmDeviceCount = entMan.GetComponent<DeviceListComponent>(airAlarm).Devices.Count;
+
+            var pipe = entMan.EntityQuery<MetaDataComponent>(true)
+                .Select(m => m.Owner)
+                .First(uid => entMan.GetComponent<TransformComponent>(uid).GridUid == ship &&
+                              entMan.GetComponent<TransformComponent>(uid).Anchored &&
+                              entMan.HasComponent<AtmosPipeColorComponent>(uid));
+            var pipeProto = entMan.GetComponent<MetaDataComponent>(pipe).EntityPrototype!.ID;
+            var pipePosition = entMan.GetComponent<TransformComponent>(pipe).LocalPosition;
+            var pipeColor = entMan.GetComponent<AtmosPipeColorComponent>(pipe).Color;
+
+            EntityUid FindOnGrid(EntityUid grid, string prototype, Vector2 localPosition) =>
+                entMan.EntityQuery<MetaDataComponent>(true)
+                    .Select(m => m.Owner)
+                    .FirstOrDefault(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == prototype &&
+                                           entMan.GetComponent<TransformComponent>(uid).GridUid == grid &&
+                                           entMan.GetComponent<TransformComponent>(uid).LocalPosition == localPosition);
 
             void DestroyParts()
             {
@@ -222,7 +275,14 @@ public sealed class RealShipyardRepairTest
                                   entMan.GetComponent<TransformComponent>(uid).GridUid == ship &&
                                   entMan.GetComponent<TransformComponent>(uid).LocalPosition == wallPosition);
                 entMan.DeleteEntity(targetWall);
+                var targetAlarm = FindOnGrid(ship, airAlarmProto, airAlarmPosition);
+                if (targetAlarm != EntityUid.Invalid)
+                    entMan.DeleteEntity(targetAlarm);
+                var targetPipe = FindOnGrid(ship, pipeProto, pipePosition);
+                if (targetPipe != EntityUid.Invalid)
+                    entMan.DeleteEntity(targetPipe);
                 mapSystem.SetTile(ship, shipGrid, floorTile, new Tile(plating.TileId));
+                atmosphere.GetTileMixture(new Entity<TransformComponent?>(apple, null))?.Clear();
             }
 
             void AssertPartsRestored(EntityUid grid)
@@ -238,12 +298,44 @@ public sealed class RealShipyardRepairTest
                                   new Vector2i((int) MathF.Floor(entMan.GetComponent<TransformComponent>(m.Owner).LocalPosition.X),
                                       (int) MathF.Floor(entMan.GetComponent<TransformComponent>(m.Owner).LocalPosition.Y)) == wallTile),
                     Is.True, "destroyed wall must be restored from the blueprint");
+                var probe = entMan.SpawnEntity("FoodApple",
+                    new EntityCoordinates(grid, floorTile.X + 0.5f, floorTile.Y + 0.5f));
+                var air = atmosphere.GetTileMixture(new Entity<TransformComponent?>(probe, null));
+                entMan.DeleteEntity(probe);
+                Assert.That(air?.GetMoles(Gas.Oxygen) ?? 0f, Is.GreaterThan(0f),
+                    "repair must restore breathable atmosphere");
+
+                var restoredAlarm = FindOnGrid(grid, airAlarmProto, airAlarmPosition);
+                Assert.That(restoredAlarm, Is.Not.EqualTo(EntityUid.Invalid), "destroyed air alarm must be restored");
+                Assert.That(entMan.TryGetComponent<DeviceListComponent>(restoredAlarm, out var restoredList), Is.True,
+                    "restored air alarm must keep its device list");
+                Assert.That(restoredList!.Devices, Has.Count.EqualTo(airAlarmDeviceCount),
+                    "restored air alarm must reference the same number of devices");
+                Assert.That(restoredList.Devices.All(device =>
+                        entMan.GetComponent<TransformComponent>(device).GridUid == grid &&
+                        entMan.TryGetComponent<DeviceNetworkComponent>(device, out var network) &&
+                        network.DeviceLists.Contains(restoredAlarm)), Is.True,
+                    "restored air alarm device list must be wired both ways");
+
+                var restoredPipe = FindOnGrid(grid, pipeProto, pipePosition);
+                Assert.That(restoredPipe, Is.Not.EqualTo(EntityUid.Invalid), "destroyed pipe must be restored");
+                Assert.That(entMan.GetComponent<AtmosPipeColorComponent>(restoredPipe).Color, Is.EqualTo(pipeColor),
+                    "restored pipe must keep its blueprint color");
             }
 
             DestroyParts();
             Assert.That(yard.TryRepairDeployed(ship, vesselProto), Is.True,
                 "repairing a deployed shuttle must restore destroyed parts");
             AssertPartsRestored(ship);
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.Deleted(passenger), Is.False, "repair must keep people aboard");
+                Assert.That(entMan.Deleted(apple), Is.False, "repair must keep loose items aboard");
+                Assert.That(entMan.Deleted(crate), Is.False, "repair must keep cargo aboard");
+                Assert.That(entMan.GetComponent<TransformComponent>(passenger).GridUid, Is.EqualTo(ship));
+                Assert.That(entMan.GetComponent<TransformComponent>(apple).GridUid, Is.EqualTo(ship));
+                Assert.That(entMan.GetComponent<TransformComponent>(crate).GridUid, Is.EqualTo(ship));
+            });
             Assert.That(yard.TryRepairDeployed(ship, vesselProto), Is.False,
                 "repair must be a no-op once every destroyed part is restored");
 
@@ -253,6 +345,11 @@ public sealed class RealShipyardRepairTest
             Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
             Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(saved)), Is.GreaterThan(0),
                 "missing hull parts must count towards the stored repair cost");
+            Assert.Multiple(() =>
+            {
+                Assert.That(saved, Does.Not.Contain("bodyA: invalid"), "docking joints must not keep dangling bodies");
+                Assert.That(saved, Does.Not.Contain("bodyB: invalid"), "docking joints must not keep dangling bodies");
+            });
 
             entMan.DeleteEntity(ship);
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
@@ -266,6 +363,20 @@ public sealed class RealShipyardRepairTest
             Order(recall: true);
             var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
             AssertPartsRestored(restored);
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.GetComponent<MetaDataComponent>(restored).EntityName, Is.EqualTo(shipName),
+                    "recall must keep the saved ship name");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == appleName &&
+                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
+                    "stored cargo must survive repair");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == crateName &&
+                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
+                    "stored crate must survive repair");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == gpsName &&
+                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
+                    "a GPS with runtime UI entries must save and survive repair");
+            });
 
             var directory = new Robust.Shared.Utility.ResPath($"/Shipyard/{buyer:N}");
             if (resources.UserData.Exists(directory))

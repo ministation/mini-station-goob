@@ -7,7 +7,11 @@ using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Atmos.Piping.Components;
+using Content.Server.Atmos.Piping.EntitySystems;
 using Content.Server.Database;
+using Content.Server.DeviceNetwork.Systems;
+using Content.Server.GameTicking;
 using Content.Server.Popups;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -19,6 +23,9 @@ using Content.Server._Mini.TypanWar;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Construction.Components;
+using Content.Shared.DeviceLinking;
+using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -78,6 +85,9 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly AccessReaderSystem _access = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly ITileDefinitionManager _tileDefs = default!;
+    [Dependency] private readonly AtmosPipeColorSystem _pipeColors = default!;
+    [Dependency] private readonly DeviceListSystem _deviceLists = default!;
+    [Dependency] private readonly SharedDeviceLinkSystem _deviceLinks = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
@@ -297,7 +307,15 @@ public sealed class ShipyardSystem : EntitySystem
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleUpgradeMessage>(OnUpgradeMessage);
         SubscribeLocalEvent<AfterSerializationEvent>(StripRoundLinks);
         SubscribeLocalEvent<RoundEndedEvent>(_ => SaveShips());
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+    }
+
+    private void OnRunLevelChanged(GameRunLevelChangedEvent ev)
+    {
+        // restartroundnow / golobby / API restart skip RoundEndedEvent but still leave the round.
+        if (ev.Old == GameRunLevel.InRound && ev.New == GameRunLevel.PreRoundLobby)
+            SaveShips();
     }
 
     internal void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -985,6 +1003,8 @@ public sealed class ShipyardSystem : EntitySystem
         var repaired = ClearAllDamage(ship);
         if (RestoreFromBlueprint(ship, vessel.ShuttlePath))
             repaired = true;
+        if (repaired)
+            FillAtmosphere(ship);
         return repaired;
     }
 
@@ -1020,17 +1040,43 @@ public sealed class ShipyardSystem : EntitySystem
         {
             using var reader = new StringReader(saved);
             if (!_mapLoader.TryLoadGrid(tempMap, reader, path.ToString(), out var loaded) || loaded is not { } loadedGrid)
-                return ShipyardShopSystem.TryRepairSnapshot(_resources, path, _sawmill);
+            {
+                _sawmill.Warning($"Could not load stored ship {path} for repair");
+                return false;
+            }
 
             var grid = loadedGrid.Owner;
-            RemComp<StoredShipDamageComponent>(grid);
             ClearAllDamage(grid);
             RestoreFromBlueprint(grid, vessel.ShuttlePath);
+            var remainingParts = CountMissingParts(grid, vessel);
+            if (remainingParts > 0)
+            {
+                _sawmill.Warning($"Repair of stored ship {path} left {remainingParts} missing blueprint parts");
+                var snapshot = EnsureComp<StoredShipDamageComponent>(grid);
+                snapshot.Damage.Clear();
+                snapshot.StructuralDamage = remainingParts * ShipyardShopSystem.StructuralDamagePerPart;
+            }
+            else
+            {
+                RemComp<StoredShipDamageComponent>(grid);
+            }
+
+            FillAtmosphere(grid);
 
             using var writer = new StringWriter();
-            if (!_mapLoader.TrySaveGrid(grid, writer, new SerializationOptions
-                { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
-                return false;
+            _saving = grid;
+            _mapLoader.OnIsSerializable += ExcludeCrew;
+            try
+            {
+                if (!_mapLoader.TrySaveGrid(grid, writer, new SerializationOptions
+                    { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
+                    return false;
+            }
+            finally
+            {
+                _saving = null;
+                _mapLoader.OnIsSerializable -= ExcludeCrew;
+            }
 
             using var yaml = new StringReader(writer.ToString());
             if (DataNodeParser.ParseYamlStream(yaml).FirstOrDefault()?.Root is not MappingDataNode root)
@@ -1087,7 +1133,7 @@ public sealed class ShipyardSystem : EntitySystem
             if (!tileRef.Tile.IsEmpty)
                 info.Tiles[tileRef.GridIndices] = tileRef.Tile;
         }
-        info.AnchoredParts = CollectAnchoredParts(gridUid);
+        info.AnchoredParts = CollectBlueprintParts(gridUid);
         return info;
     }
 
@@ -1105,7 +1151,7 @@ public sealed class ShipyardSystem : EntitySystem
                 missing++;
         }
 
-        var present = CollectAnchoredParts(ship);
+        var present = CollectBlueprintParts(ship);
         foreach (var (key, count) in blueprint.AnchoredParts)
             missing += Math.Max(0, count - present.GetValueOrDefault(key));
         return missing;
@@ -1122,13 +1168,15 @@ public sealed class ShipyardSystem : EntitySystem
         return currentDef.ID is "Space" or "Lattice" or "Plating";
     }
 
-    private Dictionary<(Vector2i Tile, string Prototype), int> CollectAnchoredParts(EntityUid grid)
+    private Dictionary<(Vector2i Tile, string Prototype), int> CollectBlueprintParts(EntityUid grid)
     {
         var parts = new Dictionary<(Vector2i, string), int>();
         var children = Transform(grid).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
-            if (TerminatingOrDeleted(child) || !TryComp<TransformComponent>(child, out var xform) || !xform.Anchored)
+            if (TerminatingOrDeleted(child) || !TryComp<TransformComponent>(child, out var xform))
+                continue;
+            if (!xform.Anchored && !HasComp<AnchorableComponent>(child))
                 continue;
 
             var prototype = MetaData(child).EntityPrototype?.ID;
@@ -1167,11 +1215,34 @@ public sealed class ShipyardSystem : EntitySystem
                 restored = true;
             }
 
-            var present = CollectAnchoredParts(target);
+            var liveByKey = new Dictionary<(Vector2i Tile, string Prototype), Queue<EntityUid>>();
+            var liveChildren = Transform(target).ChildEnumerator;
+            while (liveChildren.MoveNext(out var liveChild))
+            {
+                if (TerminatingOrDeleted(liveChild) ||
+                    !TryComp<TransformComponent>(liveChild, out var liveXform) ||
+                    !liveXform.Anchored && !HasComp<AnchorableComponent>(liveChild))
+                    continue;
+
+                var livePrototype = MetaData(liveChild).EntityPrototype?.ID;
+                if (string.IsNullOrEmpty(livePrototype))
+                    continue;
+
+                var liveKey = (TileIndex(liveXform.LocalPosition), livePrototype);
+                if (!liveByKey.TryGetValue(liveKey, out var liveQueue))
+                    liveByKey[liveKey] = liveQueue = new Queue<EntityUid>();
+                liveQueue.Enqueue(liveChild);
+            }
+
+            var templateToLive = new Dictionary<EntityUid, EntityUid>();
+            var spawnedParts = new HashSet<EntityUid>();
+            var blueprintChildren = new List<(EntityUid Child, TransformComponent Xform)>();
             var children = Transform(blueprintGrid.Owner).ChildEnumerator;
             while (children.MoveNext(out var child))
             {
-                if (TerminatingOrDeleted(child) || !TryComp<TransformComponent>(child, out var xform) || !xform.Anchored)
+                if (TerminatingOrDeleted(child) || !TryComp<TransformComponent>(child, out var xform))
+                    continue;
+                if (!xform.Anchored && !HasComp<AnchorableComponent>(child))
                     continue;
 
                 var prototype = MetaData(child).EntityPrototype?.ID;
@@ -1179,20 +1250,25 @@ public sealed class ShipyardSystem : EntitySystem
                     continue;
 
                 var key = (TileIndex(xform.LocalPosition), prototype);
-                if (present.GetValueOrDefault(key) > 0)
+                blueprintChildren.Add((child, xform));
+                if (liveByKey.TryGetValue(key, out var liveQueue) && liveQueue.TryDequeue(out var liveChild))
                 {
-                    present[key]--;
+                    templateToLive[child] = liveChild;
                     continue;
                 }
 
                 var spawned = Spawn(prototype, new EntityCoordinates(target, xform.LocalPosition));
                 var spawnedXform = Transform(spawned);
                 _transform.SetLocalRotation(spawned, xform.LocalRotation, spawnedXform);
-                if (!spawnedXform.Anchored)
+                if (xform.Anchored && !spawnedXform.Anchored)
                     _transform.AnchorEntity(spawned, spawnedXform);
+                templateToLive[child] = spawned;
+                spawnedParts.Add(spawned);
                 restored = true;
             }
 
+            if (spawnedParts.Count > 0)
+                RestoreBlueprintOverrides(blueprintChildren, templateToLive, spawnedParts);
             return restored;
         }
         catch (Exception e)
@@ -1204,6 +1280,61 @@ public sealed class ShipyardSystem : EntitySystem
         {
             if (_map.MapExists(tempMap))
                 _map.DeleteMap(tempMap);
+        }
+    }
+
+    private void RestoreBlueprintOverrides(
+        List<(EntityUid Child, TransformComponent Xform)> blueprintChildren,
+        Dictionary<EntityUid, EntityUid> templateToLive,
+        HashSet<EntityUid> spawnedParts)
+    {
+        foreach (var (templateChild, xform) in blueprintChildren)
+        {
+            if (!templateToLive.TryGetValue(templateChild, out var liveChild) || TerminatingOrDeleted(liveChild))
+                continue;
+
+            if (spawnedParts.Contains(liveChild) &&
+                TryComp<AtmosPipeColorComponent>(templateChild, out var templateColor))
+            {
+                var liveColor = EnsureComp<AtmosPipeColorComponent>(liveChild);
+                _pipeColors.SetColor(liveChild, liveColor, templateColor.Color);
+            }
+
+            if (TryComp<DeviceListComponent>(templateChild, out var templateList))
+            {
+                var liveList = EnsureComp<DeviceListComponent>(liveChild);
+                // Map-loaded device lists do not always restore the reverse links on devices.
+                foreach (var existingDevice in liveList.Devices)
+                {
+                    if (!TerminatingOrDeleted(existingDevice) &&
+                        TryComp<DeviceNetworkComponent>(existingDevice, out var existingNetwork))
+                        existingNetwork.DeviceLists.Add(liveChild);
+                }
+
+                var mappedDevices = new List<EntityUid>();
+                foreach (var templateDevice in templateList.Devices)
+                {
+                    if (templateToLive.TryGetValue(templateDevice, out var mapped) && Exists(mapped))
+                        mappedDevices.Add(mapped);
+                }
+
+                if (mappedDevices.Count > 0)
+                    _deviceLists.UpdateDeviceList(liveChild, mappedDevices, merge: true, deviceList: liveList);
+            }
+
+            if (!TryComp<DeviceLinkSourceComponent>(templateChild, out var templateSource) ||
+                !TryComp<DeviceLinkSourceComponent>(liveChild, out var liveSource))
+                continue;
+
+            foreach (var (templateSink, ports) in templateSource.LinkedPorts)
+            {
+                if (!templateToLive.TryGetValue(templateSink, out var liveSink) || TerminatingOrDeleted(liveSink))
+                    continue;
+
+                var mappedPorts = ports.Select(p => (p.Source.Id, p.Sink.Id)).ToList();
+                if (mappedPorts.Count > 0)
+                    _deviceLinks.SaveLinks(null, liveChild, liveSink, mappedPorts, liveSource);
+            }
         }
     }
 
@@ -1431,7 +1562,8 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var ship = loaded.Owner;
-            _metaData.SetEntityName(ship, LocalizedVesselName(vessel));
+            if (!recall)
+                _metaData.SetEntityName(ship, LocalizedVesselName(vessel));
             _shuttleIndex += loaded.Comp.LocalAABB.Width + SpawnBuffer;
             if (!recall)
             {
@@ -1578,6 +1710,14 @@ public sealed class ShipyardSystem : EntitySystem
         if (_saving is not { } grid || !ev.Entities.Contains(grid))
             return;
 
+        var validUids = new HashSet<string>();
+        foreach (MappingDataNode uidGroup in ev.Node.Get<SequenceDataNode>("entities"))
+        foreach (MappingDataNode uidEntity in uidGroup.Get<SequenceDataNode>("entities"))
+        {
+            if (uidEntity.TryGet<ValueDataNode>("uid", out var uidNode))
+                validUids.Add(uidNode.Value);
+        }
+
         foreach (MappingDataNode group in ev.Node.Get<SequenceDataNode>("entities"))
         foreach (MappingDataNode entity in group.Get<SequenceDataNode>("entities"))
         {
@@ -1613,6 +1753,27 @@ public sealed class ShipyardSystem : EntitySystem
                     case "Docking":
                         component.Remove("dockedWith");
                         component.Remove("dockJointId");
+                        break;
+                    case "Joint":
+                        if (!component.TryGet<MappingDataNode>("joints", out var joints))
+                            break;
+                        foreach (var key in joints.Keys.ToList())
+                        {
+                            if (joints[key] is not MappingDataNode joint)
+                                continue;
+                            var validA = joint.TryGet<ValueDataNode>("bodyA", out var bodyA) &&
+                                         validUids.Contains(bodyA.Value);
+                            var validB = joint.TryGet<ValueDataNode>("bodyB", out var bodyB) &&
+                                         validUids.Contains(bodyB.Value);
+                            if (!validA || !validB)
+                                joints.Remove(key);
+                        }
+                        if (joints.Count == 0)
+                            components.RemoveAt(i);
+                        break;
+                    case "SuitSensor":
+                        component.Remove("station");
+                        component.Remove("user");
                         break;
                 }
             }
