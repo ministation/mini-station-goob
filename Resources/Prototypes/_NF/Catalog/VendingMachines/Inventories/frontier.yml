@@ -423,7 +423,7 @@
   startingInventory:
     AmeJar: 4294967295
     JugWeldingFuel: 4294967295
-    MaterialFuelTank: 4294967295
+    WeldingFuelTankFull: 4294967295
 
 - type: vendingMachineInventory
   id: CiviMedVendInventory
