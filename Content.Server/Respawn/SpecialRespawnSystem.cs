@@ -11,6 +11,7 @@ using Content.Shared.Respawn;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -35,6 +36,7 @@ public sealed class SpecialRespawnSystem : SharedSpecialRespawnSystem
         SubscribeLocalEvent<SpecialRespawnSetupEvent>(OnSpecialRespawnSetup);
         SubscribeLocalEvent<SpecialRespawnComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<SpecialRespawnComponent, EntityTerminatingEvent>(OnTermination);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
     }
 
     private void OnRunLevelChanged(GameRunLevelChangedEvent ev)
@@ -126,6 +128,51 @@ public sealed class SpecialRespawnSystem : SharedSpecialRespawnSystem
 
             Respawn(uid, component.Prototype, pos);
         }
+    }
+
+    // Goob - don't serialize station references the save skips. A grid save truncates the map entity,
+    // so SpecialRespawn on a saved ship (NukeDisk) must not keep that reference.
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = AllEntityQuery<SpecialRespawnComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (!IsSaved(uid, ev.Entities))
+                continue;
+
+            var (map, grid) = comp.StationMap;
+            if (map is { } mapUid && !IsSaved(mapUid, ev.Entities))
+                map = null;
+            if (grid is { } gridUid && !IsSaved(gridUid, ev.Entities))
+                grid = null;
+
+            comp.StationMap = (map, grid);
+        }
+    }
+
+    /// <summary>
+    /// Whether the entity will be written by the current save: it is savable and is one of the save
+    /// roots or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     /// <summary>
