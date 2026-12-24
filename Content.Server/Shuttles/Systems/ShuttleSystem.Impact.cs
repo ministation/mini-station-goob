@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Server.Shuttles.Components;
+using Content.Server._Mini.TypanWar;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Audio;
 using Content.Shared.CCVar;
@@ -29,6 +30,8 @@ namespace Content.Server.Shuttles.Systems;
 // shuttle impact damage ported from Goobstation (AGPLv3) with agreement of all coders involved
 public sealed partial class ShuttleSystem
 {
+    [Dependency] private readonly SectorDeflectorPowerSystem _deflectorPower = default!;
+
     private bool _enabled;
     private float _minimumImpactInertia;
     private float _minimumImpactVelocity;
@@ -206,6 +209,10 @@ public sealed partial class ShuttleSystem
     {
         // for readability to not have .Comp1 .Comp2 for everything
         var (_, grid, xform, body) = ent;
+
+        // A shuttle deflector dissipates the collision before it can tear the hull or hurt the crew.
+        if (_deflectorPower.TryAbsorbImpact(ent.Owner, energy))
+            return;
 
         // radius in which to actually do things so we don't hurt person 4 tiles away on slow bump
         var radius = Math.Min(_impactRadius, MathF.Sqrt(energy / _tileBreakEnergyMultiplier / _platingMass));

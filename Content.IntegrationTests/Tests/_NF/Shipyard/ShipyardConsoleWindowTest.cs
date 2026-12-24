@@ -6,6 +6,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Content.Client._NF.Shipyard.UI;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Prototypes;
@@ -13,6 +14,7 @@ using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._NF.Shipyard;
@@ -82,9 +84,124 @@ public sealed class ShipyardConsoleWindowTest
         await pair.CleanReturnAsync();
     }
 
+    [TestCase(830, 590)]
+    [TestCase(640, 400)]
+    public async Task LongDescriptionWrapsInsideItsColumn(int width, int height)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+
+        await pair.Client.WaitAssertion(() =>
+        {
+            using var window = new ShipyardConsoleMenu();
+            var state = new ShipyardConsoleInterfaceState(100000, true,
+                new List<ProtoId<VesselPrototype>> { "Charon", "Aegis" });
+            window.UpdateState(state);
+
+            var size = new Vector2(width, height);
+            window.SetSize = size;
+            window.Measure(size);
+            window.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+
+            var charonName = Loc.GetString("shipyard-vessel-charon-name");
+            var row = FindControls<VesselRow>(window)
+                .FirstOrDefault(r => FindControlByText<Control>(r, charonName) is not null);
+            Assert.That(row, Is.Not.Null, "в каталоге нет строки шаттла Charon");
+
+            var desc = FindControls<RichTextLabel>(row!)
+                .OrderByDescending(label => label.Text?.Length ?? 0)
+                .First();
+            var purchase = FindControls<Button>(row!)
+                .FirstOrDefault(button => button.Text == Loc.GetString("shipyard-console-purchase"));
+            Assert.That(purchase, Is.Not.Null, "в строке шаттла пропала кнопка покупки");
+            Assert.That(purchase!.Parent, Is.Not.Null, "у кнопки покупки пропала колонка цены");
+
+            Assert.That(desc.Width, Is.GreaterThan(0f), "у описания нет ширины колонки");
+            Assert.That(desc.GlobalRect.Right, Is.LessThanOrEqualTo(purchase.Parent!.GlobalRect.Left + 0.5f),
+                "описание залезает на колонку с ценой и кнопкой");
+            Assert.That(desc.DesiredSize.X, Is.LessThanOrEqualTo(desc.Width + 0.5f),
+                "длинное описание не переносится по ширине своей колонки");
+            Assert.That(desc.DesiredSize.Y, Is.GreaterThan(32f),
+                "длинное описание не разбилось на несколько строк");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DeployedVesselRowHasReturnToDockAndUpgradeIcons()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+
+        await pair.Client.WaitAssertion(() =>
+        {
+            using var window = new ShipyardConsoleMenu();
+            var state = new ShipyardConsoleInterfaceState(100000, true,
+                new List<ProtoId<VesselPrototype>> { "Aegis" });
+            state.Owned.Add(new ShipyardOwnedVessel("Aegis", 0, true, 0, 0, 1, 50000, 1, 2, 10000, 42000));
+            window.UpdateState(state);
+
+            var tabs = FindControl<TabContainer>(window);
+            Assert.That(tabs, Is.Not.Null, "в окне верфи пропали вкладки");
+            tabs!.CurrentTab = 1;
+            var size = new Vector2(830, 590);
+            window.SetSize = size;
+            window.Measure(size);
+            window.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+
+            var rows = FindControls<OwnedVesselRow>(window).ToList();
+            Assert.That(rows, Has.Count.EqualTo(1), "во вкладке «Док» нет строки купленного шаттла");
+
+            var buttons = FindControls<Button>(rows[0]).Select(button => button.Text).ToList();
+            Assert.That(buttons, Does.Contain(Loc.GetString("shipyard-console-return-to-dock")),
+                "для deployed шаттла нет кнопки возврата в док");
+            Assert.That(buttons, Does.Not.Contain(Loc.GetString("shipyard-console-recall")),
+                "у deployed шаттла не должно быть кнопки вызова из ангара");
+
+            var thrusterLayers = FindControls<AnimatedTextureRect>(rows[0]).ToList();
+            Assert.That(thrusterLayers, Has.Count.EqualTo(3),
+                "иконка двигателя должна состоять из корпуса, свечения уровня и сопла");
+            Assert.That(thrusterLayers.All(layer => layer.DisplayRect.Texture != null), Is.True,
+                "иконка двигателя не загрузила текстуры");
+            Assert.That(thrusterLayers.All(layer => layer.Width > 0 && layer.Height > 0), Is.True,
+                "иконка двигателя не получила размер при раскладке");
+            var thrusterRects = thrusterLayers.Select(layer => layer.DisplayRect).ToHashSet();
+            var shieldRects = FindControls<TextureRect>(rows[0])
+                .Where(rect => !thrusterRects.Contains(rect) && rect.Texture?.Size == new Vector2i(32, 32))
+                .ToList();
+            Assert.That(shieldRects, Is.Not.Empty, "не загрузилась иконка поля дефлекторного щита");
+            Assert.That(shieldRects.Any(rect => rect.Width > 0 && rect.Height > 0), Is.True,
+                "иконка поля дефлекторного щита не получила размер при раскладке");
+
+            var texts = new List<string>();
+            CollectTexts(rows[0], texts);
+            Assert.That(texts, Does.Contain(Loc.GetString("shipyard-upgrade-engines")),
+                "у улучшения двигателей пропала подпись");
+            Assert.That(texts.Any(text => text.Contains("m/s") || text.Contains("→")), Is.False,
+                "в строке улучшения двигателей остались числовые подписи уровня и скорости");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     private static bool FindVisibleRowWithText(IEnumerable<VesselRow> rows, string text)
     {
         return rows.Any(row => row.Visible && FindControlByText<Control>(row, text) != null);
+    }
+
+    private static void CollectTexts(Control root, List<string> texts)
+    {
+        switch (root)
+        {
+            case Label label when label.Text != null:
+                texts.Add(label.Text);
+                break;
+            case RichTextLabel rich when rich.Text != null:
+                texts.Add(rich.Text);
+                break;
+        }
+
+        foreach (var child in root.Children)
+            CollectTexts(child, texts);
     }
 
     private static T? FindControl<T>(Control root) where T : Control

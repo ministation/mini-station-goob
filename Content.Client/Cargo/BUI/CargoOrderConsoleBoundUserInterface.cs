@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
 
 using Content.Client.Cargo.UI;
+using Content.Client._Mini.Payroll.UI;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
+using Content.Shared._Mini.Payroll;
 using Content.Shared.IdentityManagement;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
@@ -15,10 +17,15 @@ using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.Cargo.BUI
 {
-    public sealed class CargoOrderConsoleBoundUserInterface : BoundUserInterface
+    public sealed class CargoOrderConsoleBoundUserInterface : BoundUserInterface, IPayrollView
     {
         [Dependency] private readonly IPrototypeManager _protoManager = default!; // CorvaxGoob-CargoFeatures
         private readonly SharedCargoSystem _cargoSystem;
+        private readonly PayrollUiSystem _payrollUi;
+
+        private bool _personalAccount;
+        private bool _payrollAttached;
+        private int _personalBalance;
 
         [ViewVariables]
         private CargoConsoleMenu? _menu;
@@ -50,6 +57,26 @@ namespace Content.Client.Cargo.BUI
         public CargoOrderConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
         {
             _cargoSystem = EntMan.System<SharedCargoSystem>();
+            _payrollUi = EntMan.System<PayrollUiSystem>();
+        }
+
+        public PayrollAction View => PayrollAction.Shop;
+
+        public NetEntity Pda => EntMan.GetNetEntity(Owner);
+
+        public void ApplyState(PayrollStateEvent state)
+        {
+            if (state.Credits < 0)
+                return;
+
+            _personalBalance = state.Credits;
+            BankBalance = state.Credits;
+            _menu?.SetPersonalBalance(state.Credits);
+        }
+
+        public void Clear()
+        {
+            _personalBalance = 0;
         }
 
         protected override void Open()
@@ -170,9 +197,24 @@ namespace Content.Client.Cargo.BUI
 
             OrderCapacity = cState.Capacity;
             OrderCount = cState.Count;
-            BankBalance = _cargoSystem.GetBalanceFromAccount(station, orderConsole.Account);
-
-            AccountName = cState.Name;
+            _personalAccount = cState.PersonalAccount;
+            if (_personalAccount)
+            {
+                BankBalance = _personalBalance;
+                AccountName = Loc.GetString("cargo-console-menu-personal-account-name");
+                _menu?.SetPersonalAccount(true);
+                if (!_payrollAttached)
+                {
+                    _payrollUi.Attach(this);
+                    _payrollAttached = true;
+                }
+                _payrollUi.RequestRefresh(Pda, View);
+            }
+            else
+            {
+                BankBalance = _cargoSystem.GetBalanceFromAccount(station, orderConsole.Account);
+                AccountName = cState.Name;
+            }
 
             if (_menu == null)
                 return;
@@ -189,6 +231,12 @@ namespace Content.Client.Cargo.BUI
 
             if (!disposing)
                 return;
+
+            if (_payrollAttached)
+            {
+                _payrollUi.Detach(this);
+                _payrollAttached = false;
+            }
 
             _menu?.Dispose();
             _orderMenu?.Dispose();

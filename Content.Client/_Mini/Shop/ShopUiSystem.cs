@@ -17,12 +17,22 @@ public sealed class ShopUiSystem : EntitySystem
     [Dependency] private readonly ShipyardShopUiSystem _shipyard = default!;
 
     private ShopWindow? _window;
+    private bool _windowIncludesShipyard;
 
-    public void OpenWindow()
+    public void OpenWindow(bool includeShipyard = true)
     {
+        if (_window != null && !_window.Disposed && _windowIncludesShipyard != includeShipyard)
+        {
+            var old = _window;
+            _window = null;
+            old.Close();
+            old.Dispose();
+        }
+
         if (_window == null || _window.Disposed)
         {
-            _window = new ShopWindow(_ghost, _pets, _shipyard, _payroll);
+            _window = new ShopWindow(_ghost, _pets, _shipyard, _payroll, includeShipyard);
+            _windowIncludesShipyard = includeShipyard;
             _window.OnClose += () => _window = null;
         }
 

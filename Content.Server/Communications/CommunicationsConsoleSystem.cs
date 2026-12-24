@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Administration.Logs;
+using Content.Server.Cargo.Components;
 using Content.Goobstation.Shared.AlertLevel;
 using Content.Server.AlertLevel;
 using Content.Server.Chat.Systems;
@@ -9,6 +10,7 @@ using Content.Server.Popups;
 using Content.Server.RoundEnd;
 using Content.Server.Screens.Components;
 using Content.Server.Shuttles.Systems;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
@@ -153,12 +155,12 @@ namespace Content.Server.Communications
         {
             var stationUid = _stationSystem.GetOwningStation(uid);
             List<string>? levels = null;
-            string currentLevel = default!;
+            string currentLevel = string.Empty;
             float currentDelay = 0;
 
             List<string>? ertList = null;
 
-            if (stationUid != null)
+            if (stationUid != null && IsStationConsole(uid))
             {
                 if (TryComp(stationUid.Value, out AlertLevelComponent? alertComp) &&
                     alertComp.AlertLevels != null)
@@ -202,6 +204,21 @@ namespace Content.Server.Communications
                 return _accessReaderSystem.IsAllowed(user, console, accessReaderComponent);
             }
             return true;
+        }
+
+        /// <summary>
+        /// Station alert levels belong to stations. Outpost and trade grids are attached to the
+        /// owning station, but their consoles must not change the station's security code.
+        /// </summary>
+        private bool IsStationConsole(EntityUid uid)
+        {
+            if (Transform(uid).GridUid is not { } grid)
+                return false;
+
+            return !HasComp<TradeStationComponent>(grid)
+                   && !HasComp<AdventurerOutpostComponent>(grid)
+                   && !HasComp<LateJoinOutpostComponent>(grid)
+                   && !HasComp<SecurityOutpostComponent>(grid);
         }
 
         private bool CanCallOrRecall(CommunicationsConsoleComponent comp)
@@ -259,6 +276,12 @@ namespace Content.Server.Communications
             var stationUid = _stationSystem.GetOwningStation(uid);
             if (stationUid != null)
             {
+                if (!IsStationConsole(uid))
+                {
+                    _popupSystem.PopupEntity(Loc.GetString("comms-console-permission-denied"), uid, message.Actor);
+                    return;
+                }
+
                 // Goobstation - allow systems (e.g. amber alert gating) to veto the selection.
                 var attempt = new AlertLevelSelectAttemptEvent(stationUid.Value, uid, mob, message.Level);
                 RaiseLocalEvent(ref attempt);
@@ -398,6 +421,7 @@ namespace Content.Server.Communications
             {
                 var amberStation = _stationSystem.GetOwningStation(uid);
                 if (amberStation != null
+                    && IsStationConsole(uid)
                     && TryComp<AmberAlertComponent>(amberStation, out var amber)
                     && !amber.Unlocked)
                 {
@@ -411,7 +435,7 @@ namespace Content.Server.Communications
                 return;
 
             var stationUid = _stationSystem.GetOwningStation(uid);
-            if (stationUid != null)
+            if (stationUid != null && IsStationConsole(uid))
                 _alertLevelSystem.SetLevel(stationUid.Value, comp.AlertLevelOnEmag, true, true);
 
             args.Handled = true;

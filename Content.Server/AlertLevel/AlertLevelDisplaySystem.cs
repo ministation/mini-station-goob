@@ -20,9 +20,12 @@ public sealed class AlertLevelDisplaySystem : EntitySystem
 
     private void OnAlertChanged(AlertLevelChangedEvent args)
     {
-        var query = EntityQueryEnumerator<AlertLevelDisplayComponent, AppearanceComponent>();
-        while (query.MoveNext(out var uid, out _, out var appearance))
+        var query = EntityQueryEnumerator<AlertLevelDisplayComponent, AppearanceComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var appearance, out var xform))
         {
+            if (_stationSystem.GetOwningStation(uid, xform) != args.Station)
+                continue;
+
             _appearance.SetData(uid, AlertLevelDisplay.CurrentLevel, args.AlertLevel, appearance);
         }
     }

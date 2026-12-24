@@ -1,6 +1,6 @@
-shop-tab-shipyard = Верфь шаттлов
+shop-tab-shipyard = Шаттлы
 
-shipyard-shop-title = Верфь шаттлов
+shipyard-shop-title = Шаттлы
 shipyard-shop-subtitle = Ремонт восстанавливает прочность повреждённых шаттлов, сохранённых в вашем ангаре. Стоимость зависит от полученных повреждений.
 shipyard-shop-balance = Личный счёт: { $amount } кр.
 shipyard-shop-refresh = Обновить
@@ -26,9 +26,7 @@ shipyard-upgrade-hint = Щит охватывает корпус шаттла. �
 shipyard-upgrade-vessel = Слот { $slot } · { $name }
 shipyard-upgrade-basic = Дефлекторный щит
 shipyard-upgrade-advanced = Продвинутый дефлекторный щит
-shipyard-upgrade-engine = Двигатели { $tier } → { $next } · { $from } → { $to } м/с
-    { $count } шт. × { $unit } кр.
-shipyard-upgrade-speed = Двигатели { $tier } · { $speed } м/с
+shipyard-upgrade-engines = Двигатели
 shipyard-upgrade-installed = Установлен
 shipyard-upgrade-no-engines = Нет двигателей
 shipyard-upgrade-max = Максимальный уровень

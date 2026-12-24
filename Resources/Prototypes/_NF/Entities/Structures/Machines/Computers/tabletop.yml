@@ -107,6 +107,9 @@
   parent: [ BaseStructureComputerTabletop, ComputerCargoOrders ]
   id: ComputerTabletopCargoOrders
   components:
+  # Outpost orders are paid from the buyer's personal account, so adventurers may approve them too.
+  - type: AccessReader
+    access: [["Cargo"], ["Shipyard"]]
   - type: Sprite
     drawdepth: SmallObjects
     layers:

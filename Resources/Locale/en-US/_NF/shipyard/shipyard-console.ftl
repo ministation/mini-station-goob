@@ -1,5 +1,5 @@
 ## Shipyard console UI
-shipyard-console-menu-title = Shuttle shipyard
+shipyard-console-menu-title = Shuttles
 shipyard-console-tab-yard = Shipyard
 shipyard-console-tab-dock = Dock
 shipyard-console-balance-label = Personal balance:{" "}
@@ -35,6 +35,7 @@ shipyard-console-owned = Owned
 shipyard-console-owned-label = Already in the hangar
 shipyard-console-already-owned = This shuttle is already in your hangar.
 shipyard-console-recall = Recall
+shipyard-console-return-to-dock = Return to dock
 shipyard-console-no-dock = No suitable dock
 shipyard-console-no-dock-hint = Expedition shuttles can only be recalled from the expedition lodge.
 shipyard-console-deployed = Deployed
@@ -54,8 +55,6 @@ shipyard-console-sell = Sell for { $price }
 shipyard-console-repair = Repair for { $price }
 shipyard-console-install = Install for { $price }
 shipyard-console-upgrade-buy = Upgrade for { $price }
-shipyard-console-engines = Engines { $tier } · { $speed } m/s
-shipyard-console-engines-upgrade = Engines { $tier } → { $next } · { $speed } → { $nextSpeed } m/s
 shipyard-console-sold-credits = Sold { $vessel } for { $amount } cr.
 shipyard-console-sold-tc = Sold { $vessel } for { $amount } TC.
 shipyard-console-sell-failed = Could not sell the shuttle.

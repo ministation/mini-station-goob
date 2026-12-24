@@ -82,6 +82,8 @@
           addComponents:
             - type: ProtectedGrid
             - type: AdventurerOutpost
+            - type: AlertLevel
+              alertLevelPrototype: stationAlerts
             - type: SectorDeflector
               outpost: true
             - type: LateJoinOutpost

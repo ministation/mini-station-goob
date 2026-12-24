@@ -19,49 +19,440 @@ public sealed partial class VendingMachineSystem
     [Dependency] private readonly SharedStationSystem _station = default!;
     [Dependency] private readonly IComponentFactory _componentFactory = default!;
 
-    public const int DefaultVendPrice = 60;
+    public const int DefaultVendPrice = 150;
 
-    // Retail prices are derived from cargo restock crates: crate cost / items in the pack,
-    // roughly doubled. Rounded to 5 credits so the sticker price stays readable.
-    // Only consumer goods are priced here; department gear and work supplies are free in ExemptVendingPacks.
+    private const int ClothingFallbackPrice = 120;
+    private const int ConsumableFallbackPrice = 100;
+
+    // Per-item prices. Weapons, ammunition, tools and other goods whose value differs from the
+    // rest of the pack are listed explicitly so one machine can have a range of prices.
+    // Weapons are deliberately very expensive: a single gun costs more than a shift's salary.
+    private static readonly Dictionary<string, int> ItemPrices = new()
+    {
+        // Lethal firearms
+        ["WeaponPistolMk58"] = 6000,
+        ["WeaponPistolViper"] = 8000,
+        ["WeaponPistolCobra"] = 12000,
+        ["WeaponRevolverDeckard"] = 10000,
+        ["WeaponRevolverInspector"] = 15000,
+        ["WeaponLaserGun"] = 25000,
+        ["WeaponLaserCarbine"] = 40000,
+        ["WeaponShotgunDoubleBarreled"] = 20000,
+        ["WeaponShotgunKammerer"] = 30000,
+        ["WeaponShotgunEnforcer"] = 45000,
+        ["WeaponRifleLecter"] = 35000,
+        ["WeaponRifleEstoc"] = 50000,
+        ["WeaponRifleDragunov"] = 65000,
+
+        // Lethal ammunition and magazines
+        ["MagazineBoxPistol"] = 3500,
+        ["MagazineBoxRifle"] = 4500,
+        ["MagazineBoxMagnum"] = 3000,
+        ["MagazineBoxCaselessRifle"] = 3500,
+        ["MagazineBoxLightRifleBig"] = 4000,
+        ["BoxLethalshot"] = 4500,
+        ["MagazinePistol"] = 1200,
+        ["MagazinePistolEmpty"] = 300,
+        ["MagazineRifle"] = 1800,
+        ["MagazineRifleEmpty"] = 400,
+        ["MagazineShotgun"] = 1800,
+        ["MagazineShotgunBeanbag"] = 1500,
+        ["SpeedLoaderPistol"] = 800,
+        ["SpeedLoaderMagnum"] = 1000,
+
+        // Practice and less-lethal ammunition
+        ["MagazineBoxPistolPractice"] = 600,
+        ["MagazineBoxRiflePractice"] = 700,
+        ["MagazineBoxMagnumPractice"] = 500,
+        ["MagazineBoxCaselessRiflePractice"] = 600,
+        ["MagazineBoxLightRiflePractice"] = 700,
+        ["BoxShotgunPractice"] = 700,
+        ["MagazinePistolPractice"] = 250,
+        ["MagazineRiflePractice"] = 300,
+        ["SpeedLoaderPistolPractice"] = 150,
+        ["SpeedLoaderMagnumPractice"] = 200,
+        ["SpeedLoaderPistolRubber"] = 500,
+        ["SpeedLoaderMagnumRubber"] = 600,
+        ["BoxCartridgeCap"] = 100,
+        ["BoxDarts"] = 150,
+        ["BoxDonkSoftBox"] = 150,
+        ["TargetDarts"] = 100,
+
+        // Less-lethal weapons, security tools and bounty hunter gear
+        ["Flash"] = 500,
+        ["FlashlightSeclite"] = 400,
+        ["Stunbaton"] = 1500,
+        ["WeaponDisabler"] = 2500,
+        ["WeaponDisablerSEC"] = 3000,
+        ["WeaponDisablerPractice"] = 400,
+        ["WeaponDisablerSMG"] = 4500,
+        ["WeaponRifleFoam"] = 800,
+        ["WeaponLaserCarbinePractice"] = 600,
+        ["WeaponShotgunDoubleBarreledRubber"] = 4000,
+        ["FoamCrossbow"] = 600,
+        ["RevolverCapGun"] = 300,
+        ["RiotShield"] = 1200,
+        ["RiotBulletShield"] = 1500,
+        ["RiotLaserShield"] = 1800,
+        ["ThrowingKnife"] = 500,
+        ["CombatKnife"] = 1000,
+        ["PolymerBaton"] = 1200,
+        ["SpearTelescopic"] = 1500,
+        ["BolaEnergy"] = 800,
+        ["PepperSpray"] = 500,
+        ["SurvivalKnife"] = 700,
+        ["ClothingHandsKnuckleDusters"] = 800,
+        ["SecurityWhistle"] = 200,
+        ["Handcuffs"] = 400,
+        ["Zipties"] = 200,
+        ["PanicButton"] = 500,
+        ["SecHypo"] = 1500,
+        ["RadioHandheldSecurity"] = 500,
+        ["GrenadeFlashBang"] = 500,
+        ["TearGasGrenade"] = 600,
+        ["ClusterBangFull"] = 800,
+        ["GrenadeStinger"] = 600,
+        ["WeaponMeleeNeedle"] = 500,
+        ["WeaponFlareGunSecurity"] = 800,
+        ["SarinGasGrenade"] = 1000,
+        ["CartridgeEpinephrine"] = 400,
+        ["CartridgeSaline"] = 300,
+        ["CartridgeBicaridine"] = 400,
+        ["CartridgeDermaline"] = 400,
+        ["BoxFolderClipboard"] = 150,
+        ["BoxForensicPad"] = 300,
+        ["ClothingBeltMilitaryWebbing"] = 600,
+        ["ClothingEyesGlassesMercenary"] = 500,
+        ["ClothingEyesGlassesNoir"] = 400,
+        ["ClothingEyesGlassesSunglasses"] = 300,
+        ["ClothingHeadHatDetGadget"] = 800,
+        ["ClothingShoesBootsCombat"] = 400,
+        ["ClothingShoesBootsJack"] = 350,
+        ["ClothingUniformJumpsuitMercenary"] = 300,
+        ["ForensicScanner"] = 1500,
+        ["LogProbeCartridge"] = 1200,
+        ["PinpointerUniversal"] = 1500,
+
+        // EVA, salvage and exploration equipment
+        ["ClothingHeadHelmetEVA"] = 1200,
+        ["ClothingMaskGas"] = 250,
+        ["ClothingOuterCoatBomber"] = 700,
+        ["ClothingOuterHardsuitSpatio"] = 6000,
+        ["ClothingShoesBootsMag"] = 2500,
+        ["EncryptionKeyCargo"] = 800,
+        ["EncryptionKeyCommon"] = 800,
+        ["EncryptionKeyEngineering"] = 800,
+        ["EncryptionKeyMedical"] = 800,
+        ["EncryptionKeyScience"] = 800,
+        ["HandHeldMassScanner"] = 1000,
+        ["JetpackMiniFilled"] = 3500,
+        ["RadioHandheld"] = 400,
+        ["Crowbar"] = 500,
+        ["Pickaxe"] = 800,
+        ["OreBag"] = 400,
+        ["Flare"] = 80,
+        ["FlashlightLantern"] = 300,
+        ["HandheldGPSBasic"] = 500,
+        ["WeaponGrapplingGun"] = 2500,
+        ["WeaponProtoKineticAccelerator"] = 5000,
+        ["SeismicCharge"] = 600,
+        ["FultonBeacon"] = 400,
+        ["Fulton"] = 150,
+        ["PlushieCarp"] = 300,
+
+        // Fuel and life support
+        ["AmeJar"] = 2500,
+        ["JugWeldingFuel"] = 800,
+        ["WeldingFuelTankFull"] = 2000,
+        ["DoubleEmergencyNitrogenTankFilled"] = 1500,
+        ["DoubleEmergencyOxygenTankFilled"] = 1500,
+        ["NitrogenTankFilled"] = 1000,
+        ["OxygenTankFilled"] = 1000,
+
+        // Medical supplies
+        ["Bloodpack"] = 400,
+        ["BodyBagFolded"] = 200,
+        ["BoxFolderWhite"] = 100,
+        ["Brutepack"] = 150,
+        ["ClothingEyesEyepatchHudMedical"] = 1200,
+        ["ClothingEyesHudMedical"] = 900,
+        ["EmergencyMedipen"] = 350,
+        ["Gauze"] = 100,
+        ["HandheldHealthAnalyzer"] = 800,
+        ["Ointment"] = 100,
+        ["WehMedipen"] = 500,
+        ["BikeHornImplanter"] = 1200,
+        ["LightImplanter"] = 1000,
+        ["SadTromboneImplanter"] = 1200,
+        ["TrackingImplanter"] = 3000,
+        ["MedTekCartridge"] = 2500,
+
+        // Flatpack machines
+        ["AmePartFlatpack"] = 6000,
+        ["CrewMonitoringComputerFlatpack"] = 2500,
+        ["CrewMonitoringServerFlatpack"] = 4000,
+        ["FaxMachineFlatpack"] = 1500,
+        ["GyroscopeFlatpack"] = 5000,
+        ["HydroponicsTrayFlatpack"] = 2500,
+        ["MaterialSiloFlatpack"] = 6000,
+        ["MedicalBiofabricatorFlatpack"] = 8000,
+        ["MedicalScannerFlatpack"] = 7000,
+        ["NFHolopadShipFlatpack"] = 6000,
+        ["PrinterDocFlatpack"] = 1500,
+        ["ResearchComputerFlatpack"] = 3000,
+        ["ShredderFlatpack"] = 1500,
+        ["SlotMachineFlatpack"] = 3000,
+        ["SolarAssemblyFlatpack"] = 2500,
+        ["SpaceHeaterFlatpack"] = 1200,
+        ["StationBeaconPart"] = 500,
+        ["TeslaCoilFlatpack"] = 4000,
+        ["TeslaGroundingRodFlatpack"] = 2000,
+        ["ThrusterFlatpack"] = 6000,
+
+        // Engineering, tools and electronics
+        ["ClothingEyesGlassesMeson"] = 1200,
+        ["ClothingEyesGlassesThermal"] = 3000,
+        ["ClothingHandsGlovesColorYellow"] = 400,
+        ["ClothingHeadHatCone"] = 100,
+        ["ClothingHeadHatWelding"] = 300,
+        ["ConstructionBag"] = 800,
+        ["CrowbarYellow"] = 500,
+        ["DoorElectronics"] = 500,
+        ["DrinkBeerCan"] = 60,
+        ["GeigerCounter"] = 800,
+        ["InflatableDoorStack"] = 300,
+        ["InflatableWallStack"] = 200,
+        ["Multitool"] = 400,
+        ["PowerCellMedium"] = 800,
+        ["CowToolboxFilled"] = 2000,
+        ["Beaker"] = 200,
+        ["CableApcStack"] = 200,
+        ["CableHVStack"] = 250,
+        ["CableMVStack"] = 220,
+        ["CapacitorStockPart"] = 100,
+        ["Igniter"] = 100,
+        ["MatterBinStockPart"] = 100,
+        ["MicroManipulatorStockPart"] = 100,
+        ["PowerCellSmallPrinted"] = 200,
+        ["RemoteSignaller"] = 150,
+        ["Screwdriver"] = 150,
+        ["Wirecutter"] = 150,
+        ["LeftArmBorg"] = 1000,
+        ["ProximitySensor"] = 150,
+        ["AppraisalTool"] = 500,
+        ["ClothingBeltUtility"] = 600,
+        ["GasAnalyzer"] = 600,
+        ["NetworkConfigurator"] = 700,
+        ["SprayPainter"] = 400,
+        ["SprayPainterAmmo"] = 100,
+        ["trayScanner"] = 150,
+        ["Welder"] = 500,
+        ["Wrench"] = 200,
+
+        // Stationery and office supplies
+        ["BoxPaper"] = 150,
+        ["Envelope"] = 60,
+        ["BoxEnvelope"] = 60,
+        ["LuxuryPen"] = 500,
+        ["Paper"] = 30,
+        ["PaperCaptainsThoughts"] = 500,
+        ["PaperOffice"] = 60,
+        ["ParcelWrap"] = 80,
+        ["Pen"] = 50,
+        ["AccessConfigurator"] = 1500,
+        ["BoxFolderBlue"] = 100,
+        ["BoxFolderGreen"] = 100,
+        ["BoxFolderRed"] = 100,
+        ["BoxFolderYellow"] = 100,
+        ["BrbSign"] = 150,
+        ["ClothingHeadsetGrey"] = 300,
+        ["DeskBell"] = 150,
+        ["EncryptionKeyCommand"] = 1000,
+        ["EncryptionKeySecurity"] = 800,
+        ["EncryptionKeyService"] = 500,
+        ["HandLabeler"] = 400,
+        ["PilotPDA"] = 600,
+        ["DetectivePDA"] = 600,
+        ["PrisonerIDCard"] = 200,
+        ["RubberStampApproved"] = 200,
+        ["RubberStampCaptain"] = 200,
+        ["RubberStampDenied"] = 200,
+        ["BalloonNT"] = 100,
+
+        // NFSD outpost clothing and equipment (NfsdDrobe, NfsdTech)
+        ["ClothingOuterHardsuitSecurity"] = 6000,
+        ["ClothingHeadHelmetHardsuitSecurity"] = 4000,
+        ["ClothingOuterArmorBasic"] = 1500,
+        ["ClothingOuterArmorBulletproof"] = 2200,
+        ["ClothingOuterArmorReflective"] = 2500,
+        ["ClothingOuterArmorRiot"] = 2500,
+        ["ClothingOuterArmorVeteranSecurity"] = 3000,
+        ["ClothingOuterVestArmorSec"] = 1200,
+        ["ClothingBackpackDuffelSecurity"] = 400,
+        ["ClothingBackpackMessengerSecurity"] = 400,
+        ["ClothingBackpackSatchelSecurity"] = 400,
+        ["ClothingBackpackSecurity"] = 400,
+        ["ClothingBeltSecurity"] = 400,
+        ["ClothingBeltSecurityWebbing"] = 500,
+        ["ClothingEyesBlindfold"] = 100,
+        ["ClothingEyesGlassesSecurity"] = 600,
+        ["ClothingEyesHudSecurity"] = 800,
+        ["ClothingEyesEyepatchHudSecurity"] = 1000,
+        ["ClothingHandsGlovesCombat"] = 400,
+        ["ClothingHeadHatBeretHoS"] = 400,
+        ["ClothingHeadHatBeretSecurity"] = 350,
+        ["ClothingHeadHatBeretWarden"] = 400,
+        ["ClothingHeadHatSecurityTrooper"] = 400,
+        ["ClothingHeadsetSecurity"] = 400,
+        ["ClothingMaskGasSecurity"] = 200,
+        ["ClothingUniformJumpskirtSec"] = 300,
+        ["ClothingUniformJumpskirtSecGrey"] = 300,
+        ["ClothingUniformJumpsuitSec"] = 300,
+        ["ClothingUniformJumpsuitSecBlue"] = 300,
+        ["ClothingUniformJumpsuitSecGrey"] = 300,
+        ["ClothingUniformJumpskirtOfLife"] = 1000,
+        ["CrowbarRed"] = 500,
+        ["Tourniquet"] = 150,
+
+        // Booze-O-Mat drinks and bar tools
+        ["DrinkVacuumFlask"] = 300,
+        ["DrinkFlaskBar"] = 300,
+        ["DrinkShaker"] = 250,
+        ["DrinkJigger"] = 150,
+        ["DrinkIceBucket"] = 200,
+        ["BarSpoon"] = 150,
+        ["CustomDrinkJug"] = 300,
+        ["DrinkBeerBottleFull"] = 150,
+        ["DrinkAleBottleFull"] = 150,
+        ["DrinkWineCan"] = 80,
+        ["DrinkEnergyDrinkCan"] = 80,
+        ["DrinkSodaWaterCan"] = 60,
+        ["DrinkSolDryCan"] = 60,
+        ["DrinkTonicWaterCan"] = 60,
+        ["DrinkColaBottleFull"] = 100,
+        ["DrinkSpaceMountainWindBottleFull"] = 100,
+        ["DrinkSpaceUpBottleFull"] = 100,
+        ["DrinkCoconutWaterCarton"] = 100,
+        ["DrinkMilkCarton"] = 100,
+        ["DrinkCreamCarton"] = 100,
+        ["DrinkJuiceLimeCarton"] = 100,
+        ["DrinkJuiceLemonCarton"] = 100,
+        ["DrinkJuicePineappleCarton"] = 100,
+        ["DrinkJuiceAppleCarton"] = 100,
+        ["DrinkJuiceOrangeCarton"] = 100,
+        ["DrinkJuiceTomatoCarton"] = 100,
+        ["DrinkCampariBottleFull"] = 350,
+        ["DrinkAbsintheBottleFull"] = 500,
+        ["DrinkBlueCuracaoBottleFull"] = 300,
+        ["DrinkCognacBottleFull"] = 450,
+        ["DrinkGinBottleFull"] = 350,
+        ["DrinkGildlagerBottleFull"] = 500,
+        ["DrinkGrenadineBottleFull"] = 200,
+        ["DrinkCoffeeLiqueurBottleFull"] = 300,
+        ["DrinkMelonLiquorBottleFull"] = 300,
+        ["DrinkPatronBottleFull"] = 500,
+        ["DrinkRumBottleFull"] = 350,
+        ["DrinkTequilaBottleFull"] = 350,
+        ["DrinkVermouthBottleFull"] = 300,
+        ["DrinkVodkaBottleFull"] = 350,
+        ["DrinkWhiskeyBottleFull"] = 400,
+        ["DrinkWineBottleFull"] = 300,
+        ["DrinkChampagneBottleFull"] = 600,
+        ["DrinkSakeBottleFull"] = 300,
+        ["ChemistryBottleEthanol"] = 400,
+        ["DrinkBottleOfNothingFull"] = 500,
+        ["DrinkPoisonWinebottleFull"] = 500,
+
+        // ChemVend extras
+        ["DrinkLithiumFlask"] = 500,
+        ["StrangePill"] = 300,
+        ["ChemistryBottleToxin"] = 500,
+        ["ChemistryBottleLead"] = 500,
+        ["VestineChemistryVial"] = 1000,
+    };
+
+    // Base shelf price per item for ordinary goods and packs whose items share one price tier.
+    // Explicit ItemPrices entries take priority over this table.
     private static readonly Dictionary<string, int> PackPrices = new()
     {
-        // Clothing and costumes
-        ["ClothesMateInventory"] = 10,
-        ["WinterDrobeInventory"] = 10,
-        ["PrideDrobeInventory"] = 30,
-        ["AutoDrobeInventory"] = 40,
-        ["MagiVendInventory"] = 60,
+        // Clothing, costumes and decoration
+        ["ClothesMateInventory"] = 120,
+        ["WinterDrobeInventory"] = 150,
+        ["PrideDrobeInventory"] = 200,
+        ["AutoDrobeInventory"] = 250,
+        ["MagiVendInventory"] = 400,
+        ["CuddlyCritterVendInventory"] = 150,
+        ["PottedPlantVendInventory"] = 400,
+        ["AutoTuneVendInventory"] = 700,
 
         // Drinks
-        ["RobustSoftdrinksInventory"] = 5,
-        ["BodaInventory"] = 5,
-        ["PwrGameInventory"] = 5,
-        ["ShamblersJuiceInventory"] = 5,
-        ["StarkistInventory"] = 5,
-        ["SpaceUpInventory"] = 5,
-        ["SodaInventory"] = 5,
-        ["DrGibbInventory"] = 5,
-        ["SmiteInventory"] = 5,
-        ["HotDrinksMachineInventory"] = 40,
+        ["RobustSoftdrinksInventory"] = 40,
+        ["BodaInventory"] = 40,
+        ["PwrGameInventory"] = 40,
+        ["ShamblersJuiceInventory"] = 40,
+        ["StarkistInventory"] = 40,
+        ["SpaceUpInventory"] = 40,
+        ["SodaInventory"] = 40,
+        ["DrGibbInventory"] = 40,
+        ["SmiteInventory"] = 40,
+        ["HotDrinksMachineInventory"] = 150,
+        ["BoozeOMatInventory"] = 120,
 
         // Food, snacks and sweets
-        ["CondimentInventory"] = 5,
-        ["SweetToofInventory"] = 30,
-        ["ChangInventory"] = 40,
-        ["DiscountDansInventory"] = 40,
-        ["SolsnackInventory"] = 40,
-        ["GetmoreChocolateCorpInventory"] = 45,
-        ["SustenanceInventory"] = 45,
-        ["WeebVendInventory"] = 45,
-        ["FitnessVendInventory"] = 50,
-        ["DonutInventory"] = 65,
-        ["HotfoodInventory"] = 80,
+        ["CondimentInventory"] = 30,
+        ["SweetToofInventory"] = 100,
+        ["ChangInventory"] = 120,
+        ["DiscountDansInventory"] = 120,
+        ["SolsnackInventory"] = 120,
+        ["GetmoreChocolateCorpInventory"] = 150,
+        ["SustenanceInventory"] = 150,
+        ["WeebVendInventory"] = 150,
+        ["FitnessVendInventory"] = 180,
+        ["DonutInventory"] = 200,
+        ["HotfoodInventory"] = 250,
 
         // Tobacco, entertainment and miscellaneous
-        ["GoodCleanFunInventory"] = 20,
-        ["CigaretteMachineInventory"] = 30,
-        ["VendomatInventory"] = 80,
+        ["GoodCleanFunInventory"] = 100,
+        ["CigaretteMachineInventory"] = 120,
+        ["CigaretteMachineInventoryDeluxe"] = 150,
+        ["VendomatInventory"] = 200,
+        ["VendomatPOIInventory"] = 200,
+
+        // Trade post machines and their packs
+        ["FlatpackVendInventory"] = 3000,
+        ["ExpeditionaryFlatpackVendInventory"] = 3000,
+        ["EngiVendPOIInventory"] = 400,
+        ["YouToolPOIInventory"] = 300,
+        ["TankDispenserEVAPOIInventory"] = 1200,
+        ["CiviMedVendInventory"] = 300,
+        ["MailVendInventory"] = 80,
+        ["VendingMachineFuelVendInventory"] = 1000,
+        ["NfsdDrobeInventory"] = 300,
+        ["NfsdTechInventory"] = 500,
+        ["NFPTechNfsdInventory"] = 200,
+        ["NFPTechInventory"] = 200,
+        ["AstroVendPOIInventory"] = 800,
+        ["AstroVendInventory"] = 800,
+        ["BountyVendPOIInventory"] = 300,
+        ["BountyVendInventory"] = 300,
+        ["LessLethalVendPOIInventory"] = 500,
+        ["LessLethalVendInventory"] = 500,
+        ["NonLethalVendInventory"] = 300,
+        ["PickNPackPOIInventory"] = 2000,
+        ["PickNPackInventory"] = 2000,
+        ["WeaponryWorksVendPOIInventory"] = 2000,
+        ["WeaponryWorksVendInventory"] = 2000,
+        ["SalvageEquipmentInventory"] = 500,
+
+        // Exempt department packs that can still be bought on trade posts
+        ["CargoDrobeInventory"] = 120,
+        ["JaniDrobeInventory"] = 120,
+        ["DinnerwareInventory"] = 100,
+        ["RoboticsInventory"] = 250,
+        ["SecTechInventory"] = 300,
+        ["ChemVendInventory"] = 300,
+        ["DetDrobeInventory"] = 150,
+        ["LawDrobeInventory"] = 150,
     };
 
     // Department gear, work supplies and service equipment stay free for anyone who can use the machine.
@@ -129,7 +520,7 @@ public sealed partial class VendingMachineSystem
         "TankDispenserEngineeringInventory",
         "RoboticsInventory",
         "SalvageVendorInventory", // Delta-V salvage shop
-        "SalvageEquipmentInventory", // future salvage vending machine
+        "SalvageEquipmentInventory", // VendingMachineSalvagePOI is free on stations, paid on trade posts
 
         // Service equipment
         "PietyVendInventory",
@@ -149,16 +540,19 @@ public sealed partial class VendingMachineSystem
         if (!tradePost && ExemptVendingPacks.Contains(packId))
             return 0;
 
-        if (PackPrices.TryGetValue(packId, out var price))
-            return price;
+        if (ItemPrices.TryGetValue(itemId, out var itemPrice))
+            return itemPrice;
 
-        // Fallback for packs without a cargo restock crate.
+        if (PackPrices.TryGetValue(packId, out var packPrice))
+            return packPrice;
+
+        // Fallback for packs without a price table.
         if (itemId.StartsWith("Clothing", StringComparison.Ordinal) ||
             EntityPrototypeHelpers.HasComponent<ClothingComponent>(itemId, PrototypeManager, _componentFactory))
-            return 30;
+            return ClothingFallbackPrice;
 
         if (itemId.StartsWith("Food", StringComparison.Ordinal) || itemId.StartsWith("Drink", StringComparison.Ordinal))
-            return 50;
+            return ConsumableFallbackPrice;
 
         return DefaultVendPrice;
     }
@@ -169,12 +563,15 @@ public sealed partial class VendingMachineSystem
     }
 
     /// <summary>
-    /// Trade post vending machines charge credits even for packs that are free on stations.
+    /// Trade post and outpost vending machines charge credits even for packs that are free on stations.
+    /// Late-join outposts (trademall, expedition lodge, NFSD outpost) are marked with LateJoinOutpostComponent.
     /// </summary>
     private bool IsTradePostMachine(EntityUid machine)
     {
         return Transform(machine).GridUid is { } grid &&
-               (HasComp<AdventurerOutpostComponent>(grid) || HasComp<TradeStationComponent>(grid));
+               (HasComp<AdventurerOutpostComponent>(grid) ||
+                HasComp<TradeStationComponent>(grid) ||
+                HasComp<LateJoinOutpostComponent>(grid));
     }
 
     public override void AuthorizedVend(EntityUid uid, EntityUid sender, InventoryType type, string itemId, VendingMachineComponent component)

@@ -16,18 +16,19 @@ using Robust.Shared.Maths;
 namespace Content.Client._Mini.Shop;
 
 /// <summary>
-/// Lobby shop shell: every shop lives in its own tab, tabs switch at the top.
+/// Shop shell for the lobby and the F10 menu: every shop lives in its own tab, tabs switch at the top.
+/// The shipyard tab is only added when the shop was opened from the lobby.
 /// </summary>
 public sealed class ShopWindow : DefaultWindow
 {
     private readonly GhostShopSystem _ghost;
     private readonly DonorPetUiSystem _pets;
-    private readonly ShipyardShopWidget _shipyard;
+    private readonly ShipyardShopWidget? _shipyard;
     private readonly TabContainer _tabs;
     private readonly PayrollBalancesWidget? _balances;
 
     public ShopWindow(GhostShopSystem ghost, DonorPetUiSystem pets, ShipyardShopUiSystem shipyard,
-        PayrollUiSystem? payroll = null)
+        PayrollUiSystem? payroll = null, bool includeShipyard = true)
     {
         _ghost = ghost;
         _pets = pets;
@@ -44,7 +45,7 @@ public sealed class ShopWindow : DefaultWindow
 
         var ghostWindow = ghost.CreateEmbeddedWindow();
         var petWindow = pets.CreateEmbeddedWindow();
-        _shipyard = new ShipyardShopWidget(shipyard);
+        _shipyard = includeShipyard ? new ShipyardShopWidget(shipyard) : null;
 
         _tabs = new TabContainer
         {
@@ -75,7 +76,8 @@ public sealed class ShopWindow : DefaultWindow
 
         AddTab(ghostWindow, "shop-tab-ghosts");
         AddTab(petWindow, "shop-tab-pets");
-        AddTab(_shipyard, "shop-tab-shipyard");
+        if (_shipyard != null)
+            AddTab(_shipyard, "shop-tab-shipyard");
         if (_balances != null)
         {
             _tabs.AddChild(_balances);
@@ -85,11 +87,11 @@ public sealed class ShopWindow : DefaultWindow
         OnOpen += () =>
         {
             _balances?.Activate();
-            _shipyard.Activate();
+            _shipyard?.Activate();
         };
         OnClose += () =>
         {
-            _shipyard.Deactivate();
+            _shipyard?.Deactivate();
             _balances?.Deactivate();
             _ghost.ReleaseEmbeddedWindow();
             _pets.ReleaseEmbeddedWindow();
@@ -100,7 +102,7 @@ public sealed class ShopWindow : DefaultWindow
     {
         if (disposing)
         {
-            _shipyard.Deactivate();
+            _shipyard?.Deactivate();
             _balances?.Dispose();
         }
         _ghost.ReleaseEmbeddedWindow();

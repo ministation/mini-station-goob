@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: AirlockCentralCommandGlassLocked
+  id: AirlockCentralCommandBridgeGlassLocked
+  name: bridge airlock
+  suffix: Central Command, Locked, Secure
+  components:
+  - type: Tag
+    tags:
+    - GlassAirlock
+    - EmagImmune
+  - type: WiresPanelSecurity
+    wiresAccessible: false
+    examine: wires-panel-component-on-examine-security-level7
+  - type: RCDDeconstructable
+    deconstructable: false
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1000000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]

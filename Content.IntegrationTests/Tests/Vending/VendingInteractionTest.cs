@@ -34,6 +34,8 @@ public sealed class VendingInteractionTest : InteractionTest
     private const string RestockBoxProtoId = "InteractionTestRestockBox";
 
     private const string RestockBoxOtherProtoId = "InteractionTestRestockBoxOther";
+    private const string WeaponVendingMachineProtoId = "InteractionTestWeaponVendingMachine";
+    private const int ChocolateSnackPrice = 150;
     private static readonly ProtoId<DamageTypePrototype> TestDamageType = "Blunt";
 
     [TestPrototypes]
@@ -52,6 +54,13 @@ public sealed class VendingInteractionTest : InteractionTest
   id: InteractionTestVendingInventoryOther
   startingInventory:
     {VendedItemProtoId}: 5
+
+- type: vendingMachineInventory
+  id: InteractionTestWeaponInventory
+  startingInventory:
+    WeaponPistolMk58: 1
+    WeaponRifleLecter: 1
+    MagazineBoxPistol: 1
 
 - type: entity
   parent: BaseVendingMachineRestock
@@ -85,6 +94,16 @@ public sealed class VendingInteractionTest : InteractionTest
   components:
   - type: VendingMachine
     pack: AmmoVendInventory # exempt pack: special-role gear stays free
+    ejectDelay: 0
+  - type: Sprite
+    sprite: error.rsi
+
+- type: entity
+  id: {WeaponVendingMachineProtoId}
+  parent: VendingMachine
+  components:
+  - type: VendingMachine
+    pack: InteractionTestWeaponInventory
     ejectDelay: 0
   - type: Sprite
     sprite: error.rsi
@@ -174,7 +193,7 @@ public sealed class VendingInteractionTest : InteractionTest
         {
             Assert.That(vendingSystem.IsTypanMachine(vendorEnt), Is.False, "Machine without a station should not be Typan.");
             Assert.That(vendingSystem.GetVendPrice("GetmoreChocolateCorpInventory", "FoodSnackChocolate", vendorEnt),
-                Is.EqualTo(45), "Machine without a station should keep the regular price.");
+                Is.EqualTo(ChocolateSnackPrice), "Machine without a station should keep the regular price.");
         });
 
         EntityUid typanStation = default;
@@ -219,7 +238,7 @@ public sealed class VendingInteractionTest : InteractionTest
         {
             Assert.That(vendingSystem.IsTypanMachine(vendorEnt), Is.False, "Station without the marker should not be Typan.");
             Assert.That(vendingSystem.GetVendPrice("GetmoreChocolateCorpInventory", "FoodSnackChocolate", vendorEnt),
-                Is.EqualTo(45), "Other stations should keep regular prices.");
+                Is.EqualTo(ChocolateSnackPrice), "Other stations should keep regular prices.");
             Assert.That(vendingSystem.GetVendPrice("InteractionTestVendingInventory", VendedItemProtoId, vendorEnt),
                 Is.EqualTo(VendingMachineSystem.DefaultVendPrice), "Other stations should keep the default price.");
             Assert.That(vendingSystem.GetVendPrice("AmmoVendInventory", "MagazineBoxCaselessRifle", vendorEnt),
@@ -277,10 +296,85 @@ public sealed class VendingInteractionTest : InteractionTest
         await Server.WaitPost(() =>
         {
             SEntMan.RemoveComponent<TradeStationComponent>(MapData.Grid.Owner);
+            SEntMan.EnsureComponent<LateJoinOutpostComponent>(MapData.Grid.Owner);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(vendingSystem.GetVendPrice("SecTechInventory", "SecurityWhistle", vendorEnt),
+                Is.GreaterThan(0),
+                "Late-join outposts (trademall, lodge, NFSD) must charge for exempt packs.");
+            Assert.That(vendingSystem.GetVendPrice("SalvageEquipmentInventory", "Crowbar", vendorEnt),
+                Is.GreaterThan(0),
+                "The salvage vendor must charge on a late-join outpost.");
+            Assert.That(vendingSystem.GetVendPrice("SalvageEquipmentInventory", "ClothingOuterHardsuitSpatio", vendorEnt),
+                Is.GreaterThan(vendingSystem.GetVendPrice("SalvageEquipmentInventory", "Crowbar", vendorEnt)),
+                "The salvage hardsuit must cost more than a crowbar.");
+            Assert.That(vendingSystem.GetVendPrice("LessLethalVendPOIInventory", "Stunbaton", vendorEnt),
+                Is.InRange(500, 5000),
+                "Less-lethal gear must be paid but still affordable on outposts.");
+        });
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.RemoveComponent<LateJoinOutpostComponent>(MapData.Grid.Owner);
         });
 
         Assert.That(vendingSystem.GetVendPrice("SecTechInventory", "SecurityWhistle", vendorEnt), Is.EqualTo(0),
             "Exempt packs must stay free off the trade post.");
+    }
+
+    [Test]
+    public async Task OutpostWeaponPricesAreHighAndPerItemTest()
+    {
+        await SpawnTarget(WeaponVendingMachineProtoId);
+        var vendorEnt = SEntMan.GetEntity(Target.Value);
+        var vendingSystem = SEntMan.System<VendingMachineSystem>();
+        var vendingComp = SEntMan.GetComponent<VendingMachineComponent>(vendorEnt);
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.EnsureComponent<LateJoinOutpostComponent>(MapData.Grid.Owner);
+        });
+
+        var pistol = vendingSystem.GetVendPrice("WeaponryWorksVendPOIInventory", "WeaponPistolMk58", vendorEnt);
+        var revolver = vendingSystem.GetVendPrice("PickNPackPOIInventory", "WeaponRevolverInspector", vendorEnt);
+        var rifle = vendingSystem.GetVendPrice("WeaponryWorksVendPOIInventory", "WeaponRifleLecter", vendorEnt);
+        var sniper = vendingSystem.GetVendPrice("PickNPackPOIInventory", "WeaponRifleDragunov", vendorEnt);
+        var shotgun = vendingSystem.GetVendPrice("PickNPackPOIInventory", "WeaponShotgunEnforcer", vendorEnt);
+        var laser = vendingSystem.GetVendPrice("PickNPackPOIInventory", "WeaponLaserCarbine", vendorEnt);
+        var ammoBox = vendingSystem.GetVendPrice("WeaponryWorksVendPOIInventory", "MagazineBoxPistol", vendorEnt);
+        var magazine = vendingSystem.GetVendPrice("PickNPackPOIInventory", "MagazineRifle", vendorEnt);
+
+        var state = (VendingMachineComponentState?) SEntMan.GetComponentState(
+            SEntMan.EventBus, vendingComp, null, GameTick.Zero);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(pistol, Is.InRange(5000, 15000), "Pistols must cost 5-15k credits.");
+            Assert.That(revolver, Is.InRange(5000, 15000), "Revolvers must cost 5-15k credits.");
+            Assert.That(laser, Is.InRange(20000, 80000), "Laser carbines must cost 20-80k credits.");
+            Assert.That(rifle, Is.InRange(20000, 80000), "Rifles must cost 20-80k credits.");
+            Assert.That(sniper, Is.InRange(20000, 80000), "Sniper rifles must cost 20-80k credits.");
+            Assert.That(shotgun, Is.InRange(20000, 80000), "Shotguns must cost 20-80k credits.");
+            Assert.That(ammoBox, Is.GreaterThanOrEqualTo(500), "Ammunition boxes must be expensive.");
+            Assert.That(magazine, Is.GreaterThanOrEqualTo(500), "Magazines must be expensive.");
+            Assert.That(rifle, Is.GreaterThan(pistol), "Long guns must cost more than pistols.");
+            Assert.That(state, Is.Not.Null, "Client state must be available.");
+            Assert.That(state!.Inventory["WeaponPistolMk58"].Price, Is.EqualTo(pistol),
+                "Client state must expose the per-item pistol price.");
+            Assert.That(state!.Inventory["WeaponRifleLecter"].Price, Is.EqualTo(rifle),
+                "Client state must expose the per-item rifle price.");
+            Assert.That(state!.Inventory["MagazineBoxPistol"].Price, Is.EqualTo(ammoBox),
+                "Client state must expose the per-item ammunition price.");
+            Assert.That(state!.Inventory.Values.Select(e => e.Price).Distinct().Count(), Is.GreaterThan(1),
+                "One machine must have different prices for different items.");
+        });
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.RemoveComponent<LateJoinOutpostComponent>(MapData.Grid.Owner);
+        });
     }
 
     [Test]

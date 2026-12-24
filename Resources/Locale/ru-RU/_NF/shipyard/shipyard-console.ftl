@@ -1,5 +1,5 @@
 ## Shipyard console UI
-shipyard-console-menu-title = Верфь шаттлов
+shipyard-console-menu-title = Шаттлы
 shipyard-console-tab-yard = Верфь
 shipyard-console-tab-dock = Док
 shipyard-console-balance-label = Личный счёт:{" "}
@@ -35,6 +35,7 @@ shipyard-console-owned = Ваш корабль
 shipyard-console-owned-label = Уже в ангаре
 shipyard-console-already-owned = Этот шаттл уже есть в ангаре.
 shipyard-console-recall = Вызвать
+shipyard-console-return-to-dock = Вернуть в док
 shipyard-console-no-dock = Нет подходящего дока
 shipyard-console-no-dock-hint = Экспедиционный шаттл можно вызвать только из экспедиционного домика.
 shipyard-console-deployed = Вызван
@@ -54,8 +55,6 @@ shipyard-console-sell = Продать за { $price }
 shipyard-console-repair = Отремонтировать за { $price }
 shipyard-console-install = Установить за { $price }
 shipyard-console-upgrade-buy = Улучшить за { $price }
-shipyard-console-engines = Двигатели { $tier } · { $speed } м/с
-shipyard-console-engines-upgrade = Двигатели { $tier } → { $next } · { $speed } → { $nextSpeed } м/с
 shipyard-console-sold-credits = Шаттл «{ $vessel }» продан за { $amount } кр.
 shipyard-console-sold-tc = Шаттл «{ $vessel }» продан за { $amount } ТК.
 shipyard-console-sell-failed = Не удалось продать шаттл.
