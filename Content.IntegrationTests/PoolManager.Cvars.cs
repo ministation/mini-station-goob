@@ -4,6 +4,7 @@
 using Content.Shared._Arcane.CCVars;
 using Content.Goobstation.Common.CCVar;
 using Content.Shared.CCVar;
+using Robust.Shared;
 
 namespace Content.IntegrationTests;
 
@@ -44,5 +45,7 @@ public static partial class PoolManager
         (ACCVars.AutoCleaningEnabled.Name, "false"),
         (GoobCVars.DisablePathfinding.Name, "true"), // Goobstation
         (GoobCVars.InteractionParticlesEnabled.Name, "false"), // Goobstation
+        // ConfigPresetTests loads network-baseline.toml; metrics there binds a fixed port and races Reload in CI.
+        (CVars.MetricsEnabled.Name, "false"),
     };
 }
