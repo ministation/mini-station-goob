@@ -3,6 +3,8 @@
   parent: BaseSlimeExtract
   name: adamantine slime extract
   components:
+  - type: StaticPrice
+    price: 30
   - type: Sprite
     layers:
     - sprite: _Goobstation/Xenobiology/Specific/Xenobiology/extract.rsi

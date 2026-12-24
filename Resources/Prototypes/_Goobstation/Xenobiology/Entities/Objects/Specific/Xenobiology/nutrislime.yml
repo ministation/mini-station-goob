@@ -10,6 +10,8 @@
   - type: Item
     sprite: _Goobstation/Xenobiology/Specific/Xenobiology/nutrislime.rsi
     size: Small
+  - type: MarketCategory
+    category: Xenobiology
   - type: SolutionContainerManager
     solutions:
       food:

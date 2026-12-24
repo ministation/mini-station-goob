@@ -11,6 +11,8 @@
   - type: Sprite
     state: produce
   - type: Produce
+  - type: MarketCategory
+    category: Botany
   - type: PotencyVisuals
   - type: Appearance
   - type: Extractable
@@ -39,6 +41,8 @@
   - type: Sprite
     state: produce
   - type: Produce
+  - type: MarketCategory
+    category: Botany
   - type: PotencyVisuals
   - type: Appearance
   - type: Extractable

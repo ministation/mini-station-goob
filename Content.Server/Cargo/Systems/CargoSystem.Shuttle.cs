@@ -44,14 +44,14 @@ public sealed partial class CargoSystem
         {
             _uiSystem.SetUiState(uid,
                 CargoPalletConsoleUiKey.Sale,
-                new CargoPalletConsoleInterfaceState(0, 0, false));
+                new CargoPalletConsoleInterfaceState(0, 0, false, _market.GetRates()));
             return;
         }
         GetPalletGoods(gridUid, out var toSell, out var goods);
         var totalAmount = goods.Sum(t => t.Item3);
         _uiSystem.SetUiState(uid,
             CargoPalletConsoleUiKey.Sale,
-            new CargoPalletConsoleInterfaceState((int) totalAmount, toSell.Count, true));
+            new CargoPalletConsoleInterfaceState((int) Math.Round(totalAmount), toSell.Count, true, _market.GetRates()));
     }
 
     private void OnPalletUIOpen(EntityUid uid, CargoPalletConsoleComponent component, BoundUIOpenedEvent args)
@@ -186,7 +186,10 @@ public sealed partial class CargoSystem
                 if (!CanSellOnPallet(ent))
                     continue;
 
-                var price = _pricing.GetPrice(ent);
+                // Bounty crates pay the exact bounty reward; market swings must not change it.
+                var price = IsBountyComplete(ent, out _)
+                    ? _pricing.GetPrice(ent)
+                    : _market.GetSellPrice(ent);
                 if (price == 0)
                     continue;
                 toSell.Add(ent);
@@ -237,7 +240,7 @@ public sealed partial class CargoSystem
         {
             _uiSystem.SetUiState(uid,
                 CargoPalletConsoleUiKey.Sale,
-                new CargoPalletConsoleInterfaceState(0, 0, false));
+                new CargoPalletConsoleInterfaceState(0, 0, false, _market.GetRates()));
             return;
         }
 

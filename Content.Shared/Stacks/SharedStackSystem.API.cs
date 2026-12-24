@@ -47,6 +47,10 @@ public abstract partial class SharedStackSystem
         if (HasComp<VendedItemComponent>(donor.Owner) != HasComp<VendedItemComponent>(recipient.Owner))
             return false;
 
+        // Cargo-purchased stock must not merge with regular stock, or the market exemption could be stripped.
+        if (HasComp<CargoPurchasedComponent>(donor.Owner) != HasComp<CargoPurchasedComponent>(recipient.Owner))
+            return false;
+
         // The most we can transfer
         transferred = Math.Min(donor.Comp.Count, GetAvailableSpace(recipient.Comp));
         if (transferred <= 0)

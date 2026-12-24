@@ -3,6 +3,8 @@
   parent: BaseSlimeExtract
   name: экстракт серого слизня
   components:
+  - type: StaticPrice
+    price: 2
   - type: Sprite
     layers:
     - sprite: _Goobstation/Xenobiology/Specific/Xenobiology/extract.rsi
@@ -37,7 +39,7 @@
         frequency: 20
       - !type:SpawnEntity
         entity: MobSlimeXenobioBabyGreySpawner
-        number: 1
+        number: 3
     - reagents: [ Blood ]
       methods: [ Touch, Injection ]
       effects:

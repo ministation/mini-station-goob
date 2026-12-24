@@ -13,7 +13,7 @@
 
 - type: cargoBounty
   id: BountyClarke
-  reward: 20000
+  reward: 3000
   description: goobstation-clarke-bounty-desc
   entries:
   - name: goobstation-clarke-bounty-name
@@ -24,7 +24,7 @@
 
 - type: cargoBounty
   id: BountyRipleyMkII
-  reward: 15000
+  reward: 2000
   description: goobstation-ripley-bounty-desc
   entries:
   - name: goobstation-ripley-bounty-name

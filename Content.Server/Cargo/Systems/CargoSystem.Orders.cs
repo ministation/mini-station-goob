@@ -12,7 +12,10 @@ using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Containers; // CorvaxGoob-CargoFeatures
+using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
 using Content.Shared.EntityTable; // CorvaxGoob-CargoFeatures
@@ -27,6 +30,7 @@ using Content.Shared.Storage;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems; // CorvaxGoob-CargoFeatures
 using JetBrains.Annotations;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -1008,6 +1012,9 @@ namespace Content.Server.Cargo.Systems
                     _entityStorage.Insert(Spawn(contentItem), item.Value);
                 }
 
+                // Everything inside a cargo order is sold back at base price only.
+                MarkCargoPurchased(item.Value);
+
                 if (entitiesExcess.Count != 0)
                 {
                     // Последний заказ тоже может переполнить предыдущий ящик, поэтому остаток можно сразу отправить в новый ящик
@@ -1033,6 +1040,8 @@ namespace Content.Server.Cargo.Systems
                 _sawmill.Error($"Caught error while trying to spawn product {order.ProductId}");
                 return false;
             }
+
+            MarkCargoPurchased(item.Value);
 
             // Ensure the item doesn't start anchored
             _transformSystem.Unanchor(item.Value, Transform(item.Value));
@@ -1086,6 +1095,37 @@ namespace Content.Server.Cargo.Systems
 
 
         // CorvaxGoob-CargoFeatures : Получение содержимого товара для объединения оптовых заказов
+        private void MarkCargoPurchased(EntityUid uid)
+        {
+            // Only goods that can receive a market multiplier need the marker; marking every
+            // sheet/food would block harmless stack merging with regular stock.
+            if (HasComp<MarketCategoryComponent>(uid) ||
+                HasComp<GasCanisterComponent>(uid) || HasComp<GasTankComponent>(uid))
+            {
+                EnsureComp<CargoPurchasedComponent>(uid);
+            }
+
+            if (TryComp<ContainerManagerComponent>(uid, out var containers))
+            {
+                foreach (var container in containers.Containers.Values)
+                {
+                    foreach (var child in container.ContainedEntities.ToArray())
+                        MarkCargoPurchased(child);
+                }
+            }
+
+            if (!TryComp<ItemSlotsComponent>(uid, out var slots))
+                return;
+
+            foreach (var slot in slots.Slots.Values)
+            {
+                if (slot.Item is not { Valid: true } item)
+                    continue;
+
+                MarkCargoPurchased(item);
+            }
+        }
+
         private List<string>? GetBulkOrderContents(EntityPrototype productProto)
         {
             if (productProto.TryGetComponent<StorageFillComponent>(out var storageFill, Factory)) // удалить блок с удалением компонента

@@ -2,7 +2,7 @@
 
 - type: cargoBounty
   id: BountyArtifact
-  reward: 2500
+  reward: 1000
   description: bounty-description-artifact
   entries:
   - name: bounty-item-artifact
@@ -13,7 +13,7 @@
 
 - type: cargoBounty
   id: BountyBaseballBat
-  reward: 500
+  reward: 200
   description: bounty-description-baseball-bat
   idPrefix: CC
   entries:
@@ -36,7 +36,7 @@
 
 - type: cargoBounty
   id: BountyBread
-  reward: 300
+  reward: 150
   description: bounty-description-bread
   entries:
   - name: bounty-item-bread
@@ -50,7 +50,7 @@
 
 - type: cargoBounty
   id: BountyCarrot
-  reward: 600
+  reward: 250
   description: bounty-description-carrot
   idPrefix: SS15-
   entries:
@@ -62,7 +62,7 @@
 
 - type: cargoBounty
   id: BountyCarrotFries
-  reward: 300
+  reward: 200
   description: bounty-description-carrot-fries
   entries:
   - name: bounty-item-carrot-fries
@@ -73,7 +73,7 @@
 
 - type: cargoBounty
   id: BountyCarp
-  reward: 1500
+  reward: 400
   description: bounty-description-carp
   idPrefix: CC
   entries:
@@ -85,7 +85,7 @@
 
 - type: cargoBounty
   id: BountyClownCostume
-  reward: 800
+  reward: 300
   description: bounty-description-clown-costume
   entries:
   - name: bounty-item-clown-mask
@@ -101,7 +101,7 @@
 
 - type: cargoBounty
   id: BountyCorn
-  reward: 600
+  reward: 250
   description: bounty-description-corn
   entries:
   - name: bounty-item-corn
@@ -123,7 +123,7 @@
 
 - type: cargoBounty
   id: BountyCubanCarp
-  reward: 2000
+  reward: 500
   description: bounty-description-cuban-carp
   idPrefix: CC
   entries:
@@ -135,7 +135,7 @@
 
 - type: cargoBounty
   id: BountyDonut
-  reward: 600
+  reward: 250
   description: bounty-description-donut
   idPrefix: CC
   entries:
@@ -170,7 +170,7 @@
 
 - type: cargoBounty
   id: BountyGalaxyThistle
-  reward: 600
+  reward: 250
   description: bounty-description-galaxythistle
   entries:
   - name: bounty-item-galaxythistle
@@ -204,7 +204,7 @@
 
 - type: cargoBounty
   id: BountyKnife
-  reward: 500
+  reward: 200
   description: bounty-description-knife
   entries:
   - name: bounty-item-knife
@@ -217,7 +217,7 @@
 
 - type: cargoBounty
   id: BountyLemon
-  reward: 500
+  reward: 250
   description: bounty-description-lemon
   entries:
   - name: bounty-item-lemon
@@ -228,7 +228,7 @@
 
 - type: cargoBounty
   id: BountyLime
-  reward: 500
+  reward: 250
   description: bounty-description-lime
   idPrefix: CC
   entries:
@@ -278,7 +278,7 @@
 
 - type: cargoBounty
   id: BountyPancake
-  reward: 700
+  reward: 300
   description: bounty-description-pancake
   entries:
   - name: bounty-item-pancake
@@ -289,7 +289,7 @@
 
 - type: cargoBounty
   id: BountyPen
-  reward: 500
+  reward: 100
   description: bounty-description-pen
   entries:
   - name: bounty-item-pen
@@ -311,7 +311,7 @@
 
 - type: cargoBounty
   id: BountyPie
-  reward: 500
+  reward: 200
   description: bounty-description-pie
   entries:
   - name: bounty-item-pie
@@ -337,7 +337,7 @@
 
 - type: cargoBounty
   id: BountyRadio
-  reward: 1000
+  reward: 300
   description: bounty-description-radio
   entries:
   - name: bounty-item-radio
@@ -351,7 +351,7 @@
 
 - type: cargoBounty
   id: BountyShiv
-  reward: 500
+  reward: 150
   description: bounty-description-shiv
   idPrefix: SYN
   entries:
@@ -374,7 +374,7 @@
 
 - type: cargoBounty
   id: BountySoup
-  reward: 600
+  reward: 250
   description: bounty-description-soup
   entries:
   - name: bounty-item-soup
@@ -385,7 +385,7 @@
 
 - type: cargoBounty
   id: BountySpear
-  reward: 500
+  reward: 200
   description: bounty-description-spear
   entries:
   - name: bounty-item-spear
@@ -396,7 +396,7 @@
 
 - type: cargoBounty
   id: BountySyringe
-  reward: 400
+  reward: 280
   description: bounty-description-syringe
   entries:
   - name: bounty-item-syringe
@@ -407,7 +407,7 @@
 
 - type: cargoBounty
   id: BountyTechDisk
-  reward: 10000
+  reward: 500
   description: bounty-description-tech-disk
   idPrefix: SS13-
   entries:
@@ -419,7 +419,7 @@
 
 - type: cargoBounty
   id: BountyToolbox
-  reward: 1200
+  reward: 400
   description: bounty-description-toolbox
   idPrefix: CC
   entries:
@@ -442,7 +442,7 @@
 
 - type: cargoBounty
   id: BountyAnomalyCore
-  reward: 5000
+  reward: 2000
   description: bounty-description-anomaly-core
   entries:
   - name: bounty-item-anomaly-core
@@ -456,7 +456,7 @@
 
 - type: cargoBounty
   id: BountyBorgModule
-  reward: 1000
+  reward: 450
   description: bounty-description-borg-module
   entries:
   - name: bounty-item-borg-module
@@ -467,7 +467,7 @@
 
 - type: cargoBounty
   id: BountyArtifactFragment
-  reward: 1000
+  reward: 700
   description: bounty-description-artifact-fragment
   entries:
   - name: bounty-item-artifact-fragment
@@ -493,7 +493,7 @@
 
 - type: cargoBounty
   id: BountyLabeler
-  reward: 300
+  reward: 100
   description: bounty-description-labeler
   entries:
   - name: bounty-item-labeler
@@ -504,7 +504,7 @@
 
 - type: cargoBounty
   id: BountyWarmCloth
-  reward: 400
+  reward: 150
   description: bounty-description-warm-cloth
   idPrefix: UNTH
   entries:
@@ -521,7 +521,7 @@
 
 - type: cargoBounty
   id: BountyBattery
-  reward: 600
+  reward: 150
   description: bounty-description-battery
   idPrefix: UNTH
   entries:
@@ -536,7 +536,7 @@
 
 - type: cargoBounty
   id: BountyLaserGun
-  reward: 2000
+  reward: 900
   description: bounty-description-lasergun
   idPrefix: IV
   entries:
@@ -551,7 +551,7 @@
 
 - type: cargoBounty
   id: BountyFood
-  reward: 500
+  reward: 250
   description: bounty-description-food
   idPrefix: UNTH
   entries:
@@ -570,7 +570,7 @@
 
 - type: cargoBounty
   id: BountyFruit
-  reward: 500
+  reward: 250
   description: bounty-description-fruit
   entries:
   - name: bounty-item-fruit
@@ -589,7 +589,7 @@
 
 - type: cargoBounty
   id: BountyVegetable
-  reward: 500
+  reward: 250
   description: bounty-description-vegetable
   entries:
   - name: bounty-item-vegetable
@@ -606,7 +606,7 @@
 
 - type: cargoBounty
   id: BountyChili
-  reward: 500
+  reward: 200
   description: bounty-description-chili
   entries:
   - name: bounty-item-chili
@@ -617,7 +617,7 @@
 
 - type: cargoBounty
   id: BountyRollerskates
-  reward: 900
+  reward: 200
   description: bounty-description-rollerskates
   entries:
   - name: bounty-item-rollerskates
@@ -649,7 +649,7 @@
 
 - type: cargoBounty
   id: BountySteak
-  reward: 500
+  reward: 200
   description: bounty-description-steak
   entries:
   - name: bounty-item-steak
@@ -660,7 +660,7 @@
 
 - type: cargoBounty
   id: BountyBanana
-  reward: 500
+  reward: 200
   description: bounty-description-banana
   entries:
   - name: bounty-item-banana
@@ -671,7 +671,7 @@
 
 - type: cargoBounty
   id: BountyBeer
-  reward: 250
+  reward: 150
   description: bounty-description-beer
   entries:
   - name: bounty-item-beer
@@ -704,7 +704,7 @@
 
 - type: cargoBounty
   id: BountyMedkitBox
-  reward: 500
+  reward: 150
   description: bounty-description-medkit-box
   entries:
   - name: bounty-item-medkit-box
@@ -726,7 +726,7 @@
 
 - type: cargoBounty
   id: BountyWine
-  reward: 200
+  reward: 150
   description: bounty-description-wine
   entries:
   - name: bounty-item-wine
@@ -737,7 +737,7 @@
 
 - type: cargoBounty
   id: BountyCottonBoll
-  reward: 500
+  reward: 200
   description: bounty-description-cotton-boll
   entries:
   - name: bounty-item-cotton-boll
@@ -759,7 +759,7 @@
 
 - type: cargoBounty
   id: BountyFlashes
-  reward: 500
+  reward: 150
   description: bounty-description-flashes
   entries:
   - name: bounty-item-flash
@@ -770,7 +770,7 @@
 
 - type: cargoBounty
   id: BountyRing
-  reward: 900
+  reward: 300
   description: bounty-description-ring
   entries:
   - name: bounty-item-ring

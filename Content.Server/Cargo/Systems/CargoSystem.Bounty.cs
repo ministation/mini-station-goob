@@ -15,6 +15,7 @@ using Content.Shared.Labels.EntitySystems;
 using Content.Shared.NameIdentifier;
 using Content.Shared.Paper;
 using Content.Shared.Stacks;
+using Content.Shared.VendingMachines;
 using Content.Shared.Whitelist;
 using JetBrains.Annotations;
 using Robust.Server.Containers;
@@ -344,6 +345,10 @@ public sealed partial class CargoSystem
     /// <returns>true if <paramref name="entity"/> is a valid item for the bounty entry, otherwise false</returns>
     public bool IsValidBountyEntry(EntityUid entity, CargoBountyItemEntry entry)
     {
+        // Free or paid vending stock and fake cash must not be laundered through bounties.
+        if (HasComp<VendedItemComponent>(entity) || HasComp<CounterfeitComponent>(entity))
+            return false;
+
         if (!_whitelistSys.IsValid(entry.Whitelist, entity))
             return false;
 

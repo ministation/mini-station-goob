@@ -39,6 +39,7 @@ public sealed partial class CargoSystem : SharedCargoSystem
     [Dependency] private readonly PaperSystem _paperSystem = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly PricingSystem _pricing = default!;
+    [Dependency] private readonly MarketPriceSystem _market = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
@@ -71,6 +72,13 @@ public sealed partial class CargoSystem : SharedCargoSystem
         InitializeTelepad();
         InitializeBounty();
         InitializeFunds();
+
+        SubscribeLocalEvent<CargoPurchasedComponent, StackSplitEvent>(OnCargoPurchasedStackSplit);
+    }
+
+    private void OnCargoPurchasedStackSplit(Entity<CargoPurchasedComponent> ent, ref StackSplitEvent args)
+    {
+        EnsureComp<CargoPurchasedComponent>(args.NewId);
     }
 
     public override void Update(float frameTime)

@@ -41,6 +41,7 @@ public partial class XenobiologySystem
         // every xenobio slime copy is personalized. feel free to tweak it as you like
         slime.MutationChance *= _random.NextFloat(.5f, 1.5f);
         slime.MaxOffspring += _random.Next(-1, 2);
+        slime.ExtractsProduced += _random.Next(0, 2);
         slime.MitosisHunger *= _random.NextFloat(.75f, 1.2f);
 
         RemComp(ent.Owner, ent.Comp);
@@ -131,6 +132,8 @@ public partial class XenobiologySystem
 
             newComp.Tamer = ent.Comp.Tamer;
             newComp.MutationChance = ent.Comp.MutationChance;
+            newComp.MaxOffspring = ent.Comp.MaxOffspring;
+            newComp.ExtractsProduced = ent.Comp.ExtractsProduced;
             _metaData.SetEntityName(sl, XenobiologyLoc.GetBreedName(breedProto));
             slimes.Add(sl);
         }

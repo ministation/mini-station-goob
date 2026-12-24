@@ -8,7 +8,7 @@
   molarMass: 32
   color: 2887E8
   reagent: Oxygen
-  pricePerMole: 0
+  pricePerMole: 0.15
 
 - type: gas
   id: Nitrogen
@@ -18,7 +18,7 @@
   molarMass: 28
   color: DA1010
   reagent: Nitrogen
-  pricePerMole: 0
+  pricePerMole: 0.15
 
 - type: gas
   id: CarbonDioxide
@@ -28,7 +28,7 @@
   molarMass: 44
   color: 4e4e4e
   reagent: CarbonDioxide
-  pricePerMole: 0
+  pricePerMole: 0.15
 
 - type: gas
   id: Plasma
@@ -40,7 +40,7 @@
   gasOverlayState: plasma
   color: FF3300
   reagent: Plasma
-  pricePerMole: 0
+  pricePerMole: 0.15
 
 - type: gas
   id: Tritium
@@ -52,7 +52,7 @@
   gasOverlayState: tritium
   color: 13FF4B
   reagent: Tritium
-  pricePerMole: 2.5
+  pricePerMole: 0.2 # 1 Plasma + 0.4 O2 -> 1 Tritium; 1 Tritium + 50 O2 -> 51 Frezon
 
 - type: gas
   id: WaterVapor
@@ -64,7 +64,7 @@
   gasOverlayState: water_vapor
   color: bffffd
   reagent: Water
-  pricePerMole: 0
+  pricePerMole: 0.15
 
 - type: gas
   id: Ammonia
@@ -78,7 +78,7 @@
   gasVisbilityFactor: 3.5
   color: 56941E
   reagent: Ammonia
-  pricePerMole: 1 # Goobstation - Gas Prices
+  pricePerMole: 0.5 # Goobstation - Gas Prices
 
 - type: gas
   id: NitrousOxide
@@ -88,7 +88,7 @@
   molarMass: 44
   color: 8F00FF
   reagent: NitrousOxide
-  pricePerMole: 0.1 # Goobstation - Gas Prices
+  pricePerMole: 0.15 # Goobstation - Gas Prices; Frezon coolant turns 1 Frezon into 6 N2O
 
 - type: gas
   id: Frezon
@@ -101,4 +101,4 @@
   gasMolesVisible: 0.6
   color: 3a758c
   reagent: Frezon
-  pricePerMole: 3 # Goobstation - Gas Prices
+  pricePerMole: 0.15 # Goobstation - Gas Prices

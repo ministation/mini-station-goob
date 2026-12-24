@@ -642,6 +642,7 @@ public sealed partial class SlimeOvercrowdingSystem : EntitySystem
         if (args.Handled)
             return;
 
+        // Slicing a single-slime cluster would spawn a second slime: that is a dupe, not a peel.
         if (ent.Comp.Count <= 1)
             return;
 

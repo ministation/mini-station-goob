@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Server.Atmos;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos;
@@ -29,8 +33,8 @@ public sealed partial class HyperNobliumProductionReaction : IGasReactionEffect
 
         var oldHeatCapacity = atmosphereSystem.GetHeatCapacity(mixture, true);
 
-        var reductionFactor = Math.Clamp(initialTritium / (initialTritium + initialBZ), 0.001f, 1f);
-        var tritiumRemoved = 5f * nobFormed * reductionFactor;
+        // BZ lowers the energy cost but must not cut the tritium consumption, otherwise BZ acts as a free multiplier.
+        var tritiumRemoved = 5f * nobFormed;
         var nitrogenRemoved = 10f * nobFormed;
 
         if (initialTritium - tritiumRemoved < 0 || initialNitrogen - nitrogenRemoved < 0)
