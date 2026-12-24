@@ -25,9 +25,6 @@ namespace Content.Client.Communications.UI
         public bool CanBroadcast { get; private set; }
 
         [ViewVariables]
-        public bool CanCall { get; private set; }
-
-        [ViewVariables]
         public bool CanSetAlertLevel { get; private set; }
 
         [ViewVariables]
@@ -116,14 +113,6 @@ namespace Content.Client.Communications.UI
             }
         }
 
-        public void EmergencyShuttleButtonPressed()
-        {
-            if (CountdownStarted)
-                RecallShuttle();
-            else
-                CallShuttle();
-        }
-
         public void AnnounceButtonPressed(string message)
         {
             var maxLength = _cfg.GetCVar(CCVars.ChatMaxAnnouncementLength);
@@ -163,16 +152,6 @@ namespace Content.Client.Communications.UI
             SendMessage(new CommunicationsConsoleSelectERTMessage());
         }
 
-        public void CallShuttle()
-        {
-            SendMessage(new CommunicationsConsoleCallEmergencyShuttleMessage());
-        }
-
-        public void RecallShuttle()
-        {
-            SendMessage(new CommunicationsConsoleRecallEmergencyShuttleMessage());
-        }
-
         protected override void UpdateState(BoundUserInterfaceState state)
         {
             base.UpdateState(state);
@@ -182,7 +161,6 @@ namespace Content.Client.Communications.UI
 
             CanAnnounce = commsState.CanAnnounce;
             CanBroadcast = commsState.CanBroadcast;
-            CanCall = commsState.CanCall;
             _expectedCountdownTime = commsState.ExpectedCountdownEnd;
             CountdownStarted = commsState.CountdownStarted;
             AlertLevelSelectable = commsState.AlertLevels != null && !float.IsNaN(commsState.CurrentAlertDelay) && commsState.CurrentAlertDelay <= 0;
@@ -201,7 +179,6 @@ namespace Content.Client.Communications.UI
                 _menu.UpdateCountdown();
                 _menu.UpdateAlertLevels(commsState.AlertLevels, CurrentLevel, SelectedAlertLevel);
                 _menu.AlertLevelSetButton.Disabled = !AlertLevelSelectable;
-                _menu.EmergencyShuttleButton.Disabled = !CanCall;
                 _menu.AnnounceButton.Disabled = !CanAnnounce;
                 _menu.BroadcastButton.Disabled = !CanBroadcast;
             }

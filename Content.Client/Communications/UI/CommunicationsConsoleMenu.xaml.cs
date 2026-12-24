@@ -75,8 +75,6 @@ namespace Content.Client.Communications.UI
 
             AlertLevelSetButton.OnPressed += (_) => Owner.AlertLevelSetButtonPressed();
             AlertLevelSetButton.Disabled = !owner.CanSetAlertLevel;
-            EmergencyShuttleButton.OnPressed += (_) => Owner.EmergencyShuttleButtonPressed();
-            EmergencyShuttleButton.Disabled = !owner.CanCall;
 
             UpdateCountdown();
             Timer.SpawnRepeating(1000, UpdateCountdown, _timerCancelTokenSource.Token);
@@ -173,11 +171,9 @@ namespace Content.Client.Communications.UI
             if (!Owner.CountdownStarted)
             {
                 CountdownLabel.SetMessage("");
-                EmergencyShuttleButton.Text = _loc.GetString("comms-console-menu-call-shuttle");
             }
             else
             {
-                EmergencyShuttleButton.Text = _loc.GetString("comms-console-menu-recall-shuttle");
                 var infoText = _loc.GetString($"comms-console-menu-time-remaining",
                 ("time", Owner.Countdown.ToString()));
                 CountdownLabel.SetMessage(infoText);
