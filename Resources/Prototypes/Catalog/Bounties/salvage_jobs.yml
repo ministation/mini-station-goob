@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # NOTE: if you add any bounties to this, you need to go to Resources/Prototypes/Entities/Stations/base.yml and adjust the thresholds on BaseStationSalvageJobs.
 # If you don't do this, you won't raise the limit for completing a given rank and may throw off some balance.
 
@@ -159,7 +163,7 @@
 
 - type: cargoBounty
   id: BountySalvageDiamond
-  reward: 14000
+  reward: 7000
   description: bounty-description-diamond
   group: SalvageJobTier3
   sprite:

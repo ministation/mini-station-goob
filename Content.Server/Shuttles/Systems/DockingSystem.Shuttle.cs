@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Linq;
 using System.Numerics;
 using Content.Server.Shuttles.Components;
@@ -311,7 +315,7 @@ public sealed partial class DockingSystem
     {
         return config.Docks.Any(docks =>
             TryComp<PriorityDockComponent>(docks.DockBUid, out var priority)
-            && priority.Tag?.Equals(priorityTag) == true);
+            && priority.Matches(priorityTag));
     }
 
     /// <summary>

@@ -1,0 +1,603 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Ported from Frontier Station 14 vending machines (adapted inventories for Mini Station).
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineCuddlyCritterVend
+  name: CuddlyCritterVend
+  description: Step into the world of wonder and warmth with Cuddly Critters Vending Machine, a haven for plushie and toy enthusiasts alike.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: CuddlyCritterVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/cuddlycritter.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineAstroVend
+  name: AstroVend
+  description: Essential gear for the spaceman on the go.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: AstroVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/astrovend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachineAstroVend
+  id: VendingMachineAstroVendPOI
+  name: AstroVend
+  description: Essential gear for the spaceman on the go.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: AstroVendPOIInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineFlatpackVend
+  name: FlatpackVend
+  description: Essential tech for the spaceman on the go.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: FlatpackVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/flatpackvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachineFlatpackVend
+  id: VendingMachineExpeditionaryFlatpackVend
+  name: Expeditionary FlatpackVend
+  description: Essential tech for the spaceman on an expedition.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: ExpeditionaryFlatpackVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/expeditionaryflatpackvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineBountyVend
+  name: BountyVend
+  description: Essential gear for the bounty hunter on the go.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: BountyVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/bountyvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachineBountyVend
+  id: VendingMachineBountyVendPOI
+  name: BountyVend
+  description: Essential gear for the bounty hunter on the go.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: BountyVendPOIInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+
+- type: entity
+  parent: VendingMachine
+  id: LessLethalVendingMachine
+  name: LessLethalVend
+  description: Making violence safe since '08.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: LessLethalVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/lesslethalvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: LessLethalVendingMachine
+  id: LessLethalVendingMachinePOI
+  name: LessLethalVend
+  description: Non-lethal gear for security and bounty work.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: LessLethalVendPOIInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+
+- type: entity
+  parent: VendingMachine
+  id: NonLethalVendingMachine
+  name: NonLethalVend
+  description: Try not to aim for the eyes!
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: NonLethalVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/nonlethalvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineAutoTuneVend
+  name: AutoTune
+  description: Feeling BASSed? Time to TUNE into AutoVend! Take NOTES and let your audience TREBLE.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: AutoTuneVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/autotunevend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachinePottedPlantVend
+  name: Plant-O-Matic
+  description: Sometimes potted plants are the best crewmates money can get.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: PottedPlantVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/pottedplantvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineNfsdDrobe
+  name: NFSDDrobe
+  description: A vending machine for NFSD and NFSD clothing!
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: NfsdDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/nfsddrobe.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineNfsdTech
+  name: NFSDTech
+  description: A vending machine for NFSD and NFSD tech!
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: NfsdTechInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/nfsdtech.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineFuelVend
+  name: FuelVend
+  description: A vendor selling fuel for ship engines. Smells like ozone.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: VendingMachineFuelVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/fuelvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineCiviMedPlus
+  name: CiviMed Plus
+  description: CiviMed Plus, distributing lifesaving meds harder than the rocks you break! Miners, DON'T DIE!
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: CiviMedVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/civimed.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineMailVend
+  name: MailVend
+  description: Make your thoughts known, send a letter today!
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: MailVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/mailvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachinePickNPack
+  name: Pick-n-Pack
+  description: Putting arms in your hands since 2549.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: PickNPackInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
+    ejectState: eject-unshaded
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/picknpackvend.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#4b93ad"
+
+- type: entity
+  parent: VendingMachinePickNPack
+  id: VendingMachinePickNPackPOI
+  name: Pick-n-Pack
+  description: Putting arms in your hands since 2549.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: PickNPackPOIInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+
+- type: entity
+  parent: VendingMachineAmmo
+  id: VendingMachineAmmoPOI
+  name: WeaponryWorks
+  description: Firearms and ammunition for the discerning spaceman.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: WeaponryWorksVendPOIInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+
+- type: entity
+  parent: VendingMachineEngivend
+  id: VendingMachineEngivendPOI
+  name: EngiVend
+  description: Engineering supplies for the station and the ship.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: EngiVendPOIInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+
+- type: entity
+  parent: VendingMachineVendomat
+  id: VendingMachineVendomatPOI
+  name: Vendomat
+  description: Basic tools and components.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: VendomatPOIInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+
+- type: entity
+  parent: VendingMachineYouTool
+  id: VendingMachineYouToolPOI
+  name: YouTool
+  description: Tools for every job.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: YouToolPOIInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+
+- type: entity
+  parent: VendingMachineTankDispenserEVA
+  id: VendingMachineTankDispenserEVAPOI
+  name: EVA Tank Dispenser
+  description: Emergency EVA oxygen and nitrogen tanks.
+  suffix: POI
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: TankDispenserEVAPOIInventory
+
+- type: entity
+  parent: VendingMachineCart
+  id: NFVendingMachineCartNfsd
+  name: P-Tech Cart
+  description: PDAs, paperwork and stamps for NFSD work.
+  suffix: NFSD
+  components:
+  - type: Anchorable
+    flags: None
+  - type: VendingMachine
+    pack: NFPTechNfsdInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded

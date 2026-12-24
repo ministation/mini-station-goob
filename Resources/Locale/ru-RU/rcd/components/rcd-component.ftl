@@ -48,4 +48,8 @@ rcd-component-pumpsvalves = Контроль труб
 
 rcd-component-cannot-build-identical-entity = Эта постройка уже есть тут!
 
+# RPLD mode change
+rpld-component-change-mode = БСУ переключён в режим '{ $mode }'.
+rpld-component-change-build-mode = БСУ переключён в режим строительства. Строится { $name }.
+
 

@@ -1,9 +1,14 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Server.Store.Components;
 using Content.Shared.Actions.Events;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Store.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Map.Events;
 
 namespace Content.Server.Store.Systems;
 
@@ -18,7 +23,49 @@ public sealed partial class StoreSystem
         SubscribeLocalEvent<StoreRefundComponent, ActionPerformedEvent>(OnActionPerformed);
         SubscribeLocalEvent<StoreRefundComponent, UseInHandEvent>(OnUseInHand);
         SubscribeLocalEvent<StoreRefundComponent, AttemptShootEvent>(OnShootAttempt);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
         // TODO: Handle guardian refund disabling when guardians support refunds.
+    }
+
+    // Goob - don't serialize a store reference the save skips, otherwise entity_serializer
+    // writes "invalid" and entity_deserializer logs "Encountered invalid EntityUid reference".
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = EntityQueryEnumerator<StoreRefundComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var comp, out _))
+        {
+            if (comp.StoreEntity is not { } store ||
+                !IsSaved(uid, ev.Entities) ||
+                IsSaved(store, ev.Entities))
+                continue;
+
+            comp.StoreEntity = null;
+        }
+    }
+
+    /// <summary>
+    /// Whether the entity is part of the current save: it is savable and is one of the save roots
+    /// or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     private void OnEntityRemoved(Entity<StoreRefundComponent> ent, ref EntRemovedFromContainerMessage args)

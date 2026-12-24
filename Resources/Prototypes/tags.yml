@@ -450,6 +450,9 @@
 
 ## D ##
 
+- type: Tag
+  id: DecayedAnomalyCore # CargoBounty: BountyAnomalyCore rejects decayed and inert anomaly cores.
+
 - type: Tag # Exists on diagonal walls and windows
   id: Diagonal # Used by TileWallsCommand and FixRotationsCommand
 
@@ -964,6 +967,9 @@
   id: Meat # SpecialDigestible: OrganReptilianStomach. CargoBounty: BountyFood. Several MetamorphRecipes.
 
 - type: Tag
+  id: MechReactor # Starlight - blacklists mech reactor cells from generic power cell slots.
+
+- type: Tag
   id: Medal # Storage whitelist: MedalCase
 
 - type: Tag
@@ -1107,6 +1113,9 @@
   id: ParcelWrapBlacklist # Tagged entities can't be wrapped in ParcelWrap.
 
 - type: Tag
+  id: Patch # Starlight medical patches.
+
+- type: Tag
   id: Payload # Used by PayloadSystem to find entities to send TriggerEvent. ConstructionGraph: ModularGrenadeGraph, ModularMineGraph
 
 - type: Tag
@@ -1163,6 +1172,9 @@
 
 - type: Tag
   id: Plastic # Used by MicrowaveSystem to turn tagged entities into trash.
+
+- type: Tag
+  id: PlumbingDuct # Marks a plumbing duct node for PlumbingNode network traversal.
 
 - type: Tag
   id: Plunger # Storage whitelist: BaseBow, ClothingBeltQuiver, ClothingBeltJanitor, JanitorialTrolley. ItemMapper: ClothingBeltJanitor, JanitorialTrolley.

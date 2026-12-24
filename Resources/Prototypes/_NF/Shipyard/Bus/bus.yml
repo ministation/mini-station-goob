@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Frontier public transit buses (not sold in shipyards).
+- type: vessel
+  id: BaseVesselBus
+  abstract: true
+  parent: BaseVessel
+  group: Custom
+
+- type: vessel
+  id: Cheetah
+  parent: BaseVesselBus
+  shuttlePath: /Maps/_NF/Shuttles/Bus/cheetah.yml
+
+- type: vessel
+  id: McBus
+  parent: BaseVesselBus
+  shuttlePath: /Maps/_NF/Shuttles/Bus/mcbus.yml
+
+- type: vessel
+  id: Alleycat
+  parent: BaseVesselBus
+  shuttlePath: /Maps/_NF/Shuttles/Bus/alleycat.yml

@@ -24,10 +24,11 @@
 
 - type: latheRecipe
   id: WetFloorSign
+  applyMaterialDiscount: false
   result: WetFloorSign
   completetime: 2
   materials:
-    Plastic: 100
+    Plastic: 300
 
 - type: latheRecipe
   id: MegaSprayBottle

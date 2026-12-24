@@ -336,7 +336,7 @@ public sealed class SolutionTransferSystem : EntitySystem
     /// </summary>
     private bool CanTransfer(SolutionTransferData data)
     {
-        var transferAttempt = new SolutionTransferAttemptEvent(data.SourceEntity, data.TargetEntity);
+        var transferAttempt = new SolutionTransferAttemptEvent(data.SourceEntity, data.TargetEntity, data.Source); // Starlight - add Source parameter
 
         // Check if the source is cancelling the transfer
         RaiseLocalEvent(data.SourceEntity, ref transferAttempt);
@@ -398,7 +398,7 @@ public struct SolutionTransferData(EntityUid user, EntityUid sourceEntity, Entit
 /// To not mispredict this should always be cancelled in shared code and not server or client.
 /// </summary>
 [ByRefEvent]
-public record struct SolutionTransferAttemptEvent(EntityUid From, EntityUid To, string? CancelReason = null)
+public record struct SolutionTransferAttemptEvent(EntityUid From, EntityUid To, Entity<SolutionComponent> SolutionEntity, string? CancelReason = null)
 {
     /// <summary>
     /// Cancels the transfer.

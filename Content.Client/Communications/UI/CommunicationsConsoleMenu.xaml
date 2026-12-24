@@ -37,7 +37,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <!-- Emergency shuttle -->
         <Label Text="{Loc 'comms-console-menu-category-shuttle'}"/>
         <controls:HLine Color="#404040" Thickness="2" Margin="0 0 0 5"/>
-        <Button Name="EmergencyShuttleButton" Text="Placeholder Text" ToolTip="{Loc 'comms-console-menu-emergency-shuttle-button-tooltip'}" Access="Public"/>
         <RichTextLabel Name="CountdownLabel" VerticalExpand="True"/>
 
         <Control MinSize="0 10" />

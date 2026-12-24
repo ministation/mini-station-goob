@@ -36,6 +36,12 @@ public sealed partial class RCDPrototype : IPrototype
     public string Category { get; private set; } = "Undefined";
 
     /// <summary>
+    /// Localized display name for the category (for RPLD)
+    /// </summary>
+    [ViewVariables(VVAccess.ReadOnly)]
+    public string? LocalizedCategory { get; private set; }
+
+    /// <summary>
     /// Texture path for this prototypes menu icon
     /// </summary>
     [DataField, ViewVariables(VVAccess.ReadOnly)]

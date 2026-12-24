@@ -1,0 +1,29 @@
+- type: entity
+  name: patch
+  description: On-touch administration of chemicals.
+  parent: BaseHealingItem
+  id: BasePatch
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Medical/medical_patch.rsi
+    state: GenericPatch
+  - type: Item
+    size: Tiny
+  - type: SolutionContainerManager
+    solutions:
+      patch:
+        maxVol: 20
+  - type: Appearance
+  - type: Patch
+  - type: Tag
+    tags:
+      - Patch
+  - type: Extractable
+    grindableSolutionName: patch
+  - type: ExaminableSolution
+    solution: patch
+
+- type: entity
+  id: Patch
+  parent: BasePatch

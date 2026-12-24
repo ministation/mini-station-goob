@@ -6122,7 +6122,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 26.5,-11.5
-- proto: AirlockGlassShuttle
+- proto: AirlockExternalGlassStationTransitTradeExpress
   entities:
   - uid: 2467
     components:
@@ -10488,7 +10488,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 16.5,-15.5
-- proto: SignShipDock
+- proto: BusSchedule
   entities:
   - uid: 393
     components:
@@ -19865,7 +19865,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,0.5
-- proto: DefaultStationBeaconDockingArm
+- proto: DefaultStationBeaconFrontierTransitShuttle
   entities:
   - uid: 867
     components:
@@ -31756,7 +31756,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -5.3706665,13.327381
-- proto: VendingMachineSec
+- proto: LessLethalVendingMachinePOI
   entities:
   - uid: 5479
     components:
@@ -32334,7 +32334,7 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
-- proto: VendingMachineSec
+- proto: NonLethalVendingMachine
   entities:
   - uid: 6163
     components:
@@ -38560,7 +38560,7 @@ entities:
           - Reverse
         - - Middle
           - Off
-- proto: VendingMachineSalvage
+- proto: VendingMachineAstroVendPOI
   entities:
   - uid: 5462
     components:
@@ -38569,7 +38569,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -0.5,-35.5
-- proto: VendingMachineTheater
+- proto: VendingMachineAutoTuneVend
   entities:
   - uid: 5461
     components:
@@ -38596,7 +38596,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -3.5,-15.5
-- proto: VendingMachineMedical
+- proto: VendingMachineCiviMedPlus
   entities:
   - uid: 5516
     components:
@@ -38623,7 +38623,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -6.5,9.5
-- proto: VendingMachineGames
+- proto: VendingMachineCuddlyCritterVend
   entities:
   - uid: 5368
     components:
@@ -38641,7 +38641,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -5.5,15.5
-- proto: VendingMachineEngivend
+- proto: VendingMachineEngivendPOI
   entities:
   - uid: 5472
     components:
@@ -38650,7 +38650,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,13.5
-- proto: VendingMachineVendomat
+- proto: VendingMachineFlatpackVend
   entities:
   - uid: 5369
     components:
@@ -38659,7 +38659,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,21.5
-- proto: VendingMachineTankDispenserEngineering
+- proto: VendingMachineFuelVend
   entities:
   - uid: 5371
     components:
@@ -38695,7 +38695,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -6.5,-7.5
-- proto: VendingMachineVendomat
+- proto: VendingMachineMailVend
   entities:
   - uid: 1041
     components:
@@ -38704,7 +38704,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -6.5,-6.5
-- proto: VendingMachineNutri
+- proto: VendingMachinePottedPlantVend
   entities:
   - uid: 3745
     components:
@@ -38731,7 +38731,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,15.5
-- proto: VendingMachineSalvage
+- proto: VendingMachineSalvagePOI
   entities:
   - uid: 5660
     components:
@@ -38749,7 +38749,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 26.5,12.5
-- proto: VendingMachineTankDispenserEVA
+- proto: VendingMachineTankDispenserEVAPOI
   entities:
   - uid: 5364
     components:
@@ -38767,7 +38767,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,-15.5
-- proto: VendingMachineVendomat
+- proto: VendingMachineVendomatPOI
   entities:
   - uid: 5381
     components:
@@ -38776,7 +38776,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,12.5
-- proto: VendingMachineYouTool
+- proto: VendingMachineYouToolPOI
   entities:
   - uid: 5661
     components:
@@ -41974,7 +41974,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 49.5,12.5
-
 - proto: WallSolid
   entities:
   - uid: 3
@@ -44117,7 +44116,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 23.5,17.5
-
 - proto: ComputerWallmountBankATM
   entities:
   - uid: 6330

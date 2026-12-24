@@ -322,6 +322,8 @@
         volume: -2
     color: "#5c0006"
     global: false
+    canCallShuttle: false
+    canRecallShuttle: false
   - type: DeviceNetwork
     transmitFrequencyId: ShuttleTimer
   - type: ActivatableUI
@@ -479,6 +481,8 @@
   - type: CommunicationsConsole
     title: comms-console-announcement-title-DSO
     color: "#1d8bad"
+    canCallShuttle: false
+    canRecallShuttle: false
     sound:
       path: /Audio/_Mini/Announcements/DSO_announce.ogg
       params:

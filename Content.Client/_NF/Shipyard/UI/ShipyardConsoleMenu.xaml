@@ -1,31 +1,56 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       Title="{Loc 'shipyard-console-menu-title'}"
-                      SetSize="680 480"
-                      MinSize="520 320">
-    <BoxContainer Orientation="Vertical" Margin="5 0 5 0">
-        <BoxContainer Orientation="Horizontal" Margin="0 4 0 4">
-            <Label Name="BalanceTitleLabel"
-                   Text="{Loc 'shipyard-console-balance-label'}"
-                   StyleClasses="LabelKeyText" />
-            <RichTextLabel Name="BalanceLabel"
-                           Text="0"
-                           Margin="4 0" />
-        </BoxContainer>
-        <Label Name="StatusLabel"
-               Visible="False"
-               StyleClasses="LabelSubText"
-               Margin="0 0 0 4" />
-        <ScrollContainer HorizontalExpand="True"
-                         VerticalExpand="True"
-                         HScrollEnabled="False">
-            <BoxContainer Name="Vessels"
-                          Orientation="Vertical"
+                      SetSize="830 590"
+                      MinSize="640 400">
+    <PanelContainer Name="Surface">
+        <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="8">
+            <PanelContainer Name="Toolbar">
+                <BoxContainer Orientation="Horizontal" Margin="12 10" SeparationOverride="6">
+                    <LineEdit Name="Search" HorizontalExpand="True" PlaceHolder="{Loc 'shipyard-console-search'}" />
+                    <Label Name="BalanceTitleLabel"
+                           Text="{Loc 'shipyard-console-balance-label'}"
+                           VerticalAlignment="Center"
+                           StyleClasses="LabelKeyText" />
+                    <RichTextLabel Name="BalanceLabel"
+                                   Text="0"
+                                   VerticalAlignment="Center" />
+                    <Label Name="SlotsLabel"
+                           VerticalAlignment="Center"
+                           StyleClasses="LabelSubText" />
+                </BoxContainer>
+            </PanelContainer>
+            <Label Name="StatusLabel"
+                   Visible="False"
+                   StyleClasses="LabelSubText"
+                   Margin="0 0 0 4" />
+            <TabContainer Name="Tabs"
                           HorizontalExpand="True"
-                          VerticalExpand="True" />
-        </ScrollContainer>
-        <Label Text="{Loc 'shipyard-console-footer'}"
-               StyleClasses="WindowFooterText"
-               Margin="0 4 0 4" />
-    </BoxContainer>
+                          VerticalExpand="True">
+                <ScrollContainer Name="YardPage"
+                                 HorizontalExpand="True"
+                                 VerticalExpand="True"
+                                 HScrollEnabled="False">
+                    <BoxContainer Name="Vessels"
+                                  Orientation="Vertical"
+                                  SeparationOverride="8"
+                                  HorizontalExpand="True"
+                                  VerticalExpand="True" />
+                </ScrollContainer>
+                <ScrollContainer Name="DockPage"
+                                 HorizontalExpand="True"
+                                 VerticalExpand="True"
+                                 HScrollEnabled="False">
+                    <BoxContainer Name="Owned"
+                                  Orientation="Vertical"
+                                  SeparationOverride="8"
+                                  HorizontalExpand="True"
+                                  VerticalExpand="True" />
+                </ScrollContainer>
+            </TabContainer>
+            <Label Text="{Loc 'shipyard-console-footer'}"
+                   StyleClasses="WindowFooterText"
+                   Margin="0 4 0 4" />
+        </BoxContainer>
+    </PanelContainer>
 </controls:FancyWindow>

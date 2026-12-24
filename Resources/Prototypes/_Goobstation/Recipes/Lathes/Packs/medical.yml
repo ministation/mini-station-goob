@@ -80,3 +80,9 @@
   - CloningPodMachineCircuitboardRecipe
   - MedicalScannerMachineCircuitboardRecipe
   - CloningConsoleComputerCircuitboardRecipe
+
+# Mini - RPLD unlocked by RapidPlumbingDevice technology
+- type: latheRecipePack
+  id: MedicalPlumbing
+  recipes:
+  - RPLD

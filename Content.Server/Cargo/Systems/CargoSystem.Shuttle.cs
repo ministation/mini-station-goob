@@ -9,6 +9,7 @@ using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.CCVar;
+using Content.Shared.VendingMachines;
 using JetBrains.Annotations;
 using Content.Shared.GameTicking;
 using Robust.Shared.Audio;
@@ -199,7 +200,9 @@ public sealed partial class CargoSystem
 
     private bool CanSell(EntityUid uid, TransformComponent xform)
     {
-        if (_mobQuery.HasComponent(uid))
+        // Vended items cannot be sold: buying vendor stock back at appraisal would print credits.
+        if (_mobQuery.HasComponent(uid) || _blacklistQuery.HasComponent(uid) ||
+            HasComp<VendedItemComponent>(uid))
         {
             return false;
         }

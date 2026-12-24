@@ -21,6 +21,7 @@ public sealed partial class ShuttleSystem
     // can cover an escape pod's docking spot, so retry for a while in case it moves away.
     private const int GridFillDockRetries = 10;
     private static readonly TimeSpan GridFillDockRetryDelay = TimeSpan.FromSeconds(20);
+    private const int OutpostPlacementAttempts = 256;
 
     private void InitializeGridFills()
     {
@@ -167,9 +168,19 @@ public sealed partial class ShuttleSystem
         {
             if (HasComp<ShuttleComponent>(grid))
             {
-                var minOffset = MathF.Max(0f, group.MinimumDistance);
-                var maxOffset = MathF.Max(group.MaximumDistance, minOffset + 1f);
-                TryFTLProximity(grid.Value, targetGrid, minOffset: minOffset, maxOffset: maxOffset, searchOffset: MathF.Min(maxOffset, 32f));
+                if (group.MinimumDistance > 0f)
+                {
+                    if (!TryPlaceOutpostAroundStation(grid.Value, targetGrid, group.MinimumDistance, group.MaximumDistance))
+                    {
+                        var minOffset = MathF.Max(0f, group.MinimumDistance);
+                        var maxOffset = MathF.Max(group.MaximumDistance, minOffset + 1f);
+                        TryFTLProximity(grid.Value, targetGrid, minOffset: minOffset, maxOffset: maxOffset, searchOffset: MathF.Min(maxOffset, 32f));
+                    }
+                }
+                else
+                {
+                    TryFTLProximity(grid.Value, targetGrid);
+                }
             }
 
             if (group.NameGrid)
@@ -184,6 +195,80 @@ public sealed partial class ShuttleSystem
 
         Log.Error($"Error loading gridspawn for {ToPrettyString(stationUid)} / {path}");
         return false;
+    }
+
+    /// <summary>
+    /// Places an outpost around the station so its center is between the configured min and max distance
+    /// from the station and it keeps at least that minimum clear distance from every other grid on the map.
+    /// </summary>
+    private bool TryPlaceOutpostAroundStation(EntityUid grid, EntityUid targetGrid, float minDistance, float maxDistance)
+    {
+        if (!TryComp<MapGridComponent>(grid, out var gridComp) ||
+            !TryComp<MapGridComponent>(targetGrid, out var targetGridComp) ||
+            !TryComp<TransformComponent>(grid, out var gridXform) ||
+            !TryComp<TransformComponent>(targetGrid, out var targetXform) ||
+            targetXform.MapUid is not { } mapUid)
+            return false;
+
+        var mapId = targetXform.MapID;
+        var stationCenter = _transform.GetWorldMatrix(targetXform).TransformBox(targetGridComp.LocalAABB).Center;
+
+        var occupied = new List<Box2>();
+        foreach (var other in _mapSystem.GetAllGrids(mapId))
+        {
+            if (other.Owner == grid || !TryComp<TransformComponent>(other.Owner, out var otherXform))
+                continue;
+
+            occupied.Add(_transform.GetWorldMatrix(otherXform).TransformBox(other.Comp.LocalAABB));
+        }
+
+        var localAABB = gridComp.LocalAABB;
+        var localCenter = localAABB.Center;
+        var half = new Vector2(localAABB.Width, localAABB.Height) / 2f;
+        var angle = _random.NextAngle();
+        var rotatedHalf = RotatedHalfExtents(half, angle);
+
+        for (var attempt = 0; attempt < OutpostPlacementAttempts; attempt++)
+        {
+            var offsetAngle = _random.NextAngle();
+            var distance = _random.NextFloat(minDistance, maxDistance);
+            var candidate = stationCenter + offsetAngle.RotateVec(new Vector2(distance, 0f));
+            var candidateBox = new Box2(candidate - rotatedHalf, candidate + rotatedHalf);
+
+            var valid = true;
+            foreach (var box in occupied)
+            {
+                if (BoxGap(candidateBox, box) < minDistance)
+                {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (!valid)
+                continue;
+
+            // Place the grid so its AABB center lands on the candidate spot.
+            var origin = candidate - angle.RotateVec(localCenter);
+            _transform.SetCoordinates(grid, gridXform, new EntityCoordinates(mapUid, origin), rotation: angle);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static Vector2 RotatedHalfExtents(Vector2 half, Angle angle)
+    {
+        var a = angle.RotateVec(new Vector2(half.X, half.Y));
+        var b = angle.RotateVec(new Vector2(half.X, -half.Y));
+        return new Vector2(MathF.Max(MathF.Abs(a.X), MathF.Abs(b.X)), MathF.Max(MathF.Abs(a.Y), MathF.Abs(b.Y)));
+    }
+
+    private static float BoxGap(Box2 a, Box2 b)
+    {
+        var dx = MathF.Max(0f, MathF.Max(a.Left - b.Right, b.Left - a.Right));
+        var dy = MathF.Max(0f, MathF.Max(a.Bottom - b.Top, b.Bottom - a.Top));
+        return MathF.Sqrt(dx * dx + dy * dy);
     }
 
     private void GridSpawns(EntityUid uid, GridSpawnComponent component)

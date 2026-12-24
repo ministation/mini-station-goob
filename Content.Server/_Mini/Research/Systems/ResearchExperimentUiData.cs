@@ -35,15 +35,22 @@ public static class ResearchExperimentUiData
         var action = Loc.GetString($"research-experiment-goal-action-{objective.Kind.ToString().ToLowerInvariant()}");
         var details = BuildGoalDetails(objective, prototypeManager);
 
-        return string.IsNullOrWhiteSpace(details)
+        var goal = string.IsNullOrWhiteSpace(details)
             ? action
             : Loc.GetString("research-experiment-goal-with-details", ("action", action), ("details", details));
+
+        return goal.EndsWith('.') || goal.EndsWith('!') || goal.EndsWith('?')
+            ? goal
+            : goal + ".";
     }
 
     private static string BuildGoalDetails(ExperimentObjective objective, IPrototypeManager prototypeManager)
     {
         if (objective is not ScanEntityExperimentObjective scan)
             return string.Empty;
+
+        if (scan.GoalDetail is { } goalDetail)
+            return Loc.GetString(goalDetail);
 
         var details = new List<string>();
 
@@ -54,6 +61,12 @@ public static class ResearchExperimentUiData
                 reagentName = reagentPrototype.LocalizedName;
 
             details.Add(Loc.GetString("research-experiment-goal-detail-reagent", ("name", reagentName)));
+
+            if (scan.MinReagentQuantity is { } minReagentQuantity)
+            {
+                details.Add(Loc.GetString("research-experiment-goal-detail-quantity",
+                    ("value", minReagentQuantity.ToString("0.##", CultureInfo.InvariantCulture))));
+            }
 
             if (scan.MinReagentPurity is { } minReagentPurity)
             {

@@ -10,7 +10,7 @@
   - type: Sprite
     sprite: Structures/dispensers.rsi
     state: industrial-working
-    snapCardinals: true
+    snapCardinals: false
   - type: Storage
     openOnActivate: false
     whitelist:

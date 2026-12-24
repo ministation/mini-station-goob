@@ -17,6 +17,7 @@
   - AutopsyXenomorph
   - ScanningReagentHaloperidol
   - ScanningReagentCryostylane
+  - ScanningReagentProcenylazide
   recipeUnlocks:
   - LargeBeaker
   - Beaker
@@ -171,3 +172,25 @@
   - StasisOperatingTableCircuitboard
   - StasisBedMachineCircuitboard
   position: 10,12
+
+- type: technology
+  id: RapidPlumbingDevice
+  name: research-technology-rapid-plumbing-device-name
+  description: research-technology-rapid-plumbing-device-desc
+  icon:
+    sprite: _Starlight/Objects/Tools/rpld.rsi
+    state: icon
+  discipline: Medical
+  tier: 3
+  announceChannels:
+  - Medical
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - ChemSynthesis
+  requiredExperiments:
+  - ScanningReagentProcenylazide
+  recipeUnlocks:
+  - RPLD
+  position: 12,11

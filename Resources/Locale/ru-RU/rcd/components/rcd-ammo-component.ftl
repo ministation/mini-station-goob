@@ -6,3 +6,5 @@ rcd-ammo-component-on-examine =
     }.
 rcd-ammo-component-after-interact-full = РСУ полон!
 rcd-ammo-component-after-interact-refilled = Вы пополняете РСУ.
+rpld-ammo-component-after-interact-full = БСУ полон!
+rpld-ammo-component-after-interact-refilled = Вы пополняете БСУ.

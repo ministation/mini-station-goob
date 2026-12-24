@@ -298,6 +298,10 @@
   - type: AnomalyCore
     timeToDecay: 0
     isDecayed: true
+  - type: Tag
+    tags:
+    - ForceableFollow
+    - DecayedAnomalyCore
 
 - type: entity
   parent: BaseAnomalyInertCore

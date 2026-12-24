@@ -28,5 +28,5 @@ payroll-deposit-telecrystals = Deposit TC
 payroll-deposit-tc = Deposit
 payroll-deposited-tc = { $amount } TC deposited to your account.
 payroll-no-tc = No telecrystals in hand to deposit.
-payroll-admin-denied = Administrators cannot top up their personal account. Drop admin rights (/deadmin).
+payroll-admin-denied = Administrators cannot top up their personal account with coins. Drop admin rights (/deadmin).
 payroll-counterfeit = Counterfeit spesos are not accepted. Use real cash.

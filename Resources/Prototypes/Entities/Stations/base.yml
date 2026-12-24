@@ -65,7 +65,7 @@
       groups:
         trade: !type:GridSpawnGroup
           minimumDistance: 200
-          maximumDistance: 300
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: TradeStation
@@ -77,8 +77,8 @@
         adventurer_trade: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-trade-name
-          minimumDistance: 96
-          maximumDistance: 160
+          minimumDistance: 200
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: AdventurerOutpost
@@ -90,13 +90,16 @@
               jobs:
                 - AdventurerGuildMaster
                 - Passenger
+            - type: StationTransit
+              routes:
+                TradeExpress: 10
           paths:
             - /Maps/_NF/POI/trademall.yml # Frontier Trade Mall
         expedition_lodge: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-lodge-name
-          minimumDistance: 96
-          maximumDistance: 160
+          minimumDistance: 200
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: SectorDeflector
@@ -107,13 +110,16 @@
               jobs:
                 - Pilot
                 - Passenger
+            - type: StationTransit
+              routes:
+                SpawnPoints: 20
           paths:
             - /Maps/_NF/POI/lodge.yml # Frontier Expedition Lodge
         security_outpost: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-security-name
           minimumDistance: 200
-          maximumDistance: 300
+          maximumDistance: 800
           addComponents:
             - type: ProtectedGrid
             - type: SecurityOutpost
@@ -130,6 +136,9 @@
               jobCounts:
                 SecurityOfficer: 2
                 SecurityCadet: 2
+            - type: StationTransit
+              routes:
+                SpawnPoints: 10
           paths:
             - /Maps/_NF/POI/nfsd.yml # Frontier NFSD Outpost
         # Spawn last

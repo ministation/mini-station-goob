@@ -45,11 +45,12 @@
 - type: latheRecipe
   abstract: true
   id: BaseHatRecipe
+  applyMaterialDiscount: false
   categories:
   - Hats
   completetime: 2
   materials:
-    Cloth: 200
+    Cloth: 300
 
 - type: latheRecipe
   abstract: true

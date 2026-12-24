@@ -21,6 +21,7 @@ public static class DepartmentRepresentativeJobs
         ["Engineering"] = "StationEngineer",
         ["Medical"] = "MedicalDoctor",
         ["Civilian"] = "HeadOfPersonnel",
+        ["Adventurers"] = "Passenger",
         ["Silicon"] = "Borg",
         ["CentralCommand"] = "CentralCommandOfficial",
         ["CentComm"] = "CentralCommandOfficial",

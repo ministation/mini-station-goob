@@ -44,6 +44,15 @@ public sealed class NFCCVars
         CVarDef.Create("nf14.atmos.allow_map_gas_extraction", false, CVar.SERVER | CVar.REPLICATED);
 
     /*
+     * Public Transit
+     */
+    /// <summary>
+    /// Enables the automatic public transit buses between the station and outposts.
+    /// </summary>
+    public static readonly CVarDef<bool> PublicTransit =
+        CVarDef.Create("nf14.publictransit.enabled", true, CVar.SERVER | CVar.REPLICATED);
+
+    /*
      * Audio
      */
     /// <summary>

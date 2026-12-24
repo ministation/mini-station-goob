@@ -193,6 +193,12 @@ public partial class SeedData
     [DataField] public bool Seedless = false;
 
     /// <summary>
+    ///     If false, produce cannot be turned into seed packets and the plant cannot be sampled.
+    ///     Unlike <see cref="Seedless"/>, this cannot be changed by the Seed DNA console.
+    /// </summary>
+    [DataField] public bool SeedExtractable = true;
+
+    /// <summary>
     ///     If false, rapidly decrease health while growing. Used to kill off
     ///     plants with "bad" mutations.
     /// </summary>
@@ -303,6 +309,7 @@ public partial class SeedData
             Potency = Potency,
 
             Seedless = Seedless,
+            SeedExtractable = SeedExtractable,
             Viable = Viable,
             Ligneous = Ligneous,
 
@@ -366,6 +373,7 @@ public partial class SeedData
             Mutations = Mutations,
 
             Seedless = Seedless,
+            SeedExtractable = other.SeedExtractable,
             Viable = Viable,
             Ligneous = Ligneous,
 

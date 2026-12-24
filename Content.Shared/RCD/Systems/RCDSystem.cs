@@ -108,7 +108,7 @@ public sealed class RCDSystem : EntitySystem
         // Set the current RCD prototype to the one supplied
         component.ProtoId = args.ProtoId;
 
-        _adminLogger.Add(LogType.RCD, LogImpact.Low, $"{args.Actor} set RCD mode to: {prototype.Mode} : {prototype.Prototype}");
+        _adminLogger.Add(LogType.RCD, LogImpact.Low, $"{args.Actor} set {GetDeviceName(component)} mode to: {prototype.Mode} : {prototype.Prototype}");
 
         Dirty(uid, component);
     }
@@ -126,7 +126,16 @@ public sealed class RCDSystem : EntitySystem
         {
             var name = Loc.GetString(prototype.SetName);
 
-            if (prototype.Prototype != null &&
+            if (component.IsRPLD)
+            {
+                // Special handling for RPLD - use localized entity name
+                if (prototype.Prototype != null &&
+                    _protoManager.TryIndex<EntityPrototype>(prototype.Prototype, out var entProto))
+                {
+                    name = entProto.Name;
+                }
+            }
+            else if (prototype.Prototype != null &&
                 _protoManager.TryIndex(prototype.Prototype, out var proto)) // don't use Resolve because this can be a tile
                 name = proto.Name;
 
@@ -306,11 +315,25 @@ public sealed class RCDSystem : EntitySystem
 
         // Play audio and consume charges
         _audio.PlayPredicted(component.SuccessSound, uid, args.User);
+
         // Goobstation - start
         var proto = _protoManager.Index(args.StartingProtoId);
         if (proto.Mode == RcdMode.Deconstruct)
             _sharedCharges.AddCharges(uid, args.Cost / 2);
         else _sharedCharges.AddCharges(uid, -args.Cost);
+
+        // RPLD special message
+        if (component.IsRPLD)
+        {
+            if (proto.Mode is RcdMode.ConstructTile or RcdMode.ConstructObject)
+            {
+                _popup.PopupClient(Loc.GetString("rpld-construct-success"), uid, args.User);
+            }
+            else
+            {
+                _popup.PopupClient(Loc.GetString("rpld-deconstruct-success"), uid, args.User);
+            }
+        }
         // Goobstation - end
     }
 
@@ -375,7 +398,17 @@ public sealed class RCDSystem : EntitySystem
         if (charges == 0)
         {
             if (popMsgs)
-                _popup.PopupClient(Loc.GetString("rcd-component-no-ammo-message"), uid, user);
+            {
+                if (component.IsRPLD)
+                {
+                    var key = prototype.Mode == RcdMode.Deconstruct ? "rpld-deconstruct-no-charges" : "rpld-construct-no-charges";
+                    _popup.PopupClient(Loc.GetString(key), uid, user);
+                }
+                else
+                {
+                    _popup.PopupClient(Loc.GetString("rcd-component-no-ammo-message"), uid, user);
+                }
+            }
 
             return false;
         }
@@ -383,7 +416,17 @@ public sealed class RCDSystem : EntitySystem
         if (prototype.Cost > charges)
         {
             if (popMsgs)
-                _popup.PopupClient(Loc.GetString("rcd-component-insufficient-ammo-message"), uid, user);
+            {
+                if (component.IsRPLD)
+                {
+                    var key = prototype.Mode == RcdMode.Deconstruct ? "rpld-deconstruct-no-charges" : "rpld-construct-no-charges";
+                    _popup.PopupClient(Loc.GetString(key), uid, user);
+                }
+                else
+                {
+                    _popup.PopupClient(Loc.GetString("rcd-component-insufficient-ammo-message"), uid, user);
+                }
+            }
 
             return false;
         }
@@ -518,7 +561,12 @@ public sealed class RCDSystem : EntitySystem
                 if (isIdentical)
                 {
                     if (popMsgs)
-                        _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-identical-entity"), uid, user);
+                    {
+                        if (component.IsRPLD)
+                            _popup.PopupClient(Loc.GetString("rpld-construct-blocked"), uid, user);
+                        else
+                            _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-identical-entity"), uid, user);
+                    }
 
                     return false;
                 }
@@ -531,7 +579,12 @@ public sealed class RCDSystem : EntitySystem
             if (isWallLight && _tags.HasTag(ent, WallLightTag))
             {
                 if (popMsgs)
-                    _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), uid, user);
+                {
+                    if (component.IsRPLD)
+                        _popup.PopupClient(Loc.GetString("rpld-construct-blocked"), uid, user);
+                    else
+                        _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), uid, user);
+                }
 
                 return false;
             }
@@ -539,7 +592,12 @@ public sealed class RCDSystem : EntitySystem
             if (isCatwalk && _tags.HasTag(ent, CatwalkTag))
             {
                 if (popMsgs)
-                    _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), uid, user);
+                {
+                    if (component.IsRPLD)
+                        _popup.PopupClient(Loc.GetString("rpld-construct-blocked"), uid, user);
+                    else
+                        _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), uid, user);
+                }
 
                 return false;
             }
@@ -559,7 +617,12 @@ public sealed class RCDSystem : EntitySystem
 
                     // Collision was detected
                     if (popMsgs)
-                        _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), uid, user);
+                    {
+                        if (component.IsRPLD)
+                            _popup.PopupClient(Loc.GetString("rpld-construct-blocked"), uid, user);
+                        else
+                            _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), uid, user);
+                    }
 
                     return false;
                 }
@@ -574,7 +637,7 @@ public sealed class RCDSystem : EntitySystem
         // Attempt to deconstruct a floor tile
         if (target == null)
         {
-            if (component.IsRpd)
+            if (component.IsRpd || component.IsRPLD)
             {
                 if (popMsgs)
                     _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-not-on-whitelist-message"), uid, user);
@@ -605,7 +668,12 @@ public sealed class RCDSystem : EntitySystem
             if (tileDef.Indestructible)
             {
                 if (popMsgs)
-                    _popup.PopupClient(Loc.GetString("rcd-component-tile-indestructible-message"), uid, user);
+                {
+                    if (component.IsRPLD)
+                        _popup.PopupClient(Loc.GetString("rpld-deconstruct-blocked"), uid, user);
+                    else
+                        _popup.PopupClient(Loc.GetString("rcd-component-tile-indestructible-message"), uid, user);
+                }
 
                 return false;
             }
@@ -626,11 +694,18 @@ public sealed class RCDSystem : EntitySystem
         // Attempt to deconstruct an object
         else
         {
-            // The object is not in the RPD whitelist
-            if (!TryComp<RCDDeconstructableComponent>(target, out var deconstructible) || !deconstructible.RpdDeconstructable && component.IsRpd)
+            // The object is not in the RPD/RPLD whitelist
+            if (!TryComp<RCDDeconstructableComponent>(target, out var deconstructible) ||
+                !deconstructible.RpdDeconstructable && component.IsRpd ||
+                !deconstructible.RpldDeconstructable && component.IsRPLD)
             {
                 if (popMsgs)
-                    _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-not-on-whitelist-message"), uid, user);
+                {
+                    if (component.IsRPLD)
+                        _popup.PopupClient(Loc.GetString("rpld-deconstruct-blocked"), uid, user);
+                    else
+                        _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-not-on-whitelist-message"), uid, user);
+                }
 
                 return false;
             }
@@ -639,7 +714,12 @@ public sealed class RCDSystem : EntitySystem
             if (!deconstructible.Deconstructable)
             {
                 if (popMsgs)
-                    _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-not-on-whitelist-message"), uid, user);
+                {
+                    if (component.IsRPLD)
+                        _popup.PopupClient(Loc.GetString("rpld-deconstruct-blocked"), uid, user);
+                    else
+                        _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-not-on-whitelist-message"), uid, user);
+                }
 
                 return false;
             }
@@ -653,7 +733,12 @@ public sealed class RCDSystem : EntitySystem
                     if (!_accessReader.IsAllowed(user, target.Value))
                     {
                         if (popMsgs)
-                            _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-no-access"), uid, user);
+                        {
+                            if (component.IsRPLD)
+                                _popup.PopupClient(Loc.GetString("rpld-deconstruct-blocked"), uid, user);
+                            else
+                                _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-no-access"), uid, user);
+                        }
 
                         return false;
                     }
@@ -665,7 +750,12 @@ public sealed class RCDSystem : EntitySystem
             if (TryComp<DoorBoltComponent>(target, out var doorBolt) && doorBolt.BoltsDown)
             {
                 if (popMsgs)
-                    _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-is-bolted"), uid, user);
+                {
+                    if (component.IsRPLD)
+                        _popup.PopupClient(Loc.GetString("rpld-deconstruct-blocked"), uid, user);
+                    else
+                        _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-is-bolted"), uid, user);
+                }
 
                 return false;
             }
@@ -688,6 +778,8 @@ public sealed class RCDSystem : EntitySystem
         if (prototype.Prototype == null)
             return;
 
+        var deviceName = GetDeviceName(component);
+
         switch (prototype.Mode)
         {
             case RcdMode.ConstructTile:
@@ -695,7 +787,7 @@ public sealed class RCDSystem : EntitySystem
                     return;
 
                 _tile.ReplaceTile(tile, (ContentTileDefinition) tileDef, gridUid, mapGrid);
-                _adminLogger.Add(LogType.RCD, LogImpact.High, $"{ToPrettyString(user):user} used RCD to set grid: {gridUid} {position} to {prototype.Prototype}");
+                _adminLogger.Add(LogType.RCD, LogImpact.High, $"{ToPrettyString(user):user} used {deviceName} to set grid: {gridUid} {position} to {prototype.Prototype}");
                 break;
 
             case RcdMode.ConstructObject:
@@ -714,7 +806,7 @@ public sealed class RCDSystem : EntitySystem
 
                 var ent = SpawnAttachedTo(proto, _mapSystem.GridTileToLocal(gridUid, mapGrid, position), rotation: rotation);
 
-                _adminLogger.Add(LogType.RCD, LogImpact.High, $"{ToPrettyString(user):user} used RCD to spawn {ToPrettyString(ent)} at {position} on grid {gridUid}");
+                _adminLogger.Add(LogType.RCD, LogImpact.High, $"{ToPrettyString(user):user} used {deviceName} to spawn {ToPrettyString(ent)} at {position} on grid {gridUid}");
                 break;
 
             case RcdMode.Deconstruct:
@@ -723,12 +815,12 @@ public sealed class RCDSystem : EntitySystem
                 {
                     // Deconstruct tile, don't drop tile as item
                     if (_tile.DeconstructTile(tile, spawnItem: false))
-                        _adminLogger.Add(LogType.RCD, LogImpact.High, $"{ToPrettyString(user):user} used RCD to set grid: {gridUid} tile: {position} open to space");
+                        _adminLogger.Add(LogType.RCD, LogImpact.High, $"{ToPrettyString(user):user} used {deviceName} to set grid: {gridUid} tile: {position} open to space");
                 }
                 else
                 {
                     // Deconstruct object
-                    _adminLogger.Add(LogType.RCD, LogImpact.High, $"{ToPrettyString(user):user} used RCD to delete {ToPrettyString(target):target}");
+                    _adminLogger.Add(LogType.RCD, LogImpact.High, $"{ToPrettyString(user):user} used {deviceName} to delete {ToPrettyString(target):target}");
                     QueueDel(target);
                 }
 
@@ -739,6 +831,17 @@ public sealed class RCDSystem : EntitySystem
     #endregion
 
     #region Utility functions
+
+    private static string GetDeviceName(RCDComponent component)
+    {
+        if (component.IsRPLD)
+            return "RPLD";
+
+        if (component.IsRpd)
+            return "RPD";
+
+        return "RCD";
+    }
 
     private bool DoesCustomBoundsIntersectWithFixture(PolygonShape boundingPolygon, Transform boundingTransform, EntityUid fixtureOwner, Fixture fixture)
     {

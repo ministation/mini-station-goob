@@ -437,6 +437,9 @@ public sealed partial class ResearchSystem
         if (required <= FixedPoint2.Zero)
             return false;
 
+        if (objective.MinReagentQuantity is { } minQuantity && (float) required < minQuantity)
+            return false;
+
         if (objective.MinReagentPurity is not { } minPurity)
             return true;
 

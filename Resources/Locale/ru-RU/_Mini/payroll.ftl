@@ -28,5 +28,5 @@ payroll-deposit-telecrystals = Положить ТК
 payroll-deposit-tc = Положить
 payroll-deposited-tc = На счёт зачислено { $amount } ТК.
 payroll-no-tc = В руке нет ТК для зачисления.
-payroll-admin-denied = Администратор не может пополнять личный счёт. Снимите админ-права (/deadmin).
+payroll-admin-denied = Администратор не может пополнять личный счёт монетками. Снимите админ-права (/deadmin).
 payroll-counterfeit = Фальшивые кредиты не принимаются. Нужны настоящие спесо.

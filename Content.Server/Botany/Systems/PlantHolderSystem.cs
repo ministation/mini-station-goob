@@ -272,6 +272,12 @@ public sealed partial class PlantHolderSystem : EntitySystem // Goob
                 return;
             }
 
+            if (component.Seed.Seedless || !component.Seed.SeedExtractable)
+            {
+                _popup.PopupCursor(Loc.GetString("seed-extractor-component-no-seeds", ("name", uid)), args.User, PopupType.MediumCaution);
+                return;
+            }
+
             if (component.Sampled)
             {
                 _popup.PopupCursor(Loc.GetString("plant-holder-component-already-sampled-message"), args.User);
@@ -301,7 +307,7 @@ public sealed partial class PlantHolderSystem : EntitySystem // Goob
             {
                 healthOverride = component.Health;
             }
-            var packetSeed = component.Seed;
+            var packetSeed = component.Seed.Clone();
             var seed = _botany.SpawnSeedPacket(packetSeed, Transform(args.User).Coordinates, args.User, healthOverride);
             _randomHelper.RandomOffset(seed, 0.25f);
             var displayName = Loc.GetString(component.Seed.DisplayName);
@@ -310,8 +316,7 @@ public sealed partial class PlantHolderSystem : EntitySystem // Goob
 
             DoScream(entity.Owner, component.Seed);
 
-            if (_random.Prob(0.3f))
-                component.Sampled = true;
+            component.Sampled = true;
 
             // Just in case.
             CheckLevelSanity(uid, component);

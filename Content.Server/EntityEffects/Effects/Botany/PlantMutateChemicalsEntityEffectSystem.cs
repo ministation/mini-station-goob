@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Server.Botany;
 using Content.Server.Botany.Components;
 using Content.Shared.EntityEffects;
@@ -29,17 +33,37 @@ public sealed partial class PlantMutateChemicalsEntityEffectSystem : EntityEffec
         if (chemicals.ContainsKey(chemicalId))
         {
             seedChemQuantity.Min = chemicals[chemicalId].Min;
-            seedChemQuantity.Max = chemicals[chemicalId].Max + amount;
+            seedChemQuantity.Max = FixedPoint2.Min(chemicals[chemicalId].Max + amount, 25);
         }
         else
         {
             //Set the minimum to a fifth of the quantity to give some level of bad luck protection
             seedChemQuantity.Min = FixedPoint2.Clamp(quantity / 5f, FixedPoint2.Epsilon, 1f);
-            seedChemQuantity.Max = seedChemQuantity.Min + amount;
+            seedChemQuantity.Max = FixedPoint2.Min(seedChemQuantity.Min + amount, 25);
             seedChemQuantity.Inherent = false;
         }
-        var potencyDivisor = 100f / seedChemQuantity.Max;
-        seedChemQuantity.PotencyDivisor = (float) potencyDivisor;
+
+        if (seedChemQuantity.Min > seedChemQuantity.Max)
+            seedChemQuantity.Min = seedChemQuantity.Max;
+
+        // Cap the total chemical volume in the seed at 100u, matching the SeedDna console limit.
+        var otherMax = 0f;
+        foreach (var (key, chem) in chemicals)
+        {
+            if (key != chemicalId)
+                otherMax += (float) chem.Max;
+        }
+
+        var allowedMax = MathF.Max(0f, 100f - otherMax);
+        if (seedChemQuantity.Max > allowedMax)
+            seedChemQuantity.Max = allowedMax;
+        if (seedChemQuantity.Min > seedChemQuantity.Max)
+            seedChemQuantity.Min = seedChemQuantity.Max;
+        if (seedChemQuantity.Max <= 0)
+            return;
+
+        var potencyDivisor = 100f / (float) seedChemQuantity.Max;
+        seedChemQuantity.PotencyDivisor = potencyDivisor;
         chemicals[chemicalId] = seedChemQuantity;
     }
 }

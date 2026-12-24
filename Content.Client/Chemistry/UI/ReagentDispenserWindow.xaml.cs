@@ -76,6 +76,13 @@ namespace Content.Client.Chemistry.UI
             AmountGrid.Selected = ((int)castState.SelectedDispenseAmount).ToString();
         }
 
+        public void UpdateValveState(bool open)
+        {
+            ValveButton.Text = Loc.GetString(open
+                ? "reagent-dispenser-window-valve-open"
+                : "reagent-dispenser-window-valve-closed");
+        }
+
         /// <summary>
         /// Update the fill state and list of reagents held by the current reagent container, if applicable.
         /// <para>Also highlights a reagent if it's dispense button is being mouse hovered.</para>

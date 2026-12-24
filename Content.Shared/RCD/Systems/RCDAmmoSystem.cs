@@ -39,7 +39,7 @@ public sealed class RCDAmmoSystem : EntitySystem
             return;
 
         if (args.Target is not { Valid: true } target ||
-            !HasComp<RCDComponent>(target) ||
+            !TryComp<RCDComponent>(target, out var rcd) ||
             !TryComp<LimitedChargesComponent>(target, out var charges))
             return;
 
@@ -49,11 +49,13 @@ public sealed class RCDAmmoSystem : EntitySystem
         var count = Math.Min(charges.MaxCharges - current, comp.Charges);
         if (count <= 0)
         {
-            _popup.PopupClient(Loc.GetString("rcd-ammo-component-after-interact-full"), target, user);
+            var fullKey = rcd.IsRPLD ? "rpld-ammo-component-after-interact-full" : "rcd-ammo-component-after-interact-full";
+            _popup.PopupClient(Loc.GetString(fullKey), target, user);
             return;
         }
 
-        _popup.PopupClient(Loc.GetString("rcd-ammo-component-after-interact-refilled"), target, user);
+        var refillKey = rcd.IsRPLD ? "rpld-ammo-component-after-interact-refilled" : "rcd-ammo-component-after-interact-refilled";
+        _popup.PopupClient(Loc.GetString(refillKey), target, user);
         _sharedCharges.AddCharges(target, count);
         comp.Charges -= count;
         Dirty(uid, comp);

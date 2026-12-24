@@ -48,3 +48,5 @@ chem-master-window-beaker-low-text = Недостаточно реагентов
 chem-master-output-source = Источник реагентов:
 
 chem-master-no-source = Нет источника
+chem-master-window-valve-open = Вентиль: Открыт
+chem-master-window-valve-closed = Вентиль: Закрыт

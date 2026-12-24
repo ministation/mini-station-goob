@@ -10,9 +10,9 @@
   name: guide-entry-automation
   text: "/ServerInfo/_Goobstation/Guidebook/Engineering/Automation.xml"
   children:
-  - Plumbing
+  - PlumbingAutomation
 
 - type: guideEntry
-  id: Plumbing
-  name: guide-entry-plumbing
+  id: PlumbingAutomation # Renamed from Plumbing to avoid conflict with Starlight Plumbing guide.
+  name: guide-entry-plumbing-automation
   text: "/ServerInfo/_Goobstation/Guidebook/Engineering/Plumbing.xml"

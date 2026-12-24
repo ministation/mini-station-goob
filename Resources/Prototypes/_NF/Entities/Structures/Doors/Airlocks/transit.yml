@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Frontier public transit docks.
+- type: entity
+  parent: AirlockGlassShuttle
+  id: AirlockExternalGlassShuttleTransit
+  suffix: Ext, Bus (R1), Glass, Docking
+  components:
+  - type: PriorityDock
+    tag: DockTransit
+
+- type: entity
+  parent: AirlockGlassShuttle
+  id: AirlockExternalGlassStationTransitTradeExpress
+  suffix: Ext, Bus (R2), Exclusive, Glass, Docking
+  components:
+  - type: PriorityDock
+    tag: DockTransitTradeExpress
+
+- type: entity
+  parent: AirlockExternalGlassShuttleLocked
+  id: AirlockExternalGlassShuttleStationTransitLocked
+  suffix: Ext, Bus (R1/R2), Glass, Docking
+  components:
+  - type: PriorityDock
+    tags:
+    - DockTransit
+    - DockTransitTradeExpress

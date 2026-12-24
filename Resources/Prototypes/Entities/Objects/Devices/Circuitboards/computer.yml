@@ -239,7 +239,7 @@
     - type: Sprite
       state: cpu_supply
     - type: ComputerBoard
-      prototype: ComputerSalvageExpedition
+      prototype: ComputerExpeditionConsole
 #    - type: StealTarget                                   Goob edit - Removed cause Lavaland
 #      stealGroup: SalvageExpeditionsComputerCircuitboard
 

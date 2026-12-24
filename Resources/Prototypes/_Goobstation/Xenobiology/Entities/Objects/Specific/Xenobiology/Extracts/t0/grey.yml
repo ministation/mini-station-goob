@@ -37,7 +37,7 @@
         frequency: 20
       - !type:SpawnEntity
         entity: MobSlimeXenobioBabyGreySpawner
-        number: 3
+        number: 1
     - reagents: [ Blood ]
       methods: [ Touch, Injection ]
       effects:

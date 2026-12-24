@@ -1,0 +1,664 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Adapted from Frontier Station 14 vending inventories for Mini Station (local item prototypes).
+
+- type: vendingMachineInventory
+  id: CuddlyCritterVendInventory
+  startingInventory:
+    BackgammonBoard: 2
+    Basketball: 3
+    BeachBall: 3
+    BoxDarts: 2
+    CheckerBoard: 1
+    ChessBoard: 2
+    ClothingHeadHatMagician: 2
+    ClownRecorder: 1
+    CrayonBox: 10
+    CrayonRainbow: 5
+    DiceBag: 6
+    Football: 3
+    GrassBattlemap: 1
+    MoonBattlemap: 1
+    MrChips: 1
+    MrDips: 1
+    ParchisBoard: 1
+    PlasticBanana: 3
+    PlushieAtmosian: 3
+    PlushieBee: 3
+    PlushieCarp: 3
+    PlushieDiona: 3
+    PlushieHampter: 3
+    PlushieLizard: 3
+    PlushieMoth: 3
+    PlushieNar: 3
+    PlushieRatvar: 3
+    PlushieRouny: 3
+    PlushieSharkBlue: 3
+    PlushieSharkGrey: 3
+    PlushieSharkPink: 3
+    PlushieSlime: 3
+    PlushieSnake: 3
+    PlushieSpaceLizard: 3
+    PlushieVox: 3
+    PlushieXeno: 3
+    PonderingOrb: 1
+    RevolverCapGun: 2
+    SandBattlemap: 1
+    ShipBattlemap: 1
+    SnowBattlemap: 1
+    ToyHammer: 3
+    WeaponWaterBlaster: 4
+    WeaponWaterPistol: 8
+    WhoopieCushion: 3
+  contrabandInventory:
+    BalloonCorgi: 2
+    CrazyGlue: 1
+    PlushieLamp: 3
+    PlushieNuke: 3
+    PlushieRGBee: 3
+
+- type: vendingMachineInventory
+  id: AstroVendPOIInventory
+  startingInventory:
+    ClothingHeadHatBeretSecurityPilot: 6
+    ClothingHeadHelmetEVA: 6
+    ClothingHeadHelmetHardsuitSecPilot: 6
+    ClothingMaskGas: 4294967295
+    ClothingOuterCoatBomber: 3
+    ClothingOuterHardsuitSecPilot: 6
+    ClothingOuterHardsuitSpatio: 4294967295
+    ClothingOuterWinterPilot: 6
+    ClothingShoesBootsMag: 4294967295
+    ClothingUniformJumpsuitPilot: 9
+    EncryptionKeyCargo: 4294967295
+    EncryptionKeyCommon: 4294967295
+    EncryptionKeyEngineering: 4294967295
+    EncryptionKeyMedical: 4294967295
+    EncryptionKeyScience: 4294967295
+    HandHeldMassScanner: 4294967295
+    JetpackMiniFilled: 4294967295
+    RadioHandheld: 4294967295
+
+- type: vendingMachineInventory
+  id: AstroVendInventory
+  startingInventory:
+    ClothingHeadHatBeretSecurityPilot: 2
+    ClothingHeadHelmetEVA: 2
+    ClothingHeadHelmetHardsuitSecPilot: 2
+    ClothingMaskGas: 14
+    ClothingOuterCoatBomber: 3
+    ClothingOuterHardsuitSecPilot: 2
+    ClothingOuterHardsuitSpatio: 7
+    ClothingOuterWinterPilot: 2
+    ClothingShoesBootsMag: 17
+    ClothingUniformJumpsuitPilot: 5
+    EncryptionKeyCargo: 7
+    EncryptionKeyCommon: 7
+    EncryptionKeyEngineering: 7
+    EncryptionKeyMedical: 7
+    EncryptionKeyScience: 7
+    HandHeldMassScanner: 14
+    JetpackMiniFilled: 12
+    RadioHandheld: 19
+
+- type: vendingMachineInventory
+  id: FlatpackVendInventory
+  startingInventory:
+    AmePartFlatpack: 2
+    CrewMonitoringComputerFlatpack: 2
+    CrewMonitoringServerFlatpack: 2
+    FaxMachineFlatpack: 2
+    GyroscopeFlatpack: 4294967295
+    HydroponicsTrayFlatpack: 2
+    MaterialSiloFlatpack: 4294967295
+    MedicalBiofabricatorFlatpack: 2
+    MedicalScannerFlatpack: 2
+    NFHolopadShipFlatpack: 4294967295
+    PrinterDocFlatpack: 2
+    ResearchComputerFlatpack: 2
+    ShredderFlatpack: 2
+    SlotMachineFlatpack: 2
+    SolarAssemblyFlatpack: 4294967295
+    SpaceHeaterFlatpack: 4294967295
+    StationBeaconPart: 4294967295
+    TeslaCoilFlatpack: 2
+    TeslaGroundingRodFlatpack: 4294967295
+    ThrusterFlatpack: 4294967295
+
+- type: vendingMachineInventory
+  id: ExpeditionaryFlatpackVendInventory
+  startingInventory:
+    CrewMonitoringComputerFlatpack: 2
+    CrewMonitoringServerFlatpack: 2
+    FaxMachineFlatpack: 2
+    GyroscopeFlatpack: 2
+    MaterialSiloFlatpack: 2
+    MedicalBiofabricatorFlatpack: 2
+    MedicalScannerFlatpack: 2
+    NFHolopadShipFlatpack: 4294967295
+    PrinterDocFlatpack: 2
+    ShredderFlatpack: 2
+    SolarAssemblyFlatpack: 2
+    SpaceHeaterFlatpack: 2
+    ThrusterFlatpack: 2
+
+- type: vendingMachineInventory
+  id: BountyVendPOIInventory
+  startingInventory:
+    BoxFolderClipboard: 10
+    BoxForensicPad: 4294967295
+    ClothingBackpackDuffelSecurity: 4294967295
+    ClothingBackpackMessengerSecurity: 4294967295
+    ClothingBackpackSatchelSecurity: 4294967295
+    ClothingBackpackSecurity: 4294967295
+    ClothingBeltMilitaryWebbing: 4294967295
+    ClothingBeltSecurity: 4294967295
+    ClothingEyesGlassesMercenary: 4294967295
+    ClothingEyesGlassesNoir: 4294967295
+    ClothingEyesGlassesSecurity: 10
+    ClothingEyesGlassesSunglasses: 4294967295
+    ClothingHeadHatBeretSecurity: 4294967295
+    ClothingHeadHatDetGadget: 4294967295
+    ClothingHeadsetSecurity: 10
+    ClothingOuterArmorBasic: 4294967295
+    ClothingOuterArmorBulletproof: 10
+    ClothingOuterArmorReflective: 4294967295
+    ClothingOuterArmorRiot: 10
+    ClothingShoesBootsCombat: 4294967295
+    ClothingShoesBootsJack: 4294967295
+    ClothingUniformJumpsuitMercenary: 4294967295
+    Flash: 4294967295
+    ForensicScanner: 4294967295
+    HandheldGPSBasic: 4294967295
+    JetpackMiniFilled: 4294967295
+    LogProbeCartridge: 4294967295
+    PinpointerUniversal: 4294967295
+    Stunbaton: 4294967295
+    WeaponDisabler: 4294967295
+    WeaponDisablerSEC: 20
+    WeaponGrapplingGun: 4294967295
+    Zipties: 4294967295
+
+- type: vendingMachineInventory
+  id: BountyVendInventory
+  startingInventory:
+    BoxFolderClipboard: 2
+    BoxForensicPad: 6
+    ClothingBackpackDuffelSecurity: 3
+    ClothingBackpackMessengerSecurity: 3
+    ClothingBackpackSatchelSecurity: 3
+    ClothingBackpackSecurity: 6
+    ClothingBeltMilitaryWebbing: 3
+    ClothingBeltSecurity: 6
+    ClothingEyesGlassesMercenary: 3
+    ClothingEyesGlassesNoir: 1
+    ClothingEyesGlassesSecurity: 3
+    ClothingEyesGlassesSunglasses: 6
+    ClothingHeadHatBeretSecurity: 6
+    ClothingHeadHatDetGadget: 1
+    ClothingHeadsetSecurity: 3
+    ClothingOuterArmorBasic: 5
+    ClothingOuterArmorBulletproof: 2
+    ClothingOuterArmorReflective: 3
+    ClothingOuterArmorRiot: 2
+    ClothingShoesBootsCombat: 6
+    ClothingShoesBootsJack: 3
+    ClothingUniformJumpsuitMercenary: 3
+    Flash: 14
+    ForensicScanner: 5
+    HandheldGPSBasic: 7
+    JetpackMiniFilled: 5
+    LogProbeCartridge: 3
+    PinpointerUniversal: 9
+    Stunbaton: 14
+    WeaponDisabler: 14
+    WeaponDisablerSEC: 4
+    WeaponGrapplingGun: 9
+    Zipties: 24
+
+- type: vendingMachineInventory
+  id: LessLethalVendPOIInventory
+  startingInventory:
+    Flash: 20
+    MagazineBoxPistolPractice: 20
+    MagazineBoxRiflePractice: 20
+    MagazinePistolPractice: 20
+    RiotBulletShield: 20
+    RiotLaserShield: 20
+    RiotShield: 20
+    SpeedLoaderMagnumPractice: 20
+    SpeedLoaderMagnumRubber: 4294967295
+    SpeedLoaderPistolPractice: 20
+    SpeedLoaderPistolRubber: 4294967295
+    Stunbaton: 4294967295
+    WeaponDisabler: 4294967295
+    WeaponDisablerPractice: 20
+    WeaponDisablerSMG: 20
+    WeaponRifleFoam: 20
+    WeaponShotgunDoubleBarreledRubber: 20
+  contrabandInventory:
+    ThrowingKnife: 1
+
+- type: vendingMachineInventory
+  id: LessLethalVendInventory
+  startingInventory:
+    Flash: 4
+    MagazineBoxPistolPractice: 6
+    MagazineBoxRiflePractice: 4
+    MagazinePistolPractice: 6
+    RiotBulletShield: 4
+    RiotLaserShield: 4
+    RiotShield: 4
+    SpeedLoaderMagnumPractice: 6
+    SpeedLoaderMagnumRubber: 5
+    SpeedLoaderPistolPractice: 6
+    SpeedLoaderPistolRubber: 5
+    Stunbaton: 14
+    WeaponDisabler: 14
+    WeaponDisablerPractice: 4
+    WeaponDisablerSMG: 4
+    WeaponRifleFoam: 4
+    WeaponShotgunDoubleBarreledRubber: 4
+  contrabandInventory:
+    ThrowingKnife: 1
+
+- type: vendingMachineInventory
+  id: NonLethalVendInventory
+  startingInventory:
+    BoxCartridgeCap: 4
+    BoxDarts: 8
+    BoxDonkSoftBox: 4
+    FoamCrossbow: 2
+    MagazineBoxPistolPractice: 14
+    MagazineBoxRiflePractice: 17
+    RevolverCapGun: 6
+    SpeedLoaderMagnumPractice: 4
+    SpeedLoaderPistolPractice: 4
+    TargetDarts: 4
+    WeaponDisabler: 4
+    WeaponDisablerPractice: 8
+    WeaponLaserCarbinePractice: 4
+    WeaponRifleFoam: 6
+  contrabandInventory:
+    SpeedLoaderMagnumPractice: 3
+    SpeedLoaderPistolPractice: 3
+    ThrowingKnife: 1
+
+- type: vendingMachineInventory
+  id: AutoTuneVendInventory
+  startingInventory:
+    AccordionInstrument: 2
+    AcousticGuitarInstrument: 2
+    BagpipeInstrument: 2
+    BanjoInstrument: 2
+    BassGuitarInstrument: 2
+    BikeHornInstrument: 2
+    CelloInstrument: 2
+    ChurchOrganInstrument: 2
+    ClarinetInstrument: 2
+    ContrabassInstrument: 2
+    ElectricGuitarInstrument: 2
+    EuphoniumInstrument: 2
+    FluteInstrument: 2
+    FrenchHornInstrument: 2
+    GlockenspielInstrument: 2
+    HarmonicaInstrument: 2
+    HarpInstrument: 2
+    KalimbaInstrument: 2
+    MarimbaInstrument: 2
+    MicrophoneInstrument: 2
+    MinimoogInstrument: 2
+    MusicBoxInstrument: 2
+    OcarinaInstrument: 2
+    PanFluteInstrument: 2
+    PianoInstrument: 2
+    RecorderInstrument: 2
+    RockGuitarInstrument: 2
+    SaxophoneInstrument: 2
+    SuperSynthesizerInstrument: 2
+    SynthesizerInstrument: 2
+    TaikoInstrument: 2
+    TimpaniInstrument: 2
+    TomDrumsInstrument: 2
+    TromboneInstrument: 2
+    TrumpetInstrument: 2
+    TubaInstrument: 2
+    VibraphoneInstrument: 2
+
+- type: vendingMachineInventory
+  id: PottedPlantVendInventory
+  startingInventory:
+    PottedPlant0: 6
+    PottedPlant1: 6
+    PottedPlant10: 6
+    PottedPlant11: 6
+    PottedPlant12: 6
+    PottedPlant13: 6
+    PottedPlant14: 6
+    PottedPlant15: 6
+    PottedPlant16: 6
+    PottedPlant17: 6
+    PottedPlant18: 6
+    PottedPlant19: 6
+    PottedPlant2: 6
+    PottedPlant20: 6
+    PottedPlant21: 6
+    PottedPlant22: 6
+    PottedPlant23: 6
+    PottedPlant24: 6
+    PottedPlant26: 6
+    PottedPlant27: 6
+    PottedPlant28: 6
+    PottedPlant29: 6
+    PottedPlant3: 6
+    PottedPlant30: 6
+    PottedPlant4: 6
+    PottedPlant5: 6
+    PottedPlant6: 6
+    PottedPlant7: 6
+    PottedPlant8: 6
+
+- type: vendingMachineInventory
+  id: NfsdDrobeInventory
+  startingInventory:
+    ClothingBackpackDuffelSecurity: 3
+    ClothingBackpackMessengerSecurity: 3
+    ClothingBackpackSatchelSecurity: 3
+    ClothingBackpackSecurity: 3
+    ClothingBeltSecurity: 3
+    ClothingBeltSecurityWebbing: 3
+    ClothingEyesBlindfold: 3
+    ClothingEyesGlassesSecurity: 3
+    ClothingEyesHudSecurity: 3
+    ClothingHandsGlovesCombat: 3
+    ClothingHeadHatBeretHoS: 2
+    ClothingHeadHatBeretSecurity: 3
+    ClothingHeadHatBeretWarden: 2
+    ClothingHeadHatSecurityTrooper: 2
+    ClothingHeadHelmetHardsuitSecurity: 2
+    ClothingHeadsetSecurity: 3
+    ClothingMaskGasSecurity: 3
+    ClothingOuterArmorBasic: 2
+    ClothingOuterArmorBulletproof: 2
+    ClothingOuterArmorReflective: 2
+    ClothingOuterArmorRiot: 2
+    ClothingOuterArmorVeteranSecurity: 2
+    ClothingOuterHardsuitSecurity: 2
+    ClothingOuterVestArmorSec: 3
+    ClothingShoesBootsCombat: 3
+    ClothingShoesBootsJack: 3
+    ClothingUniformJumpskirtSec: 3
+    ClothingUniformJumpskirtSecGrey: 3
+    ClothingUniformJumpsuitSec: 3
+    ClothingUniformJumpsuitSecBlue: 3
+    ClothingUniformJumpsuitSecGrey: 3
+  contrabandInventory:
+    ClothingUniformJumpskirtOfLife: 3
+
+- type: vendingMachineInventory
+  id: NfsdTechInventory
+  startingInventory:
+    BoxForensicPad: 5
+    ClothingEyesGlassesSunglasses: 5
+    ClusterBangFull: 4
+    CrowbarRed: 12
+    Flash: 14
+    ForensicScanner: 5
+    GrenadeFlashBang: 14
+    GrenadeStinger: 8
+    Handcuffs: 14
+    LogProbeCartridge: 5
+    RiotBulletShield: 5
+    RiotLaserShield: 5
+    RiotShield: 5
+    Stunbaton: 14
+    TearGasGrenade: 8
+    Tourniquet: 9
+    TrackingImplanter: 7
+    WeaponDisabler: 14
+    Zipties: 14
+
+- type: vendingMachineInventory
+  id: VendingMachineFuelVendInventory
+  startingInventory:
+    AmeJar: 4294967295
+    JugWeldingFuel: 4294967295
+    WeldingFuelTankFull: 4294967295
+
+- type: vendingMachineInventory
+  id: CiviMedVendInventory
+  startingInventory:
+    BikeHornImplanter: 4294967295
+    Bloodpack: 4294967295
+    BodyBagFolded: 4294967295
+    BoxFolderWhite: 4294967295
+    Brutepack: 4294967295
+    ClothingEyesEyepatchHudMedical: 4294967295
+    ClothingEyesHudMedical: 4294967295
+    EmergencyMedipen: 4294967295
+    Gauze: 4294967295
+    HandheldHealthAnalyzer: 4294967295
+    LightImplanter: 4294967295
+    MedTekCartridge: 4294967295
+    Ointment: 4294967295
+    SadTromboneImplanter: 4294967295
+    TrackingImplanter: 4294967295
+    WehMedipen: 4294967295
+
+- type: vendingMachineInventory
+  id: MailVendInventory
+  startingInventory:
+    BoxPaper: 4294967295
+    Envelope: 4294967295
+    LuxuryPen: 4294967295
+    Paper: 4294967295
+    PaperCaptainsThoughts: 4294967295
+    PaperOffice: 4294967295
+    ParcelWrap: 4294967295
+    Pen: 4294967295
+
+- type: vendingMachineInventory
+  id: PickNPackPOIInventory
+  startingInventory:
+    MagazineBoxPistol: 4294967295
+    MagazineBoxRifle: 4294967295
+    MagazinePistol: 20
+    MagazinePistolEmpty: 4294967295
+    MagazinePistolPractice: 20
+    MagazineRifle: 20
+    MagazineRifleEmpty: 4294967295
+    MagazineRiflePractice: 20
+    MagazineShotgun: 20
+    MagazineShotgunBeanbag: 20
+    SpeedLoaderMagnum: 20
+    SpeedLoaderPistol: 20
+    WeaponLaserCarbine: 20
+    WeaponLaserGun: 20
+    WeaponPistolCobra: 20
+    WeaponPistolMk58: 4294967295
+    WeaponPistolViper: 20
+    WeaponRevolverDeckard: 20
+    WeaponRevolverInspector: 20
+    WeaponRifleDragunov: 20
+    WeaponRifleEstoc: 20
+    WeaponRifleLecter: 20
+    WeaponShotgunDoubleBarreled: 20
+    WeaponShotgunEnforcer: 20
+    WeaponShotgunKammerer: 4294967295
+
+- type: vendingMachineInventory
+  id: PickNPackInventory
+  startingInventory:
+    MagazineBoxPistol: 12
+    MagazineBoxRifle: 18
+    MagazinePistol: 6
+    MagazinePistolEmpty: 6
+    MagazinePistolPractice: 6
+    MagazineRifle: 6
+    MagazineRifleEmpty: 12
+    MagazineRiflePractice: 6
+    MagazineShotgun: 4
+    MagazineShotgunBeanbag: 4
+    SpeedLoaderMagnum: 4
+    SpeedLoaderPistol: 4
+    WeaponLaserCarbine: 4
+    WeaponLaserGun: 4
+    WeaponPistolCobra: 4
+    WeaponPistolMk58: 10
+    WeaponPistolViper: 4
+    WeaponRevolverDeckard: 4
+    WeaponRevolverInspector: 4
+    WeaponRifleDragunov: 4
+    WeaponRifleEstoc: 4
+    WeaponRifleLecter: 4
+    WeaponShotgunDoubleBarreled: 4
+    WeaponShotgunEnforcer: 4
+    WeaponShotgunKammerer: 10
+
+- type: vendingMachineInventory
+  id: WeaponryWorksVendPOIInventory
+  startingInventory:
+    ClothingHandsKnuckleDusters: 4294967295
+    MagazineBoxMagnum: 4294967295
+    MagazineBoxPistol: 4294967295
+    MagazineBoxRifle: 4294967295
+    SpeedLoaderMagnum: 4294967295
+    SpeedLoaderPistol: 4294967295
+    SurvivalKnife: 4294967295
+    WeaponLaserCarbine: 10
+    WeaponLaserGun: 4294967295
+    WeaponPistolMk58: 10
+    WeaponPistolViper: 1
+    WeaponRevolverDeckard: 10
+    WeaponRifleLecter: 10
+    WeaponShotgunDoubleBarreled: 4294967295
+    WeaponShotgunEnforcer: 10
+
+- type: vendingMachineInventory
+  id: WeaponryWorksVendInventory
+  startingInventory:
+    ClothingHandsKnuckleDusters: 1
+    MagazineBoxMagnum: 2
+    MagazineBoxPistol: 2
+    MagazineBoxRifle: 2
+    SpeedLoaderMagnum: 1
+    SpeedLoaderPistol: 1
+    SurvivalKnife: 1
+    WeaponLaserGun: 1
+    WeaponPistolViper: 1
+    WeaponShotgunDoubleBarreled: 1
+
+- type: vendingMachineInventory
+  id: EngiVendPOIInventory
+  startingInventory:
+    ClothingEyesGlassesMeson: 4294967295
+    ClothingEyesGlassesThermal: 4294967295
+    ClothingHandsGlovesColorYellow: 4294967295
+    ClothingHeadHatCone: 12
+    ClothingHeadHatWelding: 4294967295
+    ConstructionBag: 4294967295
+    CrowbarYellow: 4294967295
+    DoorElectronics: 4294967295
+    DrinkBeerCan: 4
+    GeigerCounter: 4294967295
+    InflatableDoorStack: 4294967295
+    InflatableWallStack: 4294967295
+    Multitool: 4294967295
+    PowerCellMedium: 4294967295
+  contrabandInventory:
+    CowToolboxFilled: 1
+    DrinkBeerCan: 3
+
+- type: vendingMachineInventory
+  id: VendomatPOIInventory
+  startingInventory:
+    Beaker: 4294967295
+    CableApcStack: 4294967295
+    CapacitorStockPart: 4294967295
+    DoorElectronics: 4294967295
+    FlashlightLantern: 4294967295
+    Igniter: 4294967295
+    MatterBinStockPart: 4294967295
+    MicroManipulatorStockPart: 4294967295
+    PowerCellSmallPrinted: 4294967295
+    RemoteSignaller: 4294967295
+    Screwdriver: 4294967295
+    Wirecutter: 4294967295
+  contrabandInventory:
+    LeftArmBorg: 1
+    ProximitySensor: 1
+
+- type: vendingMachineInventory
+  id: YouToolPOIInventory
+  startingInventory:
+    AppraisalTool: 4294967295
+    CableApcStack: 4294967295
+    CableHVStack: 4294967295
+    CableMVStack: 4294967295
+    ClothingBeltUtility: 4294967295
+    ConstructionBag: 4294967295
+    Crowbar: 4294967295
+    FlashlightLantern: 4294967295
+    GasAnalyzer: 4294967295
+    NetworkConfigurator: 4294967295
+    Screwdriver: 4294967295
+    SprayPainter: 4294967295
+    SprayPainterAmmo: 4294967295
+    trayScanner: 4294967295
+    Welder: 4294967295
+    Wirecutter: 4294967295
+    Wrench: 4294967295
+  contrabandInventory:
+    Multitool: 4294967295
+
+- type: vendingMachineInventory
+  id: TankDispenserEVAPOIInventory
+  startingInventory:
+    DoubleEmergencyNitrogenTankFilled: 4294967295
+    DoubleEmergencyOxygenTankFilled: 4294967295
+    NitrogenTankFilled: 4294967295
+    OxygenTankFilled: 4294967295
+
+- type: vendingMachineInventory
+  id: NFPTechNfsdInventory
+  startingInventory:
+    AccessConfigurator: 2
+    BoxEnvelope: 4
+    BoxFolderGreen: 3
+    BoxFolderRed: 3
+    BoxPaper: 4
+    DetectivePDA: 10
+    EncryptionKeyCommand: 5
+    HandLabeler: 4294967295
+    Pen: 4294967295
+    PrisonerIDCard: 4294967295
+    RubberStampApproved: 4294967295
+    RubberStampDenied: 4294967295
+  contrabandInventory:
+    BalloonNT: 2
+    LuxuryPen: 1
+
+- type: vendingMachineInventory
+  id: NFPTechInventory
+  startingInventory:
+    AccessConfigurator: 2
+    BoxEnvelope: 4
+    BoxFolderBlue: 3
+    BoxFolderClipboard: 3
+    BoxFolderRed: 3
+    BoxFolderYellow: 3
+    BoxPaper: 4
+    BrbSign: 4294967295
+    ClothingHeadsetGrey: 4294967295
+    DeskBell: 4294967295
+    EncryptionKeyCommand: 5
+    EncryptionKeySecurity: 4294967295
+    EncryptionKeyService: 4294967295
+    HandLabeler: 4294967295
+    PilotPDA: 4294967295
+    RubberStampApproved: 4294967295
+    RubberStampCaptain: 4294967295
+    RubberStampDenied: 4294967295
+  contrabandInventory:
+    BalloonNT: 2
+    LuxuryPen: 1

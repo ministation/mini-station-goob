@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared.Chemistry;
+using Content.Shared._Starlight.Plumbing.Components;
 using Content.Shared.Containers.ItemSlots;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
@@ -53,6 +54,8 @@ namespace Content.Client.Chemistry.UI
                 new ChemMasterOutputDrawSourceMessage(ChemMasterDrawSource.Internal));
             _window.OutputBeakerDraw.OnPressed += _ => SendMessage(
                 new ChemMasterOutputDrawSourceMessage(ChemMasterDrawSource.External));
+            _window.ValveButton.OnPressed += _ => SendMessage(
+                new ChemMasterToggleValveMessage());
 
             for (uint i = 0; i < _window.PillTypeButtons.Length; i++)
             {
@@ -77,6 +80,10 @@ namespace Content.Client.Chemistry.UI
             var castState = (ChemMasterBoundUserInterfaceState) state;
 
             _window?.UpdateState(castState); // Update window state
+
+            var valveOpen = EntMan.TryGetComponent<PlumbingOutletComponent>(Owner, out var plumbingOutlet)
+                && plumbingOutlet.Enabled;
+            _window?.UpdateValveState(valveOpen);
         }
     }
 }

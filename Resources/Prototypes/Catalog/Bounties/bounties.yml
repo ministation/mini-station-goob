@@ -62,7 +62,7 @@
 
 - type: cargoBounty
   id: BountyCarrotFries
-  reward: 600
+  reward: 300
   description: bounty-description-carrot-fries
   entries:
   - name: bounty-item-carrot-fries
@@ -158,7 +158,7 @@
 
 - type: cargoBounty
   id: BountyFlower
-  reward: 300
+  reward: 150
   description: bounty-description-flower
   idPrefix: CC
   entries:
@@ -181,7 +181,7 @@
 
 - type: cargoBounty
   id: BountyHandcuffs
-  reward: 500
+  reward: 300
   description: bounty-description-handcuffs
   idPrefix: CC
   entries:
@@ -254,7 +254,7 @@
 
 - type: cargoBounty
   id: BountyMonkeyCube
-  reward: 300
+  reward: 150
   description: bounty-description-monkey-cube
   idPrefix: CC
   entries:
@@ -325,7 +325,7 @@
 
 - type: cargoBounty
   id: BountyPrisonUniform
-  reward: 300
+  reward: 150
   description: bounty-description-prison-uniform
   idPrefix: TG
   entries:
@@ -450,6 +450,9 @@
     whitelist:
       components:
       - AnomalyCore
+    blacklist:
+      tags:
+      - DecayedAnomalyCore
 
 - type: cargoBounty
   id: BountyBorgModule
@@ -464,7 +467,7 @@
 
 - type: cargoBounty
   id: BountyArtifactFragment
-  reward: 2000
+  reward: 1000
   description: bounty-description-artifact-fragment
   entries:
   - name: bounty-item-artifact-fragment
@@ -518,7 +521,7 @@
 
 - type: cargoBounty
   id: BountyBattery
-  reward: 1200
+  reward: 600
   description: bounty-description-battery
   idPrefix: UNTH
   entries:
@@ -560,6 +563,10 @@
     blacklist:
       components:
       - SliceableFood
+      - Rehydratable
+      tags:
+      - Egg
+      - SyntheticOrgan
 
 - type: cargoBounty
   id: BountyFruit
@@ -620,7 +627,7 @@
 
 - type: cargoBounty
   id: BountyBedsheet
-  reward: 250
+  reward: 125
   description: bounty-description-bedsheet
   entries:
   - name: bounty-item-bedsheet
@@ -664,7 +671,7 @@
 
 - type: cargoBounty
   id: BountyBeer
-  reward: 500
+  reward: 250
   description: bounty-description-beer
   entries:
   - name: bounty-item-beer
@@ -675,7 +682,7 @@
 
 - type: cargoBounty
   id: BountyHiVizVest
-  reward: 500
+  reward: 250
   description: bounty-description-hi-viz-vest
   entries:
   - name: bounty-item-hi-viz-vest
@@ -719,7 +726,7 @@
 
 - type: cargoBounty
   id: BountyWine
-  reward: 400
+  reward: 200
   description: bounty-description-wine
   entries:
   - name: bounty-item-wine
@@ -752,7 +759,7 @@
 
 - type: cargoBounty
   id: BountyFlashes
-  reward: 1000
+  reward: 500
   description: bounty-description-flashes
   entries:
   - name: bounty-item-flash
