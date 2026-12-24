@@ -9,7 +9,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 14:59:58
-  entityCount: 21305
+  entityCount: 21321
 maps:
 - 1
 grids:
@@ -19892,24 +19892,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -35.5,28.5
-  - uid: 165
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 6.5,142.5
-  - uid: 166
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 6.5,144.5
-  - uid: 167
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 7.5,137.5
 - proto: AirlockAtmosphericsLocked
   entities:
   - uid: 168
@@ -20072,14 +20054,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 4.5,-43.5
-- proto: AirlockCommandGlass
-  entities:
-  - uid: 195
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: 13.5,134.5
 - proto: AirlockCommandGlassLocked
   entities:
   - uid: 196
@@ -20267,22 +20241,11 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -60.5,22.5
-  - uid: 228
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 5.5,130.5
   - uid: 229
     components:
     - type: Transform
       parent: 2
       pos: 0.5,131.5
-  - uid: 230
-    components:
-    - type: Transform
-      parent: 2
-      pos: 4.5,131.5
 - proto: AirlockEngineeringLocked
   entities:
   - uid: 231
@@ -95168,6 +95131,41 @@ entities:
     - type: Transform
       parent: 2
       pos: 9.5,30.5
+  - uid: 165
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 6.5,142.5
+  - uid: 166
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 6.5,144.5
+  - uid: 167
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 7.5,137.5
+  - uid: 195
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 13.5,134.5
+  - uid: 228
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 5.5,130.5
+  - uid: 230
+    components:
+    - type: Transform
+      parent: 2
+      pos: 4.5,131.5
 - proto: HoloFan
   entities:
   - uid: 12473
@@ -106770,18 +106768,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 49.5,-1.5
-  - uid: 13953
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 7.5,142.5
-  - uid: 13954
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: 7.5,144.5
   - uid: 13955
     components:
     - type: Transform
@@ -129868,6 +129854,103 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 29.5,-24.5
+  - uid: 20232
+    components:
+    - type: Transform
+      parent: 2
+      pos: 25.5,143.5
+  - uid: 20294
+    components:
+    - type: Transform
+      parent: 2
+      pos: 26.5,141.5
+  - uid: 20298
+    components:
+    - type: Transform
+      parent: 2
+      pos: 25.5,140.5
+  - uid: 20299
+    components:
+    - type: Transform
+      parent: 2
+      pos: 25.5,142.5
+  - uid: 20300
+    components:
+    - type: Transform
+      parent: 2
+      pos: 25.5,141.5
+  - uid: 20301
+    components:
+    - type: Transform
+      parent: 2
+      pos: 24.5,142.5
+  - uid: 20302
+    components:
+    - type: Transform
+      parent: 2
+      pos: 24.5,143.5
+  - uid: 20304
+    components:
+    - type: Transform
+      parent: 2
+      pos: 23.5,143.5
+  - uid: 20305
+    components:
+    - type: Transform
+      parent: 2
+      pos: 23.5,144.5
+  - uid: 20306
+    components:
+    - type: Transform
+      parent: 2
+      pos: 22.5,144.5
+  - uid: 20307
+    components:
+    - type: Transform
+      parent: 2
+      pos: 22.5,145.5
+  - uid: 20308
+    components:
+    - type: Transform
+      parent: 2
+      pos: 21.5,144.5
+  - uid: 20309
+    components:
+    - type: Transform
+      parent: 2
+      pos: 21.5,145.5
+  - uid: 20310
+    components:
+    - type: Transform
+      parent: 2
+      pos: 19.5,144.5
+  - uid: 20311
+    components:
+    - type: Transform
+      parent: 2
+      pos: 20.5,145.5
+  - uid: 20312
+    components:
+    - type: Transform
+      parent: 2
+      pos: 19.5,145.5
+  - uid: 20313
+    components:
+    - type: Transform
+      parent: 2
+      pos: 20.5,144.5
+  - uid: 13953
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 7.5,142.5
+  - uid: 13954
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 7.5,144.5
 - proto: WallReinforcedDiagonal
   entities:
   - uid: 17910
@@ -141529,11 +141612,6 @@ entities:
       pos: 12.5,41.5
 - proto: WallRockSandSalt
   entities:
-  - uid: 20232
-    components:
-    - type: Transform
-      parent: 2
-      pos: 25.5,143.5
   - uid: 20233
     components:
     - type: Transform
@@ -141839,11 +141917,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 26.5,138.5
-  - uid: 20294
-    components:
-    - type: Transform
-      parent: 2
-      pos: 26.5,141.5
   - uid: 20295
     components:
     - type: Transform
@@ -141859,86 +141932,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 27.5,139.5
-  - uid: 20298
-    components:
-    - type: Transform
-      parent: 2
-      pos: 25.5,140.5
-  - uid: 20299
-    components:
-    - type: Transform
-      parent: 2
-      pos: 25.5,142.5
-  - uid: 20300
-    components:
-    - type: Transform
-      parent: 2
-      pos: 25.5,141.5
-  - uid: 20301
-    components:
-    - type: Transform
-      parent: 2
-      pos: 24.5,142.5
-  - uid: 20302
-    components:
-    - type: Transform
-      parent: 2
-      pos: 24.5,143.5
   - uid: 20303
     components:
     - type: Transform
       parent: 2
       pos: 29.5,136.5
-  - uid: 20304
-    components:
-    - type: Transform
-      parent: 2
-      pos: 23.5,143.5
-  - uid: 20305
-    components:
-    - type: Transform
-      parent: 2
-      pos: 23.5,144.5
-  - uid: 20306
-    components:
-    - type: Transform
-      parent: 2
-      pos: 22.5,144.5
-  - uid: 20307
-    components:
-    - type: Transform
-      parent: 2
-      pos: 22.5,145.5
-  - uid: 20308
-    components:
-    - type: Transform
-      parent: 2
-      pos: 21.5,144.5
-  - uid: 20309
-    components:
-    - type: Transform
-      parent: 2
-      pos: 21.5,145.5
-  - uid: 20310
-    components:
-    - type: Transform
-      parent: 2
-      pos: 19.5,144.5
-  - uid: 20311
-    components:
-    - type: Transform
-      parent: 2
-      pos: 20.5,145.5
-  - uid: 20312
-    components:
-    - type: Transform
-      parent: 2
-      pos: 19.5,145.5
-  - uid: 20313
-    components:
-    - type: Transform
-      parent: 2
-      pos: 20.5,144.5
 - proto: WallRockTin
   entities:
   - uid: 20314
@@ -145469,6 +145467,26 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 20962
+  - uid: 21309
+    components:
+    - type: Transform
+      parent: 2
+      pos: 13.5,139.5
+  - uid: 21310
+    components:
+    - type: Transform
+      parent: 2
+      pos: 11.5,137.5
+  - uid: 21311
+    components:
+    - type: Transform
+      parent: 2
+      pos: 18.5,141.5
+  - uid: 21312
+    components:
+    - type: Transform
+      parent: 2
+      pos: 18.5,137.5
 - proto: WeaponEnergyTurretAIControlPanel
   entities:
   - uid: 20962
@@ -147448,4 +147466,134 @@ entities:
     - type: Transform
       parent: 2
       pos: -3.5,36.5
+
+- proto: MountedFlash
+  entities:
+  - uid: 21313
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 13.5,143.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21315
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.5,142.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21317
+    components:
+    - type: Transform
+      parent: 2
+      pos: 16.5,142.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21319
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 9.5,140.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21321
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 17.5,140.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21323
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 9.5,136.5
+    - type: Fixtures
+      fixtures: {}
+
+- proto: LockableButtonCommand
+  entities:
+  - uid: 21314
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: 12.5,143.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        21313:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21316
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 9.5,141.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        21315:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21318
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 17.5,142.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        21317:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21320
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 8.5,140.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        21319:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21322
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: 17.5,141.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        21321:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 21324
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 9.5,135.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        21323:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
 ...

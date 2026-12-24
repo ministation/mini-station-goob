@@ -5,7 +5,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/03/2026 17:47:16
-  entityCount: 25903
+  entityCount: 25914
 maps:
 - 1
 grids:
@@ -15499,21 +15499,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -22.5,-15.5
-  - uid: 165
-    components:
-    - type: Transform
-      parent: 2
-      pos: -64.5,-12.5
-  - uid: 166
-    components:
-    - type: Transform
-      parent: 2
-      pos: -62.5,-14.5
-  - uid: 167
-    components:
-    - type: Transform
-      parent: 2
-      pos: -62.5,-10.5
   - uid: 168
     components:
     - type: Transform
@@ -102062,16 +102047,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -52.5,-14.5
-  - uid: 13691
-    components:
-    - type: Transform
-      parent: 2
-      pos: -55.5,-14.5
-  - uid: 13692
-    components:
-    - type: Transform
-      parent: 2
-      pos: -55.5,-10.5
   - uid: 13693
     components:
     - type: Transform
@@ -106449,6 +106424,21 @@ entities:
     - type: Transform
       parent: 2
       pos: -59.5,-12.5
+  - uid: 165
+    components:
+    - type: Transform
+      parent: 2
+      pos: -64.5,-12.5
+  - uid: 166
+    components:
+    - type: Transform
+      parent: 2
+      pos: -62.5,-14.5
+  - uid: 167
+    components:
+    - type: Transform
+      parent: 2
+      pos: -62.5,-10.5
 - proto: HolofanProjector
   entities:
   - uid: 14474
@@ -108162,6 +108152,84 @@ entities:
         17080:
         - - Pressed
           - Toggle
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25912
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -68.5,-15.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        25911:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25914
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -68.5,-9.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        25913:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25916
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -70.5,-14.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        25915:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25918
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -70.5,-10.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        25917:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25920
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -64.5,-14.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        25919:
+        - - Pressed
+          - Trigger
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25922
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -64.5,-9.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        25921:
+        - - Pressed
+          - Trigger
     - type: Fixtures
       fixtures: {}
 - proto: LockableButtonEngineering
@@ -120667,11 +120735,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -52.5,-10.5
-  - uid: 16482
-    components:
-    - type: Transform
-      parent: 2
-      pos: -55.5,-10.5
   - uid: 16483
     components:
     - type: Transform
@@ -122232,11 +122295,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -60.5,-7.5
-  - uid: 16793
-    components:
-    - type: Transform
-      parent: 2
-      pos: -55.5,-14.5
   - uid: 16794
     components:
     - type: Transform
@@ -144573,6 +144631,16 @@ entities:
       parent: 21799
       rot: -1.5707963267948966 rad
       pos: 6.5,24.5
+  - uid: 16793
+    components:
+    - type: Transform
+      parent: 2
+      pos: -55.5,-14.5
+  - uid: 16482
+    components:
+    - type: Transform
+      parent: 2
+      pos: -55.5,-10.5
 - proto: WallReinforcedRust
   entities:
   - uid: 20231
@@ -164842,6 +164910,11 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 10.5,5.5
+  - uid: 25910
+    components:
+    - type: Transform
+      parent: 2
+      pos: -54.5,-12.5
 - proto: WeaponLaserCannon
   entities:
   - uid: 14724
@@ -167325,4 +167398,54 @@ entities:
     - type: Transform
       parent: 2
       pos: 15.5,20.5
+
+- proto: MountedFlash
+  entities:
+  - uid: 25911
+    components:
+    - type: Transform
+      parent: 2
+      rot: 3.141592653589793 rad
+      pos: -67.5,-15.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25913
+    components:
+    - type: Transform
+      parent: 2
+      pos: -67.5,-9.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25915
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -70.5,-13.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25917
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -70.5,-11.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25919
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -64.5,-13.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 25921
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -64.5,-10.5
+    - type: Fixtures
+      fixtures: {}
 ...
