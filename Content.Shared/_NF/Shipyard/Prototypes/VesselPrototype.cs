@@ -106,6 +106,7 @@ public enum VesselGroup : byte
     Expedition,
     Security,
     Syndicate,
+    Custom,
 }
 
 // Values mirror Frontier's VesselClass so copied vessel definitions parse as-is.

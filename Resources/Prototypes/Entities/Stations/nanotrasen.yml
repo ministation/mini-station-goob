@@ -34,6 +34,7 @@
   categories: [ HideSpawnMenu ]
   components:
     - type: Transform
+    - type: StationBusDepot
 
 - type: entity
   id: NanotrasenCentralCommand

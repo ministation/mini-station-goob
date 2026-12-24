@@ -1,5 +1,6 @@
 department-Cargo = Отдел снабжения
 department-Civilian = Сервисный отдел
+department-Adventurers = Авантюристы
 department-Command = Командование
 department-CentralCommand = Центральное командование
 department-CentComm = Центральное командование

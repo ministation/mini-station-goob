@@ -13,3 +13,7 @@ ent-GuildMasterIDCard = guild master’s ID card
     .desc = The compass identifies the head of the Adventurers’ Guild.
 ent-GuildMasterPDA = guild master’s PDA
     .desc = A brass-trimmed PDA for coordinating expedition crews.
+ent-AdventurerIDCard = adventurer ID card
+    .desc = Identifies you as a member of the Adventurers’ Guild.
+ent-AdventurerPDA = adventurer PDA
+    .desc = A teal-trimmed PDA for logging finds and coordinating expeditions.

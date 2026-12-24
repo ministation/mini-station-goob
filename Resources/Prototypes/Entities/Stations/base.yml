@@ -90,6 +90,9 @@
               jobs:
                 - AdventurerGuildMaster
                 - Passenger
+            - type: StationTransit
+              routes:
+                TradeExpress: 10
           paths:
             - /Maps/_NF/POI/trademall.yml # Frontier Trade Mall
         expedition_lodge: !type:GridSpawnGroup
@@ -107,6 +110,9 @@
               jobs:
                 - Pilot
                 - Passenger
+            - type: StationTransit
+              routes:
+                SpawnPoints: 20
           paths:
             - /Maps/_NF/POI/lodge.yml # Frontier Expedition Lodge
         security_outpost: !type:GridSpawnGroup
@@ -130,6 +136,9 @@
               jobCounts:
                 SecurityOfficer: 2
                 SecurityCadet: 2
+            - type: StationTransit
+              routes:
+                SpawnPoints: 10
           paths:
             - /Maps/_NF/POI/nfsd.yml # Frontier NFSD Outpost
         # Spawn last

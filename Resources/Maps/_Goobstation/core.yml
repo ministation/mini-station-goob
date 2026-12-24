@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Goob Station Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Map
@@ -5,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/04/2026 07:18:14
-  entityCount: 23103
+  entityCount: 23102
 maps:
 - 17546
 grids:
@@ -154299,12 +154303,4 @@ entities:
     - type: Transform
       parent: 2
       pos: -55.5,-64.5
-
-- proto: ComputerSalvageExpedition
-  entities:
-  - uid: 121464348
-    components:
-    - type: Transform
-      parent: 2
-      pos: -15.5,27.5
 ...

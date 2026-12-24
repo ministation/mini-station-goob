@@ -1,5 +1,6 @@
 department-Cargo-description = Выполняйте запросы, зарабатывайте космокредиты и доставляйте экипажу полезные припасы.
 department-Civilian-description = Выполняйте небольшие полезные задания для поддержания нормальной и сытой работы станции.
+department-Adventurers-description = Исследуйте новые места, участвуйте в экспедициях и привозите добычу на станцию.
 department-Command-description = Управляйте экипажем и обеспечивайте его эффективную работу.
 department-CentralCommand-description = Руководите экипажем и обеспечивайте его эффективную работу.
 department-CentComm-description = Представители NanoTrasen и Центрального Командования на станции и на ЦК.
