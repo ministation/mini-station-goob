@@ -586,9 +586,6 @@
     flags: None
   - type: VendingMachine
     pack: TankDispenserEVAPOIInventory
-    offState: off
-    brokenState: broken
-    normalState: normal-unshaded
 
 - type: entity
   parent: VendingMachineCart
