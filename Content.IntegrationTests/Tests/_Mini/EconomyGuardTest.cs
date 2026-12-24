@@ -35,7 +35,7 @@ namespace Content.IntegrationTests.Tests._Mini;
 public sealed class EconomyGuardTest
 {
     [Test]
-    public async Task PalletSaleRejectsGasContainersVendedAndBlacklistedItems()
+    public async Task PalletSaleRejectsVendedAndBlacklistedItems()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -86,7 +86,7 @@ public sealed class EconomyGuardTest
             normalApple = entMan.SpawnEntity("FoodApple", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 1.4f)));
 
             canisterPrice = pricing.GetPrice(canister);
-            expectedCash = (int) Math.Round(pricing.GetPrice(normalApple));
+            expectedCash = (int) Math.Round(canisterPrice + pricing.GetPrice(normalApple));
         });
 
         await server.WaitAssertion(() =>
@@ -101,12 +101,12 @@ public sealed class EconomyGuardTest
 
             Assert.Multiple(() =>
             {
-                Assert.That(entMan.Deleted(canister), Is.False, "Gas canisters must not be sold to cargo.");
+                Assert.That(entMan.Deleted(canister), Is.True, "Gas canisters must be sellable in cargo again.");
                 Assert.That(entMan.Deleted(vendedApple), Is.False, "Vended items must not be sold to cargo.");
                 Assert.That(entMan.Deleted(telecrystal), Is.False, "Blacklisted telecrystals must not be sold to cargo.");
                 Assert.That(entMan.Deleted(adamantineBar), Is.False, "Blacklisted adamantine bars must not be sold to cargo.");
                 Assert.That(entMan.Deleted(normalApple), Is.True, "Regular items must still be sold.");
-                Assert.That(GetCash(entMan), Is.EqualTo(expectedCash), "Only the regular apple must be paid out.");
+                Assert.That(GetCash(entMan), Is.EqualTo(expectedCash), "Gas canister and regular apple must be paid out.");
             });
         });
 
