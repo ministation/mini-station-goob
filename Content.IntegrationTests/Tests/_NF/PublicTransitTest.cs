@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
+using Content.Server.Screens.Components;
+using Content.Shared.TextScreen;
 using System.Numerics;
 using System.Linq;
 using Content.Server.Shuttles.Components;
@@ -149,9 +152,22 @@ public sealed class PublicTransitTest
         {
             var shuttleCount = 0;
             var busQuery = entMan.EntityQueryEnumerator<TransitShuttleComponent>();
-            while (busQuery.MoveNext(out _, out var transitShuttle))
+            while (busQuery.MoveNext(out var bus, out var transitShuttle))
             {
                 shuttleCount++;
+                var appearance = server.System<SharedAppearanceSystem>();
+                var screens = entMan.GetComponent<TransformComponent>(bus).ChildEnumerator;
+                var count = 0;
+                while (screens.MoveNext(out var child))
+                {
+                    if (!entMan.HasComponent<ScreenComponent>(child))
+                        continue;
+
+                    count++;
+                    Assert.That(appearance.TryGetData(child, TextScreenVisuals.TargetTime, out TimeSpan target), Is.True);
+                    Assert.That(target, Is.EqualTo(transitShuttle.NextTransfer));
+                }
+                Assert.That(count, Is.Positive);
                 Assert.That(transitShuttle.RouteId.Id, Is.EqualTo("SpawnPoints"));
             }
 

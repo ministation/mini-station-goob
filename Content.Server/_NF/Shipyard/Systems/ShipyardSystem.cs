@@ -978,7 +978,7 @@ public sealed class ShipyardSystem : EntitySystem
             if (!TryComp<DamageableComponent>(uid, out var damageable) || damageable.TotalDamage <= 0)
                 return;
 
-            _damage.SetDamageSpecifier((uid, damageable), new DamageSpecifier());
+            _damage.SetAllDamage((uid, damageable), 0);
             repaired = true;
         });
         return repaired;
