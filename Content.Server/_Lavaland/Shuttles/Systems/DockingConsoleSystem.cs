@@ -17,6 +17,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Utility;
 using Timer = Robust.Shared.Timing.Timer;
 using Content.Shared.Station.Components;
@@ -44,6 +45,7 @@ public sealed class DockingConsoleSystem : SharedDockingConsoleSystem
         SubscribeLocalEvent<DockEvent>(OnDock);
         SubscribeLocalEvent<UndockEvent>(OnUndock);
         SubscribeLocalEvent<FTLCompletedEvent>(OnFTLCompleted);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
 
         Subs.BuiEvents<DockingConsoleComponent>(DockingConsoleUiKey.Key,
             subs =>
@@ -81,6 +83,50 @@ public sealed class DockingConsoleSystem : SharedDockingConsoleSystem
     private void OnUndock(UndockEvent args)
     {
         UpdateConsoles(args.GridAUid, args.GridBUid);
+    }
+
+    // Goob - don't serialize a shuttle reference the save skips, otherwise entity_serializer
+    // writes "invalid" and entity_deserializer logs "Encountered invalid EntityUid reference".
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = EntityQueryEnumerator<DockingConsoleComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var comp, out _))
+        {
+            if (!IsSaved(uid, ev.Entities))
+                continue;
+
+            if (comp.Shuttle is not { } shuttle || IsSaved(shuttle, ev.Entities))
+                continue;
+
+            comp.Shuttle = null;
+            comp.HasShuttle = false;
+            Dirty(uid, comp);
+        }
+    }
+
+    /// <summary>
+    /// Whether the entity is part of the current save: it is savable and is one of the save roots
+    /// or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     private void OnOpened(Entity<DockingConsoleComponent> ent, ref BoundUIOpenedEvent args)
