@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Goob Station Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Robust.Shared.GameStates;
 
 namespace Content.Goobstation.Shared.GPS.Components;
@@ -8,10 +12,11 @@ public sealed partial class GPSComponent : Component
     [DataField, AutoNetworkedField]
     public string GpsName = "";
 
-    [DataField, AutoNetworkedField]
+    // Runtime UI cache; GpsEntry is not a data definition and cannot be map-serialized.
+    [AutoNetworkedField]
     public List<GpsEntry> GpsEntries = new();
 
-    [DataField, AutoNetworkedField]
+    [AutoNetworkedField]
     public NetEntity? TrackedEntity;
 
     [DataField, AutoNetworkedField]
