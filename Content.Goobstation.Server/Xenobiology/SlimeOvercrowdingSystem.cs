@@ -642,9 +642,6 @@ public sealed partial class SlimeOvercrowdingSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (ent.Comp.Count <= 1)
-            return;
-
         if (!TryComp<UtensilComponent>(args.Used, out var utensil) || (utensil.Types & UtensilType.Knife) == 0)
             return;
 
@@ -660,7 +657,7 @@ public sealed partial class SlimeOvercrowdingSystem : EntitySystem
 
     private void OnPeelDoAfter(Entity<SlimeClusterComponent> ent, ref SlimeClusterPeelDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || ent.Comp.Count <= 1)
+        if (args.Cancelled || args.Handled)
             return;
 
         if (!TryComp<UtensilComponent>(args.Used, out var utensil) || (utensil.Types & UtensilType.Knife) == 0)
