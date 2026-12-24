@@ -117,6 +117,7 @@
   components:
     - type: GasMiner
       spawnGas: Tritium
+      spawnAmount: 5
 
 - type: entity
   name: frezon gas miner
@@ -125,6 +126,7 @@
   components:
     - type: GasMiner
       spawnGas: Frezon
+      spawnAmount: 5
 
 - type: entity
   name: water vapor gas miner
@@ -141,6 +143,7 @@
   components:
     - type: GasMiner
       spawnGas: Ammonia
+      spawnAmount: 5
 
 - type: entity
   name: nitrous oxide gas miner
@@ -149,3 +152,4 @@
   components:
     - type: GasMiner
       spawnGas: NitrousOxide
+      spawnAmount: 5

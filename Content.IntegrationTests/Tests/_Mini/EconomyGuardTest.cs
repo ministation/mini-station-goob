@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Goobstation.Shared.Xenobiology.Components;
 using Content.Server.Botany;
 using Content.Server.Botany.Components;
 using Content.Server.Botany.Systems;
@@ -16,6 +17,7 @@ using Content.Shared.ADT.SeedDna.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
+using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Interaction;
 using Content.Shared.Research.Prototypes;
@@ -46,6 +48,7 @@ public sealed class EconomyGuardTest
         var transform = server.System<SharedTransformSystem>();
         var stationSystem = server.System<StationSystem>();
         var pricing = server.System<PricingSystem>();
+        var market = server.System<MarketPriceSystem>();
         var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
 
         EntityUid console = default;
@@ -87,14 +90,15 @@ public sealed class EconomyGuardTest
             normalApple = entMan.SpawnEntity("FoodApple", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 1.4f)));
 
             canisterPrice = pricing.GetPrice(canister);
-            expectedCash = (int) Math.Round(canisterPrice + pricing.GetPrice(adamantineBar) + pricing.GetPrice(normalApple));
+            expectedCash = (int) Math.Round(market.GetSellPrice(canister) + market.GetSellPrice(adamantineBar) + market.GetSellPrice(normalApple));
         });
 
         await server.WaitAssertion(() =>
         {
             Assert.Multiple(() =>
             {
-                Assert.That(canisterPrice, Is.GreaterThan(5000), "Old gas prices must be restored for appraisal.");
+                Assert.That(canisterPrice, Is.GreaterThan(200), "A gas canister must keep its container value.");
+                Assert.That(canisterPrice, Is.LessThan(500), "Gas must stay a modest bonus on top of the canister, not a money printer.");
                 Assert.That(expectedCash, Is.GreaterThan(0), "A normal apple must have a sell value.");
             });
 
@@ -242,12 +246,14 @@ public sealed class EconomyGuardTest
             var seed = entMan.SpawnEntity("WheatSeeds", map.GridCoords);
             var nutrislime = entMan.SpawnEntity("Nutrislime", map.GridCoords);
             var bar = entMan.SpawnEntity("XenobioAdamantineBar", map.GridCoords);
+            var organ = entMan.SpawnEntity("XenobioVolatileOrgan", map.GridCoords);
 
             Assert.Multiple(() =>
             {
-                Assert.That(pricing.GetPrice(seed), Is.EqualTo(0), "Seed packets must have no resale value.");
-                Assert.That(pricing.GetPrice(nutrislime), Is.EqualTo(300).Within(0.01), "Nutrislime must keep its restored old value.");
-                Assert.That(pricing.GetPrice(bar), Is.EqualTo(10000).Within(0.01), "Adamantine bar must keep its restored old value.");
+                Assert.That(pricing.GetPrice(seed), Is.EqualTo(5).Within(0.01), "Seed packets must have a small positive value.");
+                Assert.That(pricing.GetPrice(nutrislime), Is.EqualTo(15).Within(0.01), "Nutrislime must stay cheap because grey extract multiplies slimes.");
+                Assert.That(pricing.GetPrice(bar), Is.EqualTo(1500).Within(0.01), "Adamantine bar must have a balanced value.");
+                Assert.That(pricing.GetPrice(organ), Is.EqualTo(260).Within(0.01), "Volatile organ must be worth its balanced battery charge.");
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageSmall").Result?.Id, Is.EqualTo("PowerCageSmallEmpty"));
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageMedium").Result?.Id, Is.EqualTo("PowerCageMediumEmpty"));
                 Assert.That(protoMan.Index<LatheRecipePrototype>("PowerCageHigh").Result?.Id, Is.EqualTo("PowerCageHighEmpty"));
@@ -286,6 +292,9 @@ public sealed class EconomyGuardTest
                 ConsumeGasses = new Dictionary<Gas, float> { { Gas.AntiNoblium, 0.5f } },
                 Yield = 1000,
                 Potency = 1000,
+                Maturation = 1f,
+                Production = 1f,
+                Lifespan = 9999f,
                 Endurance = 99999f,
                 Chemicals = new Dictionary<string, SeedChemQuantityDto>
                 {
@@ -299,17 +308,73 @@ public sealed class EconomyGuardTest
             var data = entMan.GetComponent<SeedComponent>(seed).Seed!;
             Assert.Multiple(() =>
             {
-                Assert.That(data.Yield, Is.LessThanOrEqualTo(10));
-                Assert.That(data.Potency, Is.LessThanOrEqualTo(100));
+                Assert.That(data.Yield, Is.LessThanOrEqualTo(4));
+                Assert.That(data.Potency, Is.LessThanOrEqualTo(40));
+                Assert.That(data.Maturation, Is.GreaterThanOrEqualTo(4));
+                Assert.That(data.Production, Is.GreaterThanOrEqualTo(4));
+                Assert.That(data.Lifespan, Is.LessThanOrEqualTo(120));
                 Assert.That(data.Endurance, Is.LessThanOrEqualTo(500));
                 Assert.That(data.Chemicals.ContainsKey("Nutrislime"), Is.False, "Forged chemicals must not be accepted.");
                 Assert.That(data.Chemicals.ContainsKey("Nutriment"), Is.True);
-                Assert.That(data.Chemicals.Values.Sum(c => c.Max.Float()), Is.LessThanOrEqualTo(100.01f));
-                Assert.That(data.Chemicals.Values.All(c => c.Max.Float() <= 25.01f), Is.True);
+                Assert.That(data.Chemicals.Values.Sum(c => c.Max.Float()), Is.LessThanOrEqualTo(40.01f));
+                Assert.That(data.Chemicals.Values.All(c => c.Max.Float() <= 10.01f), Is.True);
+                Assert.That(data.Chemicals.Values.All(c => c.PotencyDivisor >= 5), Is.True);
                 Assert.That(data.ExudeGasses.ContainsKey(Gas.Frezon), Is.False);
                 Assert.That(data.ExudeGasses.ContainsKey(Gas.Tritium), Is.False);
                 Assert.That(data.ConsumeGasses.ContainsKey(Gas.AntiNoblium), Is.False);
             });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BountyRejectsVendedAndCounterfeitItems()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
+        var cargo = server.System<CargoSystem>();
+
+        await server.WaitPost(() =>
+        {
+            var entry = protoMan.Index<CargoBountyPrototype>("BountyPen").Entries[0];
+            var pen = entMan.SpawnEntity("Pen", map.GridCoords);
+            Assert.That(cargo.IsValidBountyEntry(pen, entry), Is.True, "A regular pen must satisfy the bounty.");
+
+            var vendedPen = entMan.SpawnEntity("Pen", map.GridCoords);
+            entMan.EnsureComponent<VendedItemComponent>(vendedPen);
+            Assert.That(cargo.IsValidBountyEntry(vendedPen, entry), Is.False, "Vended stock must not be accepted by bounties.");
+
+            var fakePen = entMan.SpawnEntity("Pen", map.GridCoords);
+            entMan.EnsureComponent<CounterfeitComponent>(fakePen);
+            Assert.That(cargo.IsValidBountyEntry(fakePen, entry), Is.False, "Counterfeit items must not be accepted by bounties.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task XenobioSlimeYieldsTwoToThreeExtracts()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+
+        EntityUid slime = default;
+        await server.WaitPost(() =>
+        {
+            slime = entMan.SpawnEntity("MobSlimeXenobioBaby", map.GridCoords);
+        });
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<SlimeComponent>(slime).ExtractsProduced, Is.InRange(2, 3),
+                "A slime must yield 2-3 extracts, not the old single extract and not 4+.");
         });
 
         await pair.CleanReturnAsync();

@@ -8,7 +8,7 @@
   molarMass: 12
   color: '#9370db'
   reagent: BZ
-  pricePerMole: 2
+  pricePerMole: 0.00001
 
 - type: gas
   id: Healium
@@ -20,7 +20,7 @@
   gasOverlayState: healium
   color: '#fa8072'
   reagent: Healium
-  pricePerMole: 3
+  pricePerMole: 0.00015
 
 - type: gas
   id: Nitrium
@@ -32,7 +32,7 @@
   molarMass: 8
   color: '#a52a2a'
   reagent: Nitrium
-  pricePerMole: 3
+  pricePerMole: 0.01
 
 - type: gas
   id: Pluoxium
@@ -42,5 +42,4 @@
   molarMass: 32
   color: '#7b68ee'
   reagent: Pluoxium
-  pricePerMole: 0.1
-
+  pricePerMole: 0.00002

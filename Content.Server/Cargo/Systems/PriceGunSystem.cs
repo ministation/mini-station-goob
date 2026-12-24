@@ -14,6 +14,7 @@ public sealed class PriceGunSystem : SharedPriceGunSystem
 {
     [Dependency] private readonly UseDelaySystem _useDelay = default!;
     [Dependency] private readonly PricingSystem _pricingSystem = default!;
+    [Dependency] private readonly MarketPriceSystem _market = default!;
     [Dependency] private readonly PopupSystem _popupSystem = default!;
     [Dependency] private readonly CargoSystem _bountySystem = default!;
     [Dependency] private readonly SalvageJobBoardSystem _salvageJobBoard = default!;
@@ -34,12 +35,25 @@ public sealed class PriceGunSystem : SharedPriceGunSystem
         }
         else // Otherwise appraise the price
         {
-            var price = _pricingSystem.GetPrice(target);
-            _popupSystem.PopupEntity(Loc.GetString("price-gun-pricing-result",
-                    ("object", Identity.Entity(target, EntityManager)),
-                    ("price", $"{price:F2}")),
-                user,
-                user);
+            var basePrice = _pricingSystem.GetPrice(target);
+            var price = _market.GetSellPrice(target);
+            if (Math.Abs(price - basePrice) > 0.005)
+            {
+                _popupSystem.PopupEntity(Loc.GetString("price-gun-market-pricing-result",
+                        ("object", Identity.Entity(target, EntityManager)),
+                        ("price", $"{price:F2}"),
+                        ("base", $"{basePrice:F2}")),
+                    user,
+                    user);
+            }
+            else
+            {
+                _popupSystem.PopupEntity(Loc.GetString("price-gun-pricing-result",
+                        ("object", Identity.Entity(target, EntityManager)),
+                        ("price", $"{price:F2}")),
+                    user,
+                    user);
+            }
         }
 
         _audio.PlayPvs(entity.Comp.AppraisalSound, entity.Owner);

@@ -41,7 +41,7 @@
     delay: 1
   - type: AnomalyCore
     timeToDecay: 600
-    startPrice: 10000
+    startPrice: 2500
     endPrice: 200
   - type: MovedByPressure #Goob - space wind moment
     enabled: false

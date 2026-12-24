@@ -193,7 +193,6 @@ public partial class XenobiologySystem
         // Каждый экземпляр слайма немного свой, как и в апстриме.
         comp.MutationChance *= _random.NextFloat(.5f, 1.5f);
         comp.MaxOffspring += _random.Next(-1, 2);
-        comp.ExtractsProduced += _random.Next(0, 2);
         comp.MitosisHunger *= _random.NextFloat(.75f, 1.2f);
         Dirty(slime);
         QueueDel(ent.Owner);

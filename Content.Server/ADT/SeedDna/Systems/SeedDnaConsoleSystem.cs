@@ -91,12 +91,12 @@ public sealed class SeedDnaConsoleSystem : SharedSeedDnaConsoleSystem
             PestTolerance = ClampFinite(dto.PestTolerance, 0f, 100f),
             WeedTolerance = ClampFinite(dto.WeedTolerance, 0f, 100f),
             Endurance = ClampFinite(dto.Endurance, 1f, 500f),
-            Yield = dto.Yield is { } yieldValue ? Math.Clamp(yieldValue, 0, 10) : null,
-            Lifespan = ClampFinite(dto.Lifespan, 1f, 200f),
-            Maturation = ClampFinite(dto.Maturation, 1f, 100f),
-            Production = ClampFinite(dto.Production, 1f, 100f),
+            Yield = dto.Yield is { } yieldValue ? Math.Clamp(yieldValue, 0, 4) : null,
+            Lifespan = ClampFinite(dto.Lifespan, 1f, 120f),
+            Maturation = ClampFinite(dto.Maturation, 4f, 100f),
+            Production = ClampFinite(dto.Production, 4f, 100f),
             HarvestRepeat = dto.HarvestRepeat is { } repeat && (byte) repeat <= 2 ? repeat : null,
-            Potency = ClampFinite(dto.Potency, 0f, 100f),
+            Potency = ClampFinite(dto.Potency, 0f, 40f),
             Seedless = dto.Seedless,
             Viable = dto.Viable,
             Ligneous = dto.Ligneous,
@@ -148,15 +148,15 @@ public sealed class SeedDnaConsoleSystem : SharedSeedDnaConsoleSystem
             return null;
 
         var result = new Dictionary<string, SeedChemQuantityDto>();
-        var remainingVolume = 100;
+        var remainingVolume = 40;
 
         foreach (var (key, value) in source)
         {
             if (!allowedChemicals.Contains(key))
                 continue;
 
-            var min = Math.Clamp(value.Min, 0, 25);
-            var max = Math.Clamp(value.Max, 0, 25);
+            var min = Math.Clamp(value.Min, 0, 10);
+            var max = Math.Clamp(value.Max, 0, 10);
             max = Math.Min(max, remainingVolume);
             if (max <= 0)
                 continue;
@@ -167,7 +167,7 @@ public sealed class SeedDnaConsoleSystem : SharedSeedDnaConsoleSystem
             {
                 Min = min,
                 Max = max,
-                PotencyDivisor = Math.Clamp(value.PotencyDivisor, 1, 1000),
+                PotencyDivisor = Math.Clamp(value.PotencyDivisor, 5, 1000),
                 Inherent = value.Inherent,
             };
             remainingVolume -= max;
