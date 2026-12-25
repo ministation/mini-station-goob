@@ -230,3 +230,17 @@
   loadouts:
   - BotanistApron
   - BotanistWintercoat
+
+- type: roleLoadout
+  id: JobCivilianPilot
+  groups:
+  - Inventory # CorvaxGoob-loadouts
+  - GroupTankHarness
+  - CommonBackpack
+  - Glasses
+  - Survival
+  - Trinkets
+  - GroupSpeciesBreathTool
+  - AssistantEnvirohelm
+  - AssistantEnvirosuit
+  - AssistantEnvirogloves

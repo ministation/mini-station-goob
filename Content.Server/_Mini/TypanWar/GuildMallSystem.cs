@@ -2,12 +2,11 @@
 
 using System.Linq;
 using Content.Server.AlertLevel;
-using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.Spawners.Components;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
-using Robust.Server.Player;
+using Robust.Shared.Audio;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -43,9 +42,7 @@ public sealed class GuildMallSystem : EntitySystem
         ["clear"] = "mall-clear",
     };
 
-    [Dependency] private readonly IChatManager _chat = default!;
     [Dependency] private readonly ChatSystem _chatSystem = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IConfigurationManager _cfg = default!;
@@ -217,11 +214,12 @@ public sealed class GuildMallSystem : EntitySystem
 
     public void Announce(EntityUid grid, string message)
     {
-        var text = Loc.GetString("mall-announcement", ("message", message));
-        foreach (var session in _players.Sessions)
-        {
-            if (session.AttachedEntity is { } mob && Transform(mob).GridUid == grid)
-                _chat.DispatchServerMessage(session, text);
-        }
+        var filter = Filter.BroadcastGrid(grid);
+        // DispatchFilteredAnnouncement plays its sound on Filter.Broadcast, so play it on the grid separately.
+        _chatSystem.DispatchFilteredAnnouncement(filter, message, source: grid,
+            sender: Loc.GetString("guild-mall-sender"), playSound: false);
+        var sound = new SoundPathSpecifier(ChatSystem.DefaultAnnouncementSound);
+        sound.Params = sound.Params.WithVolume(-2);
+        _chatSystem.SendGlobalSound(sound, filter);
     }
 }

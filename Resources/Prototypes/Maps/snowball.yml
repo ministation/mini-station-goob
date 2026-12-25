@@ -63,6 +63,7 @@
             CargoTechnician: [ 3, 5 ]
             #civilian (3+)
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             # pirates
             NFPirateCaptain: [ 1, 1 ]
             NFPirateFirstMate: [ 1, 1 ]

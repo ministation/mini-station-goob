@@ -47,6 +47,7 @@
   roles:
   - AdventurerGuildMaster
   - Passenger
+  - CivilianPilot # Mini
 
 # Mini: пиратский отдел Пиратской бухты (Frontier).
 # Должности доступны в выборе профессий и на старте раунда; слоты есть у станций,

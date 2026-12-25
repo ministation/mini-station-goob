@@ -19,3 +19,14 @@
     sprite: _Mini/Clothing/Uniforms/Jumpsuit/rancher_jumpsuit.rsi
   - type: Clothing
     sprite: _Mini/Clothing/Uniforms/Jumpsuit/rancher_jumpsuit.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformJumpsuitCivilianPilot
+  name: civilian pilot jumpsuit
+  description: A blue flight suit worn by civilian shuttle pilots.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Uniforms/Jumpsuit/pilot.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Uniforms/Jumpsuit/pilot.rsi

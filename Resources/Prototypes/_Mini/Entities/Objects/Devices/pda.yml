@@ -178,3 +178,15 @@
   - type: Icon
     sprite: _Mini/Objects/Devices/pda.rsi
     state: pda-rancher
+
+- type: entity
+  parent: BasePDA
+  id: CivilianPilotPDA
+  name: civilian pilot PDA
+  description: A blue-trimmed PDA for plotting civilian flight plans.
+  components:
+  - type: Pda
+    id: CivilianPilotIDCard
+  - type: PdaBorderColor
+    borderColor: "#2d5a96"
+    accentVColor: "#9fc3f0"

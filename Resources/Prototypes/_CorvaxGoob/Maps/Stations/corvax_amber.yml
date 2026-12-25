@@ -73,6 +73,7 @@
             Reporter: [ 1, 1 ]
             ServiceWorker: [ 1, 3 ]
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             # pirates
             NFPirateCaptain: [ 1, 1 ]
             NFPirateFirstMate: [ 1, 1 ]

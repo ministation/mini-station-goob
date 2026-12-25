@@ -66,6 +66,7 @@
             ShaftMiner: [ 3, 4 ]
             #civilian
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             # pirates
             NFPirateCaptain: [ 1, 1 ]
             NFPirateFirstMate: [ 1, 1 ]

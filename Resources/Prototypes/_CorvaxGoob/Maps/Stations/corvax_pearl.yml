@@ -67,6 +67,7 @@
             Musician: [ 2, 2 ]
             ServiceWorker: [ 2, 2 ]
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             # pirates
             NFPirateCaptain: [ 1, 1 ]
             NFPirateFirstMate: [ 1, 1 ]

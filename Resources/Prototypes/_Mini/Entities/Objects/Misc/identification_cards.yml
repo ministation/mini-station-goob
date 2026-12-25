@@ -350,3 +350,12 @@
       sprite: _Mini/Objects/Misc/id_cards.rsi
   - type: PresetIdCard
     job: Rancher
+
+- type: entity
+  parent: PassengerIDCard
+  id: CivilianPilotIDCard
+  name: civilian pilot ID card
+  description: Identifies you as a civilian shuttle pilot.
+  components:
+  - type: PresetIdCard
+    job: CivilianPilot
