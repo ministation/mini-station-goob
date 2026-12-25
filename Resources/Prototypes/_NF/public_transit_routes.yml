@@ -5,6 +5,8 @@
 - type: publicTransitRoute
   id: SpawnPoints
   routeNumber: 1
+  travelTime: 30
+  waitTime: 30
   stationsPerBus: 4
   dockTag: DockTransit
   busVessels:
@@ -14,6 +16,8 @@
 - type: publicTransitRoute
   id: TradeExpress
   routeNumber: 2
+  travelTime: 30
+  waitTime: 30
   dockTag: DockTransitTradeExpress
   busVessels:
   - Cheetah

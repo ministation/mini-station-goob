@@ -9,9 +9,11 @@ using System.Linq;
 using Content.Server.Shuttles.Components;
 using Content.Server.Station.Systems;
 using Content.Server._NF.PublicTransit.Components;
+using Content.Shared.CCVar;
 using Content.Shared._NF.PublicTransit.Components;
 using Content.Shared._NF.PublicTransit.Prototypes;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared._NF.Shuttles;
 using Content.Shared.Station.Components;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.EntitySerialization.Systems;
@@ -174,6 +176,103 @@ public sealed class PublicTransitTest
             Assert.That(shuttleCount, Is.GreaterThan(0), "Public transit must spawn at least one bus");
             Assert.That(entMan.GetComponent<StationTransitComponent>(map.Grid.Owner).Routes.ContainsKey(new ProtoId<PublicTransitRoutePrototype>("SpawnPoints")), Is.True,
                 "The station grid must be registered as the bus depot stop");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TransitBusDepartsForNextStopAfterArrival()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var mapLoader = server.System<MapLoaderSystem>();
+        var stationSystem = server.System<StationSystem>();
+        var map = await pair.CreateTestMap();
+
+        EntityUid depotGrid = default;
+        EntityUid lodgeGrid = default;
+        await server.WaitPost(() =>
+        {
+            // Keep FTL timings short; the initial bus launch still uses the 10 s per-route hyperspace.
+            server.CfgMan.SetCVar(CCVars.FTLStartupTime, 0.1f);
+            server.CfgMan.SetCVar(CCVars.FTLArrivalTime, 0.1f);
+            server.CfgMan.SetCVar(CCVars.FTLTravelTime, 0.1f);
+
+            var station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            entMan.EnsureComponent<StationBusDepotComponent>(station);
+            stationSystem.AddGridToStation(station, map.Grid.Owner);
+            depotGrid = map.Grid.Owner;
+
+            Assert.That(mapLoader.TryLoadGrid(map.MapId, new ResPath("/Maps/_NF/POI/lodge.yml"),
+                out var lodge, offset: new Vector2(500, 500)), Is.True);
+            lodgeGrid = lodge!.Value.Owner;
+            var transit = new StationTransitComponent();
+            transit.Routes[new ProtoId<PublicTransitRoutePrototype>("SpawnPoints")] = 10;
+            entMan.AddComponent(lodgeGrid, transit);
+        });
+
+        EntityUid bus = default;
+        for (var i = 0; i < 600 && bus == default; i++)
+        {
+            await pair.RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                var buses = entMan.EntityQueryEnumerator<TransitShuttleComponent>();
+                if (buses.MoveNext(out var uid, out _))
+                    bus = uid;
+            });
+        }
+        Assert.That(bus, Is.Not.EqualTo(EntityUid.Invalid), "Public transit must spawn a bus");
+
+        TransitShuttleComponent transitBus = default!;
+        await server.WaitAssertion(() =>
+        {
+            transitBus = entMan.GetComponent<TransitShuttleComponent>(bus);
+            Assert.That(transitBus.CurrentGrid, Is.EqualTo(depotGrid), "The bus starts at the depot");
+            Assert.That(entMan.HasComponent<FTLComponent>(bus), Is.True, "The bus starts with its initial FTL leg");
+            Assert.That(entMan.GetComponent<FTLDriveComponent>(bus).Data.CooldownTime, Is.EqualTo(0f),
+                "The bus must not keep the default FTL recharge delay");
+            // Force the departure timer to expire while the bus is still in flight: a rejected leg
+            // must not advance the route to the next stop.
+            transitBus.NextTransfer = TimeSpan.Zero;
+        });
+
+        await pair.RunTicksSync(70);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(transitBus.CurrentGrid, Is.EqualTo(depotGrid),
+                "A rejected departure must not advance the bus route");
+            Assert.That(transitBus.NextTransfer, Is.EqualTo(TimeSpan.Zero),
+                "A rejected departure must not reschedule the bus");
+        });
+
+        // Initial hyperspace is 10 s; wait for the bus to arrive and its FTL component to clear.
+        var arrived = false;
+        for (var i = 0; i < 20 && !arrived; i++)
+        {
+            await pair.RunTicksSync(30);
+            await server.WaitAssertion(() => arrived = !entMan.HasComponent<FTLComponent>(bus));
+        }
+        Assert.That(arrived, Is.True, "The bus FTL component must clear after arrival");
+
+        var departed = false;
+        for (var i = 0; i < 10 && !departed; i++)
+        {
+            await pair.RunTicksSync(30);
+            await server.WaitAssertion(() =>
+                departed = entMan.HasComponent<FTLComponent>(bus) && transitBus.CurrentGrid == lodgeGrid);
+        }
+        Assert.That(departed, Is.True, "The bus must depart for the next stop after arriving");
+        await server.WaitAssertion(() =>
+        {
+            var target = entMan.GetComponent<FTLComponent>(bus).TargetCoordinates;
+            var targetGrid = entMan.HasComponent<MapGridComponent>(target.EntityId)
+                ? target.EntityId
+                : entMan.GetComponent<TransformComponent>(target.EntityId).GridUid;
+            Assert.That(targetGrid, Is.EqualTo(lodgeGrid), "The bus must FTL to the next stop, not back to the depot");
         });
 
         await pair.CleanReturnAsync();
