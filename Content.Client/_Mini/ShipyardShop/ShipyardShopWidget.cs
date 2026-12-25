@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Client._Mini.Payroll;
 using Content.Shared._Mini.ShipyardShop;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -378,11 +379,13 @@ public sealed class ShipyardShopWidget : PanelContainer
 
         var button = new Button
         {
-            Text = Loc.GetString("shipyard-shop-vessel-repair", ("amount", vessel.RepairCost)),
             MinSize = new Vector2(0, 32),
             VerticalAlignment = VAlignment.Center,
             Disabled = credits < vessel.RepairCost,
         };
+        button.RemoveAllChildren();
+        button.AddChild(CreditIcon.CreateButtonContent(
+            Loc.GetString("shipyard-shop-vessel-repair", ("amount", vessel.RepairCost))));
         if (credits < vessel.RepairCost)
             button.ToolTip = Loc.GetString("shipyard-shop-vessel-poor", ("amount", vessel.RepairCost));
 

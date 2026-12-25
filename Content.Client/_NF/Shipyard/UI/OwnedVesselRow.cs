@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Client.Administration.UI.CustomControls;
+using Content.Client._Mini.Payroll;
 using Content.Client._Mini.ShipyardShop;
 using Content.Shared._Mini.ShipyardShop;
 using Content.Shared._NF.Shipyard.BUI;
@@ -146,11 +147,15 @@ public sealed class OwnedVesselRow : PanelContainer
         if (owned.Damage > 0)
         {
             var affordable = balance >= owned.RepairCost;
+            var repairPrice = telecrystals
+                ? Loc.GetString("shipyard-console-amount-tc", ("amount", owned.RepairCost))
+                : owned.RepairCost.ToString();
             actions.AddChild(CreateButton(
-                Loc.GetString("shipyard-console-repair", ("price", FormatPrice(owned.RepairCost, telecrystals))),
+                Loc.GetString("shipyard-console-repair", ("price", repairPrice)),
                 accessGranted && affordable,
                 accessGranted ? "shipyard-console-poor" : "shipyard-console-no-access",
-                () => OnRepair?.Invoke()));
+                () => OnRepair?.Invoke(),
+                creditIcon: !telecrystals));
         }
 
         root.AddChild(new HSeparator());
@@ -256,15 +261,21 @@ public sealed class OwnedVesselRow : PanelContainer
         return row;
     }
 
-    private static Button CreateButton(string text, bool enabled, string? disabledTooltip, Action onPressed)
+    private static Button CreateButton(string text, bool enabled, string? disabledTooltip, Action onPressed,
+        bool creditIcon = false)
     {
         var button = new Button
         {
-            Text = text,
+            Text = creditIcon ? string.Empty : text,
             Disabled = !enabled,
             MinSize = new Vector2(150, 32),
             VerticalAlignment = VAlignment.Center,
         };
+        if (creditIcon)
+        {
+            button.RemoveAllChildren();
+            button.AddChild(CreditIcon.CreateButtonContent(text));
+        }
         if (!enabled && disabledTooltip != null)
             button.ToolTip = Loc.GetString(disabledTooltip);
 
