@@ -6,6 +6,7 @@ using Content.Server.Pinpointer;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Materials.OreSilo;
 using Robust.Server.GameStates;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Player;
 
 namespace Content.Server.Materials;
@@ -33,6 +34,7 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
         // поэтому обрабатываем его только на сервере.
         SubscribeLocalEvent<OreSiloComponent, ConnectAllOreSiloClientsMessage>(OnConnectAll);
         SubscribeLocalEvent<OreSiloComponent, DisconnectAllOreSiloClientsMessage>(OnDisconnectAll);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
     }
 
     /// <summary>
@@ -82,6 +84,48 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
         }
 
         UpdateOreSiloUi(ent);
+    }
+
+    // Не сохранять ссылку на сило, которое не попадает в сохранение (другая сетка или уже удалено):
+    // иначе entity_serializer пишет "silo: invalid", а entity_deserializer логирует ошибку при загрузке.
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = EntityQueryEnumerator<OreSiloClientComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var client, out _))
+        {
+            if (client.Silo is not { } silo ||
+                !IsSaved(uid, ev.Entities) ||
+                IsSaved(silo, ev.Entities))
+                continue;
+
+            client.Silo = null;
+            Dirty(uid, client);
+        }
+    }
+
+    /// <summary>
+    /// Входит ли сущность в текущее сохранение: она сохраняемая и является корнем сохранения
+    /// или его потомком по Transform.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     protected override void UpdateOreSiloUi(Entity<OreSiloComponent> ent)
