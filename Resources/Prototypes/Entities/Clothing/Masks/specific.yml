@@ -18,6 +18,8 @@
       default: ClothingMaskGas
     - type: BreathMask
     - type: IdentityBlocker # need that for default ClothingMaskGas
+    - type: PirateBountyItem
+      id: ClothingMaskGas
     - type: HideLayerClothing
       slots:
       - Snout

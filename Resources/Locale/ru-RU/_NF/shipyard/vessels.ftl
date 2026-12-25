@@ -90,3 +90,17 @@ shipyard-vessel-swordfish-name = CS «Меч-рыба»
 shipyard-vessel-swordfish-desc = Отставной торпедный бомбардировщик «Меч-рыба» от «Киберсан», переделанный в грузовик.
 shipyard-vessel-voltage-name = «Вольтаж»
 shipyard-vessel-voltage-desc = Небольшой бронированный контрабандный шаттл Синдиката.
+
+# Пиратские шаттлы чёрного рынка для верфи Пиратской бухты.
+shipyard-vessel-barnacle-name = «Барнакл»
+shipyard-vessel-barnacle-desc = Никто не ждёт подвоха от скромного моллюска.
+shipyard-vessel-bocakillo-name = «Бокакильо»
+shipyard-vessel-bocakillo-desc = Крошечное пластатановое судно на экипаж из 2-3 пиратов. Две бортовые пушки и кормовая пусковая установка для мусора. Работает на плазме.
+shipyard-vessel-falcon-name = «Фалкон»
+shipyard-vessel-falcon-desc = Переоборудованное шахтёрское судно, ставшее пиратским кораблём с ангаром для транспорта. Рассчитано на экипаж из 3-4 человек.
+shipyard-vessel-menace-name = «Менас»
+shipyard-vessel-menace-desc = Почта больше не вариант: вы либо получаете посылку, либо умираете.
+shipyard-vessel-schooner-name = «Шхуна»
+shipyard-vessel-schooner-desc = Небольшой деревянный корабль с двумя центральными грузовыми трюмами.
+shipyard-vessel-turncoat-name = «Тёрнкоут»
+shipyard-vessel-turncoat-desc = Гордость наёмников, переделанная на подпольных верфях для тёмных делишек. Рассчитана на экипаж из 4 человек.

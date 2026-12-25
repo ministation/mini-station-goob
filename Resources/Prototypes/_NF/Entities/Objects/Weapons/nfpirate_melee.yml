@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  name: pirate hook
+  parent: [ BaseKnife, BaseMajorContraband ]
+  id: PirateHook
+  description: A pirate hook.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Weapons/Melee/pirate_hook.rsi
+    state: icon
+  - type: Item
+    sprite: _NF/Objects/Weapons/Melee/pirate_hook.rsi
+
+- type: entity
+  name: pirate anchor
+  parent: [ Sledgehammer, BaseMajorContraband ]
+  id: PirateBreachingAnchor
+  description: A large, heavy anchor to beat down anyone and anything standing between you and your plunder.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Weapons/Melee/pirate_anchor.rsi
+    state: icon
+    scale: 1.25, 1.25
+  - type: Clothing
+    sprite: _NF/Objects/Weapons/Melee/pirate_anchor.rsi
+    quickEquip: false
+    slots:
+    - Back
+  - type: MeleeWeapon
+    wideAnimationRotation: 45

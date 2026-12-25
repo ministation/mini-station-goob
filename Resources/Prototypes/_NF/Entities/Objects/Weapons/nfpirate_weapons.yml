@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# NF-алиасы пиратского оружия из Фронтира. В Mini уже есть эти пушки под старыми ID,
+# поэтому NF-версии наследуют их без дублирования логики и спрайтов.
+
+- type: entity
+  parent: WeaponRevolverPirate
+  id: NFWeaponRevolverPirate
+
+- type: entity
+  parent: WeaponPistolFlintlock
+  id: NFWeaponPistolFlintlock
+
+- type: entity
+  parent: WeaponShotgunBlunderbuss
+  id: NFWeaponShotgunBlunderbuss
+
+- type: entity
+  parent: [ WeaponLauncherPirateCannon, BaseMajorContraband ]
+  id: NFWeaponLauncherPirateCannon

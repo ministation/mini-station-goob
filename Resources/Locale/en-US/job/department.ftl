@@ -1,6 +1,7 @@
 department-Cargo = Cargo
 department-Civilian = Civilian
 department-Adventurers = Adventurers
+department-Pirates = Pirates
 department-Command = Command
 department-CentralCommand = Central Command
 department-CentComm = Central Command

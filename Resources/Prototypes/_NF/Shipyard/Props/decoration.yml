@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Decorative props used by ported BlackMarket pirate shuttles.
+
+- type: entity
+  parent: PoweredStrobeLightEmpty
+  id: PoweredStrobeExterior
+  suffix: Exterior
+  components:
+  - type: PointLight
+    enabled: true
+  - type: PoweredLight
+    hasLampOnSpawn: ExteriorLightTube
+
+- type: entity
+  parent: PosterBase
+  id: NFPosterLegitWantedClarpy
+  name: "Wanted: Clarpy"
+  description: "Wanted for piracy and assault. If you can help end this biting spree, please contact the NFSD."
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Wallmounts/posters.rsi
+    state: nf_poster5_legit
+

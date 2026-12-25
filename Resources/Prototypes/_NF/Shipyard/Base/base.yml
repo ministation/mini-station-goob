@@ -21,3 +21,13 @@
   addComponents:
   - type: IFF
     flags: [IsPlayerShuttle, HideLabel]
+
+# BlackMarket pirate vessels: sold at the black market console with a hidden IFF label.
+- type: vessel
+  id: BaseVesselBlackMarket
+  abstract: true
+  parent: BaseVessel
+  group: BlackMarket
+  addComponents:
+  - type: IFF
+    flags: [IsPlayerShuttle, HideLabel]

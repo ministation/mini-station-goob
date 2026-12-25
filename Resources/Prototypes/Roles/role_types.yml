@@ -48,3 +48,8 @@
   color: '#c832e6'
   symbol: "⛞"
 
+# Mini: пиратская бухта (Frontier).
+- type: roleType
+  id: NFPirate
+  name: role-type-pirate-name
+  color: '#d82000'

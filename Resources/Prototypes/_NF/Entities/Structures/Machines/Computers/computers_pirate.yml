@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pirate Cove consoles: bounty board, bounty redemption and plunder exchange.
+# Mini has no Frontier DisableToolUse/Indestructible bases, so anchoring is locked
+# here like on the ported market consoles.
+
+- type: entity
+  id: ComputerPirateBounty
+  parent: BaseComputer
+  name: pirate bounty computer
+  description: Avast, get ye pirate bounties here.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_blackmarket
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: piratebounty
+    - map: ["computerLayerKeys"]
+      state: blackmarket_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: PirateBountyConsole
+  - type: ActivatableUI
+    key: enum.PirateConsoleUiKey.Bounty
+  - type: UserInterface
+    interfaces:
+      enum.PirateConsoleUiKey.Bounty:
+        type: PirateBountyConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+
+- type: entity
+  id: ComputerPirateBountyRedemption
+  parent: BaseComputer
+  name: pirate bounty redemption computer
+  description: Back from a voyage? Redeem yer bounties here, matey.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_blackmarket
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: piratebounty_pad
+    - map: ["computerLayerKeys"]
+      state: blackmarket_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: PirateBountyRedemptionConsole
+  - type: ActivatableUI
+    key: enum.PirateConsoleUiKey.BountyRedemption
+  - type: UserInterface
+    interfaces:
+      enum.PirateConsoleUiKey.BountyRedemption:
+        type: PirateBountyRedemptionConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+
+- type: entity
+  id: ComputerContrabandPalletConsolePirate
+  parent: BaseComputer
+  name: plunder exchange computer
+  description: Fence yer ill-gotten goods here! And keep yer pile orderly.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_blackmarket
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: contraband
+    - map: ["computerLayerKeys"]
+      state: blackmarket_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: ContrabandPalletConsole
+    locStringPrefix: pirate-
+  - type: ActivatableUI
+    key: enum.ContrabandPalletConsoleUiKey.Contraband
+  - type: UserInterface
+    interfaces:
+      enum.ContrabandPalletConsoleUiKey.Contraband:
+        type: ContrabandPalletConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface

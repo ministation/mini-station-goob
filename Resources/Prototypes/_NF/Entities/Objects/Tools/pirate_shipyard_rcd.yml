@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Пиратский RCD из Фронтира. В Mini нет isShipyardRCD и GridAccess, поэтому
+# устройство наследует обычный RCD и использует местный набор RCD-прототипов.
+
+- type: entity
+  name: pirate shipyard RCD
+  parent: RCD
+  id: PirateShipyardRCD
+  description: An advanced construction device which can place/remove walls, floors, and airlocks quickly.
+  components:
+  - type: RCD
+    availablePrototypes:
+    - WallSolid
+    - FloorSteel
+    - Plating
+    - Catwalk
+    - Grille
+    - Window
+    - WindowDirectional
+    - ReinforcedWindow
+    - WindowReinforcedDirectional
+    - Airlock
+    - AirlockGlass
+    - Firelock
+    - TubeLight
+    - BulbLight
+    - LVCable
+    - MVCable
+    - HVCable
+    - CableTerminal
+    - Deconstruct
+  - type: Sprite
+    sprite: _NF/Objects/Tools/pirate_shipyard_rcd.rsi
+    state: icon
+  - type: Clothing
+    sprite: _NF/Objects/Tools/pirate_shipyard_rcd.rsi
+    quickEquip: false
+    slots:
+    - Belt
+  - type: Contraband
+    severity: Major
+    allowedDepartments: []
+    allowedJobs: []
+
+- type: entity
+  name: pirate shipyard RCD box
+  parent: BoxCardboard
+  id: BoxPirateShipyardRCD
+  description: A box containing a brand new pirate shipyard RCD. With two extra compressed matter cartridges included for free!
+  components:
+  - type: Storage
+    maxItemSize: Normal
+  - type: StorageFill
+    contents:
+    - id: PirateShipyardRCD
+      amount: 1
+    - id: RCDAmmo
+      amount: 2

@@ -103,6 +103,16 @@ internal static class RoundIntroTheme
         ],
         ScaleMultiplier: 1.45f);
 
+    private static readonly RoundIntroFigureSpec PirateFigure = new(
+        Jumpsuit: "ClothingUniformJumpsuitPirate",
+        OuterClothing: "ClothingOuterCoatPirate",
+        Head: "ClothingHeadHatPirate",
+        Eyes: "ClothingEyesGlassesSunglasses",
+        Gloves: "ClothingHandsGlovesColorBlack",
+        Shoes: "ClothingShoesBootsLaceup",
+        HeldItem: "EnergyCutlass",
+        HeldToggleColor: Color.FromHex("#FFE28A"));
+
     internal static readonly RoundIntroRoleVisual Crew = new(
         Color.FromHex("#22B2FF"),
         Color.FromHex("#38CCFF"),
@@ -171,6 +181,14 @@ internal static class RoundIntroTheme
             "Nukeops" or "NukeopsMedic" or "NukeopsCommander" => new RoundIntroRoleVisual(
                 NeutralBeam, NeutralCenter, NeutralTitle, NeutralGlow,
                 Figure: SyndicateFigure),
+
+            "NFPirate" or "NFPirateCaptain" or "NFPirateFirstMate" => new RoundIntroRoleVisual(
+                Color.FromHex("#B8860B"),
+                Color.FromHex("#F6CE64"),
+                Color.FromHex("#F6CE64"),
+                Color.FromHex("#8A6508"),
+                TitleLocKey: "mini-round-intro-pirate",
+                Figure: PirateFigure),
 
             _ => new RoundIntroRoleVisual(NeutralBeam, NeutralCenter, NeutralTitle, NeutralGlow),
         };

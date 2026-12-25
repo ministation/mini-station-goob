@@ -235,6 +235,8 @@ public sealed class RoundIntroTest : InteractionTest
             ("Prisoner", "mini-round-intro-katorga"),
             ("BlueshieldOfficer", "mini-round-intro-centcomm"),
             ("ERTLeader", "mini-round-intro-dso"),
+            ("NFPirateCaptain", "mini-round-intro-pirate"),
+            ("NFPirate", "mini-round-intro-pirate"),
         };
 
         await Client.WaitPost(() =>

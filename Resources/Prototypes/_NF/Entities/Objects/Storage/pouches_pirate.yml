@@ -1,0 +1,237 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Пиратские поучи из Фронтира. Система поучей в Mini отсутствует, поэтому
+# портированы только база, утилитарный вариант и два пиратских пояса.
+
+- type: entity
+  id: NFPouchBase
+  name: pouch
+  parent: BaseStorageItem
+  description: A pouch for organizing miscellaneous items.
+  suffix: Empty
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Storage/Pouches/pouch.rsi
+  - type: Item
+    size: Normal
+  - type: Clothing
+    quickEquip: false
+    sprite: _NF/Objects/Storage/Pouches/pouch.rsi
+    slots: [ belt, pocket ]
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,2,1
+    blacklist:
+      components: [ Storage ] # No bagception
+  - type: StaticPrice
+    price: 50
+  - type: ItemCounter
+    count:
+      components: [ Item ]
+    composite: true
+    layerStates:
+    - pouchFill1
+    - pouchFill2
+    - pouchFill3
+    - pouchFill4
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SharedBagOpenVisuals.BagState:
+        closeLayer:
+          Open: { visible: false }
+          Closed: { visible: true }
+        openLayer:
+          Open: { visible: true }
+          Closed: { visible: false }
+        insideLayer:
+          Open: { visible: true }
+          Closed: { visible: false }
+        decal1:
+          Open: { visible: false }
+          Closed: { visible: true }
+        decal2:
+          Open: { visible: false }
+          Closed: { visible: true }
+
+# VARIANTS
+#region utility
+- type: entity
+  id: NFPouchUtility
+  parent: NFPouchBase
+  name: utility pouch
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      color: "#9a733f"
+    - state: closed
+      map: ["closeLayer"]
+      color: "#9a733f"
+    - state: open
+      color: "#9a733f"
+      map: ["openLayer"]
+      visible: false
+    - state: inside
+      map: ["insideLayer"]
+      visible: false
+    - state: fill-util4-1
+      map: [ "pouchFill4" ]
+      visible: false
+    - state: fill-util3-1
+      map: [ "pouchFill3" ]
+      visible: false
+    - state: fill-util2-1
+      map: [ "pouchFill2" ]
+      visible: false
+    - state: fill-util1-1
+      map: [ "pouchFill1" ]
+      visible: false
+  - type: RandomSprite
+    available:
+      - pouchFill1:
+          fill-util1-1: ""
+          fill-util1-2: ""
+          fill-util1-3: ""
+          fill-util1-4: ""
+        pouchFill2:
+          fill-util2-1: ""
+          fill-util2-2: ""
+          fill-util2-3: ""
+          fill-util2-4: ""
+        pouchFill3:
+          fill-util3-1: ""
+          fill-util3-2: ""
+          fill-util3-3: ""
+          fill-util3-4: ""
+        pouchFill4:
+          fill-util4-1: ""
+          fill-util4-2: ""
+          fill-util4-3: ""
+          fill-util4-4: ""
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+        color: "#9a733f"
+      right:
+      - state: inhand-right
+        color: "#9a733f"
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: equipped-BELT
+        color: "#9a733f"
+      pocket:
+      - state: equipped-BELT
+        color: "#9a733f"
+
+#region pirate
+- type: entity
+  id: NFPouchPirate
+  parent: NFPouchUtility
+  name: pirate's pouch
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      color: "#5c3714"
+    - state: closed
+      map: ["closeLayer"]
+      color: "#5c3714"
+    - state: open
+      color: "#5c3714"
+      map: ["openLayer"]
+      visible: false
+    - state: inside
+      color: "#990000"
+      map: ["insideLayer"]
+      visible: false
+    - state: fill-util4-1
+      map: [ "pouchFill4" ]
+      visible: false
+    - state: fill-util3-1
+      map: [ "pouchFill3" ]
+      visible: false
+    - state: fill-util2-1
+      map: [ "pouchFill2" ]
+      visible: false
+    - state: fill-util1-1
+      map: [ "pouchFill1" ]
+      visible: false
+    - state: decal-skull
+      map: [ "decal1" ]
+      color: "#bfd5eb"
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+        color: "#5c3714"
+      right:
+      - state: inhand-right
+        color: "#5c3714"
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: equipped-BELT
+        color: "#5c3714"
+      pocket:
+      - state: equipped-BELT
+        color: "#5c3714"
+
+- type: entity
+  id: NFPouchPirateCaptain
+  parent: NFPouchUtility
+  name: pirate captain's pouch
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+      color: "#5c3714"
+    - state: closed
+      map: ["closeLayer"]
+      color: "#5c3714"
+    - state: open
+      color: "#5c3714"
+      map: ["openLayer"]
+      visible: false
+    - state: inside
+      color: "#990000"
+      map: ["insideLayer"]
+      visible: false
+    - state: fill-util4-1
+      map: [ "pouchFill4" ]
+      visible: false
+    - state: fill-util3-1
+      map: [ "pouchFill3" ]
+      visible: false
+    - state: fill-util2-1
+      map: [ "pouchFill2" ]
+      visible: false
+    - state: fill-util1-1
+      map: [ "pouchFill1" ]
+      visible: false
+    - state: decal-skull
+      map: [ "decal1" ]
+      color: "#f2b833"
+    - state: decal-line-03
+      map: [ "decal2" ]
+      color: "#990000"
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+        color: "#5c3714"
+      right:
+      - state: inhand-right
+        color: "#5c3714"
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: equipped-BELT
+        color: "#5c3714"
+      pocket:
+      - state: equipped-BELT
+        color: "#5c3714"

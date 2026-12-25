@@ -22,6 +22,13 @@
   displayName: store-currency-display-wizcoin
   canWithdraw: false
 
+- type: currency
+  id: Doubloon
+  displayName: store-currency-display-pirate-telecrystal
+  cash:
+    1: Doubloon1
+  canWithdraw: true
+
 #debug
 - type: currency
   id: DebugDollar

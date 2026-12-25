@@ -28,7 +28,11 @@ public sealed partial class LateJoinOutpostComponent : Component
     [DataField]
     public List<ProtoId<JobPrototype>> Jobs = new();
 
-    /// <summary>Advertised slot limits for outpost jobs; jobs without an entry use the owning station's slots.</summary>
+    /// <summary>
+    /// Advertised slot limits for outpost jobs; jobs without an entry use the owning station's slots.
+    /// For jobs that do not exist on the owning station, these counts are the outpost's own slot pool
+    /// and are consumed when a player joins as that job.
+    /// </summary>
     [DataField]
     public Dictionary<ProtoId<JobPrototype>, int> JobCounts = new();
 }

@@ -45,6 +45,8 @@
   id: RubberStampCaptain
   categories: [ DoNotMap ]
   components:
+  - type: PirateBountyItem
+    id: CommandStamp
   - type: Stamp
     stampedName: stamp-component-stamped-name-captain
     stampedColor: "#3681bb"
@@ -115,6 +117,8 @@
   id: RubberStampCE
   categories: [ DoNotMap ]
   components:
+  - type: PirateBountyItem
+    id: CommandStamp
   - type: Stamp
     stampedName: stamp-component-stamped-name-ce
     stampedColor: "#c69b17"
@@ -129,6 +133,8 @@
   id: RubberStampCMO
   categories: [ DoNotMap ]
   components:
+  - type: PirateBountyItem
+    id: CommandStamp
   - type: Stamp
     stampedName: stamp-component-stamped-name-cmo
     stampedColor: "#33ccff"
@@ -143,6 +149,8 @@
   id: RubberStampHop
   categories: [ DoNotMap ]
   components:
+  - type: PirateBountyItem
+    id: CommandStamp
   - type: Stamp
     stampedName: stamp-component-stamped-name-hop
     stampedColor: "#6ec0ea"
@@ -157,6 +165,8 @@
   id: RubberStampHos
   categories: [ DoNotMap ]
   components:
+  - type: PirateBountyItem
+    id: CommandStamp
   - type: Stamp
     stampedName: stamp-component-stamped-name-hos
     stampedColor: "#cc0000"
@@ -186,6 +196,8 @@
   id: RubberStampQm
   categories: [ DoNotMap ]
   components:
+  - type: PirateBountyItem
+    id: CommandStamp
   - type: Stamp
     stampedName: stamp-component-stamped-name-qm
     stampedColor: "#a23e3e"
@@ -200,6 +212,8 @@
   id: RubberStampRd
   categories: [ DoNotMap ]
   components:
+  - type: PirateBountyItem
+    id: CommandStamp
   - type: Stamp
     stampedName: stamp-component-stamped-name-rd
     stampedColor: "#1f66a0"

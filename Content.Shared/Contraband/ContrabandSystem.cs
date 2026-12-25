@@ -43,6 +43,7 @@ public sealed class ContrabandSystem : EntitySystem
         contraband.Severity = other.Severity;
         contraband.AllowedDepartments = other.AllowedDepartments;
         contraband.AllowedJobs = other.AllowedJobs;
+        contraband.TurnInValues = other.TurnInValues;
         Dirty(uid, contraband);
     }
 
