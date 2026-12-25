@@ -71,6 +71,12 @@ public sealed class NavInterfaceState
     /// Sector mode: enables side filtering and long-range markers.
     /// </summary>
     public bool SectorRadarActive;
+
+    /// <summary>
+    /// Sector mode: current zone of the observer shown as a small radar label.
+    /// Null outside the regular sector round or on maps without station anchors.
+    /// </summary>
+    public SectorZoneKind? SectorZone;
     public NavInterfaceState(
         float maxRange,
         NetCoordinates? coordinates,
