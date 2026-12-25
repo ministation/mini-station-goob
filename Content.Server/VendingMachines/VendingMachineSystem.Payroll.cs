@@ -371,6 +371,23 @@ public sealed partial class VendingMachineSystem
         ["VestineChemistryVial"] = 1000,
     };
 
+    // LessLethalVend is the civilian less-lethal vending machine. Its weapons and protective gear
+    // cost half the standard ItemPrices because they are not duty security equipment.
+    private const float LessLethalVendDiscount = 0.5f;
+    private static readonly HashSet<string> LessLethalVendDiscountedItems = new()
+    {
+        "Flash",
+        "Stunbaton",
+        "WeaponDisabler",
+        "WeaponDisablerPractice",
+        "WeaponDisablerSMG",
+        "WeaponRifleFoam",
+        "WeaponShotgunDoubleBarreledRubber",
+        "RiotShield",
+        "RiotBulletShield",
+        "RiotLaserShield",
+    };
+
     // Base shelf price per item for ordinary goods and packs whose items share one price tier.
     // Explicit ItemPrices entries take priority over this table.
     private static readonly Dictionary<string, int> PackPrices = new()
@@ -539,6 +556,13 @@ public sealed partial class VendingMachineSystem
 
         if (!tradePost && ExemptVendingPacks.Contains(packId))
             return 0;
+
+        if (packId is "LessLethalVendPOIInventory" or "LessLethalVendInventory" &&
+            LessLethalVendDiscountedItems.Contains(itemId) &&
+            ItemPrices.TryGetValue(itemId, out var lessLethalPrice))
+        {
+            return (int) (lessLethalPrice * LessLethalVendDiscount);
+        }
 
         if (ItemPrices.TryGetValue(itemId, out var itemPrice))
             return itemPrice;

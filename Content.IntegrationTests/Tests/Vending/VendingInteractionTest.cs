@@ -313,6 +313,9 @@ public sealed class VendingInteractionTest : InteractionTest
             Assert.That(vendingSystem.GetVendPrice("LessLethalVendPOIInventory", "Stunbaton", vendorEnt),
                 Is.InRange(500, 5000),
                 "Less-lethal gear must be paid but still affordable on outposts.");
+            Assert.That(vendingSystem.GetVendPrice("LessLethalVendPOIInventory", "Stunbaton", vendorEnt),
+                Is.LessThan(vendingSystem.GetVendPrice("BountyVendPOIInventory", "Stunbaton", vendorEnt)),
+                "Less-lethal gear must be cheaper in the LessLethalVend than in other outpost machines.");
         });
 
         await Server.WaitPost(() =>
