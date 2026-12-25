@@ -185,6 +185,10 @@ public sealed class SectorZoneTest
 
         await server.WaitPost(() =>
         {
+            // The pair comes from the pool; an earlier sector test may have left the layout flag set.
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(SectorExpeditionSystem).GetField("_layoutApplied", flags)!.SetValue(sector, false);
+
             for (var x = -2; x <= 2; x++)
             {
                 for (var y = -2; y <= 2; y++)
@@ -255,6 +259,13 @@ public sealed class SectorZoneTest
         await client.WaitAssertion(() =>
             Assert.That(captions.ActiveText, Is.EqualTo(Loc.GetString("sector-zone-caption-red")),
                 "jumping from a shield straight to red space must show the red zone caption"));
+
+        // The pooled pair keeps system state while the dummy ticker is on, so clear the layout flag for the next test.
+        await server.WaitPost(() =>
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(SectorExpeditionSystem).GetField("_layoutApplied", flags)!.SetValue(sector, false);
+        });
 
         await pair.CleanReturnAsync();
     }
