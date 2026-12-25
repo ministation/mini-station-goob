@@ -4,8 +4,9 @@ using System.Linq;
 using System.Numerics;
 using Content.Server.GameTicking;
 using Content.Server.Salvage.Expeditions;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
-using Content.Server._NF.Shipyard.Systems;
 using Content.Server._NF.Salvage.Expeditions;
 using Content.Server._NF.Salvage.Expeditions.Structure;
 using Content.Shared.GameTicking;
@@ -13,8 +14,6 @@ using Content.Shared.Salvage;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
-using Content.Shared._NF.Shipyard.Components;
-using Content.Shared._NF.Shipyard.Events;
 using Content.Shared._Lavaland.Shuttles.Components;
 using Content.Shared._NF.CCVar;
 using Content.Shared._NF.Shuttles;
@@ -115,7 +114,7 @@ public sealed class FrontierExpeditionTest
     }
 
     [Test]
-    public async Task PurchasedShuttleAtLodgeCanLaunchExpedition()
+    public async Task ShuttleDockedAtLodgeCanLaunchExpedition()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
@@ -128,10 +127,9 @@ public sealed class FrontierExpeditionTest
         await server.WaitPost(() => server.CfgMan.SetCVar(NFCCVars.SalvageExpeditionTravelTime, 1f));
         await PoolManager.WaitUntil(server, () => ticker.RunLevel == GameRunLevel.InRound);
         var map = await pair.CreateTestMap();
-        var mapSystem = server.System<SharedMapSystem>();
         var stations = server.System<StationSystem>();
         var loader = server.System<MapLoaderSystem>();
-        EntityUid lodge = default;
+        EntityUid ship = default;
         EntityUid shipConsole = default;
         SalvageExpeditionDataComponent data = default!;
         await server.WaitAssertion(() =>
@@ -143,25 +141,17 @@ public sealed class FrontierExpeditionTest
 
             Assert.That(loader.TryLoadGrid(map.MapId, new ResPath("/Maps/_NF/POI/lodge.yml"),
                 out var lodgeGrid, offset: new Vector2(500, 500)), Is.True);
-            lodge = lodgeGrid!.Value.Owner;
+            var lodge = lodgeGrid!.Value.Owner;
             stations.AddGridToStation(station, lodge);
 
-            var shipyardConsole = em.EntityQuery<ShipyardConsoleComponent>()
-                .First(c => em.GetComponent<TransformComponent>(c.Owner).GridUid == lodge &&
-                            em.GetComponent<MetaDataComponent>(c.Owner).EntityPrototype?.ID == "ComputerTabletopShipyardExpedition")
-                .Owner;
-            var actor = em.SpawnEntity("MobHuman", new EntityCoordinates(lodge, 15.5f, 11.5f));
-            var msg = new ShipyardConsolePurchaseMessage("Charon") { Actor = actor };
-            server.System<ShipyardSystem>().Order(
-                (shipyardConsole, em.GetComponent<ShipyardConsoleComponent>(shipyardConsole)),
-                actor, Guid.NewGuid(), msg, () => true, (_, deliver) => deliver());
+            Assert.That(loader.TryLoadGrid(map.MapId, new ResPath("/Maps/_NF/Shuttles/Expedition/charon.yml"),
+                out var shipGrid, offset: new Vector2(800, 500)), Is.True);
+            ship = shipGrid!.Value.Owner;
+            stations.AddGridToStation(station, ship);
+            server.System<ShuttleSystem>().TryFTLDock(ship, em.GetComponent<ShuttleComponent>(ship), lodge);
         });
-        await PoolManager.WaitUntil(server, () => mapSystem.GetAllGrids(map.MapId).Count() >= 3, 6000, 10);
         await server.WaitAssertion(() =>
         {
-            var ship = mapSystem.GetAllGrids(map.MapId)
-                .Select(g => g.Owner)
-                .Single(g => g != map.Grid.Owner && g != lodge);
             shipConsole = em.EntityQuery<SalvageExpeditionConsoleComponent>()
                 .Single(c => em.GetComponent<TransformComponent>(c.Owner).GridUid == ship).Owner;
         });
