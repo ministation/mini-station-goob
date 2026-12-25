@@ -45,6 +45,7 @@ public sealed class PirateCoveOutpostSpawnTest
         var mapSys = server.System<SharedMapSystem>();
         var xformSys = server.System<SharedTransformSystem>();
         var stationSys = server.System<StationSystem>();
+        var stationJobs = server.System<StationJobsSystem>();
         var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
 
         EntityUid station = default;
@@ -131,6 +132,20 @@ public sealed class PirateCoveOutpostSpawnTest
 
             var member = entMan.GetComponent<StationMemberComponent>(cove);
             Assert.That(member.Station, Is.EqualTo(station), "Pirate Cove must belong to the station");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            // Outpost-only jobs become real station jobs so they can be picked at round start.
+            Assert.Multiple(() =>
+            {
+                Assert.That(stationJobs.TryGetJobSlot(station, Captain, out var captainSlots), Is.True);
+                Assert.That(captainSlots, Is.EqualTo(1));
+                Assert.That(stationJobs.TryGetJobSlot(station, FirstMate, out var firstMateSlots), Is.True);
+                Assert.That(firstMateSlots, Is.EqualTo(1));
+                Assert.That(stationJobs.TryGetJobSlot(station, Crew, out var crewSlots), Is.True);
+                Assert.That(crewSlots, Is.EqualTo(3));
+            });
         });
 
         await pair.CleanReturnAsync();

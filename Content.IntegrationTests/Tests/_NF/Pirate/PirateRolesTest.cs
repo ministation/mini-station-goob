@@ -66,7 +66,7 @@ public sealed class PirateRolesTest
             foreach (var (jobId, icon, autoComp, pda, uplink) in Jobs)
             {
                 Assert.That(protoMan.TryIndex<JobPrototype>(jobId, out var job), Is.True, $"Job {jobId} must exist.");
-                Assert.That(job!.SetPreference, Is.False, $"{jobId} must not be a preference job.");
+                Assert.That(job!.SetPreference, Is.True, $"{jobId} must be a selectable preference job.");
                 Assert.That(job.Icon.Id, Is.EqualTo(icon), $"{jobId} must use {icon}.");
                 Assert.That(job.Access, Does.Contain(new ProtoId<AccessLevelPrototype>("Pirate")),
                     $"{jobId} must use the Pirate access level.");

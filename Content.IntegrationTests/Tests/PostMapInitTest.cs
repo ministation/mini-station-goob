@@ -594,9 +594,12 @@ namespace Content.IntegrationTests.Tests
                     var comp = entManager.GetComponent<StationJobsComponent>(station);
                     var jobs = new HashSet<ProtoId<JobPrototype>>(comp.SetupAvailableJobs.Keys);
 
-                    // The adventurers' guild master is advertised only at the trade outpost and spawns
-                    // on its map, so station maps declare the slot without a station spawn marker.
+                    // The adventurers' guild master and pirates are advertised only at their outposts and spawn
+                    // on those maps, so station maps declare the slots without station spawn markers.
                     jobs.Remove("AdventurerGuildMaster");
+                    jobs.Remove("NFPirateCaptain");
+                    jobs.Remove("NFPirateFirstMate");
+                    jobs.Remove("NFPirate");
 
                     var spawnPoints = entManager.EntityQuery<SpawnPointComponent>()
                         .Where(x => x.SpawnType == SpawnPointType.Job && x.Job != null)

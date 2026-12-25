@@ -18,6 +18,7 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -208,6 +209,7 @@ public sealed class BlackMarketShipyardTest
         var map = await pair.CreateTestMap();
         var mapId = map.MapId;
         var grids = 0;
+        EntityUid console = default;
         await server.WaitAssertion(() =>
         {
             var station = entities.SpawnEntity(null, new MapCoordinates(Vector2.Zero, mapId));
@@ -215,7 +217,7 @@ public sealed class BlackMarketShipyardTest
             stations.AddGridToStation(station, map.Grid.Owner);
             var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
             server.System<SharedTransformSystem>().SetCoordinates(mob, coords);
-            var console = entities.SpawnEntity("ComputerShipyardBlackMarket", coords);
+            console = entities.SpawnEntity("ComputerShipyardBlackMarket", coords);
             Assert.That(server.System<PayrollSystem>().CanUseShipyard(mob, console, out var owner), Is.True);
             Assert.That(owner, Is.EqualTo(user));
             grids = maps.GetAllGrids(mapId).Count();
@@ -230,6 +232,33 @@ public sealed class BlackMarketShipyardTest
         var afterTc = await db.ChangePayrollBalance(user, true, 0);
         Assert.That(afterTc?.Telecrystals, Is.EqualTo(beforeTc!.Value.Telecrystals),
             "Black market shipyard must not touch the telecrystal wallet");
+
+        await server.WaitAssertion(() =>
+        {
+            var yard = server.System<ShipyardSystem>();
+            var marketState = yard.BuildState(entities.GetComponent<ShipyardConsoleComponent>(console), user, 0, true, false);
+            Assert.Multiple(() =>
+            {
+                Assert.That(marketState.Owned.Select(o => o.Vessel.ToString()), Does.Contain("Menace"),
+                    "The bought pirate shuttle must be stored in the pirate faction hangar");
+                Assert.That(marketState.SlotsUsed, Is.EqualTo(1),
+                    "The pirate shuttle must use the pirate faction slot");
+            });
+
+            var publicConsole = entities.SpawnEntity("ComputerShipyardPublic", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var publicState = yard.BuildState(entities.GetComponent<ShipyardConsoleComponent>(publicConsole), user, 0, true, false);
+            Assert.Multiple(() =>
+            {
+                Assert.That(publicState.Owned, Is.Empty, "The civilian hangar must not contain pirate shuttles");
+                Assert.That(publicState.SlotsUsed, Is.Zero, "Pirate shuttles must not use civilian slots");
+            });
+
+            yard.SaveShips();
+            var stored = new ResPath($"/Shipyard/{user:N}/Menace.yml");
+            Assert.That(server.ResolveDependency<IResourceManager>().UserData.Exists(stored), Is.True,
+                "The pirate shuttle must be saved to the owner's hangar");
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+        });
         await pair.CleanReturnAsync();
     }
 }

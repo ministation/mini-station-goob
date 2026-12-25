@@ -10,7 +10,7 @@
   supervisors: job-supervisors-nf-pirate
   weight: 20
   displayWeight: 20
-  setPreference: false
+  setPreference: true
   whitelisted: false
   canBeAntag: true
   access:
