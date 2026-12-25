@@ -236,7 +236,9 @@ public sealed class ThrusterSystem : EntitySystem
 
     private void OnAnchorChange(EntityUid uid, ThrusterComponent component, ref AnchorStateChangedEvent args)
     {
-        UpdateEngineTier(uid, args.Anchored);
+        if (args.Anchored)
+            ApplyEngineTier(uid);
+        UpdateEngineTier(uid);
         if (args.Anchored && CanEnable(uid, component))
         {
             EnableThruster(uid, component);
@@ -250,7 +252,8 @@ public sealed class ThrusterSystem : EntitySystem
     private void OnThrusterInit(EntityUid uid, ThrusterComponent component, ComponentInit args)
     {
         _ambient.SetAmbience(uid, false);
-        UpdateEngineTier(uid, Transform(uid).Anchored);
+        UpdateEngineTier(uid);
+        ApplyEngineTier(uid);
 
         if (!component.Enabled)
         {
@@ -266,16 +269,48 @@ public sealed class ThrusterSystem : EntitySystem
     private void OnMapInit(Entity<ThrusterComponent> ent, ref MapInitEvent args)
     {
         ent.Comp.NextFire = _timing.CurTime + ent.Comp.FireCooldown;
+        ApplyEngineTier(ent.Owner);
     }
 
-    private void UpdateEngineTier(EntityUid uid, bool anchored)
+    private void UpdateEngineTier(EntityUid uid)
     {
-        if (MetaData(uid).EntityPrototype?.ID is not ("Thruster" or "SmallThruster"))
+        if (MetaData(uid).EntityPrototype?.ID is not ("Thruster" or "ThrusterUnanchored" or "SmallThruster"
+            or "ThrusterTier2" or "ThrusterTier3"))
             return;
 
-        var tier = anchored && TryComp<ShipyardDriveComponent>(Transform(uid).GridUid, out var drive)
-            ? drive.Tier : 1;
-        _appearance.SetData(uid, ThrusterVisualState.EngineTier, tier);
+        // Higher engine tiers are separate prototypes; every engine displays the tier 1 sprite.
+        _appearance.SetData(uid, ThrusterVisualState.EngineTier, 1);
+    }
+
+    /// <summary>Raises the shuttle engine tier when a tier 2 or 3 engine is anchored on its grid.</summary>
+    private void ApplyEngineTier(EntityUid uid)
+    {
+        var tier = MetaData(uid).EntityPrototype?.ID switch
+        {
+            "ThrusterTier2" => 2,
+            "ThrusterTier3" => 3,
+            _ => 1,
+        };
+
+        if (tier <= 1 ||
+            !TryComp<TransformComponent>(uid, out var xform) ||
+            !xform.Anchored)
+        {
+            return;
+        }
+
+        var grid = xform.GridUid;
+        if (grid == null && xform.ParentUid.IsValid() && HasComp<MapGridComponent>(xform.ParentUid))
+            grid = xform.ParentUid;
+        if (grid is not { } gridUid)
+            return;
+
+        var drive = EnsureComp<ShipyardDriveComponent>(gridUid);
+        if (drive.Tier < tier)
+            drive.Tier = tier;
+
+        if (TryComp<ShuttleComponent>(gridUid, out var shuttle))
+            shuttle.BaseMaxLinearVelocity = drive.Speed;
     }
 
     /// <summary>Refreshes engine tier visuals after a live shipyard upgrade.</summary>
@@ -285,7 +320,7 @@ public sealed class ThrusterSystem : EntitySystem
         while (query.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.GridUid == grid)
-                UpdateEngineTier(uid, xform.Anchored);
+                UpdateEngineTier(uid);
         }
     }
 

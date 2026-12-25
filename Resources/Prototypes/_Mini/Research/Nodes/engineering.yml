@@ -340,6 +340,7 @@
   - AppliedBluespace
   recipeUnlocks:
   - ShuttleConsoleCircuitboard
+  - AdvancedRadarConsoleCircuitboard
   - ShuttleGunKineticCircuitboard
   - ThrusterMachineCircuitboard
   - GyroscopeMachineCircuitboard

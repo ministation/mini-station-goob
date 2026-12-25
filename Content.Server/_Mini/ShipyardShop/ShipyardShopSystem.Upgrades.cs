@@ -67,7 +67,7 @@ public sealed partial class ShipyardShopSystem
                 if (entry is not MappingDataNode entity || !entity.TryGet<SequenceDataNode>("components", out var components))
                     continue;
 
-                if (proto is not ("Thruster" or "SmallThruster" or "ThrusterLarge") ||
+                if (proto is not ("Thruster" or "SmallThruster" or "ThrusterLarge" or "ThrusterTier2" or "ThrusterTier3") ||
                     ComponentNode(components, "Transform") is not { } transform ||
                     !TryGetString(transform, "parent", out var parent) || parent != gridId ||
                     (TryGetString(transform, "anchored", out var anchored) && bool.TryParse(anchored, out var fixedToGrid) && !fixedToGrid))

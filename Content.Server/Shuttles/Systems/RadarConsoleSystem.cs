@@ -71,6 +71,10 @@ public sealed class RadarConsoleSystem : SharedRadarConsoleSystem
             state.RotateWithEntity = !component.FollowEntity;
             state.RotateWithEye = component.RotateWithEye; // Goobstation
 
+            if (component.MaxIffRange != null)
+                state.MaxIffRange = component.MaxIffRange.Value;
+            state.HideCoords = component.HideCoords;
+
             _uiSystem.SetUiState(uid, RadarConsoleUiKey.Key, new NavBoundUserInterfaceState(state));
         }
     }

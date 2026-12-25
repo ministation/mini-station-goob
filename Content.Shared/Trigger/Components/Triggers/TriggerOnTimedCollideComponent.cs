@@ -19,8 +19,9 @@ public sealed partial class TriggerOnTimedCollideComponent : BaseTriggerOnXCompo
     /// A collection of entities that are currently colliding with this, and their own unique accumulator.
     /// </summary>
     /// <remarks>
-    /// TODO: Add AutoPausedField and (de)serialize values as time offsets when https://github.com/space-wizards/RobustToolbox/issues/3768 is fixed.
+    /// Runtime collision state only: entity keys can point at non-savable mobs and turn into duplicate "invalid"
+    /// keys during map saves, so it is not serialized (physics refills it after load).
     /// </remarks>
-    [DataField, AutoNetworkedField]
+    [AutoNetworkedField]
     public Dictionary<EntityUid, TimeSpan> Colliding = new();
 }

@@ -27,6 +27,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
     };
 
     public event Action<ProtoId<VesselPrototype>, bool>? OnPurchase;
+    public event Action<ProtoId<VesselPrototype>, int>? OnRecall;
     public event Action<ProtoId<VesselPrototype>, int, int>? OnSell;
     public event Action<ProtoId<VesselPrototype>, int, int>? OnRepair;
     public event Action<ProtoId<VesselPrototype>, int, ShipyardUpgrade, int, int>? OnUpgrade;
@@ -128,10 +129,12 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             if (!_proto.TryIndex(owned.Vessel, out var vessel))
                 continue;
 
-            var recallBlocked = vessel.Group == VesselGroup.Expedition && !expeditionConsole;
+            // Only recalling a stored expedition shuttle requires the expedition lodge console.
+            // A deployed shuttle can be returned to any dock that manages it.
+            var recallBlocked = !owned.Deployed && vessel.Group == VesselGroup.Expedition && !expeditionConsole;
             var row = new OwnedVesselRow(vessel, owned, state.AccessGranted, state.Balance, state.Telecrystals,
                 recallBlocked);
-            row.OnRecall += () => OnPurchase?.Invoke(owned.Vessel, true);
+            row.OnRecall += () => OnRecall?.Invoke(owned.Vessel, owned.Slot);
             row.OnSell += () => OnSell?.Invoke(owned.Vessel, owned.Slot, owned.SellPrice);
             row.OnRepair += () => OnRepair?.Invoke(owned.Vessel, owned.Slot, owned.RepairCost);
             row.OnUpgrade += (kind, tier, cost) => OnUpgrade?.Invoke(owned.Vessel, owned.Slot, kind, tier, cost);

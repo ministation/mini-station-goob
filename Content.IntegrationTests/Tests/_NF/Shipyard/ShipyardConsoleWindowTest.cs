@@ -136,8 +136,9 @@ public sealed class ShipyardConsoleWindowTest
         {
             using var window = new ShipyardConsoleMenu();
             var state = new ShipyardConsoleInterfaceState(100000, true,
-                new List<ProtoId<VesselPrototype>> { "Aegis" });
+                new List<ProtoId<VesselPrototype>> { "Garden" });
             state.Owned.Add(new ShipyardOwnedVessel("Aegis", 0, true, 0, 0, 1, 50000, 1, 2, 10000, 42000));
+            state.Owned.Add(new ShipyardOwnedVessel("Aegis", 1, false, 0, 0, 1, 50000, 1, 2, 10000, 42000));
             window.UpdateState(state);
 
             var tabs = FindControl<TabContainer>(window);
@@ -149,13 +150,20 @@ public sealed class ShipyardConsoleWindowTest
             window.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
 
             var rows = FindControls<OwnedVesselRow>(window).ToList();
-            Assert.That(rows, Has.Count.EqualTo(1), "во вкладке «Док» нет строки купленного шаттла");
+            Assert.That(rows, Has.Count.EqualTo(2), "во вкладке «Док» нет строк купленных шаттлов");
 
             var buttons = FindControls<Button>(rows[0]).Select(button => button.Text).ToList();
             Assert.That(buttons, Does.Contain(Loc.GetString("shipyard-console-return-to-dock")),
-                "для deployed шаттла нет кнопки возврата в док");
+                "для deployed экспедиционной строки на не-экспедиционной консоли нет кнопки возврата в док");
             Assert.That(buttons, Does.Not.Contain(Loc.GetString("shipyard-console-recall")),
                 "у deployed шаттла не должно быть кнопки вызова из ангара");
+            var storedTexts = new List<string>();
+            CollectTexts(rows[1], storedTexts);
+            Assert.That(storedTexts, Does.Contain(Loc.GetString("shipyard-console-no-dock")),
+                "у stored экспедиционной строки должна остаться заглушка вместо вызова");
+            Assert.That(FindControls<Button>(rows[1]).Select(button => button.Text),
+                Does.Not.Contain(Loc.GetString("shipyard-console-recall")),
+                "stored экспедиционный шаттл нельзя вызвать с не-экспедиционной консоли");
 
             var thrusterLayers = FindControls<AnimatedTextureRect>(rows[0]).ToList();
             Assert.That(thrusterLayers, Has.Count.EqualTo(3),

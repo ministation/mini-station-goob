@@ -32,6 +32,7 @@
   id: AdventurerGuildMasterGear
   equipment:
     id: GuildMasterPDA
+    back: ClothingBackpackCentcomm
     ears: ClothingHeadsetAltCommand
     eyes: ClothingEyesGlassesCommand
     jumpsuit: ClothingUniformGuildMaster
@@ -53,14 +54,12 @@
     - HandheldStationMap
     - BoxFolderClipboardThreePapers
     - Pen
-    - ClothingMaskGas
 
 - type: roleLoadout
   id: JobAdventurerGuildMaster
   groups:
   - Inventory
   - GroupTankHarness
-  - CommonBackpack
   - Glasses
   - Survival
   - Trinkets
@@ -84,4 +83,4 @@
   id: AdventurerGuildMasterChameleonOutfit
   job: AdventurerGuildMaster
   equipment:
-    back: ClothingBackpackSatchel
+    back: ClothingBackpackCentcomm

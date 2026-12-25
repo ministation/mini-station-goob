@@ -195,6 +195,74 @@
       bodyType: Dynamic
 
 - type: entity
+  id: ThrusterTier2
+  name: improved thruster
+  parent: Thruster
+  components:
+  - type: Thruster
+    thrust: 160
+    damage:
+      types:
+        Heat: 64
+  - type: ApcPowerReceiver
+    powerLoad: 2500
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 900
+      behaviors:
+        - !type:DoActsBehavior
+          acts: ["Destruction"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 450
+      behaviors:
+        - !type:DoActsBehavior
+          acts: ["Destruction"]
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalBreak
+        - !type:ChangeConstructionNodeBehavior
+          node: machineFrame
+  - type: StaticPrice
+    price: 1200
+
+- type: entity
+  id: ThrusterTier3
+  name: advanced thruster
+  parent: Thruster
+  components:
+  - type: Thruster
+    thrust: 260
+    damage:
+      types:
+        Heat: 100
+  - type: ApcPowerReceiver
+    powerLoad: 4000
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1200
+      behaviors:
+        - !type:DoActsBehavior
+          acts: ["Destruction"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+        - !type:DoActsBehavior
+          acts: ["Destruction"]
+        - !type:PlaySoundBehavior
+          sound:
+            collection: MetalBreak
+        - !type:ChangeConstructionNodeBehavior
+          node: machineFrame
+  - type: StaticPrice
+    price: 2500
+
+- type: entity
   id: DebugThruster
   parent: BaseThruster
   suffix: DEBUG

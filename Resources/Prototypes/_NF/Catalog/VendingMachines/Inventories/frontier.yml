@@ -114,6 +114,8 @@
     TeslaCoilFlatpack: 2
     TeslaGroundingRodFlatpack: 4294967295
     ThrusterFlatpack: 4294967295
+    ThrusterTier2Flatpack: 4294967295
+    ThrusterTier3Flatpack: 4294967295
 
 - type: vendingMachineInventory
   id: ExpeditionaryFlatpackVendInventory
