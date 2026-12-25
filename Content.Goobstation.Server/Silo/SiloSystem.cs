@@ -17,6 +17,7 @@ using Content.Shared.Lathe;
 using Content.Shared.Materials;
 using Robust.Server.GameStates;
 using Robust.Server.Player;
+using Robust.Shared.Map.Events;
 using Timer = Robust.Shared.Timing.Timer;
 
 namespace Content.Goobstation.Server.Silo;
@@ -38,6 +39,7 @@ public sealed partial class SiloSystem : SharedSiloSystem
         SubscribeLocalEvent<SiloComponent, MaterialAmountChangedEvent>(OnMaterialAmountChanged);
         SubscribeLocalEvent<SiloComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<SiloComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
     }
 
     private void OnStartup(Entity<SiloComponent> ent, ref ComponentStartup args)
@@ -115,6 +117,48 @@ public sealed partial class SiloSystem : SharedSiloSystem
             utilizer.Silo = null;
             Dirty(utilizerUid, utilizer);
         }
+    }
+
+    // Не сохранять ссылку на сило, которое не попадает в сохранение (другой грид или уже удалено):
+    // иначе entity_serializer пишет "silo: invalid", а entity_deserializer логирует ошибку при загрузке.
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = EntityQueryEnumerator<SiloUtilizerComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var utilizer, out _))
+        {
+            if (utilizer.Silo is not { } silo ||
+                !IsSaved(uid, ev.Entities) ||
+                IsSaved(silo, ev.Entities))
+                continue;
+
+            utilizer.Silo = null;
+            Dirty(uid, utilizer);
+        }
+    }
+
+    /// <summary>
+    /// Входит ли сущность в текущее сохранение: она сохраняемая и является корнем сохранения
+    /// или его потомком по Transform.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     private void OnMaterialAmountChanged(Entity<SiloComponent> ent, ref MaterialAmountChangedEvent args)
