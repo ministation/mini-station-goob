@@ -8,7 +8,7 @@
   telecrystalPrice: 85
   category: Medium
   group: Syndicate
-  shuttlePath: /Maps/Shuttles/infiltrator.yml
+  shuttlePath: /Maps/_NF/Shuttles/Syndicate/infiltrator.yml
   class:
   - Syndicate
   engine:
