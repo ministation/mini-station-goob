@@ -4,3 +4,6 @@ ent-LockerCaptainFilledMiningHardsuit = { ent-LockerCaptain }
 ent-SuitStorageCaptainMining = { ent-SuitStorageBase }
     .suffix = Капитан, Шахтёрский скафандр
     .desc = { ent-SuitStorageBase.desc }
+ent-LockerChiefEngineerFilledEngineeringHardsuit = { ent-LockerChiefEngineer }
+    .suffix = Заполненный, Инженерный скафандр
+    .desc = { ent-LockerChiefEngineer.desc }
