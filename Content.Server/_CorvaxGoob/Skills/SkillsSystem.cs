@@ -8,6 +8,7 @@ using Content.Shared._CorvaxGoob.CCCVars;
 using Content.Shared._CorvaxGoob.Skills;
 using SkillTypes = Content.Shared._CorvaxGoob.Skills.Skills;
 using Content.Shared.Implants;
+using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Tag;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
@@ -33,6 +34,7 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
 
         SubscribeLocalEvent<ImplantImplantedEvent>(OnImplantImplanted);
         SubscribeLocalEvent<EntitySkillsComponent, ComponentInit>(OnSkillsComponentInit);
+        SubscribeLocalEvent<EntitySkillsComponent, ComponentStartup>(OnSkillsComponentStartup);
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting);
 
         DedupeAllEntitySkills();
@@ -53,6 +55,10 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
         if (HasComp<IgnoreSkillsComponent>(entity))
             return true;
 
+        // Borg chassis always pass skill checks, even if their skills component is somehow missing.
+        if (HasComp<BorgChassisComponent>(entity))
+            return true;
+
         if (!TryComp<EntitySkillsComponent>(entity, out var skills))
             return false;
 
@@ -68,6 +74,9 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
     {
         skills = new HashSet<SkillTypes>();
 
+        if (HasComp<BorgChassisComponent>(entity))
+            EnsureSkills(entity);
+
         if (!TryComp<EntitySkillsComponent>(entity, out var comp))
             return false;
 
@@ -79,6 +88,13 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
     private void OnSkillsComponentInit(Entity<EntitySkillsComponent> ent, ref ComponentInit args)
     {
         EnsureSkillsInstance(ent.Owner, ent.Comp);
+    }
+
+    private void OnSkillsComponentStartup(Entity<EntitySkillsComponent> ent, ref ComponentStartup args)
+    {
+        // Every borg chassis must have all skills, regardless of how it was spawned or configured.
+        if (HasComp<BorgChassisComponent>(ent.Owner))
+            GrantAllSkills(ent.Owner);
     }
 
     private void OnRoundStarting(RoundStartingEvent ev)
@@ -98,6 +114,10 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
     {
         // Keep universal shuttle control in the stored set so UI and admin skill lists show it.
         skills.Skills.Add(SkillTypes.ShuttleControl);
+
+        // Borg chassis always keep the all-skills marker, even if something else edited the set.
+        if (HasComp<BorgChassisComponent>(uid))
+            skills.Skills.Add(SkillTypes.All);
 
         // HashSet<HashSet<T>> compares by reference, so a false Add() only means this exact
         // instance is already owned. Cloning and Dirty()-ing here (the old behavior) made
@@ -136,6 +156,8 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
         var comp = EnsureSkills(entity);
         var oldSkills = new HashSet<SkillTypes>(comp.Skills);
         var incoming = new HashSet<SkillTypes>(skills);
+        if (HasComp<BorgChassisComponent>(entity))
+            incoming.Add(SkillTypes.All);
         var bodySkills = new HashSet<SkillTypes>(comp.Skills);
 
         if (clearSkills)
@@ -179,6 +201,10 @@ public sealed partial class SkillsSystem : SharedSkillsSystem
     public void RevokeSkill(EntityUid entity, HashSet<SkillTypes> skills)
     {
         if (!TryComp<EntitySkillsComponent>(entity, out var comp))
+            return;
+
+        // Borgs always have all skills; revoking them is not allowed.
+        if (HasComp<BorgChassisComponent>(entity))
             return;
 
         EnsureSkillsInstance(entity, comp);
