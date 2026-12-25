@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station BlackMarket pirate vessels.
+
+- type: vessel
+  id: Bocakillo
+  parent: BaseVesselBlackMarket
+  name: shipyard-vessel-bocakillo-name
+  description: shipyard-vessel-bocakillo-desc
+  price: 35000
+  category: Small
+  group: BlackMarket
+  shuttlePath: /Maps/_NF/Shuttles/BlackMarket/bocakillo.yml
+  class:
+  - Pirate
+  engine:
+  - Plasma

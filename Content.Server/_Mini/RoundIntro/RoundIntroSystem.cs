@@ -234,6 +234,10 @@ public sealed partial class RoundIntroSystem : EntitySystem
             case "KatorgaMiner":
             case "KatorgaFreeman":
                 return "mini-round-intro-katorga";
+            case "NFPirateCaptain":
+            case "NFPirateFirstMate":
+            case "NFPirate":
+                return "mini-round-intro-pirate";
         }
 
         if (jobId.Id.StartsWith("Typan", StringComparison.Ordinal))

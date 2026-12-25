@@ -1,0 +1,250 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Wall-mounted pirate suit storage for outpost and shuttle maps.
+- type: entity
+  parent: [ BaseWallmount, BaseWallCloset, SuitStorageEVAPirate ]
+  id: SuitStorageWallmountEVAPirate
+  name: pirate EVA suit wallstorage unit
+  suffix: Pirate EVA, Wallmount
+  components:
+  - type: Transform
+    noRot: false
+  - type: Sprite
+    noRot: false
+    sprite: _NF/Structures/Storage/suit_storage_wall.rsi
+    layers:
+    - state: generic
+      map: ["enum.StorageVisualLayers.Base"]
+    - state: generic_door
+      map: ["enum.StorageVisualLayers.Door"]
+    - state: locked
+      map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded
+  - type: EntityStorageVisuals
+    stateBaseOpen: generic
+    stateBaseClosed: generic
+    stateDoorOpen: generic_open
+    stateDoorClosed: generic_door
+  - type: EntityStorage
+    closeSound:
+      path: /Audio/Machines/windoor_open.ogg
+    openSound:
+      path: /Audio/Machines/windoor_open.ogg
+
+- type: entity
+  parent: [ BaseWallmount, BaseWallCloset, SuitStoragePirateCap ]
+  id: SuitStorageWallmountPirateCap
+  name: pirate captain's hardsuit wallstorage unit
+  suffix: Pirate Captain, Wallmount
+  components:
+  - type: Transform
+    noRot: false
+  - type: Sprite
+    noRot: false
+    sprite: _NF/Structures/Storage/suit_storage_wall.rsi
+    layers:
+    - state: generic
+      map: ["enum.StorageVisualLayers.Base"]
+    - state: generic_door
+      map: ["enum.StorageVisualLayers.Door"]
+    - state: locked
+      map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded
+  - type: EntityStorageVisuals
+    stateBaseOpen: generic
+    stateBaseClosed: generic
+    stateDoorOpen: generic_open
+    stateDoorClosed: generic_door
+  - type: EntityStorage
+    closeSound:
+      path: /Audio/Machines/windoor_open.ogg
+    openSound:
+      path: /Audio/Machines/windoor_open.ogg
+
+# Pirate chests with cannon ammunition.
+- type: entity
+  id: CratePirateChestCannonBall
+  name: cannonball chest
+  suffix: Filled
+  parent: CratePirate
+  components:
+  - type: StorageFill
+    contents:
+    - id: NFCannonBall
+      amount: 6
+
+- type: entity
+  id: CratePirateChestNFCannonBallEmp
+  name: shockshot chest
+  suffix: Filled
+  parent: CratePirate
+  components:
+  - type: StorageFill
+    contents:
+    - id: NFCannonBallEmp
+      amount: 6
+
+- type: entity
+  id: CratePirateChestGrapeShot
+  name: grapeshot chest
+  suffix: Filled
+  parent: CratePirate
+  components:
+  - type: StorageFill
+    contents:
+    - id: NFCannonBallGrapeshot
+      amount: 6
+
+- type: entity
+  id: CratePirateChestGlassShot
+  name: glassshot chest
+  suffix: Filled
+  parent: CratePirate
+  components:
+  - type: StorageFill
+    contents:
+    - id: NFCannonBallGlassshot
+      amount: 6
+
+# Hoverbike vehicle prototype is not available in Mini, the crate stays as a map prop.
+- type: entity
+  id: CrateFunHoverbikeNFPirate
+  parent: CrateLivestock
+  name: hoverbike crate
+  suffix: Pirate
+  description: Harder, better, faster, stronger? No, just faster, faster, faster.
+
+# Pirate sidearm rack (ported without the construction graph, Mini has no weapon rack graph).
+- type: entity
+  id: StructurePistolRackPirates
+  name: sidearm rack
+  description: A storage unit for expedited pacification measures.
+  parent: BaseStructure
+  suffix: Pirate, Empty
+  components:
+  - type: Anchorable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Sprite
+    snapCardinals: true
+    noRot: true
+    sprite: _NF/Structures/Furniture/Armory/weapon_rack.rsi
+    layers:
+    - state: base-pistol
+      color: "#4c3117"
+    - state: base-pistol-decal
+      color: "#23211f"
+  - type: Appearance
+  - type: Damageable
+    damageModifierSet: Metallic
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 80
+  - type: ContainerContainer
+    containers:
+      weapon1: !type:ContainerSlot
+      weapon2: !type:ContainerSlot
+      weapon3: !type:ContainerSlot
+      weapon4: !type:ContainerSlot
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.10,-0.10,0.10,0.10"
+        density: 500
+        mask:
+        - TabletopMachineMask
+  - type: ItemSlots
+    slots:
+      weapon1:
+        insertVerbText: weapon-rack-verb-insert-weapon-01
+        ejectVerbText: weapon-rack-verb-eject-weapon-01
+        name: weapon-rack-name-stored-weapon-slot
+        whitelist:
+          tags:
+          - Sidearm
+      weapon2:
+        insertVerbText: weapon-rack-verb-insert-weapon-02
+        ejectVerbText: weapon-rack-verb-eject-weapon-02
+        name: weapon-rack-name-stored-weapon-slot
+        whitelist:
+          tags:
+          - Sidearm
+      weapon3:
+        insertVerbText: weapon-rack-verb-insert-weapon-03
+        ejectVerbText: weapon-rack-verb-eject-weapon-03
+        name: weapon-rack-name-stored-weapon-slot
+        whitelist:
+          tags:
+          - Sidearm
+      weapon4:
+        insertVerbText: weapon-rack-verb-insert-weapon-04
+        ejectVerbText: weapon-rack-verb-eject-weapon-04
+        name: weapon-rack-name-stored-weapon-slot
+        whitelist:
+          tags:
+          - Sidearm
+  - type: ItemMapper
+    sprite: _NF/Structures/Furniture/Armory/weapon_rack.rsi
+    mapLayers:
+      pistol-1:
+        minCount: 1
+        whitelist:
+          tags:
+          - Sidearm
+      pistol-2:
+        minCount: 2
+        whitelist:
+          tags:
+          - Sidearm
+      pistol-3:
+        minCount: 3
+        whitelist:
+          tags:
+          - Sidearm
+      pistol-4:
+        minCount: 4
+        whitelist:
+          tags:
+          - Sidearm
+
+- type: entity
+  id: StructurePistolRackPiratesFilled
+  parent: StructurePistolRackPirates
+  suffix: Pirate, Filled
+  components:
+  - type: ContainerFill
+    containers:
+      weapon1:
+      - NFWeaponRevolverPirate
+      weapon2:
+      - NFWeaponRevolverPirate
+      weapon3:
+      - NFWeaponRevolverPirate
+      weapon4:
+      - NFWeaponRevolverPirate

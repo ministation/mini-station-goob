@@ -53,6 +53,8 @@
   id: Defibrillator
   parent: [ BaseDefibrillator, PowerCellSlotMediumItem ]
   components:
+  - type: PirateBountyItem
+    id: Defibrillator
   - type: MultiHandedItem
   - type: ToggleCellDraw
   - type: PowerCellDraw

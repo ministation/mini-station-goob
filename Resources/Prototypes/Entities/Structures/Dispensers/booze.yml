@@ -25,6 +25,8 @@
     guides:
     - Bartender
     - Drinks
+  - type: PirateBountyItem
+    id: BoozeDispenser
   - type: StealTarget
     stealGroup: BoozeDispenser
 

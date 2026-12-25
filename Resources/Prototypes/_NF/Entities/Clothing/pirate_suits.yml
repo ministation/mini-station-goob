@@ -1,0 +1,155 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Pirate EVA suit from Frontier maps onto Mini's existing deep space EVA suit.
+- type: entity
+  parent: ClothingOuterHardsuitPirateEVA
+  id: ClothingOuterEVASuitPirate
+  name: pirate EVA suit
+  description: An EVA suit with a built-in helmet commonly used by pirates.
+
+- type: entity
+  parent: [ ClothingOuterHardsuitBase, BaseMajorContraband ]
+  id: ClothingOuterHardsuitPirateElite
+  name: elite pirate hardsuit
+  description: An ancient elite armored hardsuit, designed by an unknown bearded man and built like a brick house.
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/OuterClothing/Hardsuits/pirate_elite.rsi
+  - type: Clothing
+    sprite: _NF/Clothing/OuterClothing/Hardsuits/pirate_elite.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitPirateElite
+  - type: ExplosionResistance
+    damageCoefficient: 0.4
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+        Radiation: 0.4
+        Caustic: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.75
+
+- type: entity
+  parent: [ ClothingOuterHardsuitBase, BaseMajorContraband ]
+  id: ClothingOuterHardsuitRogue
+  name: rogue suit
+  description: For when you really need to put the dashing into dashing rogue.
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/OuterClothing/Hardsuits/rogue.rsi
+  - type: Clothing
+    sprite: _NF/Clothing/OuterClothing/Hardsuits/rogue.rsi
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.7
+        Heat: 0.7
+        Radiation: 0.55
+        Caustic: 0.75
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.9
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHardsuitRogue
+
+- type: entity
+  parent: ClothingHeadHardsuitWithLightBase
+  id: ClothingHeadHelmetHardsuitPirateElite
+  categories: [ HideSpawnMenu ]
+  name: elite pirate hardsuit helmet
+  description: Elite armored hardsuit helmets for yo-hoers.
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/Head/Hardsuits/pirate_elite.rsi
+  - type: Clothing
+    sprite: _NF/Clothing/Head/Hardsuits/pirate_elite.rsi
+  - type: PointLight
+    color: "#ffed7f"
+  - type: PressureProtection
+    highPressureMultiplier: 0.45
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+
+- type: entity
+  parent: ClothingHeadHardsuitWithLightBase
+  id: ClothingHeadHardsuitRogue
+  categories: [ HideSpawnMenu ]
+  name: Rogue combat suit helmet
+  description: Little space won't keep a tricorn out of style
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/Head/Hardsuits/rogue.rsi
+  - type: Clothing
+    sprite: _NF/Clothing/Head/Hardsuits/rogue.rsi
+  - type: PointLight
+    color: "#ffeead"
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+
+- type: entity
+  parent: [ ClothingShoesBootsMagBase, BaseMajorContraband ]
+  id: ClothingShoesBootsMagPirate
+  name: pirate magboots
+  description: Pirate magnetic boots, often used during extravehicular activity to ensure the user remains safely attached to the vehicle.
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/Shoes/Boots/magboots-pirate.rsi
+    state: icon
+  - type: Clothing
+    sprite: _NF/Clothing/Shoes/Boots/magboots-pirate.rsi
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.9
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: [ JetpackMini, BaseMajorContraband ]
+  id: JetpackPirate
+  name: pirate jetpack
+  description: This jetpack hides your radar signature, allowing you to fly undetected in outer space.
+  suffix: Empty
+  components:
+  - type: Item
+    sprite: _NF/Objects/Tanks/Jetpacks/pirate.rsi
+  - type: Sprite
+    sprite: _NF/Objects/Tanks/Jetpacks/pirate.rsi
+  - type: Clothing
+    sprite: _NF/Objects/Tanks/Jetpacks/pirate.rsi
+
+- type: entity
+  parent: JetpackPirate
+  id: JetpackPirateFilled
+  name: pirate jetpack
+  suffix: Filled
+  components:
+  - type: GasTank
+    outputPressure: 42.6
+    air:
+      volume: 5
+      temperature: 293.15
+      moles:
+        Oxygen: 1.025689525
+        Nitrogen: 1.025689525

@@ -103,6 +103,8 @@
     guides:
     - Botany
     - Chemicals
+  - type: PirateBountyItem
+    id: HydroponicsTray
 
 - type: entity
   parent: hydroponicsTray

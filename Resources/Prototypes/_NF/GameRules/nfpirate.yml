@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseGameRule
+  id: NFPirate
+  components:
+  - type: NFPirateRule
+  - type: AntagObjectives
+    objectives:
+    - NFPiratePlunderObjective
+    - NFPirateBountyObjective
+  - type: AntagSelection
+    agentName: nf-pirate-round-end-agent-name
+    definitions:
+    # Pirate Captain role
+    - prefRoles: [ NFPirateCaptain ]
+      max: 999
+      playerRatio: -1
+      lateJoinAdditional: false
+      allowNonHumans: true
+      multiAntagSetting: All
+      components: &pirateComponents
+      - type: NpcFactionMember
+        factions:
+        - NFPirate
+      whitelist:
+        components:
+        - AutoPirateCaptain
+      mindRoles:
+      - MindRoleNFPirateCaptain
+      briefing: &pirateBriefing
+        sound: "/Audio/_NF/Misc/pirate_greeting.ogg"
+    # Pirate First Mate role
+    - prefRoles: [ NFPirateFirstMate ]
+      max: 999
+      playerRatio: -1
+      lateJoinAdditional: false
+      allowNonHumans: true
+      multiAntagSetting: All
+      components: *pirateComponents
+      whitelist:
+        components:
+        - AutoPirateFirstMate
+      mindRoles:
+      - MindRoleNFPirateFirstMate
+      briefing: *pirateBriefing
+    # Pirate role (catchall)
+    - prefRoles: [ NFPirate ]
+      max: 999
+      playerRatio: -1
+      lateJoinAdditional: false
+      allowNonHumans: true
+      multiAntagSetting: All
+      components: *pirateComponents
+      mindRoles:
+      - MindRoleNFPirate
+      briefing: *pirateBriefing

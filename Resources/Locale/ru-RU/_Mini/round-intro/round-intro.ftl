@@ -11,4 +11,5 @@ mini-round-intro-heretic = Еретик
 mini-round-intro-wizard = Маг
 mini-round-intro-thief = Вор
 mini-round-intro-blob = Блоб
+mini-round-intro-pirate = Пираты
 mini-round-intro-skip = Нажмите, чтобы пропустить

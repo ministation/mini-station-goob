@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station BlackMarket pirate vessels.
+
+- type: vessel
+  id: Menace
+  parent: BaseVesselBlackMarket
+  name: shipyard-vessel-menace-name
+  description: shipyard-vessel-menace-desc
+  price: 21000
+  category: Small
+  group: BlackMarket
+  shuttlePath: /Maps/_NF/Shuttles/BlackMarket/menace.yml
+  class:
+  - Pirate
+  engine:
+  - Plasma

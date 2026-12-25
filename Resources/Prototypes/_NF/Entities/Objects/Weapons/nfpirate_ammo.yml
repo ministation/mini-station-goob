@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# NF-алиасы боеприпасов на существующие коробки Mini (калибры .45, 12 Gauge, .20, .60).
+
+- type: entity
+  parent: MagazineBoxMagnum
+  id: NFAmmunitionBoxPistol45
+
+- type: entity
+  parent: MagazineBoxMagnumPractice
+  id: NFAmmunitionBoxPistol45Rubber
+
+- type: entity
+  parent: BoxBeanbag
+  id: NFAmmunitionBoxShellShotgunBeanbag
+
+- type: entity
+  parent: BoxLethalshot
+  id: NFAmmunitionBoxShellShotgunBuckshot
+
+- type: entity
+  parent: MagazineBoxRifle
+  id: NFAmmunitionBoxRifle20
+
+- type: entity
+  parent: MagazineBoxRiflePractice
+  id: NFAmmunitionBoxRifle20Rubber
+
+- type: entity
+  parent: MagazineBoxRifleBig
+  id: NFAmmunitionBoxBigRifle20
+
+- type: entity
+  parent: MagazineBoxRiflePractice
+  id: NFAmmunitionBoxBigRifle20Rubber
+
+- type: entity
+  parent: MagazineBoxAntiMaterielBig
+  id: NFAmmunitionBoxBigRifle60
+
+# region Cannon balls
+
+- type: entity
+  parent: CannonBall
+  id: NFCannonBall
+
+- type: entity
+  parent: CannonBallGrapeshot
+  id: NFCannonBallGrapeshot
+
+- type: entity
+  parent: CannonBallGlassshot
+  id: NFCannonBallGlassshot
+
+- type: entity
+  parent: BaseCannonBall
+  id: NFCannonBallEmp
+  name: shockshot
+  suffix: EMP
+  components:
+  - type: CartridgeAmmo
+    proto: NFBulletCannonBallEmp
+    deleteOnSpawn: true
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
+    state: ball
+
+- type: entity
+  id: NFBulletCannonBallEmp
+  name: shockshot
+  parent: BaseBulletTrigger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
+    layers:
+    - state: ball
+  - type: PointLight
+    radius: 1
+    color: cyan
+    energy: 0.5
+  - type: Projectile
+    damage:
+      types:
+        Shock: 0
+  - type: EmpOnTrigger
+    range: 4
+    energyConsumption: 2700000
+    disableDuration: 60

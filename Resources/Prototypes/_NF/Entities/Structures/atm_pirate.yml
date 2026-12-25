@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Shady wallmount ATM for the Pirate Cove. Uses Mini's payroll bank terminal;
+# the Frontier 30% deposit tax is intentionally not ported.
+- type: entity
+  parent: ComputerWallmountBankATM
+  id: ComputerWallmountBlackMarketBankATM
+  suffix: Wallmount, BlackMarket
+  name: shady bank ATM
+  description: Has some sketchy looking modifications and a sticker that says DEPOSIT FEE 30%. Stickers can lie.
+  components:
+  - type: Sprite
+    netsync: false
+    sprite: _NF/Structures/Machines/atm/wall_illegal_atm.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: icon
+    - map: ["computerLayerScreen"]
+      state: unshaded

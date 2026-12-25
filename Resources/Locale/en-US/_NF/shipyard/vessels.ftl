@@ -90,3 +90,17 @@ shipyard-vessel-swordfish-name = CS Swordfish
 shipyard-vessel-swordfish-desc = A retired Cybersun Swordfish torpedo bomber converted to a freighter.
 shipyard-vessel-voltage-name = Voltage
 shipyard-vessel-voltage-desc = A small armored Syndicate smuggling shuttle, perfect for fueling Nanotrasen's inevitable demise!
+
+# BlackMarket pirate shuttles for the pirate cove shipyard.
+shipyard-vessel-barnacle-name = Barnacle
+shipyard-vessel-barnacle-desc = Nobody expects the lowly barnacle.
+shipyard-vessel-bocakillo-name = Bocakillo
+shipyard-vessel-bocakillo-desc = A tiny plastitanium vessel suited to a crew of 2 to 3 pirates. Has two broadside cannons and a rear-facing disposals launcher. Runs on plasma.
+shipyard-vessel-falcon-name = Falcon
+shipyard-vessel-falcon-desc = Rebuilt mining vessel made into a pirate ship with hangar bay to store vehicles, fits between 3-4 crew.
+shipyard-vessel-menace-name = Menace
+shipyard-vessel-menace-desc = Mail is no longer an option: you either receive it or you die.
+shipyard-vessel-schooner-name = Schooner
+shipyard-vessel-schooner-desc = A small wooden ship with 2 central cargo bays.
+shipyard-vessel-turncoat-name = Turncoat
+shipyard-vessel-turncoat-desc = A mercenaries pride and joy, repurposed at illicit shipyards for nefarious ends. Suited to a crew of 4.

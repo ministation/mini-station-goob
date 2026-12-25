@@ -48,6 +48,20 @@
   - AdventurerGuildMaster
   - Passenger
 
+# Mini: пиратский отдел для late-join джоб аванпоста Пиратской бухты.
+# Должности не входят в выбор профессий (setPreference: false), отдел виден
+# только в меню позднего захода на аутпосте, где эти слоты доступны.
+- type: department
+  id: Pirates
+  name: department-Pirates
+  description: department-Pirates-description
+  color: "#d82000"
+  weight: -15
+  roles:
+  - NFPirateCaptain
+  - NFPirateFirstMate
+  - NFPirate
+
 - type: department
   id: CentralCommand
   name: department-CentralCommand

@@ -118,6 +118,8 @@
   name: autolathe
   description: It produces basic items using metal and glass. Has the ability to process blueprints to print new recipes.
   components:
+  - type: PirateBountyItem
+    id: Autolathe
   - type: Sprite
     noRot: true
     sprite: Structures/Machines/autolathe.rsi

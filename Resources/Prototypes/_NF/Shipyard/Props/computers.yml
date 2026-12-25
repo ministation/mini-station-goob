@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Consoles used by ported BlackMarket pirate shuttles.
+
+- type: entity
+  parent: ComputerShuttle
+  id: ComputerShuttleAntag
+  name: shuttle console
+  description: Used to pilot a shuttle.
+  components:
+  - type: Sprite
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: syndishuttle
+    - map: ["computerLayerKeys"]
+      state: syndie_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#c94242"
+
+- type: entity
+  parent: NFHolopadShip
+  id: NFHolopadShipAntag
+  suffix: Ship, Antag
+  components:
+  - type: ApcPowerReceiver
+    powerDisabled: true # starts off
+
+- type: entity
+  parent: FaxMachineShip
+  id: FaxMachineShipAntag
+  suffix: Ship, Antag
+  components:
+  - type: ApcPowerReceiver
+    powerDisabled: true # starts off

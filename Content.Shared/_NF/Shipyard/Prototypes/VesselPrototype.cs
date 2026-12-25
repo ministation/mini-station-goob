@@ -107,6 +107,7 @@ public enum VesselGroup : byte
     Security,
     Syndicate,
     Custom,
+    BlackMarket,
 }
 
 // Values mirror Frontier's VesselClass so copied vessel definitions parse as-is.

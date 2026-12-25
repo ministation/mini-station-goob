@@ -70,6 +70,8 @@
   name: thruster
   parent: [ BaseThruster, ConstructibleMachine ]
   components:
+  - type: PirateBountyItem
+    id: Thruster
   - type: Machine
     board: ThrusterMachineCircuitboard
   - type: Destructible
@@ -225,6 +227,8 @@
   name: gyroscope
   description: Increases the shuttle's potential angular rotation.
   components:
+  - type: PirateBountyItem
+    id: Gyroscope
   - type: Thruster
     thrusterType: Angular
     requireSpace: false

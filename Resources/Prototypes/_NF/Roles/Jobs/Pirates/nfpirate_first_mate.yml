@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: job
+  id: NFPirateFirstMate
+  name: job-name-nf-pirate-first-mate
+  description: job-description-nf-pirate-first-mate
+  playTimeTracker: JobPirateFirstMate
+  startingGear: NFPirateFirstMateGear
+  icon: JobIconNFPirateFirstMate
+  supervisors: job-supervisors-captain
+  weight: 30
+  displayWeight: 30
+  setPreference: false
+  whitelisted: false
+  canBeAntag: true
+  access:
+  - Pirate
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: AutoPirateFirstMate
+
+- type: startingGear
+  id: NFPirateFirstMateGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitPirate
+    head: ClothingHeadHatPirateTricord
+    outerClothing: ClothingOuterCoatGentle
+    shoes: ClothingShoesBootsLaceup
+    ears: ClothingHeadsetAltFreelancer
+    back: ClothingBackpackSatchelLeather
+    id: NFPirateFirstMatePDA
+    belt: ClothingBeltUtility
+    pocket1: BasePirateUplinkPirateCrew
+  storage:
+    back:
+    - AppraisalTool

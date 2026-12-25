@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station BlackMarket pirate vessels.
+
+- type: vessel
+  id: Schooner
+  parent: BaseVesselBlackMarket
+  name: shipyard-vessel-schooner-name
+  description: shipyard-vessel-schooner-desc
+  price: 60000
+  category: Medium
+  group: BlackMarket
+  shuttlePath: /Maps/_NF/Shuttles/BlackMarket/schooner.yml
+  class:
+  - Pirate
+  engine:
+  - Uranium

@@ -26,7 +26,8 @@ public sealed partial class AntagSelectionSystem
     /// </summary>
     public bool TryGetNextAvailableDefinition(Entity<AntagSelectionComponent> ent,
         [NotNullWhen(true)] out AntagSelectionDefinition? definition,
-        int? players = null)
+        int? players = null,
+        EntityUid? targetEntity = null)
     {
         definition = null;
 
@@ -43,6 +44,12 @@ public sealed partial class AntagSelectionSystem
         foreach (var def in ent.Comp.Definitions)
         {
             var target = GetTargetAntagCount(ent, null, def);
+
+            // Mini: skip definitions whose whitelist/blacklist rejects the target entity.
+            if (targetEntity != null
+                && (_whitelist.IsWhitelistFail(def.Whitelist, targetEntity.Value)
+                    || _whitelist.IsWhitelistPass(def.Blacklist, targetEntity.Value)))
+                continue;
 
             if (mindCount < target)
             {
@@ -373,11 +380,44 @@ public sealed partial class AntagSelectionSystem
     /// </summary>
     public void ForceMakeAntag<T>(ICommonSession? player, string defaultRule) where T : Component
     {
+        ForceMakeAntag<T>(player, defaultRule, null);
+    }
+
+    /// <summary>
+    /// Makes a given player into the antagonist definition matching targetEntity, if provided.
+    /// When targetEntity is set, definitions are chosen by their whitelist/blacklist first, so
+    /// job-driven antags ignore the target count and always get their own definition.
+    /// </summary>
+    public void ForceMakeAntag<T>(ICommonSession? player, string defaultRule, EntityUid? targetEntity) where T : Component
+    {
         var rule = ForceGetGameRuleEnt<T>(defaultRule);
 
-        if (!TryGetNextAvailableDefinition(rule, out var def))
+        AntagSelectionDefinition? def = null;
+        if (targetEntity != null)
+            def = GetMatchingAntagDefinition(rule, targetEntity.Value);
+
+        if (def == null && !TryGetNextAvailableDefinition(rule, out def, targetEntity: targetEntity))
             def = rule.Comp.Definitions.Last();
+
         MakeAntag(rule, player, def.Value);
+    }
+
+    /// <summary>
+    /// Returns the first antagonist definition whose whitelist/blacklist accepts the entity,
+    /// or null when no definition matches.
+    /// </summary>
+    public AntagSelectionDefinition? GetMatchingAntagDefinition(Entity<AntagSelectionComponent> ent, EntityUid targetEntity)
+    {
+        foreach (var def in ent.Comp.Definitions)
+        {
+            if (_whitelist.IsWhitelistFail(def.Whitelist, targetEntity)
+                || _whitelist.IsWhitelistPass(def.Blacklist, targetEntity))
+                continue;
+
+            return def;
+        }
+
+        return null;
     }
 
     /// <summary>

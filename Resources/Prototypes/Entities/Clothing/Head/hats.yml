@@ -98,6 +98,8 @@
   name: trooper hat
   description: A campaign hat for the Nanotrasen Troopers. It's supposed to come with a case, too...
   components:
+  - type: PirateBountyItem
+    id: ClothingHeadHatSecurityTrooper
   - type: Sprite
     sprite: Clothing/Head/Hats/security_trooper_hat.rsi
   - type: Clothing

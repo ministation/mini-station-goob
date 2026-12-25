@@ -35,6 +35,8 @@
   name: gold bar
   suffix: Full
   components:
+  - type: PirateBountyItem
+    id: Gold
   - type: Material
   - type: PhysicalComposition
     materialComposition:

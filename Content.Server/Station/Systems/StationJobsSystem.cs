@@ -404,6 +404,23 @@ public sealed partial class StationJobsSystem : EntitySystem
     }
 
     /// <summary>
+    /// Consumes one slot of an outpost-only job (a job that is not present on the owning station).
+    /// Returns false when the outpost has no slots left for the job.
+    /// </summary>
+    public bool TryConsumeOutpostJobSlot(EntityUid outpost, ProtoId<JobPrototype> job, LateJoinOutpostComponent? outpostComp = null)
+    {
+        if (!Resolve(outpost, ref outpostComp, false))
+            return false;
+
+        if (!outpostComp.JobCounts.TryGetValue(job, out var remaining) || remaining <= 0)
+            return false;
+
+        outpostComp.JobCounts[job] = remaining - 1;
+        UpdateJobsAvailable();
+        return true;
+    }
+
+    /// <summary>
     /// Returns a readonly dictionary of all round-start jobs and their slot info.
     /// </summary>
     /// <param name="station">Station to get jobs for</param>
@@ -551,14 +568,19 @@ public sealed partial class StationJobsSystem : EntitySystem
             var outpostJobs = new Dictionary<ProtoId<JobPrototype>, int?>();
             foreach (var job in outpost.Jobs)
             {
-                if (!TryGetJobSlot(member.Station, job.Id, out var slots, owningJobs))
+                if (TryGetJobSlot(member.Station, job.Id, out var slots, owningJobs))
+                {
+                    // The outpost may advertise fewer slots than the station owns; the rest stay on the station.
+                    if (slots is { } available && outpost.JobCounts.TryGetValue(job, out var cap))
+                        slots = Math.Min(available, cap);
+
+                    outpostJobs[job] = slots;
                     continue;
+                }
 
-                // The outpost may advertise fewer slots than the station owns; the rest stay on the station.
-                if (slots is { } available && outpost.JobCounts.TryGetValue(job, out var cap))
-                    slots = Math.Min(available, cap);
-
-                outpostJobs[job] = slots;
+                // Jobs that do not exist on the owning station (for example pirates) use the outpost's own slot pool.
+                if (outpost.JobCounts.TryGetValue(job, out var outpostSlots) && outpostSlots > 0)
+                    outpostJobs[job] = outpostSlots;
             }
 
             if (outpostJobs.Count == 0)

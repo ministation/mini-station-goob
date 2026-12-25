@@ -77,6 +77,8 @@
   - type: PhysicalComposition #Goobstation - Recycle update
     materialComposition:
       Steel: 50
+  - type: PirateBountyItem
+    id: FireExtinguisher
 
 - type: entity
   parent: FireExtinguisher

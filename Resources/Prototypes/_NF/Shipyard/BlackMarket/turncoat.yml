@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station BlackMarket pirate vessels.
+
+- type: vessel
+  id: Turncoat
+  parent: BaseVesselBlackMarket
+  name: shipyard-vessel-turncoat-name
+  description: shipyard-vessel-turncoat-desc
+  price: 85000
+  category: Medium
+  group: BlackMarket
+  shuttlePath: /Maps/_NF/Shuttles/BlackMarket/turncoat.yml
+  class:
+  - Pirate
+  engine:
+  - Uranium

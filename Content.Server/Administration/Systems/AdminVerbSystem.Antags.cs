@@ -2,6 +2,8 @@
 
 using Content.Server._Goobstation.Wizard.Components;
 using Content.Server._DV.CosmicCult.Components; // DeltaV
+using Content.Server._NF.GameTicking.Rules.Components; // Mini: NFPirate
+using Content.Server._NF.Pirate.Components; // Mini: NFPirate
 using Content.Server.Antag;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules.Components;
@@ -37,6 +39,7 @@ public sealed partial class AdminVerbSystem
     private static readonly EntProtoId DefaultWizardRule = "Wizard";
     private static readonly EntProtoId DefaultNinjaRule = "NinjaSpawn";
     private static readonly ProtoId<StartingGearPrototype> PirateGearId = "PirateGear";
+    private static readonly EntProtoId NFPirateRuleId = "NFPirate"; // Mini: NFPirate
 
     // All antag verbs have names so invokeverb works.
     private void AddAntagVerbs(GetVerbsEvent<Verb> args)
@@ -129,6 +132,56 @@ public sealed partial class AdminVerbSystem
             Message = string.Join(": ", pirateName, Loc.GetString("admin-verb-make-pirate")),
         };
         args.Verbs.Add(pirate);
+
+        // Mini: NFPirate faction verbs. They mirror Frontier: the AutoPirate* component
+        // selects the matching antag definition via the rule whitelist.
+        var nfPirateName = Loc.GetString("admin-verb-text-make-nf-pirate");
+        Verb nfPirate = new()
+        {
+            Text = nfPirateName,
+            Category = VerbCategory.Antag,
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/_NF/Interface/Misc/job_icons.rsi"), "pirate"),
+            Act = () =>
+            {
+                EnsureComp<AutoPirateComponent>(args.Target);
+                _antag.ForceMakeAntag<NFPirateRuleComponent>(targetPlayer, NFPirateRuleId, args.Target);
+            },
+            Impact = LogImpact.High,
+            Message = string.Join(": ", nfPirateName, Loc.GetString("admin-verb-make-nf-pirate")),
+        };
+        args.Verbs.Add(nfPirate);
+
+        var nfPirateFirstMateName = Loc.GetString("admin-verb-text-make-nf-pirate-first-mate");
+        Verb nfPirateFirstMate = new()
+        {
+            Text = nfPirateFirstMateName,
+            Category = VerbCategory.Antag,
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/_NF/Interface/Misc/job_icons.rsi"), "piratefirstmate"),
+            Act = () =>
+            {
+                EnsureComp<AutoPirateFirstMateComponent>(args.Target);
+                _antag.ForceMakeAntag<NFPirateRuleComponent>(targetPlayer, NFPirateRuleId, args.Target);
+            },
+            Impact = LogImpact.High,
+            Message = string.Join(": ", nfPirateFirstMateName, Loc.GetString("admin-verb-make-nf-pirate-first-mate")),
+        };
+        args.Verbs.Add(nfPirateFirstMate);
+
+        var nfPirateCaptainName = Loc.GetString("admin-verb-text-make-nf-pirate-captain");
+        Verb nfPirateCaptain = new()
+        {
+            Text = nfPirateCaptainName,
+            Category = VerbCategory.Antag,
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/_NF/Interface/Misc/job_icons.rsi"), "piratecaptain"),
+            Act = () =>
+            {
+                EnsureComp<AutoPirateCaptainComponent>(args.Target);
+                _antag.ForceMakeAntag<NFPirateRuleComponent>(targetPlayer, NFPirateRuleId, args.Target);
+            },
+            Impact = LogImpact.High,
+            Message = string.Join(": ", nfPirateCaptainName, Loc.GetString("admin-verb-make-nf-pirate-captain")),
+        };
+        args.Verbs.Add(nfPirateCaptain);
 
         var headRevName = Loc.GetString("admin-verb-text-make-head-rev");
         Verb headRev = new()

@@ -221,6 +221,8 @@
   description: A Radioisotope Thermoelectric Generator for long term power.
   suffix: 10kW
   components:
+  - type: PirateBountyItem
+    id: GeneratorRTG
   - type: PowerSupplier
     supplyRate: 10000 # supposed to be low power at no fuel cost to power derelicts
   - type: Sprite

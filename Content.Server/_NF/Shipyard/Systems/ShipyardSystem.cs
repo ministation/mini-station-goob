@@ -111,6 +111,7 @@ public sealed class ShipyardSystem : EntitySystem
         Civilian,
         Security,
         Syndicate,
+        Pirate,
     }
 
     // One slot per faction, any donation adds one and Giga Unati adds a third.
@@ -124,6 +125,7 @@ public sealed class ShipyardSystem : EntitySystem
     {
         VesselGroup.Security => ShipyardFaction.Security,
         VesselGroup.Syndicate => ShipyardFaction.Syndicate,
+        VesselGroup.BlackMarket => ShipyardFaction.Pirate,
         _ => ShipyardFaction.Civilian,
     };
 

@@ -7,6 +7,8 @@
   description: A rooty tooty point and shooty.
   abstract: true
   components:
+  - type: PirateBountyItem
+    id: Pistol
   - type: Sprite
     layers:
       - state: base

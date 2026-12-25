@@ -92,9 +92,23 @@ namespace Content.Server.GameTicking.Commands
                     }
 
                     if (!_entManager.TryGetComponent<StationMemberComponent>(station, out var member) ||
-                        !_entManager.TryGetComponent<StationJobsComponent>(member.Station, out var owningJobs) ||
-                        !stationJobs.TryGetJobSlot(member.Station, jobPrototype, out var slots, owningJobs) ||
-                        slots == 0)
+                        !_entManager.TryGetComponent<StationJobsComponent>(member.Station, out var owningJobs))
+                    {
+                        shell.WriteLine($"{jobPrototype.LocalizedName} has no available slots.");
+                        return;
+                    }
+
+                    if (!stationJobs.TryGetJobSlot(member.Station, jobPrototype, out var slots, owningJobs))
+                    {
+                        // Outpost-only jobs (for example pirates) are not on the station's job list;
+                        // their slots live on the outpost and are consumed right here.
+                        if (!stationJobs.TryConsumeOutpostJobSlot(station, jobPrototype.ID, outpost))
+                        {
+                            shell.WriteLine($"{jobPrototype.LocalizedName} has no available slots.");
+                            return;
+                        }
+                    }
+                    else if (slots == 0)
                     {
                         shell.WriteLine($"{jobPrototype.LocalizedName} has no available slots.");
                         return;

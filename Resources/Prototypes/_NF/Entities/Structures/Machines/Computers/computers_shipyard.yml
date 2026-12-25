@@ -193,3 +193,25 @@
       state: telesci_key
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
+
+- type: entity
+  parent: ComputerShipyardPublic
+  id: ComputerShipyardBlackMarket
+  name: black market shipyard console
+  description: Used to buy ill-gotten vessels for nefarious purposes.
+  components:
+  - type: ShipyardConsole
+    groups: [BlackMarket]
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_blackmarket
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: shipyard_blackmarket
+    - map: ["computerLayerKeys"]
+      state: blackmarket_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open

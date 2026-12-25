@@ -6,6 +6,8 @@
   name: spesos
   description: You gotta have money.
   components:
+  - type: PirateBountyItem
+    id: Cash
   - type: Cash
   - type: Item
     shape:
