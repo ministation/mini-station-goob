@@ -33,7 +33,7 @@
   unit: materials-unit-piece
   icon: { sprite: Objects/Materials/ore.rsi, state: diamond }
   color: "#C9D8F2"
-  price: 0.5
+  price: 1.0
 
 - type: material
   id: RawSilver
