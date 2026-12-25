@@ -19,6 +19,7 @@
   - DefaultRule25
   - DefaultRule26
   - DefaultRule27
+  - DefaultRule28
   - DefaultRule3
   - DefaultRule31
   - DefaultRule32
@@ -419,6 +420,13 @@
   priority: 6
   ruleEntry: true
   text: "/ServerInfo/_Mini/ServerRules/DefaultRule27.xml"
+
+- type: guideEntry
+  id: DefaultRule28
+  name: guide-entry-default-rule28
+  priority: 6
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule28.xml"
 
 - type: guideEntry
   id: DefaultRule31

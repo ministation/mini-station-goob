@@ -48,6 +48,7 @@ guide-entry-default-rule24 = Правило 2.4
 guide-entry-default-rule25 = Правило 2.5
 guide-entry-default-rule26 = Правило 2.6
 guide-entry-default-rule27 = Правило 2.7
+guide-entry-default-rule28 = Правило 2.8
 guide-entry-default-rule31 = Правило 3.1
 guide-entry-default-rule32 = Правило 3.2
 guide-entry-default-rule33 = Правило 3.3
