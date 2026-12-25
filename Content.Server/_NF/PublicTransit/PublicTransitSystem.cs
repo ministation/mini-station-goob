@@ -18,6 +18,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Content.Shared._NF.CCVar;
+using Content.Shared._NF.Shuttles;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.Configuration;
 using Robust.Shared.EntitySerialization.Systems;
@@ -284,6 +285,14 @@ public sealed partial class PublicTransitSystem : EntitySystem
 
             CalculateGridIndices(route);
         }
+
+        // Data-driven stops disappear with their grids (round cleanup, recycled test pairs):
+        // reset so the next map can set up routes and spawn buses again.
+        if (!_state.Routes.Values.Any(route => route.GridStops.Count > 0))
+        {
+            _state = new PublicTransitState();
+            _nextUpdate = _timing.CurTime;
+        }
     }
 
     private bool TryGetNextStop(PublicTransitRoute route, EntityUid currentGrid, out EntityUid nextGrid)
@@ -341,11 +350,20 @@ public sealed partial class PublicTransitSystem : EntitySystem
             if (!_state.Routes.TryGetValue(comp.RouteId, out var route))
                 continue;
 
+            // Mini: the bus must not leave while FTL is still active (in flight or recharging),
+            // otherwise the rejected leg would skip a stop and the bus would jump back to the
+            // same grid.
+            if (HasComp<FTLComponent>(uid))
+                continue;
+
             if (!TryGetNextStop(route, comp.CurrentGrid, out var nextGrid))
                 continue;
 
             var hyperspaceTime = MathF.Max(0.0f, (float)route.Prototype.TravelTime.TotalSeconds - _shuttles.DefaultStartupTime);
             _shuttles.FTLToDock(uid, shuttle, nextGrid, startupTime: _shuttles.DefaultStartupTime, hyperspaceTime: hyperspaceTime, priorityTag: comp.DockTag);
+            if (!HasComp<FTLComponent>(uid))
+                continue;
+
             comp.CurrentGrid = nextGrid;
             SetDeparture(uid, comp, curTime + route.Prototype.TravelTime + route.Prototype.WaitTime);
         }
@@ -451,6 +469,8 @@ public sealed partial class PublicTransitSystem : EntitySystem
                 continue;
 
             var routeHopTime = route.Prototype.WaitTime + route.Prototype.TravelTime;
+            var initialTravelTime = TimeSpan.FromSeconds(_shuttles.DefaultStartupTime +
+                MathF.Max((float)initialHyperspaceTime.TotalSeconds, _shuttles.DefaultArrivalTime));
 
             while (numBuses < neededBuses)
             {
@@ -474,6 +494,11 @@ public sealed partial class PublicTransitSystem : EntitySystem
                 var transitComp = EnsureComp<TransitShuttleComponent>(shuttleEnt.Owner);
                 transitComp.RouteId = route.Prototype.ID;
                 transitComp.DockTag = route.Prototype.DockTag;
+                // Mini: the stop wait time is shorter than the default FTL cooldown, which made
+                // the bus skip every second leg. The bus does not need a recharge delay.
+                var drive = EnsureComp<FTLDriveComponent>(shuttleEnt.Owner);
+                drive.Data.CooldownTime = 0f;
+                Dirty(shuttleEnt.Owner, drive);
                 var busSuffix = (char)('A' + numBuses);
                 EnsureComp<PreventPilotComponent>(shuttleEnt.Owner);
 
@@ -488,7 +513,7 @@ public sealed partial class PublicTransitSystem : EntitySystem
                 _shuttles.FTLToDock(shuttleEnt, shuttleComp, nextGrid, hyperspaceTime: (float)initialHyperspaceTime.TotalSeconds, priorityTag: transitComp.DockTag);
                 transitComp.CurrentGrid = nextGrid;
                 SetDeparture(shuttleEnt.Owner, transitComp,
-                    _timing.CurTime + route.Prototype.WaitTime + extraTime + initialHyperspaceTime);
+                    _timing.CurTime + route.Prototype.WaitTime + extraTime + initialTravelTime);
 
                 numBuses++;
                 createdAny = true;

@@ -539,6 +539,80 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     }
 
     /// <summary>
+    /// Whether a GPS device or nav-map beacon on <paramref name="entry"/> must be hidden from
+    /// <paramref name="observer"/>. Mirrors radar visibility and also covers the war preset,
+    /// where merged stations do not carry per-grid side components.
+    /// </summary>
+    public bool IsGpsEntryHidden(EntityUid entry, EntityUid observer)
+    {
+        if (!TryGetGrid(entry, out var entryGrid))
+            return false;
+
+        var observerSide = GetGpsObserverSide(observer);
+        if (_layoutApplied && IsHiddenFrom(entryGrid, observerSide, observer))
+            return true;
+
+        return IsEnemyWarStation(entryGrid, observerSide);
+    }
+
+    private TypanWarSide? GetGpsObserverSide(EntityUid observer)
+    {
+        if (TryGetObserverSide(observer, out var side))
+            return side;
+
+        // A GPS is usually held in a hand or bag, so check the holder chain for a war faction.
+        var current = observer;
+        for (var i = 0; i < 16; i++)
+        {
+            if (TryComp<TypanWarFactionComponent>(current, out var faction))
+                return faction.Side;
+
+            if (!TryComp<TransformComponent>(current, out var xform) ||
+                xform.ParentUid == current ||
+                !xform.ParentUid.IsValid())
+                break;
+
+            current = xform.ParentUid;
+        }
+
+        if (!TryGetGrid(observer, out var grid) ||
+            !TryComp<StationMemberComponent>(grid, out var member))
+            return null;
+
+        var ruleQuery = EntityQueryEnumerator<TypanStationWarRuleComponent>();
+        while (ruleQuery.MoveNext(out _, out var rule))
+        {
+            if (rule.NtStation == member.Station)
+                return TypanWarSide.Nanotrasen;
+            if (rule.TypanStation == member.Station)
+                return TypanWarSide.Typan;
+        }
+
+        return null;
+    }
+
+    private bool IsEnemyWarStation(EntityUid grid, TypanWarSide? observerSide)
+    {
+        if (!TryComp<StationMemberComponent>(grid, out var member))
+            return false;
+
+        var ruleQuery = EntityQueryEnumerator<TypanStationWarRuleComponent>();
+        while (ruleQuery.MoveNext(out _, out var rule))
+        {
+            TypanWarSide? stationSide = rule.NtStation == member.Station
+                ? TypanWarSide.Nanotrasen
+                : rule.TypanStation == member.Station
+                    ? TypanWarSide.Typan
+                    : null;
+
+            if (stationSide is { } side)
+                return observerSide is not { } observerValue || observerValue != side;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Resolves a grid even for entities in hands or nested containers.
     /// </summary>
     private bool TryGetGrid(EntityUid uid, out EntityUid grid)
