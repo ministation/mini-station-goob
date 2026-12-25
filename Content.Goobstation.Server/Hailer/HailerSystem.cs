@@ -11,6 +11,7 @@ using Content.Shared.Emag.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Verbs;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -36,6 +37,7 @@ public sealed partial class HailerSystem : EntitySystem
         SubscribeLocalEvent<ActionsComponent, HailerActionEvent>(OnHail);
         SubscribeLocalEvent<HailerComponent, GotEquippedEvent>(OnGotEquipped);
         SubscribeLocalEvent<HailerComponent, GotUnequippedEvent>(OnGotUnequipped);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
 
         // CorvaxGoob-HailerRework-Start
         SubscribeLocalEvent<HailerComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerb);
@@ -65,6 +67,49 @@ public sealed partial class HailerSystem : EntitySystem
                 _actionsSystem.RemoveAction(args.Equipee, component.HailActionEntity);
             }
         }
+    }
+
+    // Не сохранять ссылку на действие, которое не попадает в сохранение (например, маска снята,
+    // а действие осталось в контейнере носителя): иначе entity_serializer пишет
+    // "hailActionEntity: invalid", а entity_deserializer логирует ошибку при загрузке.
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = EntityQueryEnumerator<HailerComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var hailer, out _))
+        {
+            if (hailer.HailActionEntity is not { } action ||
+                !IsSaved(uid, ev.Entities) ||
+                IsSaved(action, ev.Entities))
+                continue;
+
+            hailer.HailActionEntity = null;
+            Dirty(uid, hailer);
+        }
+    }
+
+    /// <summary>
+    /// Входит ли сущность в текущее сохранение: она сохраняемая и является корнем сохранения
+    /// или его потомком по Transform.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
     // CorvaxGoob-HailerRework
