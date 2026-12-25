@@ -70,6 +70,9 @@
     - Heat
     - Shock
     locPrefix: silicon
+  - type: EntitySkills # CorvaxGoob-Skills - all borgs have all skills
+    skills:
+    - All
   - type: UserInterface
     interfaces:
       enum.SiliconLawsUiKey.Key:
