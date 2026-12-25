@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Civilian shuttles carry a mining hardsuit instead of the captain's hardsuit.
+
+- type: entityTable
+  id: FillCaptainMiningHardsuit
+  table: !type:AllSelector
+    children:
+    - id: ClothingOuterHardsuitSalvage
+    - id: ClothingMaskGasCaptain
+    - id: JetpackCaptainFilled
+    - id: OxygenTankFilled
+    - id: NitrogenTankFilled
+
+- type: entity
+  id: LockerCaptainFilledMiningHardsuit
+  suffix: Filled, Mining Hardsuit
+  parent: LockerCaptainFilledHardsuit
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - !type:NestedSelector
+          tableId: LockerFillCaptainLaser
+        - !type:NestedSelector
+          tableId: FillCaptainMiningHardsuit
+
+- type: entity
+  id: SuitStorageCaptainMining
+  suffix: Captain, Mining Hardsuit
+  parent: SuitStorageCaptain
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: FillCaptainMiningHardsuit
