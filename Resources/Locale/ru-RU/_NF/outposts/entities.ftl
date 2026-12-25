@@ -294,6 +294,18 @@ ent-ComputerTabletopRadar = { ent-ComputerRadar }
     .desc = { ent-ComputerRadar.desc }
     .suffix = Настольная
 
+ent-ComputerTabletopFrame = каркас настольного компьютера
+    .desc = Компьютер в процессе сборки.
+
+ent-ComputerTabletopBroken = сломанный настольный компьютер
+    .desc = Этот компьютер знавал лучшие времена.
+
+ent-ComputerWallmountFrame = каркас настенного компьютера
+    .desc = Компьютер в процессе сборки.
+
+ent-ComputerWallmountBroken = сломанный настенный компьютер
+    .desc = Этот компьютер знавал лучшие времена.
+
 ent-ComputerTabletopSurveillanceCameraMonitor = { ent-ComputerSurveillanceCameraMonitor }
     .desc = { ent-ComputerSurveillanceCameraMonitor.desc }
     .suffix = Настольная

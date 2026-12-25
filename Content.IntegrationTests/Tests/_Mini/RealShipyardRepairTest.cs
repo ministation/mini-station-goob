@@ -6,16 +6,19 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Atmos.Piping.Components;
 using Content.Server._Mini.ShipyardShop;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server.Fluids.EntitySystems;
 using Content.Server.Station.Systems;
 using Content.Goobstation.Shared.GPS;
 using Content.Goobstation.Shared.GPS.Components;
 using Content.Shared.Access.Components;
 using Content.Shared.Atmos;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Station.Components;
 using Content.Shared._NF.Shipyard.Components;
@@ -202,6 +205,7 @@ public sealed class RealShipyardRepairTest
             var shipGrid = entMan.GetComponent<MapGridComponent>(ship);
             var metadata = server.System<MetaDataSystem>();
             var atmosphere = server.System<AtmosphereSystem>();
+            var puddleSystem = server.System<PuddleSystem>();
 
             // An intact vessel must not be reported as missing any blueprint parts.
             Assert.That(yard.TryRepairDeployed(ship, vesselProto), Is.False,
@@ -242,6 +246,20 @@ public sealed class RealShipyardRepairTest
                 new MapCoordinates(Vector2.Zero, map.MapId)));
             gpsComp.TrackedEntity = entMan.GetNetEntity(gps);
             metadata.SetEntityName(ship, shipName);
+
+            var trashName = prefix + "-trash";
+            var puddleName = prefix + "-puddle";
+            var cigaretteName = prefix + "-cigarette";
+            var cashName = prefix + "-cash";
+            var trash = entMan.SpawnEntity("TrashBananaPeel", floorCoords);
+            metadata.SetEntityName(trash, trashName);
+            Assert.That(puddleSystem.TrySpillAt(floorCoords, new Solution("Water", FixedPoint2.New(20)), out var puddle),
+                Is.True);
+            metadata.SetEntityName(puddle, puddleName);
+            var cigarette = entMan.SpawnEntity("Cigarette", floorCoords);
+            metadata.SetEntityName(cigarette, cigaretteName);
+            var cash = entMan.SpawnEntity("SpaceCash", floorCoords);
+            metadata.SetEntityName(cash, cashName);
 
             var airAlarm = entMan.EntityQuery<MetaDataComponent>(true)
                 .Select(m => m.Owner)
@@ -332,6 +350,10 @@ public sealed class RealShipyardRepairTest
                 Assert.That(entMan.Deleted(passenger), Is.False, "repair must keep people aboard");
                 Assert.That(entMan.Deleted(apple), Is.False, "repair must keep loose items aboard");
                 Assert.That(entMan.Deleted(crate), Is.False, "repair must keep cargo aboard");
+                Assert.That(entMan.Deleted(puddle), Is.True, "repair must clear puddles from the ship");
+                Assert.That(entMan.Deleted(trash), Is.True, "repair must clear trash from the ship");
+                Assert.That(entMan.Deleted(cigarette), Is.False, "repair must keep disallowed trash items");
+                Assert.That(entMan.Deleted(cash), Is.False, "repair must keep valuables aboard");
                 Assert.That(entMan.GetComponent<TransformComponent>(passenger).GridUid, Is.EqualTo(ship));
                 Assert.That(entMan.GetComponent<TransformComponent>(apple).GridUid, Is.EqualTo(ship));
                 Assert.That(entMan.GetComponent<TransformComponent>(crate).GridUid, Is.EqualTo(ship));
@@ -340,6 +362,20 @@ public sealed class RealShipyardRepairTest
                 "repair must be a no-op once every destroyed part is restored");
 
             DestroyParts();
+            var storedTrashName = prefix + "-stored-trash";
+            var storedPuddleName = prefix + "-stored-puddle";
+            var storedCigaretteName = prefix + "-stored-cigarette";
+            var storedCashName = prefix + "-stored-cash";
+            var storedTrash = entMan.SpawnEntity("TrashBananaPeel", floorCoords);
+            metadata.SetEntityName(storedTrash, storedTrashName);
+            Assert.That(puddleSystem.TrySpillAt(floorCoords, new Solution("Water", FixedPoint2.New(20)),
+                out var storedPuddle), Is.True);
+            metadata.SetEntityName(storedPuddle, storedPuddleName);
+            var storedCigarette = entMan.SpawnEntity("Cigarette", floorCoords);
+            metadata.SetEntityName(storedCigarette, storedCigaretteName);
+            var storedCash = entMan.SpawnEntity("SpaceCash", floorCoords);
+            metadata.SetEntityName(storedCash, storedCashName);
+
             yard.SaveShips();
             var path = new Robust.Shared.Utility.ResPath($"/Shipyard/{buyer:N}/{vessel}.yml");
             Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
@@ -349,6 +385,8 @@ public sealed class RealShipyardRepairTest
             {
                 Assert.That(saved, Does.Not.Contain("bodyA: invalid"), "docking joints must not keep dangling bodies");
                 Assert.That(saved, Does.Not.Contain("bodyB: invalid"), "docking joints must not keep dangling bodies");
+                Assert.That(saved, Does.Contain(storedTrashName), "the stored snapshot must contain the test trash");
+                Assert.That(saved, Does.Contain(storedPuddleName), "the stored snapshot must contain the test puddle");
             });
 
             entMan.DeleteEntity(ship);
@@ -359,6 +397,16 @@ public sealed class RealShipyardRepairTest
             Assert.That(resources.UserData.TryReadAllText(path, out var repaired), Is.True);
             Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(repaired)), Is.Zero);
             Assert.That(repaired, Does.Not.Contain("StoredShipDamageComponent"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(repaired, Does.Not.Contain(storedTrashName),
+                    "stored repair must remove trash before saving the snapshot");
+                Assert.That(repaired, Does.Not.Contain(storedPuddleName),
+                    "stored repair must remove puddles before saving the snapshot");
+                Assert.That(repaired, Does.Contain(storedCigaretteName),
+                    "stored repair must keep disallowed trash items");
+                Assert.That(repaired, Does.Contain(storedCashName), "stored repair must keep valuables");
+            });
 
             Order(recall: true);
             var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
@@ -376,6 +424,15 @@ public sealed class RealShipyardRepairTest
                 Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == gpsName &&
                         entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
                     "a GPS with runtime UI entries must save and survive repair");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == storedCigaretteName &&
+                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
+                    "a stored disallowed trash item must survive repair");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == storedCashName &&
+                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
+                    "a stored valuable item must survive repair");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == storedTrashName ||
+                        m.EntityName == storedPuddleName), Is.False,
+                    "stored trash and puddles must not come back after repair");
             });
 
             var directory = new Robust.Shared.Utility.ResPath($"/Shipyard/{buyer:N}");

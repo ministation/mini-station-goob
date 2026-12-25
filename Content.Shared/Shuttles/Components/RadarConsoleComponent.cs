@@ -29,6 +29,18 @@ public sealed partial class RadarConsoleComponent : Component
     public bool FollowEntity = false;
 
     /// <summary>
+    /// Maximum range at which IFF markers are displayed. Null shows all within radar range.
+    /// </summary>
+    [DataField]
+    public float? MaxIffRange = null;
+
+    /// <summary>
+    /// If true, the radar will not show coordinates of objects on hover.
+    /// </summary>
+    [DataField]
+    public bool HideCoords = false;
+
+    /// <summary>
     /// If true, the radar will rotate with the camera.
     /// Goobstation
     /// </summary>

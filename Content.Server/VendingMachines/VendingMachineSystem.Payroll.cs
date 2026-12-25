@@ -208,6 +208,8 @@ public sealed partial class VendingMachineSystem
         ["TeslaCoilFlatpack"] = 4000,
         ["TeslaGroundingRodFlatpack"] = 2000,
         ["ThrusterFlatpack"] = 6000,
+        ["ThrusterTier2Flatpack"] = 20000,
+        ["ThrusterTier3Flatpack"] = 45000,
 
         // Engineering, tools and electronics
         ["ClothingEyesGlassesMeson"] = 1200,

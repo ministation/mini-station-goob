@@ -1,4 +1,7 @@
-using System.Linq;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Goobstation.Shared.Xenobiology.Components;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
@@ -21,6 +24,7 @@ public sealed partial class AutoCleaningSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly TagSystem _tag = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -31,8 +35,18 @@ public sealed partial class AutoCleaningSystem : EntitySystem
     private TimeSpan _nextUpdate = TimeSpan.MaxValue;
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan WarningWaiting = TimeSpan.FromSeconds(30);
-    private static readonly HashSet<ProtoId<TagPrototype>> CleaningTags = ["Trash", "Cartridge"];
-    private static readonly HashSet<ProtoId<TagPrototype>> DisallowedTags = ["Cigarette", "CigPack", "Syringe", "LightTube", "LightBulb", "LightTubeCrystalRed", "LightTubeCrystalBlue", "LightTubeCrystalGreen"];
+    internal static readonly HashSet<ProtoId<TagPrototype>> CleaningTags = ["Trash", "Cartridge"];
+    internal static readonly HashSet<ProtoId<TagPrototype>> DisallowedTags = ["Cigarette", "CigPack", "Syringe", "LightTube", "LightBulb", "LightTubeCrystalRed", "LightTubeCrystalBlue", "LightTubeCrystalGreen"];
+
+    internal enum LitterState : byte
+    {
+        NotLitter,
+        Disallowed,
+        Container,
+        Anchored,
+        Protected,
+        Cleanable,
+    }
 
     private const int MaxCleanPerCycle = 500;
 
@@ -139,36 +153,21 @@ public sealed partial class AutoCleaningSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var tag, out var transform))
         {
-            if (!tag.Tags.Intersect(CleaningTags).Any())
-                continue;
-
-            if (tag.Tags.Intersect(DisallowedTags).Any())
+            switch (ClassifyLitter(uid, tag, transform))
             {
-                skippedDisallowed++;
-                continue;
+                case LitterState.NotLitter:
+                case LitterState.Protected:
+                    continue;
+                case LitterState.Disallowed:
+                    skippedDisallowed++;
+                    continue;
+                case LitterState.Container:
+                    skippedContainer++;
+                    continue;
+                case LitterState.Anchored:
+                    skippedAnchored++;
+                    continue;
             }
-
-            if (transform.ParentUid != transform.GridUid && transform.ParentUid != transform.MapUid)
-            {
-                skippedContainer++;
-                continue;
-            }
-
-            if (transform.Anchored)
-            {
-                skippedAnchored++;
-                continue;
-            }
-
-            if (HasComp<ActorComponent>(uid)
-                || (TryComp<MindContainerComponent>(uid, out var mindContainer) && mindContainer.HasMind)
-                || HasComp<MobStateComponent>(uid))
-            {
-                continue;
-            }
-
-            if (HasComp<SlimeExtractComponent>(uid))
-                continue;
 
             QueueDel(uid);
             deletedCount++;
@@ -183,6 +182,32 @@ public sealed partial class AutoCleaningSystem : EntitySystem
             _sawmill.Warning($"Reached max clean limit ({MaxCleanPerCycle}). Remaining items will be cleaned next cycle.");
 
         return deletedCount;
+    }
+
+    /// <summary>
+    ///     Shared trash whitelist check for auto cleaning and shipyard repair.
+    /// </summary>
+    internal LitterState ClassifyLitter(EntityUid uid, TagComponent tag, TransformComponent transform)
+    {
+        if (!_tag.HasAnyTag(tag, CleaningTags))
+            return LitterState.NotLitter;
+
+        if (_tag.HasAnyTag(tag, DisallowedTags))
+            return LitterState.Disallowed;
+
+        if (transform.ParentUid != transform.GridUid && transform.ParentUid != transform.MapUid)
+            return LitterState.Container;
+
+        if (transform.Anchored)
+            return LitterState.Anchored;
+
+        if (HasComp<ActorComponent>(uid)
+            || (TryComp<MindContainerComponent>(uid, out var mindContainer) && mindContainer.HasMind)
+            || HasComp<MobStateComponent>(uid)
+            || HasComp<SlimeExtractComponent>(uid))
+            return LitterState.Protected;
+
+        return LitterState.Cleanable;
     }
 
     private void SetAutoCleaningEnabled(bool value)

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Tabletop and wallmount computer construction recipes ported from Frontier.
+
+- type: construction
+  id: ConstructionComputerTabletop
+  name: recipes-computer-tabletop-name
+  graph: ComputerTabletop
+  startNode: start
+  targetNode: tabletop computer
+  category: construction-category-machines
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+
+- type: construction
+  id: ConstructionComputerWallmount
+  name: recipes-computer-wallmount-name
+  graph: ComputerWallmount
+  startNode: start
+  targetNode: wallmount computer
+  category: construction-category-machines
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition {}
