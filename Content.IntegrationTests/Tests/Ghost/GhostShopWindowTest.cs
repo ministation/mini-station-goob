@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // SPDX-FileCopyrightText: 2026 tgstation
-// SPDX-License-Identifier: LicenseRef-tgstation-1.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 #nullable enable
 

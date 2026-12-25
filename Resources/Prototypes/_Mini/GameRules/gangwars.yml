@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # SPDX-FileCopyrightText: 2026 tgstation
-# ТГ Станция/Freaky-station, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/ministation/mini-station-goob/master/LICENSE.TXT
+# SPDX-FileCopyrightText: 2026 ТГ Станция/Freaky-station
 
 # Войны банд в пуле голосования. Максимум 1 главарь на 10 игроков, остальные антаги в режиме отключены.
 - type: gamePreset

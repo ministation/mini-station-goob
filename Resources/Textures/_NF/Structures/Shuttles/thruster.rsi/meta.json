@@ -4,11 +4,11 @@
         "x": 32,
         "y": 32
     },
-    "copyright": "Mini Station tiered engines adapted from supplied artwork, animated exhaust by Mini Station. Original assets: base taken from https://github.com/Baystation12/Baystation12/tree/7274e5654c3cf82d4104dbf818ef00fdc0082aa8",
+    "copyright": "Mini Station tiered engines adapted from supplied artwork, animated exhaust by Mini Station. Original assets: base taken from https://github.com/Baystation12/Baystation12/tree/7274e5654c3cf82d4104dbf818ef00fdc0082aa8 | LicenseRef-tgstation-1.0 (ТГ Станция)",
     "extra_copyright": [
         "base_nfsd edited by Ghost Prince for use on Frontier Station."
     ],
-    "license": "CC-BY-SA-4.0",
+    "license": "Custom",
     "states": [
         {
             "name": "base",

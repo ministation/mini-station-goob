@@ -21,7 +21,7 @@
   <a href="https://ministation.ru/donate"><img alt="Donate" src="https://img.shields.io/badge/Donate-support_the_project-ff5e5b?style=flat-square&logo=buymeacoffee&logoColor=white"></a>
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="powered by dsh" src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white"></a>
   <a href="https://github.com/ministation/mini-station-goob/actions/workflows/validate.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/ministation/mini-station-goob/validate.yml?branch=master&style=flat-square&label=CI&color=12b886"></a>
-  <a href="LICENSE.TXT"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-gold?style=flat-square"></a>
+  <a href="LICENSES/AGPL-3.0-or-later.txt"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-gold?style=flat-square"></a>
 </p>
 
 ---
@@ -90,6 +90,6 @@ Before you start, check [CONTRIBUTING.md](CONTRIBUTING.md); open tasks are liste
 
 </div>
 
-All code in the repository is licensed under [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt), except original tgstation code, which is licensed under the [tgstation license agreement](LICENSE.TXT). Files contain REUSE headers or separate `.license` files that indicate dual licensing. This makes it easier to use the code in projects that do not use AGPL.
+All source code in the repository is licensed under [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt). Original tgstation sprites are licensed under the [tgstation license agreement](LICENSE.TXT) and marked in RSI metadata (`meta.json`) with the `Custom` license and a reference to `LicenseRef-tgstation-1.0`. Code files carry REUSE headers.
 
-Most media assets are licensed under [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) unless stated otherwise in the metadata. Some assets use non-commercial licenses such as [CC-BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) or similar; they must be removed if you plan to use the project commercially.
+Most third-party media assets are licensed under [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) unless stated otherwise in the metadata. Some assets use non-commercial licenses such as [CC-BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) or similar; they must be removed if you plan to use the project commercially.

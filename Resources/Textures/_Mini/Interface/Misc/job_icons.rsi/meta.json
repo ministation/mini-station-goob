@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from https://github.com/vgstation-coders/vgstation13/blob/e71d6c4fba5a51f99b81c295dcaec4fc2f58fb19/icons/mob/screen1.dmi | red resprite for Space Station 14 server Мёртвый Космос by hq._.dishka (discord) | ert_leader_amber, ert_leader_red, ert_leader_gamma, ert_officer_amber, ert_officer_red, ert_officer_gamma, ert_medic_amber, ert_medic_red, ert_medic_gamma, ert_chaplain drawn by tgstation | rancher drawn by tgstation | rancher resprited by PuroSlavKing and UmbiMax (GLOBAL RESPRITE), taken from Arcane _Trauma at https://github.com/ArcaneSS14/arcane-new (commit 96c26a259) | SyndicateMindShield recolored from Interface/Misc/job_icons.rsi MindShield by ministation",
+  "license": "Custom",
+  "copyright": "Taken from https://github.com/vgstation-coders/vgstation13/blob/e71d6c4fba5a51f99b81c295dcaec4fc2f58fb19/icons/mob/screen1.dmi | red resprite for Space Station 14 server Мёртвый Космос by hq._.dishka (discord) | ert_leader_amber, ert_leader_red, ert_leader_gamma, ert_officer_amber, ert_officer_red, ert_officer_gamma, ert_medic_amber, ert_medic_red, ert_medic_gamma, ert_chaplain drawn by tgstation | rancher drawn by tgstation | rancher resprited by PuroSlavKing and UmbiMax (GLOBAL RESPRITE), taken from Arcane _Trauma at https://github.com/ArcaneSS14/arcane-new (commit 96c26a259) | SyndicateMindShield recolored from Interface/Misc/job_icons.rsi MindShield by ministation | LicenseRef-tgstation-1.0 (ТГ Станция)",
   "size": {
     "x": 8,
     "y": 8

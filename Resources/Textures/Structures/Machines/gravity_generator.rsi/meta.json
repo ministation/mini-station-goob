@@ -4,8 +4,8 @@
         "x":96,
         "y":96
     },
-    "license":"CC-BY-SA-3.0",
-    "copyright":"Taken from https://github.com/tgstation/tgstation",
+    "license":"Custom",
+    "copyright":"Taken from https://github.com/tgstation/tgstation | LicenseRef-tgstation-1.0 (ТГ Станция)",
     "states":[
         {
             "name":"on"

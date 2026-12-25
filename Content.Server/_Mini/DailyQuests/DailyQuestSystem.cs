@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
 //
-// SPDX-License-Identifier: LicenseRef-tgstation-1.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared.Damage.Systems;
 using Content.Shared.Roles.Components;
 // SPDX-FileCopyrightText: 2026 Casha
-// SPDX-License-Identifier: LicenseRef-tgstation-1.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 using System;
 using System.Collections.Generic;
 using System.Linq;

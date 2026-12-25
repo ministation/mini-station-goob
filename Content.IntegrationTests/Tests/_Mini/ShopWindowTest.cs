@@ -27,7 +27,9 @@ public sealed class ShopWindowTest
     [Test]
     public async Task F10ShopHasNoShipyardTabOrRequest()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        // Клиентская система переиспользуется пулом и может хранить состояние верфи с прошлого теста,
+        // поэтому для проверки «F10 ничего не запрашивает» нужна чистая пара.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Fresh = true });
         var shipyard = pair.Client.System<ShipyardShopUiSystem>();
         var ui = pair.Client.ResolveDependency<IUserInterfaceManager>();
         var loc = pair.Client.ResolveDependency<ILocalizationManager>();

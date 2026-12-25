@@ -1,7 +1,7 @@
 {
     "version": 1,
-    "license": "CC-BY-SA-3.0",
-    "copyright": "tgstation (SS13): https://github.com/tgstation/tgstation Recolored per rod type by tgstation.",
+    "license": "Custom",
+    "copyright": "tgstation (SS13): https://github.com/tgstation/tgstation Recolored per rod type by tgstation. | LicenseRef-tgstation-1.0 (ТГ Станция)",
     "size": {
         "x": 64,
         "y": 64

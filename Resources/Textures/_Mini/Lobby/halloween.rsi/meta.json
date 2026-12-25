@@ -1,7 +1,7 @@
 {
     "version": 1,
-    "license": "CC-BY-SA-3.0",
-    "copyright": "tgstation Halloween lobby animation (2026). Base pixel-art scene provided by the server owner; animation generated procedurally (moon glow pulse, fog drift, pumpkin flicker, fireflies).",
+    "license": "Custom",
+    "copyright": "tgstation Halloween lobby animation (2026). Base pixel-art scene provided by the server owner; animation generated procedurally (moon glow pulse, fog drift, pumpkin flicker, fireflies). | LicenseRef-tgstation-1.0 (ТГ Станция)",
     "size": {
         "x": 626,
         "y": 352

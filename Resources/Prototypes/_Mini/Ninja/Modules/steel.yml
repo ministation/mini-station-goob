@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 tgstation
-# ТГ Станция, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/ministation/mini-station-goob/master/LICENSE.TXT
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Steel path modules (tier 1..4) of the ninja suit. The reference implementation has no tier 5.
 # All modules are granted and powered by the suit operating system, see NinjaOsSystem.
