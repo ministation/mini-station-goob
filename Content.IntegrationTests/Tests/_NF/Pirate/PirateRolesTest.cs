@@ -195,7 +195,7 @@ public sealed class PirateRolesTest
     [Test]
     public async Task PirateFirstMateSpawnBecomesAntagWithFactionAndObjectives()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
