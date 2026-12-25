@@ -2963,7 +2963,7 @@ entities:
     - type: Transform
       pos: 6.5,-1.5
       parent: 1
-- proto: SecurityTechFab
+- proto: EngineeringTechFab
   entities:
   - uid: 119
     components:

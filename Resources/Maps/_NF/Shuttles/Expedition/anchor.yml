@@ -2157,7 +2157,7 @@ entities:
     - type: Transform
       pos: 3.5,-24.5
       parent: 1
-- proto: BedsheetCaptain
+- proto: BedsheetBlue
   entities:
   - uid: 73
     components:
@@ -4432,14 +4432,14 @@ entities:
     - type: Transform
       pos: -18.5,-16.5
       parent: 1
-- proto: ClothingBeltMercWebbing
+- proto: ClothingBeltUtility
   entities:
   - uid: 98
     components:
     - type: Transform
       pos: -5.7035966,-3.4349852
       parent: 1
-- proto: ClothingEyesGlassesMercenary
+- proto: ClothingEyesGlasses
   entities:
   - uid: 1780
     components:
@@ -4504,7 +4504,7 @@ entities:
     - type: Transform
       pos: -0.8169179,-17.190418
       parent: 1
-- proto: ClothingHeadHelmetMerc
+- proto: ClothingHeadBandMerc
   entities:
   - uid: 1779
     components:
@@ -9106,7 +9106,7 @@ entities:
     - type: Transform
       pos: -20.5,-8.5
       parent: 1
-- proto: GunSafeShuttleCaptain
+- proto: GunSafe
   entities:
   - uid: 1376
     components:
@@ -9190,7 +9190,7 @@ entities:
         - 0
         - 0
         - 0
-- proto: LockerCaptainFilledMiningHardsuit
+- proto: LockerSalvageSpecialistFilledHardsuit
   entities:
   - uid: 626
     components:
@@ -9265,7 +9265,7 @@ entities:
     - type: Transform
       pos: -18.5,-20.5
       parent: 1
-- proto: SecurityTechFab
+- proto: EngineeringTechFab
   entities:
   - uid: 1721
     components:

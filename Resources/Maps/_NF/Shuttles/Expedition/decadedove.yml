@@ -1540,7 +1540,7 @@ entities:
     - type: Transform
       pos: 8.5,1.5
       parent: 1
-- proto: BedsheetCaptain
+- proto: BedsheetBlue
   entities:
   - uid: 515
     components:
@@ -2730,7 +2730,7 @@ entities:
     - type: Transform
       pos: -1.5,2.5
       parent: 1
-- proto: CrateArmoryCombatHardsuit
+- proto: CrateEmptySpawner
   entities:
   - uid: 365
     components:
@@ -4439,7 +4439,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 15.5,3.5
       parent: 1
-- proto: GunSafeShuttleCaptain
+- proto: GunSafe
   entities:
   - uid: 107
     components:
@@ -4500,7 +4500,7 @@ entities:
         - 0
         - 0
         - 0
-- proto: LockerCaptainFilledMiningHardsuit
+- proto: LockerSalvageSpecialistFilledHardsuit
   entities:
   - uid: 231
     components:
@@ -4593,7 +4593,7 @@ entities:
     - type: Transform
       pos: -2.5,-6.5
       parent: 1
-- proto: SecurityTechFab
+- proto: EngineeringTechFab
   entities:
   - uid: 340
     components:
@@ -5452,7 +5452,7 @@ entities:
     - type: Transform
       pos: 6.5,-6.5
       parent: 1
-- proto: SuitStorageSec
+- proto: SuitStorageEVA
   entities:
   - uid: 341
     components:

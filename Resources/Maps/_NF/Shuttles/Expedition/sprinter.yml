@@ -3921,7 +3921,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 2.5,12.5
       parent: 1
-- proto: GunSafeShuttleCaptain
+- proto: GunSafe
   entities:
   - uid: 306
     components:
@@ -4008,7 +4008,7 @@ entities:
     - type: Transform
       pos: -1.5,-1.5
       parent: 1
-- proto: LockerSecurityFilled
+- proto: LockerEngineerFilled
   entities:
   - uid: 147
     components:
@@ -4037,7 +4037,7 @@ entities:
     - type: Transform
       pos: 2.5,-5.5
       parent: 1
-- proto: SecurityTechFab
+- proto: EngineeringTechFab
   entities:
   - uid: 418
     components:
@@ -4653,7 +4653,7 @@ entities:
         - 0
         - 0
         - 0
-- proto: SuitStorageSec
+- proto: SuitStorageEVA
   entities:
   - uid: 483
     components:
