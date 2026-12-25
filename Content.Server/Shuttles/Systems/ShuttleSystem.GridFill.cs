@@ -4,6 +4,8 @@ using System.Numerics;
 using Content.Server.Shuttles.Components;
 using Content.Server.Station.Events;
 using Content.Shared.CCVar;
+using Content.Shared.Procedural;
+using Content.Shared.Procedural.DungeonGenerators;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.Collections;
@@ -124,22 +126,76 @@ public sealed partial class ShuttleSystem
 
         var targetPhysics = _physicsQuery.Comp(targetGrid);
         var spawnCoords = new EntityCoordinates(targetGrid, targetPhysics.LocalCenter);
+        var spawnDistance = 0f;
 
         if (group.MinimumDistance > 0f)
         {
             var distancePadding = MathF.Max(targetGrid.Comp.LocalAABB.Width, targetGrid.Comp.LocalAABB.Height);
-            spawnCoords = spawnCoords.Offset(_random.NextVector2(distancePadding + group.MinimumDistance, distancePadding + group.MaximumDistance));
+            var direction = _random.NextAngle().ToVec();
+            spawnDistance = _random.NextFloat(group.MinimumDistance, group.MaximumDistance);
+            spawnCoords = spawnCoords.Offset(direction * (distancePadding + spawnDistance));
         }
+
+        var tileCapScale = GetTileCapScale(group, spawnDistance);
+        var dungeonConfig = tileCapScale == 1f ? dungeonProto : ScaleDungeonConfig(dungeonProto, tileCapScale);
 
         _mapSystem.CreateMap(out var mapId);
 
         var spawnedGrid = _mapSystem.CreateGridEntity(mapId);
 
         _transform.SetMapCoordinates(spawnedGrid, new MapCoordinates(Vector2.Zero, mapId));
-        _dungeon.GenerateDungeon(dungeonProto, spawnedGrid.Owner, spawnedGrid.Comp, Vector2i.Zero, _random.Next(), spawnCoords);
+        _dungeon.GenerateDungeon(dungeonConfig, spawnedGrid.Owner, spawnedGrid.Comp, Vector2i.Zero, _random.Next(), spawnCoords);
 
         spawned = spawnedGrid.Owner;
         return true;
+    }
+
+    /// <summary>
+    /// Linearly interpolates the tile cap scale between the group's minimum and maximum spawn distance.
+    /// </summary>
+    public static float GetTileCapScale(DungeonSpawnGroup group, float distance)
+    {
+        if (group.MaximumDistance <= group.MinimumDistance)
+            return group.TileCapScaleAtMin;
+
+        var progress = Math.Clamp((distance - group.MinimumDistance) / (group.MaximumDistance - group.MinimumDistance), 0f, 1f);
+        return group.TileCapScaleAtMin + (group.TileCapScaleAtMax - group.TileCapScaleAtMin) * progress;
+    }
+
+    /// <summary>
+    /// Copies a dungeon config and scales NoiseDunGen tile caps without touching the source prototype.
+    /// </summary>
+    public static DungeonConfig ScaleDungeonConfig(DungeonConfig config, float scale)
+    {
+        var scaled = new DungeonConfig
+        {
+            Layers = new List<IDunGenLayer>(config.Layers.Count),
+            ReserveTiles = config.ReserveTiles,
+            MinCount = config.MinCount,
+            MaxCount = config.MaxCount,
+            MinOffset = config.MinOffset,
+            MaxOffset = config.MaxOffset,
+        };
+
+        foreach (var layer in config.Layers)
+        {
+            if (layer is NoiseDunGen noise)
+            {
+                scaled.Layers.Add(new NoiseDunGen
+                {
+                    Iterations = noise.Iterations,
+                    TileCap = Math.Max(1, (int) MathF.Round(noise.TileCap * scale)),
+                    CapStd = noise.CapStd * scale,
+                    Layers = new List<NoiseDunGenLayer>(noise.Layers),
+                });
+            }
+            else
+            {
+                scaled.Layers.Add(layer);
+            }
+        }
+
+        return scaled;
     }
 
     private bool TryGridSpawn(EntityUid targetGrid, EntityUid stationUid, MapId mapId, GridSpawnGroup group, out EntityUid spawned)
