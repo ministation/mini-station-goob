@@ -761,6 +761,7 @@ namespace Content.Server.Administration.Systems
                 false,
                 true,
                 false);
+            bwoinkParams.WebhookSenderName = plainName;
             OnBwoinkInternal(bwoinkParams);
         }
 
@@ -924,7 +925,7 @@ namespace Content.Server.Administration.Systems
 
                 var nonAfkAdmins = GetNonAfkAdmins();
                 var messageParams = new AHelpMessageParams(
-                    bwoinkParams.SenderName, str,
+                    bwoinkParams.WebhookSenderName ?? bwoinkParams.SenderName, str,
                     bwoinkParams.SenderId != bwoinkParams.Message.UserId,
                     _gameTicker.RoundDuration().ToString("hh\\:mm\\:ss"),
                     _gameTicker.RunLevel,
@@ -1061,27 +1062,6 @@ namespace Content.Server.Administration.Systems
         {
             var config = IoCManager.Resolve<IConfigurationManager>();
             var stringbuilder = new StringBuilder();
-
-            // Sponsor nicks carry SS14 color markup, which Discord cannot render inline.
-            // Render the whole styled line as a one-line ANSI code block; plain senders keep markdown below.
-            if (AHelpWebhookFormatter.TryFormatAnsiName(parameters.Username, out var ansiUsername))
-            {
-                stringbuilder.Append(AHelpWebhookFormatter.FormatAnsiLine(
-                    parameters.Icon ?? (parameters.IsAdmin ? ":outbox_tray:" : parameters.NoReceivers ? ":sos:" : ":inbox_tray:"),
-                    parameters.RoundTime != string.Empty && parameters.RoundState == GameRunLevel.InRound ? parameters.RoundTime : null,
-                    parameters.PlayedSound ? null : parameters.AdminOnly ? Loc.GetString("bwoink-message-admin-only") : Loc.GetString("bwoink-message-silent"),
-                    parameters.IsDiscord ? config.GetCVar(GoobCVars.DiscordReplyPrefix) : null,
-                    ansiUsername,
-                    parameters.Message,
-                    parameters.Icon == null,
-                    MessageLengthCap));
-
-                return new DiscordRelayedData()
-                {
-                    Receivers = !parameters.NoReceivers,
-                    Message = stringbuilder.ToString(),
-                };
-            }
 
             if (parameters.Icon != null)
                 stringbuilder.Append(parameters.Icon);
@@ -1245,6 +1225,7 @@ namespace Content.Server.Administration.Systems
         public bool FromWebhook { get; set; }
         public string? RoleName { get; set; }
         public string? RoleColor { get; set; }
+        public string? WebhookSenderName { get; set; }
 
         public BwoinkParams(
             SharedBwoinkSystem.BwoinkTextMessage message,
