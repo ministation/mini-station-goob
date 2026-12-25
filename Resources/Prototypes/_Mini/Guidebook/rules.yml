@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: guideEntry
   id: DefaultRuleset
   name: guide-entry-default-ruleset
@@ -19,6 +23,7 @@
   - DefaultRule25
   - DefaultRule26
   - DefaultRule27
+  - DefaultRule28
   - DefaultRule3
   - DefaultRule31
   - DefaultRule32
@@ -419,6 +424,13 @@
   priority: 6
   ruleEntry: true
   text: "/ServerInfo/_Mini/ServerRules/DefaultRule27.xml"
+
+- type: guideEntry
+  id: DefaultRule28
+  name: guide-entry-default-rule28
+  priority: 6
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule28.xml"
 
 - type: guideEntry
   id: DefaultRule31

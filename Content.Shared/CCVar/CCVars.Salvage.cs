@@ -7,10 +7,11 @@ namespace Content.Shared.CCVar;
 public sealed partial class CCVars
 {
     /// <summary>
-    ///     Duration for missions
+    ///     Duration for missions.
+    ///     Mini: 20 minutes instead of the upstream 11, so expeditions are not cut short right at the end.
     /// </summary>
     public static readonly CVarDef<float>
-        SalvageExpeditionDuration = CVarDef.Create("salvage.expedition_duration", 660f, CVar.REPLICATED);
+        SalvageExpeditionDuration = CVarDef.Create("salvage.expedition_duration", 1200f, CVar.REPLICATED);
 
     /// <summary>
     ///     Cooldown for missions.

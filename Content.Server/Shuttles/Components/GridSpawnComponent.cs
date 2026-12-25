@@ -78,9 +78,9 @@ public sealed partial class DungeonSpawnGroup : IGridSpawnGroup
     public List<ProtoId<DungeonConfigPrototype>> Protos = new();
 
     /// <inheritdoc />
-    public float MinimumDistance { get; }
+    public float MinimumDistance { get; set; }
 
-    public float MaximumDistance { get; }
+    public float MaximumDistance { get; set; }
 
     /// <inheritdoc />
     public ProtoId<LocalizedDatasetPrototype>? NameDataset { get; }
@@ -91,6 +91,16 @@ public sealed partial class DungeonSpawnGroup : IGridSpawnGroup
 
     /// <inheritdoc />
     public int MaxCount { get; set; } = 1;
+
+    /// <summary>
+    /// NoiseDunGen tile cap scale when spawning at <see cref="MinimumDistance"/>.
+    /// </summary>
+    public float TileCapScaleAtMin { get; set; } = 1f;
+
+    /// <summary>
+    /// NoiseDunGen tile cap scale when spawning at <see cref="MaximumDistance"/>.
+    /// </summary>
+    public float TileCapScaleAtMax { get; set; } = 1f;
 
     /// <inheritdoc />
     public ComponentRegistry AddComponents { get; set; } = new();

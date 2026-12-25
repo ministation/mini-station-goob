@@ -216,10 +216,12 @@
         # Dead Space: debris wrecks in space
         wrecks: !type:DungeonSpawnGroup
           minimumDistance: 150
-          maximumDistance: 300
+          maximumDistance: 2000
+          tileCapScaleAtMin: 0.6
+          tileCapScaleAtMax: 2.2
           stationGrid: false
-          minCount: 12
-          maxCount: 16
+          minCount: 20
+          maxCount: 28
           addComponents:
           - type: Gravity
             enabled: true
@@ -232,7 +234,12 @@
           - ChunkDebrisSmall
           - ChunkDebrisSmall
           - ChunkDebrisSmall
+          - ChunkDebrisSmall
+          - ChunkDebrisSmallOre
+          - ChunkDebrisSmallOre
           - ChunkDebris
+          - ChunkDebris
+          - ChunkDebrisOre
 
 - type: entity
   id: BaseStationCentcomm

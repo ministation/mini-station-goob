@@ -45,6 +45,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     [Dependency] private readonly SharedContentEyeSystem _eyeSystem = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SectorExpeditionSystem _sector = default!;
+    [Dependency] private readonly SectorZoneSystem _sectorZone = default!;
 
     [Dependency] private readonly _Lavaland.Shuttles.Systems.DockingConsoleSystem _dockingConsole = default!; // Lavaland Change: FTL
 
@@ -475,6 +476,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             state.ObserverSide = side;
 
         state.SectorMarkers = _sector.GetNavMarkers(observer, state.ObserverSide);
+        state.SectorZone = _sectorZone.GetZone(observer);
     }
 
     /// <summary>

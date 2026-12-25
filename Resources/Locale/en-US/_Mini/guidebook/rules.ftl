@@ -48,6 +48,7 @@ guide-entry-default-rule24 = Rule 2.4
 guide-entry-default-rule25 = Rule 2.5
 guide-entry-default-rule26 = Rule 2.6
 guide-entry-default-rule27 = Rule 2.7
+guide-entry-default-rule28 = Rule 2.8
 guide-entry-default-rule31 = Rule 3.1
 guide-entry-default-rule32 = Rule 3.2
 guide-entry-default-rule33 = Rule 3.3

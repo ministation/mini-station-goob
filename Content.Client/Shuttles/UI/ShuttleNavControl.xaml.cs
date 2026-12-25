@@ -56,6 +56,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     public TypanWarSide? ObserverSide { get; set; }
     public bool SectorRadarActive { get; set; }
     public List<SectorNavMarker> SectorMarkers { get; set; } = new();
+    public SectorZoneKind? SectorZone { get; set; }
 
     private static Color _dockLabelColor = Color.White; // Frontier
 
@@ -239,6 +240,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         ObserverSide = state.ObserverSide;
         SectorRadarActive = state.SectorRadarActive;
         SectorMarkers = state.SectorMarkers ?? new();
+        SectorZone = state.SectorZone;
         _docks = state.Docks;
 
         NfUpdateState(state); // Frontier Update State
@@ -282,6 +284,35 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             var label = $"{marker.Name}  {distance:0}м";
             handle.DrawString(Font, pos + new Vector2(16f * UIScale, -8f * UIScale), label, UIScale * 0.9f, color);
         }
+    }
+
+    private void DrawSectorZone(DrawingHandleScreen handle)
+    {
+        if (SectorZone is not { } zone)
+            return;
+
+        var text = Loc.GetString(zone switch
+        {
+            SectorZoneKind.Green => "sector-zone-name-green",
+            SectorZoneKind.Gray => "sector-zone-name-gray",
+            _ => "sector-zone-name-red",
+        });
+        var color = zone switch
+        {
+            SectorZoneKind.Green => Color.FromHex("#4CD964"),
+            SectorZoneKind.Gray => Color.FromHex("#B0B0B0"),
+            _ => Color.FromHex("#FF5A5A"),
+        };
+
+        var scale = UIScale * 0.9f;
+        var margin = 8f * UIScale;
+        var padding = 6f * UIScale;
+        var pos = new Vector2(margin, margin);
+        var dims = handle.GetDimensions(Font, text, scale);
+        var box = new UIBox2(pos.X - padding, pos.Y - padding,
+            pos.X + dims.X + padding, pos.Y + dims.Y + padding);
+        handle.DrawRect(box, Color.Black.WithAlpha(0.55f));
+        handle.DrawString(Font, pos, text, scale, color);
     }
 
     protected override void Draw(DrawingHandleScreen handle)
@@ -574,6 +605,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         }
 
         DrawSectorMarkers(handle, mapPos, worldToShuttle, shuttleToView, drawnGrids);
+        DrawSectorZone(handle);
 
         #region Mono
         // Draw radar line
