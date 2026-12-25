@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: job
+  id: CivilianPilot
+  name: job-name-civilian-pilot
+  description: job-description-civilian-pilot
+  playTimeTracker: JobCivilianPilot
+  startingGear: CivilianPilotGear
+  icon: "JobIconCivilianPilot"
+  supervisors: job-supervisors-hop
+  access:
+  - Maintenance
+  - External
+  - Shipyard
+  skills:
+  - ShuttleControl
+
+- type: startingGear
+  id: CivilianPilotGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitCivilianPilot
+    shoes: ClothingShoesBootsLaceup
+    ears: ClothingHeadsetGrey
+    id: CivilianPilotPDA
+    pocket1: HandheldGPSBasic
+    pocket2: FlashlightLantern
+  storage:
+    back:
+    - ClothingMaskGas
+    - Crowbar
+    - DrinkWaterBottleFull
+    - FoodTinMRE
+    - Ointment1
+    - Brutepack1
+
+- type: chameleonOutfit
+  id: CivilianPilotChameleonOutfit
+  job: CivilianPilot
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitCivilianPilot
+    shoes: ClothingShoesBootsLaceup
+    ears: ClothingHeadsetGrey
+    id: CivilianPilotPDA
+    back: ClothingBackpack
+    pocket1: HandheldGPSBasic
+    pocket2: FlashlightLantern

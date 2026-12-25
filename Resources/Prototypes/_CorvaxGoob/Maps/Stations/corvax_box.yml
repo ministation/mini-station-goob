@@ -77,6 +77,7 @@
             Reporter: [ 1, 2 ]
             RadioHost: [ 1, 1 ]
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             Passenger: [ -1, -1 ]
             # silicon
             StationAi: [ 1, 1 ]

@@ -63,6 +63,7 @@
             CargoTechnician: [ 3, 5 ]
             #civilian (3+)
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             Passenger: [ -1, -1 ] #infinite, not counted
             Clown: [ 1, 1 ]
             Mime: [ 1, 1 ]

@@ -289,3 +289,11 @@
     sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
     state: rancher
   jobName: job-name-rancher
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconCivilianPilot
+  icon:
+    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
+    state: CivilianPilot
+  jobName: job-name-civilian-pilot

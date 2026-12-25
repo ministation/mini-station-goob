@@ -19,6 +19,7 @@
           availableJobs:
           #Service
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             Passenger: [ -1, -1 ]
             ServiceWorker: [ 1, 2 ]
             RadioHost: [ 1, 1 ]

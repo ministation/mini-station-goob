@@ -62,6 +62,7 @@
             CargoTechnician: [ 2, 2 ]
             #civillian
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             Passenger: [ -1, -1 ]
             Clown: [ 1, 1 ]
             Mime: [ 1, 1 ]

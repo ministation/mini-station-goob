@@ -75,6 +75,7 @@
             ServiceWorker: [ 3, 3 ]
             Rancher: [ 2, 2 ]
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             Passenger: [ -1, -1 ]
             # silicon
             StationAi: [ 1, 1 ]

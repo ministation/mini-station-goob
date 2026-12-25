@@ -64,6 +64,7 @@ public static class PayrollJobGrades
         ["Botanist"] = 1400,
         ["Bartender"] = 1400,
         ["Rancher"] = 1400,
+        ["CivilianPilot"] = 1600,
         ["Janitor"] = 1300,
         ["Chaplain"] = 1300,
         ["Clown"] = 1300,

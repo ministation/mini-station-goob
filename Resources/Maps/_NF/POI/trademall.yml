@@ -41919,6 +41919,18 @@ entities:
     - type: Transform
       parent: 1
       pos: 12.5,-8.5
+- proto: SpawnPointCivilianPilot
+  entities:
+  - uid: 6344
+    components:
+    - type: Transform
+      parent: 1
+      pos: -16.5,2.5
+  - uid: 6345
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,2.5
 - proto: SpawnPointPassenger
   entities:
   - uid: 6319

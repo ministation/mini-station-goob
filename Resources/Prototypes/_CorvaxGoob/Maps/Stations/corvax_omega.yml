@@ -69,6 +69,7 @@
             Musician: [ 1, 1 ]
             ServiceWorker: [ 2, 2 ]
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             Passenger: [ -1, -1 ]
             Reporter: [ 1, 1 ]
             # silicon

@@ -40,6 +40,7 @@
             StationEngineer: [ 1, 2 ]
             Scientist: [ 1, 1 ]
             AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
             Passenger: [ -1, -1 ]
 
         # Goobstation blob-config-start LOW

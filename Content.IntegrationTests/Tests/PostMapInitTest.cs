@@ -598,6 +598,10 @@ namespace Content.IntegrationTests.Tests
                     // on its map, so station maps declare the slot without a station spawn marker.
                     jobs.Remove("AdventurerGuildMaster");
 
+                    // Civilian pilots spawn in cryo pods on stations or at the trade outpost markers,
+                    // so station maps declare the slot without a station spawn marker.
+                    jobs.Remove("CivilianPilot");
+
                     var spawnPoints = entManager.EntityQuery<SpawnPointComponent>()
                         .Where(x => x.SpawnType == SpawnPointType.Job && x.Job != null)
                         .Select(x => x.Job.Value);
