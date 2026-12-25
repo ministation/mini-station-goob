@@ -21,7 +21,7 @@
   <a href="https://ministation.ru/donate"><img alt="Донат" src="https://img.shields.io/badge/Донат-поддержать_проект-ff5e5b?style=flat-square&logo=buymeacoffee&logoColor=white"></a>
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="powered by dsh" src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white"></a>
   <a href="https://github.com/ministation/mini-station-goob/actions/workflows/validate.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/ministation/mini-station-goob/validate.yml?branch=master&style=flat-square&label=CI&color=12b886"></a>
-  <a href="LICENSE.TXT"><img alt="Лицензия" src="https://img.shields.io/badge/лицензия-AGPL--3.0--or--later-gold?style=flat-square"></a>
+  <a href="LICENSES/AGPL-3.0-or-later.txt"><img alt="Лицензия" src="https://img.shields.io/badge/лицензия-AGPL--3.0--or--later-gold?style=flat-square"></a>
 </p>
 
 ---
@@ -90,6 +90,6 @@ sh Scripts/sh/runQuickAll.sh
 
 </div>
 
-Весь код в репозитории распространяется под [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt), кроме собственного кода ТГ Станции: он лицензируется по [лицензионному соглашению ТГ Станции](LICENSE.TXT). Файлы содержат заголовки по спецификации REUSE или отдельные `.license` файлы, которые указывают на двойное лицензирование. Это упрощает использование кода в проектах, которые не работают по AGPL.
+Весь исходный код в репозитории распространяется под [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt). Собственные спрайты ТГ Станции лицензируются по [лицензионному соглашению ТГ Станции](LICENSE.TXT) и помечены в файлах метаданных RSI (`meta.json`) лицензией `Custom` со ссылкой на `LicenseRef-tgstation-1.0`. Файлы кода содержат заголовки по спецификации REUSE.
 
-Большинство медиа-активов лицензированы по [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), если в метаданных не указано иное. Часть активов использует некоммерческие лицензии вроде [CC-BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) или аналогичные: их нужно удалить, если вы планируете использовать проект в коммерческих целях.
+Большинство сторонних медиа-активов лицензированы по [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), если в метаданных не указано иное. Часть активов использует некоммерческие лицензии вроде [CC-BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) или аналогичные: их нужно удалить, если вы планируете использовать проект в коммерческих целях.

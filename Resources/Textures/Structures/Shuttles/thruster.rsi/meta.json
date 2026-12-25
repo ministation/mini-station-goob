@@ -4,8 +4,8 @@
     "x": 32,
     "y": 32
   },
-  "copyright": "Mini Station tiered engines adapted from supplied artwork, animated exhaust by Mini Station. Original assets: Taken from https://github.com/Baystation12/Baystation12/tree/7274e5654c3cf82d4104dbf818ef00fdc0082aa8",
-  "license": "CC-BY-SA-3.0",
+  "copyright": "Mini Station tiered engines adapted from supplied artwork, animated exhaust by Mini Station. Original assets: Taken from https://github.com/Baystation12/Baystation12/tree/7274e5654c3cf82d4104dbf818ef00fdc0082aa8 | LicenseRef-tgstation-1.0 (ТГ Станция)",
+  "license": "Custom",
   "states": [
     {
       "name": "base",

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Egorik1
-// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
 using Content.Server.Power.SMES;

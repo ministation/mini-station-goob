@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-tgstation-1.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Trauma genetics mutator used as Deca-Code loot.
 # InjectRandomMutation makes the injector roll any unlocked, non-abstract

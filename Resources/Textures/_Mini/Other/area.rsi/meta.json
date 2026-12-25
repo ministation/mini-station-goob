@@ -4,8 +4,8 @@
     "x": 96,
     "y": 112
   },
-  "license": "CC-BY-SA-3.0",
-  "copyright": "Made by Mor_Dast for tgstation",
+  "license": "Custom",
+  "copyright": "Made by Mor_Dast for tgstation | LicenseRef-tgstation-1.0 (ТГ Станция)",
   "states": [
     {
       "name": "base",

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from TG station at commit https://github.com/tgstation/tgstation/commit/a3849062b8756e3c2176fa0b9bd80aef9facc3ef | Mini Station palette alignment to new CentCom green/gold by DeepSeek for Mini Station, 2026",
+  "license": "Custom",
+  "copyright": "Taken from TG station at commit https://github.com/tgstation/tgstation/commit/a3849062b8756e3c2176fa0b9bd80aef9facc3ef | Mini Station palette alignment to new CentCom green/gold by DeepSeek for Mini Station, 2026 | LicenseRef-tgstation-1.0 (ТГ Станция)",
   "size": {
     "x": 32,
     "y": 32

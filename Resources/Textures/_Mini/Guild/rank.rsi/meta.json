@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
-  "copyright": "Based on the standard Adventurer job icon and the gold-trimmed command job icon template (Resources/Textures/Interface/Misc/job_icons.rsi, CC-BY-SA-3.0, see its meta.json for original credits); guild master variant drawn for Mini Station.",
+  "license": "Custom",
+  "copyright": "Based on the standard Adventurer job icon and the gold-trimmed command job icon template (Resources/Textures/Interface/Misc/job_icons.rsi, CC-BY-SA-3.0, see its meta.json for original credits); guild master variant drawn for Mini Station. | LicenseRef-tgstation-1.0 (ТГ Станция)",
   "size": {
     "x": 8,
     "y": 8

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-tgstation-1.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Mechanics reference: tgstation/tgstation (code/modules/fishing).
 
 using System.Numerics;

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Casha
-// SPDX-License-Identifier: LicenseRef-tgstation-1.0
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server._Mini.AntagTokens;
 using Content.Shared._Mini.AntagUnlock;

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
-  "copyright": "sprited by Egorik1 for tgstation; flashlight state taken from GoobStation resprite (CC-BY-SA-3.0, RedTerror)",
+  "license": "Custom",
+  "copyright": "sprited by Egorik1 for tgstation; flashlight state taken from GoobStation resprite (CC-BY-SA-3.0, RedTerror) | LicenseRef-tgstation-1.0 (ТГ Станция)",
   "size": {
     "x": 32,
     "y": 32

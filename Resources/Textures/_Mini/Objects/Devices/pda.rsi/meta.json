@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
-  "copyright": "tgstation PDA variants. Base overlays from tgstation. Job-specific sprites from tgstation resprites. pda-rancher redrawn from the tgstation PDA template.",
+  "license": "Custom",
+  "copyright": "tgstation PDA variants. Base overlays from tgstation. Job-specific sprites from tgstation resprites. pda-rancher redrawn from the tgstation PDA template. | LicenseRef-tgstation-1.0 (ТГ Станция)",
   "size": {
     "x": 32,
     "y": 32

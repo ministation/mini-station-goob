@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
-  "copyright": "Goldfish sprite from Goobstation fishing assets (Resources/Textures/_Goobstation/Objects/Specific/Fishing/fish.rsi), CC-BY-SA-3.0. Slime body from Arcane slimes.rsi, recolored blue and face removed for tgstation, CC-BY-SA-3.0.",
+  "license": "Custom",
+  "copyright": "Goldfish sprite from Goobstation fishing assets (Resources/Textures/_Goobstation/Objects/Specific/Fishing/fish.rsi), CC-BY-SA-3.0. Slime body from Arcane slimes.rsi, recolored blue and face removed for tgstation, CC-BY-SA-3.0. | LicenseRef-tgstation-1.0 (ТГ Станция)",
   "size": {
     "x": 32,
     "y": 32

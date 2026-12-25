@@ -4,8 +4,8 @@
     "x": 32,
     "y": 32
   },
-  "copyright": "Made with love by Shaeone",
-  "license": "CC-BY-SA-3.0",
+  "copyright": "Made with love by Shaeone | LicenseRef-tgstation-1.0 (ТГ Станция)",
+  "license": "Custom",
   "states": [
     {
       "name": "base",

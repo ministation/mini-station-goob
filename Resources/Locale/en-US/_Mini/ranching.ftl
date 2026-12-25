@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-tgstation-1.0
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 ent-RanchScanner = ranch scanner
     .desc = Scans a chicken and shows its mood, last meal, the egg it will lay next and its age.

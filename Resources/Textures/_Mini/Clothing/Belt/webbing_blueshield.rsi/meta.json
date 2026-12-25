@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-3.0",
+  "license": "Custom",
   "size": {
     "x": 32,
     "y": 32
@@ -22,5 +22,5 @@
       "directions": 4
     }
   ],
-  "copyright": "Unknown"
+  "copyright": "Unknown | LicenseRef-tgstation-1.0 (ТГ Станция)"
 }
