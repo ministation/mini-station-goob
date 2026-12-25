@@ -9186,7 +9186,7 @@ entities:
         - 0
         - 0
         - 0
-- proto: LockerCaptainFilledHardsuit
+- proto: LockerCaptainFilledMiningHardsuit
   entities:
   - uid: 626
     components:
