@@ -6,6 +6,8 @@
   name: gold ring
   description: A precious ring.
   components:
+  - type: PirateBountyItem
+    id: PlainRing
   - type: Sprite
     layers:
       - state: ring
@@ -17,6 +19,8 @@
   name: silver ring
   description: Looks slightly less valuable than a gold one.
   components:
+  - type: PirateBountyItem
+    id: PlainRing
   - type: Sprite
     layers:
       - state: ring
@@ -27,6 +31,8 @@
   name: gold diamond ring
   description: Made from ethically mined space diamonds.
   components:
+  - type: PirateBountyItem
+    id: StoneSetRing
   - type: Sprite
     layers:
       - state: ring
@@ -42,6 +48,8 @@
   name: silver diamond ring
   description: Made from ethically mined space diamonds.
   components:
+  - type: PirateBountyItem
+    id: StoneSetRing
   - type: Sprite
     layers:
       - state: ring
@@ -56,6 +64,8 @@
   name: gold gem ring
   description: Shiny and valuable!
   components:
+  - type: PirateBountyItem
+    id: StoneSetRing
   - type: Sprite
     layers:
       - state: ring
@@ -76,6 +86,8 @@
   name: silver gem ring
   description: Shiny and not quite as valuable!
   components:
+  - type: PirateBountyItem
+    id: StoneSetRing
   - type: Sprite
     layers:
       - state: ring

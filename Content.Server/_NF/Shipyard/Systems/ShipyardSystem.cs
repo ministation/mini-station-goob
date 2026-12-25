@@ -9,6 +9,7 @@ using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Atmos.Piping.Components;
 using Content.Server.Atmos.Piping.EntitySystems;
+using Content.Server._Arcane.Cleaning;
 using Content.Server.Database;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
@@ -27,11 +28,13 @@ using Content.Shared.Construction.Components;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.GameTicking;
+using Content.Shared.Fluids.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mind.Components;
 using Content.Shared.Station.Components;
+using Content.Shared.Tag;
 using Content.Shared.UserInterface;
 using Content.Shared._Mini.ShipyardShop;
 using Content.Shared._NF.Shipyard.BUI;
@@ -92,6 +95,7 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly IResourceManager _resources = default!;
+    [Dependency] private readonly AutoCleaningSystem _autoCleaning = default!;
 
     private readonly Dictionary<ResPath, EntityUid> _deployed = new();
     private readonly HashSet<Guid> _modifying = new();
@@ -111,6 +115,7 @@ public sealed class ShipyardSystem : EntitySystem
         Civilian,
         Security,
         Syndicate,
+        Pirate,
     }
 
     // One slot per faction, any donation adds one and Giga Unati adds a third.
@@ -124,6 +129,7 @@ public sealed class ShipyardSystem : EntitySystem
     {
         VesselGroup.Security => ShipyardFaction.Security,
         VesselGroup.Syndicate => ShipyardFaction.Syndicate,
+        VesselGroup.BlackMarket => ShipyardFaction.Pirate,
         _ => ShipyardFaction.Civilian,
     };
 
@@ -148,7 +154,7 @@ public sealed class ShipyardSystem : EntitySystem
     private static bool CanManage(ShipyardConsoleComponent comp, VesselPrototype vessel) =>
         GetFaction(vessel.Group) == GetConsoleFaction(comp);
 
-    private static bool CanRecall(ShipyardConsoleComponent comp, VesselPrototype vessel) =>
+    private static bool CanRecallStored(ShipyardConsoleComponent comp, VesselPrototype vessel) =>
         CanManage(comp, vessel) &&
         (vessel.Group != VesselGroup.Expedition || comp.Groups.Contains(VesselGroup.Expedition));
 
@@ -520,11 +526,11 @@ public sealed class ShipyardSystem : EntitySystem
             return;
         }
 
-        if (recall && !CanRecall(ent.Comp, vessel))
+        // A deployed shuttle can be returned to any console that manages it; only recalling from
+        // storage is restricted to the expedition lodge console.
+        if (recall && !CanManage(ent.Comp, vessel))
         {
-            Deny(ent, actor, Loc.GetString(vessel.Group == VesselGroup.Expedition
-                ? "shipyard-console-no-dock"
-                : "shipyard-console-not-offered"));
+            Deny(ent, actor, Loc.GetString("shipyard-console-not-offered"));
             return;
         }
 
@@ -541,22 +547,45 @@ public sealed class ShipyardSystem : EntitySystem
         int? selectedSlot;
         if (recall)
         {
-            selectedSlot = FindRecallSlot(owner, vessel.ID, ownedSlots);
-            if (selectedSlot == null)
+            selectedSlot = null;
+
+            // The owned row sends its slot, so a deployed shuttle is returned even when another
+            // copy of the same vessel is stored in a different slot.
+            if (args.Slot >= 0)
             {
-                if (FindDeployedSlot(owner, vessel.ID, ownedSlots) is not { } deployedSlot)
+                var slotPath = Slot(owner, vessel.ID, args.Slot);
+                if (_deployed.TryGetValue(slotPath, out var deployedShip) && Exists(deployedShip) &&
+                    !TerminatingOrDeleted(deployedShip))
                 {
-                    UpdateUi(console, actor);
+                    ReturnDeployed(ent, actor, vessel, slotPath);
                     return;
                 }
 
-                if (TryReturnDeployedToDock(ent, actor, vessel, Slot(owner, vessel.ID, deployedSlot)))
+                if (_resources.UserData.Exists(slotPath))
+                    selectedSlot = args.Slot;
+            }
+
+            if (selectedSlot == null)
+            {
+                selectedSlot = FindRecallSlot(owner, vessel.ID, ownedSlots);
+                if (selectedSlot == null)
                 {
-                    _popup.PopupCursor(Loc.GetString("shipyard-console-returned-to-dock",
-                        ("vessel", LocalizedVesselName(vessel))), actor);
-                    _audio.PlayPvs(ent.Comp.ConfirmSound, console);
-                    UpdateUi(console, actor);
+                    if (FindDeployedSlot(owner, vessel.ID, ownedSlots) is not { } deployedSlot)
+                    {
+                        UpdateUi(console, actor);
+                        return;
+                    }
+
+                    ReturnDeployed(ent, actor, vessel, Slot(owner, vessel.ID, deployedSlot));
+                    return;
                 }
+            }
+
+            if (!CanRecallStored(ent.Comp, vessel))
+            {
+                Deny(ent, actor, Loc.GetString(vessel.Group == VesselGroup.Expedition
+                    ? "shipyard-console-no-dock"
+                    : "shipyard-console-not-offered"));
                 return;
             }
         }
@@ -588,7 +617,7 @@ public sealed class ShipyardSystem : EntitySystem
         {
             if (!canDeliver() || _deployed.ContainsKey(path) || recall != _resources.UserData.Exists(path) ||
                 !TryComp<ShipyardConsoleComponent>(console, out var current) ||
-                !(recall ? CanRecall(current, vessel) : IsOffered(current, vessel)) ||
+                !(recall ? CanRecallStored(current, vessel) : IsOffered(current, vessel)) ||
                 TryComp<AccessReaderComponent>(console, out var reader) && !_access.IsAllowed(actor, console, reader))
                 return false;
 
@@ -1004,8 +1033,40 @@ public sealed class ShipyardSystem : EntitySystem
         if (RestoreFromBlueprint(ship, vessel.ShuttlePath))
             repaired = true;
         if (repaired)
+        {
+            CleanShipFloor(ship);
             FillAtmosphere(ship);
+        }
         return repaired;
+    }
+
+    /// <summary>
+    ///     Removes puddles and AutoCleaning-eligible trash from a ship grid.
+    /// </summary>
+    private void CleanShipFloor(EntityUid grid)
+    {
+        var toDelete = new List<EntityUid>();
+
+        var puddles = EntityQueryEnumerator<PuddleComponent, TransformComponent>();
+        while (puddles.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid == grid)
+                toDelete.Add(uid);
+        }
+
+        var litter = EntityQueryEnumerator<TagComponent, TransformComponent>();
+        while (litter.MoveNext(out var uid, out var tag, out var xform))
+        {
+            if (xform.GridUid == grid &&
+                _autoCleaning.ClassifyLitter(uid, tag, xform) == AutoCleaningSystem.LitterState.Cleanable)
+                toDelete.Add(uid);
+        }
+
+        foreach (var uid in toDelete)
+        {
+            if (!TerminatingOrDeleted(uid))
+                Del(uid);
+        }
     }
 
     private bool ClearAllDamage(EntityUid ship)
@@ -1048,6 +1109,7 @@ public sealed class ShipyardSystem : EntitySystem
             var grid = loadedGrid.Owner;
             ClearAllDamage(grid);
             RestoreFromBlueprint(grid, vessel.ShuttlePath);
+            CleanShipFloor(grid);
             var remainingParts = CountMissingParts(grid, vessel);
             if (remainingParts > 0)
             {
@@ -1437,7 +1499,8 @@ public sealed class ShipyardSystem : EntitySystem
         {
             if (xform.GridUid != ship || !xform.Anchored)
                 continue;
-            if (MetaData(uid).EntityPrototype?.ID is "Thruster" or "SmallThruster" or "ThrusterLarge")
+            if (MetaData(uid).EntityPrototype?.ID is "Thruster" or "SmallThruster" or "ThrusterLarge"
+                or "ThrusterTier2" or "ThrusterTier3")
                 count++;
         }
         return count;
@@ -1480,38 +1543,67 @@ public sealed class ShipyardSystem : EntitySystem
         return true;
     }
 
-    private bool TryReturnDeployedToDock(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
-        ResPath path)
+    private bool TryReturnDeployedToDock(EntityUid console, VesselPrototype vessel, ResPath path, out string? error)
     {
-        var console = ent.Owner;
+        error = null;
         if (!_deployed.TryGetValue(path, out var ship) || !Exists(ship) || TerminatingOrDeleted(ship))
+        {
+            error = Loc.GetString("shipyard-console-stale");
             return false;
+        }
 
         if (!TryGetDockTarget(console, out var station, out var stationData, out var targetGrid))
         {
-            Deny(ent, actor, Loc.GetString("shipyard-console-invalid-station"));
+            error = Loc.GetString("shipyard-console-invalid-station");
             return false;
         }
 
         if (IsDockedTo(ship, targetGrid))
+        {
+            EnsureStationMember(ship, vessel, station, stationData);
             return true;
+        }
 
         if (!TryComp<ShuttleComponent>(ship, out var shuttle))
+        {
+            error = Loc.GetString("shipyard-console-dock-failed");
             return false;
+        }
 
         _docking.UndockDocks(ship);
         _shuttle.TryFTLDock(ship, shuttle, targetGrid);
         if (Transform(ship).MapID != Transform(targetGrid).MapID)
         {
-            Deny(ent, actor, Loc.GetString("shipyard-console-dock-failed"));
+            error = Loc.GetString("shipyard-console-dock-failed");
             return false;
         }
 
+        EnsureStationMember(ship, vessel, station, stationData);
+        return true;
+    }
+
+    private void EnsureStationMember(EntityUid ship, VesselPrototype vessel, EntityUid station,
+        StationDataComponent stationData)
+    {
         if (vessel.Group == VesselGroup.Expedition && _station.GetOwningStation(ship) != station &&
             TryComp<MapGridComponent>(ship, out var grid))
             _station.AddGridToStation(station, ship, grid, stationData);
+    }
 
-        return true;
+    private void ReturnDeployed(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
+        ResPath path)
+    {
+        var console = ent.Owner;
+        if (TryReturnDeployedToDock(console, vessel, path, out var error))
+        {
+            _popup.PopupCursor(Loc.GetString("shipyard-console-returned-to-dock",
+                ("vessel", LocalizedVesselName(vessel))), actor);
+            _audio.PlayPvs(ent.Comp.ConfirmSound, console);
+            UpdateUi(console, actor);
+            return;
+        }
+
+        Deny(ent, actor, error ?? Loc.GetString("shipyard-console-dock-failed"));
     }
 
     private bool IsDockedTo(EntityUid ship, EntityUid targetGrid)

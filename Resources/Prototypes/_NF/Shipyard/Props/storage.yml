@@ -1,0 +1,231 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Storage props used by ported BlackMarket pirate shuttles.
+
+- type: entity
+  parent: CratePirate
+  id: CratePirateBounty
+  name: pirate bounty chest
+  description: A chest for storing looted goods. Huh, this one's blank.
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Storage/Crates/pirate_bounty.rsi
+  - type: Icon
+    sprite: _NF/Structures/Storage/Crates/pirate_bounty.rsi
+  - type: PirateBountyLabel
+
+- type: entity
+  parent: CrateLivestock
+  id: CrateWoodCage
+  name: wooden cage
+  description: Looks like somebody made this in a cave, with a box of scraps.
+  components:
+  - type: EntityStorage
+    airtight: false
+  - type: Sprite
+    sprite: _NF/Structures/Storage/Crates/woodcage.rsi
+    layers:
+    - state: base
+    - state: closed
+      map: ["enum.StorageVisualLayers.Door"]
+  - type: Icon
+    sprite: _NF/Structures/Storage/Crates/woodcage.rsi
+    state: base
+
+# Mini: Mini's MobParrot is not an item, so a caged parrot gets its own itemized variant.
+- type: entity
+  parent: MobParrot
+  id: MobParrotNF
+  components:
+  - type: Item
+    size: Large
+    shape:
+    - 0,0,2,2
+
+- type: entity
+  parent: HappyHonk
+  id: CageParrot
+  name: parrot carrying cage
+  description: A home away from home for your squawking feathered friend.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Storage/Happyhonk/rock_carrier.rsi
+    layers:
+    - state: box
+      map: ["closeLayer"]
+    - state: box-open
+      map: ["openLayer"]
+  - type: Item
+    sprite: _NF/Objects/Storage/Happyhonk/rock_carrier.rsi
+    heldPrefix: box
+  - type: Storage
+    grid:
+    - 0,0,2,2
+    maxItemSize: Large
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: MobParrotNF
+  - type: StaticPrice
+    price: 1000
+
+- type: entity
+  parent: CrateGeneric
+  id: WoodenBarrel
+  name: wooden barrel
+  description: A musty old wooden barrel.
+  components:
+  - type: Sprite
+    sprite: _DV/Objects/Storage/barrel.rsi
+    layers:
+    - state: base
+      map: ["enum.StorageVisualLayers.Base"]
+    - state: closed
+      map: ["enum.StorageVisualLayers.Door"]
+  - type: Icon
+    sprite: _DV/Objects/Storage/barrel.rsi
+    state: base
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 4
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: StaticPrice
+    price: 75 # recycling value: 5 Steel = 75 from inherited CrateGenericSteel deconstruction
+  - type: Climbable
+
+- type: entity
+  id: SuitStorageWallmount
+  parent:
+  - BaseWallmount
+  - BaseWallCloset
+  - SuitStorageBase
+  name: suit wallstorage unit
+  components:
+  - type: Transform
+    noRot: false
+  - type: Sprite
+    noRot: false
+    sprite: _NF/Structures/Storage/suit_storage_wall.rsi
+    layers:
+    - state: generic
+      map: ["enum.StorageVisualLayers.Base"]
+    - state: generic_door
+      map: ["enum.StorageVisualLayers.Door"]
+    - state: locked
+      map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded
+  - type: EntityStorageVisuals
+    stateBaseOpen: generic
+    stateBaseClosed: generic
+    stateDoorOpen: generic_open
+    stateDoorClosed: generic_door
+  - type: EntityStorage
+    closeSound:
+      path: /Audio/Machines/windoor_open.ogg
+    openSound:
+      path: /Audio/Machines/windoor_open.ogg
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallColorGenericBlack
+  name: wall locker
+  suffix: Frontier, Black
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallColorMedical
+  name: medical wall locker
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallColorL1FireFilled
+  name: firefighting wall locker
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingOuterSuitFire
+    - id: ClothingHeadHelmetFire
+    - id: FireExtinguisher
+    - id: ClothingMaskGas
+    - id: CrowbarRed
+    - id: DoubleEmergencyOxygenTankFilled
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallColorL2RadiationFilled
+  name: radiation suit wall locker
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingOuterSuitRad
+    - id: GeigerCounter
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallColorMedicalFilled
+  name: medicine wall locker
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: BoxSyringe
+    - id: ChemistryBottleEpinephrine
+    - id: Brutepack
+      amount: 2
+    - id: Ointment
+      amount: 2
+    - id: Bloodpack
+      amount: 2
+    - id: Gauze
+
+- type: entity
+  parent: BaseWallCloset
+  id: LockerWallMaterialsFuelUraniumFilled2
+  name: uranium fuel wall locker
+  suffix: Filled, Uranium (x2)
+  components:
+  - type: StorageFill
+    contents:
+    - id: SheetUranium
+      amount: 2
+
+- type: entity
+  parent: ClosetWallOrange
+  id: NFPrisonerClosetWallOrangeFilled
+  name: prisoner wall closet
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingUniformJumpsuitPrisoner
+    - id: ClothingUniformJumpskirtPrisoner
+    - id: ClothingShoesColorBlack
+    - id: ClothingMaskMuzzle
+
+- type: entity
+  parent: LockerBooze
+  id: LockerWoodenGeneric
+  name: wooden cabinet
+  description: Dusty old wooden cabinet. Smells like grandparents.
+  components:
+  - type: AccessReader
+    access: []
+  - type: StaticPrice
+    price: 75

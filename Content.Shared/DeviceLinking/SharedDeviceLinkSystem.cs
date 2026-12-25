@@ -5,7 +5,11 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.DeviceLinking.Events;
 using Content.Shared.DeviceNetwork;
+using Content.Shared.Mind.Components;
 using Content.Shared.Popups;
+using Robust.Shared.EntitySerialization;
+using Robust.Shared.Map.Events;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -22,13 +26,162 @@ public abstract class SharedDeviceLinkSystem : EntitySystem
 
     public const string InvokedPort = "link_port";
 
+    private readonly List<(EntityUid Source, EntityUid Sink, HashSet<(ProtoId<SourcePortPrototype> Source, ProtoId<SinkPortPrototype> Sink)> Ports)> _prunedLinks = new();
+    private readonly List<(EntityUid Sink, EntityUid Source)> _prunedSinkSources = new();
+
     /// <inheritdoc/>
     public override void Initialize()
     {
         SubscribeLocalEvent<DeviceLinkSourceComponent, ComponentStartup>(OnSourceStartup);
         SubscribeLocalEvent<DeviceLinkSourceComponent, ComponentRemove>(OnSourceRemoved);
         SubscribeLocalEvent<DeviceLinkSinkComponent, ComponentRemove>(OnSinkRemoved);
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
+        SubscribeLocalEvent<AfterSerializationEvent>(OnAfterSerialization);
     }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        // AfterSerializationEvent is not raised when serialization throws, so restore on the next tick as a safety net.
+        RestorePrunedLinks();
+    }
+
+    // A saved grid can link to entities the save skips (another grid, save:false mobs, crew). Such keys all
+    // serialize as "invalid" and a duplicate key crashes the whole grid save, while the links cannot be restored
+    // from the file anyway. Remove them only for the save and put them back afterwards to keep live links working.
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        RestorePrunedLinks();
+        // ShipyardSystem excludes crew from ship saves (OnIsSerializable += ExcludeCrew), so links to a crew
+        // member or anything they carry on the ship would otherwise still crash the save.
+        var excludeCrew = ev.Category == FileCategory.Grid;
+
+        var sources = EntityQueryEnumerator<DeviceLinkSourceComponent, TransformComponent>();
+        while (sources.MoveNext(out var uid, out var source, out _))
+        {
+            if (source.LinkedPorts.Count == 0 || !IsSaved(uid, ev.Entities, excludeCrew))
+                continue;
+
+            List<EntityUid>? toRemove = null;
+            foreach (var sink in source.LinkedPorts.Keys)
+            {
+                if (!IsSaved(sink, ev.Entities, excludeCrew))
+                    (toRemove ??= new()).Add(sink);
+            }
+
+            if (toRemove == null)
+                continue;
+
+            foreach (var sink in toRemove)
+            {
+                var ports = source.LinkedPorts[sink];
+                source.LinkedPorts.Remove(sink);
+                _prunedLinks.Add((uid, sink, ports));
+
+                foreach (var (sourcePort, _) in ports)
+                {
+                    if (!source.Outputs.TryGetValue(sourcePort, out var outputs))
+                        continue;
+
+                    outputs.Remove(sink);
+                    if (outputs.Count == 0)
+                        source.Outputs.Remove(sourcePort);
+                }
+            }
+        }
+
+        var sinks = EntityQueryEnumerator<DeviceLinkSinkComponent, TransformComponent>();
+        while (sinks.MoveNext(out var uid, out var sink, out _))
+        {
+            if (sink.LinkedSources.Count == 0 || !IsSaved(uid, ev.Entities, excludeCrew))
+                continue;
+
+            List<EntityUid>? toRemove = null;
+            foreach (var sourceUid in sink.LinkedSources)
+            {
+                if (!IsSaved(sourceUid, ev.Entities, excludeCrew))
+                    (toRemove ??= new()).Add(sourceUid);
+            }
+
+            if (toRemove == null)
+                continue;
+
+            foreach (var sourceUid in toRemove)
+            {
+                sink.LinkedSources.Remove(sourceUid);
+                _prunedSinkSources.Add((uid, sourceUid));
+            }
+        }
+    }
+
+    private void OnAfterSerialization(AfterSerializationEvent ev)
+    {
+        RestorePrunedLinks();
+    }
+
+    private void RestorePrunedLinks()
+    {
+        if (_prunedLinks.Count == 0 && _prunedSinkSources.Count == 0)
+            return;
+
+        foreach (var (sourceUid, sinkUid, ports) in _prunedLinks)
+        {
+            if (!TryComp(sourceUid, out DeviceLinkSourceComponent? source) ||
+                TerminatingOrDeleted(sinkUid) ||
+                !HasComp<DeviceLinkSinkComponent>(sinkUid))
+                continue;
+
+            var sinkPorts = source.LinkedPorts.GetOrNew(sinkUid);
+            foreach (var port in ports)
+            {
+                sinkPorts.Add(port);
+                source.Outputs.GetOrNew(port.Source).Add(sinkUid);
+            }
+        }
+        _prunedLinks.Clear();
+
+        foreach (var (sinkUid, sourceUid) in _prunedSinkSources)
+        {
+            if (!TryComp(sinkUid, out DeviceLinkSinkComponent? sink) ||
+                TerminatingOrDeleted(sourceUid) ||
+                !HasComp<DeviceLinkSourceComponent>(sourceUid))
+                continue;
+
+            sink.LinkedSources.Add(sourceUid);
+        }
+        _prunedSinkSources.Clear();
+    }
+
+    /// <summary>
+    /// Whether the entity will be written by the current save: it is savable and is one of the save
+    /// roots or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots, bool excludeCrew)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false ||
+                excludeCrew && IsCrew(uid))
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
+    }
+
+    // Mirrors ShipyardSystem.ExcludeCrew: crew and everything they carry are skipped by ship saves.
+    private bool IsCrew(EntityUid uid) =>
+        HasComp<ActorComponent>(uid) ||
+        TryComp<MindContainerComponent>(uid, out var mind) && (mind.HasMind || mind.LastMindStored != null);
 
     #region Link Validation
 

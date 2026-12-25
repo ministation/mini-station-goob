@@ -74,6 +74,10 @@
             ServiceWorker: [ 1, 3 ]
             AdventurerGuildMaster: [ 1, 1 ]
             CivilianPilot: [ 5, 5 ]
+            # pirates
+            NFPirateCaptain: [ 1, 1 ]
+            NFPirateFirstMate: [ 1, 1 ]
+            NFPirate: [ 3, 3 ]
             Passenger: [ -1, -1 ]
             # silicon
             StationAi: [ 1, 1 ]

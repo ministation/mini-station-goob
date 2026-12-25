@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: [ IDCardStandard, BaseMajorContraband ]
+  id: NFPirateIDCard
+  name: pirate ID card
+  description: Garr, be this wood?
+  components:
+  - type: PresetIdCard
+    job: NFPirate
+  - type: Sprite
+    sprite: _NF/Objects/Misc/id_cards.rsi
+    layers:
+    - state: pirate
+    - state: idpirate
+  - type: Clothing
+    sprite: _NF/Objects/Misc/id_cards.rsi
+  - type: Item
+    heldPrefix: pirate
+
+- type: entity
+  parent: NFPirateIDCard
+  id: NFPirateCaptainIDCard
+  name: pirate captain ID card
+  description: Ahoy, see how it glistens!
+  components:
+  - type: PresetIdCard
+    job: NFPirateCaptain
+  - type: Sprite
+    sprite: _NF/Objects/Misc/id_cards.rsi
+    layers:
+    - state: pirate
+    - state: idpiratecaptain
+
+- type: entity
+  parent: NFPirateIDCard
+  id: NFPirateFirstMateIDCard
+  name: pirate first mate ID card
+  description: A trusty card for the captain's right hand.
+  components:
+  - type: PresetIdCard
+    job: NFPirateFirstMate
+  - type: Sprite
+    sprite: _NF/Objects/Misc/id_cards.rsi
+    layers:
+    - state: pirate
+    - state: idpiratefirstmate

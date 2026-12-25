@@ -1153,6 +1153,9 @@
   id: Pipe # ConstructionGraph: BananiumHorn, ImprovisedShotgunGraph, PipeBomb, PneumaticCannon
 
 - type: Tag
+  id: PirateUplink # StoreWhitelistCondition: pirate uplink listings, Tag on BasePirateUplink.
+
+- type: Tag
   id: Pistachios # Blacklist on BountyFruit.
 
 - type: Tag

@@ -45,6 +45,7 @@ public sealed partial class StationJobsSystem : EntitySystem
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
         SubscribeLocalEvent<LateJoinOutpostComponent, ComponentStartup>(OnOutpostChanged);
         SubscribeLocalEvent<LateJoinOutpostComponent, ComponentShutdown>(OnOutpostShutdown);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _outpostInjectedJobs.Clear());
         Subs.CVar(_configurationManager, CCVars.GameDisallowLateJoins, _ => UpdateJobsAvailable(), true);
     }
 
@@ -404,6 +405,23 @@ public sealed partial class StationJobsSystem : EntitySystem
     }
 
     /// <summary>
+    /// Consumes one slot of an outpost-only job (a job that is not present on the owning station).
+    /// Returns false when the outpost has no slots left for the job.
+    /// </summary>
+    public bool TryConsumeOutpostJobSlot(EntityUid outpost, ProtoId<JobPrototype> job, LateJoinOutpostComponent? outpostComp = null)
+    {
+        if (!Resolve(outpost, ref outpostComp, false))
+            return false;
+
+        if (!outpostComp.JobCounts.TryGetValue(job, out var remaining) || remaining <= 0)
+            return false;
+
+        outpostComp.JobCounts[job] = remaining - 1;
+        UpdateJobsAvailable();
+        return true;
+    }
+
+    /// <summary>
     /// Returns a readonly dictionary of all round-start jobs and their slot info.
     /// </summary>
     /// <param name="station">Station to get jobs for</param>
@@ -488,11 +506,23 @@ public sealed partial class StationJobsSystem : EntitySystem
 
     private TickerJobsAvailableEvent _cachedAvailableJobs = new(new(), new());
 
+    // Jobs that only an outpost declares are added to its owning station's job list on outpost startup,
+    // so they are real round-start/late-join jobs. Removed again when the outpost goes away.
+    private readonly Dictionary<EntityUid, List<(ProtoId<JobPrototype> Job, int Count)>> _outpostInjectedJobs = new();
+
     private const string DefaultStationIcon = "/Textures/Structures/Wallmounts/flags.rsi/NT_flag.png";
     private const string SyndicateStationIcon = "/Textures/Structures/Wallmounts/flags.rsi/syndie_flag.png";
     private const string PirateStationIcon = "/Textures/Structures/Wallmounts/flags.rsi/pirate_flag.png";
     private const string PirateFactionId = "PirateFaction";
     private const string SyndicateFactionId = "Syndicate";
+    private static readonly ProtoId<JobPrototype>[] OutpostOnlyJobs =
+    {
+        "AdventurerGuildMaster",
+        "WardenHelper",
+        "NFPirateCaptain",
+        "NFPirateFirstMate",
+        "NFPirate",
+    };
 
     private string GetStationIcon(EntityUid station, StationJobsComponent comp)
     {
@@ -551,29 +581,35 @@ public sealed partial class StationJobsSystem : EntitySystem
             var outpostJobs = new Dictionary<ProtoId<JobPrototype>, int?>();
             foreach (var job in outpost.Jobs)
             {
-                if (!TryGetJobSlot(member.Station, job.Id, out var slots, owningJobs))
+                if (TryGetJobSlot(member.Station, job.Id, out var slots, owningJobs))
+                {
+                    // The outpost may advertise fewer slots than the station owns; the rest stay on the station.
+                    if (outpost.JobCounts.TryGetValue(job, out var cap))
+                        slots = slots is { } available ? Math.Min(available, cap) : cap;
+
+                    if (slots == 0)
+                        continue;
+
+                    outpostJobs[job] = slots;
                     continue;
+                }
 
-                // The outpost may advertise fewer slots than the station owns; the rest stay on the station.
-                if (slots is { } available && outpost.JobCounts.TryGetValue(job, out var cap))
-                    slots = Math.Min(available, cap);
-
-                outpostJobs[job] = slots;
+                // Jobs that do not exist on the owning station (for example pirates) use the outpost's own slot pool.
+                if (outpost.JobCounts.TryGetValue(job, out var outpostSlots) && outpostSlots > 0)
+                    outpostJobs[job] = outpostSlots;
             }
 
             if (outpostJobs.Count == 0)
                 continue;
 
-            // The guild master and the warden helper are advertised only at their outposts;
-            // the station keeps the slots for spawn assignment.
-            ProtoId<JobPrototype> guildMaster = "AdventurerGuildMaster";
-            ProtoId<JobPrototype> wardenHelper = "WardenHelper";
+            // Outpost-only jobs are advertised only at their outpost; the station keeps the slots for spawn assignment.
             if (jobs.TryGetValue(GetNetEntity(member.Station), out var stationJobs))
             {
-                if (outpostJobs.ContainsKey(guildMaster))
-                    stationJobs.Remove(guildMaster);
-                if (outpostJobs.ContainsKey(wardenHelper))
-                    stationJobs.Remove(wardenHelper);
+                foreach (var outpostOnlyJob in OutpostOnlyJobs)
+                {
+                    if (outpostJobs.ContainsKey(outpostOnlyJob))
+                        stationJobs.Remove(outpostOnlyJob);
+                }
             }
 
             var netOutpost = GetNetEntity(outpostUid);
@@ -606,12 +642,62 @@ public sealed partial class StationJobsSystem : EntitySystem
 
     private void OnOutpostChanged(Entity<LateJoinOutpostComponent> ent, ref ComponentStartup args)
     {
+        InjectOutpostOnlyJobs(ent);
         UpdateJobsAvailable();
     }
 
     private void OnOutpostShutdown(Entity<LateJoinOutpostComponent> ent, ref ComponentShutdown args)
     {
+        RemoveInjectedOutpostJobs(ent);
         UpdateJobsAvailable();
+    }
+
+    /// <summary>
+    /// Gives outpost-only jobs real station slots from <see cref="LateJoinOutpostComponent.JobCounts"/>,
+    /// so they can be picked as round-start preferences and joined at the outpost like any other job.
+    /// </summary>
+    private void InjectOutpostOnlyJobs(Entity<LateJoinOutpostComponent> outpost)
+    {
+        if (!TryComp<StationMemberComponent>(outpost, out var member) ||
+            !TryComp<StationJobsComponent>(member.Station, out var stationJobs))
+            return;
+
+        var added = new List<(ProtoId<JobPrototype> Job, int Count)>();
+        foreach (var job in outpost.Comp.Jobs)
+        {
+            if (stationJobs.SetupAvailableJobs.ContainsKey(job))
+                continue;
+
+            if (!outpost.Comp.JobCounts.TryGetValue(job, out var count) || count <= 0)
+                continue;
+
+            stationJobs.SetupAvailableJobs[job] = new[] { count, count };
+            stationJobs.JobList[job] = count;
+            stationJobs.TotalJobs += count;
+            stationJobs.MidRoundTotalJobs += count;
+            added.Add((job, count));
+        }
+
+        if (added.Count > 0)
+            _outpostInjectedJobs[outpost] = added;
+    }
+
+    private void RemoveInjectedOutpostJobs(Entity<LateJoinOutpostComponent> outpost)
+    {
+        if (!_outpostInjectedJobs.Remove(outpost, out var added))
+            return;
+
+        if (!TryComp<StationMemberComponent>(outpost, out var member) ||
+            !TryComp<StationJobsComponent>(member.Station, out var stationJobs))
+            return;
+
+        foreach (var (job, count) in added)
+        {
+            stationJobs.SetupAvailableJobs.Remove(job);
+            if (stationJobs.JobList.Remove(job, out var current))
+                stationJobs.TotalJobs = Math.Max(0, stationJobs.TotalJobs - (current ?? 0));
+            stationJobs.MidRoundTotalJobs = Math.Max(0, stationJobs.MidRoundTotalJobs - count);
+        }
     }
 
     #endregion

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# region Pirates
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconNFPirate
+  icon:
+    sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
+    state: pirate
+  jobName: job-name-nf-pirate
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconNFPirateCaptain
+  icon:
+    sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
+    state: piratecaptain
+  jobName: job-name-nf-pirate-captain
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconNFPirateFirstMate
+  icon:
+    sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
+    state: piratefirstmate
+  jobName: job-name-nf-pirate-first-mate

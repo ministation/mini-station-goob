@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: accessLevel
+  id: Pirate
+  name: id-card-access-level-pirate
+
+- type: accessGroup
+  id: Pirate
+  tags:
+  - Pirate

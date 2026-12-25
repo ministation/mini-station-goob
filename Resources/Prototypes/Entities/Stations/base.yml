@@ -186,6 +186,30 @@
                 SpawnPoints: 10
           paths:
             - /Maps/_NF/POI/nfsd.yml # Frontier NFSD Outpost
+        pirate_cove: !type:GridSpawnGroup
+          nameGrid: false
+          nameLoc: latejoin-outpost-pirate-name
+          minimumDistance: 200
+          maximumDistance: 800
+          addComponents:
+            - type: ProtectedGrid
+            - type: PirateOutpost
+            - type: SectorDeflector
+              outpost: true
+            - type: SectorPirateBountyDatabase
+            - type: LateJoinOutpost
+              name: latejoin-outpost-pirate-name
+              icon: /Textures/Structures/Wallmounts/flags.rsi/pirate_flag.png
+              jobs:
+                - NFPirateCaptain
+                - NFPirateFirstMate
+                - NFPirate
+              jobCounts:
+                NFPirateCaptain: 1
+                NFPirateFirstMate: 1
+                NFPirate: 3
+          paths:
+            - /Maps/_NF/POI/cove.yml # Pirate Cove
         # Spawn last
         ruins: !type:GridSpawnGroup
           hide: true

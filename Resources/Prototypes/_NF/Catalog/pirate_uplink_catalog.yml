@@ -1,0 +1,550 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Каталог пиратского аплинка. Адаптирован под предметы Mini Station:
+# часть листингов Фронтира заменена на существующие/портируемые аналоги.
+
+- type: listing
+  id: UplinkPirateEVASuit
+  name: uplink-pirate-EVA-name
+  description: uplink-pirate-EVA-desc
+  productEntity: ClothingOuterEVASuitPirate
+  icon: { sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi, state: icon }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateHardsuits
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateHardsuitCaptain
+  name: uplink-pirate-hardsuit-captain-name
+  description: uplink-pirate-hardsuit-captain-desc
+  productEntity: ClothingOuterHardsuitPirateCap
+  icon: { sprite: Clothing/OuterClothing/Hardsuits/piratecaptain.rsi, state: icon }
+  cost:
+    Doubloon: 3
+  categories:
+    - UplinkPirateHardsuits
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - NFPirateCaptain
+
+- type: listing
+  id: UplinkPirateHardsuitRogue
+  name: uplink-pirate-hardsuit-rogue-name
+  description: uplink-pirate-hardsuit-rogue-desc
+  productEntity: ClothingOuterHardsuitRogue
+  icon: { sprite: _NF/Clothing/OuterClothing/Hardsuits/rogue.rsi, state: icon }
+  cost:
+    Doubloon: 4
+  categories:
+    - UplinkPirateHardsuits
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateHardsuitElite
+  name: uplink-pirate-hardsuit-elite-name
+  description: uplink-pirate-hardsuit-elite-desc
+  productEntity: ClothingOuterHardsuitPirateElite
+  icon: { sprite: _NF/Clothing/OuterClothing/Hardsuits/pirate_elite.rsi, state: icon }
+  cost:
+    Doubloon: 10
+  categories:
+    - UplinkPirateHardsuits
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - NFPirateCaptain
+
+- type: listing
+  id: UplinkPirateBlunderbuss
+  name: uplink-pirate-blunderbuss-name
+  description: uplink-pirate-blunderbuss-desc
+  productEntity: NFWeaponShotgunBlunderbuss
+  icon: { sprite: _Goobstation/Objects/Weapons/Guns/Shotguns/blunderbuss.rsi, state: icon }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateRevolver
+  name: uplink-pirate-revolver-name
+  description: uplink-pirate-revolver-desc
+  productEntity: NFWeaponRevolverPirate
+  icon: { sprite: _Goobstation/Objects/Weapons/Guns/Revolvers/pirate_revolver.rsi, state: icon }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateCannon
+  name: uplink-pirate-cannon-name
+  description: uplink-pirate-cannon-desc
+  productEntity: NFWeaponLauncherPirateCannon
+  icon: { sprite: Objects/Weapons/Guns/Launchers/pirate_cannon.rsi, state: icon }
+  cost:
+    Doubloon: 6
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkFlintlock
+  name: uplink-pirate-flintlock-name
+  description: uplink-pirate-flintlock-desc
+  productEntity: NFWeaponPistolFlintlock
+  icon: { sprite: Objects/Weapons/Guns/Snipers/flintlock.rsi, state: base }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - NFPirateCaptain
+
+- type: listing
+  id: UplinkEnergyCutlass
+  name: uplink-pirate-ecutlass-name
+  description: uplink-pirate-ecutlass-desc
+  productEntity: EnergyCutlass
+  icon: { sprite: Objects/Weapons/Melee/e_cutlass.rsi, state: e_cutlass }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - NFPirateCaptain
+
+- type: listing
+  id: UplinkPirateAnchor
+  name: uplink-pirate-anchor-name
+  description: uplink-pirate-anchor-desc
+  productEntity: PirateBreachingAnchor
+  icon: { sprite: _NF/Objects/Weapons/Melee/pirate_anchor.rsi, state: icon }
+  cost:
+    Doubloon: 4
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateRedGrenade
+  name: uplink-pirate-redgrenade-name
+  description: uplink-pirate-redgrenade-desc
+  productEntity: PirateGrenadeFire
+  icon: { sprite: _NF/Objects/Weapons/Bombs/pirate_fire.rsi, state: icon }
+  cost:
+    Doubloon: 3
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateGreenGrenade
+  name: uplink-pirate-greengrenade-name
+  description: uplink-pirate-greengrenade-desc
+  productEntity: PirateGrenadeRadiation
+  icon: { sprite: _NF/Objects/Weapons/Bombs/pirate_caustic.rsi, state: icon }
+  cost:
+    Doubloon: 3
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateGrayGrenade
+  name: uplink-pirate-graygrenade-name
+  description: uplink-pirate-graygrenade-desc
+  productEntity: PirateGrenadeConcussion
+  icon: { sprite: _NF/Objects/Weapons/Bombs/pirate_explosive.rsi, state: icon }
+  cost:
+    Doubloon: 3
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateShotgunAmmo
+  name: uplink-pirate-shotgunammo-name
+  description: uplink-pirate-shotgunammo-desc
+  productEntity: NFAmmunitionBoxShellShotgunBuckshot
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/shotgun.rsi, state: base }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateShotgunAmmoBeanbag
+  name: uplink-pirate-shotgunammobeanbag-name
+  description: uplink-pirate-shotgunammobeanbag-desc
+  productEntity: NFAmmunitionBoxShellShotgunBeanbag
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/shotgun.rsi, state: base }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateRevolverAmmo
+  name: uplink-pirate-revolverammo-name
+  description: uplink-pirate-revolverammo-desc
+  productEntity: NFAmmunitionBoxPistol45
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/magnum.rsi, state: base }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateRevolverAmmoRubber
+  name: uplink-pirate-revolverammorubber-name
+  description: uplink-pirate-revolverammorubber-desc
+  productEntity: NFAmmunitionBoxPistol45Rubber
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/magnum.rsi, state: base }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateRifleAmmo
+  name: uplink-pirate-rifleammo-name
+  description: uplink-pirate-rifleammo-desc
+  productEntity: NFAmmunitionBoxRifle20
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/rifle.rsi, state: base }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateRifleAmmoRubber
+  name: uplink-pirate-rifleammorubber-name
+  description: uplink-pirate-rifleammorubber-desc
+  productEntity: NFAmmunitionBoxRifle20Rubber
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/rifle.rsi, state: base }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateRifleAmmoBulk
+  name: uplink-pirate-rifleammobulk-name
+  description: uplink-pirate-rifleammobulk-desc
+  productEntity: NFAmmunitionBoxBigRifle20
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/rifle.rsi, state: base-b }
+  cost:
+    Doubloon: 6
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateRifleAmmoBulkRubber
+  name: uplink-pirate-rifleammobulkrubber-name
+  description: uplink-pirate-rifleammobulkrubber-desc
+  productEntity: NFAmmunitionBoxBigRifle20Rubber
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/rifle.rsi, state: base }
+  cost:
+    Doubloon: 6
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateHeavyAmmo
+  name: uplink-pirate-heavyammo-name
+  description: uplink-pirate-heavyammo-desc
+  productEntity: NFAmmunitionBoxBigRifle60
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/anti_materiel.rsi, state: base-b }
+  cost:
+    Doubloon: 6
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateCannonball
+  name: uplink-pirate-cannonball-name
+  description: uplink-pirate-cannonball-desc
+  productEntity: CratePirateChestCannonBall
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: ball }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateNFCannonBallEmp
+  name: uplink-pirate-cannonball-emp-name
+  description: uplink-pirate-cannonball-emp-desc
+  productEntity: CratePirateChestNFCannonBallEmp
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: emp }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateGrapeshot
+  name: uplink-pirate-grapeshot-name
+  description: uplink-pirate-grapeshot-desc
+  productEntity: CratePirateChestGrapeShot
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: grapeshot }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateGlassshot
+  name: uplink-pirate-glassshot-name
+  description: uplink-pirate-glassshot-desc
+  productEntity: CratePirateChestGlassShot
+  icon: { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: glassshot }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateCaptainCrateFilled
+  name: uplink-pirate-crate-captain-name
+  description: uplink-pirate-crate-captain-desc
+  productEntity: CratePirateChestCaptain
+  icon: { sprite: Structures/Storage/Crates/piratechest.rsi, state: crate_icon }
+  cost:
+    Doubloon: 8
+  categories:
+    - UplinkPirateUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - NFPirateCaptain
+
+- type: listing
+  id: UplinkPirateCrateFilled
+  name: uplink-pirate-crate-name
+  description: uplink-pirate-crate-desc
+  productEntity: CratePirateChest
+  icon: { sprite: Structures/Storage/Crates/piratechest.rsi, state: crate_icon }
+  cost:
+    Doubloon: 8
+  categories:
+    - UplinkPirateUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateMagboots
+  name: uplink-pirate-magboots-name
+  description: uplink-pirate-magboots-desc
+  productEntity: ClothingShoesBootsMagPirate
+  icon: { sprite: _NF/Clothing/Shoes/Boots/magboots-pirate.rsi, state: icon }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateJetpack
+  name: uplink-pirate-jetpack-name
+  description: uplink-pirate-jetpack-desc
+  productEntity: JetpackPirateFilled
+  icon: { sprite: _NF/Objects/Tanks/Jetpacks/pirate.rsi, state: icon }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPiratePirateShipyardRCD
+  name: uplink-pirate-shipyard-rcd-name
+  description: uplink-pirate-shipyard-rcd-desc
+  productEntity: BoxPirateShipyardRCD
+  icon: { sprite: _NF/Objects/Tools/pirate_shipyard_rcd.rsi, state: icon }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkNFPouchPirateCaptain
+  name: uplink-pirate-pouch-captain-name
+  description: uplink-pirate-pouch-captain-desc
+  productEntity: NFPouchPirateCaptain
+  icon: { sprite: _NF/Objects/Storage/Pouches/pouch.rsi, state: base }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - NFPirateCaptain
+
+- type: listing
+  id: UplinkNFPouchPirate
+  name: uplink-pirate-pouch-name
+  description: uplink-pirate-pouch-desc
+  productEntity: NFPouchPirate
+  icon: { sprite: _NF/Objects/Storage/Pouches/pouch.rsi, state: base }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink

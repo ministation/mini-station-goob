@@ -90,6 +90,8 @@
   name: security techfab machine board
   description: A machine printed circuit board for a security techfab.
   components:
+    - type: PirateBountyItem
+      id: TechFabCircuitboard
     - type: Sprite
       state: security
     - type: MachineBoard
@@ -108,6 +110,8 @@
   name: ammo techfab circuit board
   description: A machine printed circuit board for an ammo techfab.
   components:
+    - type: PirateBountyItem
+      id: TechFabCircuitboard
     - type: Sprite
       state: security
     - type: MachineBoard
@@ -121,6 +125,8 @@
   name: medical techfab machine board
   description: A machine printed circuit board for a medical techfab.
   components:
+    - type: PirateBountyItem
+      id: TechFabCircuitboard
     - type: Sprite
       state: medical
     - type: MachineBoard
@@ -273,6 +279,8 @@
   name: artifact analyzer machine board
   description: A machine printed circuit board for an artifact analyzer.
   components:
+    - type: PirateBountyItem
+      id: ArtifactAnalyzerMachineCircuitboard
     - type: Sprite
       state: science
     - type: MachineBoard

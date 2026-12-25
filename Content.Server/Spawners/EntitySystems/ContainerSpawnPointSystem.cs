@@ -29,6 +29,9 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
     private static readonly ProtoId<JobPrototype> Passenger = "Passenger";
     private static readonly ProtoId<JobPrototype> Pilot = "Pilot";
     private static readonly ProtoId<JobPrototype> WardenHelper = "WardenHelper";
+    private static readonly ProtoId<JobPrototype> PirateCrew = "NFPirate";
+    private static readonly ProtoId<JobPrototype> PirateFirstMate = "NFPirateFirstMate";
+    private static readonly ProtoId<JobPrototype> PirateCaptain = "NFPirateCaptain";
 
     public override void Initialize()
     {
@@ -84,6 +87,11 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
 
         // Pilots and warden helpers spawn at the security outpost when the station has one.
         if ((args.Job == Pilot || args.Job == WardenHelper) && TrySpawnAtSecurityOutpost(args))
+            return;
+
+        // Pirate crew spawn at the pirate outpost when the station has one.
+        if ((args.Job == PirateCrew || args.Job == PirateFirstMate || args.Job == PirateCaptain) &&
+            TrySpawnAtPirateOutpost(args))
             return;
 
         // Mini: everybody spawns in a cryo pod when the station has any, regardless of spawn preference.
@@ -181,6 +189,39 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
                 continue;
 
             if (xform.GridUid is not { } gridUid || !HasComp<SecurityOutpostComponent>(gridUid))
+                continue;
+
+            if (_station.GetOwningStation(uid, xform) != station)
+                continue;
+
+            possiblePositions.Add(xform.Coordinates);
+        }
+
+        if (possiblePositions.Count == 0)
+            return false;
+
+        args.SpawnResult = _stationSpawning.SpawnPlayerMob(
+            _random.Pick(possiblePositions),
+            args.Job,
+            args.HumanoidCharacterProfile,
+            station);
+        return true;
+    }
+
+    private bool TrySpawnAtPirateOutpost(PlayerSpawningEvent args)
+    {
+        if (args.Station is not { Valid: true } station)
+            return false;
+
+        var possiblePositions = new List<EntityCoordinates>();
+        var query = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+
+        while (query.MoveNext(out var uid, out var spawnPoint, out var xform))
+        {
+            if (spawnPoint.SpawnType != SpawnPointType.Job || spawnPoint.Job != args.Job)
+                continue;
+
+            if (xform.GridUid is not { } gridUid || !HasComp<PirateOutpostComponent>(gridUid))
                 continue;
 
             if (_station.GetOwningStation(uid, xform) != station)

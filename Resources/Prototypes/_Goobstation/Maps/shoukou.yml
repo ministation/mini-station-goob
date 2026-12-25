@@ -20,6 +20,10 @@
           #Service
             AdventurerGuildMaster: [ 1, 1 ]
             CivilianPilot: [ 5, 5 ]
+            # pirates
+            NFPirateCaptain: [ 1, 1 ]
+            NFPirateFirstMate: [ 1, 1 ]
+            NFPirate: [ 3, 3 ]
             Passenger: [ -1, -1 ]
             ServiceWorker: [ 1, 2 ]
             RadioHost: [ 1, 1 ]

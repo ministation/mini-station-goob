@@ -32,8 +32,11 @@
   name: radar computer
   description: This advanced radar lets you detect far away objects for an increased tactical advantage.
   components:
+  - type: Computer
+    board: AdvancedRadarConsoleCircuitboard
   - type: RadarConsole
     maxRange: 768
+    maxIffRange: 1100 # a bit over sqrt(2) * 768
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]

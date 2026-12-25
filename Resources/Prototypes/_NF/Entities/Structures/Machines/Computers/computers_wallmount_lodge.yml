@@ -11,6 +11,9 @@
     snap:
     - Wallmount
   components:
+  - type: Construction
+    graph: ComputerWallmount
+    node: wallmount computer
   - type: WallMount
     arc: 175
   - type: Physics
@@ -102,6 +105,48 @@
       state: icon
     - map: ["computerLayerScreen"]
       state: unshaded
+
+# Frames and broken variants for wallmount computer construction (ported from Frontier).
+- type: entity
+  parent: BaseStructureComputerWallmount
+  id: ComputerWallmountFrame
+  name: computer frame
+  description: A computer under construction.
+  components:
+  - type: Construction
+    graph: ComputerWallmount
+    node: frameUnsecured
+    containers:
+    - board
+  - type: Sprite
+    drawdepth: WallMountedItems
+    sprite: _NF/Structures/Machines/computer_wallmount.rsi
+    layers:
+    - state: computer_wallmount_frame
+      map: [ "enum.ConstructionVisuals.Layer" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ConstructionVisuals.Key:
+        enum.ConstructionVisuals.Layer:
+          frameUnsecured: { state: computer_wallmount_frame }
+          boardUnsecured: { state: computer_board_exposed }
+          missingWires: { state: computer_needs_wires }
+          monitorMissing: { state: computer_no_monitor }
+          monitorUnsecured: { state: computer_monitor_unscrewed }
+
+- type: entity
+  parent: [BaseWallmount, ComputerBroken]
+  id: ComputerWallmountBroken
+  suffix: Wallmount
+  components:
+  - type: Construction
+    graph: ComputerWallmount
+    node: monitorBroken
+  - type: Sprite
+    drawdepth: WallMountedItems
+    sprite: _NF/Structures/Machines/computer_wallmount.rsi
+    state: broken_wallmount
 
 - type: entity
   parent: BaseStructureComputerWallmount

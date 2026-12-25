@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: PiratePDA
+  id: NFPiratePDA
+  name: pirate PDA
+  description: Yargh!
+  components:
+  - type: Pda
+    id: NFPirateIDCard
+
+- type: entity
+  parent: PiratePDA
+  id: NFPirateCaptainPDA
+  name: pirate captain PDA
+  description: Yargh! Looks important.
+  components:
+  - type: Pda
+    id: NFPirateCaptainIDCard
+
+- type: entity
+  parent: PiratePDA
+  id: NFPirateFirstMatePDA
+  name: pirate first mate PDA
+  description: Yargh! Sailor's best friend.
+  components:
+  - type: Pda
+    id: NFPirateFirstMateIDCard

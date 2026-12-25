@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ported from Frontier Station BlackMarket pirate vessels.
+
+- type: vessel
+  id: Falcon
+  parent: BaseVesselBlackMarket
+  name: shipyard-vessel-falcon-name
+  description: shipyard-vessel-falcon-desc
+  price: 70000
+  category: Medium
+  group: BlackMarket
+  shuttlePath: /Maps/_NF/Shuttles/BlackMarket/falcon.yml
+  class:
+  - Pirate
+  engine:
+  - Plasma

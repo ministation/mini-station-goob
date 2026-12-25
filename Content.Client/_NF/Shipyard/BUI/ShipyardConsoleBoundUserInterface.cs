@@ -21,6 +21,7 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
 
         _menu = this.CreateWindow<ShipyardConsoleMenu>();
         _menu.OnPurchase += (vessel, recall) => SendMessage(new ShipyardConsolePurchaseMessage(vessel, recall));
+        _menu.OnRecall += (vessel, slot) => SendMessage(new ShipyardConsolePurchaseMessage(vessel, true, slot));
         _menu.OnSell += (vessel, slot, price) => SendMessage(new ShipyardConsoleSellMessage(vessel, slot, price));
         _menu.OnRepair += (vessel, slot, cost) => SendMessage(new ShipyardConsoleRepairMessage(vessel, slot, cost));
         _menu.OnUpgrade += (vessel, slot, kind, tier, cost) =>

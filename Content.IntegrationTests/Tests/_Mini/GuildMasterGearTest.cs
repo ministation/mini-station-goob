@@ -14,6 +14,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Destructible.Thresholds.Triggers;
 using Content.Shared.Mindshield.Components;
 using Content.Shared.Preferences;
+using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Tag;
@@ -30,7 +31,7 @@ namespace Content.IntegrationTests.Tests._Mini;
 public sealed class GuildMasterGearTest
 {
     [Test]
-    public async Task GuildMasterKitFitsEveryBagChoice()
+    public async Task GuildMasterKitFitsCentcommBackpack()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -41,19 +42,27 @@ public sealed class GuildMasterGearTest
             var protoMan = server.ProtoMan;
             var storage = server.System<SharedStorageSystem>();
             var gear = protoMan.Index<StartingGearPrototype>("AdventurerGuildMasterGear");
+            Assert.That(gear.Equipment.TryGetValue("back", out var backpack), Is.True,
+                "Guild master gear must equip a backpack directly");
+            Assert.That(backpack.Id, Is.EqualTo("ClothingBackpackCentcomm"),
+                "Guild master must always wear the Centcomm backpack");
+
+            var loadout = protoMan.Index<RoleLoadoutPrototype>("JobAdventurerGuildMaster");
+            Assert.That(loadout.Groups.ConvertAll(group => group.Id), Does.Not.Contain("CommonBackpack"),
+                "Guild master loadout must not allow swapping the Centcomm backpack");
+
             Assert.That(gear.Storage.TryGetValue("back", out var items), Is.True, "Guild master gear must fill the backpack");
             Assert.That(items, Is.Not.Empty);
+            Assert.That(items!.ConvertAll(item => item.Id), Does.Not.Contain("ClothingMaskGas"),
+                "Guild master must not spawn with a gas mask in the backpack");
 
             var failures = new List<string>();
-            foreach (var bagId in new[] { "ClothingBackpack", "ClothingBackpackSatchel", "ClothingBackpackDuffel", "ClothingBackpackMessenger" })
+            var bag = entMan.SpawnEntity(backpack, map.GridCoords);
+            foreach (var item in items!)
             {
-                var bag = entMan.SpawnEntity(bagId, map.GridCoords);
-                foreach (var item in items!)
-                {
-                    var spawned = entMan.SpawnEntity(item, map.GridCoords);
-                    if (!storage.Insert(bag, spawned, out _, out var reason, playSound: false))
-                        failures.Add($"{bagId} cannot fit {item}: {reason}");
-                }
+                var spawned = entMan.SpawnEntity(item, map.GridCoords);
+                if (!storage.Insert(bag, spawned, out _, out var reason, playSound: false))
+                    failures.Add($"{backpack} cannot fit {item}: {reason}");
             }
 
             Assert.That(failures, Is.Empty, string.Join("; ", failures));

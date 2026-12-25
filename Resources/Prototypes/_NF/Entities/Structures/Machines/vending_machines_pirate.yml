@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: VendingMachine
+  id: VendingMachineYarrrDrobe
+  name: YarrrDrobe
+  description: A vending machine for skallywags and booty lovers!
+  components:
+  - type: VendingMachine
+    pack: YarrrDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+  - type: DatasetVocalizer
+    dataset: YarrrDrobeAds
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Machines/VendingMachines/yarrrdrobe.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+
+- type: localizedDataset
+  id: YarrrDrobeAds
+  values:
+    prefix: advertisement-yarrrdrobe-
+    count: 5
+
+- type: vendingMachineInventory
+  id: YarrrDrobeInventory
+  startingInventory:
+    ClothingOuterEVASuitPirate: 4
+    ClothingShoesBootsMagPirate: 4
+    JetpackPirateFilled: 4
+    ClothingNeckCloakPirateCap: 4
+    ClothingHeadHatPirate: 4
+    ClothingHeadHatPirateTricord: 4
+    ClothingUniformJumpsuitPirate: 4
+    ClothingOuterCoatPirate: 4
+    PirateHandyFlag: 4
+  contrabandInventory:
+    ClothingOuterCoatGentle: 1

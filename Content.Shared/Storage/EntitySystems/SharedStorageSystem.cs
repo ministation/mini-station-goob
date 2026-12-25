@@ -20,6 +20,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Lock;
 using Content.Shared.Materials;
+using Content.Shared.Mind.Components;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Storage.Components;
@@ -32,9 +33,11 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
+using Robust.Shared.EntitySerialization;
 using Robust.Shared.GameStates;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -100,6 +103,7 @@ public abstract class SharedStorageSystem : EntitySystem
 
     private readonly List<EntityUid> _entList = new();
     private readonly HashSet<EntityUid> _entSet = new();
+    private readonly List<(EntityUid Storage, EntityUid Item, ItemStorageLocation Location)> _prunedStoredItems = new();
 
     private readonly List<ItemSizePrototype> _sortedSizes = new();
     private FrozenDictionary<string, ItemSizePrototype> _nextSmallest = FrozenDictionary<string, ItemSizePrototype>.Empty;
@@ -158,6 +162,9 @@ public abstract class SharedStorageSystem : EntitySystem
 
         SubscribeLocalEvent<MetaDataComponent, StackCountChangedEvent>(OnStackCountChanged);
 
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
+        SubscribeLocalEvent<AfterSerializationEvent>(OnAfterSerialization);
+
         SubscribeAllEvent<OpenNestedStorageEvent>(OnStorageNested);
         SubscribeAllEvent<StorageTransferItemEvent>(OnStorageTransfer);
         SubscribeAllEvent<StorageInteractWithItemEvent>(OnInteractWithItem);
@@ -175,6 +182,13 @@ public abstract class SharedStorageSystem : EntitySystem
         Subs.CVar(_cfg, CCVars.NestedStorage, OnNestedStorageCvar, true);
 
         UpdatePrototypeCache();
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        // AfterSerializationEvent is not raised when serialization throws, so restore on the next tick as a safety net.
+        RestorePrunedStoredItems();
     }
 
     private void OnItemSizeChanged(ref ItemSizeChangedEvent ev)
@@ -897,6 +911,92 @@ public abstract class SharedStorageSystem : EntitySystem
         UpdateAppearance((entity, entity.Comp, null));
         UpdateUI((entity, entity.Comp));
     }
+
+    // A saved container can hold items the save skips (save:false mobs, crew-excluded mind items). Their keys would
+    // serialize as "invalid" and duplicate keys crash the whole grid save. Drop them only for the save, then restore.
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        RestorePrunedStoredItems();
+        var excludeCrew = ev.Category == FileCategory.Grid;
+
+        var query = EntityQueryEnumerator<StorageComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var storage, out _))
+        {
+            if (storage.StoredItems.Count == 0 || !IsSaved(uid, ev.Entities, excludeCrew))
+                continue;
+
+            List<EntityUid>? toRemove = null;
+            foreach (var item in storage.StoredItems.Keys)
+            {
+                if (!IsSaved(item, ev.Entities, excludeCrew))
+                    (toRemove ??= new()).Add(item);
+            }
+
+            if (toRemove == null)
+                continue;
+
+            foreach (var item in toRemove)
+            {
+                if (storage.StoredItems.Remove(item, out var location))
+                    _prunedStoredItems.Add((uid, item, location));
+            }
+        }
+    }
+
+    private void OnAfterSerialization(AfterSerializationEvent ev)
+    {
+        RestorePrunedStoredItems();
+    }
+
+    private void RestorePrunedStoredItems()
+    {
+        if (_prunedStoredItems.Count == 0)
+            return;
+
+        foreach (var (storageUid, itemUid, location) in _prunedStoredItems)
+        {
+            if (!TryComp(storageUid, out StorageComponent? storage) ||
+                TerminatingOrDeleted(itemUid) ||
+                storage.StoredItems.ContainsKey(itemUid) ||
+                storage.Container == null ||
+                !storage.Container.Contains(itemUid))
+                continue;
+
+            storage.StoredItems[itemUid] = location;
+        }
+        _prunedStoredItems.Clear();
+    }
+
+    /// <summary>
+    /// Whether the entity will be written by the current save: it is savable and is one of the save
+    /// roots or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots, bool excludeCrew)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false ||
+                excludeCrew && IsCrew(uid))
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
+    }
+
+    // Mirrors ShipyardSystem.ExcludeCrew: crew and everything they carry are skipped by ship saves.
+    private bool IsCrew(EntityUid uid) =>
+        HasComp<ActorComponent>(uid) ||
+        TryComp<MindContainerComponent>(uid, out var mind) && (mind.HasMind || mind.LastMindStored != null);
 
     private void OnInsertAttempt(EntityUid uid, StorageComponent component, ContainerIsInsertingAttemptEvent args)
     {

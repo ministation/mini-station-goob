@@ -13,9 +13,15 @@ public sealed class ShipyardConsolePurchaseMessage : BoundUserInterfaceMessage
 
     public readonly bool Recall;
 
-    public ShipyardConsolePurchaseMessage(ProtoId<VesselPrototype> vessel, bool recall = false)
+    /// <summary>
+    ///     Owned hangar slot for recall/return actions, or -1 to pick the first suitable slot.
+    /// </summary>
+    public readonly int Slot;
+
+    public ShipyardConsolePurchaseMessage(ProtoId<VesselPrototype> vessel, bool recall = false, int slot = -1)
     {
         Vessel = vessel;
         Recall = recall;
+        Slot = slot;
     }
 }

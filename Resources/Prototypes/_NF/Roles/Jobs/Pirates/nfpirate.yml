@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: job
+  id: NFPirate
+  name: job-name-nf-pirate
+  description: job-description-nf-pirate
+  playTimeTracker: JobPirate
+  startingGear: NFPirateGear
+  icon: JobIconNFPirate
+  supervisors: job-supervisors-nf-pirate
+  weight: 20
+  displayWeight: 20
+  setPreference: true
+  whitelisted: false
+  canBeAntag: true
+  access:
+  - Pirate
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: AutoPirate
+
+- type: startingGear
+  id: NFPirateGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitPirate
+    shoes: ClothingShoesBootsLaceup
+    ears: ClothingHeadsetAltFreelancer
+    back: ClothingBackpackSatchelLeather
+    id: NFPiratePDA
+    belt: ClothingBeltUtility
+    pocket1: BasePirateUplinkPirateCrew
+  storage:
+    back:
+    - AppraisalTool

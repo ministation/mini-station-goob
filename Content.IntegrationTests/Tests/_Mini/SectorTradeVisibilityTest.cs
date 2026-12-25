@@ -170,6 +170,13 @@ public sealed class SectorTradeVisibilityTest
                 "A foreign trade post must not become a marker within ShuttleDetectionRange");
         });
 
+        // The pooled pair keeps system state while the dummy ticker is on, so clear the layout flag for the next test.
+        await server.WaitPost(() =>
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(SectorExpeditionSystem).GetField("_layoutApplied", flags)!.SetValue(sector, false);
+        });
+
         await pair.CleanReturnAsync();
     }
 }

@@ -106,6 +106,12 @@
   icon: _Goobstation/Structures/Machines/Icons/Computers/solar.png # Goobstation
   result: RadarConsoleCircuitboard
 
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseSupplyComputerRecipeCategory ]
+  id: AdvancedRadarConsoleCircuitboard
+  icon: _Goobstation/Structures/Machines/Icons/Computers/solar.png # Goobstation
+  result: AdvancedRadarConsoleCircuitboard
+
 # Civilian
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseGeneralComputerRecipeCategory ]

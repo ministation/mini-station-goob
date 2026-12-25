@@ -1,0 +1,425 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Shared props and items used by the Pirate Cove outpost map.
+
+- type: entity
+  name: ashtray
+  id: NFAshtray
+  parent: BaseStorageItem
+  components:
+  - type: Sprite
+    scale: 0.5, 0.5
+    sprite: _NF/Objects/Misc/ashtray.rsi
+    layers:
+    - state: icon-0
+      map: ["enum.StorageFillLayers.Fill"]
+  - type: Storage
+    maxItemSize: Tiny
+    grid:
+    - 0,0,3,3
+    quickInsert: true
+    areaInsert: true
+    whitelist:
+      tags:
+      - Cigar
+      - Cigarette
+      - Ash
+      - Burnt
+  - type: Appearance
+  - type: StorageFillVisualizer
+    maxFillLevels: 4
+    fillBaseName: icon
+  - type: Dumpable
+  - type: Item
+    size: Small
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: StaticPrice
+    price: 10
+
+- type: entity
+  parent: BoxDonkSoftBox
+  id: NFBoxDonkSoftBox
+  suffix: Frontier
+
+- type: entity
+  name: pill canister
+  parent: PillCanister
+  id: NFPillCanisterMannitol
+  suffix: Mannitol 10u, 10, Clarpy
+  description: Take two pills daily.
+  components:
+  - type: Label
+    currentLabel: medicine-label-mannitol-clarpy
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: NFPillMannitol
+        amount: 10
+
+- type: entity
+  name: pill
+  suffix: Mannitol 10u
+  parent: Pill
+  id: NFPillMannitol
+  components:
+  - type: Pill
+    pillType: 13
+  - type: Sprite
+    state: pill14
+  - type: Label
+    currentLabel: mannitol 10u
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Mannitol
+          Quantity: 10
+
+- type: entity
+  name: clurger
+  parent: FoodBurgerBase
+  id: FoodBurgerClurger
+  description: The Mail Carrier's favorite!
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - validhunting
+  - type: Sprite
+    scale: 0.8, 0.8
+    sprite: _NF/Objects/Consumable/Food/burger.rsi
+    state: clurger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 25
+        reagents:
+        - ReagentId: Bicaridine
+          Quantity: 7
+        - ReagentId: Vitamin
+          Quantity: 12
+  - type: Tag
+    tags:
+    - Meat
+
+# Frontier's BB gun and BB box are mapped here on top of Mini Station's existing toy gun prototypes.
+- type: entity
+  parent: WeaponRifleFoam
+  id: WeaponRifleBB
+  name: BB gun
+  description: The classic Red Ryder BB gun. Don't shoot your eye out.
+  suffix: Frontier
+
+- type: entity
+  parent: BoxDonkSoftBox
+  id: BoxCartridgeBB
+  name: box of BBs
+  suffix: Frontier
+
+- type: entity
+  id: PaperWrittenPirateScribbles
+  name: missing soda
+  suffix: MappedPaper
+  parent: Paper
+  components:
+  - type: Paper
+    content: book-text-pirate-scribbles
+
+- type: entity
+  parent: FaxMachineBase
+  id: FaxMachineNFCove
+  suffix: POI, Cove
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: FaxMachine
+    name: "Pirate's Cove"
+
+- type: entity
+  parent: ComputerIFF
+  id: ComputerIFFPOI
+  name: IFF computer
+  suffix: POI
+  description: Allows you to control the IFF and stealth characteristics of this station.
+  components:
+  - type: IFFConsole
+    allowedFlags:
+    - Hide
+
+- type: entity
+  parent: [ BaseStructureComputerTabletop, ComputerIFFPOI ]
+  id: ComputerTabletopIFFPOI
+  suffix: POI, Tabletop
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers:
+    - map: ["computerLayerBody"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: computer_tabletop
+    - map: ["computerLayerKeyboard"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: generic_keyboard_tabletop
+    - map: ["computerLayerScreen"]
+      sprite: Structures/Shuttles/iff.rsi
+      state: helm
+    - map: ["computerLayerKeys"]
+      sprite: Structures/Machines/computers.rsi
+      state: generic_keys
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      sprite: Structures/Machines/computers.rsi
+      state: generic_panel_open
+
+- type: entity
+  parent: MobCat
+  id: MobCatClarpy
+  name: Clarpy
+  description: First cat to gain a bounty.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _NF/Mobs/Pets/cat.rsi
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: piratecat
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: piratecat
+      Critical:
+        Base: piratecat_dead
+      Dead:
+        Base: piratecat_dead
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobCatClarpy
+  name: Clarpy Spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: ai
+  - type: ConditionalSpawner
+    prototypes:
+    - MobCatClarpy
+
+- type: entity
+  parent: TelecomServer
+  id: TelecomServerFilledFreelance
+  suffix: Freelance
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyFreelance
+
+- type: entity
+  parent: TableWood
+  id: TableWoodReinforced
+  name: reinforced wood table
+  description: A classic wooden table. Extra robust.
+
+- type: entity
+  parent: [ WallWood, WallDiagonalBase ]
+  id: WallWoodDiagonal
+  name: wood wall
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _NF/Structures/Walls/wood_diagonal.rsi
+    state: state0
+  - type: IconSmooth
+    mode: Diagonal
+    key: woods
+    base: state
+  - type: Icon
+    sprite: _NF/Structures/Walls/wood_diagonal.rsi
+    state: state0
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PolygonShape
+            vertices:
+            - "-0.5,-0.5"
+            - "0.5,0.5"
+            - "0.5,-0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: StorageTank
+  id: WoodenKeg
+  abstract: true
+  name: wooden keg
+  description: A musty old wooden keg, with a tap attached to the front.
+  components:
+  - type: Transform
+    noRot: false
+  - type: Sprite
+    sprite: _DV/Objects/Storage/keg.rsi
+    layers:
+    - state: base
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 1000
+  - type: ExaminableSolution
+    solution: tank
+  - type: Edible
+    edible: Drink
+    solution: tank
+    destroyOnEmpty: false
+    utensil: Spoon
+  - type: StaticPrice
+    price: 50
+
+- type: entity
+  parent: WoodenKeg
+  id: WoodenKegWine
+  name: wine keg
+  description: A musty old wooden keg, with a tap attached to the front. Smells like wine.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 1000
+        reagents:
+        - ReagentId: Wine
+          Quantity: 1000
+
+- type: entity
+  parent: WoodenKeg
+  id: WoodenKegBeer
+  name: beer keg
+  description: A musty old wooden keg, with a tap attached to the front. Smells like beer.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 1000
+        reagents:
+        - ReagentId: Beer
+          Quantity: 1000
+
+- type: entity
+  parent: WoodenKeg
+  id: WoodenKegRootBeer
+  name: root beer keg
+  description: A musty old wooden keg, with a tap attached to the front. Smells like root beer.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 1000
+        reagents:
+        - ReagentId: RootBeer
+          Quantity: 1000
+
+- type: entity
+  parent: BaseItem
+  id: DrinkKegWood
+  name: wood cask
+  description: I don't have a drinking problem, the cask solved it.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Consumable/Drinks/keg_wood.rsi
+    scale: 0.8, 0.8
+    layers:
+    - state: icon
+    - state: stopper
+  - type: Item
+    size: Large
+    shape:
+    - 0,0,2,2
+  - type: Clothing
+    sprite: _NF/Objects/Consumable/Drinks/keg_wood.rsi
+    quickEquip: false
+    slots:
+    - Back
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+  - type: Edible
+    edible: Drink
+    solution: drink
+    destroyOnEmpty: false
+  - type: DrawableSolution
+    solution: drink
+  - type: RefillableSolution
+    solution: drink
+  - type: DrainableSolution
+    solution: drink
+  - type: Spillable
+    solution: drink
+  - type: StaticPrice
+    price: 30
+
+# Mini Station has material sheets instead of Frontier's fuel-grade rods.
+- type: entity
+  parent: SheetPlasma
+  id: FuelPlasma
+  name: fuel-grade plasma
+  description: A rod made of desaturated plasma, suitable for fuel.
+
+- type: entity
+  parent: SheetUranium
+  id: FuelUranium
+  name: fuel-grade uranium
+  description: A rod made of semi-processed uranium, suitable for fuel.
+
+- type: entity
+  parent: MaterialBananium
+  id: FuelBananium
+  name: fuel-grade bananium
+  description: A rod made from pressed bananium peels, suitable for fuel.
+
+- type: entity
+  parent: [ ReagentPacketBase, ItemHeftyBase ]
+  id: ReagentContainerSalt
+  name: salt container
+  description: A big container of salt. Good for cooking!
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Consumable/Food/ingredients.rsi
+    state: salt-big
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 50
+        reagents:
+        - ReagentId: TableSalt
+          Quantity: 50
+  - type: Edible
+    edible: Food
+    solution: food
+    destroyOnEmpty: false
+    utensil: None
+
+- type: entity
+  parent: [ ReagentPacketBase, ItemHeftyBase ]
+  id: ReagentContainerPepper
+  name: pepper container
+  description: A big container of pepper. Good for cooking!
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Consumable/Food/ingredients.rsi
+    state: pepper-big
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 50
+        reagents:
+        - ReagentId: Blackpepper
+          Quantity: 50

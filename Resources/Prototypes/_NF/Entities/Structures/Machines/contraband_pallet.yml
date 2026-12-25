@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  id: ContrabandPallet
+  name: contraband exchange pallet
+  description: Designates valid items to exchange for doubloons.
+  parent: BaseStructure
+  components:
+  - type: InteractionOutline
+  - type: Physics
+    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 15
+        mask:
+          - MachineMask
+  - type: ContrabandPallet
+  - type: StaticPrice
+    price: 100
+  - type: Sprite
+    drawdepth: FloorTiles
+    noRot: true
+    layers:
+    - sprite: _NF/Structures/Machines/contraband_pallet.rsi
+      state: base
+
+# Pirate reskin for flavour.
+- type: entity
+  id: ContrabandPalletPirate
+  name: plunder exchange pallet
+  description: Sells yer ill-gotten goods fer heaps o' doubloons!
+  parent: ContrabandPallet
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Machines/piratebounty_pallet.rsi
+    layers:
+    - state: base
+    - state: unshaded
+      shader: unshaded

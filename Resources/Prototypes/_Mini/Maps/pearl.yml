@@ -69,6 +69,10 @@
             Rancher: [ 2, 2 ]
             AdventurerGuildMaster: [ 1, 1 ]
             CivilianPilot: [ 5, 5 ]
+            # pirates
+            NFPirateCaptain: [ 1, 1 ]
+            NFPirateFirstMate: [ 1, 1 ]
+            NFPirate: [ 3, 3 ]
             Passenger: [ -1, -1 ]
             Reporter: [ 1, 1 ]
             # silicon

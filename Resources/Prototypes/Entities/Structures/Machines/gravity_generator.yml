@@ -8,6 +8,8 @@
   placement:
     mode: AlignTileAny
   components:
+  - type: PirateBountyItem
+    id: GravityGenerator
   - type: StationAiWhitelist
   - type: AmbientSound
     enabled: false

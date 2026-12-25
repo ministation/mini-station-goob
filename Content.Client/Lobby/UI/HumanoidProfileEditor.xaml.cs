@@ -1179,6 +1179,14 @@ namespace Content.Client.Lobby.UI
 
             foreach (var department in departments)
             {
+                var jobs = department.Roles.Select(jobId => _prototypeManager.Index(jobId))
+                    .Where(job => job.SetPreference)
+                    .ToArray();
+
+                // Mini: отделы только с outpost-джобами (SetPreference: false) не показываем в редакторе.
+                if (jobs.Length == 0)
+                    continue;
+
                 if (!_jobCategories.TryGetValue(department.ID, out var category))
                 {
                     category = new DepartmentJobsSection(department, _prototypeManager, GetDepartmentIcon(department));
@@ -1188,10 +1196,6 @@ namespace Content.Client.Lobby.UI
                     if (expandedDepartments.Contains(department.ID))
                         category.BodyVisible = true;
                 }
-
-                var jobs = department.Roles.Select(jobId => _prototypeManager.Index(jobId))
-                    .Where(job => job.SetPreference)
-                    .ToArray();
 
                 Array.Sort(jobs, JobUIComparer.Instance);
 

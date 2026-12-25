@@ -8,6 +8,8 @@
   name: gas canister
   description: A canister that can contain any type of gas. It can be attached to connector ports using a wrench.
   components:
+    - type: PirateBountyItem
+      id: GasCanister
     - type: Animateable
     - type: InteractionOutline
     - type: Transform

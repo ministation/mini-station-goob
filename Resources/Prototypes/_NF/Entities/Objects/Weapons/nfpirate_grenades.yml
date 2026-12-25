@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: [ GrenadeBase, BaseMajorContraband ]
+  id: PirateGrenadeBase
+  abstract: true
+  components:
+  - type: RandomTimerTrigger
+    min: 2
+    max: 8
+  - type: TimerTrigger
+    delay: 5
+    examinable: false
+    initialBeepDelay: 0
+    beepSound: /Audio/Effects/lightburn.ogg
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:TriggerBehavior
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+- type: entity
+  parent: PirateGrenadeBase
+  id: PirateGrenadeRadiation
+  name: green pirate grenade
+  description: A foul-smelling grenade that makes you feel fuzzy.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Weapons/Bombs/pirate_caustic.rsi
+    layers:
+    - state: icon
+      map: ["enum.TriggerVisualLayers.Base"]
+  - type: ExplodeOnTrigger
+    keysIn:
+    - timer
+  - type: Explosive
+    explosionType: Radioactive
+    totalIntensity: 40
+    intensitySlope: 0.7
+    canCreateVacuum: false
+
+- type: entity
+  parent: PirateGrenadeBase
+  id: PirateGrenadeConcussion
+  name: gray pirate grenade
+  description: A solid grenade that feels like a cannonball.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Weapons/Bombs/pirate_explosive.rsi
+    layers:
+    - state: icon
+      map: ["enum.TriggerVisualLayers.Base"]
+  - type: ExplodeOnTrigger
+    keysIn:
+    - timer
+  - type: Explosive
+    explosionType: DemolitionCharge
+    totalIntensity: 50
+    intensitySlope: 5
+    maxIntensity: 6
+    canCreateVacuum: false
+
+- type: entity
+  parent: PirateGrenadeBase
+  id: PirateGrenadeFire
+  name: red pirate grenade
+  description: A grenade that is hot to the touch and prone to catch things on fire.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Weapons/Bombs/pirate_fire.rsi
+    layers:
+    - state: icon
+      map: ["enum.TriggerVisualLayers.Base"]
+  - type: SmokeOnTrigger
+    keysIn:
+    - timer
+    duration: 10
+    spreadAmount: 10
+    smokePrototype: Smoke
+    solution:
+      reagents:
+      - ReagentId: Phlogiston
+        Quantity: 8
+      - ReagentId: Napalm
+        Quantity: 8
+  - type: EmitSoundOnTrigger
+    keysIn:
+    - timer
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+    positional: true
+  - type: DeleteOnTrigger
+    keysIn:
+    - timer

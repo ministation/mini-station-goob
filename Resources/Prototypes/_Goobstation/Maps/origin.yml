@@ -67,6 +67,10 @@
             #civillian
             AdventurerGuildMaster: [ 1, 1 ]
             CivilianPilot: [ 5, 5 ]
+            # pirates
+            NFPirateCaptain: [ 1, 1 ]
+            NFPirateFirstMate: [ 1, 1 ]
+            NFPirate: [ 3, 3 ]
             Passenger: [ -1, -1 ]
             Clown: [ 1, 1 ]
             Mime: [ 1, 1 ]
