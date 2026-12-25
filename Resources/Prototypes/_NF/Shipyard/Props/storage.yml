@@ -61,11 +61,11 @@
     grid:
     - 0,0,2,2
     maxItemSize: Large
-  - type: StorageFill
-    contents:
-    - id: MobParrotNF
   - type: EntityTableContainerFill
-    containers: {}
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: MobParrotNF
   - type: StaticPrice
     price: 1000
 
@@ -105,7 +105,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: StaticPrice
-    price: 50
+    price: 75 # recycling value: 5 Steel = 75 from inherited CrateGenericSteel deconstruction
   - type: Climbable
 
 - type: entity
