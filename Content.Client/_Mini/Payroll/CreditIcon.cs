@@ -43,4 +43,29 @@ public sealed class CreditIcon : TextureRect
         MouseFilter = Control.MouseFilterMode.Pass;
         ToolTip = Loc.GetString("stack-credit");
     }
+
+    /// <summary>
+    /// Builds centered button content with text followed by the credit icon.
+    /// </summary>
+    public static BoxContainer CreateButtonContent(string text)
+    {
+        var content = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            Align = BoxContainer.AlignMode.Center,
+            SeparationOverride = 6,
+            VerticalAlignment = Control.VAlignment.Center,
+        };
+        content.AddChild(new Label
+        {
+            Text = text,
+            VAlign = Label.VAlignMode.Center,
+        });
+        content.AddChild(new CreditIcon(20f)
+        {
+            MouseFilter = Control.MouseFilterMode.Ignore,
+            ToolTip = null,
+        });
+        return content;
+    }
 }
