@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Grid
@@ -826,7 +830,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 0.5,2.5
       parent: 201
-- proto: ClothingNeckCloakQm
+- proto: ClothingNeckScarfStripedBlue
   entities:
   - uid: 259
     components:

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Grid
@@ -1248,7 +1252,7 @@ entities:
     - type: Transform
       pos: -2.5,7.5
       parent: 1
-- proto: BedsheetCaptain
+- proto: BedsheetBlue
   entities:
   - uid: 415
     components:
@@ -4134,7 +4138,7 @@ entities:
     - type: Transform
       pos: -2.5,4.5
       parent: 1
-- proto: LockerCaptainFilled
+- proto: LockerSalvageSpecialistFilled
   entities:
   - uid: 460
     components:
@@ -4211,7 +4215,7 @@ entities:
     - type: Transform
       pos: 2.5,0.5
       parent: 1
-- proto: SecurityTechFab
+- proto: EngineeringTechFab
   entities:
   - uid: 69
     components:
@@ -4272,7 +4276,7 @@ entities:
       parent: 1
     - type: Physics
       bodyType: Static
-- proto: PinpointerUniversal
+- proto: HandheldGPSBasic
   entities:
   - uid: 741
     components:
@@ -4822,7 +4826,7 @@ entities:
     - type: Transform
       pos: -2.4910393,4.846577
       parent: 1
-- proto: SuitStorageSec
+- proto: SuitStorageEVA
   entities:
   - uid: 234
     components:

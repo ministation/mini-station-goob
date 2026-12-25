@@ -8,6 +8,7 @@ using Content.Shared._Mini.TypanWar;
 using Content.Shared._Mono.Radar;
 using Content.Shared.Projectiles;
 using Content.Shared.Shuttles.Components;
+using Robust.Shared.Map.Components;
 
 namespace Content.Server._Mono.Radar;
 
@@ -42,7 +43,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
         RaiseNetworkEvent(giveEv, args.SenderSession);
     }
 
-    private List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)> AssembleBlipsReport(EntityUid uid, TypanWarSide? observerSide, RadarConsoleComponent? component = null)
+    internal List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)> AssembleBlipsReport(EntityUid uid, TypanWarSide? observerSide, RadarConsoleComponent? component = null)
     {
         var blips = new List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)>();
 
@@ -138,6 +139,22 @@ public sealed partial class RadarBlipSystem : EntitySystem
                         blips.Add((null, blipPosition, blip.Scale, blip.RadarColor, blip.Shape));
                     }
                 }
+            }
+
+            // Deflector fields are physical shields, visible to every radar on the map.
+            var deflectorQuery = EntityQueryEnumerator<SectorDeflectorComponent, MapGridComponent, TransformComponent>();
+            while (deflectorQuery.MoveNext(out var shieldUid, out var shield, out _, out var shieldXform))
+            {
+                if (!shield.Powered || shield.Radius <= 0f || shieldXform.MapID != radarMapId)
+                    continue;
+
+                var shieldCenter = Vector2.Transform(shield.Center, _xform.GetWorldMatrix(shieldXform));
+                var distance = (shieldCenter - radarPosition).Length();
+                if (distance > component.MaxRange + shield.Radius)
+                    continue;
+
+                var color = SectorDeflectorHitEvent.GetShieldColor(shield.Typan, shield.Outpost);
+                blips.Add((GetNetEntity(shieldUid), shield.Center, shield.Radius, color, RadarBlipShape.Ring));
             }
         }
 

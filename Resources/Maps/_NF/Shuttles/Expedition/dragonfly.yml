@@ -3274,7 +3274,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -2.5,-7.5
       parent: 1
-- proto: DresserCaptainFilled
+- proto: Dresser
   entities:
   - uid: 341
     components:
@@ -4990,7 +4990,7 @@ entities:
     - type: Transform
       pos: 6.5,3.5
       parent: 1
-- proto: GunSafeShuttleCaptain
+- proto: GunSafe
   entities:
   - uid: 224
     components:
@@ -5048,7 +5048,7 @@ entities:
     - type: Transform
       pos: 7.270961,8.03704
       parent: 1
-- proto: LockerCaptainFilled
+- proto: LockerSalvageSpecialistFilled
   entities:
   - uid: 322
     components:
@@ -5141,7 +5141,7 @@ entities:
     - type: Transform
       pos: -9.5,-11.5
       parent: 1
-- proto: SecurityTechFab
+- proto: EngineeringTechFab
   entities:
   - uid: 113
     components:
@@ -5190,7 +5190,7 @@ entities:
     - type: Transform
       pos: 1.5,-5.5
       parent: 1
-- proto: PinpointerUniversal
+- proto: HandheldGPSBasic
   entities:
   - uid: 349
     components:
@@ -6372,14 +6372,14 @@ entities:
     - type: Transform
       pos: 10.5,-5.5
       parent: 1
-- proto: SuitStorageCaptainMining
+- proto: SuitStorageSalv
   entities:
   - uid: 321
     components:
     - type: Transform
       pos: -6.5,8.5
       parent: 1
-- proto: SuitStorageSec
+- proto: SuitStorageEVA
   entities:
   - uid: 160
     components:
