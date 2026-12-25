@@ -7292,6 +7292,31 @@ entities:
     - type: Transform
       pos: -4.692121,-3.432726
       parent: 1
+  - uid: 1284
+    components:
+    - type: Transform
+      pos: -4.192121,-3.276476
+      parent: 1
+  - uid: 1285
+    components:
+    - type: Transform
+      pos: -4.692121,-3.276476
+      parent: 1
+  - uid: 1404
+    components:
+    - type: Transform
+      pos: -4.694169,-3.6745572
+      parent: 1
+  - uid: 1405
+    components:
+    - type: Transform
+      pos: -4.194169,-3.6745572
+      parent: 1
+  - uid: 1406
+    components:
+    - type: Transform
+      pos: 3.3120968,-3.7119873
+      parent: 1
 - proto: SpaceCash5000
   entities:
   - uid: 1246
