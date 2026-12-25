@@ -33,6 +33,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -108,6 +109,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         SubscribeAllEvent<RequestStopShootEvent>(OnStopShootRequest);
         SubscribeLocalEvent<GunComponent, MeleeHitEvent>(OnGunMelee);
         SubscribeLocalEvent<EntityTerminatingEvent>(OnTargetTerminating); // Goob - clear projectile targets that are being deleted
+        SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization); // Goob - don't serialize a target the save skips
 
         // Ammo providers
         InitializeBallistic();
@@ -796,6 +798,49 @@ public abstract partial class SharedGunSystem : EntitySystem
             gun.Projectile = null;
             Dirty(uid, gun);
         }
+    }
+
+    // Goob - don't serialize a target that the save skips (non-savable or outside the saved tree),
+    // otherwise entity_serializer writes "invalid" and entity_deserializer logs
+    // "Encountered invalid EntityUid reference".
+    private void OnBeforeSerialization(BeforeSerializationEvent ev)
+    {
+        var query = EntityQueryEnumerator<TargetedProjectileComponent>();
+        while (query.MoveNext(out var uid, out var targeted))
+        {
+            if (targeted.Target is not { } target ||
+                !IsSaved(uid, ev.Entities) ||
+                IsSaved(target, ev.Entities))
+                continue;
+
+            targeted.Target = null;
+            Dirty(uid, targeted);
+        }
+    }
+
+    /// <summary>
+    /// Whether the entity is part of the current save: it is savable and is one of the save roots
+    /// or one of their transform children.
+    /// </summary>
+    private bool IsSaved(EntityUid uid, HashSet<EntityUid> roots)
+    {
+        while (uid.IsValid())
+        {
+            if (!TryComp(uid, out MetaDataComponent? meta) ||
+                meta.EntityLifeStage >= EntityLifeStage.Terminating ||
+                meta.EntityPrototype?.MapSavable == false)
+                return false;
+
+            if (roots.Contains(uid))
+                return true;
+
+            if (!TryComp(uid, out TransformComponent? xform))
+                return false;
+
+            uid = xform.ParentUid;
+        }
+
+        return false;
     }
 
      // Goobstation
