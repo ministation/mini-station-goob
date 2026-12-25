@@ -87,6 +87,7 @@ public sealed partial class SalvageSystem
             foreach (var otherGrid in otherGrids)
             {
                 if (ourGrid == otherGrid.Owner ||
+                    _station.GetOwningStation(otherGrid.Owner) == station || // launching from the station's own dock
                     !bodyQuery.TryGetComponent(otherGrid.Owner, out var body) ||
                     body.Mass < ShuttleFTLMassThreshold && body.BodyType == BodyType.Dynamic)
                 {

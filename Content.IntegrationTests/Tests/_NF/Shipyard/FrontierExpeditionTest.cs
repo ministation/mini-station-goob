@@ -5,6 +5,7 @@ using System.Numerics;
 using Content.Server.GameTicking;
 using Content.Server.Salvage.Expeditions;
 using Content.Server.Station.Systems;
+using Content.Server._NF.Shipyard.Systems;
 using Content.Server._NF.Salvage.Expeditions;
 using Content.Server._NF.Salvage.Expeditions.Structure;
 using Content.Shared.GameTicking;
@@ -12,6 +13,8 @@ using Content.Shared.Salvage;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._NF.Shipyard.Events;
 using Content.Shared._Lavaland.Shuttles.Components;
 using Content.Shared._NF.CCVar;
 using Content.Shared._NF.Shuttles;
@@ -107,6 +110,72 @@ public sealed class FrontierExpeditionTest
             Assert.That(data.Cooldown, Is.True);
             em.EventBus.RaiseLocalEvent(console, new ClaimSalvageMessage { Index = data.Missions.Keys.First() });
             Assert.That(data.Claimed, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task PurchasedShuttleAtLodgeCanLaunchExpedition()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+            DummyTicker = false,
+        });
+        var server = pair.Server;
+        var ticker = server.System<GameTicker>();
+        var em = server.ResolveDependency<IEntityManager>();
+        await server.WaitPost(() => server.CfgMan.SetCVar(NFCCVars.SalvageExpeditionTravelTime, 1f));
+        await PoolManager.WaitUntil(server, () => ticker.RunLevel == GameRunLevel.InRound);
+        var map = await pair.CreateTestMap();
+        var mapSystem = server.System<SharedMapSystem>();
+        var stations = server.System<StationSystem>();
+        var loader = server.System<MapLoaderSystem>();
+        EntityUid lodge = default;
+        EntityUid shipConsole = default;
+        SalvageExpeditionDataComponent data = default!;
+        await server.WaitAssertion(() =>
+        {
+            var station = em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            em.EnsureComponent<StationDataComponent>(station);
+            data = em.EnsureComponent<SalvageExpeditionDataComponent>(station);
+            stations.AddGridToStation(station, map.Grid.Owner);
+
+            Assert.That(loader.TryLoadGrid(map.MapId, new ResPath("/Maps/_NF/POI/lodge.yml"),
+                out var lodgeGrid, offset: new Vector2(500, 500)), Is.True);
+            lodge = lodgeGrid!.Value.Owner;
+            stations.AddGridToStation(station, lodge);
+
+            var shipyardConsole = em.EntityQuery<ShipyardConsoleComponent>()
+                .First(c => em.GetComponent<TransformComponent>(c.Owner).GridUid == lodge &&
+                            em.GetComponent<MetaDataComponent>(c.Owner).EntityPrototype?.ID == "ComputerTabletopShipyardExpedition")
+                .Owner;
+            var actor = em.SpawnEntity("MobHuman", new EntityCoordinates(lodge, 15.5f, 11.5f));
+            var msg = new ShipyardConsolePurchaseMessage("Charon") { Actor = actor };
+            server.System<ShipyardSystem>().Order(
+                (shipyardConsole, em.GetComponent<ShipyardConsoleComponent>(shipyardConsole)),
+                actor, Guid.NewGuid(), msg, () => true, (_, deliver) => deliver());
+        });
+        await PoolManager.WaitUntil(server, () => mapSystem.GetAllGrids(map.MapId).Count() >= 3, 6000, 10);
+        await server.WaitAssertion(() =>
+        {
+            var ship = mapSystem.GetAllGrids(map.MapId)
+                .Select(g => g.Owner)
+                .Single(g => g != map.Grid.Owner && g != lodge);
+            shipConsole = em.EntityQuery<SalvageExpeditionConsoleComponent>()
+                .Single(c => em.GetComponent<TransformComponent>(c.Owner).GridUid == ship).Owner;
+        });
+        await PoolManager.WaitUntil(server, () => data.Missions.Count > 0, 6000, 10);
+        await server.WaitAssertion(() =>
+        {
+            em.EventBus.RaiseLocalEvent(shipConsole, new ClaimSalvageMessage { Index = data.Missions.Keys.First() });
+            Assert.That(data.Claimed, Is.True,
+                "A shuttle docked at the expedition lodge must be able to launch an expedition");
+        });
+        await PoolManager.WaitUntil(server, () => data.CanFinish || !data.Claimed, 6000, 10);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(data.CanFinish, Is.True, "Docked shuttle must reach the expedition map");
         });
         await pair.CleanReturnAsync();
     }
