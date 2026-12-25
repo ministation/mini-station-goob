@@ -14,6 +14,11 @@ public sealed class SectorDeflectorHitEvent : EntityEventArgs
     public const float BaseFeatherAngle = 0.35f;
     public const float BaseTotalHalfAngle = BaseHalfAngle + BaseFeatherAngle;
 
+    /// <summary>Raw sRGB tint for deflector radar rings, matching SectorDeflectorOverlaySystem's palette.</summary>
+    public static Color GetShieldColor(bool typan, bool outpost) =>
+        typan ? new Color(1f, 0.24f, 0.17f)
+            : outpost ? new Color(0.26f, 1f, 0.56f) : new Color(0.18f, 0.74f, 1f);
+
     public readonly Robust.Shared.Map.MapId Map;
     public readonly Vector2 WorldCenter;
     public readonly float WorldAngle;

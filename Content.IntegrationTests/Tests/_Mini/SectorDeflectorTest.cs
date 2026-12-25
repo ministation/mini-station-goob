@@ -5,8 +5,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.Server._Mono.Radar;
 using Content.Server._Mini.TypanWar;
 using Content.Server.Shuttles.Components;
+using Content.Shared._Mini.TypanWar;
+using Content.Shared._Mono.Radar;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -15,6 +18,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Projectiles;
+using Content.Shared.Shuttles.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -477,6 +481,86 @@ public sealed class SectorDeflectorTest
             var drained = 1_000_000f - shield.Charge;
             Assert.That(drained, Is.GreaterThan(0f), "station shield must still draw power");
             Assert.That(drained, Is.LessThan(50_000f), "station shield must draw much less than the old 50 kW");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RadarShowsActiveDeflectorFields()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var deflector = server.System<SectorDeflectorSystem>();
+        var power = server.System<SectorDeflectorPowerSystem>();
+        var blips = server.System<RadarBlipSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid radar = default;
+        EntityUid smes = default;
+        Vector2 radarPos = default;
+
+        await server.WaitAssertion(() =>
+        {
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            deflector.RefreshBounds(map.Grid, shield);
+            smes = SpawnSmes(pair, map, 1_000_000f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.True);
+
+            radar = entMan.SpawnEntity("ComputerRadar", map.GridCoords);
+            radarPos = xform.GetWorldPosition(radar);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var gridNet = entMan.GetNetEntity(map.Grid);
+            var report = blips.AssembleBlipsReport(radar, null);
+            var rings = report.Where(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet).ToList();
+            Assert.That(rings, Has.Count.EqualTo(1), "active deflector must be reported as one radar ring");
+            var ring = rings[0];
+            Assert.Multiple(() =>
+            {
+                Assert.That(ring.Position, Is.EqualTo(shield.Center));
+                Assert.That(ring.Scale, Is.EqualTo(shield.Radius));
+                Assert.That(ring.Color, Is.EqualTo(SectorDeflectorHitEvent.GetShieldColor(false, false)));
+            });
+
+            shield.Typan = true;
+            var typanRing = blips.AssembleBlipsReport(radar, null)
+                .Single(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet);
+            Assert.That(typanRing.Color, Is.EqualTo(SectorDeflectorHitEvent.GetShieldColor(true, false)));
+            shield.Typan = false;
+        });
+
+        // A ring can reach the radar view even when its center is outside MaxRange.
+        await server.WaitAssertion(() =>
+        {
+            var radarComp = entMan.GetComponent<RadarConsoleComponent>(radar);
+            var gridNet = entMan.GetNetEntity(map.Grid);
+            var center = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
+
+            xform.SetWorldPosition(radar, center + new Vector2(radarComp.MaxRange + shield.Radius - 2f, 0f));
+            var near = blips.AssembleBlipsReport(radar, null);
+            Assert.That(near.Any(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet), Is.True,
+                "ring edge within radar range must still be reported");
+
+            xform.SetWorldPosition(radar, center + new Vector2(radarComp.MaxRange + shield.Radius + 5f, 0f));
+            var far = blips.AssembleBlipsReport(radar, null);
+            Assert.That(far.Any(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet), Is.False,
+                "ring fully outside radar range must be culled");
+        });
+
+        // A powerless deflector disappears from the radar.
+        await server.WaitAssertion(() =>
+        {
+            xform.SetWorldPosition(radar, radarPos);
+            var gridNet = entMan.GetNetEntity(map.Grid);
+            server.System<SharedBatterySystem>().SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), 0f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.False);
+            var report = blips.AssembleBlipsReport(radar, null);
+            Assert.That(report.Any(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet), Is.False,
+                "powerless deflector must not be shown on radar");
         });
         await pair.CleanReturnAsync();
     }

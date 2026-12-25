@@ -616,14 +616,22 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
                 continue;
             }
 
+            // Ring blips store their radius in Scale, so their center can be offscreen while the arc is visible.
+            var isRing = blip.Shape == RadarBlipShape.Ring;
+            var ringRadius = isRing ? blip.Scale * MinimapScale : 0f;
+            var ringReach = new Vector2(ringRadius + 3f);
+            var isVisible = isRing
+                ? new Box2(blipPosInView - ringReach, blipPosInView + ringReach).Intersects(monoViewBounds)
+                : monoViewBounds.Contains(blipPosInView);
+
             // Check if this blip is within view bounds before drawing
-            if (monoViewBounds.Contains(blipPosInView))
+            if (isVisible)
             {
-                if (blip.Shape == RadarBlipShape.Ring)
+                if (isRing)
                 {
                     // For Ring shapes, use the real radius (scaled by MinimapScale) for position
                     // but use a separate drawing method that keeps a constant ring thickness
-                    DrawShieldRing(handle, blipPosInView, blip.Scale * MinimapScale, blip.Color.WithAlpha(0.8f));
+                    DrawShieldRing(handle, blipPosInView, ringRadius, blip.Color.WithAlpha(0.8f));
                 }
                 else
                 {
@@ -844,19 +852,30 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     }
 
     private const int RadarBlipSize = 15;
+    private const int MaxShieldRingSegments = 256;
+    private readonly Vector2[] _shieldRingVertices = new Vector2[2 * (MaxShieldRingSegments + 1)];
 
     /// <summary>
     /// Draws a shield ring with constant thickness regardless of zoom level.
     /// </summary>
     private void DrawShieldRing(DrawingHandleScreen handle, Vector2 position, float radius, Color color)
     {
-        // Draw the shield outline as a ring with constant thickness
-        const float ringThickness = 2.0f; // Fixed thickness in pixels
+        if (radius <= 0f)
+            return;
 
-        // Draw multiple circles with slightly different radii to create a solid ring effect
-        for (float offset = 0; offset <= ringThickness; offset += 0.5f)
+        // The default 64-segment circle looks polygonal on large station shields, so scale the segment count.
+        var thickness = MathF.Max(2f, 2.5f * UIScale);
+        var half = thickness * 0.5f;
+        var segments = Math.Clamp((int) MathF.Ceiling(radius * 0.5f), 48, MaxShieldRingSegments);
+        var count = 0;
+        for (var i = 0; i <= segments; i++)
         {
-            handle.DrawCircle(position, radius + offset, color.WithAlpha(0.5f), false);
+            var angle = i / (float) segments * MathF.Tau;
+            var normal = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            _shieldRingVertices[count++] = position + normal * (radius - half);
+            _shieldRingVertices[count++] = position + normal * (radius + half);
         }
+
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, _shieldRingVertices.AsSpan(0, count), color);
     }
 }

@@ -26,6 +26,13 @@ public sealed partial class RadarBlipsSystem : EntitySystem
     private List<(NetEntity? Grid, Vector2 Start, Vector2 End, float Thickness, Color Color)> _hitscans = new();
     private Vector2 _radarWorldPosition;
 
+    // Ring blips store their radius in Scale, so their edge can be in range while the center is not.
+    private static bool InRenderRange(Vector2 worldPosition, Vector2 radarPosition, float scale, RadarBlipShape shape)
+    {
+        var range = MaxBlipRenderDistance + (shape == RadarBlipShape.Ring ? scale : 0f);
+        return Vector2.DistanceSquared(worldPosition, radarPosition) <= range * range;
+    }
+
     public override void Initialize()
     {
         base.Initialize();
@@ -101,7 +108,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
                 worldPosition = blip.Position;
 
                 // Distance culling for world position blips
-                if (Vector2.DistanceSquared(worldPosition, _radarWorldPosition) > MaxBlipRenderDistance * MaxBlipRenderDistance)
+                if (!InRenderRange(worldPosition, _radarWorldPosition, blip.Scale, blip.Shape))
                     continue;
 
                 result.Add((worldPosition, blip.Scale, blip.Color, blip.Shape));
@@ -120,7 +127,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
                 worldPosition = worldPos + rotatedLocalPos;
 
                 // Distance culling for grid position blips
-                if (Vector2.DistanceSquared(worldPosition, _radarWorldPosition) > MaxBlipRenderDistance * MaxBlipRenderDistance)
+                if (!InRenderRange(worldPosition, _radarWorldPosition, blip.Scale, blip.Shape))
                     continue;
 
                 result.Add((worldPosition, blip.Scale, blip.Color, blip.Shape));
@@ -149,7 +156,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
             // For non-grid blips, do direct distance check
             if (blip.Grid == null)
             {
-                if (Vector2.DistanceSquared(blip.Position, _radarWorldPosition) <= MaxBlipRenderDistance * MaxBlipRenderDistance)
+                if (InRenderRange(blip.Position, _radarWorldPosition, blip.Scale, blip.Shape))
                 {
                     filteredBlips.Add(blip);
                 }
@@ -164,7 +171,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
                 var rotatedLocalPos = gridRot.RotateVec(blip.Position);
                 var worldPosition = worldPos + rotatedLocalPos;
 
-                if (Vector2.DistanceSquared(worldPosition, _radarWorldPosition) <= MaxBlipRenderDistance * MaxBlipRenderDistance)
+                if (InRenderRange(worldPosition, _radarWorldPosition, blip.Scale, blip.Shape))
                 {
                     filteredBlips.Add(blip);
                 }
