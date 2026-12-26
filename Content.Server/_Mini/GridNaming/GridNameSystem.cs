@@ -15,10 +15,22 @@ public sealed class GridNameSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        // Runtime grids created via CreateGridEntity never receive MapInitEvent.
+        SubscribeLocalEvent<MapGridComponent, ComponentStartup>(OnGridStartup);
         SubscribeLocalEvent<MapGridComponent, MapInitEvent>(OnGridMapInit);
     }
 
+    private void OnGridStartup(EntityUid uid, MapGridComponent component, ComponentStartup args)
+    {
+        LocalizeDefaultName(uid);
+    }
+
     private void OnGridMapInit(EntityUid uid, MapGridComponent component, MapInitEvent args)
+    {
+        LocalizeDefaultName(uid);
+    }
+
+    private void LocalizeDefaultName(EntityUid uid)
     {
         if (!string.Equals(MetaData(uid).EntityName, "grid", StringComparison.Ordinal))
             return;
