@@ -15,6 +15,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Projectiles;
@@ -32,6 +33,8 @@ namespace Content.IntegrationTests.Tests._Mini;
 [TestFixture]
 public sealed class SectorDeflectorTest
 {
+    private const string PirateFaction = "NFPirate";
+
     private static EntityUid SpawnSmes(TestPair pair, TestMapData map, float charge)
     {
         var entMan = pair.Server.EntMan;
@@ -496,6 +499,7 @@ public sealed class SectorDeflectorTest
         var power = server.System<SectorDeflectorPowerSystem>();
         var blips = server.System<RadarBlipSystem>();
         var xform = server.System<SharedTransformSystem>();
+        var factions = server.System<NpcFactionSystem>();
         SectorDeflectorComponent shield = default!;
         EntityUid radar = default;
         EntityUid smes = default;
@@ -531,6 +535,35 @@ public sealed class SectorDeflectorTest
                 .Single(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet);
             Assert.That(typanRing.Color, Is.EqualTo(SectorDeflectorHitEvent.GetShieldColor(true, false)));
             shield.Typan = false;
+
+            // Pirate shields are yellow, regardless of the outpost flag.
+            var pirateColor = SectorDeflectorHitEvent.GetShieldColor(false, true, pirate: true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(pirateColor.R, Is.GreaterThan(0.8f), "pirate shield color must be yellow (red channel)");
+                Assert.That(pirateColor.G, Is.GreaterThan(0.6f), "pirate shield color must be yellow (green channel)");
+                Assert.That(pirateColor.B, Is.LessThan(0.4f), "pirate shield color must be yellow (blue channel)");
+                Assert.That(pirateColor, Is.Not.EqualTo(SectorDeflectorHitEvent.GetShieldColor(true, false)),
+                    "pirate shield must not reuse the Typan red");
+                Assert.That(pirateColor, Is.Not.EqualTo(SectorDeflectorHitEvent.GetShieldColor(false, true)),
+                    "pirate shield must not reuse the outpost green");
+                Assert.That(pirateColor, Is.Not.EqualTo(SectorDeflectorHitEvent.GetShieldColor(false, false)),
+                    "pirate shield must not reuse the station blue");
+            });
+
+            shield.Outpost = true;
+            shield.Pirate = true;
+            var pirateMob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            factions.AddFaction(pirateMob, PirateFaction);
+            var pirateRing = blips.AssembleBlipsReport(radar, null, actor: pirateMob)
+                .Single(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet);
+            Assert.That(pirateRing.Color, Is.EqualTo(pirateColor),
+                "pirate deflector must be reported as a yellow radar ring");
+            Assert.That(blips.AssembleBlipsReport(radar, null)
+                .Any(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet), Is.False,
+                "non-pirates must not see the pirate deflector ring");
+            shield.Outpost = false;
+            shield.Pirate = false;
         });
 
         // A ring can reach the radar view even when its center is outside MaxRange.

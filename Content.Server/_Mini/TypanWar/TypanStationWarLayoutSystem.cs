@@ -7,6 +7,7 @@ using Content.Server._TT.StationHandleJob;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Cargo.Components;
 using Content.Server.Shuttles.Systems;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Atmos;
@@ -105,6 +106,7 @@ public sealed class TypanStationWarLayoutSystem : EntitySystem
 
         RepositionTradeGrids(ev.NtStation, ntData, ntGrid.Value, rule.TradePostMaxDistanceTiles);
         RepositionTradeGrids(ev.TypanStation, typanData, typanGrid.Value, rule.TradePostMaxDistanceTiles);
+        RepositionPirateOutpost(ev.NtStation, ntGrid.Value, rule.StationSeparationTiles);
 
         ApplyWarMapEnvironment(ntMap, rule);
 
@@ -118,6 +120,31 @@ public sealed class TypanStationWarLayoutSystem : EntitySystem
     {
         foreach (var grid in stationData.Grids.ToList())
             _dock.UndockDocks(grid);
+    }
+
+    /// <summary>
+    /// Keeps the pirate outpost away from the station and the sector centre, opposite Taipan.
+    /// </summary>
+    private void RepositionPirateOutpost(EntityUid ntStation, EntityUid ntGrid, float separation)
+    {
+        if (!TryComp<MapGridComponent>(ntGrid, out var ntMapGrid) || !TryComp<TransformComponent>(ntGrid, out var ntXform))
+            return;
+
+        var ntCenter = _transform.GetWorldMatrix(ntXform).TransformBox(ntMapGrid.LocalAABB).Center;
+        var target = ntCenter - new Vector2(separation, 0f);
+
+        var pirates = EntityQueryEnumerator<PirateOutpostComponent, MapGridComponent, TransformComponent>();
+        while (pirates.MoveNext(out var grid, out _, out var gridComp, out var gridXform))
+        {
+            if (gridXform.MapID != ntXform.MapID)
+                continue;
+
+            if (TryComp<StationMemberComponent>(grid, out var member) && member.Station != ntStation)
+                continue;
+
+            var center = _transform.GetWorldMatrix(gridXform).TransformBox(gridComp.LocalAABB).Center;
+            _transform.SetWorldPosition(grid, _transform.GetWorldPosition(gridXform) + target - center);
+        }
     }
 
     private void ApplyWarMapEnvironment(MapId mapId, TypanStationWarRuleComponent rule)

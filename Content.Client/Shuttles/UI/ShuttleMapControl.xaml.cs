@@ -39,6 +39,8 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
     public MapId ViewingMap = MapId.Nullspace;
     public TypanWarSide? ObserverSide { get; set; }
     public bool SectorRadarActive { get; set; }
+    public List<SectorZoneCircle> SectorZoneCircles { get; set; } = new();
+    public bool ObserverIsPirate { get; set; }
 
     private EntityUid? _shuttleEntity;
 
@@ -238,6 +240,25 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
         return results;
     }
 
+    private void DrawSectorZoneCircles(DrawingHandleScreen handle, Matrix3x2 matty)
+    {
+        if (!SectorRadarActive || SectorZoneCircles.Count == 0)
+            return;
+
+        foreach (var circle in SectorZoneCircles)
+        {
+            if (circle.Map != ViewingMap)
+                continue;
+
+            var relativePos = Vector2.Transform(circle.Center, matty);
+            var localPos = ScalePosition(relativePos with { Y = -relativePos.Y });
+            DrawDashedCircle(handle, localPos, circle.InnerRadius * MinimapScale,
+                SectorZoneStyles.GetColor(circle.Kind).WithAlpha(0.8f));
+            DrawDashedCircle(handle, localPos, circle.OuterRadius * MinimapScale,
+                SectorZoneStyles.GetColor(SectorZoneKind.Gray).WithAlpha(0.55f));
+        }
+    }
+
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
@@ -312,6 +333,8 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             _viewportExclusions.Add(exclusion);
         }
 
+        DrawSectorZoneCircles(handle, matty);
+
         _verts.Clear();
         _edges.Clear();
         _strings.Clear();
@@ -352,13 +375,17 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             if (SectorRadarActive &&
                 EntManager.TryGetComponent<SectorStationSideComponent>(grid.Owner, out var stationSide))
             {
-                if (stationSide.HideOnRadar &&
-                    (ObserverSide == null || stationSide.Side != ObserverSide.Value))
+                if (stationSide.PirateOnly)
+                {
+                    if (!ObserverIsPirate)
+                        continue;
+                }
+                else if (stationSide.HideOnRadar &&
+                         (ObserverSide == null || stationSide.Side != ObserverSide.Value))
                 {
                     continue;
                 }
-
-                if (!stationSide.HideOnRadar &&
+                else if (!stationSide.HideOnRadar &&
                     _shuttleEntity is { } ownShuttle &&
                     Vector2.Distance(_xformSystem.GetWorldPosition(ownShuttle), _xformSystem.GetWorldPosition(grid.Owner)) > SectorStationSideComponent.ShuttleDetectionRange)
                 {

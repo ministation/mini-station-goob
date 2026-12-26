@@ -62,7 +62,7 @@ public sealed class LocationCaptionSystem : EntitySystem
                 _last[session] = (entity, location, zone);
                 // Zone captions belong to the regular sector round only.
                 if (zone is { } changedZone && _sector.IsSectorActive)
-                    RaiseNetworkEvent(new LocationCaptionEvent(ZoneCaption(changedZone)), session);
+                    RaiseNetworkEvent(ZoneCaption(changedZone), session);
                 continue;
             }
 
@@ -79,7 +79,7 @@ public sealed class LocationCaptionSystem : EntitySystem
 
             // Left a shield in one step, for example by FTL: announce the new zone instead of a location.
             if (zone is { } leftZone && state.Zone != leftZone && _sector.IsSectorActive)
-                RaiseNetworkEvent(new LocationCaptionEvent(ZoneCaption(leftZone)), session);
+                RaiseNetworkEvent(ZoneCaption(leftZone), session);
         }
 
         _stale.Clear();
@@ -93,12 +93,10 @@ public sealed class LocationCaptionSystem : EntitySystem
             _last.Remove(session);
     }
 
-    private string ZoneCaption(SectorZoneKind zone) => zone switch
-    {
-        SectorZoneKind.Green => Loc.GetString("sector-zone-caption-green"),
-        SectorZoneKind.Gray => Loc.GetString("sector-zone-caption-gray"),
-        _ => Loc.GetString("sector-zone-caption-red"),
-    };
+    private LocationCaptionEvent ZoneCaption(SectorZoneKind zone) => new(
+        Loc.GetString(SectorZoneStyles.TitleLoc(zone)),
+        Loc.GetString(SectorZoneStyles.DescriptionLoc(zone)),
+        SectorZoneStyles.GetColor(zone));
 
     /// <summary>
     ///     Finds the station or outpost shield containing the entity. Ship shields are ignored:
@@ -118,6 +116,10 @@ public sealed class LocationCaptionSystem : EntitySystem
         {
             // The caption marks the location boundary even while the shield is unpowered.
             if (shield.ShuttleTier > 0 || shield.Radius <= 0f || gridXform.MapID != xform.MapID)
+                continue;
+
+            // The pirate outpost must not reveal itself to anyone except pirates.
+            if (shield.Pirate && !_sector.IsPirateObserver(entity))
                 continue;
 
             if (shield.Radius >= bestRadius)

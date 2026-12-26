@@ -25,4 +25,10 @@ public sealed partial class SectorStationSideComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool HideOnRadar = true;
+
+    /// <summary>
+    /// Pirate outpost grids are hidden from everyone except pirates, regardless of the side.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool PirateOnly;
 }

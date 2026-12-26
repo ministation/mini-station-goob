@@ -9,6 +9,8 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using System.Numerics;
 using Content.Server.Cargo.Systems;
+using Content.Server._Mini.ShipyardShop;
+using Content.Server._Mini.TypanWar;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
@@ -48,6 +50,7 @@ public sealed class RealShipyardPurchaseTest
         var stationSystem = server.System<StationSystem>();
         var mapSystem = server.System<SharedMapSystem>();
         var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
 
         await server.WaitIdleAsync();
 
@@ -123,13 +126,19 @@ public sealed class RealShipyardPurchaseTest
             var metadata = server.System<MetaDataSystem>();
             var uniqueName = Guid.NewGuid().ToString();
             metadata.SetEntityName(marker, uniqueName);
-            mapSystem.SetTile(ship, entMan.GetComponent<MapGridComponent>(ship), change, new Tile(tileDef.TileId, 1));
+            var originalFlags = mapSystem.GetTileRef(ship, shipGrid, change).Tile.Flags;
+            var modifiedFlags = (byte) (originalFlags == 1 ? 2 : 1);
+            mapSystem.SetTile(ship, entMan.GetComponent<MapGridComponent>(ship), change, new Tile(tileDef.TileId, modifiedFlags));
             var wall = entMan.SpawnEntity("WallShuttle", tileCentre);
             metadata.SetEntityName(wall, uniqueName + "-wall");
-            var blunt = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
+            var blunt = prototypes.Index<DamageTypePrototype>("Blunt");
             server.System<DamageableSystem>().TryChangeDamage(wall, new DamageSpecifier(blunt, 5), true);
-            var damage = entMan.GetComponent<DamageableComponent>(wall).TotalDamage;
-            Assert.That(damage.Float(), Is.Positive);
+            Assert.That(entMan.GetComponent<DamageableComponent>(wall).TotalDamage.Float(), Is.Positive);
+
+            // Improvements survive; items, damage, name and tile edits must be reset to the blueprint.
+            var shieldTier = prototypes.Index<VesselPrototype>(vessel).Category == VesselSize.Large ? 2 : 1;
+            entMan.EnsureComponent<SectorDeflectorComponent>(ship).ShuttleTier = shieldTier;
+            entMan.EnsureComponent<ShipyardDriveComponent>(ship).Tier = 2;
             yard.SaveShips();
             entMan.DeleteEntity(ship);
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
@@ -155,12 +164,17 @@ public sealed class RealShipyardPurchaseTest
                 entMan.GetComponent<TransformComponent>(t.Owner).GridUid == restored), Is.True);
             Assert.That(entMan.EntityQuery<ShuttleConsoleComponent>().Any(t =>
                 entMan.GetComponent<TransformComponent>(t.Owner).GridUid == restored), Is.True);
-            var restoredWall = entMan.EntityQuery<MetaDataComponent>().Single(m => m.EntityName == uniqueName + "-wall");
-            Assert.That(entMan.GetComponent<DamageableComponent>(restoredWall.Owner).TotalDamage, Is.EqualTo(damage));
+            Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName == uniqueName + "-wall"), Is.False,
+                "damaged walls must not survive recall");
             Assert.That(mapSystem.GetTileRef(restored, entMan.GetComponent<MapGridComponent>(restored), change).Tile.Flags,
-                Is.EqualTo(1));
+                Is.EqualTo(originalFlags), "modified tiles must be restored from the blueprint");
             Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName == uniqueName &&
-                entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True);
+                entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.False,
+                "loose items must not survive recall");
+            Assert.That(entMan.GetComponent<SectorDeflectorComponent>(restored).ShuttleTier, Is.EqualTo(shieldTier),
+                "shield upgrades must survive recall");
+            Assert.That(entMan.GetComponent<ShipyardDriveComponent>(restored).Tier, Is.EqualTo(2),
+                "engine upgrades must survive recall");
         });
 
         await server.WaitPost(() =>

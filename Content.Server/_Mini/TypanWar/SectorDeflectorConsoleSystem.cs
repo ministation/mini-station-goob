@@ -53,7 +53,7 @@ public sealed class SectorDeflectorConsoleSystem : EntitySystem
         var lastHitAge = shield.Hits > 0 ? (float) (_timing.CurTime - shield.LastHit).TotalSeconds : -1f;
         var state = new SectorDeflectorConsoleState(
             shield.Powered, shield.Charge, shield.Capacity, shield.SmesCount,
-            shield.Radius, shield.Hits, shield.Typan, lastHitAge, SectorDeflectorPowerSystem.PowerDraw);
+            shield.Radius, shield.Hits, shield.Typan, lastHitAge, SectorDeflectorPowerSystem.PowerDraw, shield.Pirate);
         _ui.SetUiState(uid, SectorDeflectorConsoleUiKey.Key, state);
     }
 }

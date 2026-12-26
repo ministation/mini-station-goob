@@ -21,11 +21,12 @@ public sealed class SectorDeflectorConsoleState : BoundUserInterfaceState
     public readonly float Radius;
     public readonly int Hits;
     public readonly bool Typan;
+    public readonly bool Pirate;
     public readonly float LastHitAge;
     public readonly float PowerDraw;
 
     public SectorDeflectorConsoleState(bool powered, float charge, float capacity, int smesCount,
-        float radius, int hits, bool typan, float lastHitAge, float powerDraw)
+        float radius, int hits, bool typan, float lastHitAge, float powerDraw, bool pirate = false)
     {
         Powered = powered;
         Charge = charge;
@@ -34,6 +35,7 @@ public sealed class SectorDeflectorConsoleState : BoundUserInterfaceState
         Radius = radius;
         Hits = hits;
         Typan = typan;
+        Pirate = pirate;
         LastHitAge = lastHitAge;
         PowerDraw = powerDraw;
     }

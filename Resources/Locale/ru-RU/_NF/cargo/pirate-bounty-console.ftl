@@ -14,7 +14,7 @@ pirate-bounty-console-manifest-reward = Награда: {$reward} DB
 pirate-bounty-console-description-label = [color=gray]{$description}[/color]
 pirate-bounty-console-id-label = {$id}
 
-pirate-bounty-console-flavor-left = Иди и грабь, пират! Долой NT!
+pirate-bounty-console-flavor-left = Иди и грабь, пират! Долой НТ!
 pirate-bounty-console-flavor-right = v0.0.1a
 
 pirate-bounty-chest-name = пиратский сундук награды ({$id})

@@ -77,6 +77,17 @@ public sealed class NavInterfaceState
     /// Null outside the regular sector round or on maps without station anchors.
     /// </summary>
     public SectorZoneKind? SectorZone;
+
+    /// <summary>
+    /// Sector mode: dashed zone boundaries visible to this observer.
+    /// </summary>
+    public List<SectorZoneCircle> SectorZoneCircles = new();
+
+    /// <summary>
+    /// Sector mode: whether this observer is a pirate and may see the pirate outpost.
+    /// </summary>
+    public bool ObserverIsPirate;
+
     public NavInterfaceState(
         float maxRange,
         NetCoordinates? coordinates,

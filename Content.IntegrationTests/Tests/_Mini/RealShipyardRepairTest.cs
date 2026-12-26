@@ -37,7 +37,7 @@ namespace Content.IntegrationTests.Tests._Mini;
 public sealed class RealShipyardRepairTest
 {
     [Test]
-    public async Task RepairedSavedShipRecallsFullyRepaired()
+    public async Task CleanSavedShipRecallsWithoutDamage()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -118,19 +118,29 @@ public sealed class RealShipyardRepairTest
             Assert.That(stored, Has.Count.EqualTo(1), "the bought vessel must be stored in the hangar");
             var path = stored[0].Path;
             Assert.That(resources.UserData.TryReadAllText(path, out var beforeRepair), Is.True);
-            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(beforeRepair)), Is.GreaterThan(0), "the saved ship must remember its damage");
-
-            Assert.That(shop.TryRepairStoredShip(path), Is.True);
-            Assert.That(resources.UserData.TryReadAllText(path, out var afterRepair), Is.True);
-            Assert.That(afterRepair, Does.Not.Contain("StoredShipDamageComponent"));
-            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(afterRepair)), Is.Zero);
+            Assert.Multiple(() =>
+            {
+                Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(beforeRepair)), Is.Zero,
+                    "the clean snapshot must not remember damage or missing hull parts");
+                Assert.That(beforeRepair, Does.Not.Contain(uniqueName),
+                    "loose items and added damaged walls must not be stored");
+            });
+            Assert.That(shop.TryRepairStoredShip(path), Is.False,
+                "a clean snapshot has nothing to repair");
 
             Order(vessel, recall: true);
+            Assert.That(mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Count(g => g != home), Is.EqualTo(1),
+                "the clean saved ship must be recallable");
             var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
-            var restoredWall = entMan.EntityQuery<MetaDataComponent>().Single(m => m.EntityName == uniqueName + "-wall");
-            Assert.That(entMan.GetComponent<DamageableComponent>(restoredWall.Owner).TotalDamage.Float(), Is.Zero,
-                "a repaired vessel must be recalled without its saved damage");
-            Assert.That(restored, Is.Not.EqualTo(ship));
+            Assert.Multiple(() =>
+            {
+                Assert.That(restored, Is.Not.EqualTo(ship));
+                Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m =>
+                        m.EntityName.StartsWith(uniqueName, StringComparison.Ordinal)),
+                    Is.False, "items and damaged walls must not be restored");
+                Assert.That(entMan.HasComponent<StoredShipDamageComponent>(restored), Is.False,
+                    "a clean recall must not carry a damage snapshot");
+            });
 
             var directory = new Robust.Shared.Utility.ResPath($"/Shipyard/{buyer:N}");
             if (resources.UserData.Exists(directory))
@@ -176,7 +186,6 @@ public sealed class RealShipyardRepairTest
             const string vessel = "Garden";
             const int price = 38000;
             var yard = server.System<ShipyardSystem>();
-            var shop = server.System<ShipyardShopSystem>();
             var vesselProto = prototypes.Index<VesselPrototype>(vessel);
             var buyer = Guid.NewGuid();
             var credits = 100_000;
@@ -303,7 +312,7 @@ public sealed class RealShipyardRepairTest
                 atmosphere.GetTileMixture(new Entity<TransformComponent?>(apple, null))?.Clear();
             }
 
-            void AssertPartsRestored(EntityUid grid)
+            void AssertPartsRestored(EntityUid grid, bool checkReverseLinks = true)
             {
                 var gridComp = entMan.GetComponent<MapGridComponent>(grid);
                 Assert.That(mapSystem.GetAllTiles(grid, gridComp)
@@ -329,11 +338,23 @@ public sealed class RealShipyardRepairTest
                     "restored air alarm must keep its device list");
                 Assert.That(restoredList!.Devices, Has.Count.EqualTo(airAlarmDeviceCount),
                     "restored air alarm must reference the same number of devices");
-                Assert.That(restoredList.Devices.All(device =>
-                        entMan.GetComponent<TransformComponent>(device).GridUid == grid &&
-                        entMan.TryGetComponent<DeviceNetworkComponent>(device, out var network) &&
-                        network.DeviceLists.Contains(restoredAlarm)), Is.True,
-                    "restored air alarm device list must be wired both ways");
+                if (checkReverseLinks)
+                {
+                    Assert.That(restoredList.Devices.All(device =>
+                            entMan.GetComponent<TransformComponent>(device).GridUid == grid &&
+                            entMan.TryGetComponent<DeviceNetworkComponent>(device, out var network) &&
+                            network.DeviceLists.Contains(restoredAlarm)), Is.True,
+                        "restored air alarm device list must be wired both ways");
+                }
+                else
+                {
+                    // Map-loaded device lists do not rebuild DeviceNetworkComponent.DeviceLists; only the repair path
+                    // adds those reverse links explicitly.
+                    Assert.That(restoredList.Devices.All(device =>
+                            entMan.GetComponent<TransformComponent>(device).GridUid == grid &&
+                            entMan.HasComponent<DeviceNetworkComponent>(device)), Is.True,
+                        "restored air alarm devices must live on the ship grid");
+                }
 
                 var restoredPipe = FindOnGrid(grid, pipeProto, pipePosition);
                 Assert.That(restoredPipe, Is.Not.EqualTo(EntityUid.Invalid), "destroyed pipe must be restored");
@@ -376,63 +397,44 @@ public sealed class RealShipyardRepairTest
             var storedCash = entMan.SpawnEntity("SpaceCash", floorCoords);
             metadata.SetEntityName(storedCash, storedCashName);
 
+            // Saving a messy live ship must store the clean blueprint without items, trash, damage or the custom name.
             yard.SaveShips();
             var path = new Robust.Shared.Utility.ResPath($"/Shipyard/{buyer:N}/{vessel}.yml");
             Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
-            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(saved)), Is.GreaterThan(0),
-                "missing hull parts must count towards the stored repair cost");
             Assert.Multiple(() =>
             {
+                Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(saved)), Is.Zero,
+                    "the clean snapshot must not store damage or missing hull parts");
+                Assert.That(saved, Does.Not.Contain("StoredShipDamage"));
                 Assert.That(saved, Does.Not.Contain("bodyA: invalid"), "docking joints must not keep dangling bodies");
                 Assert.That(saved, Does.Not.Contain("bodyB: invalid"), "docking joints must not keep dangling bodies");
-                Assert.That(saved, Does.Contain(storedTrashName), "the stored snapshot must contain the test trash");
-                Assert.That(saved, Does.Contain(storedPuddleName), "the stored snapshot must contain the test puddle");
+                Assert.That(saved, Does.Not.Contain(storedTrashName), "trash must not be stored in a clean snapshot");
+                Assert.That(saved, Does.Not.Contain(storedPuddleName), "puddles must not be stored in a clean snapshot");
+                Assert.That(saved, Does.Not.Contain(storedCigaretteName), "loose items must not be stored in a clean snapshot");
+                Assert.That(saved, Does.Not.Contain(storedCashName), "loose items must not be stored in a clean snapshot");
+                Assert.That(saved, Does.Not.Contain(shipName), "a custom ship name must not be stored");
             });
 
             entMan.DeleteEntity(ship);
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
 
-            Assert.That(shop.TryRepairStoredShip(path, vesselProto), Is.True,
-                "stored repair must restore destroyed hull parts");
-            Assert.That(resources.UserData.TryReadAllText(path, out var repaired), Is.True);
-            Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(repaired)), Is.Zero);
-            Assert.That(repaired, Does.Not.Contain("StoredShipDamageComponent"));
-            Assert.Multiple(() =>
-            {
-                Assert.That(repaired, Does.Not.Contain(storedTrashName),
-                    "stored repair must remove trash before saving the snapshot");
-                Assert.That(repaired, Does.Not.Contain(storedPuddleName),
-                    "stored repair must remove puddles before saving the snapshot");
-                Assert.That(repaired, Does.Contain(storedCigaretteName),
-                    "stored repair must keep disallowed trash items");
-                Assert.That(repaired, Does.Contain(storedCashName), "stored repair must keep valuables");
-            });
-
             Order(recall: true);
+            Assert.That(mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Count(g => g != home), Is.EqualTo(1),
+                "the clean saved ship must be recallable");
             var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
-            AssertPartsRestored(restored);
+            AssertPartsRestored(restored, checkReverseLinks: false);
             Assert.Multiple(() =>
             {
-                Assert.That(entMan.GetComponent<MetaDataComponent>(restored).EntityName, Is.EqualTo(shipName),
-                    "recall must keep the saved ship name");
-                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == appleName &&
-                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
-                    "stored cargo must survive repair");
-                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == crateName &&
-                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
-                    "stored crate must survive repair");
-                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == gpsName &&
-                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
-                    "a GPS with runtime UI entries must save and survive repair");
-                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == storedCigaretteName &&
-                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
-                    "a stored disallowed trash item must survive repair");
-                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == storedCashName &&
-                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True,
-                    "a stored valuable item must survive repair");
-                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == storedTrashName ||
-                        m.EntityName == storedPuddleName), Is.False,
-                    "stored trash and puddles must not come back after repair");
+                Assert.That(entMan.GetComponent<MetaDataComponent>(restored).EntityName, Is.Not.EqualTo(shipName),
+                    "recall must reset the custom ship name");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m =>
+                        (m.EntityName == appleName || m.EntityName == crateName || m.EntityName == gpsName ||
+                         m.EntityName == storedCigaretteName || m.EntityName == storedCashName) &&
+                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.False,
+                    "loose items and stored cargo must not come back after a clean recall");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m =>
+                        m.EntityName == storedTrashName || m.EntityName == storedPuddleName), Is.False,
+                    "trash and puddles must not come back after a clean recall");
             });
 
             var directory = new Robust.Shared.Utility.ResPath($"/Shipyard/{buyer:N}");

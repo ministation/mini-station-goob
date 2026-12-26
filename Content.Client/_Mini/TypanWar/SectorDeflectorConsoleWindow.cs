@@ -43,7 +43,10 @@ public sealed class SectorDeflectorConsoleWindow : DefaultWindow
 
     public void UpdateState(SectorDeflectorConsoleState state)
     {
-        var side = Loc.GetString(state.Typan ? "sector-deflector-console-side-typan" : "sector-deflector-console-side-nt");
+        var sideKey = state.Pirate ? "sector-deflector-console-side-pirate"
+            : state.Typan ? "sector-deflector-console-side-typan"
+            : "sector-deflector-console-side-nt";
+        var side = Loc.GetString(sideKey);
         _side.Text = Loc.GetString("sector-deflector-console-side", ("side", side));
         _status.Text = Loc.GetString("sector-deflector-console-status",
             ("status", Loc.GetString(state.Powered ? "sector-deflector-console-status-active" : "sector-deflector-console-status-offline")));

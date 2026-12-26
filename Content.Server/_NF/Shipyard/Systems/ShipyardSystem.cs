@@ -283,6 +283,9 @@ public sealed class ShipyardSystem : EntitySystem
     private string LocalizedVesselName(VesselPrototype vessel) =>
         Loc.TryGetString(vessel.Name, out var name) ? name : vessel.Name;
 
+    private bool HasShuttlePath(VesselPrototype vessel) =>
+        !string.IsNullOrEmpty(vessel.ShuttlePath.CanonPath) && _resources.ContentFileExists(vessel.ShuttlePath);
+
     private ISawmill _sawmill = default!;
 
     private MapId? _shipyardMap;
@@ -1012,8 +1015,16 @@ public sealed class ShipyardSystem : EntitySystem
                 var shield = EnsureComp<SectorDeflectorComponent>(ship);
                 shield.ShuttleTier = targetTier;
                 var consoleGrid = Transform(console).GridUid;
-                shield.Typan = vessel.Group == VesselGroup.Syndicate ||
-                    (consoleGrid is { } grid && TryComp<SectorDeflectorComponent>(grid, out var home) && home.Typan);
+                if (consoleGrid is { } grid && TryComp<SectorDeflectorComponent>(grid, out var home))
+                {
+                    shield.Typan = vessel.Group == VesselGroup.Syndicate || home.Typan;
+                    shield.Pirate = vessel.Group == VesselGroup.BlackMarket || home.Pirate;
+                }
+                else
+                {
+                    shield.Typan = vessel.Group == VesselGroup.Syndicate;
+                    shield.Pirate = vessel.Group == VesselGroup.BlackMarket;
+                }
                 return true;
             case ShipyardUpgrade.Engines:
                 var drive = EnsureComp<ShipyardDriveComponent>(ship);
@@ -1637,15 +1648,15 @@ public sealed class ShipyardSystem : EntitySystem
         try
         {
             var offset = new Vector2(SpawnOffsetX + _shuttleIndex, SpawnOffsetY);
-            if (recall)
+            var shuttlePathAvailable = HasShuttlePath(vessel);
+            var cleanSpawn = !recall || shuttlePathAvailable;
+            if (shuttlePathAvailable)
+                _mapLoader.TryLoadGrid(shipyardMap, vessel.ShuttlePath, out grid, offset: offset);
+            else if (recall && _resources.UserData.TryReadAllText(path, out var saved))
             {
-                if (!_resources.UserData.TryReadAllText(path, out var saved))
-                    return false;
                 using var reader = new StringReader(saved);
                 _mapLoader.TryLoadGrid(shipyardMap, reader, path.ToString(), out grid, offset: offset);
             }
-            else if (_resources.ContentFileExists(vessel.ShuttlePath))
-                _mapLoader.TryLoadGrid(shipyardMap, vessel.ShuttlePath, out grid, offset: offset);
 
             if (grid is not { } loaded)
             {
@@ -1654,16 +1665,14 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var ship = loaded.Owner;
-            if (!recall)
-                _metaData.SetEntityName(ship, LocalizedVesselName(vessel));
             _shuttleIndex += loaded.Comp.LocalAABB.Width + SpawnBuffer;
-            if (!recall)
+            if (cleanSpawn)
             {
+                _metaData.SetEntityName(ship, LocalizedVesselName(vessel));
                 EntityManager.AddComponents(ship, vessel.AddComponents);
                 FillAtmosphere(ship);
             }
-
-            if (recall && TryComp<StoredShipDamageComponent>(ship, out var stored))
+            else if (TryComp<StoredShipDamageComponent>(ship, out var stored))
             {
                 foreach (var (target, values) in stored.Damage)
                 {
@@ -1674,13 +1683,35 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var shuttle = EnsureComp<ShuttleComponent>(ship);
+            if (recall && cleanSpawn && ShipyardShopSystem.ReadSnapshot(_resources, path, _sawmill) is { } storedRoot)
+            {
+                var offer = ShipyardShopSystem.Quote(storedRoot, vessel.Category);
+                if (offer.ShieldTier > 0 && offer.ShieldCost == 0)
+                    EnsureComp<SectorDeflectorComponent>(ship).ShuttleTier = offer.ShieldTier;
+                if (offer.EngineTier > 1)
+                {
+                    var storedDrive = EnsureComp<ShipyardDriveComponent>(ship);
+                    storedDrive.Tier = offer.EngineTier;
+                    shuttle.BaseMaxLinearVelocity = storedDrive.Speed;
+                    _thrusters.RefreshEngineTier(ship);
+                }
+            }
+
             if (TryComp<ShipyardDriveComponent>(ship, out var drive))
                 shuttle.BaseMaxLinearVelocity = drive.Speed;
 
             if (TryComp<SectorDeflectorComponent>(ship, out var shield) && shield.ShuttleTier > 0)
             {
-                shield.Typan = vessel.Group == VesselGroup.Syndicate ||
-                    (TryComp<SectorDeflectorComponent>(targetGrid, out var home) && home.Typan);
+                if (TryComp<SectorDeflectorComponent>(targetGrid, out var home))
+                {
+                    shield.Typan = vessel.Group == VesselGroup.Syndicate || home.Typan;
+                    shield.Pirate = vessel.Group == VesselGroup.BlackMarket || home.Pirate;
+                }
+                else
+                {
+                    shield.Typan = vessel.Group == VesselGroup.Syndicate;
+                    shield.Pirate = vessel.Group == VesselGroup.BlackMarket;
+                }
             }
 
             _shuttle.TryFTLDock(ship, shuttle, targetGrid);
@@ -1725,54 +1756,15 @@ public sealed class ShipyardSystem : EntitySystem
                     continue;
                 }
 
-                using var writer = new StringWriter();
-                _saving = ship;
-                _mapLoader.OnIsSerializable += ExcludeCrew;
-                try
+                if (!TryParseFileName(path.Filename, out var vesselId, out _) ||
+                    !_proto.TryIndex<VesselPrototype>(vesselId, out var vessel) ||
+                    !HasShuttlePath(vessel))
                 {
-                    VesselPrototype? vessel = null;
-                    if (TryParseFileName(path.Filename, out var vesselId, out _))
-                        _proto.TryIndex(vesselId, out vessel);
-                    var snapshot = EnsureComp<StoredShipDamageComponent>(ship);
-                    CaptureDamage(ship, snapshot, vessel);
-                    if (!_mapLoader.TrySaveGrid(ship, writer, new SerializationOptions
-                        { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
-                        continue;
-                }
-                finally
-                {
-                    _saving = null;
-                    _mapLoader.OnIsSerializable -= ExcludeCrew;
-                    RemComp<StoredShipDamageComponent>(ship);
+                    _sawmill.Warning($"Cannot store {ship} at {path}: vessel or shuttle path is unavailable");
+                    continue;
                 }
 
-                var temp = new ResPath($"{path}.tmp");
-                _resources.UserData.CreateDir(path.Directory);
-                using (var file = _resources.UserData.OpenWriteText(temp))
-                    file.Write(writer.ToString());
-                // Keep the last complete snapshot until the replacement is ready.
-                var backup = new ResPath($"{path}.bak");
-                var files = _resources.UserData;
-                if (files.Exists(path))
-                {
-                    if (files.Exists(backup))
-                        files.Delete(backup);
-                    files.Rename(path, backup);
-                }
-
-                try
-                {
-                    files.Rename(temp, path);
-                }
-                catch
-                {
-                    if (files.Exists(backup) && !files.Exists(path))
-                        files.Rename(backup, path);
-                    throw;
-                }
-
-                if (files.Exists(backup))
-                    files.Delete(backup);
+                TrySaveCleanSnapshot(path, ship, vessel);
             }
             catch (Exception e)
             {
@@ -1781,19 +1773,82 @@ public sealed class ShipyardSystem : EntitySystem
         }
     }
 
-    private void CaptureDamage(EntityUid parent, StoredShipDamageComponent snapshot, VesselPrototype? vessel)
+    private bool TrySaveCleanSnapshot(ResPath path, EntityUid liveShip, VesselPrototype vessel)
     {
-        // Only entities that will actually be serialized may appear in the snapshot. Mobs and other
-        // save:false prototypes are skipped by the serializer, so their entity references would turn
-        // into duplicate "invalid" keys and abort the whole grid save.
-        ForEachSavedDescendant(parent, child =>
+        _map.CreateMap(out var tempMap);
+        try
         {
-            if (TryComp<DamageableComponent>(child, out var damage) && damage.TotalDamage > 0)
-                snapshot.Damage[child] = new(damage.Damage.DamageDict);
-        });
+            if (!_mapLoader.TryLoadGrid(tempMap, vessel.ShuttlePath, out var loaded) || loaded is not { } loadedGrid)
+            {
+                _sawmill.Warning($"Could not load clean shuttle {vessel.ShuttlePath} to store {path}");
+                return false;
+            }
 
-        var missingParts = vessel == null ? 0 : CountMissingParts(parent, vessel);
-        snapshot.StructuralDamage = missingParts * ShipyardShopSystem.StructuralDamagePerPart;
+            var grid = loadedGrid.Owner;
+            _metaData.SetEntityName(grid, LocalizedVesselName(vessel));
+            EntityManager.AddComponents(grid, vessel.AddComponents);
+            FillAtmosphere(grid);
+
+            // Only upgrades survive the round; everything else comes from the vessel blueprint again.
+            if (TryComp<SectorDeflectorComponent>(liveShip, out var liveShield) && liveShield.ShuttleTier > 0)
+                EnsureComp<SectorDeflectorComponent>(grid).ShuttleTier = liveShield.ShuttleTier;
+            if (TryComp<ShipyardDriveComponent>(liveShip, out var liveDrive) && liveDrive.Tier > 1)
+                EnsureComp<ShipyardDriveComponent>(grid).Tier = liveDrive.Tier;
+
+            using var writer = new StringWriter();
+            _saving = grid;
+            _mapLoader.OnIsSerializable += ExcludeCrew;
+            try
+            {
+                if (!_mapLoader.TrySaveGrid(grid, writer, new SerializationOptions
+                    { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
+                    return false;
+            }
+            finally
+            {
+                _saving = null;
+                _mapLoader.OnIsSerializable -= ExcludeCrew;
+            }
+
+            var temp = new ResPath($"{path}.tmp");
+            _resources.UserData.CreateDir(path.Directory);
+            using (var file = _resources.UserData.OpenWriteText(temp))
+                file.Write(writer.ToString());
+            // Keep the last complete snapshot until the replacement is ready.
+            var backup = new ResPath($"{path}.bak");
+            var files = _resources.UserData;
+            if (files.Exists(path))
+            {
+                if (files.Exists(backup))
+                    files.Delete(backup);
+                files.Rename(path, backup);
+            }
+
+            try
+            {
+                files.Rename(temp, path);
+            }
+            catch
+            {
+                if (files.Exists(backup) && !files.Exists(path))
+                    files.Rename(backup, path);
+                throw;
+            }
+
+            if (files.Exists(backup))
+                files.Delete(backup);
+            return true;
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to store clean snapshot of {vessel.ID} at {path}: {e}");
+            return false;
+        }
+        finally
+        {
+            if (_map.MapExists(tempMap))
+                _map.DeleteMap(tempMap);
+        }
     }
 
     // A saved vessel may be docked or in transit. Those links point outside its grid.

@@ -128,6 +128,48 @@ public partial class BaseShuttleControl : MapGridControl
     }
     // End Frontier Corvax
 
+    /// <summary>
+    ///     Draws a dashed circle in control pixel coordinates, skipping arcs outside the control.
+    /// </summary>
+    protected void DrawDashedCircle(DrawingHandleScreen handle, Vector2 center, float radius, Color color,
+        float dash = 8f, float gap = 6f)
+    {
+        const int MaxDashes = 512;
+        if (radius <= 0f || dash <= 0f || gap < 0f)
+            return;
+
+        var bounds = new Box2(Vector2.Zero, (Vector2) PixelSize);
+        var closest = Vector2.Clamp(center, bounds.BottomLeft, bounds.TopRight);
+        var reach = radius + 1f;
+        if (Vector2.DistanceSquared(closest, center) > reach * reach)
+            return;
+
+        dash *= UIScale;
+        gap *= UIScale;
+
+        var step = dash + gap;
+        var count = (int) MathF.Floor(MathF.Tau * radius / step);
+        if (count <= 0)
+        {
+            handle.DrawCircle(center, radius, color, filled: false);
+            return;
+        }
+
+        count = Math.Min(count, MaxDashes);
+        var sector = MathF.Tau / count;
+        var arc = sector * (dash / step);
+        var cull = bounds.Enlarged(dash);
+        for (var i = 0; i < count; i++)
+        {
+            var start = i * sector;
+            var end = start + arc;
+            var a = center + new Vector2(MathF.Cos(start), MathF.Sin(start)) * radius;
+            var b = center + new Vector2(MathF.Cos(end), MathF.Sin(end)) * radius;
+            if (cull.Contains((a + b) * 0.5f))
+                handle.DrawLine(a, b, color);
+        }
+    }
+
     protected void DrawGrid(DrawingHandleScreen handle, Matrix3x2 gridToView, Entity<MapGridComponent> grid, Color color, float alpha = 0.01f)
     {
         var rator = Maps.GetAllTilesEnumerator(grid.Owner, grid.Comp);

@@ -2,13 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using Content.Client._Mini.Locations;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mini.TypanWar;
+using Content.Server.Mind;
+using Content.Server.Roles;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
+using Content.Shared._Mini.Locations;
 using Content.Shared._Mini.TypanWar;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Tiles;
 using Robust.Client.Player;
 using Robust.Shared.Containers;
@@ -23,6 +29,21 @@ namespace Content.IntegrationTests.Tests._Mini;
 [TestFixture]
 public sealed class SectorZoneTest
 {
+    private const string PirateFaction = "NFPirate";
+
+    private static void AssertZoneCaption(LocationCaptionSystem captions, SectorZoneKind zone)
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(captions.ActiveText, Is.EqualTo(Loc.GetString(SectorZoneStyles.TitleLoc(zone))),
+                $"zone caption title for {zone}");
+            Assert.That(captions.ActiveDescription, Is.EqualTo(Loc.GetString(SectorZoneStyles.DescriptionLoc(zone))),
+                $"zone caption description for {zone}");
+            Assert.That(captions.ActiveColor, Is.EqualTo(SectorZoneStyles.GetColor(zone)),
+                $"zone caption color for {zone}");
+        });
+    }
+
     [Test]
     public async Task ClassifiesPointsByShieldsAndProtectedGrids()
     {
@@ -180,6 +201,7 @@ public sealed class SectorZoneTest
         const string stationName = "Zone Test Station";
         var stationCenter = Vector2.Zero;
         var stationRadius = 0f;
+        var typanCenter = Vector2.Zero;
         EntityUid mob = default;
         EntityCoordinates stationCoords = default;
 
@@ -204,6 +226,15 @@ public sealed class SectorZoneTest
             stationCenter = Vector2.Transform(shield.Center, transformSystem.GetWorldMatrix(map.Grid.Owner));
             stationRadius = shield.Radius;
 
+            // A Taipan shield provides the special zone for the red -> special transition.
+            var typanGrid = mapSystem.CreateGridEntity(map.MapId);
+            mapSystem.SetTile(typanGrid, Vector2i.Zero, map.Tile.Tile);
+            transformSystem.SetWorldPosition(typanGrid.Owner, stationCenter + new Vector2(3000f, 0f));
+            var typanShield = serverEnt.AddComponent<SectorDeflectorComponent>(typanGrid.Owner);
+            typanShield.Typan = true;
+            deflector.RefreshBounds(typanGrid.Owner, typanShield);
+            typanCenter = Vector2.Transform(typanShield.Center, transformSystem.GetWorldMatrix(typanGrid.Owner));
+
             stationCoords = mapSystem.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero);
             mob = serverEnt.SpawnEntity("MobHuman",
                 new EntityCoordinates(map.MapUid, stationCenter + new Vector2(1500f, 0f)));
@@ -215,6 +246,8 @@ public sealed class SectorZoneTest
         {
             Assert.That(clientPlayer.LocalEntity, Is.Not.Null, "the local player must be attached on the client");
             Assert.That(captions.ActiveText, Is.Null, "the first spawn must not show a zone or location caption");
+            Assert.That(captions.ActiveDescription, Is.Null);
+            Assert.That(captions.ActiveColor, Is.EqualTo(LocationCaptionEvent.DefaultColor));
         });
 
         // Outside the regular sector round zones stay silent even when the point changes between red and gray.
@@ -236,35 +269,191 @@ public sealed class SectorZoneTest
         // Red -> Gray.
         await server.WaitPost(() => transformSystem.SetWorldPosition(mob, stationCenter + new Vector2(500f, 0f)));
         await pair.RunTicksSync(10);
-        await client.WaitAssertion(() =>
-            Assert.That(captions.ActiveText, Is.EqualTo(Loc.GetString("sector-zone-caption-gray")),
-                "moving from red to gray must show the gray zone caption"));
+        await client.WaitAssertion(() => AssertZoneCaption(captions, SectorZoneKind.Gray));
 
         // Gray -> Green.
         await server.WaitPost(() => transformSystem.SetWorldPosition(mob, stationCenter + new Vector2(stationRadius + 100f, 0f)));
         await pair.RunTicksSync(10);
-        await client.WaitAssertion(() =>
-            Assert.That(captions.ActiveText, Is.EqualTo(Loc.GetString("sector-zone-caption-green")),
-                "moving from gray into the green buffer must show the green zone caption"));
+        await client.WaitAssertion(() => AssertZoneCaption(captions, SectorZoneKind.Green));
 
         // Entering the shield keeps the station name behavior.
         await server.WaitPost(() => transformSystem.SetCoordinates(mob, stationCoords));
         await pair.RunTicksSync(10);
-        await client.WaitAssertion(() => Assert.That(captions.ActiveText, Is.EqualTo(stationName),
-            "entering a station shield must show the station name"));
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(captions.ActiveText, Is.EqualTo(stationName),
+                "entering a station shield must show the station name");
+            Assert.That(captions.ActiveDescription, Is.Null, "location captions keep a single line");
+            Assert.That(captions.ActiveColor, Is.EqualTo(LocationCaptionEvent.DefaultColor));
+        });
 
         // Leaving the shield in one step, for example by FTL, announces the destination zone.
         await server.WaitPost(() => transformSystem.SetWorldPosition(mob, stationCenter + new Vector2(1500f, 0f)));
         await pair.RunTicksSync(10);
-        await client.WaitAssertion(() =>
-            Assert.That(captions.ActiveText, Is.EqualTo(Loc.GetString("sector-zone-caption-red")),
-                "jumping from a shield straight to red space must show the red zone caption"));
+        await client.WaitAssertion(() => AssertZoneCaption(captions, SectorZoneKind.Red));
+
+        // Red -> Special near the Taipan shield.
+        await server.WaitPost(() => transformSystem.SetWorldPosition(mob, typanCenter));
+        await pair.RunTicksSync(10);
+        await client.WaitAssertion(() => AssertZoneCaption(captions, SectorZoneKind.Special));
 
         // The pooled pair keeps system state while the dummy ticker is on, so clear the layout flag for the next test.
         await server.WaitPost(() =>
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             typeof(SectorExpeditionSystem).GetField("_layoutApplied", flags)!.SetValue(sector, false);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ClassifiesSpecialZonesAndHidesPirateOutpostFromNonPirates()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var maps = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var zones = server.System<SectorZoneSystem>();
+        var factions = server.System<NpcFactionSystem>();
+        var mindSys = server.System<MindSystem>();
+        var roles = server.System<RoleSystem>();
+
+        EntityUid typanGrid = default;
+        EntityUid coveGrid = default;
+        EntityUid pirateCoveMob = default;
+        EntityUid nonPirateCoveMob = default;
+        EntityUid pirateSpaceMob = default;
+        EntityUid nonPirateMob = default;
+        EntityUid pirateRoleMob = default;
+        EntityUid pirateJobMob = default;
+        EntityUid console = default;
+        var ntCenter = Vector2.Zero;
+        var typanCenter = Vector2.Zero;
+        var coveCenter = Vector2.Zero;
+        var coveRadius = 0f;
+
+        await server.WaitPost(() =>
+        {
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                    maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
+            }
+
+            // Regular NT anchor at the map centre.
+            var ntShield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid.Owner);
+            deflector.RefreshBounds(map.Grid.Owner, ntShield);
+            ntCenter = Vector2.Transform(ntShield.Center, xform.GetWorldMatrix(map.Grid.Owner));
+
+            // Taipan anchor opposite the pirate cove.
+            var typanEntity = maps.CreateGridEntity(map.MapId);
+            typanGrid = typanEntity.Owner;
+            maps.SetTile(typanEntity, Vector2i.Zero, map.Tile.Tile);
+            xform.SetWorldPosition(typanGrid, ntCenter + new Vector2(4800f, 0f));
+            var typanShield = entMan.AddComponent<SectorDeflectorComponent>(typanGrid);
+            typanShield.Typan = true;
+            deflector.RefreshBounds(typanGrid, typanShield);
+            typanCenter = Vector2.Transform(typanShield.Center, xform.GetWorldMatrix(typanGrid));
+
+            // Pirate cove: a protected outpost grid with a pirate shield.
+            var coveEntity = maps.CreateGridEntity(map.MapId);
+            coveGrid = coveEntity.Owner;
+            maps.SetTile(coveEntity, Vector2i.Zero, map.Tile.Tile);
+            maps.SetTile(coveEntity, new Vector2i(1, 0), map.Tile.Tile);
+            xform.SetWorldPosition(coveGrid, ntCenter - new Vector2(4800f, 0f));
+            entMan.EnsureComponent<ProtectedGridComponent>(coveGrid);
+            entMan.EnsureComponent<PirateOutpostComponent>(coveGrid);
+            var coveShield = entMan.AddComponent<SectorDeflectorComponent>(coveGrid);
+            coveShield.Outpost = true;
+            coveShield.Pirate = true;
+            deflector.RefreshBounds(coveGrid, coveShield);
+            coveCenter = Vector2.Transform(coveShield.Center, xform.GetWorldMatrix(coveGrid));
+            coveRadius = coveShield.Radius;
+
+            // Observers: pirate by faction, mind role and job, plus non-pirates.
+            pirateCoveMob = entMan.SpawnEntity("MobHuman", maps.GridTileToLocal(coveGrid, coveEntity.Comp, Vector2i.Zero));
+            factions.AddFaction(pirateCoveMob, PirateFaction);
+            nonPirateCoveMob = entMan.SpawnEntity("MobHuman", maps.GridTileToLocal(coveGrid, coveEntity.Comp, new Vector2i(1, 0)));
+            nonPirateMob = entMan.SpawnEntity("MobHuman", maps.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero));
+            pirateSpaceMob = entMan.SpawnEntity("MobHuman", new MapCoordinates(coveCenter + new Vector2(0f, 60f), map.MapId));
+            factions.AddFaction(pirateSpaceMob, PirateFaction);
+
+            pirateRoleMob = entMan.SpawnEntity("MobHuman", new MapCoordinates(coveCenter + new Vector2(60f, 0f), map.MapId));
+            var roleMind = mindSys.CreateMind(null);
+            mindSys.TransferTo(roleMind.Owner, pirateRoleMob, mind: roleMind);
+            roles.MindAddRole(roleMind.Owner, "MindRoleNFPirate");
+
+            pirateJobMob = entMan.SpawnEntity("MobHuman", new MapCoordinates(coveCenter + new Vector2(-60f, 0f), map.MapId));
+            var jobMind = mindSys.CreateMind(null);
+            mindSys.TransferTo(jobMind.Owner, pirateJobMob, mind: jobMind);
+            roles.MindAddJobRole(jobMind.Owner, jobPrototype: "NFPirate");
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+        });
+
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(zones.GetZone(nonPirateMob), Is.EqualTo(SectorZoneKind.Green),
+                    "the NT station shield keeps the regular green zone");
+                Assert.That(zones.GetZone(map.MapId, typanCenter), Is.EqualTo(SectorZoneKind.Special),
+                    "the Taipan shield creates the special zone");
+                Assert.That(zones.GetZone(typanGrid), Is.EqualTo(SectorZoneKind.Special),
+                    "the Taipan home grid is classified as special");
+
+                Assert.That(zones.GetZone(map.MapId, coveCenter), Is.EqualTo(SectorZoneKind.Special),
+                    "the geometric lookup includes the pirate anchor by default");
+                Assert.That(zones.GetZone(map.MapId, coveCenter, includePirate: false), Is.EqualTo(SectorZoneKind.Red),
+                    "without pirate anchors the cove falls back to red space");
+                Assert.That(zones.GetZone(coveGrid), Is.EqualTo(SectorZoneKind.Special),
+                    "the pirate protected outpost grid itself is special");
+                Assert.That(zones.GetZone(pirateCoveMob), Is.EqualTo(SectorZoneKind.Special),
+                    "a pirate on the cove is special");
+                Assert.That(zones.GetZone(pirateSpaceMob), Is.EqualTo(SectorZoneKind.Special),
+                    "a pirate near the cove shield is special");
+                Assert.That(zones.GetZone(pirateRoleMob), Is.EqualTo(SectorZoneKind.Special),
+                    "a mob with the pirate mind role is special near the cove");
+                Assert.That(zones.GetZone(pirateJobMob), Is.EqualTo(SectorZoneKind.Special),
+                    "a mob with a pirate job is special near the cove");
+                Assert.That(zones.GetZone(nonPirateCoveMob), Is.EqualTo(SectorZoneKind.Red),
+                    "a non-pirate on the pirate cove must not see a green or special zone");
+            });
+
+            var nonPirateCircles = zones.GetZoneCircles(nonPirateMob);
+            Assert.Multiple(() =>
+            {
+                Assert.That(nonPirateCircles, Has.Count.EqualTo(2),
+                    "a non-pirate sees only the NT and Taipan zone circles");
+                Assert.That(nonPirateCircles.Any(c => c.Kind == SectorZoneKind.Green &&
+                    Vector2.Distance(c.Center, ntCenter) < 1f), Is.True, "the NT circle is green");
+                Assert.That(nonPirateCircles.Any(c => c.Kind == SectorZoneKind.Special &&
+                    Vector2.Distance(c.Center, typanCenter) < 1f), Is.True, "the Taipan circle is special");
+                Assert.That(nonPirateCircles.Any(c => Vector2.Distance(c.Center, coveCenter) < 1f), Is.False,
+                    "the pirate cove circle must be hidden from non-pirates");
+            });
+
+            var pirateCircles = zones.GetZoneCircles(pirateCoveMob);
+            Assert.That(pirateCircles, Has.Count.EqualTo(3), "a pirate sees the pirate cove circle too");
+            var coveCircle = pirateCircles.Single(c => Vector2.Distance(c.Center, coveCenter) < 1f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(coveCircle.Kind, Is.EqualTo(SectorZoneKind.Special));
+                Assert.That(coveCircle.Map, Is.EqualTo(map.MapId));
+                Assert.That(coveCircle.InnerRadius, Is.EqualTo(coveRadius + SectorZoneSystem.GreenBuffer).Within(0.01f));
+                Assert.That(coveCircle.OuterRadius, Is.EqualTo(SectorStationSideComponent.ShuttleDetectionRange).Within(0.01f));
+            });
+
+            Assert.That(zones.GetZoneCircles(console), Has.Count.EqualTo(2),
+                "a console without a pirate pilot must not see the pirate cove circle");
+            Assert.That(zones.GetZoneCircles(console, actor: pirateCoveMob), Has.Count.EqualTo(3),
+                "an actor pirate reveals the pirate cove circle on the console map");
         });
 
         await pair.CleanReturnAsync();
