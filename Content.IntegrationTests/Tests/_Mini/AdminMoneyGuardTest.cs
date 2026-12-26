@@ -12,6 +12,7 @@ using Content.Server.Station.Systems;
 using Content.Server._Mini.Administration;
 using Content.Server._Mini.Administration.Commands;
 using Content.Server._Mini.Payroll;
+using Content.Shared.Administration;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Containers.ItemSlots;
@@ -68,7 +69,7 @@ public sealed class AdminMoneyGuardTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(guard.IsActiveAdmin(session), Is.False, "the test player starts without admin rights");
+            Assert.That(guard.IsRestrictedAdmin(session), Is.False, "the test player starts without admin rights");
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.DepositCredits), Is.False,
                 "a regular player is not restricted by the admin top-up guard");
         });
@@ -84,7 +85,10 @@ public sealed class AdminMoneyGuardTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(guard.IsActiveAdmin(session), Is.True, "PromoteHost must make the session an active admin");
+            Assert.That(adminManager.HasAdminFlag(session, AdminFlags.Host), Is.True,
+                "PromoteHost must grant the Host flag");
+            Assert.That(guard.IsRestrictedAdmin(session), Is.False,
+                "host admins are allowed to spawn money with admin tools");
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.ExchangeCredits), Is.True);
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.ExchangeTelecrystals), Is.True);
             Assert.That(payroll.IsAdminTopUpDenied(session, PayrollAction.BankExchangeTelecrystals), Is.True);
@@ -109,10 +113,56 @@ public sealed class AdminMoneyGuardTest
             Assert.That(guard.StartingGearHasMoney("VisitorCargoTech"), Is.False);
         });
 
-        var blocked = new List<EntityUid>();
-        var allowed = EntityUid.Invalid;
+        // Host admin: placement and setoutfit money spawns are allowed.
+        var hostCash = EntityUid.Invalid;
+        var hostOutfitTarget = EntityUid.Invalid;
         await server.WaitAssertion(() =>
         {
+            var coords = entMan.GetComponent<TransformComponent>(mob).Coordinates;
+            hostCash = entMan.SpawnEntity("SpaceCash", coords);
+            Assert.That(guard.IsMoney(hostCash), Is.True);
+            entMan.EventBus.RaiseEvent(EventSource.Local, new PlacementEntityEvent(
+                new[] { new PlacementEntityChange(hostCash, coords) },
+                PlacementEventAction.Create,
+                session.UserId));
+            Assert.That(entMan.IsQueuedForDeletion(hostCash), Is.False,
+                "a host admin must be able to spawn money");
+
+            hostOutfitTarget = entMan.SpawnEntity("MobHuman", coords);
+            var consoleHost = server.ResolveDependency<IConsoleHost>();
+            var shell = new Mock<IConsoleShell>();
+            shell.SetupGet(s => s.Player).Returns(session);
+            var errors = new List<string>();
+            shell.Setup(s => s.WriteError(It.IsAny<string>())).Callback<string>(text => errors.Add(text));
+            var args = new[] { entMan.GetNetEntity(hostOutfitTarget).Id.ToString(), "VisitorCargoTechAlt", "false" };
+            consoleHost.AvailableCommands["setoutfit"].Execute(shell.Object, $"setoutfit {string.Join(" ", args)}", args);
+            Assert.That(errors, Does.Not.Contain(Loc.GetString("admin-money-guard-setoutfit")),
+                "a host admin must be able to apply a money outfit");
+        });
+        await server.WaitRunTicks(1);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.Deleted(hostCash), Is.False, "host-spawned money must stay in the game");
+        });
+
+        // Clear only the Host flag: the same session now represents a regular admin.
+        await server.WaitPost(() =>
+        {
+            var data = adminManager.GetAdminData(session);
+            if (data != null)
+                data.Flags &= ~AdminFlags.Host;
+        });
+
+        var blocked = new List<EntityUid>();
+        var allowed = EntityUid.Invalid;
+        var blockedOutfitTarget = EntityUid.Invalid;
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(adminManager.HasAdminFlag(session, AdminFlags.Host), Is.False,
+                "the Host flag must be cleared for the regular-admin checks");
+            Assert.That(guard.IsRestrictedAdmin(session), Is.True,
+                "a non-host admin is still restricted by the money guard");
+
             var coords = entMan.GetComponent<TransformComponent>(mob).Coordinates;
             foreach (var proto in new[]
                      {
@@ -128,7 +178,7 @@ public sealed class AdminMoneyGuardTest
                     PlacementEventAction.Create,
                     session.UserId));
                 Assert.That(entMan.IsQueuedForDeletion(uid), Is.True,
-                    $"{proto} must be blocked for an active admin");
+                    $"{proto} must be blocked for a non-host admin");
             }
 
             var backpack = entMan.SpawnEntity("ClothingBackpackCargo", coords);
@@ -141,7 +191,7 @@ public sealed class AdminMoneyGuardTest
                 PlacementEventAction.Create,
                 session.UserId));
             Assert.That(entMan.IsQueuedForDeletion(backpack), Is.True,
-                "a container with cash inside must be blocked for an active admin");
+                "a container with cash inside must be blocked for a non-host admin");
 
             allowed = entMan.SpawnEntity("SheetSteel10", coords);
             Assert.That(guard.IsMoney(allowed), Is.False);
@@ -149,6 +199,8 @@ public sealed class AdminMoneyGuardTest
                 new[] { new PlacementEntityChange(allowed, coords) },
                 PlacementEventAction.Create,
                 session.UserId));
+
+            blockedOutfitTarget = entMan.SpawnEntity("MobHuman", coords);
         });
 
         await server.WaitRunTicks(1);
@@ -168,16 +220,16 @@ public sealed class AdminMoneyGuardTest
             shell.SetupGet(s => s.Player).Returns(session);
             var errors = new List<string>();
             shell.Setup(s => s.WriteError(It.IsAny<string>())).Callback<string>(text => errors.Add(text));
-            var args = new[] { entMan.GetNetEntity(mob).Id.ToString(), "VisitorCargoTechAlt", "false" };
+            var args = new[] { entMan.GetNetEntity(blockedOutfitTarget).Id.ToString(), "VisitorCargoTechAlt", "false" };
             consoleHost.AvailableCommands["setoutfit"].Execute(shell.Object, $"setoutfit {string.Join(" ", args)}", args);
             Assert.That(errors, Does.Contain(Loc.GetString("admin-money-guard-setoutfit")),
-                "setoutfit with a money outfit must be rejected for an active admin");
+                "setoutfit with a money outfit must be rejected for a non-host admin");
         });
         await server.WaitRunTicks(1);
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.EntityQuery<CashComponent>().Count(), Is.EqualTo(cashBefore),
-                "setoutfit with a money outfit must not spawn cash for an active admin");
+                "setoutfit with a money outfit must not spawn cash for a non-host admin");
         });
 
         await server.WaitAssertion(() =>

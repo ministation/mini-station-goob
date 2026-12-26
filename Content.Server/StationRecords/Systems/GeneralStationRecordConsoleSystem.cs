@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using Content.Server._NF.Pirate;
 using Content.Server.Station.Systems;
 using Content.Server.StationRecords.Components;
 using Content.Shared.StationRecords;
@@ -76,7 +77,11 @@ public sealed class GeneralStationRecordConsoleSystem : EntitySystem
             return;
         }
 
-        var listing = _stationRecords.BuildListing((owningStation.Value, stationRecords), console.Filter);
+        var pirateOnly = PirateCrew.IsOnPirateOutpost(uid, EntityManager);
+        Func<GeneralStationRecord, bool>? pirateFilter = pirateOnly
+            ? record => PirateCrew.IsPirateJob(record.JobPrototype)
+            : null;
+        var listing = _stationRecords.BuildListing((owningStation.Value, stationRecords), console.Filter, pirateFilter);
 
         switch (listing.Count)
         {
@@ -84,7 +89,7 @@ public sealed class GeneralStationRecordConsoleSystem : EntitySystem
                 _ui.SetUiState(uid, GeneralStationRecordConsoleKey.Key, new GeneralStationRecordConsoleState());
                 return;
             default:
-                if (console.ActiveKey == null)
+                if (console.ActiveKey == null || !listing.ContainsKey(console.ActiveKey.Value))
                     console.ActiveKey = listing.Keys.First();
                 break;
         }

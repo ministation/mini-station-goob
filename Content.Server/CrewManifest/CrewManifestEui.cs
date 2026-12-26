@@ -30,7 +30,8 @@ public sealed class CrewManifestEui : BaseEui
 
     public override CrewManifestEuiState GetNewState()
     {
-        var (name, entries) = _crewManifest.GetCrewManifest(_station);
+        var piratesOnly = Owner is { } owner && _crewManifest.IsPirateOutpostViewer(owner);
+        var (name, entries) = _crewManifest.GetCrewManifest(_station, piratesOnly);
         return new(name, entries);
     }
 

@@ -4,6 +4,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
 using Content.Server.Storage.Components;
+using Content.Shared.Administration;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Containers;
 using Content.Shared.Database;
@@ -53,7 +54,7 @@ public sealed class AdminMoneyGuardSystem : EntitySystem
         if (!_players.TryGetSessionById(userId, out var session))
             return;
 
-        if (!IsActiveAdmin(session))
+        if (!IsRestrictedAdmin(session))
             return;
 
         var removed = new List<EntityUid>();
@@ -81,8 +82,10 @@ public sealed class AdminMoneyGuardSystem : EntitySystem
             $"{session.Name} tried to spawn blocked money entities ({removed.Count}): {string.Join(", ", names)}. The entities were deleted by the admin money guard.");
     }
 
-    internal bool IsActiveAdmin(ICommonSession? session) =>
-        session != null && _admins.GetAdminData(session) != null;
+    internal bool IsRestrictedAdmin(ICommonSession? session) =>
+        session != null &&
+        _admins.GetAdminData(session) != null &&
+        !_admins.HasAdminFlag(session, AdminFlags.Host);
 
     internal void LogBlockedCommand(ICommonSession? session, string command, string detail)
     {
