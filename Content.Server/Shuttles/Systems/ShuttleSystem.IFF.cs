@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Shuttles.Components;
-using Content.Server.Station.Components;
 using Content.Shared.CCVar;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Shuttles.BUIStates;
@@ -23,6 +22,13 @@ public sealed partial class ShuttleSystem
         SubscribeLocalEvent<IFFConsoleComponent, GotEmaggedEvent>(OnGotEmagged); // CorvaxGoob-IIF-Improves
 
         SubscribeLocalEvent<GridSplitEvent>(OnGridSplit);
+    }
+
+    // Only the owning station's main grid is protected; shuttles and outposts may also carry BecomesStation.
+    private bool IsStationMainGrid(EntityUid gridUid)
+    {
+        return _station.GetOwningStation(gridUid) is { } station &&
+               _station.GetLargestGrid(station) == gridUid;
     }
 
     private void OnGridSplit(ref GridSplitEvent ev)
@@ -93,7 +99,7 @@ public sealed partial class ShuttleSystem
         if (!TryComp(entity, out TransformComponent? xform) || xform.GridUid is null)
             return;
 
-        if (HasComp<BecomesStationComponent>(xform.GridUid))
+        if (IsStationMainGrid(xform.GridUid.Value))
         {
             PopupOnStationIFFError(entity);
             return;
@@ -118,7 +124,7 @@ public sealed partial class ShuttleSystem
             return;
         }
 
-        if (HasComp<BecomesStationComponent>(xform.GridUid)) // CorvaxGoob-IIF-Improves
+        if (IsStationMainGrid(xform.GridUid.Value)) // CorvaxGoob-IIF-Improves
         {
             PopupOnStationIFFError((uid, component));
             return;
@@ -142,7 +148,7 @@ public sealed partial class ShuttleSystem
             return;
         }
 
-        if (HasComp<BecomesStationComponent>(xform.GridUid)) // CorvaxGoob-IIF-Improves
+        if (IsStationMainGrid(xform.GridUid.Value)) // CorvaxGoob-IIF-Improves
         {
             PopupOnStationIFFError((uid, component));
             return;

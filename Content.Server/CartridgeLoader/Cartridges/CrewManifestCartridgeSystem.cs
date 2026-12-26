@@ -64,7 +64,8 @@ public sealed class CrewManifestCartridgeSystem : EntitySystem
         if (owningStation is null)
             return;
 
-        var (stationName, entries) = _crewManifest.GetCrewManifest(owningStation.Value);
+        var (stationName, entries) = _crewManifest.GetCrewManifest(owningStation.Value,
+            _crewManifest.IsPirateOutpostViewer(loaderUid));
 
         var state = new CrewManifestUiState(stationName, entries);
         _cartridgeLoader.UpdateCartridgeUiState(loaderUid, state);

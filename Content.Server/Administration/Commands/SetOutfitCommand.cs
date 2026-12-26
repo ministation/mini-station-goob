@@ -75,7 +75,7 @@ namespace Content.Server.Administration.Commands
             }
 
             if (shell.Player is { } admin &&
-                _moneyGuard.IsActiveAdmin(admin) &&
+                _moneyGuard.IsRestrictedAdmin(admin) &&
                 _moneyGuard.StartingGearHasMoney(args[1]))
             {
                 shell.WriteError(Loc.GetString("admin-money-guard-setoutfit"));
