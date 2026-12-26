@@ -5,6 +5,7 @@
 using Content.Goobstation.Common.CCVar;
 using Content.Goobstation.Shared.Xenobiology;
 using Content.Goobstation.Shared.Xenobiology.Components;
+using Content.Goobstation.Shared.Xenobiology.Systems;
 using Content.Server.Mind;
 using Content.Server.NPC.HTN;
 using Content.Shared.Body.Systems;
@@ -61,6 +62,7 @@ public sealed partial class SlimeOvercrowdingSystem : EntitySystem
     [Dependency] private SharedMindSystem _sharedMind = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private XenobiologySystem _xenobiology = default!;
 
     private EntityQuery<SlimeComponent> _slimeQuery;
     private EntityQuery<SlimeClusterComponent> _clusterQuery;
@@ -673,7 +675,7 @@ public sealed partial class SlimeOvercrowdingSystem : EntitySystem
         if (!_proto.TryIndex(template.Breed, out var breed))
             return;
 
-        var spawned = SpawnNextToOrDrop(ent.Comp.PeelPrototype, ent.Owner, null, breed.Components);
+        var spawned = _xenobiology.SpawnSlimeNextTo(ent.Comp.PeelPrototype, ent.Owner, breed.Components);
         if (!TryComp<SlimeComponent>(spawned, out var newSlime))
             return;
 

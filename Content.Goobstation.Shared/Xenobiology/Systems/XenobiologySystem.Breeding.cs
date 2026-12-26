@@ -9,6 +9,8 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Components;
+using Robust.Shared.Map;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 
 namespace Content.Goobstation.Shared.Xenobiology.Systems;
@@ -126,7 +128,7 @@ public partial class XenobiologySystem
             if (!_proto.TryIndex(selectedBreed, out var breedProto))
                 continue;
 
-            var sl = SpawnNextToOrDrop(ent.Comp.DefaultSlimeProto, ent.Owner, null, breedProto.Components);
+            var sl = SpawnSlimeNextTo(ent.Comp.DefaultSlimeProto, ent.Owner, breedProto.Components);
             if (!TryComp(sl, out SlimeComponent? newComp))
                 continue;
 
@@ -199,6 +201,27 @@ public partial class XenobiologySystem
     }
 
     /// <summary>
+    ///     Spawns a slime next to <paramref name="parent"/> and restores physics collision.
+    ///     <see cref="EntitySystem.SpawnNextToOrDrop"/> initializes the entity in nullspace, where
+    ///     physics disables collision; the body would otherwise stay non-collidable after being
+    ///     placed on the map, letting water vapor and projectiles pass through slimes.
+    /// </summary>
+    public EntityUid SpawnSlimeNextTo(EntProtoId proto, EntityUid parent, ComponentRegistry? components)
+    {
+        var uid = SpawnNextToOrDrop(proto, parent, null, components);
+        if (!_net.IsServer ||
+            _containerSystem.IsEntityOrParentInContainer(uid) ||
+            Transform(uid).MapID == MapId.Nullspace ||
+            !TryComp<PhysicsComponent>(uid, out var physics) ||
+            physics.CanCollide)
+            return uid;
+
+        _physics.SetCanCollide(uid, true, body: physics);
+        _physics.SetAwake(uid, physics, true);
+        return uid;
+    }
+
+    /// <summary>
     ///     Спавнит слайма заданной породы рядом с указанной сущностью.
     /// </summary>
     public Entity<SlimeComponent>? SpawnSlime(EntityUid parent, EntProtoId newEntityProto,
@@ -207,7 +230,7 @@ public partial class XenobiologySystem
         if (Deleted(parent) || !_proto.TryIndex(selectedBreed, out var newBreed))
             return null;
 
-        var newEntityUid = SpawnNextToOrDrop(newEntityProto, parent, null, newBreed.Components);
+        var newEntityUid = SpawnSlimeNextTo(newEntityProto, parent, newBreed.Components);
 
         if (!TryComp<SlimeComponent>(newEntityUid, out var newSlime))
             return null;
