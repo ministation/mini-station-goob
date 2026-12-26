@@ -1,19 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq;
 using Content.Server.Shuttles.Events;
-using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Lavaland.Shuttles.Components;
 using Content.Shared._Lavaland.Shuttles.Systems;
+using Content.Shared._Mini.Typan;
 using Content.Shared.Shuttles.Components;
-using Content.Shared.Whitelist;
-using Robust.Shared.Map.Components;
-using System.Linq;
-using Content.Server.GameTicking;
 using Content.Shared.Station.Components;
-using Robust.Server.GameObjects;
+using Content.Shared.Whitelist;
 using Robust.Shared.Map;
-using Robust.Shared.Timing;
+using Robust.Shared.Map.Components;
 
 namespace Content.Server._Lavaland.Shuttles.Systems;
 
@@ -21,7 +18,6 @@ public sealed class DockingShuttleSystem : SharedDockingShuttleSystem
 {
     [Dependency] private readonly DockingConsoleSystem _console = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly StationSystem _station = default!;
 
     public override void Initialize()
     {
@@ -83,36 +79,58 @@ public sealed class DockingShuttleSystem : SharedDockingShuttleSystem
         if (comp.Station != null)
             return;
 
-        if (_station.GetOwningStation(uid) is not {} station || !TryComp<StationDataComponent>(station, out var data))
+        if (HasComp<TypanStationComponent>(args.Station))
             return;
 
-        // add the source station as a destination
-        comp.Station = station;
-        comp.Destinations.Add(new DockingDestination()
-        {
-            Name = Name(station),
-            Map = Transform(uid).MapID
-        });
+        if (!TryComp<StationDataComponent>(args.Station, out var data))
+            return;
+
+        if (_console.GetStationMainGrid((args.Station, data)) is not { } mainGrid)
+            return;
+
+        // add the source station as a destination; the main grid is resolved later from
+        // the station itself so a map holding multiple stations cannot hijack the target
+        comp.Station = args.Station;
+        AddStationDestination(comp, args.Station, Transform(mainGrid).MapID);
     }
 
-    private void OnAddStation(EntityUid uid, DockingShuttleComponent component,  ShuttleAddStationEvent args)
+    private void OnAddStation(EntityUid uid, DockingShuttleComponent component, ShuttleAddStationEvent args)
     {
-        component.Station = args.MapUid;
-        component.Destinations.Add(new DockingDestination()
+        if (component.Station != null)
+            return;
+
+        if (HasComp<TypanStationComponent>(args.Station))
+            return;
+
+        if (!TryComp<StationDataComponent>(args.Station, out var data))
+            return;
+
+        if (_console.GetStationMainGrid((args.Station, data)) is not { } mainGrid)
+            return;
+
+        component.Station = args.Station;
+        AddStationDestination(component, args.Station, Transform(mainGrid).MapID);
+    }
+
+    private void AddStationDestination(DockingShuttleComponent component, EntityUid station, MapId map)
+    {
+        if (component.Destinations.Any(dest => dest.Map == map))
+            return;
+
+        component.Destinations.Add(new DockingDestination
         {
-            Name = Name(args.MapUid),
-            Map = args.MapId
+            Name = Name(station),
+            Map = map
         });
     }
 }
 
 public sealed class ShuttleAddStationEvent : EntityEventArgs
 {
-    public readonly EntityUid MapUid;
-    public readonly MapId MapId;
-    public ShuttleAddStationEvent(EntityUid mapUid, MapId mapId)
+    public readonly EntityUid Station;
+
+    public ShuttleAddStationEvent(EntityUid station)
     {
-        MapUid = mapUid;
-        MapId = mapId;
+        Station = station;
     }
 }
