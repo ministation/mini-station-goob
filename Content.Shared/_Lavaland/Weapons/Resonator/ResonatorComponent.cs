@@ -48,6 +48,16 @@ public sealed partial class ResonatorComponent : Component
     [DataField]
     public float MatrixLifetime = 60f;
 
+    /// <summary>
+    /// Minimum time in seconds between clicks that create a new field.
+    /// Matches TG's CLICK_CD_MELEE after a field is placed, so traps cannot be stacked in one spot instantly.
+    /// </summary>
+    [DataField]
+    public float FieldCooldown = 0.8f;
+
+    [ViewVariables]
+    public TimeSpan NextFieldAt;
+
     [DataField]
     public SoundSpecifier FireSound = new SoundPathSpecifier("/Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg");
 }
@@ -105,6 +115,13 @@ public sealed partial class ResonanceFieldComponent : Component
     /// </summary>
     [ViewVariables]
     public bool Matrix;
+
+    /// <summary>
+    /// Mobs already standing on this field. Matrix fields only detonate when a mob enters the tile,
+    /// so placing a field under someone does not trigger it immediately.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<EntityUid> Occupants = new();
 
     [ViewVariables]
     public bool Bursting;
