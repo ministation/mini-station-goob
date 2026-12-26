@@ -1,1 +1,1 @@
-shipyard-console-returned-to-dock = Шаттл «{ $vessel }» возвращён в док.
+shipyard-console-returned-to-hangar = Шаттл «{ $vessel }» убран в ангар.

@@ -30,6 +30,7 @@ shipyard-console-no-bank = Personal account unavailable.
 shipyard-console-insufficient-funds = Insufficient funds: { $cost } [credit/] required.
 shipyard-console-load-failed = Failed to load the vessel.
 shipyard-console-dock-failed = Failed to deliver the vessel.
+shipyard-console-store-failed = Failed to store the vessel in the hangar.
 shipyard-console-purchased = Purchased { $vessel }.
 shipyard-console-owned = Owned
 shipyard-console-owned-label = Already in the hangar
