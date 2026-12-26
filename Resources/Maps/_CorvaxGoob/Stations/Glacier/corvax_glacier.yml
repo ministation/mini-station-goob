@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 06/11/2026 01:02:21
-  entityCount: 58680
+  entityCount: 58681
 maps:
 - 1
 grids:
@@ -58316,25 +58316,6 @@ entities:
     - type: ContainedSolution
       containerName: pen
       container: 53075
-  - uid: 53082
-    mapInit: true
-    paused: true
-    components:
-    - type: MetaData
-      name: solution - beaker
-    - type: Transform
-      parent: 53081
-    - type: Solution
-      solution:
-        maxVol: 200
-        name: beaker
-        reagents:
-        - data: []
-          ReagentId: SalicylicAcid
-          Quantity: 200
-    - type: ContainedSolution
-      containerName: beaker
-      container: 53081
   - uid: 53376
     components:
     - type: MetaData
@@ -160960,37 +160941,13 @@ entities:
     - type: Transform
       pos: 44.5,57.5
       parent: 42050
-- proto: ChemDispenserEmpty
+- proto: EnergyChemDispenser
   entities:
   - uid: 53080
     components:
     - type: Transform
       pos: 5.5,5.5
       parent: 53057
-    - type: Storage
-      storedItems:
-        53081:
-          position: 0,0
-          _rotation: South
-    - type: ContainerContainer
-      containers:
-        machine_board: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        machine_parts: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        beakerSlot: !type:ContainerSlot
-          showEnts: False
-          occludes: True
-          ent: null
-        storagebase: !type:Container
-          showEnts: False
-          occludes: True
-          ents:
-          - 53081
   - uid: 56357
     components:
     - type: Transform
@@ -239781,30 +239738,6 @@ entities:
       containers:
         solution@beaker: !type:ContainerSlot
           ent: 53068
-  - uid: 53081
-    mapInit: true
-    paused: true
-    components:
-    - type: MetaData
-      name: кувшин (салициловая кислота)
-    - type: Transform
-      parent: 53080
-    - type: Physics
-      canCollide: False
-    - type: Label
-      currentLabel: салициловая кислота
-    - type: SolutionContainerManager
-      solutions: null
-      containers:
-      - beaker
-    - type: EmitSoundOnCollide
-      nextSound: -54121.311333
-    - type: NameModifier
-      baseName: кувшин
-    - type: ContainerContainer
-      containers:
-        solution@beaker: !type:ContainerSlot
-          ent: 53082
 - proto: Jukebox
   entities:
   - uid: 24212

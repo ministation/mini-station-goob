@@ -39510,70 +39510,18 @@ entities:
     - type: Transform
       parent: 2
       pos: 70.44693,7.937353
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 5714
     components:
     - type: Transform
       parent: 2
       pos: 49.5,-5.5
-    - type: ContainerContainer
-      containers:
-        ReagentDispenser-reagentContainerContainer: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
-        machine_board: !type:Container
-          ents: []
-          showEnts: False
-          occludes: True
-        machine_parts: !type:Container
-          ents: []
-          showEnts: False
-          occludes: True
-        ReagentDispenser-beaker: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
-        beakerSlot: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
-        storagebase: !type:Container
-          ents: []
-          showEnts: False
-          occludes: True
   - uid: 5715
     components:
     - type: Transform
       parent: 2
       pos: 53.5,-3.5
-    - type: ContainerContainer
-      containers:
-        ReagentDispenser-reagentContainerContainer: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
-        machine_board: !type:Container
-          ents: []
-          showEnts: False
-          occludes: True
-        machine_parts: !type:Container
-          ents: []
-          showEnts: False
-          occludes: True
-        ReagentDispenser-beaker: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
-        beakerSlot: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
-        storagebase: !type:Container
-          ents: []
-          showEnts: False
-          occludes: True
 - proto: ChemistryHotplate
   entities:
   - uid: 5716

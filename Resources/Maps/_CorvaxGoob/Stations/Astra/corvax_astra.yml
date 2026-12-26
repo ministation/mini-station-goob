@@ -104703,7 +104703,7 @@ entities:
     - type: Transform
       pos: 46.552734,8.130552
       parent: 2
-- proto: ChemDispenserMachineCircuitboard
+- proto: EnergyChemDispenserMachineCircuitboard
   entities:
   - uid: 15742
     components:

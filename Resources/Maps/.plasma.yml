@@ -63652,7 +63652,7 @@ entities:
     - type: Transform
       pos: -32.5,-25.5
       parent: 2
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 3929
     components:

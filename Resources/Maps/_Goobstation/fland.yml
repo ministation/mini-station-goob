@@ -85322,7 +85322,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -36.57214,64.58148
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 17129
     components:

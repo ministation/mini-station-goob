@@ -71195,7 +71195,7 @@ entities:
       parent: 20317
     - type: Physics
       canCollide: False
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 4541
     components:

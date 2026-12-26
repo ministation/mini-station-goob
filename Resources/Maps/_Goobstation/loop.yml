@@ -40205,7 +40205,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -60.470306,24.781784
       parent: 2
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 6355
     components:
@@ -40222,7 +40222,7 @@ entities:
     - type: Transform
       pos: -36.5,33.5
       parent: 2
-- proto: ChemDispenserEmpty
+- proto: EnergyChemDispenser
   entities:
   - uid: 6358
     components:

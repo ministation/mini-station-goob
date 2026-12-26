@@ -28321,7 +28321,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -48.183727,-9.500211
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 4447
     components:

@@ -70467,7 +70467,7 @@ entities:
     - type: Transform
       pos: -21.3761,-57.242935
       parent: 2
-- proto: ChemDispenserEmpty
+- proto: EnergyChemDispenser
   entities:
   - uid: 7446
     components:
@@ -85033,7 +85033,7 @@ entities:
     - type: Transform
       pos: -46.72189,-33.300808
       parent: 2
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 595
     components:

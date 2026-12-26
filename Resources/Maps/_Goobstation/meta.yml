@@ -60835,7 +60835,7 @@ entities:
     - type: Physics
       linearDamping: 0
       angularDamping: 0
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 9547
     components:

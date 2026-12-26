@@ -91062,7 +91062,7 @@ entities:
     - type: Transform
       pos: -36.57214,64.58148
       parent: 13329
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 18340
     components:
