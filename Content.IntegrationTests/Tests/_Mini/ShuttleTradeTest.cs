@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using Content.Server.VendingMachines;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Construction.Components;
 using Content.Shared.Interaction;
@@ -65,6 +66,7 @@ public sealed class ShuttleTradeTest
         var gun = server.System<GunSystem>();
         var batteries = server.System<SharedBatterySystem>();
         var materialStorage = server.System<SharedMaterialStorageSystem>();
+        var tierSystem = server.System<ShuttleTurretTierSystem>();
 
         // Trademall and lodge flatpack machines both sell the turret flatpacks and all ammo.
         foreach (var inventoryId in new[] { "FlatpackVendInventory", "ExpeditionaryFlatpackVendInventory" })
@@ -234,6 +236,53 @@ public sealed class ShuttleTradeTest
                 Assert.That(entMan.IsQueuedForDeletion(fullPlasmaAmmo), Is.False,
                     "plasma ammo must not be consumed when the tank is full");
             });
+
+            // One consumable item per family works for every MK tier of that turret.
+            foreach (var tier in new[] { 2, 3 })
+            {
+                tierSystem.SetTurretTier(machineGun, tier);
+                tierSystem.SetTurretTier(laser, tier);
+                tierSystem.SetTurretTier(plasma, tier);
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(basic.Proto?.Id, Is.EqualTo($"BulletShuttleMachineGunMk{tier}"),
+                        "tier upgrade must select its tier projectile");
+                    Assert.That(laserProvider.Prototype.Id, Is.EqualTo($"BulletShuttleLaserMk{tier}"));
+                    Assert.That(entMan.GetComponent<MaterialAmmoProviderComponent>(plasma).Proto.Id,
+                        Is.EqualTo($"BulletShuttlePlasmaMk{tier}"));
+                });
+
+                gun.UpdateBasicEntityAmmoCount((machineGun, basic), 10);
+                var tierMgAmmo = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", mgCoords);
+                entMan.EventBus.RaiseLocalEvent(machineGun, new InteractUsingEvent(actor, tierMgAmmo, machineGun, mgCoords), true);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(basic.Count, Is.EqualTo(basic.Capacity), $"tier {tier} must accept the family ammo item");
+                    Assert.That(entMan.IsQueuedForDeletion(tierMgAmmo), Is.True);
+                });
+
+                batteries.SetCharge((laser, laserBattery), 500f);
+                var tierLaserAmmo = entMan.SpawnEntity("MiniShuttleLaserAmmo", laserCoords);
+                entMan.EventBus.RaiseLocalEvent(laser, new InteractUsingEvent(actor, tierLaserAmmo, laser, laserCoords), true);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(batteries.GetCharge((laser, laserBattery)), Is.EqualTo(laserBattery.MaxCharge));
+                    Assert.That(laserProvider.Shots, Is.EqualTo(45));
+                    Assert.That(entMan.IsQueuedForDeletion(tierLaserAmmo), Is.True);
+                });
+
+                var plasmaDrain = materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage) - 1000;
+                if (plasmaDrain > 0)
+                    Assert.That(materialStorage.TryChangeMaterialAmount(plasma, "Plasma", -plasmaDrain, plasmaStorage), Is.True);
+                var tierPlasmaAmmo = entMan.SpawnEntity("MiniShuttlePlasmaAmmo", plasmaCoords);
+                entMan.EventBus.RaiseLocalEvent(plasma, new InteractUsingEvent(actor, tierPlasmaAmmo, plasma, plasmaCoords), true);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(2000));
+                    Assert.That(entMan.IsQueuedForDeletion(tierPlasmaAmmo), Is.True);
+                });
+            }
         });
 
         await pair.CleanReturnAsync();

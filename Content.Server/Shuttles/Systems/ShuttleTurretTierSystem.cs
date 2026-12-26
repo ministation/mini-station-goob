@@ -95,10 +95,11 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ShuttleTurretComponent, MapInitEvent>(OnTurretMapInit);
+        SubscribeLocalEvent<ShuttleTurretComponent, ComponentStartup>(OnTurretStartup);
     }
 
-    private void OnTurretMapInit(Entity<ShuttleTurretComponent> ent, ref MapInitEvent args)
+    // ComponentStartup also runs for recalled ships saved with mapInit: true, unlike MapInitEvent.
+    private void OnTurretStartup(Entity<ShuttleTurretComponent> ent, ref ComponentStartup args)
     {
         var tier = TryComp<ShuttleTurretTierComponent>(ent, out var tierComp) ? tierComp.Tier : 1;
         ApplyTier(ent.Owner, tier, updateProvider: tier > 1);

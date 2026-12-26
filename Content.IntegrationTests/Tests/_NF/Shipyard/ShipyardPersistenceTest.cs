@@ -7,6 +7,7 @@ using System.Numerics;
 using Content.Server._Mini.ShipyardShop;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Fluids.EntitySystems;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared.Access.Components;
 using Content.Shared.Chemistry.Components;
@@ -18,6 +19,8 @@ using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Station.Components;
 using Content.Shared.Storage;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
 using Robust.Shared.Containers;
@@ -107,6 +110,15 @@ public sealed class ShipyardPersistenceTest
             var puddleSystem = server.System<PuddleSystem>();
             var expectedDamage = 0.0;
 
+            // A turret upgraded while stored only has the tier component in YAML.
+            // Recall must re-apply its tier projectile and visuals.
+            var turretTiers = server.System<ShuttleTurretTierSystem>();
+            var turret = entMan.SpawnEntity("MiniShuttleMachineGun", tileCentre);
+            transform.AnchorEntity(turret);
+            metadata.SetEntityName(turret, "persist-turret");
+            turretTiers.SetTurretTier(turret, 2);
+            entMan.GetComponent<BasicEntityAmmoProviderComponent>(turret).Proto = "BulletShuttleMachineGun";
+
             // Two saveable damaged walls must be restored after recall.
             for (var i = 0; i < 2; i++)
             {
@@ -194,6 +206,18 @@ public sealed class ShipyardPersistenceTest
             Assert.That(entMan.GetComponent<TransformComponent>(restoredBox).GridUid, Is.EqualTo(restored));
             Assert.That(entMan.GetComponent<StorageComponent>(restoredBox).StoredItems, Is.Empty,
                 "restored containers must not keep references to excluded contents");
+
+            var restoredTurret = entMan.EntityQuery<MetaDataComponent>().Single(m => m.EntityName == "persist-turret").Owner;
+            var restoredAppearance = server.System<SharedAppearanceSystem>();
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.GetComponent<ShuttleTurretTierComponent>(restoredTurret).Tier, Is.EqualTo(2));
+                Assert.That(entMan.GetComponent<BasicEntityAmmoProviderComponent>(restoredTurret).Proto?.Id,
+                    Is.EqualTo("BulletShuttleMachineGunMk2"), "recall must restore the tier projectile");
+                Assert.That(restoredAppearance.TryGetData<int>(restoredTurret, ShuttleTurretTierVisuals.Tier, out var restoredTier),
+                    Is.True, "recall must restore the tier appearance");
+                Assert.That(restoredTier, Is.EqualTo(2));
+            });
 
             var directory = new ResPath($"/Shipyard/{buyer:N}");
             if (resources.UserData.Exists(directory))
