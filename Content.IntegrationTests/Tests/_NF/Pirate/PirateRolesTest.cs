@@ -18,6 +18,7 @@ using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Access;
 using Content.Shared.Mind;
+using Content.Shared._Mini.Ghost;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.PDA;
@@ -258,6 +259,8 @@ public sealed class PirateRolesTest
             Assert.That(entMan.HasComponent<AutoPirateComponent>(crewMob), Is.True);
             Assert.That(entMan.HasComponent<AutoPirateCaptainComponent>(captainMob), Is.True);
             Assert.That(entMan.HasComponent<AutoPirateCaptainComponent>(firstMateMob), Is.False);
+            Assert.That(entMan.HasComponent<GhostPanelAntagonistMarkerComponent>(firstMateMob), Is.True,
+                "Pirate first mate must be marked for the ghost panel antagonist list.");
             Assert.That(entMan.GetComponent<TransformComponent>(firstMateMob).GridUid, Is.EqualTo(coveGrid),
                 "Pirate first mate must spawn on the Pirate Cove grid.");
 
