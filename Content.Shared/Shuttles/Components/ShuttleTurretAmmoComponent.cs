@@ -23,4 +23,10 @@ public sealed partial class ShuttleTurretAmmoComponent : Component
     /// </summary>
     [DataField]
     public int MaterialAmount = 1000;
+
+    /// <summary>
+    /// Cartridge installed when a magazine-fed turret has an empty magazine slot.
+    /// </summary>
+    [DataField]
+    public EntProtoId? Magazine;
 }

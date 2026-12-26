@@ -12,7 +12,7 @@
 # machine gun  ~37 wall DPS at 20 Hz console tracking, anti-crew
 # laser MG     ~28 wall DPS, anti-crew and anti-electronics
 # ion cannon   ~22 wall DPS plus EMP burst, disables electronics and drains batteries
-# grenade      ~30 wall DPS in bursts, splash damage, deflected by deflector shields
+# grenade      standard 40mm grenades (frag, blast, EMP, flash, baton), deflected by deflector shields
 # autocannon   ~53 wall DPS sustained, medium kinetic
 # railgun      ~74 wall DPS, one heavy armor-piercing shot every 6 s
 # plasma       ~77 wall DPS, energy splash
@@ -190,8 +190,10 @@
   - type: StaticPrice
     price: 3200
 
-# Explosive launcher. 4 shells, 1 per 2.5 s recharge; shells explode on impact.
-# Projectile ID starts with BulletGrenade so deflector shields bounce it.
+# Explosive launcher. Loads standard grenade cartridges (frag, blast, EMP, flash, baton) into
+# its gun_magazine slot, 4 rounds each; each cartridge refills 1 round per 2.5 s and the
+# turret spawns with a full frag cartridge. Fired projectiles start with BulletGrenade so
+# deflector shields bounce them. Mk II/Mk III scale the fired grenade.
 - type: entity
   id: MiniShuttleGrenade
   parent: MiniShuttleTurretBase
@@ -202,6 +204,11 @@
     - state: base
     - state: grenade
       map: ["barrel"]
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      gun_magazine: !type:ContainerSlot
   - type: Gun
     fireRate: 0.7
     projectileSpeed: 70
@@ -218,13 +225,20 @@
       params:
         variation: 0.08
         pitch: 0.9
-  - type: BasicEntityAmmoProvider
-    proto: BulletGrenadeShuttleLauncher
-    capacity: 4
-    count: 4
-  - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 2.5
-    rechargeSound: null
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        priority: 2
+        whitelist:
+          tags:
+          - MagazineGrenade
+        insertSound:
+          path: /Audio/Weapons/Guns/MagIn/kinetic_reload.ogg
+          params:
+            pitch: 2
+        ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
+        startingItem: MagazineGrenadeFrag
+  - type: MagazineAmmoProvider
   - type: Machine
     board: MiniShuttleGrenadeCircuitboard
   - type: StaticPrice
@@ -312,7 +326,7 @@
     price: 5000
 
 # Plasma cannon. Refuel with plasma sheets: 100 plasma = 5 shots, 3000 tank = 150 shots.
-# It starts with 1000 plasma (50 shots), leaving room to top up with sheets.
+# It spawns with a full 3000 plasma tank and does not use a ship power grid.
 # Bolts burn and explode on impact.
 - type: entity
   id: MiniShuttlePlasma
@@ -344,7 +358,7 @@
     materialWhiteList: [ Plasma ]
     canEjectStoredMaterials: false
     storage:
-      Plasma: 1000
+      Plasma: 3000
   - type: MaterialAmmoProvider
     proto: BulletShuttlePlasma
     material: Plasma
@@ -509,44 +523,6 @@
     range: 4
     energyConsumption: 1000000
     disableDuration: 6
-
-# 70 m/s * 3.2 s = 224 m. Blunt 25 + Structural 35: 14 wall damage, then a 2.5-tile blast.
-- type: entity
-  id: BulletGrenadeShuttleLauncher
-  parent: BaseBulletTrigger
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/projectiles.rsi
-    layers:
-    - state: grenade
-      shader: unshaded
-  - type: Projectile
-    damage:
-      types:
-        Blunt: 25
-        Structural: 35
-  - type: Ammo
-    muzzleFlash: null
-  - type: ShipWeaponProjectile
-  - type: TimedDespawn
-    lifetime: 3.2
-  - type: PointLight
-    color: "#FF8C42"
-    radius: 3
-    energy: 0.8
-  - type: RadarBlip
-    radarColor: "#FF9F43"
-    scale: 1.2
-    shape: Circle
-    requireNoGrid: true
-  - type: ExplodeOnTrigger
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 90
-    intensitySlope: 6
-    maxIntensity: 10
-    maxTileBreak: 1
 
 # 120 m/s * 1.9 s = 228 m. Piercing 35 + Blunt 20 + Structural 45: 26 wall damage per round.
 - type: entity

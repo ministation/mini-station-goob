@@ -464,9 +464,10 @@ public sealed class ShipyardShopTest
         {
             "machinegun", "laser", "ion", "grenade", "autocannon", "railgun", "plasma", "rocket",
         };
-        var baseProjectiles = new[]
+        var baseProjectiles = new string?[]
         {
-            "BulletShuttleMachineGun", "BulletShuttleLaser", "BulletShuttleIon", "BulletGrenadeShuttleLauncher",
+            "BulletShuttleMachineGun", "BulletShuttleLaser", "BulletShuttleIon",
+            null, // Grenade launcher fires ordinary grenade cartridges; its tiers scale the spawned grenade.
             "BulletShuttleAutocannon", "BulletShuttleRailgun", "BulletShuttlePlasma", "BulletGrenadeShuttleRocket",
         };
 
@@ -520,7 +521,7 @@ public sealed class ShipyardShopTest
             batteries.SetCharge((uids[1], serverEntMan.GetComponent<BatteryComponent>(uids[1])), 1500f);
             batteries.SetCharge((uids[2], serverEntMan.GetComponent<BatteryComponent>(uids[2])), 2500f);
             var plasmaStorage = serverEntMan.GetComponent<MaterialStorageComponent>(uids[6]);
-            Assert.That(materialStorage.TryChangeMaterialAmount(uids[6], "Plasma", -360, plasmaStorage), Is.True);
+            Assert.That(materialStorage.TryChangeMaterialAmount(uids[6], "Plasma", -2360, plasmaStorage), Is.True);
         });
 
         await pair.RunTicksSync(2);
@@ -538,7 +539,8 @@ public sealed class ShipyardShopTest
                 Assert.That(serverEntMan.GetComponent<ShuttleTurretTierComponent>(uids[i]).Tier, Is.EqualTo(2));
                 Assert.That(appearance.TryGetData<int>(uids[i], ShuttleTurretTierVisuals.Tier, out var tier), Is.True);
                 Assert.That(tier, Is.EqualTo(2));
-                Assert.That(AmmoProto(serverEntMan, uids[i]), Is.EqualTo($"{baseProjectiles[i]}Mk2"));
+                if (baseProjectiles[i] is { } baseProjectile)
+                    Assert.That(AmmoProto(serverEntMan, uids[i]), Is.EqualTo($"{baseProjectile}Mk2"));
             }
 
             Assert.That(serverEntMan.GetComponent<BasicEntityAmmoProviderComponent>(uids[0]).Count, Is.EqualTo(11));
@@ -572,7 +574,8 @@ public sealed class ShipyardShopTest
             for (var i = 0; i < uids.Length; i++)
             {
                 Assert.That(serverEntMan.GetComponent<ShuttleTurretTierComponent>(uids[i]).Tier, Is.EqualTo(3));
-                Assert.That(AmmoProto(serverEntMan, uids[i]), Is.EqualTo($"{baseProjectiles[i]}Mk3"));
+                if (baseProjectiles[i] is { } baseProjectile)
+                    Assert.That(AmmoProto(serverEntMan, uids[i]), Is.EqualTo($"{baseProjectile}Mk3"));
             }
         });
 
@@ -644,7 +647,6 @@ public sealed class ShipyardShopTest
             ("BulletShuttleMachineGun", "BulletShuttleMachineGunMk2", "BulletShuttleMachineGunMk3"),
             ("BulletShuttleLaser", "BulletShuttleLaserMk2", "BulletShuttleLaserMk3"),
             ("BulletShuttleIon", "BulletShuttleIonMk2", "BulletShuttleIonMk3"),
-            ("BulletGrenadeShuttleLauncher", "BulletGrenadeShuttleLauncherMk2", "BulletGrenadeShuttleLauncherMk3"),
             ("BulletShuttleAutocannon", "BulletShuttleAutocannonMk2", "BulletShuttleAutocannonMk3"),
             ("BulletShuttleRailgun", "BulletShuttleRailgunMk2", "BulletShuttleRailgunMk3"),
             ("BulletShuttlePlasma", "BulletShuttlePlasmaMk2", "BulletShuttlePlasmaMk3"),

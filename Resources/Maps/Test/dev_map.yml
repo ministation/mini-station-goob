@@ -25876,7 +25876,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 2.5,0.5
       parent: 2709
-- proto: MiniShuttleGrenade
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 2782
     components:
