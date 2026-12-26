@@ -132,10 +132,10 @@ public sealed class SectorZoneTest
 
             // A long grid whose origin is outside the green buffer but whose AABB centre is inside it.
             longGrid = maps.CreateGridEntity(map.MapId);
-            longGridOrigin = stationCenter + new Vector2(450f, 0f);
+            longGridOrigin = stationCenter + new Vector2(350f, 0f);
             transform.SetWorldPosition(longGrid.Owner, longGridOrigin);
             var longTiles = new List<(Vector2i GridIndices, Tile Tile)>();
-            for (var x = -400; x <= 0; x++)
+            for (var x = -650; x <= 0; x++)
                 longTiles.Add((new Vector2i(x, 0), map.Tile.Tile));
             maps.SetTiles(longGrid, longTiles);
 
@@ -157,7 +157,7 @@ public sealed class SectorZoneTest
                 Assert.That(zones.GetZone(map.MapId, inside), Is.EqualTo(SectorZoneKind.Green),
                     "inside a station shield is green");
                 Assert.That(zones.GetZone(map.MapId, buffer), Is.EqualTo(SectorZoneKind.Green),
-                    "within the 300 tile buffer outside the shield is green");
+                    "within the green buffer outside the shield is green");
                 Assert.That(zones.GetZone(map.MapId, gray), Is.EqualTo(SectorZoneKind.Gray),
                     "outside the buffer but within 1000 tiles of the shield centre is gray");
                 Assert.That(zones.GetZone(map.MapId, red), Is.EqualTo(SectorZoneKind.Red),
@@ -272,7 +272,7 @@ public sealed class SectorZoneTest
         await client.WaitAssertion(() => AssertZoneCaption(captions, SectorZoneKind.Gray));
 
         // Gray -> Green.
-        await server.WaitPost(() => transformSystem.SetWorldPosition(mob, stationCenter + new Vector2(stationRadius + 100f, 0f)));
+        await server.WaitPost(() => transformSystem.SetWorldPosition(mob, stationCenter + new Vector2(stationRadius + SectorZoneSystem.GreenBuffer * 0.5f, 0f)));
         await pair.RunTicksSync(10);
         await client.WaitAssertion(() => AssertZoneCaption(captions, SectorZoneKind.Green));
 
