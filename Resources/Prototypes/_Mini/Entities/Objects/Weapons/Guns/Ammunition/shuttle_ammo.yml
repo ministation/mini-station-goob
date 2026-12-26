@@ -52,7 +52,7 @@
   parent: BaseItem
   id: MiniShuttleGrenadeAmmo
   name: shuttle grenade launcher ammo
-  description: A rack of shells for a shuttle grenade launcher. Use it on the launcher to reload its shells.
+  description: A rack of standard grenade cartridges for a shuttle grenade launcher. Use it on the launcher to reload its magazine.
   components:
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/ammunition.rsi
@@ -60,6 +60,7 @@
     - state: grenade
   - type: ShuttleTurretAmmo
     turret: MiniShuttleGrenade
+    magazine: MagazineGrenadeFrag
   - type: StaticPrice
     price: 2500
 
@@ -93,21 +94,6 @@
   - type: StaticPrice
     price: 5000
 
-- type: entity
-  parent: BaseItem
-  id: MiniShuttlePlasmaAmmo
-  name: shuttle plasma cannon ammo
-  description: A plasma canister for a shuttle plasma cannon. Use it on the cannon to add 1000 plasma.
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/ammunition.rsi
-    layers:
-    - state: plasma
-  - type: ShuttleTurretAmmo
-    turret: MiniShuttlePlasma
-    materialAmount: 1000
-  - type: StaticPrice
-    price: 2000
 
 - type: entity
   parent: BaseItem
