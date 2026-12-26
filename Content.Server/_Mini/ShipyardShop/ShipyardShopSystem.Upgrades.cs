@@ -15,6 +15,7 @@ public sealed partial class ShipyardShopSystem
     public const int SellRefundPercent = 80;
     private const string TurretSnapshotComponent = "ShuttleTurret";
     private const string TurretTierSnapshotComponent = "ShuttleTurretTier";
+    private const string ArmamentTierSnapshotComponent = "ShipyardArmamentTier";
 
     internal readonly record struct Offer(
         int ShieldTier, int ShieldCost, int EngineTier, int EngineCount, int EngineCost,
@@ -220,6 +221,19 @@ public sealed partial class ShipyardShopSystem
         node["tier"] = new ValueDataNode(tier.ToString(CultureInfo.InvariantCulture));
     }
 
+    private static void SetStoredArmamentTier(SequenceDataNode components, int tier)
+    {
+        var node = ComponentNode(components, ArmamentTierSnapshotComponent);
+        if (node == null)
+        {
+            node = new MappingDataNode { ["type"] = new ValueDataNode(ArmamentTierSnapshotComponent) };
+            components.Add(node);
+        }
+
+        var clamped = Math.Clamp(tier, 1, ShuttleTurretTiers.MaxTier);
+        node["tier"] = new ValueDataNode(clamped.ToString(CultureInfo.InvariantCulture));
+    }
+
     /// <summary>
     ///     Credits (or telecrystals) paid back when an owned vessel is sold. Installed upgrades count too,
     ///     so a fully upgraded shuttle keeps a flat <see cref="SellRefundPercent"/> refund of what was invested.
@@ -296,6 +310,7 @@ public sealed partial class ShipyardShopSystem
                 if (changed == 0)
                     return false;
 
+                SetStoredArmamentTier(components, targetTier);
                 cost = offer.ArmamentCost;
                 return true;
             default:

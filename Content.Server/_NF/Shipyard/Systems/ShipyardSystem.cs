@@ -13,6 +13,7 @@ using Content.Server._Arcane.Cleaning;
 using Content.Server.Database;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
+using Content.Server.Light.EntitySystems;
 using Content.Server.Popups;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -29,11 +30,14 @@ using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Fluids.Components;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mind.Components;
 using Content.Shared.Station.Components;
+using Content.Shared.Storage;
 using Content.Shared.Tag;
 using Content.Shared.UserInterface;
 using Content.Shared._Mini.ShipyardShop;
@@ -98,6 +102,8 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly IResourceManager _resources = default!;
     [Dependency] private readonly AutoCleaningSystem _autoCleaning = default!;
+    [Dependency] private readonly PoweredLightSystem _poweredLight = default!;
+    [Dependency] private readonly LightBulbSystem _lightBulbs = default!;
 
     private readonly Dictionary<ResPath, EntityUid> _deployed = new();
     private readonly HashSet<Guid> _modifying = new();
@@ -296,6 +302,7 @@ public sealed class ShipyardSystem : EntitySystem
     {
         public Dictionary<Vector2i, Tile> Tiles = new();
         public Dictionary<(Vector2i Tile, string Prototype), int> AnchoredParts = new();
+        public int TotalParts;
     }
 
     private const float SpawnOffsetX = 500f;
@@ -440,7 +447,7 @@ public sealed class ShipyardSystem : EntitySystem
                     var root = ShipyardShopSystem.ReadSnapshot(_resources, path, _sawmill);
                     if (root == null)
                         continue;
-                    damage = ShipyardShopSystem.GetStoredDamage(root);
+                    damage = ShipyardShopSystem.GetStoredDamage(root, _proto);
                     offer = ShipyardShopSystem.Quote(root, vessel.Category);
                 }
 
@@ -663,7 +670,16 @@ public sealed class ShipyardSystem : EntitySystem
             return null;
 
         return new OwnedShip(path, false, EntityUid.Invalid, vessel,
-            ShipyardShopSystem.GetStoredDamage(root), ShipyardShopSystem.Quote(root, vessel.Category));
+            ShipyardShopSystem.GetStoredDamage(root, _proto), ShipyardShopSystem.Quote(root, vessel.Category));
+    }
+
+    private bool IsOwnedRepairBlocked(OwnedShip owned)
+    {
+        if (owned.Deployed)
+            return IsRepairBlocked(owned.Ship, owned.Proto);
+
+        var root = ShipyardShopSystem.ReadSnapshot(_resources, owned.Path, _sawmill);
+        return root != null && IsRepairBlocked(root, owned.Proto);
     }
 
     private bool TryGetActionContext(Entity<ShipyardConsoleComponent> ent, EntityUid actor, out Guid owner)
@@ -818,6 +834,13 @@ public sealed class ShipyardSystem : EntitySystem
                 return;
             }
 
+            if (IsOwnedRepairBlocked(owned))
+            {
+                Deny(console, actor, Loc.GetString("shipyard-console-repair-too-damaged",
+                    ("vessel", LocalizedVesselName(owned.Proto))));
+                return;
+            }
+
             if (owned.Damage <= 0)
             {
                 Deny(console, actor, Loc.GetString("shipyard-shop-already-repaired",
@@ -845,6 +868,15 @@ public sealed class ShipyardSystem : EntitySystem
                 await RefundAsync(owner, telecrystals, cost);
                 charged = 0;
                 Deny(console, actor, Loc.GetString("shipyard-console-stale"));
+                return;
+            }
+
+            if (IsOwnedRepairBlocked(current))
+            {
+                await RefundAsync(owner, telecrystals, cost);
+                charged = 0;
+                Deny(console, actor, Loc.GetString("shipyard-console-repair-too-damaged",
+                    ("vessel", LocalizedVesselName(current.Proto))));
                 return;
             }
 
@@ -1031,7 +1063,11 @@ public sealed class ShipyardSystem : EntitySystem
                 _thrusters.RefreshEngineTier(ship);
                 return true;
             case ShipyardUpgrade.Armament:
-                return _turretTiers.UpgradeGrid(ship, targetTier) > 0;
+                if (_turretTiers.UpgradeGrid(ship, targetTier) <= 0)
+                    return false;
+                EnsureComp<ShipyardArmamentTierComponent>(ship).Tier =
+                    Math.Clamp(targetTier, 1, ShuttleTurretTiers.MaxTier);
+                return true;
             default:
                 return false;
         }
@@ -1039,21 +1075,22 @@ public sealed class ShipyardSystem : EntitySystem
 
     internal bool TryRepairDeployed(EntityUid ship, VesselPrototype vessel)
     {
+        if (IsRepairBlocked(ship, vessel))
+            return false;
+
         var repaired = ClearAllDamage(ship);
-        if (RestoreFromBlueprint(ship, vessel.ShuttlePath))
-            repaired = true;
+        repaired |= RestoreFromBlueprint(ship, vessel.ShuttlePath);
+        repaired |= RepairLights(ship);
+        repaired |= CleanShipFloor(ship);
         if (repaired)
-        {
-            CleanShipFloor(ship);
             FillAtmosphere(ship);
-        }
         return repaired;
     }
 
     /// <summary>
     ///     Removes puddles and AutoCleaning-eligible trash from a ship grid.
     /// </summary>
-    private void CleanShipFloor(EntityUid grid)
+    private bool CleanShipFloor(EntityUid grid)
     {
         var toDelete = new List<EntityUid>();
 
@@ -1072,11 +1109,109 @@ public sealed class ShipyardSystem : EntitySystem
                 toDelete.Add(uid);
         }
 
+        var cleaned = false;
         foreach (var uid in toDelete)
         {
-            if (!TerminatingOrDeleted(uid))
-                Del(uid);
+            if (TerminatingOrDeleted(uid))
+                continue;
+            Del(uid);
+            cleaned = true;
         }
+        return cleaned;
+    }
+
+    /// <summary>
+    ///     Replaces broken or missing light bulbs and refreshes fixture lighting.
+    /// </summary>
+    private bool RepairLights(EntityUid grid)
+    {
+        var repaired = false;
+
+        // Fix persisted bulbs by their fixture parent instead of relying on the container slot being wired.
+        var bulbs = EntityQueryEnumerator<LightBulbComponent, TransformComponent>();
+        while (bulbs.MoveNext(out var bulbUid, out var bulbComp, out var bulbXform))
+        {
+            if (bulbComp.State == LightBulbState.Normal)
+                continue;
+
+            var fixture = bulbXform.ParentUid;
+            if (!TryComp<PoweredLightComponent>(fixture, out var light) ||
+                !TryComp<TransformComponent>(fixture, out var fixtureXform) ||
+                fixtureXform.GridUid != grid || !fixtureXform.Anchored)
+                continue;
+
+            _lightBulbs.SetState(bulbUid, LightBulbState.Normal, bulbComp);
+            _poweredLight.SetState(fixture, light.On, light);
+            repaired = true;
+        }
+
+        // Replace missing bulbs so empty or ejected fixtures work again after a repair.
+        var lights = EntityQueryEnumerator<PoweredLightComponent, TransformComponent>();
+        while (lights.MoveNext(out var uid, out var light, out var xform))
+        {
+            if (xform.GridUid != grid || !xform.Anchored || light.HasLampOnSpawn is not { } bulbProto)
+                continue;
+
+            _containers.TryGetContainer(uid, SharedPoweredLightSystem.LightBulbContainer, out var container);
+            var bulbUid = _poweredLight.GetBulb(uid, light) ?? container?.ContainedEntities.FirstOrDefault();
+            if (bulbUid is not null)
+                continue;
+
+            var spawned = Spawn(bulbProto.Id, Transform(uid).Coordinates);
+            if (container != null ? !_containers.Insert(spawned, container) : !_poweredLight.InsertBulb(uid, spawned, light))
+            {
+                Del(spawned);
+                continue;
+            }
+
+            _poweredLight.SetState(uid, light.On, light);
+            repaired = true;
+        }
+
+        return repaired;
+    }
+
+    private int CountLampIssues(EntityUid grid)
+    {
+        var count = 0;
+        var lights = EntityQueryEnumerator<PoweredLightComponent, TransformComponent>();
+        while (lights.MoveNext(out var uid, out var light, out var xform))
+        {
+            if (xform.GridUid != grid || !xform.Anchored)
+                continue;
+
+            var bulbUid = _poweredLight.GetBulb(uid, light);
+            if (bulbUid is { } bulb)
+            {
+                if (TryComp<LightBulbComponent>(bulb, out var bulbComp) && bulbComp.State != LightBulbState.Normal)
+                    count++;
+            }
+            else if (light.HasLampOnSpawn != null)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private int CountLiveMess(EntityUid grid)
+    {
+        var count = 0;
+        var puddles = EntityQueryEnumerator<PuddleComponent, TransformComponent>();
+        while (puddles.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.GridUid == grid)
+                count++;
+        }
+
+        var litter = EntityQueryEnumerator<TagComponent, TransformComponent>();
+        while (litter.MoveNext(out var uid, out var tag, out var xform))
+        {
+            if (xform.GridUid == grid &&
+                _autoCleaning.ClassifyLitter(uid, tag, xform) == AutoCleaningSystem.LitterState.Cleanable)
+                count++;
+        }
+        return count;
     }
 
     private bool ClearAllDamage(EntityUid ship)
@@ -1117,8 +1252,12 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var grid = loadedGrid.Owner;
+            if (IsRepairBlocked(grid, vessel))
+                return false;
+
             ClearAllDamage(grid);
             RestoreFromBlueprint(grid, vessel.ShuttlePath);
+            RepairLights(grid);
             CleanShipFloor(grid);
             var remainingParts = CountMissingParts(grid, vessel);
             if (remainingParts > 0)
@@ -1126,6 +1265,7 @@ public sealed class ShipyardSystem : EntitySystem
                 _sawmill.Warning($"Repair of stored ship {path} left {remainingParts} missing blueprint parts");
                 var snapshot = EnsureComp<StoredShipDamageComponent>(grid);
                 snapshot.Damage.Clear();
+                snapshot.MissingParts = remainingParts;
                 snapshot.StructuralDamage = remainingParts * ShipyardShopSystem.StructuralDamagePerPart;
             }
             else
@@ -1136,19 +1276,8 @@ public sealed class ShipyardSystem : EntitySystem
             FillAtmosphere(grid);
 
             using var writer = new StringWriter();
-            _saving = grid;
-            _mapLoader.OnIsSerializable += ExcludeCrew;
-            try
-            {
-                if (!_mapLoader.TrySaveGrid(grid, writer, new SerializationOptions
-                    { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
-                    return false;
-            }
-            finally
-            {
-                _saving = null;
-                _mapLoader.OnIsSerializable -= ExcludeCrew;
-            }
+            if (!TrySaveGridForPersistence(grid, writer))
+                return false;
 
             using var yaml = new StringReader(writer.ToString());
             if (DataNodeParser.ParseYamlStream(yaml).FirstOrDefault()?.Root is not MappingDataNode root)
@@ -1206,6 +1335,7 @@ public sealed class ShipyardSystem : EntitySystem
                 info.Tiles[tileRef.GridIndices] = tileRef.Tile;
         }
         info.AnchoredParts = CollectBlueprintParts(gridUid);
+        info.TotalParts = info.Tiles.Count + info.AnchoredParts.Values.Sum();
         return info;
     }
 
@@ -1228,6 +1358,21 @@ public sealed class ShipyardSystem : EntitySystem
             missing += Math.Max(0, count - present.GetValueOrDefault(key));
         return missing;
     }
+
+    internal bool IsRepairBlocked(EntityUid ship, VesselPrototype vessel)
+    {
+        var total = GetBlueprintTotalParts(vessel);
+        return total > 0 && CountMissingParts(ship, vessel) * 2 > total;
+    }
+
+    internal bool IsRepairBlocked(MappingDataNode root, VesselPrototype vessel)
+    {
+        var total = GetBlueprintTotalParts(vessel);
+        return total > 0 && ShipyardShopSystem.GetStoredMissingParts(root) * 2 > total;
+    }
+
+    private int GetBlueprintTotalParts(VesselPrototype vessel) =>
+        GetBlueprintInfo(vessel)?.TotalParts ?? 0;
 
     private bool IsDestroyedTile(Tile original, Tile current)
     {
@@ -1273,6 +1418,7 @@ public sealed class ShipyardSystem : EntitySystem
                 return false;
 
             var restored = false;
+            var turretTier = GetGridArmamentTier(target);
             foreach (var tileRef in _map.GetAllTiles(blueprintGrid.Owner, blueprintGrid.Comp))
             {
                 var original = tileRef.Tile;
@@ -1334,6 +1480,8 @@ public sealed class ShipyardSystem : EntitySystem
                 _transform.SetLocalRotation(spawned, xform.LocalRotation, spawnedXform);
                 if (xform.Anchored && !spawnedXform.Anchored)
                     _transform.AnchorEntity(spawned, spawnedXform);
+                if (turretTier > 1 && HasComp<ShuttleTurretComponent>(spawned))
+                    _turretTiers.SetTurretTier(spawned, turretTier);
                 templateToLive[child] = spawned;
                 spawnedParts.Add(spawned);
                 restored = true;
@@ -1353,6 +1501,23 @@ public sealed class ShipyardSystem : EntitySystem
             if (_map.MapExists(tempMap))
                 _map.DeleteMap(tempMap);
         }
+    }
+
+    private int GetGridArmamentTier(EntityUid grid)
+    {
+        var tier = 1;
+        if (TryComp<ShipyardArmamentTierComponent>(grid, out var stored))
+            tier = Math.Clamp(stored.Tier, 1, ShuttleTurretTiers.MaxTier);
+
+        var turrets = EntityQueryEnumerator<ShuttleTurretComponent, ShuttleTurretTierComponent, TransformComponent>();
+        while (turrets.MoveNext(out _, out _, out var turretTier, out var xform))
+        {
+            if (xform.GridUid != grid || !xform.Anchored)
+                continue;
+            tier = Math.Max(tier, Math.Clamp(turretTier.Tier, 1, ShuttleTurretTiers.MaxTier));
+        }
+
+        return tier;
     }
 
     private void RestoreBlueprintOverrides(
@@ -1488,6 +1653,8 @@ public sealed class ShipyardSystem : EntitySystem
         var missingParts = CountMissingParts(ship, vessel);
         if (missingParts > 0)
             total += missingParts * ShipyardShopSystem.StructuralDamagePerPart;
+        total += CountLampIssues(ship) * ShipyardShopSystem.LampDamage;
+        total += CountLiveMess(ship) * ShipyardShopSystem.CleanupDamagePerItem;
         return total;
     }
 
@@ -1541,6 +1708,145 @@ public sealed class ShipyardSystem : EntitySystem
 
     private bool IsSerializableForSave(EntityUid uid) =>
         !IsCrew(uid) && MetaData(uid).EntityPrototype?.MapSavable != false;
+
+    private bool IsInstalledLightBulb(EntityUid uid)
+    {
+        if (!TryComp<TransformComponent>(uid, out var xform) ||
+            !TryComp<PoweredLightComponent>(xform.ParentUid, out var light))
+            return false;
+
+        return light.LightBulbContainer?.ContainedEntity == uid;
+    }
+
+    private bool IsPersistedEntity(EntityUid uid)
+    {
+        if (TerminatingOrDeleted(uid) || !TryComp<MetaDataComponent>(uid, out var meta) ||
+            meta.EntityPrototype?.MapSavable == false || IsCrew(uid) || HasComp<PuddleComponent>(uid))
+            return false;
+
+        if (!TryComp<TransformComponent>(uid, out var xform))
+            return false;
+
+        return xform.Anchored || IsInstalledLightBulb(uid);
+    }
+
+    private HashSet<EntityUid> CollectPersistedEntities(EntityUid grid)
+    {
+        var persisted = new HashSet<EntityUid> { grid };
+        var stack = new Stack<EntityUid>();
+        stack.Push(grid);
+        while (stack.Count > 0)
+        {
+            var children = Transform(stack.Pop()).ChildEnumerator;
+            while (children.MoveNext(out var child))
+            {
+                if (!IsPersistedEntity(child) || !persisted.Add(child))
+                    continue;
+                stack.Push(child);
+            }
+        }
+        return persisted;
+    }
+
+    private sealed class PrunedSnapshotRefs
+    {
+        public List<(EntityUid Storage, EntityUid Item, ItemStorageLocation Location)> StoredItems = new();
+        public List<(EntityUid Source, EntityUid Sink, HashSet<(ProtoId<SourcePortPrototype> Source, ProtoId<SinkPortPrototype> Sink)> Ports)> Links = new();
+    }
+
+#pragma warning disable RA0002 // Serializer-only pruning edits link storage exactly like SharedDeviceLinkSystem does.
+    private PrunedSnapshotRefs PruneExcludedReferences(HashSet<EntityUid> persisted)
+    {
+        var pruned = new PrunedSnapshotRefs();
+        foreach (var uid in persisted)
+        {
+            if (TerminatingOrDeleted(uid))
+                continue;
+
+            if (TryComp<StorageComponent>(uid, out var storage) && storage.StoredItems.Count > 0)
+            {
+                List<EntityUid>? toRemove = null;
+                foreach (var item in storage.StoredItems.Keys)
+                {
+                    if (!persisted.Contains(item))
+                        (toRemove ??= new()).Add(item);
+                }
+
+                if (toRemove != null)
+                {
+                    foreach (var item in toRemove)
+                    {
+                        if (storage.StoredItems.Remove(item, out var location))
+                            pruned.StoredItems.Add((uid, item, location));
+                    }
+                }
+            }
+
+            if (TryComp<DeviceLinkSourceComponent>(uid, out var source) && source.LinkedPorts.Count > 0)
+            {
+                List<EntityUid>? toRemove = null;
+                foreach (var sink in source.LinkedPorts.Keys)
+                {
+                    if (!persisted.Contains(sink))
+                        (toRemove ??= new()).Add(sink);
+                }
+
+                if (toRemove != null)
+                {
+                    foreach (var sink in toRemove)
+                    {
+                        if (source.LinkedPorts.Remove(sink, out var ports))
+                            pruned.Links.Add((uid, sink, ports));
+                    }
+                }
+            }
+        }
+        return pruned;
+    }
+
+    private void RestoreExcludedReferences(PrunedSnapshotRefs pruned)
+    {
+        foreach (var (storageUid, itemUid, location) in pruned.StoredItems)
+        {
+            if (TerminatingOrDeleted(storageUid) || TerminatingOrDeleted(itemUid) ||
+                !TryComp<StorageComponent>(storageUid, out var storage) ||
+                storage.StoredItems.ContainsKey(itemUid) ||
+                storage.Container == null || !storage.Container.Contains(itemUid))
+                continue;
+
+            storage.StoredItems[itemUid] = location;
+        }
+
+        foreach (var (sourceUid, sinkUid, ports) in pruned.Links)
+        {
+            if (TerminatingOrDeleted(sourceUid) || !TryComp<DeviceLinkSourceComponent>(sourceUid, out var source))
+                continue;
+
+            if (!source.LinkedPorts.TryGetValue(sinkUid, out var sinkPorts))
+                source.LinkedPorts[sinkUid] = sinkPorts = new();
+            sinkPorts.UnionWith(ports);
+        }
+    }
+#pragma warning restore RA0002
+
+    private bool TrySaveGridForPersistence(EntityUid grid, TextWriter writer)
+    {
+        var persisted = CollectPersistedEntities(grid);
+        var pruned = PruneExcludedReferences(persisted);
+        _saving = grid;
+        _mapLoader.OnIsSerializable += ExcludeUnpersisted;
+        try
+        {
+            return _mapLoader.TrySaveGrid(grid, writer, new SerializationOptions
+                { MissingEntityBehaviour = MissingEntityBehaviour.Ignore });
+        }
+        finally
+        {
+            _saving = null;
+            _mapLoader.OnIsSerializable -= ExcludeUnpersisted;
+            RestoreExcludedReferences(pruned);
+        }
+    }
 
     private bool TryGetDockTarget(EntityUid console, out EntityUid station, out StationDataComponent stationData,
         out EntityUid targetGrid)
@@ -1747,8 +2053,6 @@ public sealed class ShipyardSystem : EntitySystem
                 }
 
                 using var writer = new StringWriter();
-                _saving = ship;
-                _mapLoader.OnIsSerializable += ExcludeCrew;
                 try
                 {
                     VesselPrototype? vessel = null;
@@ -1756,14 +2060,11 @@ public sealed class ShipyardSystem : EntitySystem
                         _proto.TryIndex(vesselId, out vessel);
                     var snapshot = EnsureComp<StoredShipDamageComponent>(ship);
                     CaptureDamage(ship, snapshot, vessel);
-                    if (!_mapLoader.TrySaveGrid(ship, writer, new SerializationOptions
-                        { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
+                    if (!TrySaveGridForPersistence(ship, writer))
                         continue;
                 }
                 finally
                 {
-                    _saving = null;
-                    _mapLoader.OnIsSerializable -= ExcludeCrew;
                     RemComp<StoredShipDamageComponent>(ship);
                 }
 
@@ -1804,16 +2105,19 @@ public sealed class ShipyardSystem : EntitySystem
 
     private void CaptureDamage(EntityUid parent, StoredShipDamageComponent snapshot, VesselPrototype? vessel)
     {
-        // Only entities that will actually be serialized may appear in the snapshot. Mobs and other
-        // save:false prototypes are skipped by the serializer, so their entity references would turn
-        // into duplicate "invalid" keys and abort the whole grid save.
-        ForEachSavedDescendant(parent, child =>
+        // Only entities that will actually be serialized may appear in the snapshot. Loose items,
+        // puddles, crew and save:false prototypes are skipped by the serializer, so their entity
+        // references would turn into duplicate "invalid" keys and abort the whole grid save.
+        foreach (var child in CollectPersistedEntities(parent))
         {
+            if (child == parent)
+                continue;
             if (TryComp<DamageableComponent>(child, out var damage) && damage.TotalDamage > 0)
                 snapshot.Damage[child] = new(damage.Damage.DamageDict);
-        });
+        }
 
         var missingParts = vessel == null ? 0 : CountMissingParts(parent, vessel);
+        snapshot.MissingParts = missingParts;
         snapshot.StructuralDamage = missingParts * ShipyardShopSystem.StructuralDamagePerPart;
     }
 
@@ -1840,7 +2144,8 @@ public sealed class ShipyardSystem : EntitySystem
             for (var i = components.Count - 1; i >= 0; i--)
             {
                 var component = (MappingDataNode) components[i];
-                switch (component.Get<ValueDataNode>("type").Value)
+                var typeName = component.Get<ValueDataNode>("type").Value;
+                switch (typeName)
                 {
                     case "StationMember":
                     case "FTL":
@@ -1888,8 +2193,103 @@ public sealed class ShipyardSystem : EntitySystem
                         component.Remove("station");
                         component.Remove("user");
                         break;
+                    case "Storage":
+                        StripInvalidMappingKeys(component, "storedItems", validUids);
+                        break;
+                    case "DeviceLinkSource":
+                        StripInvalidMappingKeys(component, "linkedPorts", validUids);
+                        break;
+                    case "DeviceList":
+                        StripInvalidSequence(component, "devices");
+                        StripInvalidSequence(component, "configurators");
+                        break;
+                    case "DeviceNetwork":
+                        StripInvalidSequence(component, "deviceLists");
+                        StripInvalidSequence(component, "configurators");
+                        break;
+                    case "OreSilo":
+                        StripInvalidSequence(component, "clients");
+                        break;
+                    case "Bin":
+                        StripInvalidSequence(component, "items");
+                        break;
+                    case "Actions":
+                        StripInvalidSequence(component, "actions");
+                        break;
+                    case "ActionGrant":
+                        StripInvalidSequence(component, "actionEntities");
+                        break;
+                    case "Strap":
+                        StripInvalidSequence(component, "buckledEntities");
+                        break;
+                    case "HealOnBuckle":
+                        if (component.TryGet<ValueDataNode>("sleepAction", out var sleepAction) &&
+                            !validUids.Contains(sleepAction.Value))
+                            component.Remove("sleepAction");
+                        break;
                 }
+
+                if (typeName != "Transform")
+                    StripInvalidReferences(component);
             }
+        }
+    }
+
+    private static void StripInvalidReferences(MappingDataNode node)
+    {
+        foreach (var (key, child) in node.Children.ToList())
+        {
+            if (key == "invalid" || child is ValueDataNode { Value: "invalid" })
+            {
+                node.Remove(key);
+                continue;
+            }
+
+            if (child is MappingDataNode mapping)
+                StripInvalidReferences(mapping);
+            else if (child is SequenceDataNode sequence)
+                StripInvalidSequenceValues(sequence);
+        }
+    }
+
+    private static void StripInvalidSequenceValues(SequenceDataNode sequence)
+    {
+        for (var i = sequence.Count - 1; i >= 0; i--)
+        {
+            if (sequence[i] is ValueDataNode { Value: "invalid" })
+            {
+                sequence.RemoveAt(i);
+                continue;
+            }
+
+            if (sequence[i] is MappingDataNode mapping)
+                StripInvalidReferences(mapping);
+            else if (sequence[i] is SequenceDataNode nested)
+                StripInvalidSequenceValues(nested);
+        }
+    }
+
+    private static void StripInvalidSequence(MappingDataNode component, string field)
+    {
+        if (!component.TryGet<SequenceDataNode>(field, out var list))
+            return;
+
+        for (var i = list.Count - 1; i >= 0; i--)
+        {
+            if (list[i] is ValueDataNode { Value: "invalid" })
+                list.RemoveAt(i);
+        }
+    }
+
+    private static void StripInvalidMappingKeys(MappingDataNode component, string field, HashSet<string> validUids)
+    {
+        if (!component.TryGet<MappingDataNode>(field, out var mapping))
+            return;
+
+        foreach (var key in mapping.Keys.ToList())
+        {
+            if (!validUids.Contains(key))
+                mapping.Remove(key);
         }
     }
 
@@ -1897,9 +2297,12 @@ public sealed class ShipyardSystem : EntitySystem
         HasComp<ActorComponent>(uid) ||
         TryComp<MindContainerComponent>(uid, out var mind) && (mind.HasMind || mind.LastMindStored != null);
 
-    private void ExcludeCrew(Entity<MetaDataComponent> entity, ref bool serializable)
+    private void ExcludeUnpersisted(Entity<MetaDataComponent> entity, ref bool serializable)
     {
-        if (IsCrew(entity.Owner))
+        if (!serializable || _saving == entity.Owner)
+            return;
+
+        if (!IsPersistedEntity(entity.Owner))
             serializable = false;
     }
 

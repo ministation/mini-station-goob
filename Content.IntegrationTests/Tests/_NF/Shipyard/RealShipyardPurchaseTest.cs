@@ -160,7 +160,8 @@ public sealed class RealShipyardPurchaseTest
             Assert.That(mapSystem.GetTileRef(restored, entMan.GetComponent<MapGridComponent>(restored), change).Tile.Flags,
                 Is.EqualTo(1));
             Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName == uniqueName &&
-                entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True);
+                entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.False,
+                "Loose items must not persist between rounds");
         });
 
         await server.WaitPost(() =>

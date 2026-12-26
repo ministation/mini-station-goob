@@ -59,6 +59,7 @@ shipyard-console-sold-credits = Sold { $vessel } for { $amount } cr.
 shipyard-console-sold-tc = Sold { $vessel } for { $amount } TC.
 shipyard-console-sell-failed = Could not sell the shuttle.
 shipyard-console-repair-failed = Could not repair the shuttle.
+shipyard-console-repair-too-damaged = The { $vessel } is too damaged to repair: more than half of its hull and structure is gone.
 shipyard-console-upgrade-failed = Could not install the upgrade.
 
 shipyard-console-search = Shuttle name or class…

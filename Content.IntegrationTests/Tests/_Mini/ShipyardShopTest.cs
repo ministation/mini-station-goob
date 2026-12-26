@@ -97,7 +97,7 @@ public sealed class ShipyardShopTest
                 "the saved vessel must be listed in the hangar");
 
             Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(saved)), Is.EqualTo(20.0));
-            Assert.That(ShipyardShopSystem.GetRepairCost(20), Is.EqualTo(150));
+            Assert.That(ShipyardShopSystem.GetRepairCost(20), Is.EqualTo(65));
 
             Assert.That(shop.TryRepairStoredShip(path), Is.True);
             Assert.That(resources.UserData.TryReadAllText(path, out var repaired), Is.True);

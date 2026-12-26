@@ -5,7 +5,10 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Database;
+using Content.Server._Arcane.Cleaning;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Shared.Light.Components;
+using Content.Shared.Tag;
 using Content.Shared._Mini.ShipyardShop;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Server.Player;
@@ -35,10 +38,14 @@ public sealed partial class ShipyardShopSystem : EntitySystem
     [Dependency] private readonly IPlayerManager _players = default!;
     [Dependency] private readonly ShipyardSystem _shipyard = default!;
 
-    public const int RepairBaseCost = 50;
-    public const int RepairCostPerDamage = 5;
+    public const int RepairBaseCost = 25;
+    public const int RepairCostPerDamage = 2;
     /// <summary>Repair estimate per destroyed hull tile or anchored structure missing from the blueprint.</summary>
-    public const double StructuralDamagePerPart = 10;
+    public const double StructuralDamagePerPart = 5;
+    /// <summary>Repair estimate per loose puddle or AutoCleaning-eligible piece of litter.</summary>
+    public const double CleanupDamagePerItem = 1;
+    /// <summary>Repair estimate per broken or missing light bulb.</summary>
+    public const double LampDamage = 1;
     // Robust strips the "Component" suffix when saving component type ids.
     public const string DamageSnapshotComponent = "StoredShipDamage";
     private const string SyntheticSnapshotComponent = "StoredShipDamageComponent";
@@ -88,7 +95,14 @@ public sealed partial class ShipyardShopSystem : EntitySystem
 
             var vesselName = LocalizedVesselName(file.Vessel);
             var root = ReadSnapshot(file.Path);
-            var damage = root == null ? 0 : GetStoredDamage(root);
+            var vessel = _prototypes.TryIndex<VesselPrototype>(file.Vessel, out var proto) ? proto : null;
+            if (root != null && vessel != null && _shipyard.IsRepairBlocked(root, vessel))
+            {
+                await SendState(session, Loc.GetString("shipyard-shop-too-damaged", ("vessel", vesselName)));
+                return;
+            }
+
+            var damage = root == null ? 0 : GetStoredDamage(root, _prototypes);
             if (damage <= 0)
             {
                 await SendState(session, Loc.GetString("shipyard-shop-already-repaired", ("vessel", vesselName)));
@@ -110,7 +124,6 @@ public sealed partial class ShipyardShopSystem : EntitySystem
             }
 
             charged = cost;
-            var vessel = _prototypes.TryIndex<VesselPrototype>(file.Vessel, out var proto) ? proto : null;
             if (!TryRepairStoredShip(file.Path, vessel))
             {
                 charged = 0;
@@ -183,7 +196,7 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         foreach (var file in _shipyard.GetStoredShipFiles(owner))
         {
             var root = ReadSnapshot(file.Path);
-            var damage = root == null ? 0 : GetStoredDamage(root);
+            var damage = root == null ? 0 : GetStoredDamage(root, _prototypes);
             var offer = GetOffer(file.Vessel, root);
             vessels.Add(new ShipyardShopVesselEntry(
                 file.Vessel,
@@ -252,13 +265,17 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         }
     }
 
-    /// <summary>Sums every damage value stored in StoredShipDamageComponent entries of a saved map.</summary>
-    public static double GetStoredDamage(MappingDataNode root)
+    /// <summary>
+    /// Sums every damage value stored in StoredShipDamageComponent entries of a saved map, plus repair
+    /// estimates for broken lamps and legacy puddles/litter that survived an older snapshot.
+    /// </summary>
+    public static double GetStoredDamage(MappingDataNode root, IPrototypeManager? prototypes = null)
     {
         var total = 0.0;
         if (!root.TryGet<SequenceDataNode>("entities", out var groups))
             return 0;
 
+        string? gridUid = null;
         foreach (var groupNode in groups)
         {
             if (groupNode is not MappingDataNode group ||
@@ -274,8 +291,13 @@ public sealed partial class ShipyardShopSystem : EntitySystem
                 foreach (var componentNode in components)
                 {
                     if (componentNode is not MappingDataNode component ||
-                        !TryGetString(component, "type", out var type) ||
-                        !IsDamageSnapshot(type))
+                        !TryGetString(component, "type", out var type))
+                        continue;
+
+                    if (type == "MapGrid" && gridUid == null && TryGetString(entity, "uid", out var uid))
+                        gridUid = uid;
+
+                    if (!IsDamageSnapshot(type))
                         continue;
 
                     if (component.TryGet<MappingDataNode>("damage", out var damage))
@@ -295,7 +317,177 @@ public sealed partial class ShipyardShopSystem : EntitySystem
             }
         }
 
+        var brokenBulbs = 0;
+        var puddles = 0;
+        var litter = 0;
+        var fixtures = new List<string>();
+        var bulbParents = new HashSet<string>();
+
+        foreach (var groupNode in groups)
+        {
+            if (groupNode is not MappingDataNode group ||
+                !group.TryGet<SequenceDataNode>("entities", out var entities))
+                continue;
+
+            TryGetString(group, "proto", out var groupProto);
+            var proto = ResolvePrototype(prototypes, groupProto);
+            var protoExpectsBulb = ProtoExpectsBulb(proto);
+
+            foreach (var entityNode in entities)
+            {
+                if (entityNode is not MappingDataNode entity)
+                    continue;
+
+                string? uid = TryGetString(entity, "uid", out var rawUid) ? rawUid : null;
+                string? parent = null;
+                string? bulbState = null;
+                var explicitBulb = false;
+                var explicitPuddle = false;
+                var explicitAnchored = false;
+                if (entity.TryGet<SequenceDataNode>("components", out var components))
+                {
+                    foreach (var componentNode in components)
+                    {
+                        if (componentNode is not MappingDataNode component ||
+                            !TryGetString(component, "type", out var type))
+                            continue;
+
+                        switch (type)
+                        {
+                            case "Transform":
+                                if (TryGetString(component, "parent", out var parentUid))
+                                    parent = parentUid;
+                                if (TryGetString(component, "anchored", out var anchored))
+                                    explicitAnchored = anchored == "true";
+                                break;
+                            case "Puddle":
+                                explicitPuddle = true;
+                                break;
+                            case "LightBulb":
+                                explicitBulb = true;
+                                if (TryGetString(component, "startingState", out var state))
+                                    bulbState = state;
+                                break;
+                        }
+                    }
+                }
+
+                if (explicitPuddle || ProtoHasComponent(proto, "Puddle") ||
+                    prototypes == null && groupProto.StartsWith("Puddle", StringComparison.Ordinal))
+                    puddles++;
+
+                var bulb = explicitBulb || ProtoHasComponent(proto, "LightBulb");
+                if (bulb)
+                {
+                    if (parent != null)
+                        bulbParents.Add(parent);
+
+                    var state = LightBulbState.Normal;
+                    if (proto != null && proto.Components.TryGetValue("LightBulb", out var bulbEntry) &&
+                        bulbEntry.Component is LightBulbComponent protoBulb)
+                        state = protoBulb.State;
+                    if (bulbState != null && Enum.TryParse<LightBulbState>(bulbState, out var parsedState))
+                        state = parsedState;
+
+                    if (state is LightBulbState.Broken or LightBulbState.Burned)
+                        brokenBulbs++;
+                }
+
+                if (protoExpectsBulb && uid != null)
+                    fixtures.Add(uid);
+
+                if (!explicitAnchored && IsCleanableTrashPrototype(proto) &&
+                    (gridUid == null || parent == null || parent == gridUid))
+                    litter++;
+            }
+        }
+
+        foreach (var fixture in fixtures)
+        {
+            if (!bulbParents.Contains(fixture))
+                brokenBulbs++;
+        }
+
+        total += brokenBulbs * LampDamage;
+        total += (puddles + litter) * CleanupDamagePerItem;
         return total;
+    }
+
+    private static EntityPrototype? ResolvePrototype(IPrototypeManager? prototypes, string protoId)
+    {
+        if (prototypes == null || string.IsNullOrEmpty(protoId))
+            return null;
+
+        return prototypes.TryIndex<EntityPrototype>(protoId, out var proto) ? proto : null;
+    }
+
+    private static bool ProtoHasComponent(EntityPrototype? proto, string component) =>
+        proto != null && proto.Components.ContainsKey(component);
+
+    private static bool ProtoExpectsBulb(EntityPrototype? proto)
+    {
+        if (proto == null ||
+            !proto.Components.TryGetValue("PoweredLight", out var entry) ||
+            entry.Component is not PoweredLightComponent light)
+            return false;
+
+        return light.HasLampOnSpawn != null;
+    }
+
+#pragma warning disable RA0002 // Read-only tag check against the shared cleaning tag sets.
+    private static bool IsCleanableTrashPrototype(EntityPrototype? proto)
+    {
+        if (proto == null ||
+            !proto.Components.TryGetValue("Tag", out var entry) ||
+            entry.Component is not TagComponent tags)
+            return false;
+
+        return tags.Tags.Overlaps(AutoCleaningSystem.CleaningTags) &&
+               !tags.Tags.Overlaps(AutoCleaningSystem.DisallowedTags);
+    }
+#pragma warning restore RA0002
+
+    /// <summary>How many blueprint tiles and anchored structures are missing from a saved map.</summary>
+    public static int GetStoredMissingParts(MappingDataNode root)
+    {
+        if (!root.TryGet<SequenceDataNode>("entities", out var groups))
+            return 0;
+
+        var missing = -1;
+        var structural = 0.0;
+        foreach (var groupNode in groups)
+        {
+            if (groupNode is not MappingDataNode group ||
+                !group.TryGet<SequenceDataNode>("entities", out var entities))
+                continue;
+
+            foreach (var entityNode in entities)
+            {
+                if (entityNode is not MappingDataNode entity ||
+                    !entity.TryGet<SequenceDataNode>("components", out var components))
+                    continue;
+
+                foreach (var componentNode in components)
+                {
+                    if (componentNode is not MappingDataNode component ||
+                        !TryGetString(component, "type", out var type) ||
+                        !IsDamageSnapshot(type))
+                        continue;
+
+                    if (missing < 0 && component.TryGet<ValueDataNode>("missingParts", out var missingNode) &&
+                        int.TryParse(missingNode.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed))
+                        missing = parsed;
+
+                    if (component.TryGet<ValueDataNode>("structuralDamage", out var structuralNode) &&
+                        double.TryParse(structuralNode.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+                        structural += value;
+                }
+            }
+        }
+
+        if (missing >= 0)
+            return missing;
+        return (int) Math.Round(structural / StructuralDamagePerPart);
     }
 
     private static void AccumulateDamage(DataNode node, ref double total)
