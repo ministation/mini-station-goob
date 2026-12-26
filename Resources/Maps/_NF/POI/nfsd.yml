@@ -10586,6 +10586,8 @@ entities:
       rot: 3.141592653589793 rad
       pos: -9.5,7.5
       parent: 1
+- proto: CargoPalletSell
+  entities:
   - uid: 1167
     components:
     - type: Transform
@@ -11243,6 +11245,13 @@ entities:
     components:
     - type: Transform
       pos: -6.5,8.5
+      parent: 1
+- proto: ComputerPalletConsole
+  entities:
+  - uid: 4668
+    components:
+    - type: Transform
+      pos: -6.5,7.5
       parent: 1
 - proto: ComputerPowerMonitoring
   entities:

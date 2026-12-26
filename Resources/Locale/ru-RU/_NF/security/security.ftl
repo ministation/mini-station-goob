@@ -185,3 +185,112 @@ uplink-security-bundle-duffel-desc = Просторный вещевой меш�
 
 uplink-security-bundle-holster-name = Набор следователя (кобура)
 uplink-security-bundle-holster-desc = Заполненная кобура для пистолета и документов.
+
+# Аплинк СБ: расширенный каталог (портирование с Фронтира и существующие прототипы)
+uplink-security-revolver-inspector-name = Револьвер «Инспектор»
+uplink-security-revolver-inspector-desc = Револьвер следователя под патрон .45. Точный и убедительный довод в умелых руках.
+
+uplink-security-truncheon-name = Дубинка «Траншон»
+uplink-security-truncheon-desc = Утяжелённая дубинка для ближнего боя. Убеждает быстрее обычной шоковой дубинки.
+
+uplink-security-n1984-name = Пистолет N1984
+uplink-security-n1984-desc = Тяжёлый пистолет под патрон .45. Мощный, статусный, с характером.
+
+uplink-security-energy-shotgun-name = Энергетический дробовик
+uplink-security-energy-shotgun-desc = Дробовик, стреляющий энергетическими зарядами. Не оставляет гильз и не требует боеприпасов.
+
+uplink-security-energy-rifle-name = Энергетическая винтовка
+uplink-security-energy-rifle-desc = Мощная энергетическая винтовка для серьёзных перестрелок. Дорогая, но того стоит.
+
+uplink-security-china-lake-name = Гранатомёт GP-40
+uplink-security-china-lake-desc = Барабанный гранатомёт на три гранаты. Позволяет быстро доставить неприятности на расстояние.
+
+uplink-security-rocket-launcher-name = РПГ-7
+uplink-security-rocket-launcher-desc = Ракетница для особых случаев. Один выстрел, много шума.
+
+uplink-security-atreides-name = ПП «Атрейдес»
+uplink-security-atreides-desc = Надёжный пистолет-пулемёт для ближнего боя. Хорош в тесных коридорах и на абордаже.
+
+uplink-security-kammerer-name = Дробовик «Каммерер»
+uplink-security-kammerer-desc = Классический боевой дробовик. Прост, надёжен и всегда к месту.
+
+uplink-security-bulldog-name = Дробовик «Бульдог»
+uplink-security-bulldog-desc = Автоматический дробовик для штурма. Высокий темп огня и барабанный магазин.
+
+uplink-security-energy-sword-name = Энергетический меч
+uplink-security-energy-sword-desc = Плазменный клинок, разрезающий броню как бумагу. Громкий и смертоносный.
+
+uplink-security-arming-sword-name = Пласталевый рыцарский меч
+uplink-security-arming-sword-desc = Современная версия старинного меча. Острый, лёгкий и с долей шанса отразить выстрел.
+
+uplink-security-breaching-hammer-name = Прорывной молот
+uplink-security-breaching-hammer-desc = Тяжёлый молот для взлома дверей и черепов. В двух руках превращается в серьёзный аргумент.
+
+uplink-security-vulcan-name = Винтовка «Вулкан»
+uplink-security-vulcan-desc = Тяжёлая штурмовая винтовка под патрон .30. Одна из самых мощных винтовок в арсенале СБ.
+
+uplink-security-mk32-name = Пистолет Mk32 «Универсал»
+uplink-security-mk32-desc = Служебный пистолет нового поколения под .35. Удобен, точен и узнаваем.
+
+uplink-security-lake-name = Гранатомёт NGP-40 «Озеро»
+uplink-security-lake-desc = Однозарядный гранатомёт под 40-мм гранаты. Компактный и точный.
+
+uplink-security-magazine-magnum-name = Магазин .45
+uplink-security-magazine-magnum-desc = Магазин к пистолету N1984 и другому оружию под .45.
+
+uplink-security-speedloader-magnum-name = Спидлоадер .45
+uplink-security-speedloader-magnum-desc = Быстрая зарядка к револьверу «Инспектор».
+
+uplink-security-magazine-light-rifle-name = Магазин .30
+uplink-security-magazine-light-rifle-desc = Магазин к винтовке «Вулкан» и другому оружию под .30.
+
+uplink-security-magazine-pistol-highcap-name = Увеличенный магазин к пистолету
+uplink-security-magazine-pistol-highcap-desc = Магазин повышенной ёмкости под .35.
+
+uplink-security-magazine-smg-name = Магазин к ПП
+uplink-security-magazine-smg-desc = Магазин к пистолетам-пулемётам «Дрозд» и «Атрейдес».
+
+uplink-security-magazine-smg-topmounted-name = Магазин к WT-550
+uplink-security-magazine-smg-topmounted-desc = Верхний магазин к пистолету-пулемёту WT-550.
+
+uplink-security-box-shotgun-slug-name = Коробка пулевых патронов
+uplink-security-box-shotgun-slug-desc = Дробовые патроны с пулей для пробития брони.
+
+uplink-security-box-shotgun-incendiary-name = Коробка зажигательных патронов
+uplink-security-box-shotgun-incendiary-desc = Дробовые патроны с зажигательной смесью. Осторожно с планами на будущее.
+
+uplink-security-box-grenades-flash-name = Коробка светошумовых гранат
+uplink-security-box-grenades-flash-desc = Запас светошумовых гранат для сдерживания толпы.
+
+uplink-security-box-grenades-teargas-name = Коробка гранат со слезоточивым газом
+uplink-security-box-grenades-teargas-desc = Запас гранат со слезоточивым газом.
+
+uplink-security-grenade-emp-name = ЭМИ-граната
+uplink-security-grenade-emp-desc = Граната, выводящая из строя электронику и энергетическое оружие.
+
+uplink-security-telescopic-shield-name = Телескопический щит
+uplink-security-telescopic-shield-desc = Компактный щит, раскладывающийся в полноценное укрытие.
+
+uplink-security-energy-shield-name = Энергетический щит
+uplink-security-energy-shield-desc = Складной энергетический щит, способный отражать выстрелы. Дорогое удовольствие.
+
+uplink-security-medkit-name = Боевая аптечка
+uplink-security-medkit-desc = Укомплектованная аптечка для экстренной помощи под огнём.
+
+uplink-security-ambuzol-name = Шприц с амбузолом
+uplink-security-ambuzol-desc = Антидот против зомби-вируса. Лучше иметь под рукой, чем жалеть.
+
+uplink-security-swat-mask-name = Штурмовой противогаз
+uplink-security-swat-mask-desc = Усиленный противогаз для работы в дыму и газе.
+
+uplink-security-med-glasses-name = Медицинские очки СБ
+uplink-security-med-glasses-desc = Очки с медицинским и охранным HUD. Позволяют видеть состояние и не терять бдительность.
+
+uplink-security-magboots-name = Улучшенные магнитные ботинки
+uplink-security-magboots-desc = Продвинутые магнитные ботинки для работы в невесомости.
+
+uplink-security-techfab-name = Плата техфабрикатора СБ
+uplink-security-techfab-desc = Позволяет собрать техфабрикатор для производства снаряжения службы безопасности.
+
+uplink-security-webbing-name = Набор офицера (разгрузка)
+uplink-security-webbing-desc = Заполненная разгрузка службы безопасности для снаряжения и боеприпасов.
