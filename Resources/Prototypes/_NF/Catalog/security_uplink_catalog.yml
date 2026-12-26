@@ -985,3 +985,708 @@
         - HeadOfSecurity
         - Warden
         - Detective
+
+- type: listing
+  id: UplinkSecurityRevolverInspector
+  name: uplink-security-revolver-inspector-name
+  description: uplink-security-revolver-inspector-desc
+  productEntity: WeaponRevolverInspector
+  cost:
+    FrontierUplinkCoin: 3
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+        - Detective
+        - Pilot
+
+- type: listing
+  id: UplinkSecurityTruncheon
+  name: uplink-security-truncheon-name
+  description: uplink-security-truncheon-desc
+  productEntity: Truncheon
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityN1984
+  name: uplink-security-n1984-name
+  description: uplink-security-n1984-desc
+  productEntity: WeaponPistolN1984
+  cost:
+    FrontierUplinkCoin: 4
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+        - Detective
+        - Pilot
+
+- type: listing
+  id: UplinkSecurityEnergyShotgun
+  name: uplink-security-energy-shotgun-name
+  description: uplink-security-energy-shotgun-desc
+  productEntity: WeaponEnergyShotgun
+  cost:
+    FrontierUplinkCoin: 6
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityEnergyRifle
+  name: uplink-security-energy-rifle-name
+  description: uplink-security-energy-rifle-desc
+  productEntity: WeaponEnergyRifle
+  cost:
+    FrontierUplinkCoin: 8
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityChinaLake
+  name: uplink-security-china-lake-name
+  description: uplink-security-china-lake-desc
+  productEntity: WeaponLauncherChinaLake
+  cost:
+    FrontierUplinkCoin: 6
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityRocketLauncher
+  name: uplink-security-rocket-launcher-name
+  description: uplink-security-rocket-launcher-desc
+  productEntity: WeaponLauncherRocket
+  cost:
+    FrontierUplinkCoin: 8
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+
+- type: listing
+  id: UplinkSecurityAtreides
+  name: uplink-security-atreides-name
+  description: uplink-security-atreides-desc
+  productEntity: WeaponSubMachineGunAtreides
+  cost:
+    FrontierUplinkCoin: 5
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+        - Pilot
+
+- type: listing
+  id: UplinkSecurityKammerer
+  name: uplink-security-kammerer-name
+  description: uplink-security-kammerer-desc
+  productEntity: WeaponShotgunKammerer
+  cost:
+    FrontierUplinkCoin: 4
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityBulldog
+  name: uplink-security-bulldog-name
+  description: uplink-security-bulldog-desc
+  productEntity: WeaponShotgunBulldog
+  cost:
+    FrontierUplinkCoin: 7
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityEnergySword
+  name: uplink-security-energy-sword-name
+  description: uplink-security-energy-sword-desc
+  productEntity: EnergySword
+  cost:
+    FrontierUplinkCoin: 8
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+
+- type: listing
+  id: UplinkSecurityArmingSword
+  name: uplink-security-arming-sword-name
+  description: uplink-security-arming-sword-desc
+  productEntity: PlasteelArmingSword
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityBreachingHammer
+  name: uplink-security-breaching-hammer-name
+  description: uplink-security-breaching-hammer-desc
+  productEntity: SecBreachingHammer
+  cost:
+    FrontierUplinkCoin: 5
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityVulcan
+  name: uplink-security-vulcan-name
+  description: uplink-security-vulcan-desc
+  productEntity: NFWeaponRifleAssaultVulcan
+  cost:
+    FrontierUplinkCoin: 6
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityMk32
+  name: uplink-security-mk32-name
+  description: uplink-security-mk32-desc
+  productEntity: NFWeaponPistolUniversalNfsd
+  cost:
+    FrontierUplinkCoin: 3
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+        - Detective
+        - Pilot
+
+- type: listing
+  id: UplinkSecurityLake
+  name: uplink-security-lake-name
+  description: uplink-security-lake-desc
+  productEntity: NFWeaponLauncherGrenadeNfsd
+  cost:
+    FrontierUplinkCoin: 5
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityMagazineMagnum
+  name: uplink-security-magazine-magnum-name
+  description: uplink-security-magazine-magnum-desc
+  productEntity: MagazineMagnum
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+        - Detective
+        - Pilot
+
+- type: listing
+  id: UplinkSecuritySpeedLoaderMagnum
+  name: uplink-security-speedloader-magnum-name
+  description: uplink-security-speedloader-magnum-desc
+  productEntity: SpeedLoaderMagnum
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+        - Detective
+        - Pilot
+
+- type: listing
+  id: UplinkSecurityMagazineLightRifle
+  name: uplink-security-magazine-light-rifle-name
+  description: uplink-security-magazine-light-rifle-desc
+  productEntity: MagazineLightRifle
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityMagazinePistolHighCapacity
+  name: uplink-security-magazine-pistol-highcap-name
+  description: uplink-security-magazine-pistol-highcap-desc
+  productEntity: MagazinePistolHighCapacity
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityMagazineSMG
+  name: uplink-security-magazine-smg-name
+  description: uplink-security-magazine-smg-desc
+  productEntity: MagazinePistolSubMachineGun
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+        - Pilot
+
+- type: listing
+  id: UplinkSecurityMagazineSMGTopMounted
+  name: uplink-security-magazine-smg-topmounted-name
+  description: uplink-security-magazine-smg-topmounted-desc
+  productEntity: MagazinePistolSubMachineGunTopMounted
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+        - Pilot
+
+- type: listing
+  id: UplinkSecurityBoxShotgunSlug
+  name: uplink-security-box-shotgun-slug-name
+  description: uplink-security-box-shotgun-slug-desc
+  productEntity: BoxShotgunSlug
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityBoxShotgunIncendiary
+  name: uplink-security-box-shotgun-incendiary-name
+  description: uplink-security-box-shotgun-incendiary-desc
+  productEntity: BoxShotgunIncendiary
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityBoxGrenadesFlash
+  name: uplink-security-box-grenades-flash-name
+  description: uplink-security-box-grenades-flash-desc
+  productEntity: BoxGrenadesFlash
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityExplosives
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityBoxGrenadesTeargas
+  name: uplink-security-box-grenades-teargas-name
+  description: uplink-security-box-grenades-teargas-desc
+  productEntity: BoxGrenadesTeargas
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityExplosives
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityGrenadeEMP
+  name: uplink-security-grenade-emp-name
+  description: uplink-security-grenade-emp-desc
+  productEntity: GrenadeEMP
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityExplosives
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityTelescopicShield
+  name: uplink-security-telescopic-shield-name
+  description: uplink-security-telescopic-shield-desc
+  productEntity: TelescopicShield
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityEnergyShield
+  name: uplink-security-energy-shield-name
+  description: uplink-security-energy-shield-desc
+  productEntity: EnergyShield
+  cost:
+    FrontierUplinkCoin: 8
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityMedkit
+  name: uplink-security-medkit-name
+  description: uplink-security-medkit-desc
+  productEntity: MedkitCombatFilled
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - Brigmedic
+
+- type: listing
+  id: UplinkSecurityAmbuzol
+  name: uplink-security-ambuzol-name
+  description: uplink-security-ambuzol-desc
+  productEntity: SyringeAmbuzol
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Brigmedic
+
+- type: listing
+  id: UplinkSecuritySwatMask
+  name: uplink-security-swat-mask-name
+  description: uplink-security-swat-mask-desc
+  productEntity: ClothingMaskGasSwat
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityMedGlasses
+  name: uplink-security-med-glasses-name
+  description: uplink-security-med-glasses-desc
+  productEntity: ClothingEyesGlassesMedSec
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Brigmedic
+
+- type: listing
+  id: UplinkSecurityMagboots
+  name: uplink-security-magboots-name
+  description: uplink-security-magboots-desc
+  productEntity: ClothingShoesBootsMagAdv
+  cost:
+    FrontierUplinkCoin: 3
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityTechfab
+  name: uplink-security-techfab-name
+  description: uplink-security-techfab-desc
+  productEntity: SecurityTechFabCircuitboard
+  cost:
+    FrontierUplinkCoin: 5
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+
+- type: listing
+  id: UplinkSecurityWebbingFilled
+  name: uplink-security-webbing-name
+  description: uplink-security-webbing-desc
+  productEntity: ClothingBeltSecurityWebbingFilled
+  cost:
+    FrontierUplinkCoin: 3
+  categories:
+    - UplinkSecurityBundles
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
