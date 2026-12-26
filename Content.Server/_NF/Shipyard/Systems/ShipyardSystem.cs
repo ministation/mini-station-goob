@@ -1051,8 +1051,16 @@ public sealed class ShipyardSystem : EntitySystem
                 var shield = EnsureComp<SectorDeflectorComponent>(ship);
                 shield.ShuttleTier = targetTier;
                 var consoleGrid = Transform(console).GridUid;
-                shield.Typan = vessel.Group == VesselGroup.Syndicate ||
-                    (consoleGrid is { } grid && TryComp<SectorDeflectorComponent>(grid, out var home) && home.Typan);
+                if (consoleGrid is { } grid && TryComp<SectorDeflectorComponent>(grid, out var home))
+                {
+                    shield.Typan = vessel.Group == VesselGroup.Syndicate || home.Typan;
+                    shield.Pirate = vessel.Group == VesselGroup.BlackMarket || home.Pirate;
+                }
+                else
+                {
+                    shield.Typan = vessel.Group == VesselGroup.Syndicate;
+                    shield.Pirate = vessel.Group == VesselGroup.BlackMarket;
+                }
                 return true;
             case ShipyardUpgrade.Engines:
                 var drive = EnsureComp<ShipyardDriveComponent>(ship);
@@ -1975,8 +1983,16 @@ public sealed class ShipyardSystem : EntitySystem
 
             if (TryComp<SectorDeflectorComponent>(ship, out var shield) && shield.ShuttleTier > 0)
             {
-                shield.Typan = vessel.Group == VesselGroup.Syndicate ||
-                    (TryComp<SectorDeflectorComponent>(targetGrid, out var home) && home.Typan);
+                if (TryComp<SectorDeflectorComponent>(targetGrid, out var home))
+                {
+                    shield.Typan = vessel.Group == VesselGroup.Syndicate || home.Typan;
+                    shield.Pirate = vessel.Group == VesselGroup.BlackMarket || home.Pirate;
+                }
+                else
+                {
+                    shield.Typan = vessel.Group == VesselGroup.Syndicate;
+                    shield.Pirate = vessel.Group == VesselGroup.BlackMarket;
+                }
             }
 
             _shuttle.TryFTLDock(ship, shuttle, targetGrid);

@@ -38,6 +38,16 @@ public sealed class ShuttleMapInterfaceState
     /// </summary>
     public bool SectorRadarActive;
 
+    /// <summary>
+    /// Sector mode: dashed zone boundaries visible to this observer.
+    /// </summary>
+    public List<SectorZoneCircle> SectorZoneCircles = new();
+
+    /// <summary>
+    /// Sector mode: whether this observer is a pirate and may see the pirate outpost.
+    /// </summary>
+    public bool ObserverIsPirate;
+
     public ShuttleMapInterfaceState(
         FTLState ftlState,
         StartEndTime ftlTime,

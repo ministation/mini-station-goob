@@ -39,6 +39,8 @@ public sealed partial class SectorDeflectorComponent : Component
 
     [DataField]
     public bool Outpost;
+    [DataField]
+    public bool Pirate;
     public int Hits;
     public TimeSpan LastHit;
 }

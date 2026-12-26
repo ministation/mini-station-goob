@@ -196,6 +196,7 @@
             - type: PirateOutpost
             - type: SectorDeflector
               outpost: true
+              pirate: true
             - type: SectorPirateBountyDatabase
             - type: LateJoinOutpost
               name: latejoin-outpost-pirate-name

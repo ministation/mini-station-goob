@@ -31,16 +31,19 @@ public sealed partial class RadarBlipSystem : EntitySystem
             return;
 
         var radarEntity = radarUid!.Value;
+        var actor = args.SenderSession.AttachedEntity;
         TypanWarSide? observerSide = null;
         if (_sector.TryGetObserverSide(radarEntity, out var side))
             observerSide = side;
+        else if (actor is { } actorUid && _sector.TryGetObserverSide(actorUid, out var actorSide))
+            observerSide = actorSide;
 
-        var blips = AssembleBlipsReport((EntityUid)radarUid, observerSide, radar);
+        var blips = AssembleBlipsReport((EntityUid)radarUid, observerSide, radar, actor);
         var giveEv = new GiveBlipsEvent(blips);
         RaiseNetworkEvent(giveEv, args.SenderSession);
     }
 
-    internal List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)> AssembleBlipsReport(EntityUid uid, TypanWarSide? observerSide, RadarConsoleComponent? component = null)
+    internal List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)> AssembleBlipsReport(EntityUid uid, TypanWarSide? observerSide, RadarConsoleComponent? component = null, EntityUid? actor = null)
     {
         var blips = new List<(NetEntity? Grid, Vector2 Position, float Scale, Color Color, RadarBlipShape Shape)>();
 
@@ -77,7 +80,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
                     continue;
 
                 var blipGrid = _xform.GetGrid(blipUid);
-                if (blipGrid is { } blipGridUid && _sector.IsHiddenFrom(blipGridUid, observerSide, uid))
+                if (blipGrid is { } blipGridUid && _sector.IsHiddenFrom(blipGridUid, observerSide, uid, actor))
                     continue;
 
                 var blipPosition = _xform.GetWorldPosition(blipUid);
@@ -145,12 +148,15 @@ public sealed partial class RadarBlipSystem : EntitySystem
                 if (!shield.Powered || shield.Radius <= 0f || shieldXform.MapID != radarMapId)
                     continue;
 
+                if (shield.Pirate && !_sector.IsPirateObserver(uid, actor))
+                    continue;
+
                 var shieldCenter = Vector2.Transform(shield.Center, _xform.GetWorldMatrix(shieldXform));
                 var distance = (shieldCenter - radarPosition).Length();
                 if (distance > component.MaxRange + shield.Radius)
                     continue;
 
-                var color = SectorDeflectorHitEvent.GetShieldColor(shield.Typan, shield.Outpost);
+                var color = SectorDeflectorHitEvent.GetShieldColor(shield.Typan, shield.Outpost, shield.Pirate);
                 blips.Add((GetNetEntity(shieldUid), shield.Center, shield.Radius, color, RadarBlipShape.Ring));
             }
         }

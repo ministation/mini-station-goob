@@ -31,6 +31,12 @@ public sealed class LocationCaptionSystem : EntitySystem
     /// <summary>Text of the caption currently being shown, or null when hidden.</summary>
     public string? ActiveText { get; private set; }
 
+    /// <summary>Optional second-line description of the caption, or null when hidden.</summary>
+    public string? ActiveDescription { get; private set; }
+
+    /// <summary>Color of the caption title and description.</summary>
+    public Color ActiveColor { get; private set; } = LocationCaptionEvent.DefaultColor;
+
     /// <summary>Real time at which the current caption started.</summary>
     public TimeSpan ActiveStart { get; private set; }
 
@@ -41,8 +47,8 @@ public sealed class LocationCaptionSystem : EntitySystem
         _overlay = new LocationCaptionOverlay(this, _timing, _cache);
         _overlays.AddOverlay(_overlay);
 
-        SubscribeLocalEvent<LocalPlayerDetachedEvent>(_ => ActiveText = null);
-        SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => ActiveText = null);
+        SubscribeLocalEvent<LocalPlayerDetachedEvent>(_ => Reset());
+        SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => Reset());
         SubscribeNetworkEvent<LocationCaptionEvent>(OnLocationCaption);
     }
 
@@ -60,7 +66,16 @@ public sealed class LocationCaptionSystem : EntitySystem
             return;
 
         ActiveText = ev.Text;
+        ActiveDescription = string.IsNullOrWhiteSpace(ev.Description) ? null : ev.Description;
+        ActiveColor = ev.Color;
         ActiveStart = _timing.RealTime;
+    }
+
+    private void Reset()
+    {
+        ActiveText = null;
+        ActiveDescription = null;
+        ActiveColor = LocationCaptionEvent.DefaultColor;
     }
 
     public override void Update(float frameTime)
@@ -68,9 +83,9 @@ public sealed class LocationCaptionSystem : EntitySystem
         base.Update(frameTime);
 
         if (ActiveText != null && _timing.RealTime - ActiveStart >= TotalDurationSpan)
-            ActiveText = null;
+            Reset();
 
         if (_player.LocalEntity is not { Valid: true })
-            ActiveText = null;
+            Reset();
     }
 }
