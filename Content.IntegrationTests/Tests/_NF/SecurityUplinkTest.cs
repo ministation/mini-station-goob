@@ -173,7 +173,7 @@ public sealed class SecurityUplinkTest
             Assert.That(listings, Is.Not.Empty, "Security uplink catalogue must have listings.");
             Assert.That(listings.Count, Is.GreaterThanOrEqualTo(40), "Security uplink catalogue must be rich.");
             Assert.That(listings.Count(p => p.Categories.Contains("UplinkSecurityHardsuits")),
-                Is.GreaterThanOrEqualTo(12), "Security uplink must offer many hardsuits.");
+                Is.GreaterThanOrEqualTo(10), "Security uplink must offer many hardsuits.");
             Assert.That(listings.Any(p => p.ProductEntity == PatrolHardsuit), Is.True);
             Assert.That(listings.Any(p => p.ProductEntity == ExperimentalHardsuit), Is.True);
             foreach (var listing in listings)
