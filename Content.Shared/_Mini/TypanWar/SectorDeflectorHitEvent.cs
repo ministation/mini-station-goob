@@ -15,8 +15,9 @@ public sealed class SectorDeflectorHitEvent : EntityEventArgs
     public const float BaseTotalHalfAngle = BaseHalfAngle + BaseFeatherAngle;
 
     /// <summary>Raw sRGB tint for deflector radar rings, matching SectorDeflectorOverlaySystem's palette.</summary>
-    public static Color GetShieldColor(bool typan, bool outpost) =>
-        typan ? new Color(1f, 0.24f, 0.17f)
+    public static Color GetShieldColor(bool typan, bool outpost, bool pirate = false) =>
+        pirate ? new Color(1f, 0.84f, 0.18f)
+            : typan ? new Color(1f, 0.24f, 0.17f)
             : outpost ? new Color(0.26f, 1f, 0.56f) : new Color(0.18f, 0.74f, 1f);
 
     public readonly Robust.Shared.Map.MapId Map;
@@ -29,10 +30,11 @@ public sealed class SectorDeflectorHitEvent : EntityEventArgs
     public readonly float Angle;
     public readonly bool Typan;
     public readonly bool Outpost;
+    public readonly bool Pirate;
     public readonly float ArcScale;
 
     public SectorDeflectorHitEvent(NetEntity grid, Vector2 center, float radius, float angle, bool typan, bool outpost, float arcScale,
-        Robust.Shared.Map.MapId map = default, Vector2 worldCenter = default, float worldAngle = 0f, bool shuttle = false)
+        Robust.Shared.Map.MapId map = default, Vector2 worldCenter = default, float worldAngle = 0f, bool shuttle = false, bool pirate = false)
     {
         Map = map;
         WorldCenter = worldCenter;
@@ -44,6 +46,7 @@ public sealed class SectorDeflectorHitEvent : EntityEventArgs
         Angle = angle;
         Typan = typan;
         Outpost = outpost;
+        Pirate = pirate;
         ArcScale = arcScale;
     }
 }

@@ -147,6 +147,7 @@ public sealed partial class ShuttleSystem
         _dungeon.GenerateDungeon(dungeonConfig, spawnedGrid.Owner, spawnedGrid.Comp, Vector2i.Zero, _random.Next(), spawnCoords);
 
         spawned = spawnedGrid.Owner;
+        _metadata.SetEntityName(spawned, Loc.GetString("grid-default-name"));
         return true;
     }
 

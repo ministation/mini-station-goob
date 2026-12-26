@@ -42,6 +42,8 @@ public sealed partial class MapScreen : BoxContainer
     private StartEndTime _ftlTime;
     private TypanWarSide? _observerSide;
     private bool _sectorRadarActive;
+    private bool _observerPirate;
+    private List<SectorZoneCircle> _sectorZoneCircles = new();
 
     private List<ShuttleBeaconObject> _beacons = new();
     private List<ShuttleExclusionObject> _exclusions = new();
@@ -115,6 +117,10 @@ public sealed partial class MapScreen : BoxContainer
         _sectorRadarActive = state.SectorRadarActive;
         MapRadar.ObserverSide = _observerSide;
         MapRadar.SectorRadarActive = _sectorRadarActive;
+        _observerPirate = state.ObserverIsPirate;
+        _sectorZoneCircles = state.SectorZoneCircles ?? new();
+        MapRadar.ObserverIsPirate = _observerPirate;
+        MapRadar.SectorZoneCircles = _sectorZoneCircles;
         _state = state.FTLState;
         _ftlTime = state.FTLTime;
         MapRadar.InFtl = true;
@@ -322,13 +328,17 @@ public sealed partial class MapScreen : BoxContainer
                 if (_sectorRadarActive &&
                     _entManager.TryGetComponent<SectorStationSideComponent>(grid.Owner, out var stationSide))
                 {
-                    if (stationSide.HideOnRadar &&
-                        (_observerSide == null || stationSide.Side != _observerSide.Value))
+                    if (stationSide.PirateOnly)
+                    {
+                        if (!_observerPirate)
+                            continue;
+                    }
+                    else if (stationSide.HideOnRadar &&
+                             (_observerSide == null || stationSide.Side != _observerSide.Value))
                     {
                         continue;
                     }
-
-                    if (!stationSide.HideOnRadar &&
+                    else if (!stationSide.HideOnRadar &&
                         _shuttleEntity is { } ownShuttle &&
                         Vector2.Distance(_xformSystem.GetWorldPosition(ownShuttle), _xformSystem.GetWorldPosition(grid.Owner)) > SectorStationSideComponent.ShuttleDetectionRange)
                     {

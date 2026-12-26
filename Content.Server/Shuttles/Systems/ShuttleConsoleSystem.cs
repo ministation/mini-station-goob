@@ -424,11 +424,15 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     public void ClearPilots(ShuttleConsoleComponent component)
     {
         var query = GetEntityQuery<PilotComponent>();
-        while (component.SubscribedPilots.TryGetValue(0, out var pilot))
+        // Copy first: RemovePilot mutates the list, and a stale entry without a PilotComponent
+        // must not leave the loop spinning on index 0 forever.
+        foreach (var pilot in new List<EntityUid>(component.SubscribedPilots))
         {
             if (query.TryGetComponent(pilot, out var pilotComponent))
                 RemovePilot(pilot, pilotComponent);
         }
+
+        component.SubscribedPilots.Clear();
     }
 
     /// <summary>
@@ -484,6 +488,8 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         state.SectorMarkers = _sector.GetNavMarkers(observer, state.ObserverSide);
         state.SectorZone = _sectorZone.GetZone(observer);
+        state.ObserverIsPirate = _sector.IsPirateObserver(observer);
+        state.SectorZoneCircles = _sectorZone.GetZoneCircles(observer);
     }
 
     /// <summary>
@@ -527,6 +533,11 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             exclusions ?? new List<ShuttleExclusionObject>());
         state.SectorRadarActive = sectorActive;
         state.ObserverSide = observerSide;
+        if (sectorActive && observer is { } pirateObserver)
+        {
+            state.ObserverIsPirate = _sector.IsPirateObserver(pirateObserver);
+            state.SectorZoneCircles = _sectorZone.GetZoneCircles(pirateObserver);
+        }
         return state;
     }
 }

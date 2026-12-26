@@ -105,8 +105,8 @@ uplink-pirate-magboots-desc = Пиратские магнитные ботинк
 uplink-pirate-jetpack-name = Пиратский реактивный ранец
 uplink-pirate-jetpack-desc = Этот ранец скрывает ваш радиосигнал, позволяя летать в космосе незамеченным.
 
-uplink-pirate-shipyard-rcd-name = Корабельный RCD «Йаррр»
-uplink-pirate-shipyard-rcd-desc = Особый корабельный RCD с изменённым каталогом под пиратскую эстетику. Латайте пробоины, расширяйте корабль... Применений масса!
+uplink-pirate-shipyard-rcd-name = Корабельный РСУ «Йаррр»
+uplink-pirate-shipyard-rcd-desc = Особый корабельный РСУ с изменённым каталогом под пиратскую эстетику. Латайте пробоины, расширяйте корабль... Применений масса!
 
 uplink-pirate-pouch-captain-name = Подсумок пиратского капитана
 uplink-pirate-pouch-captain-desc = Этот подсумок показывает ваш статус капитана. Ещё в нём удобно хранить всякую мелочь.

@@ -112,7 +112,8 @@ public sealed class SectorDeflectorSystem : EntitySystem
                     continue;
 
                 var field = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), shield.Center,
-                    shield.Radius, 0f, shield.Typan, shield.Outpost, 1f, info.Xform.MapID, info.WorldCenter);
+                    shield.Radius, 0f, shield.Typan, shield.Outpost, 1f, info.Xform.MapID, info.WorldCenter,
+                    pirate: shield.Pirate);
                 RaiseNetworkEvent(new SectorDeflectorFieldEvent(field), Filter.BroadcastMap(info.Xform.MapID));
             }
         }
@@ -460,7 +461,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
         var angle = MathF.Atan2(local.Y - info.Comp.Center.Y, local.X - info.Comp.Center.X);
         var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan, info.Comp.Outpost,
             arcScale, info.Xform.MapID, info.WorldCenter,
-            MathF.Atan2(worldPoint.Y - info.WorldCenter.Y, worldPoint.X - info.WorldCenter.X), shuttle);
+            MathF.Atan2(worldPoint.Y - info.WorldCenter.Y, worldPoint.X - info.WorldCenter.X), shuttle, pirate: info.Comp.Pirate);
         RaiseNetworkEvent(ev, Filter.BroadcastMap(info.Xform.MapID));
     }
 

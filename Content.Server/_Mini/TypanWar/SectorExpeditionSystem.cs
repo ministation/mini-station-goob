@@ -5,21 +5,29 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Server._TT.StationHandleJob;
+using Content.Server._NF.Roles.Components;
 using Content.Server.Cargo.Components;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
+using Content.Server.Mind;
+using Content.Server.Roles;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Server.StationEvents.Events;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Cargo.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.NPC.Systems;
+using Content.Shared.Roles.Jobs;
+using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
+using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
@@ -40,6 +48,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     private const string NtCrateProto = "CrateNtSurplusBundle";
     private const string TypanCrateProto = "CrateTypanSurplusBundle";
     private const float StationSeparationTiles = 4800f;
+    private const string PirateFactionId = "NFPirate";
     private const float FreighterAlongMin = 0.42f;
     private const float FreighterAlongMax = 0.58f;
     private const float FreighterLateralMax = 420f;
@@ -57,6 +66,11 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     [Dependency] private readonly StationSystem _station = default!;
     [Dependency] private readonly TTStationHandleJobSystem _stationJobs = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly MindSystem _mind = default!;
+    [Dependency] private readonly SharedJobSystem _jobs = default!;
+    [Dependency] private readonly NpcFactionSystem _factions = default!;
+    [Dependency] private readonly RoleSystem _roles = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
     private EntityUid? _ntGrid;
     private EntityUid? _typanGrid;
@@ -135,6 +149,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         _typanGrid = typanGrid;
         TagStationSide(ntStation, ntData, TypanWarSide.Nanotrasen);
         TagStationSide(typanStation, typanData, TypanWarSide.Typan);
+        RepositionPirateOutpost(ntStation, GetGridCenter(ntGrid.Value) - new Vector2(StationSeparationTiles, 0f), ntXform.MapID);
         var ntShield = EnsureComp<SectorDeflectorComponent>(ntGrid.Value);
         var typanShield = EnsureComp<SectorDeflectorComponent>(typanGrid.Value);
         typanShield.Typan = true;
@@ -175,6 +190,13 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         SetSide(station, side);
         foreach (var grid in data.Grids)
         {
+            // Pirate outposts stay owned by their station for jobs, but are hidden from everyone except pirates.
+            if (HasComp<PirateOutpostComponent>(grid))
+            {
+                SetSide(grid, side, hideOnRadar: true, pirateOnly: true);
+                continue;
+            }
+
             // Player shuttles stay visible to both sides; station fixtures and trade posts do not.
             var hidden = TryComp<IFFComponent>(grid, out var iff) && (iff.Flags & IFFFlags.Hide) != 0;
             var visibleShuttle = !hidden && HasComp<ShuttleComponent>(grid) && !HasComp<TradeStationComponent>(grid);
@@ -182,12 +204,33 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         }
     }
 
-    private void SetSide(EntityUid uid, TypanWarSide side, bool hideOnRadar = true)
+    private void SetSide(EntityUid uid, TypanWarSide side, bool hideOnRadar = true, bool pirateOnly = false)
     {
         var comp = EnsureComp<SectorStationSideComponent>(uid);
         comp.Side = side;
         comp.HideOnRadar = hideOnRadar;
+        comp.PirateOnly = pirateOnly;
         Dirty(uid, comp);
+    }
+
+    /// <summary>
+    /// Moves the pirate outpost away from the station and the sector centre, to the side opposite Taipan.
+    /// </summary>
+    public void RepositionPirateOutpost(EntityUid ntStation, Vector2 targetCenter, MapId mapId)
+    {
+        var query = EntityQueryEnumerator<PirateOutpostComponent, MapGridComponent, TransformComponent>();
+        while (query.MoveNext(out var grid, out _, out var gridComp, out var xform))
+        {
+            if (xform.MapID != mapId)
+                continue;
+
+            if (TryComp<StationMemberComponent>(grid, out var member) && member.Station != ntStation)
+                continue;
+
+            var currentCenter = _transform.GetWorldMatrix(xform).TransformBox(gridComp.LocalAABB).Center;
+            _transform.SetWorldPosition(grid, _transform.GetWorldPosition(xform) + targetCenter - currentCenter);
+            Log.Info($"Sector: moved pirate outpost {grid} to {targetCenter}.");
+        }
     }
 
     private void UndockStationGrids(StationDataComponent stationData)
@@ -423,6 +466,28 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
             }
         }
 
+        // The pirate outpost is hidden from everyone except pirates, so only they get its marker.
+        if (IsPirateObserver(observer))
+        {
+            var piratePosts = EntityQueryEnumerator<PirateOutpostComponent, TransformComponent>();
+            while (piratePosts.MoveNext(out var pirateGrid, out _, out var pirateXform))
+            {
+                if (pirateXform.MapID != observerMap)
+                    continue;
+
+                var pirateName = MetaData(pirateGrid).EntityName;
+                if (string.IsNullOrEmpty(pirateName))
+                    pirateName = Loc.GetString("shuttle-console-unknown");
+
+                result.Add(new SectorNavMarker(
+                    pirateName,
+                    GetGridCenter(pirateGrid),
+                    SectorZoneStyles.GetColor(SectorZoneKind.Special),
+                    SectorNavMarkerKind.Station,
+                    GetNetEntity(pirateGrid)));
+            }
+        }
+
         if (_freighterGrid is { } freighter && Exists(freighter) && _crates.Count > 0)
         {
             result.Add(new SectorNavMarker(
@@ -484,10 +549,13 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     /// True when a grid is a home station or station fixture of the other side.
     /// Shuttle grids carry no side component and stay visible to both sides.
     /// </summary>
-    public bool IsHiddenFrom(EntityUid grid, TypanWarSide? observerSide, EntityUid? observer = null)
+    public bool IsHiddenFrom(EntityUid grid, TypanWarSide? observerSide, EntityUid? observer = null, EntityUid? actor = null)
     {
         if (!TryComp<SectorStationSideComponent>(grid, out var gridSide))
             return false;
+
+        if (gridSide.PirateOnly)
+            return !IsPirateObserver(observer ?? EntityUid.Invalid, actor);
 
         if (gridSide.HideOnRadar)
             return observerSide is not { } side || gridSide.Side != side;
@@ -511,13 +579,16 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         {
             foreach (var pilot in console.SubscribedPilots)
             {
-                if (TryComp<TypanWarFactionComponent>(pilot, out var faction))
-                {
-                    side = faction.Side;
+                if (TryGetEntitySide(pilot, out side))
                     return true;
-                }
             }
         }
+
+        if (TryGetUiActorSide(observer, out side))
+            return true;
+
+        if (TryGetEntitySide(observer, out side))
+            return true;
 
         if (!TryGetGrid(observer, out var sourceGrid))
             return false;
@@ -533,6 +604,205 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         {
             side = stationSide.Side;
             return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Resolves the side from the player currently using a radar or shuttle console UI,
+    /// which covers mass scanners where the user is not a subscribed pilot.
+    /// </summary>
+    private bool TryGetUiActorSide(EntityUid observer, out TypanWarSide side)
+    {
+        side = default;
+        if (TryComp<RadarConsoleComponent>(observer, out _))
+        {
+            foreach (var actorUid in _ui.GetActors(observer, RadarConsoleUiKey.Key))
+            {
+                if (TryGetEntitySide(actorUid, out side))
+                    return true;
+            }
+        }
+
+        if (TryComp<ShuttleConsoleComponent>(observer, out _))
+        {
+            foreach (var actorUid in _ui.GetActors(observer, ShuttleConsoleUiKey.Key))
+            {
+                if (TryGetEntitySide(actorUid, out side))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Resolves the sector side of a mob (or of an entity carried by one): active war faction,
+    /// pirate or neutral roles first, then the assigned job. Covers shuttles that are not part
+    /// of the station data, so Taipan shuttle crews still see their own trade posts.
+    /// </summary>
+    private bool TryGetEntitySide(EntityUid entity, out TypanWarSide side)
+    {
+        side = default;
+        var current = entity;
+        for (var i = 0; i < 16; i++)
+        {
+            if (!current.IsValid())
+                break;
+
+            if (TryComp<TypanWarFactionComponent>(current, out var faction))
+            {
+                side = faction.Side;
+                return true;
+            }
+
+            if (_mind.TryGetMind(current, out var mindId, out _))
+            {
+                if (_roles.MindHasRole<NFPirateRoleComponent>(mindId))
+                    return false;
+
+                if (_stationJobs.MindHasTypanFactionJob(mindId))
+                {
+                    side = TypanWarSide.Typan;
+                    return true;
+                }
+
+                if (_jobs.MindTryGetJobId(mindId, out var jobId) && jobId != null)
+                {
+                    if (TypanWarJobs.IsNeutral(jobId.Value) ||
+                        jobId.Value.Id.StartsWith("NFPirate", StringComparison.Ordinal))
+                        return false;
+
+                    if (TypanWarJobs.IsTypan(jobId.Value))
+                    {
+                        side = TypanWarSide.Typan;
+                        return true;
+                    }
+
+                    side = TypanWarSide.Nanotrasen;
+                    return true;
+                }
+
+                return false;
+            }
+
+            if (!TryComp<TransformComponent>(current, out var xform) ||
+                xform.ParentUid == current ||
+                !xform.ParentUid.IsValid())
+                break;
+
+            current = xform.ParentUid;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether the radar observer is a pirate: an active pirate pilot, a pirate mob, or a
+    /// console located on the pirate outpost. Pirates alone may see the pirate outpost.
+    /// </summary>
+    public bool IsPirateObserver(EntityUid observer, EntityUid? actor = null)
+    {
+        if (actor is { } actorUid && IsPirate(actorUid))
+            return true;
+
+        if (!Exists(observer))
+            return false;
+
+        if (TryComp<ShuttleConsoleComponent>(observer, out var console))
+        {
+            foreach (var pilot in console.SubscribedPilots)
+            {
+                if (IsPirate(pilot))
+                    return true;
+            }
+        }
+
+        if (TryComp<RadarConsoleComponent>(observer, out _))
+        {
+            foreach (var uiActor in _ui.GetActors(observer, RadarConsoleUiKey.Key))
+            {
+                if (IsPirate(uiActor))
+                    return true;
+            }
+        }
+
+        if (TryComp<ShuttleConsoleComponent>(observer, out _))
+        {
+            foreach (var uiActor in _ui.GetActors(observer, ShuttleConsoleUiKey.Key))
+            {
+                if (IsPirate(uiActor))
+                    return true;
+            }
+        }
+
+        if (IsPirate(observer))
+            return true;
+
+        if (!TryGetGrid(observer, out var grid))
+            return false;
+
+        // A console or the outpost grid itself belongs to the pirate outpost; a non-pirate
+        // mob or loose item standing there must not be treated as a pirate observer.
+        if (HasComp<PirateOutpostComponent>(grid) &&
+            (HasComp<MapGridComponent>(observer) ||
+             HasComp<ShuttleConsoleComponent>(observer) ||
+             HasComp<RadarConsoleComponent>(observer)))
+            return true;
+
+        // Mass scanners on a pirate ship do not track pilots themselves; check the ship consoles.
+        var consoles = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
+        while (consoles.MoveNext(out _, out var otherConsole, out var otherXform))
+        {
+            if (otherXform.GridUid != grid)
+                continue;
+
+            foreach (var pilot in otherConsole.SubscribedPilots)
+            {
+                if (IsPirate(pilot))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// True for pirate crew: the NFPirate faction, an NFPirate mind role or a pirate job.
+    /// </summary>
+    public bool IsPirate(EntityUid entity)
+    {
+        if (!Exists(entity))
+            return false;
+
+        var current = entity;
+        for (var i = 0; i < 16; i++)
+        {
+            if (!current.IsValid())
+                break;
+
+            if (_factions.IsMember(current, PirateFactionId))
+                return true;
+
+            if (_mind.TryGetMind(current, out var mindId, out _))
+            {
+                if (_roles.MindHasRole<NFPirateRoleComponent>(mindId))
+                    return true;
+
+                if (_jobs.MindTryGetJobId(mindId, out var jobId) && jobId != null &&
+                    jobId.Value.Id.StartsWith("NFPirate", StringComparison.Ordinal))
+                    return true;
+
+                return false;
+            }
+
+            if (!TryComp<TransformComponent>(current, out var xform) ||
+                xform.ParentUid == current ||
+                !xform.ParentUid.IsValid())
+                break;
+
+            current = xform.ParentUid;
         }
 
         return false;

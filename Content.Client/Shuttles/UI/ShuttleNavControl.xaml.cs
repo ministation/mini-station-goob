@@ -57,6 +57,8 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     public bool SectorRadarActive { get; set; }
     public List<SectorNavMarker> SectorMarkers { get; set; } = new();
     public SectorZoneKind? SectorZone { get; set; }
+    public List<SectorZoneCircle> SectorZoneCircles { get; set; } = new();
+    public bool ObserverIsPirate { get; set; }
 
     public bool CombatTargeting { get; set; }
     public NetEntity? SelectedTarget { get; set; }
@@ -220,6 +222,8 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         SectorRadarActive = state.SectorRadarActive;
         SectorMarkers = state.SectorMarkers ?? new();
         SectorZone = state.SectorZone;
+        SectorZoneCircles = state.SectorZoneCircles ?? new();
+        ObserverIsPirate = state.ObserverIsPirate;
         _docks = state.Docks;
 
         NfUpdateState(state); // Frontier Update State
@@ -270,28 +274,51 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         if (SectorZone is not { } zone)
             return;
 
-        var text = Loc.GetString(zone switch
-        {
-            SectorZoneKind.Green => "sector-zone-name-green",
-            SectorZoneKind.Gray => "sector-zone-name-gray",
-            _ => "sector-zone-name-red",
-        });
-        var color = zone switch
-        {
-            SectorZoneKind.Green => Color.FromHex("#4CD964"),
-            SectorZoneKind.Gray => Color.FromHex("#B0B0B0"),
-            _ => Color.FromHex("#FF5A5A"),
-        };
+        var title = Loc.GetString(SectorZoneStyles.TitleLoc(zone));
+        var description = Loc.GetString(SectorZoneStyles.DescriptionLoc(zone));
+        var color = SectorZoneStyles.GetColor(zone);
 
-        var scale = UIScale * 0.9f;
+        var titleScale = UIScale * 0.9f;
+        var descriptionScale = UIScale * 0.68f;
         var margin = 8f * UIScale;
         var padding = 6f * UIScale;
+        var lineGap = 2f * UIScale;
         var pos = new Vector2(margin, margin);
-        var dims = handle.GetDimensions(Font, text, scale);
+        var titleDims = handle.GetDimensions(Font, title, titleScale);
+        var descriptionDims = string.IsNullOrEmpty(description)
+            ? Vector2.Zero
+            : handle.GetDimensions(Font, description, descriptionScale);
+        var contentWidth = MathF.Max(titleDims.X, descriptionDims.X);
+        var contentHeight = titleDims.Y + (descriptionDims.Y > 0f ? lineGap + descriptionDims.Y : 0f);
         var box = new UIBox2(pos.X - padding, pos.Y - padding,
-            pos.X + dims.X + padding, pos.Y + dims.Y + padding);
+            pos.X + contentWidth + padding, pos.Y + contentHeight + padding);
         handle.DrawRect(box, Color.Black.WithAlpha(0.55f));
-        handle.DrawString(Font, pos, text, scale, color);
+        handle.DrawString(Font, pos, title, titleScale, color);
+        if (descriptionDims.Y > 0f)
+        {
+            handle.DrawString(Font, new Vector2(pos.X, pos.Y + titleDims.Y + lineGap),
+                description, descriptionScale, color);
+        }
+    }
+
+    private void DrawSectorZoneCircles(DrawingHandleScreen handle, MapCoordinates mapPos,
+        Matrix3x2 worldToShuttle, Matrix3x2 shuttleToView)
+    {
+        if (!SectorRadarActive || SectorZoneCircles.Count == 0)
+            return;
+
+        var viewMatrix = worldToShuttle * shuttleToView;
+        foreach (var circle in SectorZoneCircles)
+        {
+            if (circle.Map != mapPos.MapId)
+                continue;
+
+            var center = Vector2.Transform(circle.Center, viewMatrix);
+            DrawDashedCircle(handle, center, circle.InnerRadius * MinimapScale,
+                SectorZoneStyles.GetColor(circle.Kind).WithAlpha(0.8f));
+            DrawDashedCircle(handle, center, circle.OuterRadius * MinimapScale,
+                SectorZoneStyles.GetColor(SectorZoneKind.Gray).WithAlpha(0.55f));
+        }
     }
 
     protected override void Draw(DrawingHandleScreen handle)
@@ -332,6 +359,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         // Frontier Corvax: north line drawing
         var rot = ourEntRot + _rotation.Value;
         DrawNorthLine(handle, rot);
+        DrawSectorZoneCircles(handle, mapPos, worldToShuttle, shuttleToView);
 
         // Draw our grid in detail
         var ourGridId = xform.GridUid;
@@ -381,13 +409,17 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             if (SectorRadarActive &&
                 EntManager.TryGetComponent<SectorStationSideComponent>(gUid, out var stationSide))
             {
-                if (stationSide.HideOnRadar &&
-                    (ObserverSide == null || stationSide.Side != ObserverSide.Value))
+                if (stationSide.PirateOnly)
+                {
+                    if (!ObserverIsPirate)
+                        continue;
+                }
+                else if (stationSide.HideOnRadar &&
+                         (ObserverSide == null || stationSide.Side != ObserverSide.Value))
                 {
                     continue;
                 }
-
-                if (!stationSide.HideOnRadar)
+                else if (!stationSide.HideOnRadar)
                 {
                     var gridCenter = _transform.GetWorldMatrix(gUid).TransformBox(grid.Comp.LocalAABB).Center;
                     if (Vector2.Distance(gridCenter, mapPos.Position) > SectorStationSideComponent.ShuttleDetectionRange)

@@ -112,6 +112,7 @@ public sealed class PirateCoveOutpostSpawnTest
 
             var shield = entMan.GetComponent<SectorDeflectorComponent>(cove);
             Assert.That(shield.Outpost, Is.True, "Pirate Cove shield must count as an outpost for sector zones");
+            Assert.That(shield.Pirate, Is.True, "Pirate Cove shield must be marked as a pirate shield");
 
             var db = entMan.GetComponent<SectorPirateBountyDatabaseComponent>(cove);
             Assert.Multiple(() =>
