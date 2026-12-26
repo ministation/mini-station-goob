@@ -193,6 +193,19 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
     }
 
     /// <summary>
+    ///     Scales an explosive's intensity in place. Used when a tiered turret fires an ordinary grenade.
+    /// </summary>
+    public void ScaleExplosive(EntityUid uid, float factor, ExplosiveComponent? explosive = null)
+    {
+        if (!Resolve(uid, ref explosive, logMissing: false))
+            return;
+
+        explosive.TotalIntensity *= factor;
+        explosive.MaxIntensity *= factor;
+        Dirty(uid, explosive);
+    }
+
+    /// <summary>
     ///     Find the strength needed to generate an explosion of a given radius. More useful for radii larger then 4, when the explosion becomes less "blocky".
     /// </summary>
     /// <remarks>

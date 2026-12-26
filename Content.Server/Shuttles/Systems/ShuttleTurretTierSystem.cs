@@ -3,7 +3,6 @@
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Components;
-using Content.Shared.Explosion.Components;
 using Content.Shared.Materials;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
@@ -13,6 +12,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared._Mono.SpaceArtillery;
+using Content.Server.Explosion.EntitySystems;
 using Content.Server.Weapons.Ranged.Systems;
 using Robust.Shared.Prototypes;
 
@@ -119,6 +119,7 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     [Dependency] private readonly SharedBatterySystem _battery = default!;
     [Dependency] private readonly SharedMaterialStorageSystem _materialStorage = default!;
     [Dependency] private readonly ItemSlotsSystem _slots = default!;
+    [Dependency] private readonly ExplosionSystem _explosion = default!;
 
     public override void Initialize()
     {
@@ -209,11 +210,7 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
                 Dirty(projectile, proj);
             }
 
-            if (TryComp<ExplosiveComponent>(projectile, out var explosive))
-            {
-                explosive.TotalIntensity *= scale;
-                explosive.MaxIntensity *= scale;
-            }
+            _explosion.ScaleExplosive(projectile, scale);
 
             if (TryComp<StaminaDamageOnCollideComponent>(projectile, out var stamina))
             {
