@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Server.Explosion.EntitySystems;
+using Content.Shared.Projectiles;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Shuttles.Systems;
-
-/// <summary>Base turret prototype and tier projectile prototypes for one turret family.</summary>
-public readonly record struct ShuttleTurretFamily(string Turret, string BaseProjectile, string Mk2Projectile, string Mk3Projectile);
 
 /// <summary>Shared armament tier rules for the shipyard and the runtime turret tier system.</summary>
 public static class ShuttleTurretTiers
@@ -16,57 +16,68 @@ public static class ShuttleTurretTiers
     public const int Mk2Credits = 10_000;
     public const int Mk3Credits = 20_000;
 
-    public static readonly ShuttleTurretFamily[] Families =
+    // Armament tiers keep the base projectile type and scale its damage and explosion instead.
+    public const float Mk2DamageMultiplier = 1.25f;
+    public const float Mk3DamageMultiplier = 1.5f;
+
+    private static readonly string[] TurretPrototypes =
     {
-        new("MiniShuttleMachineGun", "BulletShuttleMachineGun", "BulletShuttleMachineGunMk2", "BulletShuttleMachineGunMk3"),
-        new("MiniShuttleLaser", "BulletShuttleLaser", "BulletShuttleLaserMk2", "BulletShuttleLaserMk3"),
-        new("MiniShuttleIon", "BulletShuttleIon", "BulletShuttleIonMk2", "BulletShuttleIonMk3"),
-        new("MiniShuttleGrenade", "BulletGrenadeShuttleLauncher", "BulletGrenadeShuttleLauncherMk2", "BulletGrenadeShuttleLauncherMk3"),
-        new("MiniShuttleAutocannon", "BulletShuttleAutocannon", "BulletShuttleAutocannonMk2", "BulletShuttleAutocannonMk3"),
-        new("MiniShuttleRailgun", "BulletShuttleRailgun", "BulletShuttleRailgunMk2", "BulletShuttleRailgunMk3"),
-        new("MiniShuttlePlasma", "BulletShuttlePlasma", "BulletShuttlePlasmaMk2", "BulletShuttlePlasmaMk3"),
-        new("MiniShuttleRocket", "BulletGrenadeShuttleRocket", "BulletGrenadeShuttleRocketMk2", "BulletGrenadeShuttleRocketMk3"),
+        "MiniShuttleMachineGun",
+        "MiniShuttleLaser",
+        "MiniShuttleIon",
+        "MiniShuttleGrenade",
+        "MiniShuttleAutocannon",
+        "MiniShuttleRailgun",
+        "MiniShuttlePlasma",
+        "MiniShuttleRocket",
+    };
+
+    private static readonly string[] BaseProjectiles =
+    {
+        "BulletShuttleMachineGun",
+        "BulletShuttleLaser",
+        "BulletShuttleIon",
+        "BulletGrenadeShuttleLauncher",
+        "BulletShuttleAutocannon",
+        "BulletShuttleRailgun",
+        "BulletShuttlePlasma",
+        "BulletGrenadeShuttleRocket",
     };
 
     public static bool IsTurretPrototype(string? prototypeId)
     {
-        foreach (var family in Families)
+        foreach (var turret in TurretPrototypes)
         {
-            if (family.Turret == prototypeId)
+            if (turret == prototypeId)
                 return true;
         }
 
         return false;
     }
 
-    public static bool TryGetFamily(string? turretPrototypeId, out ShuttleTurretFamily family)
+    public static float DamageMultiplier(int tier) => tier switch
     {
-        foreach (var candidate in Families)
-        {
-            if (candidate.Turret == turretPrototypeId)
-            {
-                family = candidate;
-                return true;
-            }
-        }
+        >= 3 => Mk3DamageMultiplier,
+        2 => Mk2DamageMultiplier,
+        _ => 1f,
+    };
 
-        family = default;
-        return false;
-    }
-
-    public static bool TryGetFamilyByProjectile(EntProtoId? projectile, out ShuttleTurretFamily family)
+    /// <summary>Strips the old per-tier Mk2/Mk3 projectile suffix from saved turrets.</summary>
+    public static bool TryGetBaseProjectile(EntProtoId? projectile, out EntProtoId baseProjectile)
     {
         var id = projectile?.Id;
-        foreach (var candidate in Families)
+        if (id != null &&
+            (id.EndsWith("Mk2", StringComparison.Ordinal) || id.EndsWith("Mk3", StringComparison.Ordinal)))
         {
-            if (candidate.BaseProjectile == id || candidate.Mk2Projectile == id || candidate.Mk3Projectile == id)
+            var baseId = id[..^3];
+            if (Array.IndexOf(BaseProjectiles, baseId) >= 0)
             {
-                family = candidate;
+                baseProjectile = baseId;
                 return true;
             }
         }
 
-        family = default;
+        baseProjectile = default;
         return false;
     }
 
@@ -87,31 +98,36 @@ public static class ShuttleTurretTiers
     };
 }
 
-/// <summary>Applies turret armament tiers to visuals and ammo providers.</summary>
+/// <summary>Applies turret armament tiers to visuals and scales the shared projectile on fire.</summary>
 public sealed class ShuttleTurretTierSystem : EntitySystem
 {
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly ExplosionSystem _explosion = default!;
 
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ShuttleTurretComponent, MapInitEvent>(OnTurretMapInit);
+        SubscribeLocalEvent<ShuttleTurretComponent, ComponentStartup>(OnTurretStartup);
+        SubscribeLocalEvent<ShuttleTurretTierComponent, AmmoShotEvent>(OnTurretAmmoShot);
     }
 
-    private void OnTurretMapInit(Entity<ShuttleTurretComponent> ent, ref MapInitEvent args)
+    // ComponentStartup also runs for ships loaded with mapInit: true, unlike MapInitEvent.
+    private void OnTurretStartup(Entity<ShuttleTurretComponent> ent, ref ComponentStartup args)
     {
         var tier = TryComp<ShuttleTurretTierComponent>(ent, out var tierComp) ? tierComp.Tier : 1;
-        ApplyTier(ent.Owner, tier, updateProvider: tier > 1);
+        NormalizeProjectile(ent.Owner);
+        ApplyTier(ent.Owner, tier);
     }
 
-    /// <summary>Sets a single turret tier and applies the matching visuals and ammo provider.</summary>
+    /// <summary>Sets a single turret tier and applies the matching visuals.</summary>
     public void SetTurretTier(EntityUid uid, int tier)
     {
         tier = Math.Clamp(tier, 1, ShuttleTurretTiers.MaxTier);
         var comp = EnsureComp<ShuttleTurretTierComponent>(uid);
         comp.Tier = tier;
         Dirty(uid, comp);
-        ApplyTier(uid, tier, updateProvider: true);
+        NormalizeProjectile(uid);
+        ApplyTier(uid, tier);
     }
 
     /// <summary>
@@ -139,38 +155,39 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
         return upgraded;
     }
 
-    private void ApplyTier(EntityUid uid, int tier, bool updateProvider)
+    private void ApplyTier(EntityUid uid, int tier)
     {
         tier = Math.Clamp(tier, 1, ShuttleTurretTiers.MaxTier);
         _appearance.SetData(uid, ShuttleTurretTierVisuals.Tier, tier);
-        if (!updateProvider || tier <= 1 || !TryGetFamily(uid, out var family))
-            return;
-
-        var projectile = tier >= 3 ? family.Mk3Projectile : family.Mk2Projectile;
-        if (TryComp<BasicEntityAmmoProviderComponent>(uid, out var basic))
-            basic.Proto = projectile;
-        if (TryComp<BatteryAmmoProviderComponent>(uid, out var battery))
-            battery.Prototype = projectile;
-        if (TryComp<MaterialAmmoProviderComponent>(uid, out var material))
-            material.Proto = projectile;
     }
 
-    private bool TryGetFamily(EntityUid uid, out ShuttleTurretFamily family)
+    private void NormalizeProjectile(EntityUid uid)
     {
-        if (ShuttleTurretTiers.TryGetFamily(MetaData(uid).EntityPrototype?.ID, out family))
-            return true;
-
         if (TryComp<BasicEntityAmmoProviderComponent>(uid, out var basic) &&
-            ShuttleTurretTiers.TryGetFamilyByProjectile(basic.Proto, out family))
-            return true;
-        if (TryComp<BatteryAmmoProviderComponent>(uid, out var battery) &&
-            ShuttleTurretTiers.TryGetFamilyByProjectile(battery.Prototype, out family))
-            return true;
-        if (TryComp<MaterialAmmoProviderComponent>(uid, out var material) &&
-            ShuttleTurretTiers.TryGetFamilyByProjectile(material.Proto, out family))
-            return true;
+            ShuttleTurretTiers.TryGetBaseProjectile(basic.Proto, out var baseProjectile))
+            basic.Proto = baseProjectile;
 
-        family = default;
-        return false;
+        if (TryComp<BatteryAmmoProviderComponent>(uid, out var battery) &&
+            ShuttleTurretTiers.TryGetBaseProjectile(battery.Prototype, out baseProjectile))
+            battery.Prototype = baseProjectile;
+
+        if (TryComp<MaterialAmmoProviderComponent>(uid, out var material) &&
+            ShuttleTurretTiers.TryGetBaseProjectile(material.Proto, out baseProjectile))
+            material.Proto = baseProjectile;
+    }
+
+    private void OnTurretAmmoShot(Entity<ShuttleTurretTierComponent> ent, ref AmmoShotEvent args)
+    {
+        var multiplier = ShuttleTurretTiers.DamageMultiplier(ent.Comp.Tier);
+        if (multiplier == 1f)
+            return;
+
+        foreach (var projectile in args.FiredProjectiles)
+        {
+            if (TryComp<ProjectileComponent>(projectile, out var projectileComp))
+                projectileComp.Damage = projectileComp.Damage * multiplier;
+
+            _explosion.ScaleExplosionIntensity(projectile, multiplier);
+        }
     }
 }

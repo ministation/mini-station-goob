@@ -143,6 +143,16 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         Dirty(entityUid, component);
     }
 
+    /// <summary>Scales total and maximum intensity of an entity's explosion, if it has one.</summary>
+    public void ScaleExplosionIntensity(EntityUid uid, float multiplier, ExplosiveComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, logMissing: false))
+            return;
+
+        component.TotalIntensity *= multiplier;
+        component.MaxIntensity *= multiplier;
+    }
+
     private void RelayedResistance(EntityUid uid, ExplosionResistanceComponent component,
         InventoryRelayedEvent<GetExplosionResistanceEvent> args)
     {

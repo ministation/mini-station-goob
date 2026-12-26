@@ -2156,11 +2156,11 @@ public sealed class ShipyardPurchaseTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entities.GetComponent<BasicEntityAmmoProviderComponent>(machineGun).Proto?.Id,
-                Is.EqualTo("BulletShuttleMachineGunMk2"));
+                Is.EqualTo("BulletShuttleMachineGun"));
             Assert.That(entities.GetComponent<BasicEntityAmmoProviderComponent>(machineGun).Count, Is.EqualTo(9),
                 "live upgrade must preserve loaded ammo");
             Assert.That(entities.GetComponent<BatteryAmmoProviderComponent>(laser).Prototype.Id,
-                Is.EqualTo("BulletShuttleLaserMk2"));
+                Is.EqualTo("BulletShuttleLaser"));
             Assert.That(appearance.TryGetData<int>(machineGun, ShuttleTurretTierVisuals.Tier, out var tier), Is.True);
             Assert.That(tier, Is.EqualTo(2));
             var afterTier2 = yard.BuildState(consoleComp, user, 0, true, false).Owned.Single();
@@ -2197,9 +2197,9 @@ public sealed class ShipyardPurchaseTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entities.GetComponent<BasicEntityAmmoProviderComponent>(machineGun).Proto?.Id,
-                Is.EqualTo("BulletShuttleMachineGunMk3"));
+                Is.EqualTo("BulletShuttleMachineGun"));
             Assert.That(entities.GetComponent<BatteryAmmoProviderComponent>(laser).Prototype.Id,
-                Is.EqualTo("BulletShuttleLaserMk3"));
+                Is.EqualTo("BulletShuttleLaser"));
             var maxed = yard.BuildState(consoleComp, user, 0, true, false).Owned.Single();
             Assert.Multiple(() =>
             {

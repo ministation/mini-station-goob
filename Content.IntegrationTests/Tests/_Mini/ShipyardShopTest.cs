@@ -10,6 +10,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Server._Mini.ShipyardShop;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Shuttles.Systems;
+using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Materials;
 using Content.Shared.Power.Components;
 using Content.Shared._Mini.ShipyardShop;
@@ -47,6 +48,16 @@ public sealed class ShipyardShopTest
           components:
           - type: ShuttleTurretTier
             tier: 2
+        - type: entity
+          id: TestMiniShuttleMachineGunLegacyMk2
+          parent: MiniShuttleMachineGun
+          components:
+          - type: ShuttleTurretTier
+            tier: 2
+          - type: BasicEntityAmmoProvider
+            proto: BulletShuttleMachineGunMk2
+            capacity: 60
+            count: 60
         """;
 
     [Test]
@@ -538,7 +549,8 @@ public sealed class ShipyardShopTest
                 Assert.That(serverEntMan.GetComponent<ShuttleTurretTierComponent>(uids[i]).Tier, Is.EqualTo(2));
                 Assert.That(appearance.TryGetData<int>(uids[i], ShuttleTurretTierVisuals.Tier, out var tier), Is.True);
                 Assert.That(tier, Is.EqualTo(2));
-                Assert.That(AmmoProto(serverEntMan, uids[i]), Is.EqualTo($"{baseProjectiles[i]}Mk2"));
+                Assert.That(AmmoProto(serverEntMan, uids[i]), Is.EqualTo(baseProjectiles[i]),
+                    "Mk II turrets must keep the base projectile type");
             }
 
             Assert.That(serverEntMan.GetComponent<BasicEntityAmmoProviderComponent>(uids[0]).Count, Is.EqualTo(11));
@@ -572,7 +584,8 @@ public sealed class ShipyardShopTest
             for (var i = 0; i < uids.Length; i++)
             {
                 Assert.That(serverEntMan.GetComponent<ShuttleTurretTierComponent>(uids[i]).Tier, Is.EqualTo(3));
-                Assert.That(AmmoProto(serverEntMan, uids[i]), Is.EqualTo($"{baseProjectiles[i]}Mk3"));
+                Assert.That(AmmoProto(serverEntMan, uids[i]), Is.EqualTo(baseProjectiles[i]),
+                    "Mk III turrets must keep the base projectile type");
             }
         });
 
@@ -602,11 +615,13 @@ public sealed class ShipyardShopTest
         var appearance = server.System<SharedAppearanceSystem>();
         var map = await pair.CreateTestMap();
         EntityUid upgraded = default;
+        EntityUid legacy = default;
         EntityUid stock = default;
         await server.WaitPost(() =>
         {
             var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
             upgraded = entMan.SpawnEntity("TestMiniShuttleMachineGunMk2", coords);
+            legacy = entMan.SpawnEntity("TestMiniShuttleMachineGunLegacyMk2", coords);
             stock = entMan.SpawnEntity("MiniShuttleMachineGun", coords);
         });
         await server.WaitIdleAsync();
@@ -617,7 +632,11 @@ public sealed class ShipyardShopTest
             {
                 Assert.That(entMan.GetComponent<ShuttleTurretTierComponent>(upgraded).Tier, Is.EqualTo(2));
                 Assert.That(entMan.GetComponent<BasicEntityAmmoProviderComponent>(upgraded).Proto?.Id,
-                    Is.EqualTo("BulletShuttleMachineGunMk2"), "saved tier must select the Mk II projectile on startup");
+                    Is.EqualTo("BulletShuttleMachineGun"), "saved tier must keep the base projectile on startup");
+                Assert.That(entMan.GetComponent<ShuttleTurretTierComponent>(legacy).Tier, Is.EqualTo(2));
+                Assert.That(entMan.GetComponent<BasicEntityAmmoProviderComponent>(legacy).Proto?.Id,
+                    Is.EqualTo("BulletShuttleMachineGun"),
+                    "legacy Mk2 projectile IDs must normalize to the base projectile on startup");
                 Assert.That(appearance.TryGetData<int>(upgraded, ShuttleTurretTierVisuals.Tier, out var tier), Is.True);
                 Assert.That(tier, Is.EqualTo(2));
                 Assert.That(entMan.HasComponent<ShuttleTurretTierComponent>(stock), Is.False,
@@ -633,92 +652,155 @@ public sealed class ShipyardShopTest
     }
 
     [Test]
-    public async Task TierProjectilePrototypesScaleDamageAndEffects()
+    public async Task TierUsesBaseProjectileAndScalesDamage()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
         var protoMan = server.ResolveDependency<IPrototypeManager>();
         var compFact = server.ResolveDependency<IComponentFactory>();
-        var families = new (string Base, string Mk2, string Mk3)[]
+        var gun = server.System<GunSystem>();
+        var batteries = server.System<BatterySystem>();
+        var tierSystem = server.System<ShuttleTurretTierSystem>();
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid.Owner;
+
+        var families = new (string Turret, string Projectile)[]
         {
-            ("BulletShuttleMachineGun", "BulletShuttleMachineGunMk2", "BulletShuttleMachineGunMk3"),
-            ("BulletShuttleLaser", "BulletShuttleLaserMk2", "BulletShuttleLaserMk3"),
-            ("BulletShuttleIon", "BulletShuttleIonMk2", "BulletShuttleIonMk3"),
-            ("BulletGrenadeShuttleLauncher", "BulletGrenadeShuttleLauncherMk2", "BulletGrenadeShuttleLauncherMk3"),
-            ("BulletShuttleAutocannon", "BulletShuttleAutocannonMk2", "BulletShuttleAutocannonMk3"),
-            ("BulletShuttleRailgun", "BulletShuttleRailgunMk2", "BulletShuttleRailgunMk3"),
-            ("BulletShuttlePlasma", "BulletShuttlePlasmaMk2", "BulletShuttlePlasmaMk3"),
-            ("BulletGrenadeShuttleRocket", "BulletGrenadeShuttleRocketMk2", "BulletGrenadeShuttleRocketMk3"),
+            ("MiniShuttleMachineGun", "BulletShuttleMachineGun"),
+            ("MiniShuttleLaser", "BulletShuttleLaser"),
+            ("MiniShuttleIon", "BulletShuttleIon"),
+            ("MiniShuttleGrenade", "BulletGrenadeShuttleLauncher"),
+            ("MiniShuttleAutocannon", "BulletShuttleAutocannon"),
+            ("MiniShuttleRailgun", "BulletShuttleRailgun"),
+            ("MiniShuttlePlasma", "BulletShuttlePlasma"),
+            ("MiniShuttleRocket", "BulletGrenadeShuttleRocket"),
         };
 
+        var uids = new EntityUid[families.Length];
+        await server.WaitPost(() =>
+        {
+            var mapSys = server.System<SharedMapSystem>();
+            var xform = server.System<SharedTransformSystem>();
+            var gridComp = entMan.GetComponent<MapGridComponent>(grid);
+            for (var x = 0; x <= 20; x++)
+                mapSys.SetTile(grid, gridComp, new Vector2i(x, 0), map.Tile.Tile);
+            for (var i = 0; i < families.Length; i++)
+            {
+                uids[i] = entMan.SpawnEntity(families[i].Turret, new EntityCoordinates(grid, 1.5f + i, 0.5f));
+                xform.AnchorEntity(uids[i]);
+            }
+        });
+        await server.WaitRunTicks(2);
+
+        var seen = new HashSet<EntityUid>();
         await server.WaitAssertion(() =>
         {
-            foreach (var (baseId, mk2Id, mk3Id) in families)
+            var query = entMan.EntityQueryEnumerator<ProjectileComponent>();
+            while (query.MoveNext(out var uid, out _))
+                seen.Add(uid);
+        });
+
+        async Task<Dictionary<string, EntityUid>> FireAll()
+        {
+            var fired = new Dictionary<string, EntityUid>();
+            await server.WaitAssertion(() =>
             {
-                var baseProto = protoMan.Index<EntityPrototype>(baseId);
-                var mk2Proto = protoMan.Index<EntityPrototype>(mk2Id);
-                var mk3Proto = protoMan.Index<EntityPrototype>(mk3Id);
-                Assert.That(baseProto.TryGetComponent<ProjectileComponent>(out var baseProj, compFact), Is.True, baseId);
-                Assert.That(mk2Proto.TryGetComponent<ProjectileComponent>(out var mk2Proj, compFact), Is.True, mk2Id);
-                Assert.That(mk3Proto.TryGetComponent<ProjectileComponent>(out var mk3Proj, compFact), Is.True, mk3Id);
-                Assert.That(mk2Proj!.Damage.DamageDict.Keys, Is.EquivalentTo(baseProj!.Damage.DamageDict.Keys), mk2Id);
-                Assert.That(mk3Proj!.Damage.DamageDict.Keys, Is.EquivalentTo(baseProj.Damage.DamageDict.Keys), mk3Id);
-                foreach (var (type, value) in baseProj.Damage.DamageDict)
+                for (var i = 0; i < uids.Length; i++)
                 {
-                    Assert.That(mk2Proj.Damage.DamageDict[type].Float(),
-                        Is.EqualTo(value.Float() * 1.25f).Within(0.001f), $"{mk2Id} {type}");
-                    Assert.That(mk3Proj.Damage.DamageDict[type].Float(),
-                        Is.EqualTo(value.Float() * 1.5f).Within(0.001f), $"{mk3Id} {type}");
+                    if (entMan.TryGetComponent<BasicEntityAmmoProviderComponent>(uids[i], out var basic) &&
+                        basic.Capacity is { } capacity)
+                        gun.UpdateBasicEntityAmmoCount((uids[i], basic), capacity);
+                    if (entMan.TryGetComponent<BatteryComponent>(uids[i], out var battery))
+                        batteries.SetCharge((uids[i], battery), battery.MaxCharge);
+
+                    var gunComp = entMan.GetComponent<GunComponent>(uids[i]);
+                    gunComp.NextFire = TimeSpan.Zero;
+                    var target = new EntityCoordinates(grid, 16.5f + i, 0.5f);
+                    Assert.That(gun.AttemptShoot(uids[i], (uids[i], gunComp), target), Is.True,
+                        $"{families[i].Turret} must fire");
                 }
 
-                Assert.That(mk2Proj.Damage.ArmorPenetration,
-                    Is.EqualTo(baseProj.Damage.ArmorPenetration).Within(0.001f), mk2Id);
-                Assert.That(mk3Proj.Damage.ArmorPenetration,
-                    Is.EqualTo(baseProj.Damage.ArmorPenetration).Within(0.001f), mk3Id);
+                var query = entMan.EntityQueryEnumerator<ProjectileComponent>();
+                while (query.MoveNext(out var uid, out _))
+                {
+                    if (!seen.Add(uid))
+                        continue;
+                    var id = entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID;
+                    Assert.That(id, Is.Not.Null, "fired projectile must have a prototype");
+                    Assert.That(fired.ContainsKey(id!), Is.False, $"only one shot per turret, duplicate {id}");
+                    fired[id!] = uid;
+                }
+            });
+            return fired;
+        }
+
+        void AssertTier(Dictionary<string, EntityUid> fired, float multiplier)
+        {
+            Assert.That(fired.Count, Is.EqualTo(families.Length), "all eight turrets must fire one projectile each");
+            foreach (var (turret, projectileId) in families)
+            {
+                Assert.That(fired.TryGetValue(projectileId, out var projectile), Is.True,
+                    $"{turret} must fire its base projectile {projectileId}");
+                var baseProto = protoMan.Index<EntityPrototype>(projectileId);
+                Assert.That(baseProto.TryGetComponent<ProjectileComponent>(out var baseProj, compFact), Is.True, projectileId);
+                var proj = entMan.GetComponent<ProjectileComponent>(projectile);
+                Assert.That(proj.Damage.DamageDict.Keys, Is.EquivalentTo(baseProj!.Damage.DamageDict.Keys), projectileId);
+                foreach (var (type, value) in baseProj.Damage.DamageDict)
+                {
+                    Assert.That(proj.Damage.DamageDict[type].Float(),
+                        Is.EqualTo(value.Float() * multiplier).Within(0.001f), $"{turret} {type}");
+                }
+                Assert.That(proj.Damage.ArmorPenetration,
+                    Is.EqualTo(baseProj.Damage.ArmorPenetration).Within(0.001f), $"{turret} armor penetration");
 
                 var hasExplosive = baseProto.TryGetComponent<ExplosiveComponent>(out var baseExplosive, compFact);
-                Assert.That(mk2Proto.TryGetComponent<ExplosiveComponent>(out var mk2Explosive, compFact),
-                    Is.EqualTo(hasExplosive), mk2Id);
-                Assert.That(mk3Proto.TryGetComponent<ExplosiveComponent>(out var mk3Explosive, compFact),
-                    Is.EqualTo(hasExplosive), mk3Id);
+                Assert.That(entMan.TryGetComponent<ExplosiveComponent>(projectile, out var explosive),
+                    Is.EqualTo(hasExplosive), $"{turret} explosive component");
                 if (hasExplosive)
                 {
                     Assert.Multiple(() =>
                     {
-                        Assert.That(mk2Explosive!.ExplosionType, Is.EqualTo(baseExplosive!.ExplosionType), mk2Id);
-                        Assert.That(mk3Explosive!.ExplosionType, Is.EqualTo(baseExplosive!.ExplosionType), mk3Id);
-                        Assert.That(mk2Explosive.IntensitySlope, Is.EqualTo(baseExplosive!.IntensitySlope).Within(0.001f), mk2Id);
-                        Assert.That(mk3Explosive.IntensitySlope, Is.EqualTo(baseExplosive!.IntensitySlope).Within(0.001f), mk3Id);
-                        Assert.That(mk2Explosive.TotalIntensity,
-                            Is.EqualTo(baseExplosive!.TotalIntensity * 1.25f).Within(0.001f), mk2Id);
-                        Assert.That(mk3Explosive.TotalIntensity,
-                            Is.EqualTo(baseExplosive!.TotalIntensity * 1.5f).Within(0.001f), mk3Id);
-                        Assert.That(mk2Explosive.MaxIntensity,
-                            Is.EqualTo(baseExplosive!.MaxIntensity * 1.25f).Within(0.001f), mk2Id);
-                        Assert.That(mk3Explosive.MaxIntensity,
-                            Is.EqualTo(baseExplosive!.MaxIntensity * 1.5f).Within(0.001f), mk3Id);
+                        Assert.That(explosive!.ExplosionType, Is.EqualTo(baseExplosive!.ExplosionType), turret);
+                        Assert.That(explosive.IntensitySlope, Is.EqualTo(baseExplosive!.IntensitySlope).Within(0.001f), turret);
+                        Assert.That(explosive.TotalIntensity,
+                            Is.EqualTo(baseExplosive!.TotalIntensity * multiplier).Within(0.001f), $"{turret} total intensity");
+                        Assert.That(explosive.MaxIntensity,
+                            Is.EqualTo(baseExplosive!.MaxIntensity * multiplier).Within(0.001f), $"{turret} max intensity");
                     });
                 }
 
                 var hasEmp = baseProto.TryGetComponent<EmpOnTriggerComponent>(out var baseEmp, compFact);
-                Assert.That(mk2Proto.TryGetComponent<EmpOnTriggerComponent>(out var mk2Emp, compFact),
-                    Is.EqualTo(hasEmp), mk2Id);
-                Assert.That(mk3Proto.TryGetComponent<EmpOnTriggerComponent>(out var mk3Emp, compFact),
-                    Is.EqualTo(hasEmp), mk3Id);
+                Assert.That(entMan.TryGetComponent<EmpOnTriggerComponent>(projectile, out var emp),
+                    Is.EqualTo(hasEmp), $"{turret} EMP component");
                 if (hasEmp)
                 {
                     Assert.Multiple(() =>
                     {
-                        Assert.That(mk2Emp!.Range, Is.EqualTo(baseEmp!.Range), mk2Id);
-                        Assert.That(mk3Emp!.Range, Is.EqualTo(baseEmp!.Range), mk3Id);
-                        Assert.That(mk2Emp.DisableDuration, Is.EqualTo(baseEmp!.DisableDuration), mk2Id);
-                        Assert.That(mk3Emp.DisableDuration, Is.EqualTo(baseEmp!.DisableDuration), mk3Id);
-                        Assert.That(mk2Emp.EnergyConsumption, Is.EqualTo(baseEmp!.EnergyConsumption), mk2Id);
-                        Assert.That(mk3Emp.EnergyConsumption, Is.EqualTo(baseEmp!.EnergyConsumption), mk3Id);
+                        Assert.That(emp!.Range, Is.EqualTo(baseEmp!.Range), turret);
+                        Assert.That(emp.DisableDuration, Is.EqualTo(baseEmp!.DisableDuration), turret);
+                        Assert.That(emp.EnergyConsumption, Is.EqualTo(baseEmp!.EnergyConsumption), turret);
                     });
                 }
             }
+        }
+
+        var tier1Fired = await FireAll();
+        AssertTier(tier1Fired, 1f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(tierSystem.UpgradeGrid(grid, 2), Is.EqualTo(families.Length), "Mk II must upgrade every turret");
         });
+        var tier2Fired = await FireAll();
+        AssertTier(tier2Fired, ShuttleTurretTiers.Mk2DamageMultiplier);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(tierSystem.UpgradeGrid(grid, 3), Is.EqualTo(families.Length), "Mk III must upgrade every turret");
+        });
+        var tier3Fired = await FireAll();
+        AssertTier(tier3Fired, ShuttleTurretTiers.Mk3DamageMultiplier);
 
         await pair.CleanReturnAsync();
     }
