@@ -3228,14 +3228,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 2.5,-0.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        436:
-        - - Pressed
-          - Trigger
-        435:
-        - - Pressed
-          - Trigger
 - proto: LockerSteel
   entities:
   - uid: 257
@@ -3773,7 +3765,7 @@ entities:
     - type: Transform
       pos: 8.5,-11.5
       parent: 1
-- proto: ShuttleGunPirateCannon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 435
     components:
@@ -3781,6 +3773,8 @@ entities:
       rot: 3.141592653589793 rad
       pos: 5.5,0.5
       parent: 1
+- proto: MiniShuttleRocket
+  entities:
   - uid: 436
     components:
     - type: Transform
@@ -3830,14 +3824,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 2.5,-0.75
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        436:
-        - - Pressed
-          - Trigger
-        435:
-        - - Pressed
-          - Trigger
 - proto: Sink
   entities:
   - uid: 442

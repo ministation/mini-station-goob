@@ -1662,14 +1662,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 1.5,7.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        210:
-        - - Pressed
-          - Trigger
-        209:
-        - - Pressed
-          - Trigger
   - uid: 171
     components:
     - type: Transform
@@ -1699,14 +1691,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 2.5,10.25
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        210:
-        - - Pressed
-          - Trigger
-        209:
-        - - Pressed
-          - Trigger
 - proto: LockerWallColorGenericBlack
   entities:
   - uid: 173
@@ -1955,7 +1939,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 3.5,7.5
       parent: 1
-- proto: ShuttleGunPirateCannon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 209
     components:

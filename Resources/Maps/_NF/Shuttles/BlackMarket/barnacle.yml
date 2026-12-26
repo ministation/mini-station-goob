@@ -1660,11 +1660,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 0.75,0.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        226:
-        - - Pressed
-          - Trigger
   - uid: 162
     components:
     - type: Transform
@@ -2055,7 +2050,7 @@ entities:
     - type: Transform
       pos: 1.5,-3.5
       parent: 1
-- proto: ShuttleGunPirateCannon
+- proto: MiniShuttleMachineGun
   entities:
   - uid: 226
     components:

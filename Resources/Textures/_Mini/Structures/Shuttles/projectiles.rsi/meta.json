@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original sprites by DeepSeek for Mini Station, 2026",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "machinegun" },
+    { "name": "laser" },
+    { "name": "ion" },
+    { "name": "grenade" },
+    { "name": "autocannon" },
+    { "name": "railgun" },
+    { "name": "plasma" },
+    { "name": "rocket" },
+    { "name": "machinegun-2" },
+    { "name": "laser-2" },
+    { "name": "ion-2" },
+    { "name": "grenade-2" },
+    { "name": "autocannon-2" },
+    { "name": "railgun-2" },
+    { "name": "plasma-2" },
+    { "name": "rocket-2" },
+    { "name": "machinegun-3" },
+    { "name": "laser-3" },
+    { "name": "ion-3" },
+    { "name": "grenade-3" },
+    { "name": "autocannon-3" },
+    { "name": "railgun-3" },
+    { "name": "plasma-3" },
+    { "name": "rocket-3" }
+  ]
+}

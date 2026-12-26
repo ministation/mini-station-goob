@@ -26,9 +26,19 @@ shuttle-console-nav-settings = Settings
 shuttle-console-iff-toggle = Show IFF
 shuttle-console-dock-toggle = Show docks
 
-# Device control
-shuttle-console-signal-settings = Device control
-shuttle-console-signal-toggle = Activate
+# Combat mode
+shuttle-combat-mode = Combat mode
+shuttle-combat-help = Hover over another shuttle on the scanner and click to lock it as a target. Then start automatic fire from every gun.
+shuttle-combat-target = Target: { $name }
+shuttle-combat-no-target = Select a shuttle on the scanner
+shuttle-combat-battery = Guns in salvo: { $count }
+shuttle-combat-fire = Start automatic fire
+shuttle-combat-cease = Cease fire
+shuttle-combat-release = Release target
+shuttle-combat-lost = Target lost: out of range, hidden or gone
+shuttle-combat-noguns = No operational guns aboard
+shuttle-combat-busy = Another pilot is already engaging
+shuttle-combat-range = 200 m · weapon range
 
 # MAP
 

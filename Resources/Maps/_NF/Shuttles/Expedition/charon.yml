@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 01/17/2026 04:49:55
-  entityCount: 1181
+  entityCount: 1187
 maps: []
 grids:
 - 1
@@ -2176,6 +2176,21 @@ entities:
     components:
     - type: Transform
       pos: 2.5,12.5
+      parent: 1
+  - uid: 1186
+    components:
+    - type: Transform
+      pos: -8.5,-15.5
+      parent: 1
+  - uid: 1187
+    components:
+    - type: Transform
+      pos: -7.5,-15.5
+      parent: 1
+  - uid: 1188
+    components:
+    - type: Transform
+      pos: -6.5,-15.5
       parent: 1
 - proto: CableHV
   entities:
@@ -8460,5 +8475,26 @@ entities:
     components:
     - type: Transform
       pos: -1.1835101,-1.9426599
+      parent: 1
+- proto: MiniShuttleAutocannon
+  entities:
+  - uid: 1183
+    components:
+    - type: Transform
+      pos: -7.5,-17.5
+      parent: 1
+- proto: MiniShuttleLaser
+  entities:
+  - uid: 1184
+    components:
+    - type: Transform
+      pos: -4.5,-17.5
+      parent: 1
+- proto: MiniShuttleMachineGun
+  entities:
+  - uid: 1185
+    components:
+    - type: Transform
+      pos: -1.5,-17.5
       parent: 1
 ...

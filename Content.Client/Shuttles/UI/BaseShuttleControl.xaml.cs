@@ -81,7 +81,7 @@ public partial class BaseShuttleControl : MapGridControl
     protected void DrawCircles(DrawingHandleScreen handle)
     {
         // Equatorial lines
-        var gridLines = Color.LightGray.WithAlpha(0.01f);
+        var gridLines = Color.FromHex("#3A7486");
 
         // Each circle is this x distance of the last one.
         const float EquatorialMultiplier = 2f;
@@ -97,13 +97,14 @@ public partial class BaseShuttleControl : MapGridControl
             if (radius > cornerDistance)
                 continue;
 
-            var color = Color.ToSrgb(gridLines).WithAlpha(0.05f);
+            var color = gridLines.WithAlpha(0.28f);
             var scaledRadius = MinimapScale * radius;
-            var text = $"{radius:0}m";
-            var textDimensions = handle.GetDimensions(Font, text, UIScale);
+            var text = $"{radius:0} м";
+            var textDimensions = handle.GetDimensions(Font, text, 0.85f * UIScale);
 
             handle.DrawCircle(origin, scaledRadius, color, false);
-            handle.DrawString(Font, ScalePosition(new Vector2(0f, -radius)) - new Vector2(0f, textDimensions.Y), text, UIScale, color);
+            handle.DrawString(Font, ScalePosition(new Vector2(0f, -radius)) - new Vector2(0f, textDimensions.Y), text, 0.85f * UIScale, color);
+            handle.DrawString(Font, ScalePosition(new Vector2(0f, radius)) + new Vector2(4f * UIScale, 0f), text, 0.85f * UIScale, color.WithAlpha(0.6f));
         }
 
         const int gridLinesRadial = 8;
@@ -113,7 +114,7 @@ public partial class BaseShuttleControl : MapGridControl
             Angle angle = (Math.PI / gridLinesRadial) * i;
             // TODO: Handle distance properly.
             var aExtent = angle.ToVec() * ScaledMinimapRadius * 1.42f;
-            var lineColor = Color.MediumSpringGreen.WithAlpha(0.02f);
+            var lineColor = Color.FromHex("#62F3E2").WithAlpha(0.09f);
             handle.DrawLine(origin - aExtent, origin + aExtent, lineColor);
         }
     }
@@ -123,7 +124,7 @@ public partial class BaseShuttleControl : MapGridControl
     {
         var origin = ScalePosition(-new Vector2(Offset.X, -Offset.Y));
         var aExtent = (angle - Math.Tau / 4).ToVec() * ScaledMinimapRadius * 1.42f;
-        var lineColor = Color.Red.WithAlpha(0.1f);
+        var lineColor = Color.FromHex("#FF5864").WithAlpha(0.45f);
         handle.DrawLine(origin, origin + aExtent, lineColor);
     }
     // End Frontier Corvax

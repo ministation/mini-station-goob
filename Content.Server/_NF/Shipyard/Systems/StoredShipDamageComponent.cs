@@ -17,4 +17,8 @@ public sealed partial class StoredShipDamageComponent : Component
     /// </summary>
     [DataField]
     public double StructuralDamage;
+
+    /// <summary>How many blueprint tiles and anchored structures are missing from the snapshot.</summary>
+    [DataField]
+    public int MissingParts;
 }

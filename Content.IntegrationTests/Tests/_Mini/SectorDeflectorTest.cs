@@ -7,6 +7,7 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mono.Radar;
 using Content.Server._Mini.TypanWar;
+using Content.Server.Explosion.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared._Mono.Radar;
@@ -14,6 +15,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Explosion;
 using Content.Shared.FixedPoint;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Power.Components;
@@ -271,6 +273,188 @@ public sealed class SectorDeflectorTest
         physics.SetLinearDamping(shuttle, body, 0f);
         physics.SetLinearVelocity(shuttle, Vector2.UnitX * speed, body: body);
         return shuttle;
+    }
+
+    [Test]
+    public async Task StationShieldProtectsHullFromDamage()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var power = server.System<SectorDeflectorPowerSystem>();
+        var battery = server.System<SharedBatterySystem>();
+        var damageable = server.System<DamageableSystem>();
+        var blunt = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
+
+        EntityUid wall = default;
+        EntityUid attacker = default;
+        EntityUid fridge = default;
+        EntityUid mob = default;
+        EntityUid smes = default;
+        SectorDeflectorComponent shield = default!;
+
+        await server.WaitAssertion(() =>
+        {
+            for (var x = 0; x < 2; x++)
+            {
+                for (var y = 0; y < 2; y++)
+                    maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
+            }
+
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            deflector.RefreshBounds(map.Grid, shield);
+            smes = SpawnSmes(pair, map, 1_000_000f);
+            wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            attacker = entMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 0.5f)));
+            fridge = entMan.SpawnEntity("SmartFridge", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 1.5f)));
+            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 1.5f)));
+            Assert.That(power.TryPower(map.Grid, shield), Is.True, "charged station must power its shield");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var wallDamage = entMan.GetComponent<DamageableComponent>(wall);
+            damageable.TryChangeDamage((wall, wallDamage), new DamageSpecifier(blunt, 50), true);
+            Assert.That(wallDamage.TotalDamage, Is.EqualTo(FixedPoint2.Zero),
+                "powered station shield must absorb external hull damage");
+
+            damageable.TryChangeDamage((wall, wallDamage), new DamageSpecifier(blunt, 50), true, origin: attacker);
+            Assert.That(wallDamage.TotalDamage, Is.EqualTo(FixedPoint2.Zero),
+                "powered station shield must absorb hull damage from an attacker on the same grid");
+
+            var fridgeDamage = entMan.GetComponent<DamageableComponent>(fridge);
+            damageable.TryChangeDamage((fridge, fridgeDamage), new DamageSpecifier(blunt, 10), true);
+            Assert.That(fridgeDamage.TotalDamage, Is.GreaterThan(FixedPoint2.Zero),
+                "station shield must not protect interior non-hull machinery");
+
+            var mobDamage = entMan.GetComponent<DamageableComponent>(mob);
+            damageable.TryChangeDamage((mob, mobDamage), new DamageSpecifier(blunt, 10), true);
+            Assert.That(mobDamage.TotalDamage, Is.GreaterThan(FixedPoint2.Zero),
+                "station shield must not protect mobs");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var wallDamage = entMan.GetComponent<DamageableComponent>(wall);
+            battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), 0f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.False, "shield must switch off without power");
+            damageable.TryChangeDamage((wall, wallDamage), new DamageSpecifier(blunt, 20), true);
+            Assert.That(wallDamage.TotalDamage, Is.GreaterThan(FixedPoint2.Zero),
+                "hull damage must pass through when the station shield is unpowered");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task StationShieldAbsorbsHullCollisionInsideField()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var maps = server.System<SharedMapSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var power = server.System<SectorDeflectorPowerSystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid shuttle = default;
+        EntityUid stationWall = default;
+        EntityUid rammerWall = default;
+
+        await server.WaitAssertion(() =>
+        {
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            shield.Outpost = true;
+            maps.SetTile(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero, map.Tile.Tile);
+            deflector.RefreshBounds(map.Grid, shield);
+            stationWall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            xform.AnchorEntity(stationWall);
+            Assert.That(power.TryPower(map.Grid, shield), Is.True, "outpost station shield must be powered");
+
+            var grid = maps.CreateGridEntity(map.MapId);
+            shuttle = grid.Owner;
+            maps.SetTile(grid, Vector2i.Zero, map.Tile.Tile);
+            entMan.EnsureComponent<ShuttleComponent>(shuttle);
+            rammerWall = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(shuttle, 0.5f, 0.5f));
+            xform.AnchorEntity(rammerWall);
+            var shieldCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
+            var shipCenter = Vector2.Transform(grid.Comp.LocalAABB.Center, xform.GetWorldMatrix(shuttle));
+            // Spawn the shuttle already inside the field and fly it straight into the station hull.
+            xform.SetWorldPosition(shuttle, xform.GetWorldPosition(shuttle) + shieldCenter + new Vector2(5f, 0f) - shipCenter);
+            var body = entMan.GetComponent<PhysicsComponent>(shuttle);
+            physics.SetLinearDamping(shuttle, body, 0f);
+            physics.SetLinearVelocity(shuttle, -Vector2.UnitX * 30f, body: body);
+        });
+
+        await server.WaitRunTicks(30);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Hits, Is.EqualTo(0),
+                "station shield must not count a collision inside the field as a deflection");
+            Assert.That(power.TryAbsorbImpact(map.Grid, 1000f), Is.True,
+                "powered station shield must absorb a collision on the station grid");
+            Assert.That(power.TryAbsorbImpact(shuttle, 1000f), Is.False,
+                "the rammer without its own shield must still take its own impact");
+            Assert.That(shield.Hits, Is.EqualTo(0),
+                "absorbing a station hull collision must not count as a deflection");
+            Assert.That(entMan.GetComponent<DamageableComponent>(stationWall).TotalDamage, Is.EqualTo(FixedPoint2.Zero),
+                "powered station shield must absorb a collision before it damages the station hull");
+            var rammerDamaged = !entMan.EntityExists(rammerWall) ||
+                entMan.TryGetComponent<DamageableComponent>(rammerWall, out var rammerDamage) &&
+                rammerDamage.TotalDamage > FixedPoint2.Zero;
+            var rammerSlowed = entMan.TryGetComponent<PhysicsComponent>(shuttle, out var shuttleBody) &&
+                shuttleBody.LinearVelocity.Length() < 29f;
+            Assert.That(rammerDamaged || rammerSlowed, Is.True,
+                "the collision must still act on the rammer shuttle");
+            Assert.That(maps.TryGetTileRef(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero, out var stationTile) &&
+                !stationTile.Tile.IsEmpty, Is.True, "station tile must survive the collision");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task StationShieldStopsExplosionTileBreaks()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var deflector = server.System<SectorDeflectorSystem>();
+        var power = server.System<SectorDeflectorPowerSystem>();
+        var battery = server.System<SharedBatterySystem>();
+        var explosions = server.System<ExplosionSystem>();
+        var proto = server.ResolveDependency<IPrototypeManager>().Index<ExplosionPrototype>("Default");
+        SectorDeflectorComponent shield = default!;
+        EntityUid smes = default;
+
+        await server.WaitAssertion(() =>
+        {
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            deflector.RefreshBounds(map.Grid, shield);
+            smes = SpawnSmes(pair, map, 1_000_000f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.True);
+
+            var brokenTiles = new List<(Vector2i GridIndices, Tile Tile)>();
+            // Vacuum creation is enabled so Plating can break down to Lattice, as in a regular explosion.
+            explosions.DamageFloorTile(map.Tile, 30f, 3, true, brokenTiles, proto);
+            Assert.That(brokenTiles, Is.Empty, "powered station shield must keep explosion from breaking floor tiles");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), 0f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.False);
+
+            var brokenTiles = new List<(Vector2i GridIndices, Tile Tile)>();
+            explosions.DamageFloorTile(map.Tile, 30f, 3, true, brokenTiles, proto);
+            Assert.That(brokenTiles, Is.Not.Empty, "unpowered shield must let explosions break floor tiles");
+        });
+        await pair.CleanReturnAsync();
     }
 
     [Test]

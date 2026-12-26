@@ -444,11 +444,6 @@ entities:
     - type: Transform
       pos: 2.5,1.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        114:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerTabletopCrewMonitoring
   entities:
   - uid: 59
@@ -841,7 +836,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -2.5,-0.5
       parent: 1
-- proto: ShuttleGunSvalinnMachineGun
+- proto: MiniShuttleLaser
   entities:
   - uid: 114
     components:

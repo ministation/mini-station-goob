@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
+using Content.Server.Shuttles.Systems;
 using Content.Shared._Mini.ShipyardShop;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.Serialization.Markdown.Mapping;
@@ -12,9 +13,15 @@ namespace Content.Server._Mini.ShipyardShop;
 public sealed partial class ShipyardShopSystem
 {
     public const int SellRefundPercent = 80;
+    private const string TurretSnapshotComponent = "ShuttleTurret";
+    private const string TurretTierSnapshotComponent = "ShuttleTurretTier";
+    private const string ArmamentTierSnapshotComponent = "ShipyardArmamentTier";
 
     internal readonly record struct Offer(
-        int ShieldTier, int ShieldCost, int EngineTier, int EngineCount, int EngineCost);
+        int ShieldTier, int ShieldCost, int EngineTier, int EngineCount, int EngineCost,
+        int ArmamentTier, int ArmamentCount, int ArmamentCost, int ArmamentValue);
+
+    internal readonly record struct ArmamentSummary(int Tier, int Count, int Cost, int Value);
 
     private Offer GetOffer(string vessel, MappingDataNode? root)
     {
@@ -25,9 +32,10 @@ public sealed partial class ShipyardShopSystem
     }
 
     // Only the top-level shuttle grid and its installed engines belong to this purchase.
-    private static SequenceDataNode? GridComponents(MappingDataNode root, out int count)
+    private static SequenceDataNode? GridComponents(MappingDataNode root, out int count, out string? gridUid)
     {
         count = 0;
+        gridUid = null;
         if (!root.TryGet<SequenceDataNode>("entities", out var groups))
             return null;
 
@@ -56,6 +64,7 @@ public sealed partial class ShipyardShopSystem
         if (result == null)
             return null;
 
+        gridUid = gridId;
         foreach (var node in groups)
         {
             if (node is not MappingDataNode group || !group.TryGet<SequenceDataNode>("entities", out var entities))
@@ -93,7 +102,7 @@ public sealed partial class ShipyardShopSystem
 
     internal static Offer Quote(MappingDataNode root, VesselSize size)
     {
-        if (GridComponents(root, out var count) is not { } components)
+        if (GridComponents(root, out var count, out var gridId) is not { } components)
             return default;
 
         var tier = 1;
@@ -101,16 +110,128 @@ public sealed partial class ShipyardShopSystem
             (!TryGetString(drive, "tier", out var raw) || !int.TryParse(raw, out tier) || tier is < 1 or > 3))
             return default;
 
-        return MakeOffer(size, tier, count, ComponentNode(components, "SectorDeflector") != null);
+        var turretTiers = new List<int>();
+        foreach (var (_, turretTier) in FindStoredTurrets(root, gridId))
+            turretTiers.Add(turretTier);
+
+        return MakeOffer(size, tier, count, ComponentNode(components, "SectorDeflector") != null,
+            SummarizeArmament(turretTiers));
     }
 
-    internal static Offer MakeOffer(VesselSize size, int tier, int engineCount, bool shieldInstalled)
+    internal static Offer MakeOffer(VesselSize size, int tier, int engineCount, bool shieldInstalled,
+        ArmamentSummary armament)
     {
         var large = size == VesselSize.Large;
         var shieldCost = shieldInstalled ? 0 : large ? 150_000 : 50_000;
         var perEngine = tier switch { 1 => 5_000, 2 => 10_000, _ => 0 };
         var price = (long) engineCount * perEngine;
-        return new Offer(large ? 2 : 1, shieldCost, tier, engineCount, price > int.MaxValue ? 0 : (int) price);
+        return new Offer(large ? 2 : 1, shieldCost, tier, engineCount, price > int.MaxValue ? 0 : (int) price,
+            armament.Tier, armament.Count, armament.Cost, armament.Value);
+    }
+
+    internal static ArmamentSummary SummarizeArmament(IReadOnlyList<int> tiers)
+    {
+        if (tiers.Count == 0)
+            return default;
+
+        var minTier = ShuttleTurretTiers.MaxTier;
+        long value = 0;
+        foreach (var raw in tiers)
+        {
+            var tier = Math.Clamp(raw, 1, ShuttleTurretTiers.MaxTier);
+            minTier = Math.Min(minTier, tier);
+            value += ShuttleTurretTiers.InvestedCredits(tier);
+        }
+
+        long cost = 0;
+        if (minTier < ShuttleTurretTiers.MaxTier)
+        {
+            var next = minTier + 1;
+            var perTurret = ShuttleTurretTiers.UpgradeCredits(next);
+            foreach (var raw in tiers)
+            {
+                if (Math.Clamp(raw, 1, ShuttleTurretTiers.MaxTier) < next)
+                    cost += perTurret;
+            }
+        }
+
+        return new ArmamentSummary(minTier, tiers.Count, CapOfferValue(cost), CapOfferValue(value));
+    }
+
+    private static int CapOfferValue(long value) => value > int.MaxValue ? 0 : (int) value;
+
+    // Every turret is identified by its base prototype or by the saved ShuttleTurret component.
+    private static List<(SequenceDataNode Components, int Tier)> FindStoredTurrets(MappingDataNode root, string? gridId)
+    {
+        var turrets = new List<(SequenceDataNode Components, int Tier)>();
+        if (!root.TryGet<SequenceDataNode>("entities", out var groups))
+            return turrets;
+
+        foreach (var node in groups)
+        {
+            if (node is not MappingDataNode group || !group.TryGet<SequenceDataNode>("entities", out var entities))
+                continue;
+
+            TryGetString(group, "proto", out var proto);
+            var isTurretPrototype = ShuttleTurretTiers.IsTurretPrototype(proto);
+            foreach (var entry in entities)
+            {
+                if (entry is not MappingDataNode entity ||
+                    !entity.TryGet<SequenceDataNode>("components", out var components))
+                    continue;
+
+                if (!isTurretPrototype &&
+                    ComponentNode(components, TurretSnapshotComponent) == null &&
+                    ComponentNode(components, TurretTierSnapshotComponent) == null)
+                    continue;
+
+                if (ComponentNode(components, "Transform") is { } transform)
+                {
+                    if (gridId != null && TryGetString(transform, "parent", out var parent) && parent != gridId)
+                        continue;
+                    if (TryGetString(transform, "anchored", out var anchored) &&
+                        bool.TryParse(anchored, out var fixedToGrid) && !fixedToGrid)
+                        continue;
+                }
+
+                var tier = 1;
+                if (ComponentNode(components, TurretTierSnapshotComponent) is { } tierNode &&
+                    TryGetString(tierNode, "tier", out var rawTier) &&
+                    int.TryParse(rawTier, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed))
+                {
+                    tier = Math.Clamp(parsed, 1, ShuttleTurretTiers.MaxTier);
+                }
+
+                turrets.Add((components, tier));
+            }
+        }
+
+        return turrets;
+    }
+
+    private static void SetStoredTier(SequenceDataNode components, int tier)
+    {
+        var node = ComponentNode(components, TurretTierSnapshotComponent);
+        if (node == null)
+        {
+            node = new MappingDataNode { ["type"] = new ValueDataNode(TurretTierSnapshotComponent) };
+            components.Add(node);
+        }
+
+        node["tier"] = new ValueDataNode(tier.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private static void SetStoredArmamentTier(SequenceDataNode components, int tier)
+    {
+        var node = ComponentNode(components, ArmamentTierSnapshotComponent);
+        if (node == null)
+        {
+            node = new MappingDataNode { ["type"] = new ValueDataNode(ArmamentTierSnapshotComponent) };
+            components.Add(node);
+        }
+
+        var clamped = Math.Clamp(tier, 1, ShuttleTurretTiers.MaxTier);
+        node["tier"] = new ValueDataNode(clamped.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>
@@ -125,6 +246,7 @@ public sealed partial class ShipyardShopSystem
             upgrades += offer.ShieldTier >= 2 ? 150_000 : 50_000;
         if (offer.EngineCount > 0 && offer.EngineTier >= 2)
             upgrades += (long) offer.EngineCount * (offer.EngineTier >= 3 ? 15_000 : 5_000);
+        upgrades += offer.ArmamentValue;
 
         var upgradeValue = telecrystals ? (upgrades + 999) / 1000 : upgrades;
         var total = basePrice + upgradeValue;
@@ -147,7 +269,7 @@ public sealed partial class ShipyardShopSystem
         int quotedCost, out int cost)
     {
         cost = 0;
-        if (GridComponents(root, out _) is not { } components)
+        if (GridComponents(root, out _, out var gridId) is not { } components)
             return false;
 
         switch (kind)
@@ -172,6 +294,24 @@ public sealed partial class ShipyardShopSystem
 
                 drive["tier"] = new ValueDataNode(targetTier.ToString(CultureInfo.InvariantCulture));
                 cost = offer.EngineCost;
+                return true;
+            case ShipyardUpgrade.Armament when targetTier == offer.ArmamentTier + 1 &&
+                offer.ArmamentCost > 0 && quotedCost == offer.ArmamentCost:
+                var changed = 0;
+                foreach (var (turretComponents, tier) in FindStoredTurrets(root, gridId))
+                {
+                    if (tier >= targetTier)
+                        continue;
+
+                    SetStoredTier(turretComponents, targetTier);
+                    changed++;
+                }
+
+                if (changed == 0)
+                    return false;
+
+                SetStoredArmamentTier(components, targetTier);
+                cost = offer.ArmamentCost;
                 return true;
             default:
                 return false;

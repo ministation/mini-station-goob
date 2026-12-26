@@ -623,11 +623,6 @@ entities:
     - type: Transform
       pos: 0.5,8.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        155:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: DrinkMREFlask
   entities:
   - uid: 60
@@ -1043,13 +1038,6 @@ entities:
     - type: Transform
       pos: 0.21399307,8.597721
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        155:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
 - proto: LockerEvidence
   entities:
   - uid: 120
@@ -1407,7 +1395,7 @@ entities:
         231:
         - - Pressed
           - DoorBolt
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 155
     components:

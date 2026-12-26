@@ -31,7 +31,6 @@
   recipes:
   - OreProcessorIndustrialMachineCircuitboard
   - CargoTelepadMachineCircuitboard
-  #- ShuttleGunKineticCircuitboard - Goobstation - Moved to MiningBoards
   # Orion-Start
   - QuantumConsoleCircuitboard
   - QuantumServerMachineCircuitboard

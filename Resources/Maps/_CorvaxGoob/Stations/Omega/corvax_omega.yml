@@ -44043,11 +44043,6 @@ entities:
     - type: Transform
       parent: 14900
       pos: 0.5,8.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        15054:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerShuttleCargo
   entities:
   - uid: 5603
@@ -78429,13 +78424,6 @@ entities:
     - type: Transform
       parent: 14900
       pos: 0.21399307,8.597721
-    - type: DeviceLinkSource
-      linkedPorts:
-        15054:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
 - proto: LockerAtmosphericsFilled
@@ -90530,7 +90518,7 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -19.5,17.5
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 15054
     components:

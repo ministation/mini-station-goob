@@ -1,0 +1,703 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The fixed base and rotating "barrel" share a pivot. Zero bearing points south.
+# Large mounts keep 32x32 recipe icons in turrets.rsi.
+# Guns are SemiAuto and are fired programmatically through AttemptShoot from the shuttle
+# console: no device links, no auto-shoot and no external wiring. The console picks up every
+# anchored ShuttleTurret on its grid automatically, including turrets built after round start.
+# Machine gun, grenade, autocannon, railgun and rocket recharge ammo over time.
+# Laser and ion charge from the ship's APC; plasma burns plasma sheets loaded into its tank.
+#
+# Balance notes (wall = 600 HP WallShuttle, StructuralMetallicStrong):
+# machine gun  ~37 wall DPS at 20 Hz console tracking, anti-crew
+# laser MG     ~28 wall DPS, anti-crew and anti-electronics
+# ion cannon   ~22 wall DPS plus EMP burst, disables electronics and drains batteries
+# grenade      ~30 wall DPS in bursts, splash damage, deflected by deflector shields
+# autocannon   ~53 wall DPS sustained, medium kinetic
+# railgun      ~74 wall DPS, one heavy armor-piercing shot every 6 s
+# plasma       ~77 wall DPS, energy splash
+# rocket       ~66 wall DPS, two heavy explosive rockets per reload, deflected by deflector shields
+
+- type: entity
+  id: MiniShuttleTurretBase
+  abstract: true
+  parent: [ BaseStructure, ConstructibleMachine ]
+  components:
+  - type: Anchorable
+  - type: InteractionOutline
+  - type: Appearance
+  - type: ShuttleTurret
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/turrets.rsi
+    noRot: false
+    snapCardinals: false
+    layers:
+    - state: base
+    - state: machinegun
+      map: ["barrel"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 800
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 1500
+
+# Fast kinetic gun. 8 rounds/s, 60 rounds in the belt, 1 round every 0.14 s after that.
+- type: entity
+  id: MiniShuttleMachineGun
+  parent: MiniShuttleTurretBase
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: machinegun
+      map: ["barrel"]
+  - type: Gun
+    fireRate: 8
+    projectileSpeed: 160
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 45
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/lmg.ogg
+      params:
+        variation: 0.08
+  - type: BasicEntityAmmoProvider
+    proto: BulletShuttleMachineGun
+    capacity: 60
+    count: 60
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 0.14
+    rechargeSound: null
+  - type: Machine
+    board: MiniShuttleMachineGunCircuitboard
+  - type: StaticPrice
+    price: 1800
+
+# Rapid laser bolts. 6 bolts/s, 45-shot battery buffer, recharges at 5 shots/s from the APC.
+- type: entity
+  id: MiniShuttleLaser
+  parent: MiniShuttleTurretBase
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: laser
+      map: ["barrel"]
+  - type: Gun
+    fireRate: 6
+    projectileSpeed: 150
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 45
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/ship_svalinn.ogg
+      params:
+        variation: 0.08
+  - type: BatteryAmmoProvider
+    proto: BulletShuttleLaser
+    fireCost: 100
+  - type: Battery
+    netsync: false
+    maxCharge: 4500
+    startingCharge: 4500
+  - type: BatterySelfRecharger
+  - type: ApcBatteryRecharger
+    rechargeRate: 500
+  - type: ApcPowerReceiver
+    powerLoad: 500
+  - type: ExtensionCableReceiver
+  - type: Machine
+    board: MiniShuttleLaserCircuitboard
+  - type: StaticPrice
+    price: 2200
+
+# EMP cannon. 4-shell battery buffer, recharges at 1 shell per 2.5 s from the APC;
+# each hit pulses EMP over 4 tiles for 6 s.
+- type: entity
+  id: MiniShuttleIon
+  parent: MiniShuttleTurretBase
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/turrets_heavy.rsi
+    layers:
+    - state: base
+    - state: ion
+      map: ["barrel"]
+  - type: Gun
+    fireRate: 1
+    projectileSpeed: 110
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 45
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/ship_perforator.ogg
+      params:
+        variation: 0.06
+  - type: BatteryAmmoProvider
+    proto: BulletShuttleIon
+    fireCost: 1000
+  - type: Battery
+    netsync: false
+    maxCharge: 4000
+    startingCharge: 4000
+  - type: BatterySelfRecharger
+  - type: ApcBatteryRecharger
+    rechargeRate: 400
+  - type: ApcPowerReceiver
+    powerLoad: 400
+  - type: ExtensionCableReceiver
+  - type: Machine
+    board: MiniShuttleIonCircuitboard
+  - type: StaticPrice
+    price: 3200
+
+# Explosive launcher. 4 shells, 1 per 2.5 s recharge; shells explode on impact.
+# Projectile ID starts with BulletGrenade so deflector shields bounce it.
+- type: entity
+  id: MiniShuttleGrenade
+  parent: MiniShuttleTurretBase
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/turrets_heavy.rsi
+    layers:
+    - state: base
+    - state: grenade
+      map: ["barrel"]
+  - type: Gun
+    fireRate: 0.7
+    projectileSpeed: 70
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 45
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
+      params:
+        variation: 0.08
+        pitch: 0.9
+  - type: BasicEntityAmmoProvider
+    proto: BulletGrenadeShuttleLauncher
+    capacity: 4
+    count: 4
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 2.5
+    rechargeSound: null
+  - type: Machine
+    board: MiniShuttleGrenadeCircuitboard
+  - type: StaticPrice
+    price: 2400
+
+# Medium kinetic gun. 2.5 rounds/s, 16 rounds per belt, 1 round every 0.5 s after that.
+- type: entity
+  id: MiniShuttleAutocannon
+  parent: MiniShuttleTurretBase
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: autocannon
+      map: ["barrel"]
+  - type: Gun
+    fireRate: 2.5
+    projectileSpeed: 120
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 45
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/ship_duster.ogg
+      params:
+        variation: 0.05
+        pitch: 0.8
+  - type: BasicEntityAmmoProvider
+    proto: BulletShuttleAutocannon
+    capacity: 16
+    count: 16
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 0.5
+    rechargeSound: null
+  - type: Machine
+    board: MiniShuttleAutocannonCircuitboard
+  - type: StaticPrice
+    price: 2600
+
+# Heavy armor-piercing slug. One shot per 6 s reload; the impact also detonates a small blast.
+- type: entity
+  id: MiniShuttleRailgun
+  parent: MiniShuttleTurretBase
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/railgun.rsi
+    rotation: -90 # The 64x32 railgun is drawn facing east.
+    layers:
+    - state: base
+    - state: railgun
+      map: ["barrel"]
+  - type: Gun
+    fireRate: 0.2
+    projectileSpeed: 160
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 45
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/ship_railgun.ogg
+      params:
+        variation: 0.12
+  - type: BasicEntityAmmoProvider
+    proto: BulletShuttleRailgun
+    capacity: 1
+    count: 1
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 6
+    rechargeSound:
+      path: /Audio/Weapons/Guns/Bolt/lmg_bolt_closed.ogg
+      params:
+        pitch: 1.2
+        variation: 0.08
+  - type: Machine
+    board: MiniShuttleRailgunCircuitboard
+  - type: StaticPrice
+    price: 5000
+
+# Plasma cannon. Refuel with plasma sheets: 100 plasma = 5 shots, 3000 tank = 150 shots.
+# It starts with 1000 plasma (50 shots), leaving room to top up with sheets.
+# Bolts burn and explode on impact.
+- type: entity
+  id: MiniShuttlePlasma
+  parent: MiniShuttleTurretBase
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: plasma
+      map: ["barrel"]
+  - type: Gun
+    fireRate: 0.8
+    projectileSpeed: 95
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 45
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/laser_cannon2.ogg
+      params:
+        variation: 0.08
+        pitch: 0.9
+  - type: MaterialStorage
+    storageLimit: 3000
+    materialWhiteList: [ Plasma ]
+    canEjectStoredMaterials: false
+    storage:
+      Plasma: 1000
+  - type: MaterialAmmoProvider
+    proto: BulletShuttlePlasma
+    material: Plasma
+    fireCost: 20
+  - type: Machine
+    board: MiniShuttlePlasmaCircuitboard
+  - type: StaticPrice
+    price: 3600
+
+# Heavy rockets. 2 rockets per reload, 1 every 4 s after that; rockets explode on impact.
+# Projectile ID starts with BulletGrenade so deflector shields bounce it.
+- type: entity
+  id: MiniShuttleRocket
+  parent: MiniShuttleTurretBase
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: rocket
+      map: ["barrel"]
+  - type: Gun
+    fireRate: 0.5
+    projectileSpeed: 85
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 45
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/rocket_launcher.ogg
+      params:
+        variation: 0.08
+  - type: BasicEntityAmmoProvider
+    proto: BulletGrenadeShuttleRocket
+    capacity: 2
+    count: 2
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 4
+    rechargeSound: null
+  - type: Machine
+    board: MiniShuttleRocketCircuitboard
+  - type: StaticPrice
+    price: 3200
+
+# ---- Projectiles ----
+# Every projectile is a real flying entity fired by GunSystem and carries ShipWeaponProjectile so
+# the shuttle console marks the launch grid and radar can recognize it. TimedDespawn lifetime is
+# speed * seconds, chosen so each round covers at least 200 m (the ShuttleTurret range).
+
+# 160 m/s * 1.5 s = 240 m. Piercing 16 + Structural 20: 5.5 wall damage per shot.
+- type: entity
+  id: BulletShuttleMachineGun
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: machinegun
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 16
+        Structural: 20
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: TimedDespawn
+    lifetime: 1.5
+  - type: PointLight
+    color: "#FFD27A"
+    radius: 2
+    energy: 0.6
+  - type: RadarBlip
+    radarColor: "#FFD24A"
+    scale: 0.5
+    shape: Triangle
+    requireNoGrid: true
+
+# 150 m/s * 1.6 s = 240 m. Heat 20 + Structural 12 + Ion 6: 5.5 wall damage per bolt,
+# Ion hurts silicons and electronics.
+- type: entity
+  id: BulletShuttleLaser
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: laser
+      shader: unshaded
+  - type: Reflective
+    reflective:
+    - Energy
+  - type: FlyBySound
+    sound:
+      collection: EnergyMiss
+      params:
+        volume: 5
+  - type: Projectile
+    impactEffect: BulletImpactEffectRedDisabler
+    damage:
+      types:
+        Heat: 20
+        Structural: 12
+        Ion: 6
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: TimedDespawn
+    lifetime: 1.6
+  - type: PointLight
+    color: "#FF5544"
+    radius: 2.5
+    energy: 0.8
+  - type: RadarBlip
+    radarColor: "#FF5555"
+    scale: 0.7
+    shape: Triangle
+    requireNoGrid: true
+
+# 110 m/s * 2.1 s = 231 m. Shock 40 + Structural 35 + Ion 30: 54 wall damage plus EMP pulse.
+- type: entity
+  id: BulletShuttleIon
+  parent: BaseBulletTrigger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: ion
+      shader: unshaded
+  - type: Reflective
+    reflective:
+    - Energy
+  - type: Projectile
+    impactEffect: BulletImpactEffectBlueDisabler
+    damage:
+      types:
+        Shock: 40
+        Structural: 35
+        Ion: 30
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: TimedDespawn
+    lifetime: 2.1
+  - type: PointLight
+    color: "#4DA6FF"
+    radius: 3.5
+    energy: 1.2
+  - type: RadarBlip
+    radarColor: "#4DA6FF"
+    scale: 1.2
+    shape: Circle
+    requireNoGrid: true
+  - type: EmpOnTrigger
+    range: 4
+    energyConsumption: 1000000
+    disableDuration: 6
+
+# 70 m/s * 3.2 s = 224 m. Blunt 25 + Structural 35: 14 wall damage, then a 2.5-tile blast.
+- type: entity
+  id: BulletGrenadeShuttleLauncher
+  parent: BaseBulletTrigger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: grenade
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 25
+        Structural: 35
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: TimedDespawn
+    lifetime: 3.2
+  - type: PointLight
+    color: "#FF8C42"
+    radius: 3
+    energy: 0.8
+  - type: RadarBlip
+    radarColor: "#FF9F43"
+    scale: 1.2
+    shape: Circle
+    requireNoGrid: true
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 90
+    intensitySlope: 6
+    maxIntensity: 10
+    maxTileBreak: 1
+
+# 120 m/s * 1.9 s = 228 m. Piercing 35 + Blunt 20 + Structural 45: 26 wall damage per round.
+- type: entity
+  id: BulletShuttleAutocannon
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: autocannon
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 35
+        Blunt: 20
+        Structural: 45
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: TimedDespawn
+    lifetime: 1.9
+  - type: PointLight
+    color: "#FFB84D"
+    radius: 2.5
+    energy: 0.8
+  - type: RadarBlip
+    radarColor: "#FFA83D"
+    scale: 1
+    shape: Triangle
+    requireNoGrid: true
+
+# 160 m/s * 1.5 s = 240 m. Armor-piercing slug: Structural 160 + Piercing 90 + Blunt 70
+# with 50% armor penetration (183 wall damage), then a 1.8-tile HardBomb blast (258 wall damage).
+- type: entity
+  id: BulletShuttleRailgun
+  parent: BaseBulletTrigger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: railgun
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Structural: 160
+        Piercing: 90
+        Blunt: 70
+      armorPenetration: 0.5
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: TimedDespawn
+    lifetime: 1.5
+  - type: PointLight
+    color: "#FFE9A8"
+    radius: 4
+    energy: 1.5
+  - type: RadarBlip
+    radarColor: "#FFF2B2"
+    scale: 2.2
+    shape: Triangle
+    requireNoGrid: true
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: HardBomb
+    totalIntensity: 40
+    intensitySlope: 8
+    maxIntensity: 6
+    maxTileBreak: 2
+
+# 95 m/s * 2.4 s = 228 m. Heat 70 + Structural 50 + Shock 25: 70 wall damage, then a small fire blast.
+- type: entity
+  id: BulletShuttlePlasma
+  parent: BaseBulletTrigger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: plasma
+      shader: unshaded
+  - type: Reflective
+    reflective:
+    - Energy
+  - type: Projectile
+    damage:
+      types:
+        Heat: 70
+        Structural: 50
+        Shock: 25
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: TimedDespawn
+    lifetime: 2.4
+  - type: PointLight
+    color: "#D966FF"
+    radius: 3.5
+    energy: 1.2
+  - type: RadarBlip
+    radarColor: "#D966FF"
+    scale: 1.8
+    shape: Circle
+    requireNoGrid: true
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 25
+    intensitySlope: 8
+    maxIntensity: 8
+    maxTileBreak: 1
+
+# 85 m/s * 2.7 s = 229.5 m. Blunt 55 + Heat 30 + Structural 60: 45 wall damage, then a 3-tile demolition blast.
+- type: entity
+  id: BulletGrenadeShuttleRocket
+  parent: BaseBulletTrigger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: rocket
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 55
+        Heat: 30
+        Structural: 60
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: TimedDespawn
+    lifetime: 2.7
+  - type: PointLight
+    color: "#FF9A3D"
+    radius: 4
+    energy: 1.3
+  - type: RadarBlip
+    radarColor: "#FF7A33"
+    scale: 1.8
+    shape: Triangle
+    requireNoGrid: true
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: DemolitionCharge
+    totalIntensity: 160
+    intensitySlope: 6
+    maxIntensity: 14
+    maxTileBreak: 2

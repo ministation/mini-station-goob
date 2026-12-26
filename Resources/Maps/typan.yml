@@ -22362,14 +22362,6 @@ entities:
     - type: Transform
       parent: 5000
       pos: 3.5,4.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        5283:
-        - - ShuttleConsoleSender
-          - Trigger
-        5284:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerTechnologyDiskTerminalTypan
   entities:
   - uid: 7720
@@ -45038,7 +45030,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -9.5,2.5
-- proto: ShuttleGunFriendship
+- proto: MiniShuttleGrenade
   entities:
   - uid: 5283
     components:
@@ -45277,11 +45269,6 @@ entities:
     - type: Transform
       parent: 5000
       pos: -2.5,8.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        5283:
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
   - uid: 5286
@@ -45289,11 +45276,6 @@ entities:
     - type: Transform
       parent: 5000
       pos: 3.5,8.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        5284:
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
   - uid: 5288
@@ -45301,14 +45283,6 @@ entities:
     - type: Transform
       parent: 5000
       pos: 0.5,11.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        5283:
-        - - Pressed
-          - Trigger
-        5284:
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
   - uid: 5289
@@ -46542,14 +46516,6 @@ entities:
     - type: Transform
       parent: 5000
       pos: 0.5,11.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        5283:
-        - - ShuttleConsoleSender
-          - Trigger
-        5284:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: SyndicateComputerXenobiologyBounty
   entities:
   - uid: 1960

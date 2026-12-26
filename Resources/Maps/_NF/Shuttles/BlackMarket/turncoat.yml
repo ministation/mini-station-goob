@@ -3965,14 +3965,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -2.5,10.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        588:
-        - - Pressed
-          - Trigger
-        587:
-        - - Pressed
-          - Trigger
   - uid: 590
     components:
     - type: Transform
@@ -4642,7 +4634,7 @@ entities:
     - type: Transform
       pos: 2.5,18.5
       parent: 1
-- proto: ShuttleGunPirateCannon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 587
     components:
@@ -4650,6 +4642,8 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -4.5,7.5
       parent: 1
+- proto: MiniShuttlePlasma
+  entities:
   - uid: 588
     components:
     - type: Transform
@@ -4718,14 +4712,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -2.5,26.75
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        588:
-        - - Pressed
-          - Trigger
-        587:
-        - - Pressed
-          - Trigger
   - uid: 595
     components:
     - type: Transform

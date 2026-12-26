@@ -1,0 +1,299 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Armament upgrade projectiles for the eight shuttle turret families.
+# Mk II deals +25% damage, Mk III deals +50% damage compared to the base projectile.
+# Explosion totalIntensity and maxIntensity scale by the same factor; EMP and other effects stay as in combat.yml.
+
+- type: entity
+  id: BulletShuttleMachineGunMk2
+  parent: BulletShuttleMachineGun
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: machinegun-2
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 20
+        Structural: 25
+
+- type: entity
+  id: BulletShuttleMachineGunMk3
+  parent: BulletShuttleMachineGun
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: machinegun-3
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 24
+        Structural: 30
+
+- type: entity
+  id: BulletShuttleLaserMk2
+  parent: BulletShuttleLaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: laser-2
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Heat: 25
+        Structural: 15
+        Ion: 7.5
+
+- type: entity
+  id: BulletShuttleLaserMk3
+  parent: BulletShuttleLaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: laser-3
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Heat: 30
+        Structural: 18
+        Ion: 9
+
+- type: entity
+  id: BulletShuttleIonMk2
+  parent: BulletShuttleIon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: ion-2
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Shock: 50
+        Structural: 43.75
+        Ion: 37.5
+
+- type: entity
+  id: BulletShuttleIonMk3
+  parent: BulletShuttleIon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: ion-3
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Shock: 60
+        Structural: 52.5
+        Ion: 45
+
+- type: entity
+  id: BulletGrenadeShuttleLauncherMk2
+  parent: BulletGrenadeShuttleLauncher
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: grenade-2
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 31.25
+        Structural: 43.75
+  - type: Explosive
+    totalIntensity: 112.5
+    maxIntensity: 12.5
+
+- type: entity
+  id: BulletGrenadeShuttleLauncherMk3
+  parent: BulletGrenadeShuttleLauncher
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: grenade-3
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 37.5
+        Structural: 52.5
+  - type: Explosive
+    totalIntensity: 135
+    maxIntensity: 15
+
+- type: entity
+  id: BulletShuttleAutocannonMk2
+  parent: BulletShuttleAutocannon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: autocannon-2
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 43.75
+        Blunt: 25
+        Structural: 56.25
+
+- type: entity
+  id: BulletShuttleAutocannonMk3
+  parent: BulletShuttleAutocannon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: autocannon-3
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 52.5
+        Blunt: 30
+        Structural: 67.5
+
+- type: entity
+  id: BulletShuttleRailgunMk2
+  parent: BulletShuttleRailgun
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: railgun-2
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Structural: 200
+        Piercing: 112.5
+        Blunt: 87.5
+      armorPenetration: 0.5
+  - type: Explosive
+    totalIntensity: 50
+    maxIntensity: 7.5
+
+- type: entity
+  id: BulletShuttleRailgunMk3
+  parent: BulletShuttleRailgun
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: railgun-3
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Structural: 240
+        Piercing: 135
+        Blunt: 105
+      armorPenetration: 0.5
+  - type: Explosive
+    totalIntensity: 60
+    maxIntensity: 9
+
+- type: entity
+  id: BulletShuttlePlasmaMk2
+  parent: BulletShuttlePlasma
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: plasma-2
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Heat: 87.5
+        Structural: 62.5
+        Shock: 31.25
+  - type: Explosive
+    totalIntensity: 31.25
+    maxIntensity: 10
+
+- type: entity
+  id: BulletShuttlePlasmaMk3
+  parent: BulletShuttlePlasma
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: plasma-3
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Heat: 105
+        Structural: 75
+        Shock: 37.5
+  - type: Explosive
+    totalIntensity: 37.5
+    maxIntensity: 12
+
+- type: entity
+  id: BulletGrenadeShuttleRocketMk2
+  parent: BulletGrenadeShuttleRocket
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: rocket-2
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 68.75
+        Heat: 37.5
+        Structural: 75
+  - type: Explosive
+    totalIntensity: 200
+    maxIntensity: 17.5
+
+- type: entity
+  id: BulletGrenadeShuttleRocketMk3
+  parent: BulletGrenadeShuttleRocket
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: rocket-3
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 82.5
+        Heat: 45
+        Structural: 90
+  - type: Explosive
+    totalIntensity: 240
+    maxIntensity: 21

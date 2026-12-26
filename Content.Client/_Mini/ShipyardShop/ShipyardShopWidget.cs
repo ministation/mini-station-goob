@@ -240,7 +240,7 @@ public sealed class ShipyardShopWidget : PanelContainer
             ToolTip = vessel.Name,
             StyleClasses = { "FontBold" },
         });
-        if (vessel.ShieldTier == 0 && vessel.EngineTier == 0)
+        if (vessel.ShieldTier == 0 && vessel.EngineTier == 0 && vessel.ArmamentTier == 0)
         {
             list.AddChild(Description("shipyard-upgrade-unavailable"));
             return card;
@@ -299,8 +299,22 @@ public sealed class ShipyardShopWidget : PanelContainer
                 vessel.EngineCount == 0 ? "shipyard-upgrade-no-engines" : "shipyard-upgrade-max");
         }
 
+        if (vessel.ArmamentTier > 0)
+        {
+            var armamentTier = vessel.ArmamentCost > 0 ? vessel.ArmamentTier + 1 : vessel.ArmamentTier;
+            var tierName = TierName(vessel.ArmamentTier);
+            var text = vessel.ArmamentCost > 0
+                ? Loc.GetString("shipyard-upgrade-armament-next", ("tier", tierName),
+                    ("next", TierName(vessel.ArmamentTier + 1)), ("count", vessel.ArmamentCount))
+                : Loc.GetString("shipyard-upgrade-armament", ("tier", tierName), ("count", vessel.ArmamentCount));
+            AddOption(ShipyardUpgrade.Armament, ShipyardUpgradeIcon.CreateArmament(armamentTier), text,
+                vessel.ArmamentCost, "shipyard-upgrade-max");
+        }
+
         return card;
     }
+
+    private static string TierName(int tier) => Loc.GetString($"shipyard-upgrade-tier-{Math.Clamp(tier, 1, 3)}");
 
     private static PanelContainer CreateCard()
     {

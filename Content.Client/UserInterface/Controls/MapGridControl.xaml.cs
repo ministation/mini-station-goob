@@ -23,7 +23,7 @@ public partial class MapGridControl : LayoutContainer
     [Dependency] protected readonly IEntityManager EntManager = default!;
     [Dependency] protected readonly IGameTiming Timing = default!;
 
-    protected static readonly Color BackingColor = new Color(0.08f, 0.08f, 0.08f);
+    protected static readonly Color BackingColor = new Color(0.027f, 0.078f, 0.118f);
 
     private Font _largerFont;
 
@@ -205,8 +205,7 @@ public partial class MapGridControl : LayoutContainer
 
     protected void DrawBacking(DrawingHandleScreen handle)
     {
-        var backing = BackingColor;
-        handle.DrawRect(PixelSizeBox, backing);
+        handle.DrawRect(PixelSizeBox, BackingColor);
     }
 
     protected void DrawNoSignal(DrawingHandleScreen handle)

@@ -277,10 +277,10 @@
   - ComputerTelevisionCircuitboard
   - SurveillanceWirelessCameraMovableCircuitboard
   - SurveillanceWirelessCameraAnchoredCircuitboard
-  - ShuttleGunDusterCircuitboard
-  - ShuttleGunFriendshipCircuitboard
-  - ShuttleGunPerforatorCircuitboard
-  - ShuttleGunSvalinnMachineGunCircuitboard
+  - MiniShuttleMachineGunCircuitboard
+  - MiniShuttleLaserCircuitboard
+  - MiniShuttleGrenadeCircuitboard
+  - MiniShuttleAutocannonCircuitboard
   - UniformPrinterMachineCircuitboard
   - MassMediaCircuitboard
   - JukeboxCircuitBoard
@@ -341,7 +341,10 @@
   recipeUnlocks:
   - ShuttleConsoleCircuitboard
   - AdvancedRadarConsoleCircuitboard
-  - ShuttleGunKineticCircuitboard
+  - MiniShuttleIonCircuitboard
+  - MiniShuttleRailgunCircuitboard
+  - MiniShuttlePlasmaCircuitboard
+  - MiniShuttleRocketCircuitboard
   - ThrusterMachineCircuitboard
   - GyroscopeMachineCircuitboard
   - MiniGravityGeneratorCircuitboard

@@ -86,31 +86,59 @@
 
 # Security techfab
 - type: latheRecipe
-  parent: [ BaseCircuitboardRecipe, BaseMachineRecipeCategory ]
-  id: ShuttleGunSvalinnMachineGunCircuitboard
-  icon: { sprite:  Objects/Weapons/Guns/Shuttles/laser.rsi, state: lse-400c } # Goobstation
-  result: ShuttleGunSvalinnMachineGunCircuitboard
+  parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleMachineGunCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/turrets.rsi, state: machinegun }
+  result: MiniShuttleMachineGunCircuitboard
   completetime: 6
 
 - type: latheRecipe
-  parent: [ BaseGoldCircuitboardRecipe, BaseMachineRecipeCategory ]
-  id: ShuttleGunPerforatorCircuitboard
-  icon: { sprite:  Objects/Weapons/Guns/Shuttles/laser.rsi, state: lse-1200c } # Goobstation
-  result: ShuttleGunPerforatorCircuitboard
-  completetime: 10
-
-- type: latheRecipe
-  parent: [ BaseGoldCircuitboardRecipe, BaseMachineRecipeCategory ]
-  id: ShuttleGunFriendshipCircuitboard
-  icon: { sprite:  Objects/Weapons/Guns/Shuttles/launcher.rsi, state: exp-320g } # Goobstation
-  result: ShuttleGunFriendshipCircuitboard
+  parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleLaserCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/turrets.rsi, state: laser }
+  result: MiniShuttleLaserCircuitboard
   completetime: 8
 
 - type: latheRecipe
-  parent: [ BaseGoldCircuitboardRecipe, BaseMachineRecipeCategory ]
-  id: ShuttleGunDusterCircuitboard
-  icon: { sprite:  Objects/Weapons/Guns/Shuttles/launcher.rsi, state: exp-2100g } # Goobstation
-  result: ShuttleGunDusterCircuitboard
+  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleIonCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/turrets.rsi, state: ion }
+  result: MiniShuttleIonCircuitboard
+  completetime: 10
+
+- type: latheRecipe
+  parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleGrenadeCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/turrets.rsi, state: grenade }
+  result: MiniShuttleGrenadeCircuitboard
+  completetime: 8
+
+- type: latheRecipe
+  parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleAutocannonCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/turrets.rsi, state: autocannon }
+  result: MiniShuttleAutocannonCircuitboard
+  completetime: 10
+
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleRailgunCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/turrets.rsi, state: railgun }
+  result: MiniShuttleRailgunCircuitboard
+  completetime: 12
+
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttlePlasmaCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/turrets.rsi, state: plasma }
+  result: MiniShuttlePlasmaCircuitboard
+  completetime: 12
+
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleRocketCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/turrets.rsi, state: rocket }
+  result: MiniShuttleRocketCircuitboard
   completetime: 12
 
 ## Circuit imprinter
@@ -379,13 +407,6 @@
   id: PowerCageRechargerCircuitboard
   icon: { sprite:  Structures/Power/cage_recharger.rsi, state: full } # Goobstation
   result: PowerCageRechargerCircuitboard
-
-- type: latheRecipe
-  parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
-  id: ShuttleGunKineticCircuitboard
-  icon: { sprite:  Objects/Weapons/Guns/Shuttles/kinetic.rsi, state: ptk-800 } # Goobstation
-  result: ShuttleGunKineticCircuitboard
-  completetime: 6
 
 ## Miscellaneous
 

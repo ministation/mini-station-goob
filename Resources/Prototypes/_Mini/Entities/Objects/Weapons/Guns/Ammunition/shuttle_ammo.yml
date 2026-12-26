@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Consumable ship turret ammunition sold at trade posts. Using an item on its matching
+# turret refills that turret's ammunition, battery or plasma supply.
+
+- type: entity
+  parent: BaseItem
+  id: MiniShuttleMachineGunAmmo
+  name: shuttle machine gun ammo
+  description: A belt of ammunition for a shuttle machine gun. Use it on the gun to reload its belt.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammunition.rsi
+    layers:
+    - state: machinegun
+  - type: ShuttleTurretAmmo
+    turret: MiniShuttleMachineGun
+  - type: StaticPrice
+    price: 1200
+
+- type: entity
+  parent: BaseItem
+  id: MiniShuttleLaserAmmo
+  name: shuttle laser machine gun ammo
+  description: A charged battery pack for a shuttle laser machine gun. Use it on the gun to refill its battery.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammunition.rsi
+    layers:
+    - state: laser
+  - type: ShuttleTurretAmmo
+    turret: MiniShuttleLaser
+  - type: StaticPrice
+    price: 1500
+
+- type: entity
+  parent: BaseItem
+  id: MiniShuttleIonAmmo
+  name: shuttle ion cannon ammo
+  description: An ion battery pack for a shuttle ion cannon. Use it on the cannon to refill its battery.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammunition.rsi
+    layers:
+    - state: ion
+  - type: ShuttleTurretAmmo
+    turret: MiniShuttleIon
+  - type: StaticPrice
+    price: 2000
+
+- type: entity
+  parent: BaseItem
+  id: MiniShuttleGrenadeAmmo
+  name: shuttle grenade launcher ammo
+  description: A rack of shells for a shuttle grenade launcher. Use it on the launcher to reload its shells.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammunition.rsi
+    layers:
+    - state: grenade
+  - type: ShuttleTurretAmmo
+    turret: MiniShuttleGrenade
+  - type: StaticPrice
+    price: 2500
+
+- type: entity
+  parent: BaseItem
+  id: MiniShuttleAutocannonAmmo
+  name: shuttle autocannon ammo
+  description: A belt of rounds for a shuttle autocannon. Use it on the cannon to reload its belt.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammunition.rsi
+    layers:
+    - state: autocannon
+  - type: ShuttleTurretAmmo
+    turret: MiniShuttleAutocannon
+  - type: StaticPrice
+    price: 2000
+
+- type: entity
+  parent: BaseItem
+  id: MiniShuttleRailgunAmmo
+  name: shuttle railgun ammo
+  description: A heavy slug for a shuttle railgun. Use it on the railgun to reload it.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammunition.rsi
+    layers:
+    - state: railgun
+  - type: ShuttleTurretAmmo
+    turret: MiniShuttleRailgun
+  - type: StaticPrice
+    price: 5000
+
+- type: entity
+  parent: BaseItem
+  id: MiniShuttlePlasmaAmmo
+  name: shuttle plasma cannon ammo
+  description: A plasma canister for a shuttle plasma cannon. Use it on the cannon to add 1000 plasma.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammunition.rsi
+    layers:
+    - state: plasma
+  - type: ShuttleTurretAmmo
+    turret: MiniShuttlePlasma
+    materialAmount: 1000
+  - type: StaticPrice
+    price: 2000
+
+- type: entity
+  parent: BaseItem
+  id: MiniShuttleRocketAmmo
+  name: shuttle rocket launcher ammo
+  description: A pair of rockets for a shuttle rocket launcher. Use it on the launcher to reload it.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammunition.rsi
+    layers:
+    - state: rocket
+  - type: ShuttleTurretAmmo
+    turret: MiniShuttleRocket
+  - type: StaticPrice
+    price: 3000

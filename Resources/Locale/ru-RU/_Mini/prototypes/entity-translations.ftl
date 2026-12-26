@@ -73,8 +73,6 @@ ent-BoxPrinter = коробка для принтера
 ent-BriefcaseSteel = стальной портфель
     .desc = Пригодится, чтобы носить миллион кредитов при себе.
 
-ent-BulletRailgun = рельсотронный снаряд
-
 ent-BulletRifleSilver = пуля (0.20 винтовочная серебряная)
 
 ent-CargoTelepadTypan = грузовой телепад

@@ -2535,14 +2535,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 7.5,-7.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        125:
-        - - ShuttleConsoleSender
-          - Trigger
-        126:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: CrateMedicalSecure
   entities:
   - uid: 265
@@ -4442,11 +4434,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 3.6863708,-6.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        125:
-        - - Pressed
-          - Toggle
   - uid: 845
     components:
     - type: MetaData
@@ -4454,11 +4441,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 11.714869,-6.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        126:
-        - - Pressed
-          - Toggle
   - uid: 846
     components:
     - type: MetaData
@@ -5103,7 +5085,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 12.5,-18.5
-- proto: ShuttleGunDuster
+- proto: MiniShuttleRocket
   entities:
   - uid: 125
     components:

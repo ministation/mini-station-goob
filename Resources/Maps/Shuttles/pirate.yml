@@ -2106,14 +2106,6 @@ entities:
     - type: Transform
       pos: -2.5,13.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        775:
-        - - ShuttleConsoleSender
-          - Trigger
-        776:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: CratePirateChest
   entities:
   - uid: 310
@@ -4994,7 +4986,7 @@ entities:
       parent: 1
     - type: Physics
       canCollide: False
-- proto: ShuttleGunPirateCannon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 775
     components:

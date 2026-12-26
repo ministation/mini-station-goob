@@ -2,13 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Server.Atmos.Components;
 using Content.Server.Mining;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Doors.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Projectiles;
+using Content.Shared.Tag;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
 using Robust.Shared.Map;
@@ -17,6 +20,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mini.TypanWar;
@@ -35,9 +39,14 @@ public sealed class SectorDeflectorSystem : EntitySystem
     private const float GrenadeBounceFactor = 0.75f;
     private const float MinBounceSpeed = 2f;
 
+    private static readonly ProtoId<TagPrototype> WallTag = "Wall";
+    private static readonly ProtoId<TagPrototype> WindowTag = "Window";
+    private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
+
     [Dependency] private readonly SectorDeflectorPowerSystem _power = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private readonly Dictionary<EntityUid, (MapId Map, Vector2 Position)> _projectilePrev = new();
@@ -335,30 +344,49 @@ public sealed class SectorDeflectorSystem : EntitySystem
             return;
 
         if (xform.GridUid is not { } grid ||
-            !TryComp<SectorDeflectorComponent>(grid, out var shield) || shield.ShuttleTier <= 0)
+            !TryComp<SectorDeflectorComponent>(grid, out var shield))
             return;
 
-        // Damage dealt by someone standing on the same grid is internal and passes through.
-        if (args.Origin is { } origin && origin != uid &&
-            !HasComp<MeteorComponent>(origin) && !HasComp<ProjectileComponent>(origin) &&
-            TryComp<TransformComponent>(origin, out var originXform) && originXform.GridUid == grid)
-            return;
-
-        var damage = 0f;
-        foreach (var value in args.Damage.DamageDict.Values)
+        if (shield.ShuttleTier > 0)
         {
-            if (value > 0)
-                damage += value.Float();
-        }
+            // Damage dealt by someone standing on the same grid is internal and passes through.
+            if (args.Origin is { } origin && origin != uid &&
+                !HasComp<MeteorComponent>(origin) && !HasComp<ProjectileComponent>(origin) &&
+                TryComp<TransformComponent>(origin, out var originXform) && originXform.GridUid == grid)
+                return;
 
-        if (damage <= 0f || !_power.TryConsume(grid, shield, damage * SectorDeflectorComponent.ShuttleDamageCost))
-            return;
+            var damage = 0f;
+            foreach (var value in args.Damage.DamageDict.Values)
+            {
+                if (value > 0)
+                    damage += value.Float();
+            }
+
+            if (damage <= 0f || !_power.TryConsume(grid, shield, damage * SectorDeflectorComponent.ShuttleDamageCost))
+                return;
+        }
+        else
+        {
+            // Station shields keep the outer hull sealed even when the attacker is already inside the field.
+            if (!IsHullStructure(uid) || !_power.TryPower(grid, shield))
+                return;
+        }
 
         args.Cancelled = true;
         var gridXform = Transform(grid);
         var info = new ShieldInfo(grid, shield, gridXform, null,
             Vector2.Transform(shield.Center, _transform.GetWorldMatrix(gridXform)));
         Intercept(info, _transform.GetWorldPosition(xform), GrenadeArcScale);
+    }
+
+    private bool IsHullStructure(EntityUid uid)
+    {
+        if (_tags.HasAnyTag(uid, WallTag, WindowTag, AirlockTag))
+            return true;
+
+        // Doors, shutters, firelocks, windoors and similar airtight barriers keep the hull sealed.
+        return HasComp<AirtightComponent>(uid) &&
+               (HasComp<OccluderComponent>(uid) || HasComp<DoorComponent>(uid));
     }
 
     private bool BounceShuttle(EntityUid shuttle, in ShieldInfo info, float arcScale, bool reposition)

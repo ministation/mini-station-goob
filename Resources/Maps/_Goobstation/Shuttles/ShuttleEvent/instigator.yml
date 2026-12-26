@@ -1772,14 +1772,6 @@ entities:
     - type: Transform
       pos: -0.5,4.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        129:
-        - - ShuttleConsoleSender
-          - Trigger
-        132:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerSurveillanceCameraMonitor
   entities:
   - uid: 149
@@ -3004,7 +2996,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -7.5,7.5
       parent: 1
-- proto: ShuttleGunFriendship
+- proto: MiniShuttleGrenade
   entities:
   - uid: 129
     components:
@@ -3313,20 +3305,6 @@ entities:
     - type: Transform
       pos: 0.48732924,3.7624094
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        129:
-        - Left: On
-        - Left: Trigger
-        - Right: On
-        - Right: Trigger
-        - Middle: Off
-        132:
-        - Left: On
-        - Left: Trigger
-        - Right: On
-        - Right: Trigger
-        - Middle: Off
 - proto: VendingMachineClothing
   entities:
   - uid: 465

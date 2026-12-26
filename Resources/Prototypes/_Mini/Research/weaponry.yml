@@ -14,7 +14,7 @@
     amount: 7500
   recipeUnlocks:
   - WeaponProtoKineticAccelerator
-  - ShuttleGunKineticCircuitboard
+  - MiniShuttleMachineGunCircuitboard
    # Goobstation R&D Console rework start
   position: 6,31
   # technologyPrerequisites:
@@ -309,10 +309,13 @@
   - GrenadeFlash
   - GrenadeBlast
   - GrenadeEMP
-  - ShuttleGunSvalinnMachineGunCircuitboard
-  - ShuttleGunPerforatorCircuitboard
-  - ShuttleGunFriendshipCircuitboard
-  - ShuttleGunDusterCircuitboard
+  - MiniShuttleLaserCircuitboard
+  - MiniShuttleIonCircuitboard
+  - MiniShuttleGrenadeCircuitboard
+  - MiniShuttleAutocannonCircuitboard
+  - MiniShuttleRailgunCircuitboard
+  - MiniShuttlePlasmaCircuitboard
+  - MiniShuttleRocketCircuitboard
   # Goobstation R&D Console rework start
   position: 8,30
   technologyPrerequisites:

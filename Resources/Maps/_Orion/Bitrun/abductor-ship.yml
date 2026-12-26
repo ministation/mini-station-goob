@@ -5,7 +5,7 @@ meta:
   forkId: Orion
   forkVersion: ""
   time: 04/27/2026 08:58:59
-  entityCount: 894
+  entityCount: 886
 maps: []
 grids:
 - 1
@@ -1942,48 +1942,6 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 2.5,-13.5
-      parent: 1
-- proto: GunneryServerMedium
-  entities:
-  - uid: 673
-    components:
-    - type: Transform
-      pos: 3.5,-11.5
-      parent: 1
-  - uid: 674
-    components:
-    - type: Transform
-      pos: 4.5,-11.5
-      parent: 1
-  - uid: 675
-    components:
-    - type: Transform
-      pos: 3.5,-13.5
-      parent: 1
-  - uid: 676
-    components:
-    - type: Transform
-      pos: 4.5,-13.5
-      parent: 1
-  - uid: 677
-    components:
-    - type: Transform
-      pos: -3.5,-11.5
-      parent: 1
-  - uid: 678
-    components:
-    - type: Transform
-      pos: -2.5,-11.5
-      parent: 1
-  - uid: 679
-    components:
-    - type: Transform
-      pos: -3.5,-13.5
-      parent: 1
-  - uid: 680
-    components:
-    - type: Transform
-      pos: -2.5,-13.5
       parent: 1
 - proto: Lantern
   entities:
