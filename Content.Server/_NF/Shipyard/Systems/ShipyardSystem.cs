@@ -83,7 +83,6 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
     [Dependency] private readonly ShuttleSystem _shuttle = default!;
-    [Dependency] private readonly DockingSystem _docking = default!;
     [Dependency] private readonly StationSystem _station = default!;
     [Dependency] private readonly AccessReaderSystem _access = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
@@ -1543,7 +1542,7 @@ public sealed class ShipyardSystem : EntitySystem
         return true;
     }
 
-    private bool TryReturnDeployedToDock(EntityUid console, VesselPrototype vessel, ResPath path, out string? error)
+    private bool TryStoreDeployedToHangar(EntityUid console, ResPath path, out string? error)
     {
         error = null;
         if (!_deployed.TryGetValue(path, out var ship) || !Exists(ship) || TerminatingOrDeleted(ship))
@@ -1552,72 +1551,42 @@ public sealed class ShipyardSystem : EntitySystem
             return false;
         }
 
-        if (!TryGetDockTarget(console, out var station, out var stationData, out var targetGrid))
+        if (!TrySaveDeployedShip(path, ship))
         {
-            error = Loc.GetString("shipyard-console-invalid-station");
+            error = Loc.GetString("shipyard-console-store-failed");
             return false;
         }
 
-        if (IsDockedTo(ship, targetGrid))
+        try
         {
-            EnsureStationMember(ship, vessel, station, stationData);
-            return true;
+            EvacuateCrew(ship, console);
         }
-
-        if (!TryComp<ShuttleComponent>(ship, out var shuttle))
+        catch (Exception e)
         {
-            error = Loc.GetString("shipyard-console-dock-failed");
+            _sawmill.Error($"Failed to evacuate crew from {ship} at {path}: {e}");
+            error = Loc.GetString("shipyard-console-store-failed");
             return false;
         }
 
-        _docking.UndockDocks(ship);
-        _shuttle.TryFTLDock(ship, shuttle, targetGrid);
-        if (Transform(ship).MapID != Transform(targetGrid).MapID)
-        {
-            error = Loc.GetString("shipyard-console-dock-failed");
-            return false;
-        }
-
-        EnsureStationMember(ship, vessel, station, stationData);
+        _deployed.Remove(path);
+        QueueDel(ship);
         return true;
-    }
-
-    private void EnsureStationMember(EntityUid ship, VesselPrototype vessel, EntityUid station,
-        StationDataComponent stationData)
-    {
-        if (vessel.Group == VesselGroup.Expedition && _station.GetOwningStation(ship) != station &&
-            TryComp<MapGridComponent>(ship, out var grid))
-            _station.AddGridToStation(station, ship, grid, stationData);
     }
 
     private void ReturnDeployed(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
         ResPath path)
     {
         var console = ent.Owner;
-        if (TryReturnDeployedToDock(console, vessel, path, out var error))
+        if (TryStoreDeployedToHangar(console, path, out var error))
         {
-            _popup.PopupCursor(Loc.GetString("shipyard-console-returned-to-dock",
+            _popup.PopupCursor(Loc.GetString("shipyard-console-returned-to-hangar",
                 ("vessel", LocalizedVesselName(vessel))), actor);
             _audio.PlayPvs(ent.Comp.ConfirmSound, console);
             UpdateUi(console, actor);
             return;
         }
 
-        Deny(ent, actor, error ?? Loc.GetString("shipyard-console-dock-failed"));
-    }
-
-    private bool IsDockedTo(EntityUid ship, EntityUid targetGrid)
-    {
-        var query = EntityQueryEnumerator<DockingComponent, TransformComponent>();
-        while (query.MoveNext(out _, out var dock, out var xform))
-        {
-            if (xform.GridUid != ship || dock.DockedWith is not { } other)
-                continue;
-            if (Transform(other).GridUid == targetGrid)
-                return true;
-        }
-
-        return false;
+        Deny(ent, actor, error ?? Loc.GetString("shipyard-console-store-failed"));
     }
 
     private bool Launch(Entity<ShipyardConsoleComponent> ent, EntityUid actor, VesselPrototype vessel,
@@ -1716,68 +1685,83 @@ public sealed class ShipyardSystem : EntitySystem
         _ended = true;
         foreach (var (path, ship) in _deployed)
         {
-            try
+            if (TerminatingOrDeleted(ship))
             {
-                if (TerminatingOrDeleted(ship))
+                try
                 {
                     if (_resources.UserData.Exists(path))
                         _resources.UserData.Delete(path);
-                    continue;
+                }
+                catch (Exception e)
+                {
+                    _sawmill.Error($"Failed to store {ship} at {path}: {e}");
                 }
 
-                using var writer = new StringWriter();
-                _saving = ship;
-                _mapLoader.OnIsSerializable += ExcludeCrew;
-                try
-                {
-                    VesselPrototype? vessel = null;
-                    if (TryParseFileName(path.Filename, out var vesselId, out _))
-                        _proto.TryIndex(vesselId, out vessel);
-                    var snapshot = EnsureComp<StoredShipDamageComponent>(ship);
-                    CaptureDamage(ship, snapshot, vessel);
-                    if (!_mapLoader.TrySaveGrid(ship, writer, new SerializationOptions
-                        { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
-                        continue;
-                }
-                finally
-                {
-                    _saving = null;
-                    _mapLoader.OnIsSerializable -= ExcludeCrew;
-                    RemComp<StoredShipDamageComponent>(ship);
-                }
+                continue;
+            }
 
-                var temp = new ResPath($"{path}.tmp");
-                _resources.UserData.CreateDir(path.Directory);
-                using (var file = _resources.UserData.OpenWriteText(temp))
-                    file.Write(writer.ToString());
-                // Keep the last complete snapshot until the replacement is ready.
-                var backup = new ResPath($"{path}.bak");
-                var files = _resources.UserData;
-                if (files.Exists(path))
-                {
-                    if (files.Exists(backup))
-                        files.Delete(backup);
-                    files.Rename(path, backup);
-                }
+            TrySaveDeployedShip(path, ship);
+        }
+    }
 
-                try
-                {
-                    files.Rename(temp, path);
-                }
-                catch
-                {
-                    if (files.Exists(backup) && !files.Exists(path))
-                        files.Rename(backup, path);
-                    throw;
-                }
+    private bool TrySaveDeployedShip(ResPath path, EntityUid ship)
+    {
+        try
+        {
+            using var writer = new StringWriter();
+            _saving = ship;
+            _mapLoader.OnIsSerializable += ExcludeCrew;
+            try
+            {
+                VesselPrototype? vessel = null;
+                if (TryParseFileName(path.Filename, out var vesselId, out _))
+                    _proto.TryIndex(vesselId, out vessel);
+                var snapshot = EnsureComp<StoredShipDamageComponent>(ship);
+                CaptureDamage(ship, snapshot, vessel);
+                if (!_mapLoader.TrySaveGrid(ship, writer, new SerializationOptions
+                    { MissingEntityBehaviour = MissingEntityBehaviour.Ignore }))
+                    return false;
+            }
+            finally
+            {
+                _saving = null;
+                _mapLoader.OnIsSerializable -= ExcludeCrew;
+                RemComp<StoredShipDamageComponent>(ship);
+            }
 
+            var temp = new ResPath($"{path}.tmp");
+            _resources.UserData.CreateDir(path.Directory);
+            using (var file = _resources.UserData.OpenWriteText(temp))
+                file.Write(writer.ToString());
+            // Keep the last complete snapshot until the replacement is ready.
+            var backup = new ResPath($"{path}.bak");
+            var files = _resources.UserData;
+            if (files.Exists(path))
+            {
                 if (files.Exists(backup))
                     files.Delete(backup);
+                files.Rename(path, backup);
             }
-            catch (Exception e)
+
+            try
             {
-                _sawmill.Error($"Failed to store {ship} at {path}: {e}");
+                files.Rename(temp, path);
             }
+            catch
+            {
+                if (files.Exists(backup) && !files.Exists(path))
+                    files.Rename(backup, path);
+                throw;
+            }
+
+            if (files.Exists(backup))
+                files.Delete(backup);
+            return true;
+        }
+        catch (Exception e)
+        {
+            _sawmill.Error($"Failed to store {ship} at {path}: {e}");
+            return false;
         }
     }
 
