@@ -24,14 +24,11 @@ uplink-security-hardsuit-riot-desc = Тяжёлый скафандр с усил
 uplink-security-hardsuit-recon-name = Разведывательный скафандр СБ «Тень»
 uplink-security-hardsuit-recon-desc = Лёгкий и подвижный скафандр для скрытных операций. Пластин меньше, зато шаг быстрее.
 
-uplink-security-hardsuit-breacher-name = Прорывной скафандр СБ
-uplink-security-hardsuit-breacher-desc = Массивный скафандр для штурма укреплённых позиций. Стальные и оранжево-красные пластины выдержат плотный огонь.
-
 uplink-security-hardsuit-warden-name = Скафандр смотрителя СБ
 uplink-security-hardsuit-warden-desc = Укреплённый скафандр с золотой отделкой, символ порядка в бриге и за его пределами.
 
-uplink-security-hardsuit-hos-name = Скафандр главы СБ «Цербер»
-uplink-security-hardsuit-hos-desc = Элитный скафандр главы службы безопасности. Чёрные плиты, алые вставки и усиленный шлем внушают уважение с первого взгляда.
+uplink-security-hardsuit-hos-red-name = Скафандр главы СБ с алой отделкой
+uplink-security-hardsuit-hos-red-desc = Укреплённый скафандр главы службы безопасности. По покрою как скафандр смотрителя СБ, только алый.
 
 uplink-security-hardsuit-brigmedic-name = Скафандр бригмедика СБ
 uplink-security-hardsuit-brigmedic-desc = Белый медицинский скафандр с алыми вставками. Помогает вытащить раненого из самого пекла.
@@ -44,9 +41,6 @@ uplink-security-hardsuit-standard-desc = Стандартный скафандр
 
 uplink-security-hardsuit-warden-standard-name = Штатный скафандр смотрителя
 uplink-security-hardsuit-warden-standard-desc = Специализированный противоразгонный скафандр для работы в условиях низкого давления.
-
-uplink-security-hardsuit-hos-standard-name = Штатный скафандр главы СБ
-uplink-security-hardsuit-hos-standard-desc = Лёгкий и усиленный скафандр главы службы безопасности. Ненамного лучше обычного, зато узнаваемый.
 
 uplink-security-hardsuit-brigmedic-standard-name = Штатный скафандр бригмедика
 uplink-security-hardsuit-brigmedic-standard-desc = Медицинская версия скафандра службы безопасности.

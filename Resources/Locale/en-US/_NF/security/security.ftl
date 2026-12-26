@@ -24,14 +24,11 @@ uplink-security-hardsuit-riot-desc = A heavy hardsuit with reinforced pauldrons 
 uplink-security-hardsuit-recon-name = Security Recon Hardsuit "Shade"
 uplink-security-hardsuit-recon-desc = A light, agile hardsuit for covert work. Less plating, more speed.
 
-uplink-security-hardsuit-breacher-name = Security Breacher Hardsuit
-uplink-security-hardsuit-breacher-desc = A massive hardsuit built to storm fortified positions. Steel and orange-red plates shrug off heavy fire.
-
 uplink-security-hardsuit-warden-name = Security Warden Hardsuit
 uplink-security-hardsuit-warden-desc = A reinforced hardsuit with gold trim, the symbol of order in the brig and beyond.
 
-uplink-security-hardsuit-hos-name = Head of Security's Hardsuit "Cerberus"
-uplink-security-hardsuit-hos-desc = An elite hardsuit for the head of security. Black plates, crimson accents and a reinforced helmet command respect at first glance.
+uplink-security-hardsuit-hos-red-name = Head of Security's Hardsuit with Crimson Trim
+uplink-security-hardsuit-hos-red-desc = A reinforced hardsuit for the head of security, cut like the warden's uplink hardsuit but finished in crimson.
 
 uplink-security-hardsuit-brigmedic-name = Brigmedic Hardsuit
 uplink-security-hardsuit-brigmedic-desc = A white medical hardsuit with crimson accents. Helps drag the wounded out of the worst of it.
@@ -44,9 +41,6 @@ uplink-security-hardsuit-standard-desc = The standard security hardsuit with an 
 
 uplink-security-hardsuit-warden-standard-name = Standard Warden Hardsuit
 uplink-security-hardsuit-warden-standard-desc = A specialized riot hardsuit geared for low-pressure environments.
-
-uplink-security-hardsuit-hos-standard-name = Standard Head of Security Hardsuit
-uplink-security-hardsuit-hos-standard-desc = The head of security's lighter, reinforced hardsuit. Only slightly better than standard, but unmistakable.
 
 uplink-security-hardsuit-brigmedic-standard-name = Standard Brigmedic Hardsuit
 uplink-security-hardsuit-brigmedic-standard-desc = The medical version of the security hardsuit.

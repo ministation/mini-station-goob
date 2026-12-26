@@ -74,8 +74,6 @@
   - item: ClothingOuterHardsuitERTJuggernaut
     probability: 0.02
     lateRoundProbability: 0.08
-  - item: ClothingOuterHardsuitSecurityRed
-    probability: 0.12
   - item: ClothingOuterArmorBasic
     probability: 0.62
   - item: ClothingOuterArmorBasicSlim

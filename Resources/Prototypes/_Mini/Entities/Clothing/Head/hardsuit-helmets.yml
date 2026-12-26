@@ -347,17 +347,17 @@
     color: "#ffd700"
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitSecurity
-  id: ClothingHeadHelmetHardsuitSecHos
-  name: шлем скафандра главы СБ «Цербер»
+  parent: ClothingHeadHelmetHardsuitSecWarden
+  id: ClothingHeadHelmetHardsuitSecHosRed
+  name: шлем скафандра главы СБ с алой отделкой
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mini/Clothing/Head/Hardsuits/sec_hos.rsi
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_hos_red.rsi
   - type: Clothing
-    sprite: _Mini/Clothing/Head/Hardsuits/sec_hos.rsi
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_hos_red.rsi
   - type: PointLight
-    color: "#ff2a2a"
+    color: "#ff4d4d"
 
 - type: entity
   parent: ClothingHeadHelmetHardsuitSecurity
@@ -384,19 +384,6 @@
     sprite: _Mini/Clothing/Head/Hardsuits/sec_recon.rsi
   - type: PointLight
     color: "#ff7a45"
-
-- type: entity
-  parent: ClothingHeadHelmetHardsuitSecurity
-  id: ClothingHeadHelmetHardsuitSecBreacher
-  name: шлем прорывного скафандра СБ
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: _Mini/Clothing/Head/Hardsuits/sec_breacher.rsi
-  - type: Clothing
-    sprite: _Mini/Clothing/Head/Hardsuits/sec_breacher.rsi
-  - type: PointLight
-    color: "#ff8c1a"
 
 - type: entity
   parent: ClothingHeadHelmetHardsuitSecurity
