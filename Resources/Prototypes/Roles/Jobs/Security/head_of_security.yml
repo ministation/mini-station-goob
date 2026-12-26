@@ -72,6 +72,7 @@
     #gloves: ClothingHandsGlovesCombat - Goobstation, moved to loadouts
     ears: ClothingHeadsetAltSecurity
     pocket1: WeaponPistolMk58Empty # CorvaxGoob : поставлен пустой прототип пистолета
+    pocket2: BaseSecurityUplinkRadioSheriff # Mini: аплинк СБ
   storage:
     back:
     - Flash

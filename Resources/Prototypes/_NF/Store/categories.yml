@@ -1,5 +1,42 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+# Security uplink
+- type: storeCategory
+  id: UplinkSecurityHardsuits
+  name: store-category-sechardsuits
+  priority: 0
+  accentColor: "#C50303"
+
+- type: storeCategory
+  id: UplinkSecurityWeapons
+  name: store-category-secweapons
+  priority: 1
+  accentColor: "#C23B3B"
+
+- type: storeCategory
+  id: UplinkSecurityAmmo
+  name: store-category-secammo
+  priority: 2
+  accentColor: "#D4A017"
+
+- type: storeCategory
+  id: UplinkSecurityUtility
+  name: store-category-secutility
+  priority: 3
+  accentColor: "#5B8DEF"
+
+- type: storeCategory
+  id: UplinkSecurityExplosives
+  name: store-category-secexplosives
+  priority: 4
+  accentColor: "#E85D04"
+
+- type: storeCategory
+  id: UplinkSecurityBundles
+  name: store-category-secbundles
+  priority: 5
+  accentColor: "#8B5A2B"
+
 # Pirate uplink
 - type: storeCategory
   id: UplinkPirateHardsuits

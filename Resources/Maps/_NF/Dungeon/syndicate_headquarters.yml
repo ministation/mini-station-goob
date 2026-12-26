@@ -6822,7 +6822,7 @@ entities:
     - type: Transform
       pos: 14.623435,24.758942
       parent: 588
-- proto: ClothingBackpackDuffelSyndicateFilledMedical
+- proto: ClothingBackpackDuffelSurgeryFilled
   entities:
   - uid: 1226
     components:
@@ -6843,14 +6843,14 @@ entities:
     - type: Transform
       pos: 30.486393,18.549786
       parent: 588
-- proto: ClothingEyesHudSyndicate
+- proto: ClothingEyesHudSecurity
   entities:
   - uid: 1851
     components:
     - type: Transform
       pos: 44.62049,45.490246
       parent: 588
-- proto: ClothingEyesHudSyndicateAgent
+- proto: ClothingEyesHudMedical
   entities:
   - uid: 1234
     components:
@@ -6897,7 +6897,7 @@ entities:
     - type: Transform
       pos: 6.4025984,27.50183
       parent: 588
-- proto: ClothingMaskGasSyndicate
+- proto: ClothingMaskGas
   entities:
   - uid: 60
     components:
@@ -6911,7 +6911,7 @@ entities:
     - type: Transform
       pos: 5.4752,16.334892
       parent: 588
-- proto: ClothingOuterCoatSyndieCapArmored
+- proto: ClothingOuterCoatSyndieCap
   entities:
   - uid: 1220
     components:
@@ -7492,7 +7492,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 12.5,36.5
       parent: 588
-- proto: ExplosivePayload
+- proto: ChemicalPayload
   entities:
   - uid: 1927
     components:
@@ -7703,7 +7703,7 @@ entities:
     - type: Transform
       pos: 16.779358,18.56083
       parent: 588
-- proto: GatfruitSeeds
+- proto: CarrotSeeds
   entities:
   - uid: 562
     components:
@@ -7727,7 +7727,7 @@ entities:
     - type: Transform
       pos: 25.5,21.5
       parent: 588
-- proto: GorlexMatchbox
+- proto: Matchbox
   entities:
   - uid: 1937
     components:
@@ -8096,7 +8096,7 @@ entities:
     - type: Transform
       pos: 10.5,12.5
       parent: 588
-- proto: LockerSyndicatePersonalFilled
+- proto: LockerSyndicatePersonal
   entities:
   - uid: 206
     components:
@@ -8307,7 +8307,7 @@ entities:
     - type: Transform
       pos: 50.61318,9.155516
       parent: 588
-- proto: NFCrateFunSyndicateSegway
+- proto: CrateSyndicateSupplies
   entities:
   - uid: 1782
     components:
@@ -8368,7 +8368,7 @@ entities:
     - type: Transform
       pos: 19.5,4.5
       parent: 588
-- proto: WeaponPistolViper
+- proto: WeaponPistolMk58
   entities:
   - uid: 574
     components:
@@ -12279,7 +12279,7 @@ entities:
     - type: Transform
       pos: 33.5,10.5
       parent: 588
-- proto: StimpackMini
+- proto: EmergencyMedipen
   entities:
   - uid: 1242
     components:
@@ -12416,7 +12416,7 @@ entities:
     - type: Transform
       pos: 37.271435,16.642189
       parent: 588
-- proto: SyndicateMicrowave
+- proto: KitchenMicrowave
   entities:
   - uid: 754
     components:
@@ -13099,21 +13099,21 @@ entities:
       rot: 3.141592653589793 rad
       pos: 56.5,9.5
       parent: 588
-- proto: TelecomServerFilledSyndicate
+- proto: TelecomServerFilledCommon
   entities:
   - uid: 868
     components:
     - type: Transform
       pos: 14.5,42.5
       parent: 588
-- proto: Telecrystal1
+- proto: SpaceCash500
   entities:
   - uid: 1978
     components:
     - type: Transform
       pos: 12.977171,38.464245
       parent: 588
-- proto: ThrowingKnife
+- proto: CombatKnife
   entities:
   - uid: 48
     components:
@@ -13192,7 +13192,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 32.5,16.5
       parent: 588
-- proto: ToolboxSyndicateFilled
+- proto: ToolboxMechanicalFilled
   entities:
   - uid: 610
     components:

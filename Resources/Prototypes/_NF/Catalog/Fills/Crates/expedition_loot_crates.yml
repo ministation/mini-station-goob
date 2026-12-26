@@ -356,3 +356,39 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+
+# Curated Syndicate supply crates: used by dungeon loot and the bluespace cache instead of the
+# random surplus bundles that could contain top-tier Syndicate hardware.
+- type: entity
+  parent: CrateSyndicate
+  id: CrateSyndicateSupplies
+  name: syndicate supplies crate
+  description: A crate of assorted Syndicate field supplies. Nothing that would turn the tide on its own.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: MagazinePistol
+          amount: 2
+        - id: MedkitFilled
+        - id: BoxSurvival
+        - id: ClothingMaskGas
+        - id: Crowbar
+        - id: FlashlightLantern
+
+- type: entity
+  parent: CrateSyndicate
+  id: CrateSyndicateSidearms
+  name: syndicate sidearm crate
+  description: A crate with a repurposed sidearm, spare magazines and basic field supplies.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: WeaponPistolMk58
+        - id: MagazinePistol
+          amount: 2
+        - id: MedkitBruteFilled
+        - id: ClothingMaskGas

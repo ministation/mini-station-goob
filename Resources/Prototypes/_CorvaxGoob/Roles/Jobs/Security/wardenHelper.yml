@@ -47,6 +47,7 @@
     - MagazinePistol
     - MagazinePistol
     - MagazinePistolRubber
+    - BaseSecurityUplinkRadioOfficer # Mini: аплинк СБ
 
 - type: chameleonOutfit
   id: WardenHelperChameleonOutfit

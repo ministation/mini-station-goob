@@ -3141,14 +3141,14 @@ entities:
     - type: Transform
       pos: -2.468556,-5.683727
       parent: 1
-- proto: ClothingOuterCoatSyndieCapArmored
+- proto: ClothingOuterCoatSyndieCap
   entities:
   - uid: 635
     components:
     - type: Transform
       pos: -2.41783,-5.4774485
       parent: 1
-- proto: ClothingOuterWinterSyndieCapArmored
+- proto: ClothingOuterWinterSyndieCap
   entities:
   - uid: 636
     components:
@@ -3332,7 +3332,7 @@ entities:
     - type: Transform
       pos: 4.5,0.5
       parent: 1
-- proto: LockerSyndicatePersonalFilled
+- proto: LockerSyndicatePersonal
   entities:
   - uid: 641
     components:
@@ -4518,7 +4518,7 @@ entities:
     - type: Transform
       pos: 1.5,6.5
       parent: 1
-- proto: SuitStorageEVASyndicate
+- proto: SuitStorageEVA
   entities:
   - uid: 640
     components:
@@ -4543,14 +4543,14 @@ entities:
         - 0
         - 0
         - 0
-- proto: SyndicatePersonalAI
+- proto: PersonalAI
   entities:
   - uid: 629
     components:
     - type: Transform
       pos: 3.4650974,10.421084
       parent: 1
-- proto: SyndiPDA
+- proto: PassengerPDA
   entities:
   - uid: 639
     components:
@@ -4631,7 +4631,7 @@ entities:
     - type: Transform
       pos: -1.6489317,-5.7322435
       parent: 1
-- proto: VendingMachineSyndieContraband
+- proto: VendingMachineCigs
   entities:
   - uid: 642
     components:

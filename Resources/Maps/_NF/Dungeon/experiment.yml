@@ -6261,7 +6261,7 @@ entities:
       pos: 13.5,44.5
       parent: 1653
     - type: ActiveEmergencyLight
-- proto: ExplosivePayload
+- proto: FlashPayload
   entities:
   - uid: 1104
     components:

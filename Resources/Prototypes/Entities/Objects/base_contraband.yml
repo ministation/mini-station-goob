@@ -10,6 +10,7 @@
     severity: HighlyIllegal
     turnInValues:
       Doubloon: 2
+      FrontierUplinkCoin: 2
 
 # used by the unique items of xenoborgs (like modules and stuff)
 - type: entity
@@ -20,6 +21,7 @@
     severity: HighlyIllegal
     turnInValues:
       Doubloon: 2
+      FrontierUplinkCoin: 2
   - type: ScannableForPoints # Goobstation - NTR update
     points: 1 # idk how much points they would cost so whatever
 
@@ -32,6 +34,7 @@
     severity: Magical
     turnInValues:
       Doubloon: 1
+      FrontierUplinkCoin: 1
   - type: ScannableForPoints # Goobstation - NTR update
     points: 10
 
@@ -44,6 +47,7 @@
     severity: Syndicate
     turnInValues:
       Doubloon: 2
+      FrontierUplinkCoin: 2
   - type: ScannableForPoints # Goobstation - NTR update
     points: 5
 
@@ -56,6 +60,7 @@
     severity: Minor
     turnInValues:
       Doubloon: 1
+      FrontierUplinkCoin: 1
 
 # major contraband, for things like guns or weaponry that don't belong to any department and aren't syndicate specific
 - type: entity
@@ -66,6 +71,7 @@
     severity: Major
     turnInValues:
       Doubloon: 1
+      FrontierUplinkCoin: 1
 
 # base department restricted contraband, this should only be used as a parent for other contraband prototypes, not the restricted items themselves.
 - type: entity
@@ -237,6 +243,7 @@
     severity: GrandTheft
     turnInValues:
       Doubloon: 2
+      FrontierUplinkCoin: 2
     allowedDepartments: [ Command ]
     allowedJobs: [ Warden ] # Goob - energy shotgun
 
