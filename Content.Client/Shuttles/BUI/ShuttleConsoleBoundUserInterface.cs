@@ -28,7 +28,15 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
         _window.RequestBeaconFTL += OnFTLBeaconRequest;
         _window.DockRequest += OnDockRequest;
         _window.UndockRequest += OnUndockRequest;
+        _window.RequestTarget += message => SendMessage(message);
         NfOpen(); // Frontier
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is ShuttleTargetState state)
+            _window?.UpdateTarget(state);
     }
 
     private void OnUndockRequest(NetEntity entity)

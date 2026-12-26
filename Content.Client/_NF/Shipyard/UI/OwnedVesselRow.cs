@@ -160,7 +160,7 @@ public sealed class OwnedVesselRow : PanelContainer
 
         root.AddChild(new HSeparator());
 
-        if (owned.ShieldTier <= 0 && owned.EngineTier <= 0)
+        if (owned.ShieldTier <= 0 && owned.EngineTier <= 0 && owned.ArmamentTier <= 0)
         {
             root.AddChild(new Label
             {
@@ -247,7 +247,45 @@ public sealed class OwnedVesselRow : PanelContainer
                 }
             }
         }
+
+        if (owned.ArmamentTier > 0)
+        {
+            var armamentRow = CreateUpgradeRow(root);
+            var armamentTier = owned.ArmamentCost > 0 ? owned.ArmamentTier + 1 : owned.ArmamentTier;
+            armamentRow.AddChild(ShipyardUpgradeIcon.CreateArmament(armamentTier));
+            var tierName = TierName(owned.ArmamentTier);
+            armamentRow.AddChild(new Label
+            {
+                Text = owned.ArmamentCost > 0
+                    ? Loc.GetString("shipyard-upgrade-armament-next", ("tier", tierName),
+                        ("next", TierName(owned.ArmamentTier + 1)), ("count", owned.ArmamentCount))
+                    : Loc.GetString("shipyard-upgrade-armament", ("tier", tierName), ("count", owned.ArmamentCount)),
+                HorizontalExpand = true,
+                VerticalAlignment = VAlignment.Center,
+            });
+            if (owned.ArmamentCost > 0)
+            {
+                var affordable = balance >= owned.ArmamentCost;
+                armamentRow.AddChild(CreateButton(
+                    Loc.GetString("shipyard-console-upgrade-buy",
+                        ("price", FormatPrice(owned.ArmamentCost, telecrystals))),
+                    accessGranted && affordable,
+                    accessGranted ? "shipyard-console-poor" : "shipyard-console-no-access",
+                    () => OnUpgrade?.Invoke(ShipyardUpgrade.Armament, owned.ArmamentTier + 1, owned.ArmamentCost)));
+            }
+            else
+            {
+                armamentRow.AddChild(new Label
+                {
+                    Text = Loc.GetString("shipyard-upgrade-max"),
+                    Modulate = SubtitleColor,
+                    VerticalAlignment = VAlignment.Center,
+                });
+            }
+        }
     }
+
+    private static string TierName(int tier) => Loc.GetString($"shipyard-upgrade-tier-{Math.Clamp(tier, 1, 3)}");
 
     private static BoxContainer CreateUpgradeRow(BoxContainer parent)
     {

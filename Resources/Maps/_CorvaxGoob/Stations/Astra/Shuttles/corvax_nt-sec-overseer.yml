@@ -764,14 +764,6 @@ entities:
       parent: 40765
     - type: ShuttleConsole
       zoom: 2,2
-    - type: DeviceLinkSource
-      linkedPorts:
-        40870:
-        - - ShuttleConsoleSender
-          - Trigger
-        40871:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: FirelockEdge
   entities:
   - uid: 40833
@@ -1101,7 +1093,7 @@ entities:
     - type: Transform
       pos: 2.8996277,2.8101406
       parent: 40765
-- proto: ShuttleGunSvalinnMachineGun
+- proto: MiniShuttleLaser
   entities:
   - uid: 40870
     components:
@@ -1177,14 +1169,6 @@ entities:
     - type: Transform
       pos: 0.20425034,4.6056633
       parent: 40765
-    - type: DeviceLinkSource
-      linkedPorts:
-        40870:
-        - - Pressed
-          - Toggle
-        40871:
-        - - Pressed
-          - Toggle
 - proto: SignalButtonDirectional
   entities:
   - uid: 40882

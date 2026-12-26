@@ -15,6 +15,7 @@ public enum ShipyardUpgrade : byte
 {
     Shield,
     Engines,
+    Armament,
 }
 
 [Serializable, NetSerializable]
@@ -81,9 +82,13 @@ public sealed class ShipyardShopVesselEntry
     public int EngineTier { get; }
     public int EngineCount { get; }
     public int EngineCost { get; }
+    public int ArmamentTier { get; }
+    public int ArmamentCount { get; }
+    public int ArmamentCost { get; }
 
     public ShipyardShopVesselEntry(string vessel, string name, int slot, int damage, int repairCost,
-        int shieldTier = 0, int shieldCost = 0, int engineTier = 0, int engineCount = 0, int engineCost = 0)
+        int shieldTier = 0, int shieldCost = 0, int engineTier = 0, int engineCount = 0, int engineCost = 0,
+        int armamentTier = 0, int armamentCount = 0, int armamentCost = 0)
     {
         Vessel = vessel;
         Name = name;
@@ -95,5 +100,8 @@ public sealed class ShipyardShopVesselEntry
         EngineTier = engineTier;
         EngineCount = engineCount;
         EngineCost = engineCost;
+        ArmamentTier = armamentTier;
+        ArmamentCount = armamentCount;
+        ArmamentCost = armamentCost;
     }
 }

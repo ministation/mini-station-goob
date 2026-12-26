@@ -58,6 +58,13 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     public List<SectorNavMarker> SectorMarkers { get; set; } = new();
     public SectorZoneKind? SectorZone { get; set; }
 
+    public bool CombatTargeting { get; set; }
+    public NetEntity? SelectedTarget { get; set; }
+    public Action<NetEntity>? OnTargetSelected;
+    private readonly List<(NetEntity Net, Vector2 WorldCenter, Box2 WorldBounds, UIBox2 ViewBounds)> _targetHits = new();
+    private Matrix3x2 _viewToWorld = Matrix3x2.Identity;
+    private Vector2 _pointerPos = new(-10000f);
+
     private static Color _dockLabelColor = Color.White; // Frontier
 
     /// <summary>
@@ -78,31 +85,12 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     private float _updateAccumulator = 0f;
     #endregion
 
-    private bool _isMouseDown;
-    private bool _isMouseInside;
-    private Vector2 _lastMousePos;
-    private float _lastFireTime;
-    private const float FireRateLimit = 0.1f; // 100ms between shots
-
     public ShuttleNavControl() : base(64f, 256f, 256f)
     {
         RobustXamlLoader.Load(this);
         _shuttles = EntManager.System<SharedShuttleSystem>();
         _transform = EntManager.System<SharedTransformSystem>();
         _blips = EntManager.System<RadarBlipsSystem>();
-
-        OnMouseEntered += HandleMouseEntered;
-        OnMouseExited += HandleMouseExited;
-    }
-
-    private void HandleMouseEntered(GUIMouseHoverEventArgs args)
-    {
-        _isMouseInside = true;
-    }
-
-    private void HandleMouseExited(GUIMouseHoverEventArgs args)
-    {
-        _isMouseInside = false;
     }
 
     public void SetMatrix(EntityCoordinates? coordinates, Angle? angle)
@@ -116,16 +104,10 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         _consoleEntity = consoleEntity;
     }
 
-    protected override void KeyBindDown(GUIBoundKeyEventArgs args)
+    protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
-        base.KeyBindDown(args);
-
-        if (args.Function != EngineKeyFunctions.UIClick)
-            return;
-
-        _isMouseDown = true;
-        _lastMousePos = args.RelativePosition;
-        TryFireAtPosition(args.RelativePosition);
+        base.MouseMove(args);
+        _pointerPos = args.RelativePosition;
     }
 
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
@@ -133,22 +115,47 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         base.KeyBindUp(args);
 
         if (args.Function != EngineKeyFunctions.UIClick)
+            return;
+
+        if (CombatTargeting)
         {
+            if (TryPickTarget(args.RelativePosition, out var target))
+                OnTargetSelected?.Invoke(target);
             return;
         }
-
-        _isMouseDown = false;
 
         if (_coordinates == null || _rotation == null || OnRadarClick == null)
-        {
             return;
-        }
 
         var a = InverseScalePosition(args.RelativePosition);
         var relativeWorldPos = a with { Y = -a.Y };
         relativeWorldPos = _rotation.Value.RotateVec(relativeWorldPos);
         var coords = _coordinates.Value.Offset(relativeWorldPos);
         OnRadarClick?.Invoke(coords);
+    }
+
+    private bool TryPickTarget(Vector2 viewPoint, out NetEntity target)
+    {
+        target = default;
+        if (_targetHits.Count == 0)
+            return false;
+
+        var worldPoint = Vector2.Transform(viewPoint, _viewToWorld);
+        var best = float.MaxValue;
+        var found = false;
+        foreach (var hit in _targetHits)
+        {
+            var nearest = hit.WorldBounds.ClosestPoint(worldPoint);
+            var distance = Vector2.DistanceSquared(worldPoint, nearest);
+            if (distance < best && distance <= 18f * 18f)
+            {
+                best = distance;
+                target = hit.Net;
+                found = true;
+            }
+        }
+
+        return found;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -159,39 +166,11 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
 
         if (_updateAccumulator >= RadarUpdateInterval)
         {
-            _updateAccumulator = 0; // I'm not subtracting because frame updates can majorly lag in a way normal ones cannot.
+            _updateAccumulator = 0;
 
             if (_consoleEntity != null)
                 _blips.RequestBlips((EntityUid)_consoleEntity);
         }
-
-        if (_isMouseDown && _isMouseInside)
-        {
-            var currentTime = IoCManager.Resolve<IGameTiming>().CurTime.TotalSeconds;
-            if (currentTime - _lastFireTime >= FireRateLimit)
-            {
-                var mousePos = UserInterfaceManager.MousePositionScaled;
-                var relativePos = mousePos.Position - GlobalPosition;
-                if (relativePos != _lastMousePos)
-                {
-                    _lastMousePos = relativePos;
-                }
-                TryFireAtPosition(relativePos);
-                _lastFireTime = (float)currentTime;
-            }
-        }
-    }
-
-    private void TryFireAtPosition(Vector2 relativePosition)
-    {
-        if (_coordinates == null || _rotation == null || OnRadarClick == null)
-            return;
-
-        var a = InverseScalePosition(relativePosition);
-        var relativeWorldPos = new Vector2(a.X, -a.Y);
-        relativeWorldPos = _rotation.Value.RotateVec(relativeWorldPos);
-        var coords = _coordinates.Value.Offset(relativeWorldPos);
-        OnRadarClick?.Invoke(coords);
     }
 
     /// <summary>
@@ -319,8 +298,10 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     {
         base.Draw(handle);
 
+        _targetHits.Clear();
         DrawBacking(handle);
         DrawCircles(handle);
+        DrawRangeFrame(handle);
 
         // No data
         if (_coordinates == null || _rotation == null)
@@ -346,6 +327,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         var shuttleToWorld = Matrix3x2.Multiply(posMatrix, ourEntMatrix);
         Matrix3x2.Invert(shuttleToWorld, out var worldToShuttle);
         var shuttleToView = Matrix3x2.CreateScale(new Vector2(MinimapScale, -MinimapScale)) * Matrix3x2.CreateTranslation(MidPointVector);
+        Matrix3x2.Invert(worldToShuttle * shuttleToView, out _viewToWorld);
 
         // Frontier Corvax: north line drawing
         var rot = ourEntRot + _rotation.Value;
@@ -361,7 +343,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             var ourGridToView = ourGridToShuttle * shuttleToView;
             var color = _shuttles.GetIFFColor(ourGridId.Value, self: true);
 
-            DrawGrid(handle, ourGridToView, (ourGridId.Value, ourGrid), color);
+            DrawGrid(handle, ourGridToView, (ourGridId.Value, ourGrid), color, 0.13f);
             DrawDocks(handle, ourGridId.Value, ourGridToView);
         }
 
@@ -375,7 +357,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             ScalePosition(new Vector2(radarVertRadius / -2f, 0f)),
         };
 
-        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, radarPosVerts, Color.Lime);
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, radarPosVerts, Color.FromHex("#62F3E2"));
 
         var viewBounds = new Box2Rotated(new Box2(-WorldRange, -WorldRange, WorldRange, WorldRange).Translated(mapPos.Position), rot, mapPos.Position);
         var viewAABB = viewBounds.CalcBoundingBox();
@@ -421,6 +403,14 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
 
             var curGridToWorld = _transform.GetWorldMatrix(gUid);
             var curGridToView = curGridToWorld * worldToShuttle * shuttleToView;
+            if (gridBody.BodyType == BodyType.Dynamic)
+            {
+                var worldBox = curGridToWorld.TransformBox(grid.Comp.LocalAABB);
+                var v1 = Vector2.Transform(grid.Comp.LocalAABB.BottomLeft, curGridToView);
+                var v2 = Vector2.Transform(grid.Comp.LocalAABB.TopRight, curGridToView);
+                var viewBox = new UIBox2(MathF.Min(v1.X, v2.X), MathF.Min(v1.Y, v2.Y), MathF.Max(v1.X, v2.X), MathF.Max(v1.Y, v2.Y));
+                _targetHits.Add((EntManager.GetNetEntity(gUid), worldBox.Center, worldBox, viewBox));
+            }
 
             var labelColor = _shuttles.GetIFFColor(grid, self: false, iff);
             var coordColor = new Color(labelColor.R * 0.8f, labelColor.G * 0.8f, labelColor.B * 0.8f, 0.5f);
@@ -587,9 +577,11 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
                 continue;
 
             drawnGrids.Add(gUid);
-            DrawGrid(handle, curGridToView, grid, labelColor);
+            DrawGrid(handle, curGridToView, grid, labelColor, 0.055f);
             DrawDocks(handle, gUid, curGridToView);
         }
+
+        DrawTargetOverlays(handle);
 
         // If we've set the controlling console, and it's on a different grid
         // to the shuttle itself, then draw an additional marker to help the
@@ -607,15 +599,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         DrawSectorMarkers(handle, mapPos, worldToShuttle, shuttleToView, drawnGrids);
         DrawSectorZone(handle);
 
-        #region Mono
-        // Draw radar line
-        // First, figure out which angle to draw.
-        var updateRatio = _updateAccumulator / RadarUpdateInterval;
-
-        Angle angle = updateRatio * Math.Tau;
-        var origin = ScalePosition(-new Vector2(Offset.X, -Offset.Y));
-        handle.DrawLine(origin, origin + angle.ToVec() * ScaledMinimapRadius * 1.42f, Color.Red.WithAlpha(0.1f));
-
+        #region Radar blips
         // Get raw blips with grid information
         var rawBlips = _blips.GetRawBlips();
 
@@ -673,60 +657,139 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             }
         }
 
-        // Draw hitscan lines from the radar blips system
-        var hitscanLines = _blips.GetRawHitscanLines();
-        foreach (var line in hitscanLines)
+        #endregion
+    }
+
+    private const float WeaponRange = 200f;
+
+    private void DrawRangeFrame(DrawingHandleScreen handle)
+    {
+        var p = PixelSize;
+        var border = Color.FromHex("#244B5A");
+        var accent = Color.FromHex("#62F3E2");
+        var inset = 4f * UIScale;
+        var box = new UIBox2(inset, inset, p.X - inset, p.Y - inset);
+        handle.DrawLine(new Vector2(box.Left, box.Top), new Vector2(box.Right, box.Top), border);
+        handle.DrawLine(new Vector2(box.Left, box.Bottom), new Vector2(box.Right, box.Bottom), border);
+        handle.DrawLine(new Vector2(box.Left, box.Top), new Vector2(box.Left, box.Bottom), border);
+        handle.DrawLine(new Vector2(box.Right, box.Top), new Vector2(box.Right, box.Bottom), border);
+
+        var corner = 18f * UIScale;
+        var c = accent.WithAlpha(0.75f);
+        // North-west
+        handle.DrawLine(new Vector2(box.Left, box.Top + corner), new Vector2(box.Left, box.Top), c);
+        handle.DrawLine(new Vector2(box.Left, box.Top), new Vector2(box.Left + corner, box.Top), c);
+        // North-east
+        handle.DrawLine(new Vector2(box.Right, box.Top + corner), new Vector2(box.Right, box.Top), c);
+        handle.DrawLine(new Vector2(box.Right, box.Top), new Vector2(box.Right - corner, box.Top), c);
+        // South-west
+        handle.DrawLine(new Vector2(box.Left, box.Bottom - corner), new Vector2(box.Left, box.Bottom), c);
+        handle.DrawLine(new Vector2(box.Left, box.Bottom), new Vector2(box.Left + corner, box.Bottom), c);
+        // South-east
+        handle.DrawLine(new Vector2(box.Right, box.Bottom - corner), new Vector2(box.Right, box.Bottom), c);
+        handle.DrawLine(new Vector2(box.Right, box.Bottom), new Vector2(box.Right - corner, box.Bottom), c);
+
+        if (MinimapScale <= 0f || WorldRange < WeaponRange)
+            return;
+
+        var radius = WeaponRange * MinimapScale;
+        var ring = (CombatTargeting || SelectedTarget != null ? Color.FromHex("#FF5864").WithAlpha(0.55f) : Color.FromHex("#4F9EAE").WithAlpha(0.35f));
+        handle.DrawCircle(MidPointVector, radius, ring, false);
+
+        var text = Loc.GetString("shuttle-combat-range");
+        var dims = handle.GetDimensions(Font, text, 0.85f * UIScale);
+        var pos = MidPointVector + new Vector2(0f, -radius) - new Vector2(dims.X / 2f, dims.Y + 4f * UIScale);
+        handle.DrawString(Font, pos, text, 0.85f * UIScale, ring);
+    }
+
+    private void DrawTargetOverlays(DrawingHandleScreen handle)
+    {
+        if (!CombatTargeting && SelectedTarget == null)
+            return;
+
+        var red = Color.FromHex("#FF5864");
+        var hover = Color.FromHex("#FFB05C");
+        var selected = SelectedTarget;
+
+        NetEntity hovered = NetEntity.Invalid;
+        if (CombatTargeting && _targetHits.Count > 0)
         {
-            Vector2 startPosInView;
-            Vector2 endPosInView;
-
-            // Handle differently based on if there's a grid
-            if (line.Grid == null)
+            var worldPoint = Vector2.Transform(_pointerPos, _viewToWorld);
+            var best = float.MaxValue;
+            foreach (var hit in _targetHits)
             {
-                // For world-space lines without a grid, use standard world transformation
-                startPosInView = Vector2.Transform(line.Start, worldToShuttle * shuttleToView);
-                endPosInView = Vector2.Transform(line.End, worldToShuttle * shuttleToView);
-            }
-            else if (EntManager.TryGetEntity(line.Grid, out var gridEntity))
-            {
-                // For grid-relative lines, transform using the grid's transform
-                var gridToWorld = _transform.GetWorldMatrix(gridEntity.Value);
-                var gridToView = gridToWorld * worldToShuttle * shuttleToView;
-
-                // Transform the grid-local positions
-                startPosInView = Vector2.Transform(line.Start, gridToView);
-                endPosInView = Vector2.Transform(line.End, gridToView);
-            }
-            else
-            {
-                // Skip lines with invalid grid references
-                continue;
-            }
-
-            // Only draw lines if at least one endpoint is within view
-            if (monoViewBounds.Contains(startPosInView) || monoViewBounds.Contains(endPosInView))
-            {
-                // Draw the line with the specified thickness and color
-                handle.DrawLine(startPosInView, endPosInView, line.Color);
-
-                // For thicker lines, draw multiple lines side by side
-                if (line.Thickness > 1.0f)
+                var d = Vector2.DistanceSquared(worldPoint, hit.WorldBounds.ClosestPoint(worldPoint));
+                if (d < best && d <= 18f * 18f)
                 {
-                    // Calculate perpendicular vector for thickness
-                    var dir = (endPosInView - startPosInView).Normalized();
-                    var perpendicular = new Vector2(-dir.Y, dir.X) * 0.5f;
-
-                    // Draw additional lines for thickness
-                    for (float i = 1; i <= line.Thickness; i += 1.0f)
-                    {
-                        var offset = perpendicular * i;
-                        handle.DrawLine(startPosInView + offset, endPosInView + offset, line.Color);
-                        handle.DrawLine(startPosInView - offset, endPosInView - offset, line.Color);
-                    }
+                    best = d;
+                    hovered = hit.Net;
                 }
             }
         }
-        #endregion
+
+        foreach (var hit in _targetHits)
+        {
+            if (selected is { } sel && hit.Net == sel)
+            {
+                var center = hit.ViewBounds.Center;
+                handle.DrawLine(MidPointVector, center, red.WithAlpha(0.22f));
+                DrawTargetBrackets(handle, hit.ViewBounds, red, true);
+                handle.DrawCircle(center, 3f * UIScale, red, true);
+            }
+            else if (CombatTargeting && hovered.IsValid() && hit.Net == hovered)
+            {
+                DrawTargetBrackets(handle, hit.ViewBounds, hover, false);
+            }
+        }
+
+        if (CombatTargeting)
+        {
+            var p = _pointerPos;
+            var s = 6f * UIScale;
+            var gap = 2.5f * UIScale;
+            var c = Color.FromHex("#FF7A82");
+            handle.DrawLine(p - new Vector2(s, 0), p - new Vector2(gap, 0), c);
+            handle.DrawLine(p + new Vector2(gap, 0), p + new Vector2(s, 0), c);
+            handle.DrawLine(p - new Vector2(0, s), p - new Vector2(0, gap), c);
+            handle.DrawLine(p + new Vector2(0, gap), p + new Vector2(0, s), c);
+            handle.DrawCircle(p, 1.5f * UIScale, c, true);
+        }
+    }
+
+    private void DrawTargetBrackets(DrawingHandleScreen handle, UIBox2 box, Color color, bool solid)
+    {
+        var s = UIScale;
+        var center = box.Center;
+        var halfW = MathF.Max(box.Width / 2f, 14f * s) + 5f * s;
+        var halfH = MathF.Max(box.Height / 2f, 14f * s) + 5f * s;
+        var left = center.X - halfW;
+        var right = center.X + halfW;
+        var top = center.Y - halfH;
+        var bottom = center.Y + halfH;
+        var len = MathF.Min(10f * s, MathF.Min(halfW, halfH) * 0.65f);
+
+        void Bracket(float x1, float y1, float x2, float y2)
+        {
+            handle.DrawLine(new Vector2(x1, y1), new Vector2(x2, y2), color);
+            if (!solid)
+                return;
+            var dx = x2 == x1 ? 1f * s : 0f;
+            var dy = y2 == y1 ? 1f * s : 0f;
+            handle.DrawLine(new Vector2(x1 + dx, y1 + dy), new Vector2(x2 + dx, y2 + dy), color);
+        }
+
+        // Top-left
+        Bracket(left, top + len, left, top);
+        Bracket(left, top, left + len, top);
+        // Top-right
+        Bracket(right, top + len, right, top);
+        Bracket(right, top, right - len, top);
+        // Bottom-left
+        Bracket(left, bottom - len, left, bottom);
+        Bracket(left, bottom, left + len, bottom);
+        // Bottom-right
+        Bracket(right, bottom - len, right, bottom);
+        Bracket(right, bottom, right - len, bottom);
     }
 
     private void DrawBlipShape(DrawingHandleScreen handle, Vector2 position, float size, Color color, RadarBlipShape shape)

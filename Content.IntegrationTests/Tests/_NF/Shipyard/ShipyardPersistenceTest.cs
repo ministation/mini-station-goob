@@ -6,16 +6,21 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._Mini.ShipyardShop;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server.Fluids.EntitySystems;
 using Content.Server.Station.Systems;
 using Content.Shared.Access.Components;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Station.Components;
+using Content.Shared.Storage;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
+using Robust.Shared.Containers;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -40,7 +45,8 @@ public sealed class ShipyardPersistenceTest
         var map = await pair.CreateTestMap();
         var mapSystem = server.System<SharedMapSystem>();
         var stationSystem = server.System<StationSystem>();
-        var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
+        var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
+        var tileDef = tileDefs["Plating"];
         var resources = server.ResolveDependency<IResourceManager>();
         var blunt = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
 
@@ -96,6 +102,9 @@ public sealed class ShipyardPersistenceTest
 
             var metadata = server.System<MetaDataSystem>();
             var damageable = server.System<DamageableSystem>();
+            var containerSys = entMan.System<SharedContainerSystem>();
+            var transform = entMan.System<SharedTransformSystem>();
+            var puddleSystem = server.System<PuddleSystem>();
             var expectedDamage = 0.0;
 
             // Two saveable damaged walls must be restored after recall.
@@ -117,6 +126,25 @@ public sealed class ShipyardPersistenceTest
                 Assert.That(entMan.GetComponent<DamageableComponent>(mob).TotalDamage.Float(), Is.GreaterThan(0));
             }
 
+            // Loose items, cargo and puddles must not persist; an anchored container persists but its
+            // contents are stripped so no Storage/ContainerContainer keys point at excluded entities.
+            var looseApple = entMan.SpawnEntity("FoodApple", tileCentre);
+            metadata.SetEntityName(looseApple, "persist-apple");
+            var looseCash = entMan.SpawnEntity("SpaceCash", tileCentre);
+            metadata.SetEntityName(looseCash, "persist-cash");
+            var cargoBox = entMan.SpawnEntity("BoxCardboard", tileCentre);
+            metadata.SetEntityName(cargoBox, "persist-box");
+            transform.AnchorEntity(cargoBox);
+            Assert.That(containerSys.TryGetContainer(cargoBox, StorageComponent.ContainerId, out var boxContainer), Is.True);
+            var boxApple = entMan.SpawnEntity("FoodApple", tileCentre);
+            metadata.SetEntityName(boxApple, "persist-box-apple");
+            Assert.That(containerSys.Insert(boxApple, boxContainer!), Is.True);
+            var floorTile = mapSystem.GetAllTiles(ship, shipGrid)
+                .First(t => tileDefs[t.Tile.TypeId].ID.StartsWith("Floor", StringComparison.Ordinal)).GridIndices;
+            var floorCoords = new EntityCoordinates(ship, floorTile.X + 0.5f, floorTile.Y + 0.5f);
+            Assert.That(puddleSystem.TrySpillAt(floorCoords, new Solution("Water", FixedPoint2.New(20)), out var puddle), Is.True);
+            metadata.SetEntityName(puddle, "persist-puddle");
+
             yard.SaveShips();
 
             // GetStoredShipFiles hides deployed ships, so check the snapshot file directly.
@@ -126,6 +154,17 @@ public sealed class ShipyardPersistenceTest
             Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
             Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(saved)), Is.EqualTo(expectedDamage).Within(0.001),
                 "only damage of serializable entities may be stored");
+            Assert.Multiple(() =>
+            {
+                Assert.That(saved, Does.Contain("persist-wall-"), "anchored damageable structures must be saved");
+                Assert.That(saved, Does.Contain("persist-box"), "anchored containers must be saved");
+                Assert.That(saved, Does.Not.Contain("persist-apple"), "loose items must not persist");
+                Assert.That(saved, Does.Not.Contain("persist-cash"), "loose cargo must not persist");
+                Assert.That(saved, Does.Not.Contain("persist-box-apple"), "container contents must not persist");
+                Assert.That(saved, Does.Not.Contain("persist-puddle"), "puddles must not persist");
+                Assert.That(saved, Does.Not.Contain("persist-mob-"), "crew and save:false mobs must not persist");
+                Assert.That(saved, Does.Not.Contain("- invalid"), "excluded references must be stripped cleanly");
+            });
 
             entMan.DeleteEntity(ship);
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
@@ -145,6 +184,16 @@ public sealed class ShipyardPersistenceTest
 
             Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName.StartsWith("persist-mob-")), Is.False,
                 "save:false mobs must not be part of the saved ship");
+            Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m =>
+                    m.EntityName.StartsWith("persist-apple") ||
+                    m.EntityName.StartsWith("persist-cash") ||
+                    m.EntityName.StartsWith("persist-box-apple") ||
+                    m.EntityName.StartsWith("persist-puddle")), Is.False,
+                "loose items, container contents and puddles must not come back after recall");
+            var restoredBox = entMan.EntityQuery<MetaDataComponent>().Single(m => m.EntityName == "persist-box").Owner;
+            Assert.That(entMan.GetComponent<TransformComponent>(restoredBox).GridUid, Is.EqualTo(restored));
+            Assert.That(entMan.GetComponent<StorageComponent>(restoredBox).StoredItems, Is.Empty,
+                "restored containers must not keep references to excluded contents");
 
             var directory = new ResPath($"/Shipyard/{buyer:N}");
             if (resources.UserData.Exists(directory))

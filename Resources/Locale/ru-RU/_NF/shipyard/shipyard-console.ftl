@@ -60,6 +60,7 @@ shipyard-console-sold-credits = Шаттл «{ $vessel }» продан за { $
 shipyard-console-sold-tc = Шаттл «{ $vessel }» продан за { $amount } ТК.
 shipyard-console-sell-failed = Не удалось продать шаттл.
 shipyard-console-repair-failed = Не удалось отремонтировать шаттл.
+shipyard-console-repair-too-damaged = Шаттл «{ $vessel }» слишком повреждён для ремонта: утрачено больше половины корпуса и конструкций.
 shipyard-console-upgrade-failed = Не удалось установить улучшение.
 
 shipyard-console-search = Название или класс шаттла…

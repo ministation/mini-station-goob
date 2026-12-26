@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/15/2026 14:34:05
-  entityCount: 51109
+  entityCount: 51111
 maps:
 - 1
 grids:
@@ -242433,13 +242433,6 @@ entities:
     - type: Transform
       pos: 141.41028,16.302269
       parent: 2
-- proto: GunneryServerLow
-  entities:
-  - uid: 35082
-    components:
-    - type: Transform
-      pos: 98.5,39.5
-      parent: 2
 - proto: GunSafe
   entities:
   - uid: 2612
@@ -292285,7 +292278,7 @@ entities:
     - type: Transform
       pos: 89.5,161.5
       parent: 2
-- proto: ShuttleGunDuster
+- proto: MiniShuttleMachineGun
   entities:
   - uid: 40426
     components:
@@ -292299,6 +292292,8 @@ entities:
       increment: 3.9269908169872414 rad
     - type: MouseRotator
     - type: AdminMinigun
+    - type: Gun
+      useKey: true
 - proto: SignAi
   entities:
   - uid: 40427

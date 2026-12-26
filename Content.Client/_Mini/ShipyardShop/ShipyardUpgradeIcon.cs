@@ -15,6 +15,7 @@ public static class ShipyardUpgradeIcon
 {
     private static readonly Vector2 IconSize = new(32, 32);
     private static readonly ResPath ThrusterRsi = new("/Textures/Structures/Shuttles/thruster.rsi");
+    private static readonly ResPath TurretRsi = new("/Textures/_Mini/Structures/Shuttles/turrets.rsi");
     private const string ShieldTexture = "/Textures/_Mini/Interface/Shipyard/DeflectorField.png";
 
     /// <summary>Deflector field ring shown next to the shield upgrade.</summary>
@@ -41,9 +42,18 @@ public static class ShipyardUpgradeIcon
     {
         tier = Math.Clamp(tier, 1, 3);
         var slot = CreateSlot();
-        AddThrusterLayer(slot, $"mini-body-{tier}");
-        AddThrusterLayer(slot, $"mini-tier-{tier}");
-        AddThrusterLayer(slot, $"mini-jet-{tier}");
+        AddLayer(slot, ThrusterRsi, $"mini-body-{tier}");
+        AddLayer(slot, ThrusterRsi, $"mini-tier-{tier}");
+        AddLayer(slot, ThrusterRsi, $"mini-jet-{tier}");
+        return slot;
+    }
+
+    /// <summary>Turret head sprite for the given armament tier (1 to 3).</summary>
+    public static Control CreateArmament(int tier)
+    {
+        tier = Math.Clamp(tier, 1, 3);
+        var slot = CreateSlot();
+        AddLayer(slot, TurretRsi, tier > 1 ? $"machinegun-{tier}" : "machinegun");
         return slot;
     }
 
@@ -54,7 +64,7 @@ public static class ShipyardUpgradeIcon
         VerticalAlignment = VAlignment.Center,
     };
 
-    private static void AddThrusterLayer(Control slot, string state)
+    private static void AddLayer(Control slot, ResPath rsi, string state)
     {
         var layer = new AnimatedTextureRect
         {
@@ -62,7 +72,7 @@ public static class ShipyardUpgradeIcon
             VerticalAlignment = VAlignment.Stretch,
         };
         layer.DisplayRect.Stretch = TextureRect.StretchMode.KeepAspectCentered;
-        layer.SetFromSpriteSpecifier(new SpriteSpecifier.Rsi(ThrusterRsi, state));
+        layer.SetFromSpriteSpecifier(new SpriteSpecifier.Rsi(rsi, state));
         slot.AddChild(layer);
     }
 }

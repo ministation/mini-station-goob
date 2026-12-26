@@ -3678,41 +3678,21 @@ entities:
     - type: Transform
       pos: 5.791469,3.081873
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        373:
-        - - Pressed
-          - Trigger
   - uid: 351
     components:
     - type: Transform
       pos: -4.8832855,2.9985394
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        370:
-        - - Pressed
-          - Trigger
   - uid: 352
     components:
     - type: Transform
       pos: -4.8755403,-3.8523176
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        371:
-        - - Pressed
-          - Trigger
   - uid: 353
     components:
     - type: Transform
       pos: 5.8889656,-3.8939846
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        372:
-        - - Pressed
-          - Trigger
 - proto: ShelfWood
   entities:
   - uid: 239
@@ -3841,7 +3821,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -3.5,6.5
       parent: 1
-- proto: ShuttleGunPirateCannon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 370
     components:
@@ -3855,6 +3835,8 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -5.5,-3.5
       parent: 1
+- proto: MiniShuttleMachineGun
+  entities:
   - uid: 372
     components:
     - type: Transform

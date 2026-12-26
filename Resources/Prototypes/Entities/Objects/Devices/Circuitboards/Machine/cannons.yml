@@ -1,18 +1,31 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Most of these have DO NOT MAP, since stations are completely unequipped to deal with ship combat + these are basically placeholder.
 
 - type: entity
-  id: ShuttleGunSvalinnMachineGunCircuitboard
+  id: MiniShuttleMachineGunCircuitboard
   parent: BaseMachineCircuitboard
-  name: LSE-400c "Svalinn machine gun" machine board
-  description: A machine printed circuit board for an LSE-400c "Svalinn machine gun".
-  suffix: DO NOT MAP, Machine Board
-  categories: [ DoNotMap ]
+  name: shuttle machine gun circuit board
+  description: A machine printed circuit board for a shuttle machine gun.
   components:
   - type: Sprite
     state: security
   - type: MachineBoard
-    prototype: ShuttleGunSvalinnMachineGun
+    prototype: MiniShuttleMachineGun
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 5
+    stackRequirements:
+      Steel: 5
+      CableHV: 2
+
+- type: entity
+  id: MiniShuttleLaserCircuitboard
+  parent: BaseMachineCircuitboard
+  name: shuttle laser machine gun circuit board
+  description: A machine printed circuit board for a shuttle laser machine gun.
+  components:
+  - type: Sprite
+    state: security
+  - type: MachineBoard
+    prototype: MiniShuttleLaser
     partRequirements: # Mini: Orion MachineParts
       Servo: 6
     stackRequirements:
@@ -20,17 +33,15 @@
       CableHV: 5
 
 - type: entity
-  id: ShuttleGunPerforatorCircuitboard
+  id: MiniShuttleIonCircuitboard
   parent: BaseMachineCircuitboard
-  name: LSE-1200c "Perforator" machine board
-  description: A machine printed circuit board for an LSE-1200c "Perforator".
-  suffix: DO NOT MAP, Machine Board
-  categories: [ DoNotMap ]
+  name: shuttle ion cannon circuit board
+  description: A machine printed circuit board for a shuttle ion cannon.
   components:
   - type: Sprite
     state: security
   - type: MachineBoard
-    prototype: ShuttleGunPerforator
+    prototype: MiniShuttleIon
     partRequirements: # Mini: Orion MachineParts
       Servo: 10
     stackRequirements:
@@ -38,17 +49,15 @@
       CableHV: 5
 
 - type: entity
-  id: ShuttleGunFriendshipCircuitboard
+  id: MiniShuttleGrenadeCircuitboard
   parent: BaseMachineCircuitboard
-  name: EXP-320g "Friendship" machine board
-  description: A machine printed circuit board for an EXP-320g "Friendship".
-  suffix: DO NOT MAP, Machine Board
-  categories: [ DoNotMap ]
+  name: shuttle grenade launcher circuit board
+  description: A machine printed circuit board for a shuttle grenade launcher.
   components:
   - type: Sprite
     state: security
   - type: MachineBoard
-    prototype: ShuttleGunFriendship
+    prototype: MiniShuttleGrenade
     partRequirements: # Mini: Orion MachineParts
       Servo: 5
     stackRequirements:
@@ -56,17 +65,31 @@
       CableHV: 5
 
 - type: entity
-  id: ShuttleGunDusterCircuitboard
+  id: MiniShuttleAutocannonCircuitboard
   parent: BaseMachineCircuitboard
-  name: EXP-2100g "Duster" machine board
-  description: A machine printed circuit board for an EXP-2100g "Duster".
-  suffix: DO NOT MAP, Machine Board
-  categories: [ DoNotMap ]
+  name: shuttle autocannon circuit board
+  description: A machine printed circuit board for a shuttle autocannon.
   components:
   - type: Sprite
     state: security
   - type: MachineBoard
-    prototype: ShuttleGunDuster
+    prototype: MiniShuttleAutocannon
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 8
+    stackRequirements:
+      Steel: 10
+      CableHV: 5
+
+- type: entity
+  id: MiniShuttleRailgunCircuitboard
+  parent: BaseMachineCircuitboard
+  name: shuttle railgun circuit board
+  description: A machine printed circuit board for a shuttle railgun.
+  components:
+  - type: Sprite
+    state: security
+  - type: MachineBoard
+    prototype: MiniShuttleRailgun
     partRequirements: # Mini: Orion MachineParts
       Servo: 10
     stackRequirements:
@@ -75,19 +98,35 @@
       Uranium: 2
 
 - type: entity
-  id: ShuttleGunKineticCircuitboard
+  id: MiniShuttlePlasmaCircuitboard
   parent: BaseMachineCircuitboard
-  name: PTK-800 "Matter Dematerializer" machine board
-  description: A machine printed circuit board for an PTK-800 "Matter Dematerializer".
-  suffix: DO NOT MAP, Machine Board
-  categories: [ DoNotMap ]
+  name: shuttle plasma cannon circuit board
+  description: A machine printed circuit board for a shuttle plasma cannon.
   components:
   - type: Sprite
     state: security
   - type: MachineBoard
-    prototype: ShuttleGunKinetic
+    prototype: MiniShuttlePlasma
     partRequirements: # Mini: Orion MachineParts
-      Servo: 5
+      Servo: 10
     stackRequirements:
-      Steel: 5
-      CableHV: 2
+      Steel: 10
+      CableHV: 5
+      Uranium: 2
+
+- type: entity
+  id: MiniShuttleRocketCircuitboard
+  parent: BaseMachineCircuitboard
+  name: shuttle rocket launcher circuit board
+  description: A machine printed circuit board for a shuttle rocket launcher.
+  components:
+  - type: Sprite
+    state: security
+  - type: MachineBoard
+    prototype: MiniShuttleRocket
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 10
+    stackRequirements:
+      Steel: 10
+      CableHV: 5
+      Uranium: 2

@@ -5,7 +5,7 @@ meta:
   forkId: syndicate-goob
   forkVersion: f184fdc3d8579676de78f8577b1ca3a998e055d1
   time: 07/23/2026 14:28:56
-  entityCount: 184
+  entityCount: 183
 maps: []
 grids:
 - 3517
@@ -684,7 +684,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 0.5,5.5
       parent: 3517
-- proto: ComputerGunneryConsole
+- proto: ComputerRadar
   entities:
   - uid: 28030
     components:
@@ -698,11 +698,6 @@ entities:
     - type: Transform
       pos: 0.5,6.5
       parent: 3517
-    - type: DeviceLinkSource
-      linkedPorts:
-        28041:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: CrateRadioStationVinyls
   entities:
   - uid: 28087
@@ -1100,13 +1095,6 @@ entities:
     - type: Transform
       pos: 0.5,7.5
       parent: 3517
-- proto: GunneryServerMedium
-  entities:
-  - uid: 28021
-    components:
-    - type: Transform
-      pos: 0.5,3.5
-      parent: 3517
 - proto: Gyroscope
   entities:
   - uid: 28015
@@ -1218,7 +1206,7 @@ entities:
         27993:
         - - Pressed
           - Toggle
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 28041
     components:
@@ -1226,7 +1214,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: -3.5,6.5
       parent: 3517
-    - type: FireControllable
 - proto: ShuttleWindow
   entities:
   - uid: 28024
@@ -1589,7 +1576,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -1.5304184,6.152508
       parent: 3517
-- proto: WeaponShuttleKineticL85
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 28009
     components:
@@ -1597,14 +1584,10 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 2.5,2.5
       parent: 3517
-    - type: ApcPowerReceiver
-      powerLoad: 1100
   - uid: 28010
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -6.5,2.5
       parent: 3517
-    - type: ApcPowerReceiver
-      powerLoad: 1100
 ...

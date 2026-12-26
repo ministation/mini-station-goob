@@ -3462,11 +3462,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,0.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        920:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: CrateEngineeringSecure
   entities:
   - uid: 414
@@ -7669,7 +7664,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -9.5,-16.5
-- proto: ShuttleGunDuster
+- proto: MiniShuttleRocket
   entities:
   - uid: 920
     components:
@@ -7677,11 +7672,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 0.5,1.5
-    - type: Anchorable
-      flags: Anchorable
-      delay: 30
-    missingComponents:
-    - Construction
 - proto: ShuttleWindow
   entities:
   - uid: 921

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 02/03/2026 01:41:10
-  entityCount: 154
+  entityCount: 153
 maps: []
 grids:
 - 1
@@ -529,7 +529,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 0.5,-2.5
       parent: 1
-- proto: ComputerGunneryConsole
+- proto: ComputerRadar
   entities:
   - uid: 108
     components:
@@ -543,14 +543,6 @@ entities:
     - type: Transform
       pos: 0.5,4.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        102:
-        - - ShuttleConsoleSender
-          - Trigger
-        52:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: GasPassiveVent
   entities:
   - uid: 141
@@ -831,13 +823,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 1.5,5.5
       parent: 1
-- proto: GunneryServerLow
-  entities:
-  - uid: 106
-    components:
-    - type: Transform
-      pos: -1.5,-0.5
-      parent: 1
 - proto: Gyroscope
   entities:
   - uid: 56
@@ -983,75 +968,22 @@ entities:
     - type: Transform
       pos: -0.29599267,3.7492037
       parent: 1
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 102
     components:
-    - type: MetaData
-      desc: Мофицицированая стационарная лазерная установка LSE-1200c, в простанародии "Перфоратор". Эта версия намертво встроена в шаттл службы безопасности. Для стрельбы встроенную батарею с самозарядкой и обладает высокой мощностью выстрела, способной пробивать даже бронированные цели.
-      name: стационарный LSE-1200c "Перфоратор"
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 2.5,5.5
       parent: 1
-    - type: Anchorable
-      flags: Anchorable
-    - type: ApcPowerReceiver
-      powerLoad: 250
-    - type: ExtensionCableReceiver
-    - type: FireControllable
-    - type: AmmoCounter
-    - type: Battery
-      startingCharge: 750
-      maxCharge: 750
-    - type: ExaminableBattery
-    - type: BatterySelfRecharger
-      autoRechargeRate: 5
-      autoRecharge: True
-    - type: BatteryAmmoProvider
-      fireCost: 50
-      proto: RedHeavyLaser
-    - type: ShipGunType
-      shipType: Energy
-    - type: ShipGunClass
-      shipClass: Light
-    - type: RadarBlip
-      scale: 1.5
-      radarColor: '#E32636FF'
-- proto: ShuttleGunSvalinnMachineGun
+- proto: MiniShuttleLaser
   entities:
   - uid: 52
     components:
-    - type: MetaData
-      desc: Мофицицированая стационарная лазерная установка LSE-400c, в простанародии "Пулемёт Свалинн". Эта версия намертво встроена в шаттл службы безопасности. Для стрельбы встроенную батарею с самозарядкой и обладает чрезвычайно высокой скорострельностью.
-      name: стационарный LSE-400c "Пулемёт Свалинн"
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -1.5,5.5
       parent: 1
-    - type: Anchorable
-      flags: Anchorable
-    - type: ApcPowerReceiver
-      powerLoad: 250
-    - type: ExtensionCableReceiver
-    - type: FireControllable
-    - type: AmmoCounter
-    - type: Battery
-      startingCharge: 1500
-      maxCharge: 1500
-    - type: ExaminableBattery
-    - type: BatterySelfRecharger
-      autoRechargeRate: 20
-      autoRecharge: True
-    - type: BatteryAmmoProvider
-      fireCost: 50
-      proto: RedLightLaser
-    - type: ShipGunType
-      shipType: Energy
-    - type: ShipGunClass
-      shipClass: Light
-    - type: RadarBlip
-      radarColor: '#E32636FF'
 - proto: ShuttleWindow
   entities:
   - uid: 35

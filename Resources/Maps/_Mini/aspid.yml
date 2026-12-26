@@ -61051,7 +61051,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -4.5,-44.5
-- proto: ShuttleGunKinetic
+- proto: MiniShuttleMachineGun
   entities:
   - uid: 11114
     components:
@@ -61065,7 +61065,7 @@ entities:
       parent: 10994
       rot: 3.141592653589793 rad
       pos: 2.5,14.5
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 10928
     components:
@@ -61278,11 +61278,6 @@ entities:
     - type: Transform
       parent: 10787
       pos: 0.5,-1.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        10928:
-        - - Pressed
-          - Toggle
     - type: Fixtures
       fixtures: {}
   - uid: 11116
@@ -64341,24 +64336,11 @@ entities:
     - type: Transform
       parent: 10787
       pos: 1.5,-1.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        10928:
-        - - ShuttleConsoleSender
-          - Toggle
   - uid: 11121
     components:
     - type: Transform
       parent: 10994
       pos: 0.5,12.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        11114:
-        - - ShuttleConsoleSender
-          - Toggle
-        11115:
-        - - ShuttleConsoleSender
-          - Toggle
 - proto: SyndicateComputerXenobiologyBounty
   entities:
   - uid: 9005

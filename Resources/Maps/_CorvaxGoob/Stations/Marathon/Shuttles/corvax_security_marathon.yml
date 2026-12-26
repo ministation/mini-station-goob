@@ -550,14 +550,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,4.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        78:
-        - - ShuttleConsoleSender
-          - Trigger
-        79:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: GeneratorWallmountAPU
   entities:
   - uid: 54
@@ -636,14 +628,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,4.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        79:
-        - - Pressed
-          - Toggle
-        78:
-        - - Pressed
-          - Toggle
     - type: Fixtures
       fixtures: {}
 - proto: LockerEvidence
@@ -741,7 +725,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.1772199,3.500963
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 78
     components:

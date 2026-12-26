@@ -1462,7 +1462,7 @@ entities:
     - type: Transform
       pos: 2.8498793,2.5381272
       parent: 1
-- proto: ShuttleGunPirateCannon
+- proto: MiniShuttleMachineGun
   entities:
   - uid: 65
     components:
@@ -1711,25 +1711,11 @@ entities:
     - type: Transform
       pos: 5.5,-9.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        65:
-        - - Left
-          - Trigger
-        - - Right
-          - Trigger
   - uid: 175
     components:
     - type: Transform
       pos: 5.5,-6.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        66:
-        - - Left
-          - Trigger
-        - - Right
-          - Trigger
   - uid: 176
     components:
     - type: Transform

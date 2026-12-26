@@ -5,20 +5,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Shipyard.Systems;
-using Content.Server.Bed.Cryostorage;
 using Content.Server.DeviceLinking.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
 using Content.Shared.Access.Components;
-using Content.Shared.Bed.Cryostorage;
 using Content.Shared.DeviceLinking;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind.Components;
-using Content.Shared.Payload.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.Storage;
-using Content.Shared.Trigger.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
@@ -33,9 +29,8 @@ using Serilog.Events;
 namespace Content.IntegrationTests.Tests._NF.Shipyard;
 
 /// <summary>
-/// Round-end ship saves must survive everything players leave on a ship: assembled payloads with a signal
-/// trigger, a silo linked to machines on another grid, device links to cryoed players and to items carried by
-/// crew, and storage holding non-savable items. Each of those used to abort TrySaveGrid and lose the ship file.
+/// Round-end ship saves must keep anchored structures while stripping loose items, container contents and crew,
+/// and remove any dangling Storage, ContainerContainer or DeviceLink references so save/load does not fail.
 /// </summary>
 [TestFixture]
 public sealed class ShipyardSaveResilienceTest
@@ -52,7 +47,7 @@ public sealed class ShipyardSaveResilienceTest
 ";
 
     [Test]
-    public async Task ShipWithPayloadSiloCryoAndCrewLinksSavesAndRecalls()
+    public async Task ShipWithAnchoredReferencesSavesAndRecalls()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -114,7 +109,6 @@ public sealed class ShipyardSaveResilienceTest
                 var containerSys = entMan.System<SharedContainerSystem>();
                 var transform = entMan.System<SharedTransformSystem>();
                 var deviceLink = entMan.System<DeviceLinkSystem>();
-                var cryoSystem = entMan.System<CryostorageSystem>();
 
                 Order(vessel);
                 var home = map.Grid.Owner;
@@ -123,31 +117,35 @@ public sealed class ShipyardSaveResilienceTest
                 var change = mapSystem.GetAllTiles(ship, shipGrid).First().GridIndices;
                 var tileCentre = new EntityCoordinates(ship, change.X + 0.5f, change.Y + 0.5f);
 
-                // (a) Modular grenade with a signal trigger that granted components to its case.
-                var grenade = entMan.SpawnEntity("ModularGrenade", tileCentre);
-                metadata.SetEntityName(grenade, "resilience-grenade");
-                var triggerContainer = containerSys.EnsureContainer<Container>(grenade, "payloadTrigger");
-                var payloadContainer = containerSys.EnsureContainer<Container>(grenade, "payload");
-                var trigger = entMan.SpawnEntity("SignalTrigger", tileCentre);
-                metadata.SetEntityName(trigger, "resilience-trigger");
-                var payload = entMan.SpawnEntity("ChemicalPayload", tileCentre);
-                Assert.That(containerSys.Insert(payload, payloadContainer), Is.True, "Failed to insert payload");
-                Assert.That(containerSys.Insert(trigger, triggerContainer), Is.True, "Failed to insert SignalTrigger");
-                Assert.That(entMan.HasComponent<TimerTriggerComponent>(grenade), Is.True,
-                    "Inserted SignalTrigger must grant its components to the case");
-                var payloadTriggerComp = entMan.GetComponent<PayloadTriggerComponent>(trigger);
-                Assert.That(payloadTriggerComp.GrantedComponents, Is.Not.Empty,
-                    "The trigger must track the component types it granted");
-                Assert.That(containerSys.Remove(trigger, triggerContainer), Is.True, "Failed to remove SignalTrigger");
-                Assert.That(entMan.HasComponent<TimerTriggerComponent>(grenade), Is.False,
-                    "Removing the trigger must take its granted components back");
-                Assert.That(containerSys.Insert(trigger, triggerContainer), Is.True, "Failed to re-insert SignalTrigger");
-                Assert.That(entMan.HasComponent<TimerTriggerComponent>(grenade), Is.True,
-                    "Re-inserting the trigger must grant its components again");
+                // (a) Anchored container with loose contents: the container persists, its contents do not.
+                var box = entMan.SpawnEntity("BoxCardboard", tileCentre);
+                metadata.SetEntityName(box, "resilience-box");
+                transform.AnchorEntity(box);
+                var boxStorage = entMan.GetComponent<StorageComponent>(box);
+                Assert.That(containerSys.TryGetContainer(box, StorageComponent.ContainerId, out var boxContainer), Is.True,
+                    "Box must have its storage container");
+                var boxApple = entMan.SpawnEntity("FoodApple", tileCentre);
+                metadata.SetEntityName(boxApple, "resilience-box-apple");
+                var boxCash = entMan.SpawnEntity("SpaceCash", tileCentre);
+                metadata.SetEntityName(boxCash, "resilience-box-cash");
+                Assert.That(containerSys.Insert(boxApple, boxContainer!), Is.True, "Failed to insert the first stored item");
+                Assert.That(containerSys.Insert(boxCash, boxContainer!), Is.True, "Failed to insert the second stored item");
+                Assert.That(boxStorage.StoredItems.Count, Is.EqualTo(2));
 
-                // (b) Silo linked to two lathes that are outside the saved ship grid.
+                // (b) Anchored machine with an item slot: the slot reference must be stripped cleanly.
+                var grinder = entMan.SpawnEntity("KitchenReagentGrinder", tileCentre);
+                metadata.SetEntityName(grinder, "resilience-grinder");
+                transform.AnchorEntity(grinder);
+                Assert.That(containerSys.TryGetContainer(grinder, "beakerSlot", out var beakerSlot), Is.True,
+                    "Grinder must have its beaker slot");
+                var beaker = entMan.SpawnEntity("Beaker", tileCentre);
+                metadata.SetEntityName(beaker, "resilience-beaker");
+                Assert.That(containerSys.Insert(beaker, beakerSlot!), Is.True, "Failed to insert the beaker");
+
+                // (c) Anchored silo linked to two lathes outside the saved ship grid.
                 var silo = entMan.SpawnEntity("MachineMaterialSiloTypan", tileCentre);
                 metadata.SetEntityName(silo, "resilience-silo");
+                transform.AnchorEntity(silo);
                 var siloSource = entMan.GetComponent<DeviceLinkSourceComponent>(silo);
                 SetLinkRange(siloSource, 100_000f);
                 var lathe1 = entMan.SpawnEntity("AutolatheTypan", new EntityCoordinates(home, 0.5f, 0.5f));
@@ -157,43 +155,38 @@ public sealed class ShipyardSaveResilienceTest
                 Assert.That(siloSource.LinkedPorts.Keys, Is.EquivalentTo(new[] { lathe1, lathe2 }),
                     "The silo must be linked to both external lathes before the save");
 
-                // (c) Player in cryostorage: their items are carried to the paused map, so links to them dangle.
-                var pod = entMan.SpawnEntity("CryogenicSleepUnit", new EntityCoordinates(home, 2.5f, 0.5f));
-                var mob = entMan.SpawnEntity("MobHuman", tileCentre);
-                var igniter1 = entMan.SpawnEntity("Igniter", tileCentre);
-                var igniter2 = entMan.SpawnEntity("Igniter", tileCentre);
-                transform.SetParent(igniter1, mob);
-                transform.SetParent(igniter2, mob);
+                // (d) Anchored signaller linked to loose items on the ship.
                 var signaller = entMan.SpawnEntity("RemoteSignaller", tileCentre);
                 metadata.SetEntityName(signaller, "resilience-signaller");
+                transform.AnchorEntity(signaller);
                 var signallerSource = entMan.GetComponent<DeviceLinkSourceComponent>(signaller);
                 SetLinkRange(signallerSource, 100_000f);
+                var igniter1 = entMan.SpawnEntity("Igniter", tileCentre);
+                metadata.SetEntityName(igniter1, "resilience-igniter-1");
+                var igniter2 = entMan.SpawnEntity("Igniter", tileCentre);
+                metadata.SetEntityName(igniter2, "resilience-igniter-2");
                 deviceLink.LinkDefaults(null, signaller, igniter1);
                 deviceLink.LinkDefaults(null, signaller, igniter2);
                 Assert.That(signallerSource.LinkedPorts.Keys, Is.EquivalentTo(new[] { igniter1, igniter2 }),
-                    "The ship signaller must be linked to both cryo player items before the save");
-                Assert.That(containerSys.TryGetContainer(pod, "storage", out var podContainer), Is.True,
-                    "Cryostorage pod must have its storage container");
-                Assert.That(containerSys.Insert(mob, podContainer!), Is.True, "Failed to put the player into cryostorage");
-                var contained = entMan.EnsureComponent<CryostorageContainedComponent>(mob);
-                contained.Cryostorage = pod;
-                cryoSystem.HandleEnterCryostorage((mob, contained), null);
-                Assert.That(cryoSystem.IsInPausedMap(mob), Is.True, "The cryoed player must be in the paused map");
+                    "The ship signaller must be linked to both loose items before the save");
 
-                // (d) Crew member on the ship: ShipyardSystem.ExcludeCrew skips them and their items, even if the
-                // carrier is a prototype the serializer would otherwise save.
+                // (e) Crew member on the ship: ShipyardSystem excludes them and their items, so links to
+                // those items must be pruned even though the crew dummy is a prototype the serializer would save.
                 var crew = entMan.SpawnEntity(SavableCrewId, tileCentre);
-                metadata.SetEntityName(crew, "resilience-crew");
+                metadata.SetEntityName(crew, "resilience-mob");
                 Assert.That(entMan.GetComponent<MetaDataComponent>(crew).EntityPrototype?.MapSavable, Is.True,
                     "The crew dummy must be savable so that only crew exclusion keeps it out of the save");
                 var mind = entMan.EnsureComponent<MindContainerComponent>(crew);
                 typeof(MindContainerComponent).GetField(nameof(MindContainerComponent.Mind))!.SetValue(mind, (EntityUid?) crew);
                 var crewItem1 = entMan.SpawnEntity("Igniter", tileCentre);
+                metadata.SetEntityName(crewItem1, "resilience-mob-item-1");
                 var crewItem2 = entMan.SpawnEntity("Igniter", tileCentre);
+                metadata.SetEntityName(crewItem2, "resilience-mob-item-2");
                 transform.SetParent(crewItem1, crew);
                 transform.SetParent(crewItem2, crew);
                 var crewSignaller = entMan.SpawnEntity("RemoteSignaller", tileCentre);
                 metadata.SetEntityName(crewSignaller, "resilience-crew-signaller");
+                transform.AnchorEntity(crewSignaller);
                 var crewSource = entMan.GetComponent<DeviceLinkSourceComponent>(crewSignaller);
                 SetLinkRange(crewSource, 100_000f);
                 deviceLink.LinkDefaults(null, crewSignaller, crewItem1);
@@ -201,46 +194,41 @@ public sealed class ShipyardSaveResilienceTest
                 Assert.That(crewSource.LinkedPorts.Keys, Is.EquivalentTo(new[] { crewItem1, crewItem2 }),
                     "The ship signaller must be linked to both crew items before the save");
 
-                // (e) Saved box holding two save:false items: StoredItems would get two invalid keys.
-                var box = entMan.SpawnEntity("BoxCardboard", tileCentre);
-                metadata.SetEntityName(box, "resilience-box");
-                var boxStorage = entMan.GetComponent<StorageComponent>(box);
-                Assert.That(containerSys.TryGetContainer(box, StorageComponent.ContainerId, out var boxContainer), Is.True,
-                    "Box must have its storage container");
-                var patch1 = entMan.SpawnEntity("ClothingEyesEyepatchMedical", tileCentre);
-                var patch2 = entMan.SpawnEntity("ClothingEyesEyepatchMedical", tileCentre);
-                Assert.That(entMan.GetComponent<MetaDataComponent>(patch1).EntityPrototype?.MapSavable, Is.False,
-                    "The stored item must be non-savable to reproduce the invalid StoredItems keys");
-                Assert.That(containerSys.Insert(patch1, boxContainer!), Is.True, "Failed to insert the first stored item");
-                Assert.That(containerSys.Insert(patch2, boxContainer!), Is.True, "Failed to insert the second stored item");
-                Assert.That(boxStorage.StoredItems.Count, Is.EqualTo(2));
-
                 yard.SaveShips();
 
                 var path = new ResPath($"/Shipyard/{buyer:N}/{vessel}.yml");
                 Assert.That(resources.UserData.Exists(path), Is.True,
-                    "SaveShips must write the ship file even with payload, silo, cryo, crew and storage references");
+                    "SaveShips must write the ship file even with storage, item slot and device link references");
                 Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
-                Assert.That(saved, Does.Not.Contain("grantedComponents"),
-                    "Runtime component types must not be written to the ship file");
-                Assert.That(saved, Does.Not.Contain("- invalid"), "The saved ship must not contain invalid entity references");
-                Assert.That(saved, Does.Contain("proto: SignalTrigger"), "SignalTrigger must be saved");
-                Assert.That(saved, Does.Contain("proto: ModularGrenade"), "The payload case must be saved");
-                Assert.That(saved, Does.Contain("proto: MachineMaterialSiloTypan"), "The silo must be saved");
-                Assert.That(saved, Does.Not.Contain(SavableCrewId), "Crew must be excluded from the ship save");
+                Assert.Multiple(() =>
+                {
+                    Assert.That(saved, Does.Not.Contain("- invalid"), "The saved ship must not contain invalid entity references");
+                    Assert.That(saved, Does.Contain("resilience-box"), "Anchored containers must be saved");
+                    Assert.That(saved, Does.Contain("resilience-grinder"), "Anchored machines must be saved");
+                    Assert.That(saved, Does.Contain("resilience-silo"), "Anchored machines must be saved");
+                    Assert.That(saved, Does.Contain("resilience-signaller"), "Anchored structures must be saved");
+                    Assert.That(saved, Does.Not.Contain("resilience-box-apple"), "Container contents must be excluded");
+                    Assert.That(saved, Does.Not.Contain("resilience-box-cash"), "Container contents must be excluded");
+                    Assert.That(saved, Does.Not.Contain("resilience-beaker"), "Item slot contents must be excluded");
+                    Assert.That(saved, Does.Not.Contain("resilience-igniter-1"), "Loose items must be excluded");
+                    Assert.That(saved, Does.Not.Contain("resilience-igniter-2"), "Loose items must be excluded");
+                    Assert.That(saved, Does.Not.Contain(SavableCrewId), "Crew must be excluded from the ship save");
+                    Assert.That(saved, Does.Not.Contain("resilience-mob"), "Crew and their carried items must be excluded from the ship save");
+                });
 
-                // Live links are restored after the save instead of being lost by the pruning.
+                // Live links and storage are restored after the save instead of being lost by the pruning.
                 Assert.That(siloSource.LinkedPorts.Keys, Is.EquivalentTo(new[] { lathe1, lathe2 }),
                     "Live silo links to external lathes must be restored after the save");
                 Assert.That(signallerSource.LinkedPorts.Keys, Is.EquivalentTo(new[] { igniter1, igniter2 }),
-                    "Live device links to cryoed player items must be restored after the save");
+                    "Live device links to loose items must be restored after the save");
                 Assert.That(crewSource.LinkedPorts.Keys, Is.EquivalentTo(new[] { crewItem1, crewItem2 }),
                     "Live device links to crew items must be restored after the save");
                 Assert.That(boxStorage.StoredItems.Count, Is.EqualTo(2),
-                    "Live storage entries for skipped items must be restored after the save");
+                    "Live storage entries for excluded items must be restored after the save");
+                Assert.That(containerSys.TryGetContainer(grinder, "beakerSlot", out var liveSlot) && liveSlot.Contains(beaker),
+                    Is.True, "Live item slot contents must be restored after the save");
 
                 // Recall must load the snapshot back without errors.
-                var pausedMapId = entMan.GetComponent<TransformComponent>(mob).MapID;
                 entMan.DeleteEntity(ship);
                 yard.OnRoundRestart(new RoundRestartCleanupEvent());
                 Order(vessel, recall: true);
@@ -259,33 +247,32 @@ public sealed class ShipyardSaveResilienceTest
                     return matches[0];
                 }
 
-                var restoredGrenade = RestoredEntity("resilience-grenade");
-                Assert.That(entMan.HasComponent<TimerTriggerComponent>(restoredGrenade), Is.True,
-                    "Granted case components must be restored with the payload case");
-                var restoredTrigger = RestoredEntity("resilience-trigger");
-                Assert.That(entMan.HasComponent<PayloadTriggerComponent>(restoredTrigger), Is.True);
-
                 var restoredSilo = RestoredEntity("resilience-silo");
                 Assert.That(entMan.GetComponent<DeviceLinkSourceComponent>(restoredSilo).LinkedPorts, Is.Empty,
                     "The restored silo must not keep links to entities outside the saved grid");
                 var restoredSignaller = RestoredEntity("resilience-signaller");
                 Assert.That(entMan.GetComponent<DeviceLinkSourceComponent>(restoredSignaller).LinkedPorts, Is.Empty,
-                    "The restored signaller must not keep links to cryoed players' items");
+                    "The restored signaller must not keep links to excluded items");
                 var restoredCrewSignaller = RestoredEntity("resilience-crew-signaller");
                 Assert.That(entMan.GetComponent<DeviceLinkSourceComponent>(restoredCrewSignaller).LinkedPorts, Is.Empty,
                     "The restored signaller must not keep links to crew items");
                 var restoredBox = RestoredEntity("resilience-box");
                 Assert.That(entMan.GetComponent<StorageComponent>(restoredBox).StoredItems, Is.Empty,
-                    "The restored box must not keep StoredItems keys for non-savable items");
-                Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName == "resilience-crew"), Is.False,
-                    "Crew must not be restored from the ship file");
+                    "The restored box must not keep StoredItems keys for excluded items");
+                var restoredGrinder = RestoredEntity("resilience-grinder");
+                Assert.That(containerSys.TryGetContainer(restoredGrinder, "beakerSlot", out var restoredSlot) &&
+                            restoredSlot.ContainedEntities.Count == 0, Is.True,
+                    "The restored grinder must not keep item slot references to excluded items");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m =>
+                    m.EntityName.StartsWith("resilience-box-apple") ||
+                    m.EntityName.StartsWith("resilience-box-cash") ||
+                    m.EntityName.StartsWith("resilience-beaker") ||
+                    m.EntityName.StartsWith("resilience-igniter-") ||
+                    m.EntityName is "resilience-mob" or "resilience-mob-item-1" or "resilience-mob-item-2"), Is.False,
+                    "Loose items, container contents and crew must not be restored from the ship file");
 
-                // Clean up the paused cryo map and the buyer directory created by this test.
-                if (mapSystem.MapExists(pausedMapId))
-                    mapSystem.DeleteMap(pausedMapId);
                 entMan.DeleteEntity(lathe1);
                 entMan.DeleteEntity(lathe2);
-                entMan.DeleteEntity(pod);
                 var directory = new ResPath($"/Shipyard/{buyer:N}");
                 if (resources.UserData.Exists(directory))
                     resources.UserData.Delete(directory);

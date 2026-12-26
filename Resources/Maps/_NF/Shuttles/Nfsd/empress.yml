@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/19/2026 09:58:58
-  entityCount: 2829
+  entityCount: 2820
 maps: []
 grids:
 - 1
@@ -7458,20 +7458,6 @@ entities:
     - type: Transform
       pos: -1.5,-12.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        2827:
-        - - ShuttleConsoleSender
-          - Trigger
-        2828:
-        - - ShuttleConsoleSender
-          - Trigger
-        2829:
-        - - ShuttleConsoleSender
-          - Trigger
-        2830:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerTabletopComms
   entities:
   - uid: 2821
@@ -20642,7 +20628,7 @@ entities:
     - type: Transform
       pos: -21.5,5.5
       parent: 1
-- proto: ShuttleGunRailgun
+- proto: MiniShuttleRailgun
   entities:
   - uid: 2827
     components:
@@ -20650,7 +20636,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -2.5,-10.5
       parent: 1
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 2828
     components:
@@ -20658,7 +20644,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -2.5,-12.5
       parent: 1
-- proto: ShuttleGunSvalinnMachineGun
+- proto: MiniShuttleLaser
   entities:
   - uid: 2829
     components:
@@ -20666,11 +20652,25 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 1.5,-10.5
       parent: 1
-- proto: ShuttleGunDuster
+- proto: MiniShuttleRocket
   entities:
   - uid: 2830
     components:
     - type: Transform
       pos: 0.5,-14.5
+      parent: 1
+- proto: MiniShuttlePlasma
+  entities:
+  - uid: 2831
+    components:
+    - type: Transform
+      pos: -24.5,-13.5
+      parent: 1
+- proto: MiniShuttleMachineGun
+  entities:
+  - uid: 2832
+    components:
+    - type: Transform
+      pos: 23.5,-13.5
       parent: 1
 ...

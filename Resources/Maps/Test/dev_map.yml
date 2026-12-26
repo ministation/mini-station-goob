@@ -25868,7 +25868,7 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
-- proto: ShuttleGunDuster
+- proto: MiniShuttleRocket
   entities:
   - uid: 2781
     components:
@@ -25876,7 +25876,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 2.5,0.5
       parent: 2709
-- proto: ShuttleGunFriendship
+- proto: MiniShuttleGrenade
   entities:
   - uid: 2782
     components:
@@ -25884,7 +25884,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -3.5,-0.5
       parent: 2709
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 2783
     components:
@@ -25892,7 +25892,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -1.5,0.5
       parent: 2709
-- proto: ShuttleGunSvalinnMachineGun
+- proto: MiniShuttleLaser
   entities:
   - uid: 2784
     components:
@@ -26099,28 +26099,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -0.5,2.5
       parent: 2709
-    - type: DeviceLinkSource
-      linkedPorts:
-        2783:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
-        2782:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
-        2781:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
-        2784:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
   - uid: 2795
@@ -26143,13 +26121,6 @@ entities:
     - type: Transform
       pos: 2.5,0.5
       parent: 2709
-    - type: DeviceLinkSource
-      linkedPorts:
-        2781:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
   - uid: 2797
@@ -26157,13 +26128,6 @@ entities:
     - type: Transform
       pos: 4.5,-0.5
       parent: 2709
-    - type: DeviceLinkSource
-      linkedPorts:
-        2784:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
   - uid: 2798
@@ -26171,13 +26135,6 @@ entities:
     - type: Transform
       pos: -1.5,0.5
       parent: 2709
-    - type: DeviceLinkSource
-      linkedPorts:
-        2783:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
   - uid: 2799
@@ -26185,13 +26142,6 @@ entities:
     - type: Transform
       pos: -3.5,-0.5
       parent: 2709
-    - type: DeviceLinkSource
-      linkedPorts:
-        2782:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
 - proto: SignalButtonDirectional

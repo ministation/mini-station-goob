@@ -222,7 +222,7 @@
   id: CaneBlade # Storage whitelist: CaneSheath. ItemMapper: CaneSheath
 
 - type: Tag
-  id: CannonBall # Ammo: WeaponLauncherPirateCannon, ShuttleGunPirateCannon
+  id: CannonBall # Ammo: WeaponLauncherPirateCannon
 
 - type: Tag
   id: CannotSuicide # Used by SuicideSystem. Tagged entities ghost when attempting to suicide.
@@ -675,7 +675,7 @@
   id: GPS # Storage whitelist: BaseClothingBeltEngineering
 
 - type: Tag # Exists for propelled explosives, not hand grenades.
-  id: Grenade # Ammo: ShuttleGunFriendship, WeaponLauncherChinaLake, WeaponLauncherHydra, BaseMagazineGrenade
+  id: Grenade # Ammo: WeaponLauncherChinaLake, WeaponLauncherHydra, BaseMagazineGrenade
 
 - type: Tag
   id: GrenadeFlashBang # Storage whitelist: ClusterBang
@@ -905,7 +905,7 @@
   id: MagazineDebug # WeaponPistolDebug
 
 - type: Tag
-  id: MagazineGrenade # ShuttleGunDuster
+  id: MagazineGrenade # BaseMagazineGrenade
 
 - type: Tag
   id: MagazineHeavyRifle # Unused (Exists on BaseMagazineHeavyRifle)
@@ -1214,15 +1214,15 @@
   id: PotatoBattery # ConstructionGraph: PotatoAI. Blacklisted on battery chargers.
 
 - type: Tag
-  id: PowerCage # Storage whitelist: PowerCageRecharger, ShuttleGunPerforator
+  id: PowerCage # Storage whitelist: PowerCageRecharger
 
 - type: Tag
   id: PowerCell # Storage whitelist: BountyLaserGun, ClothingOuterSuitSpaceNinja, BaseWeaponPowerCell, PowerCellRecharger, WeaponCapacitorRecharger,
-                # TurboItemRecharger, ShuttleGunSvalinnMachineGun. ConstructionGraph: WallmountSubstation
+                # TurboItemRecharger. ConstructionGraph: WallmountSubstation
                 # Could potentially be replaced by whitelisting PowerCellComponent.
 
 - type: Tag
-  id: PowerCellSmall # Storage whitelist: BaseWeaponPowerCell, PowerCellRecharger, ShuttleGunSvalinnMachineGun.
+  id: PowerCellSmall # Storage whitelist: BaseWeaponPowerCell, PowerCellRecharger.
                      # ConstructionGraph: WallmountSubstation, makeshiftstunprod
 
 - type: Tag

@@ -5,7 +5,7 @@ meta:
   forkId: syndicate-goob
   forkVersion: 41bbd702b1d93f0021d296b9dc3512835e314aa0
   time: 02/19/2026 04:47:56
-  entityCount: 11371
+  entityCount: 11373
 maps:
 - 1
 grids:
@@ -31160,11 +31160,6 @@ entities:
       pos: 0.5,41.5
       parent: 2
     - type: StationAiWhitelist
-    - type: DeviceLinkSource
-      linkedPorts:
-        811:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerShuttleCargo
   entities:
   - uid: 2947
@@ -56806,13 +56801,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 2.53125,40.75
       parent: 2
-    - type: DeviceLinkSource
-      linkedPorts:
-        811:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
     - type: Fixtures
       fixtures: {}
   - uid: 2824
@@ -59931,14 +59919,6 @@ entities:
     - type: Transform
       pos: -3.5,29.5
       parent: 2
-- proto: PowerCageMedium
-  entities:
-  - uid: 833
-    components:
-    - type: Transform
-      parent: 811
-    - type: Physics
-      canCollide: False
 - proto: PowerCageRecharger
   entities:
   - uid: 2049
@@ -65106,7 +65086,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 23.5,-31.5
       parent: 2
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 811
     components:
@@ -65114,24 +65094,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: -10.5,40.5
       parent: 2
-    - type: ContainerContainer
-      containers:
-        machine_board: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        machine_parts: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        gun_magazine: !type:ContainerSlot
-          showEnts: False
-          occludes: True
-          ent: 833
-        cell_slot: !type:ContainerSlot
-          showEnts: False
-          occludes: True
-          ent: null
 - proto: SignAi
   entities:
   - uid: 10687
