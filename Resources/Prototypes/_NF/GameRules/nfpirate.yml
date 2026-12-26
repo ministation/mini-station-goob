@@ -19,14 +19,10 @@
       lateJoinAdditional: false
       allowNonHumans: true
       multiAntagSetting: All
-      components:
+      components: &pirateComponents
       - type: NpcFactionMember
         factions:
         - NFPirate
-      - type: GhostPanelAntagonistMarker
-        name: ghost-panel-antagonist-pirates-name
-        description: ghost-panel-antagonist-pirate-captain-description
-        priority: 13
       whitelist:
         components:
         - AutoPirateCaptain
@@ -41,14 +37,7 @@
       lateJoinAdditional: false
       allowNonHumans: true
       multiAntagSetting: All
-      components:
-      - type: NpcFactionMember
-        factions:
-        - NFPirate
-      - type: GhostPanelAntagonistMarker
-        name: ghost-panel-antagonist-pirates-name
-        description: ghost-panel-antagonist-pirate-first-mate-description
-        priority: 13
+      components: *pirateComponents
       whitelist:
         components:
         - AutoPirateFirstMate
@@ -62,14 +51,7 @@
       lateJoinAdditional: false
       allowNonHumans: true
       multiAntagSetting: All
-      components:
-      - type: NpcFactionMember
-        factions:
-        - NFPirate
-      - type: GhostPanelAntagonistMarker
-        name: ghost-panel-antagonist-pirates-name
-        description: ghost-panel-antagonist-pirate-description
-        priority: 13
+      components: *pirateComponents
       mindRoles:
       - MindRoleNFPirate
       briefing: *pirateBriefing
