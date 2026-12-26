@@ -23,6 +23,7 @@ using Timer = Robust.Shared.Timing.Timer;
 using Content.Shared.Station.Components;
 using Content.Server.Cargo.Components;
 using Content.Shared._Lavaland.Procedural.Components;
+using Content.Shared._Mini.Typan;
 using Content.Shared.Cargo.Components;
 
 namespace Content.Server._Lavaland.Shuttles.Systems;
@@ -35,6 +36,9 @@ public sealed class DockingConsoleSystem : SharedDockingConsoleSystem
     [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
     [Dependency] private readonly MapSystem _mapSystem = default!;
     [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly DockingSystem _dock = default!;
+
+    private const string MiningDockTag = "DockMining";
 
     public override void Initialize()
     {
@@ -197,7 +201,7 @@ public sealed class DockingConsoleSystem : SharedDockingConsoleSystem
         if (map == Transform(shuttle).MapID)
             return;
 
-        if (FindLargestGrid(map) is not {} grid)
+        if (!TryResolveDestination((shuttle, docking), dest, out var grid))
             return;
 
         Log.Debug($"{ToPrettyString(args.Actor):user} is FTL-docking {ToPrettyString(shuttle):shuttle} to {ToPrettyString(grid):grid}");
@@ -212,20 +216,36 @@ public sealed class DockingConsoleSystem : SharedDockingConsoleSystem
     /// </summary>
     private void OnCallShuttle(Entity<DockingConsoleComponent> ent, ref DockingConsoleShuttleCheckMessage args)
     {
-        if (ent.Comp.Shuttle != null || UpdateShuttle(ent) || HasComp<DockingShuttleComponent>(ent.Comp.Shuttle))
+        if (ent.Comp.Shuttle is { } existing && !TerminatingOrDeleted(existing))
             return;
 
-        // Find the target
+        if (UpdateShuttle(ent))
+            return;
+
         var targetMap = Transform(ent).MapID;
-        if (FindLargestGrid(targetMap) is not {} grid)
+        EntityUid? ownerStation = null;
+        EntityUid? targetGrid = null;
+
+        if (_station.GetOwningStation(ent.Owner) is { } station &&
+            !HasComp<TypanStationComponent>(station) &&
+            TryComp<StationDataComponent>(station, out var stationData) &&
+            GetStationMainGrid((station, stationData)) is { } mainGrid &&
+            Transform(mainGrid).MapID == targetMap &&
+            HasMiningDock(mainGrid, MiningDockTag))
+        {
+            targetGrid = mainGrid;
+            ownerStation = station;
+        }
+        else if (FindLavalandOutpost(targetMap, MiningDockTag) is { } outpost)
+        {
+            targetGrid = outpost;
+        }
+
+        if (targetGrid is not { } grid)
             return;
 
-        // Get called station
-        var station = _station.GetOwningStation(grid);
-        if (station == null)
-        {
-            return;
-        }
+        // A console on an outpost still belongs to the sector's mining station.
+        ownerStation ??= FindStationWithMiningDock();
 
         // Load grid
         _mapSystem.CreateMap(out var dummyMap);
@@ -245,18 +265,8 @@ public sealed class DockingConsoleSystem : SharedDockingConsoleSystem
         }
 
         // Add the station of the calling console
-        if (docking.Station == null)
-        {
-            var targetUid = Transform(ent).MapUid;
-
-            if (targetUid == null)
-            {
-                _mapSystem.DeleteMap(dummyMap);
-                return;
-            }
-
-            RaiseLocalEvent(shuttleUid, new ShuttleAddStationEvent(targetUid.Value, targetMap), false);
-        }
+        if (docking.Station == null && ownerStation is { } owner)
+            RaiseLocalEvent(shuttleUid, new ShuttleAddStationEvent(owner), false);
 
         // Finally FTL
         _shuttle.FTLToDock(shuttleUid, Comp<ShuttleComponent>(shuttleUid), grid, priorityTag: docking.DockTag);
@@ -269,43 +279,143 @@ public sealed class DockingConsoleSystem : SharedDockingConsoleSystem
     }
 
     /// <summary>
-    /// The grid a docking console should target on the given map: the Lavaland outpost when
-    /// there is one, otherwise the largest station grid, otherwise the largest grid.
+    /// The mining destination grid on the given map: the Lavaland outpost when there is one,
+    /// otherwise the main station grid that owns a mining dock.
     /// </summary>
     public EntityUid? FindLargestGrid(MapId map)
     {
-        EntityUid? largestGrid = null;
-        var largestSize = 0f;
+        if (FindLavalandOutpost(map, MiningDockTag) is { } outpost)
+            return outpost;
 
-        // The outpost is the intended docking target and must win over the station check below:
-        // the planet grid belongs to the ash walker tribe station, so the station branch would
-        // return the planet instead and the shuttle would find no docks on it.
-        var outposts = EntityQueryEnumerator<LavalandStationComponent>();
-        while (outposts.MoveNext(out var outpostUid, out _))
-        {
-            if (Transform(outpostUid).MapID == map)
-                return outpostUid;
-        }
+        EntityUid? bestStationGrid = null;
+        EntityUid? bestDockGrid = null;
+        var bestStationSize = 0f;
+        var bestDockSize = 0f;
 
         var query = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
         while (query.MoveNext(out var gridUid, out var grid, out var xform))
         {
+            if (xform.MapID != map || !HasMiningDock(gridUid, MiningDockTag))
+                continue;
+
+            var size = grid.LocalAABB.Size.LengthSquared();
+            if (HasComp<BecomesStationComponent>(gridUid))
+            {
+                if (bestStationGrid == null || size > bestStationSize)
+                {
+                    bestStationGrid = gridUid;
+                    bestStationSize = size;
+                }
+            }
+            else if (bestDockGrid == null || size > bestDockSize)
+            {
+                bestDockGrid = gridUid;
+                bestDockSize = size;
+            }
+        }
+
+        return bestStationGrid ?? bestDockGrid;
+    }
+
+    /// <summary>
+    /// Resolves the actual grid for a destination. A station map can contain several stations
+    /// (for example the merged Typan sector), so the grid is taken from the owned station rather
+    /// than guessed from the map id.
+    /// </summary>
+    public bool TryResolveDestination(
+        Entity<DockingShuttleComponent> docking,
+        DockingDestination destination,
+        out EntityUid grid)
+    {
+        grid = default;
+        var tag = docking.Comp.DockTag.Id;
+
+        if (docking.Comp.Station is { } station &&
+            Exists(station) &&
+            !HasComp<TypanStationComponent>(station) &&
+            TryComp<StationDataComponent>(station, out var data) &&
+            GetStationMainGrid((station, data)) is { } mainGrid &&
+            Transform(mainGrid).MapID == destination.Map &&
+            HasMiningDock(mainGrid, tag))
+        {
+            grid = mainGrid;
+            return true;
+        }
+
+        if (FindLavalandOutpost(destination.Map, tag) is { } outpost)
+        {
+            grid = outpost;
+            return true;
+        }
+
+        return false;
+    }
+
+    public EntityUid? GetStationMainGrid(Entity<StationDataComponent> station)
+    {
+        EntityUid? largest = null;
+        var largestSize = 0f;
+
+        foreach (var gridUid in station.Comp.Grids)
+        {
+            if (!HasComp<BecomesStationComponent>(gridUid) ||
+                !TryComp<MapGridComponent>(gridUid, out var grid))
+                continue;
+
+            var size = grid.LocalAABB.Size.LengthSquared();
+            if (largest != null && size <= largestSize)
+                continue;
+
+            largest = gridUid;
+            largestSize = size;
+        }
+
+        return largest ?? _station.GetLargestGrid(station.Owner);
+    }
+
+    private EntityUid? FindLavalandOutpost(MapId map, string? tag = null)
+    {
+        var outposts = EntityQueryEnumerator<LavalandStationComponent, TransformComponent>();
+        while (outposts.MoveNext(out var outpostUid, out _, out var xform))
+        {
             if (xform.MapID != map)
                 continue;
 
-            if (TryComp<StationMemberComponent>(gridUid, out var stationMember) &&
-                TryComp<StationDataComponent>(stationMember.Station, out _))
-                return _station.GetLargestGrid(stationMember.Station);
-
-            var size = grid.LocalAABB.Size.LengthSquared();
-            if (size < largestSize)
+            if (tag != null && !HasMiningDock(outpostUid, tag))
                 continue;
 
-            largestSize = size;
-            largestGrid = gridUid;
+            return outpostUid;
         }
 
-        return largestGrid;
+        return null;
+    }
+
+    private EntityUid? FindStationWithMiningDock()
+    {
+        var stations = EntityQueryEnumerator<StationDataComponent>();
+        while (stations.MoveNext(out var station, out var data))
+        {
+            if (HasComp<TypanStationComponent>(station))
+                continue;
+
+            if (GetStationMainGrid((station, data)) is { } mainGrid &&
+                HasMiningDock(mainGrid, MiningDockTag))
+                return station;
+        }
+
+        return null;
+    }
+
+    public bool HasMiningDock(EntityUid grid, string tag)
+    {
+        foreach (var dock in _dock.GetDocks(grid))
+        {
+            if (TryComp<PriorityDockComponent>(dock.Owner, out var priority) &&
+                priority.Matches(tag))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>
