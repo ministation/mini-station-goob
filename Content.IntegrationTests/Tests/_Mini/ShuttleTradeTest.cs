@@ -234,7 +234,7 @@ public sealed class ShuttleTradeTest
             });
 
             // Trade ammo refills the loaded cartridge and is not wasted when full.
-            fragAmmo.UnspawnedCount = 1;
+            gun.SetBallisticUnspawned((fragMag, fragAmmo), 1);
             var grenadeAmmo = entMan.SpawnEntity("MiniShuttleGrenadeAmmo", grenadeCoords);
             entMan.EventBus.RaiseLocalEvent(grenade, new InteractUsingEvent(actor, grenadeAmmo, grenade, grenadeCoords), true);
             Assert.Multiple(() =>
