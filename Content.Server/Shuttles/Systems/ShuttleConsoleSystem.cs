@@ -76,6 +76,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         {
             subs.Event<ShuttleConsoleFTLBeaconMessage>(OnBeaconFTLMessage);
             subs.Event<ShuttleConsoleFTLPositionMessage>(OnPositionFTLMessage);
+            subs.Event<ShuttleTargetMessage>(OnTargetMessage);
             subs.Event<BoundUIClosedEvent>(OnConsoleUIClose);
         });
 
@@ -351,6 +352,8 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         {
             RemovePilot(uid, comp);
         }
+
+        UpdateTargets();
     }
 
     protected override void HandlePilotShutdown(EntityUid uid, PilotComponent component, ref ComponentShutdown args)
@@ -390,6 +393,10 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         if (!TryComp<ShuttleConsoleComponent>(console, out var helm))
             return;
+
+        if (Transform(console.Value).GridUid is { } grid &&
+            TryComp<ShuttleTargetComponent>(grid, out var target) && target.Pilot == pilotUid)
+            ClearTarget(grid, target, ShuttleTargetStatus.Idle);
 
         pilotComponent.Console = null;
         pilotComponent.Position = null;

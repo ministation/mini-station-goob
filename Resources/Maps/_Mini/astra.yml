@@ -133177,7 +133177,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -36.5,-23.5
-- proto: ComputerGunneryConsole
+- proto: ComputerRadar
   entities:
   - uid: 45389
     components:
@@ -242347,17 +242347,6 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: GunneryServerUltra
-  entities:
-  - uid: 48407
-    components:
-    - type: MetaData
-      name: гипер мощный сервер контроля артиллерийских орудий
-    - type: Transform
-      parent: 41096
-      pos: 22.5,118.5
-    - type: FireControlServer
-      processingPower: 3000
 - proto: GunSafe
   entities:
   - uid: 2367
@@ -358783,7 +358772,7 @@ entities:
       parent: 5
     - type: Physics
       canCollide: False
-- proto: WeaponShuttleEnergyDymere
+- proto: MiniShuttlePlasma
   entities:
   - uid: 52991
     components:
@@ -358819,7 +358808,7 @@ entities:
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 38.5,94.5
-- proto: WeaponShuttleEnergyMarauder
+- proto: MiniShuttlePlasma
   entities:
   - uid: 52997
     components:
@@ -358827,65 +358816,49 @@ entities:
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,104.5
-    missingComponents:
-    - Anchorable
   - uid: 52998
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,106.5
-    missingComponents:
-    - Anchorable
   - uid: 52999
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,107.5
-    missingComponents:
-    - Anchorable
   - uid: 53000
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,105.5
-    missingComponents:
-    - Anchorable
   - uid: 53001
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,107.5
-    missingComponents:
-    - Anchorable
   - uid: 53002
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,106.5
-    missingComponents:
-    - Anchorable
   - uid: 53003
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,104.5
-    missingComponents:
-    - Anchorable
   - uid: 53004
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,105.5
-    missingComponents:
-    - Anchorable
-- proto: WeaponShuttleKineticAK570
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 53005
     components:
@@ -358893,49 +358866,37 @@ entities:
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 4.5,64.5
-    missingComponents:
-    - Anchorable
   - uid: 53006
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 4.5,66.5
-    missingComponents:
-    - Anchorable
   - uid: 53007
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 4.5,62.5
-    missingComponents:
-    - Anchorable
   - uid: 53008
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 40.5,62.5
-    missingComponents:
-    - Anchorable
   - uid: 53009
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 40.5,64.5
-    missingComponents:
-    - Anchorable
   - uid: 53010
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 40.5,66.5
-    missingComponents:
-    - Anchorable
-- proto: WeaponShuttleKineticBofors
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 53011
     components:
@@ -358985,7 +358946,7 @@ entities:
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 4.5,67.5
-- proto: WeaponShuttleKineticDravon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 53019
     components:
@@ -358993,113 +358954,85 @@ entities:
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 5.5,85.5
-    missingComponents:
-    - Anchorable
   - uid: 53020
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 3.5,74.5
-    missingComponents:
-    - Anchorable
   - uid: 53021
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 5.5,83.5
-    missingComponents:
-    - Anchorable
   - uid: 53022
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 5.5,87.5
-    missingComponents:
-    - Anchorable
   - uid: 53023
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 7.5,112.5
-    missingComponents:
-    - Anchorable
   - uid: 53024
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 3.5,76.5
-    missingComponents:
-    - Anchorable
   - uid: 53025
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 7.5,114.5
-    missingComponents:
-    - Anchorable
   - uid: 53026
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 7.5,116.5
-    missingComponents:
-    - Anchorable
   - uid: 53027
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 7.5,118.5
-    missingComponents:
-    - Anchorable
   - uid: 53028
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 39.5,83.5
-    missingComponents:
-    - Anchorable
   - uid: 53029
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 41.5,74.5
-    missingComponents:
-    - Anchorable
   - uid: 53030
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 41.5,76.5
-    missingComponents:
-    - Anchorable
   - uid: 53031
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 39.5,85.5
-    missingComponents:
-    - Anchorable
   - uid: 53032
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 39.5,87.5
-    missingComponents:
-    - Anchorable
-- proto: WeaponShuttleKineticHades
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 53033
     components:
@@ -359245,7 +359178,7 @@ entities:
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 6.5,111.5
-- proto: WeaponShuttleKineticKargil
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 53057
     components:
@@ -359319,7 +359252,7 @@ entities:
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 32.5,150.5
-- proto: WeaponShuttleKineticTarnyx
+- proto: MiniShuttleIon
   entities:
   - uid: 53069
     components:
@@ -359357,93 +359290,69 @@ entities:
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 4.5,71.5
-- proto: WeaponShuttleMissileTovek
+- proto: MiniShuttleRocket
   entities:
   - uid: 53075
     components:
     - type: Transform
       parent: 41096
       pos: 14.5,1.5
-    missingComponents:
-    - Anchorable
   - uid: 53076
     components:
     - type: Transform
       parent: 41096
       pos: 29.5,1.5
-    missingComponents:
-    - Anchorable
   - uid: 53077
     components:
     - type: Transform
       parent: 41096
       pos: 30.5,1.5
-    missingComponents:
-    - Anchorable
   - uid: 53078
     components:
     - type: Transform
       parent: 41096
       pos: 15.5,1.5
-    missingComponents:
-    - Anchorable
   - uid: 53079
     components:
     - type: Transform
       parent: 41096
       pos: 33.5,2.5
-    missingComponents:
-    - Anchorable
   - uid: 53080
     components:
     - type: Transform
       parent: 41096
       pos: 11.5,2.5
-    missingComponents:
-    - Anchorable
   - uid: 53081
     components:
     - type: Transform
       parent: 41096
       pos: 34.5,2.5
-    missingComponents:
-    - Anchorable
   - uid: 53082
     components:
     - type: Transform
       parent: 41096
       pos: 35.5,2.5
-    missingComponents:
-    - Anchorable
   - uid: 53083
     components:
     - type: Transform
       parent: 41096
       pos: 36.5,2.5
-    missingComponents:
-    - Anchorable
   - uid: 53084
     components:
     - type: Transform
       parent: 41096
       pos: 8.5,2.5
-    missingComponents:
-    - Anchorable
   - uid: 53085
     components:
     - type: Transform
       parent: 41096
       pos: 9.5,2.5
-    missingComponents:
-    - Anchorable
   - uid: 53086
     components:
     - type: Transform
       parent: 41096
       pos: 10.5,2.5
-    missingComponents:
-    - Anchorable
-- proto: WeaponShuttleMissileVespera
+- proto: MiniShuttleRocket
   entities:
   - uid: 53087
     components:
@@ -359451,81 +359360,61 @@ entities:
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 11.5,145.5
-    missingComponents:
-    - Anchorable
   - uid: 53088
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 33.5,145.5
-    missingComponents:
-    - Anchorable
   - uid: 53089
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 34.5,140.5
-    missingComponents:
-    - Anchorable
   - uid: 53090
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 33.5,144.5
-    missingComponents:
-    - Anchorable
   - uid: 53091
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 34.5,139.5
-    missingComponents:
-    - Anchorable
   - uid: 53092
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 33.5,143.5
-    missingComponents:
-    - Anchorable
   - uid: 53093
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 11.5,144.5
-    missingComponents:
-    - Anchorable
   - uid: 53094
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 11.5,143.5
-    missingComponents:
-    - Anchorable
   - uid: 53095
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 10.5,139.5
-    missingComponents:
-    - Anchorable
   - uid: 53096
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 10.5,140.5
-    missingComponents:
-    - Anchorable
-- proto: WeaponShuttleMissileWhirlwind
+- proto: MiniShuttleRocket
   entities:
   - uid: 53097
     components:
@@ -359533,96 +359422,72 @@ entities:
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,127.5
-    missingComponents:
-    - Anchorable
   - uid: 53098
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,129.5
-    missingComponents:
-    - Anchorable
   - uid: 53099
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,127.5
-    missingComponents:
-    - Anchorable
   - uid: 53100
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,128.5
-    missingComponents:
-    - Anchorable
   - uid: 53101
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,128.5
-    missingComponents:
-    - Anchorable
   - uid: 53102
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,126.5
-    missingComponents:
-    - Anchorable
   - uid: 53103
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,125.5
-    missingComponents:
-    - Anchorable
   - uid: 53104
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,124.5
-    missingComponents:
-    - Anchorable
   - uid: 53105
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,126.5
-    missingComponents:
-    - Anchorable
   - uid: 53106
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,125.5
-    missingComponents:
-    - Anchorable
   - uid: 53107
     components:
     - type: Transform
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 36.5,124.5
-    missingComponents:
-    - Anchorable
   - uid: 53108
     components:
     - type: Transform
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 8.5,129.5
-    missingComponents:
-    - Anchorable
 - proto: WeaponSniperUncleStyopa
   entities:
   - uid: 40278

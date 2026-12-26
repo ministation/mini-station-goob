@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 02/11/2026 06:02:46
-  entityCount: 201
+  entityCount: 200
 maps: []
 grids:
 - 1
@@ -662,11 +662,6 @@ entities:
     - type: Transform
       pos: 0.5,2.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        189:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: FaxMachineBase
   entities:
   - uid: 185
@@ -1105,12 +1100,6 @@ entities:
     - type: Transform
       pos: 2.5143151,0.59136796
       parent: 1
-  - uid: 190
-    components:
-    - type: Transform
-      parent: 189
-    - type: Physics
-      canCollide: False
 - proto: PowerCellRecharger
   entities:
   - uid: 179
@@ -1182,7 +1171,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 4.5,-0.5
       parent: 1
-- proto: ShuttleGunSvalinnMachineGun
+- proto: MiniShuttleLaser
   entities:
   - uid: 189
     components:
@@ -1190,20 +1179,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 3.5,-0.5
       parent: 1
-    - type: ContainerContainer
-      containers:
-        machine_board: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        machine_parts: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        gun_magazine: !type:ContainerSlot
-          showEnts: False
-          occludes: True
-          ent: 190
 - proto: ShuttleWindow
   entities:
   - uid: 46
@@ -1271,13 +1246,6 @@ entities:
     - type: Transform
       pos: 0.75,2.6
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        189:
-        - - Pressed
-          - Toggle
-        - - Pressed
-          - Trigger
 - proto: StationRadioReceiver
   entities:
   - uid: 200

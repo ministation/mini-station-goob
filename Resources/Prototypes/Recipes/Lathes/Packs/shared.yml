@@ -72,7 +72,7 @@
 - type: latheRecipePack
   id: SalvageSecurityBoards
   recipes:
-  - ShuttleGunKineticCircuitboard
+  - MiniShuttleMachineGunCircuitboard
 
 - type: latheRecipePack
   id: SalvageSecurityWeapons

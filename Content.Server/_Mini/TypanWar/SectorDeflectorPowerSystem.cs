@@ -90,11 +90,17 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Absorbs a grid collision on a shielded shuttle so neither hull tiles nor crew take damage.</summary>
+    /// <summary>
+    /// Absorbs a grid collision on a shielded grid so neither hull tiles nor crew take damage.
+    /// Station shields stop collisions for free while powered; shuttle shields pay per impact.
+    /// </summary>
     public bool TryAbsorbImpact(EntityUid grid, float impactEnergy)
     {
-        if (impactEnergy <= 0f || !TryComp<SectorDeflectorComponent>(grid, out var shield) || shield.ShuttleTier <= 0)
+        if (impactEnergy <= 0f || !TryComp<SectorDeflectorComponent>(grid, out var shield))
             return false;
+
+        if (shield.ShuttleTier <= 0)
+            return TryConsume(grid, shield, 0f);
 
         var cost = Math.Clamp(impactEnergy * SectorDeflectorComponent.ShuttleCollisionCostFactor,
             SectorDeflectorComponent.ShuttleCollisionMinCost, SectorDeflectorComponent.ShuttleCollisionMaxCost);

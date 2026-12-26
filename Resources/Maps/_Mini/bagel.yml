@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/25/2026 13:42:56
-  entityCount: 27980
+  entityCount: 27975
 maps:
 - 1
 grids:
@@ -67504,7 +67504,7 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 45.5,16.5
-- proto: ComputerGunneryConsole
+- proto: ComputerRadar
   entities:
   - uid: 8557
     components:
@@ -67677,11 +67677,6 @@ entities:
     - type: Transform
       parent: 26654
       pos: 2.5,0.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        8556:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerShuttleCargo
   entities:
   - uid: 9684
@@ -119919,13 +119914,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 59.5,19.5
-- proto: GunneryServerMedium
-  entities:
-  - uid: 27290
-    components:
-    - type: Transform
-      parent: 26654
-      pos: 2.5,-2.5
 - proto: GunpetInstrument
   entities:
   - uid: 17163
@@ -141963,7 +141951,7 @@ entities:
     - type: Transform
       parent: 2
       pos: 53.5,-25.5
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 8556
     components:
@@ -141971,7 +141959,6 @@ entities:
       parent: 26654
       rot: 3.141592653589793 rad
       pos: 6.5,0.5
-    - type: FireControllable
 - proto: ShuttleWindow
   entities:
   - uid: 16924
@@ -175925,7 +175912,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -26.488945,1.7609515
-- proto: WeaponShuttleKineticL85
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 16844
     components:

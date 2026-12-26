@@ -242230,13 +242230,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 141.41028,16.302269
-- proto: GunneryServerLow
-  entities:
-  - uid: 35127
-    components:
-    - type: Transform
-      parent: 2
-      pos: 98.5,39.5
 - proto: GunSafe
   entities:
   - uid: 2592
@@ -292226,7 +292219,7 @@ entities:
     - type: Transform
       parent: 2
       pos: 89.5,161.5
-- proto: ShuttleGunDuster
+- proto: MiniShuttleMachineGun
   entities:
   - uid: 40481
     components:
@@ -292240,6 +292233,8 @@ entities:
       increment: 3.9269908169872414 rad
     - type: MouseRotator
     - type: AdminMinigun
+    - type: Gun
+      useKey: true
 - proto: SignAi
   entities:
   - uid: 40482

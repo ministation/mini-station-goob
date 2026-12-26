@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Robust.Shared.Serialization;
+
+namespace Content.Shared.Shuttles.Events;
+
+[Serializable, NetSerializable]
+public sealed class ShuttleTargetMessage(NetEntity? target, bool fire) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity? Target = target;
+    public readonly bool Fire = fire;
+}
+
+[Serializable, NetSerializable]
+public enum ShuttleTargetStatus : byte
+{
+    Idle,
+    Tracking,
+    Firing,
+    Lost,
+    NoGuns,
+    Busy,
+}
+
+[Serializable, NetSerializable]
+public sealed class ShuttleTargetState(ShuttleTargetStatus status, NetEntity? target = null, int guns = 0)
+    : BoundUserInterfaceMessage
+{
+    public readonly ShuttleTargetStatus Status = status;
+    public readonly NetEntity? Target = target;
+    public readonly int Guns = guns;
+}

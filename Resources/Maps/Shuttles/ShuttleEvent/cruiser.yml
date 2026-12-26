@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/17/2025 23:21:08
-  entityCount: 566
+  entityCount: 565
 maps: []
 grids:
 - 1
@@ -1538,11 +1538,6 @@ entities:
     - type: Transform
       pos: -1.5,16.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        161:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerSurveillanceCameraMonitor
   entities:
   - uid: 176
@@ -2745,12 +2740,6 @@ entities:
           ents: []
 - proto: PowerCageSmall
   entities:
-  - uid: 162
-    components:
-    - type: Transform
-      parent: 161
-    - type: Physics
-      canCollide: False
   - uid: 164
     components:
     - type: Transform
@@ -2907,7 +2896,7 @@ entities:
     - type: Transform
       pos: 2.5,15.5
       parent: 1
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 161
     components:
@@ -2915,24 +2904,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 0.5,15.5
       parent: 1
-    - type: ContainerContainer
-      containers:
-        machine_board: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        machine_parts: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        gun_magazine: !type:ContainerSlot
-          showEnts: False
-          occludes: True
-          ent: 162
-        cell_slot: !type:ContainerSlot
-          showEnts: False
-          occludes: True
-          ent: null
 - proto: ShuttleWindow
   entities:
   - uid: 2
@@ -3393,19 +3364,6 @@ entities:
     - type: Transform
       pos: 1.7379119,15.897662
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        161:
-        - - Left
-          - On
-        - - Left
-          - Trigger
-        - - Right
-          - On
-        - - Right
-          - Trigger
-        - - Middle
-          - Off
 - proto: VendingMachineCigs
   entities:
   - uid: 517

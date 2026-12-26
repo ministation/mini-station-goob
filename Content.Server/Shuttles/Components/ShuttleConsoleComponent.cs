@@ -36,11 +36,8 @@ namespace Content.Server.Shuttles.Components
             "SignalShuttleConsole1",
             "SignalShuttleConsole2",
             "SignalShuttleConsole3",
-            "SignalShuttleConsole4",
-            "ShuttleConsoleSender"
+            "SignalShuttleConsole4"
         };
         // End Frontier
-        [DataField]
-        public string LinkingPort = "ShuttleConsoleSender";
     }
 }

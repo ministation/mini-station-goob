@@ -1395,7 +1395,7 @@ entities:
     - type: Transform
       pos: 4.5,3.5
       parent: 1
-- proto: ShuttleGunPirateCannon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 61
     components:
@@ -1403,6 +1403,8 @@ entities:
       rot: 3.141592653589793 rad
       pos: -0.5,4.5
       parent: 1
+- proto: MiniShuttleMachineGun
+  entities:
   - uid: 222
     components:
     - type: Transform
@@ -1448,11 +1450,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 1.3038858,-1.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        61:
-        - Pressed: Toggle
-        - Pressed: Trigger
   - uid: 241
     components:
     - type: MetaData
@@ -1461,11 +1458,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: 1.7622192,-1.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        222:
-        - Pressed: Toggle
-        - Pressed: Trigger
 - proto: SpawnPointNFPirateInterview
   entities:
   - uid: 93

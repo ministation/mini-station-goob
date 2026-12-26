@@ -103,6 +103,16 @@
     MaterialSiloFlatpack: 4294967295
     MedicalBiofabricatorFlatpack: 2
     MedicalScannerFlatpack: 2
+    MiniShuttleAutocannonAmmo: 4294967295
+    MiniShuttleGrenadeAmmo: 4294967295
+    MiniShuttleIonAmmo: 4294967295
+    MiniShuttleLaserAmmo: 4294967295
+    MiniShuttleLaserFlatpack: 4294967295
+    MiniShuttleMachineGunAmmo: 4294967295
+    MiniShuttleMachineGunFlatpack: 4294967295
+    MiniShuttlePlasmaAmmo: 4294967295
+    MiniShuttleRailgunAmmo: 4294967295
+    MiniShuttleRocketAmmo: 4294967295
     NFHolopadShipFlatpack: 4294967295
     PrinterDocFlatpack: 2
     ResearchComputerFlatpack: 2
@@ -127,6 +137,16 @@
     MaterialSiloFlatpack: 2
     MedicalBiofabricatorFlatpack: 2
     MedicalScannerFlatpack: 2
+    MiniShuttleAutocannonAmmo: 4294967295
+    MiniShuttleGrenadeAmmo: 4294967295
+    MiniShuttleIonAmmo: 4294967295
+    MiniShuttleLaserAmmo: 4294967295
+    MiniShuttleLaserFlatpack: 4294967295
+    MiniShuttleMachineGunAmmo: 4294967295
+    MiniShuttleMachineGunFlatpack: 4294967295
+    MiniShuttlePlasmaAmmo: 4294967295
+    MiniShuttleRailgunAmmo: 4294967295
+    MiniShuttleRocketAmmo: 4294967295
     NFHolopadShipFlatpack: 4294967295
     PrinterDocFlatpack: 2
     ShredderFlatpack: 2
@@ -486,6 +506,14 @@
     MagazineBoxMagnum: 4294967295
     MagazineBoxPistol: 4294967295
     MagazineBoxRifle: 4294967295
+    MiniShuttleAutocannonAmmo: 4294967295
+    MiniShuttleGrenadeAmmo: 4294967295
+    MiniShuttleIonAmmo: 4294967295
+    MiniShuttleLaserAmmo: 4294967295
+    MiniShuttleMachineGunAmmo: 4294967295
+    MiniShuttlePlasmaAmmo: 4294967295
+    MiniShuttleRailgunAmmo: 4294967295
+    MiniShuttleRocketAmmo: 4294967295
     SpeedLoaderMagnum: 4294967295
     SpeedLoaderPistol: 4294967295
     SurvivalKnife: 4294967295

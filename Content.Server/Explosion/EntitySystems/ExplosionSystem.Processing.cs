@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Server._Mini.TypanWar;
 using Content.Shared.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -28,6 +29,8 @@ namespace Content.Server.Explosion.EntitySystems;
 
 public sealed partial class ExplosionSystem
 {
+    [Dependency] private readonly SectorDeflectorPowerSystem _deflectorPower = default!;
+
     /// <summary>
     ///     Used to limit explosion processing time. See <see cref="MaxProcessingTime"/>.
     /// </summary>
@@ -517,6 +520,12 @@ public sealed partial class ExplosionSystem
         List<(Vector2i GridIndices, Tile Tile)> damagedTiles,
         ExplosionPrototype type)
     {
+        // An active station deflector keeps the hull floor intact.
+        if (TryComp<SectorDeflectorComponent>(tileRef.GridUid, out var shield) &&
+            shield.ShuttleTier <= 0 &&
+            _deflectorPower.TryPower(tileRef.GridUid, shield))
+            return;
+
         if (_tileDefinitionManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef
             || tileDef.Indestructible)
             return;

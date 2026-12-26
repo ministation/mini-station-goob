@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/03/2026 17:46:10
-  entityCount: 7326
+  entityCount: 7325
 maps: []
 grids:
 - 1668
@@ -26682,13 +26682,6 @@ entities:
     - type: Transform
       parent: 1668
       pos: -10.239562,6.6804953
-- proto: GunneryServerUltra
-  entities:
-  - uid: 975
-    components:
-    - type: Transform
-      parent: 1668
-      pos: -1.5,-23.5
 - proto: GunSafeLaserCarbine
   entities:
   - uid: 888

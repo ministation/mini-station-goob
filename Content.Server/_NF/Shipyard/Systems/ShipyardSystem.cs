@@ -42,6 +42,7 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._NF.Shipyard;
+using Content.Shared.Shuttles.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -79,6 +80,7 @@ public sealed class ShipyardSystem : EntitySystem
 
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly ThrusterSystem _thrusters = default!;
+    [Dependency] private readonly ShuttleTurretTierSystem _turretTiers = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
@@ -453,7 +455,10 @@ public sealed class ShipyardSystem : EntitySystem
                     offer.EngineTier,
                     offer.EngineCount,
                     ShipyardShopSystem.ToConsoleCost(offer.EngineCost, telecrystals),
-                    ShipyardShopSystem.GetSellPrice(vessel, offer, telecrystals)));
+                    ShipyardShopSystem.GetSellPrice(vessel, offer, telecrystals),
+                    offer.ArmamentTier,
+                    offer.ArmamentCount,
+                    ShipyardShopSystem.ToConsoleCost(offer.ArmamentCost, telecrystals)));
             }
         }
 
@@ -979,6 +984,9 @@ public sealed class ShipyardSystem : EntitySystem
             case ShipyardUpgrade.Engines when targetTier == offer.EngineTier + 1 && offer.EngineCost > 0:
                 credits = offer.EngineCost;
                 break;
+            case ShipyardUpgrade.Armament when targetTier == offer.ArmamentTier + 1 && offer.ArmamentCost > 0:
+                credits = offer.ArmamentCost;
+                break;
             default:
                 return false;
         }
@@ -1022,6 +1030,8 @@ public sealed class ShipyardSystem : EntitySystem
                     shuttle.BaseMaxLinearVelocity = drive.Speed;
                 _thrusters.RefreshEngineTier(ship);
                 return true;
+            case ShipyardUpgrade.Armament:
+                return _turretTiers.UpgradeGrid(ship, targetTier) > 0;
             default:
                 return false;
         }
@@ -1488,7 +1498,18 @@ public sealed class ShipyardSystem : EntitySystem
             tier = Math.Clamp(drive.Tier, 1, 3);
 
         var shieldInstalled = TryComp<SectorDeflectorComponent>(ship, out var shield) && shield.ShuttleTier > 0;
-        return ShipyardShopSystem.MakeOffer(size, tier, CountEngines(ship), shieldInstalled);
+        var turretTiers = new List<int>();
+        var turrets = EntityQueryEnumerator<ShuttleTurretComponent, TransformComponent>();
+        while (turrets.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid != ship || !xform.Anchored)
+                continue;
+
+            turretTiers.Add(TryComp<ShuttleTurretTierComponent>(uid, out var turretTier) ? turretTier.Tier : 1);
+        }
+
+        return ShipyardShopSystem.MakeOffer(size, tier, CountEngines(ship), shieldInstalled,
+            ShipyardShopSystem.SummarizeArmament(turretTiers));
     }
 
     private int CountEngines(EntityUid ship)

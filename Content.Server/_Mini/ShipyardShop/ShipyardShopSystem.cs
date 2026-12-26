@@ -191,7 +191,8 @@ public sealed partial class ShipyardShopSystem : EntitySystem
                 file.Slot,
                 (int) Math.Ceiling(damage),
                 GetRepairCost(damage),
-                offer.ShieldTier, offer.ShieldCost, offer.EngineTier, offer.EngineCount, offer.EngineCost));
+                offer.ShieldTier, offer.ShieldCost, offer.EngineTier, offer.EngineCount, offer.EngineCost,
+                offer.ArmamentTier, offer.ArmamentCount, offer.ArmamentCost));
         }
 
         vessels.Sort((a, b) =>

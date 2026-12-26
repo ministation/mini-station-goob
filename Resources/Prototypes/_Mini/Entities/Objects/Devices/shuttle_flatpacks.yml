@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttleMachineGunFlatpack
+  name: shuttle machine gun flatpack
+  description: A flatpack used for constructing a shuttle machine gun.
+  components:
+  - type: Flatpack
+    entity: MiniShuttleMachineGun
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 10000
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttleLaserFlatpack
+  name: shuttle laser machine gun flatpack
+  description: A flatpack used for constructing a shuttle laser machine gun.
+  components:
+  - type: Flatpack
+    entity: MiniShuttleLaser
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 12000

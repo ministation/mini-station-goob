@@ -72,6 +72,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
     {
         if (mode != ShuttleConsoleMode.Nav)
         {
+            NavContainer.ExitCombat();
             NavContainer.Visible = false;
         }
 

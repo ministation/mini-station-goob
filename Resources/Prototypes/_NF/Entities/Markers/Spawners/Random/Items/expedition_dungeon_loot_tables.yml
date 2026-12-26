@@ -3200,9 +3200,21 @@
       - id: GyroscopeMachineCircuitboard
       - id: MiniGravityGeneratorCircuitboard
       - id: ThrusterMachineCircuitboard
-      - id: ShuttleGunKineticCircuitboard
+      - id: MiniShuttleMachineGunCircuitboard
         weight: 0.01
-      - id: ShuttleGunSvalinnMachineGunCircuitboard
+      - id: MiniShuttleLaserCircuitboard
+        weight: 0.01
+      - id: MiniShuttleIonCircuitboard
+        weight: 0.01
+      - id: MiniShuttleGrenadeCircuitboard
+        weight: 0.01
+      - id: MiniShuttleAutocannonCircuitboard
+        weight: 0.01
+      - id: MiniShuttleRailgunCircuitboard
+        weight: 0.01
+      - id: MiniShuttlePlasmaCircuitboard
+        weight: 0.01
+      - id: MiniShuttleRocketCircuitboard
         weight: 0.01
 
 - type: entityTable

@@ -1042,11 +1042,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,2.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        92:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: CrateSecure
   entities:
   - uid: 169
@@ -1757,11 +1752,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -2.7155943,0.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        92:
-        - - Pressed
-          - Toggle
   - uid: 330
     components:
     - type: MetaData
@@ -1991,7 +1981,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 3.5,-6.5
-- proto: ShuttleGunDuster
+- proto: MiniShuttleRocket
   entities:
   - uid: 92
     components:

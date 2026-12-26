@@ -1,88 +1,327 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-using Content.Server.DeviceLinking.Components;
-using Content.Server.DeviceLinking.Systems;
+using System.Numerics;
+using Content.Client.Shuttles.UI;
+using Content.Server.Materials;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
-using Content.Shared._NF.Shuttles.Events;
-using Content.Shared.DeviceLinking;
+using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared.Materials;
+using Content.Shared.Movement.Components;
+using Content.Shared.Power.Components;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Events;
+using Content.Shared.Tag;
+using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared._Mono.SpaceArtillery;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests.Shuttle;
 
 /// <summary>
-/// Checks that the shuttle console signal button reaches shuttle guns through DeviceLink,
-/// and that the railgun prototype loads with its ammo and signal components.
+/// The shuttle console combat mode locks a target, turns the battery and fires every mounted gun.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(ShuttleConsoleSystem))]
 public sealed class ShuttleConsoleArmamentTest
 {
+    private static readonly ProtoId<TagPrototype> CanPilotTag = "CanPilot";
+
     [Test]
-    public async Task ShuttleConsoleSignalFiresLinkedGun()
+    public async Task CombatModeTracksAndFiresAllGuns()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var entMan = server.EntMan;
         var mapSys = server.System<SharedMapSystem>();
-        var deviceLink = server.System<DeviceLinkSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var consoleSys = server.System<ShuttleConsoleSystem>();
+        var shuttleSys = server.System<ShuttleSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var tags = server.System<TagSystem>();
+        var appearance = server.System<SharedAppearanceSystem>();
 
+        EntityUid attacker = default;
+        EntityUid target = default;
         EntityUid console = default;
-        EntityUid gun = default;
-        EntityUid railgun = default;
+        EntityUid actor = default;
+        EntityUid machineGun = default;
+        EntityUid laser = default;
+        EntityUid autocannon = default;
 
         await server.WaitPost(() =>
         {
             mapSys.CreateMap(out var mapId);
-            var grid = mapSys.CreateGridEntity(mapId);
-            mapSys.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, new Tile(1));
-            var coords = new EntityCoordinates(grid.Owner, 0.5f, 0.5f);
-
-            console = entMan.SpawnEntity("ComputerShuttle", coords);
-            gun = entMan.SpawnEntity("ShuttleGunKinetic", coords);
-            railgun = entMan.SpawnEntity("ShuttleGunRailgun", coords);
-        });
-        await server.WaitRunTicks(1);
-
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(entMan.TryGetComponent<DeviceLinkSourceComponent>(console, out var source), Is.True);
-            Assert.That(source!.Ports, Does.Contain("ShuttleConsoleSender"),
-                "The shuttle console must expose the ShuttleConsoleSender source port");
-            Assert.That(entMan.TryGetComponent<DeviceLinkSinkComponent>(gun, out var sink), Is.True);
-            Assert.That(sink!.Ports, Does.Contain("Trigger"));
-
-            Assert.That(deviceLink.ToggleLink(null, console, gun, "ShuttleConsoleSender", "Trigger", source, sink), Is.True);
-            Assert.That(source.Outputs["ShuttleConsoleSender"], Does.Contain(gun));
-
-            var ammo = entMan.GetComponent<BasicEntityAmmoProviderComponent>(gun);
-            Assert.That(ammo.Count, Is.EqualTo(5));
-
-            // Mirrors pressing the signal button in the shuttle console UI.
-            entMan.EventBus.RaiseLocalEvent(console, new ShuttlePortButtonPressedMessage
+            var gridA = mapSys.CreateGridEntity(mapId);
+            var gridB = mapSys.CreateGridEntity(mapId);
+            attacker = gridA.Owner;
+            target = gridB.Owner;
+            for (var x = -2; x <= 2; x++)
             {
-                SourcePort = "ShuttleConsoleSender",
-                UiKey = ShuttleConsoleUiKey.Key,
-            });
+                for (var y = -2; y <= 2; y++)
+                {
+                    mapSys.SetTile(attacker, gridA.Comp, new Vector2i(x, y), new Tile(1));
+                    mapSys.SetTile(target, gridB.Comp, new Vector2i(x, y), new Tile(1));
+                }
+            }
+
+            entMan.EnsureComponent<ShuttleComponent>(attacker);
+            entMan.EnsureComponent<ShuttleComponent>(target);
+            shuttleSys.Enable(attacker);
+            shuttleSys.Enable(target);
+            xform.SetWorldPosition(target, new Vector2(150f, 0f));
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, 0.5f));
+            laser = entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(attacker, -0.5f, 0.5f));
+            // A stationary, unmapped grid without a helm is not a valid combat target.
+            entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, 0.5f, 0.5f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            tags.AddTag(actor, CanPilotTag);
+            entMan.EnsureComponent<PilotComponent>(actor);
+            ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            if (!entMan.TryGetComponent<PilotComponent>(actor, out var pilot) || pilot.Console != console)
+                consoleSys.AddPilot(console, actor, entMan.GetComponent<ShuttleConsoleComponent>(console));
         });
         await server.WaitRunTicks(3);
 
         await server.WaitAssertion(() =>
         {
-            var ammo = entMan.GetComponent<BasicEntityAmmoProviderComponent>(gun);
-            Assert.That(ammo.Count, Is.LessThan(5),
-                "Pressing the shuttle console signal button must fire the linked shuttle gun");
+            Assert.That(ui.IsUiOpen(console, ShuttleConsoleUiKey.Key, actor), Is.True, "console UI must be open for its pilot");
+            Assert.That(entMan.GetComponent<ShuttleComponent>(target).Enabled, Is.True);
+            Assert.That(entMan.GetComponent<PhysicsComponent>(target).BodyType, Is.EqualTo(Robust.Shared.Physics.BodyType.Dynamic));
 
-            Assert.That(entMan.TryGetComponent<BasicEntityAmmoProviderComponent>(railgun, out var railAmmo), Is.True);
-            Assert.That(railAmmo!.Proto, Is.EqualTo("BulletRailgun"));
-            Assert.That(railAmmo.Capacity, Is.EqualTo(1));
-            Assert.That(entMan.HasComponent<GunSignalControlComponent>(railgun), Is.True);
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(entMan.GetNetEntity(target), false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True, "target lock must be created");
+            Assert.That(order!.Target, Is.EqualTo(target));
+            Assert.That(order.Fire, Is.False);
+            Assert.That(order.Guns, Is.EqualTo(2), "both mapped guns should be counted automatically");
         });
 
+        // A gun installed after the lock must join the salvo without any device link.
+        await server.WaitPost(() =>
+        {
+            autocannon = entMan.SpawnEntity("MiniShuttleAutocannon", new EntityCoordinates(attacker, 0.5f, -1.5f));
+        });
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True);
+            Assert.That(order!.Guns, Is.EqualTo(3), "newly installed gun must auto-connect");
+            Assert.That(order.Fire, Is.False);
+
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(entMan.GetNetEntity(target), true) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(35);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True);
+            Assert.That(order!.Fire, Is.True);
+            Assert.That(order.Guns, Is.EqualTo(3));
+
+            Assert.That(entMan.GetComponent<GunComponent>(machineGun).NextFire, Is.GreaterThan(TimeSpan.Zero), "machine gun must be firing");
+            Assert.That(entMan.GetComponent<GunComponent>(laser).NextFire, Is.GreaterThan(TimeSpan.Zero), "laser gun must be firing");
+            Assert.That(entMan.GetComponent<GunComponent>(autocannon).NextFire, Is.GreaterThan(TimeSpan.Zero), "auto-connected gun must be firing");
+            Assert.That(entMan.TryGetComponent<GunComponent>(target, out _), Is.False);
+
+            Assert.That(appearance.TryGetData<float>(machineGun, ShuttleTurretVisuals.Bearing, out var bearing), Is.True);
+            Assert.That(Math.Abs(bearing - MathF.PI / 2), Is.LessThan(0.35f), "barrel should turn toward the target");
+
+            var shells = 0;
+            var query = entMan.EntityQueryEnumerator<ShipWeaponProjectileComponent>();
+            while (query.MoveNext(out _))
+                shells++;
+            Assert.That(shells, Is.GreaterThan(0), "guns must launch projectiles");
+
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(entMan.GetNetEntity(target), false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True);
+            Assert.That(order!.Fire, Is.False);
+        });
+
+        var machineNext = TimeSpan.Zero;
+        var laserNext = TimeSpan.Zero;
+        var autocannonNext = TimeSpan.Zero;
+        await server.WaitAssertion(() =>
+        {
+            machineNext = entMan.GetComponent<GunComponent>(machineGun).NextFire;
+            laserNext = entMan.GetComponent<GunComponent>(laser).NextFire;
+            autocannonNext = entMan.GetComponent<GunComponent>(autocannon).NextFire;
+        });
+        await server.WaitRunTicks(25);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<GunComponent>(machineGun).NextFire, Is.EqualTo(machineNext), "cease fire must stop machine gun");
+            Assert.That(entMan.GetComponent<GunComponent>(laser).NextFire, Is.EqualTo(laserNext), "cease fire must stop laser");
+            Assert.That(entMan.GetComponent<GunComponent>(autocannon).NextFire, Is.EqualTo(autocannonNext), "cease fire must stop auto-connected gun");
+
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(null, false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<ShuttleTargetComponent>(attacker), Is.False, "release must clear the target lock");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ElectricAndPlasmaTurretsUseShipResources()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var guns = server.System<GunSystem>();
+        var batteries = server.System<BatterySystem>();
+        var materialStorage = server.System<MaterialStorageSystem>();
+
+        EntityUid grid = default;
+        EntityUid laser = default;
+        EntityUid ion = default;
+        EntityUid plasma = default;
+        EntityUid human = default;
+        EntityUid plasmaSheet = default;
+        EntityUid steelSheet = default;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.CreateMap(out var mapId);
+            var gridEnt = mapSys.CreateGridEntity(mapId);
+            grid = gridEnt.Owner;
+            for (var x = -3; x <= 3; x++)
+            {
+                for (var y = -3; y <= 3; y++)
+                    mapSys.SetTile(grid, gridEnt.Comp, new Vector2i(x, y), new Tile(1));
+            }
+
+            laser = entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(grid, -1.5f, 0.5f));
+            ion = entMan.SpawnEntity("MiniShuttleIon", new EntityCoordinates(grid, -0.5f, 0.5f));
+            plasma = entMan.SpawnEntity("MiniShuttlePlasma", new EntityCoordinates(grid, 0.5f, 0.5f));
+            human = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 1.5f, 0.5f));
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(guns.GetAmmoCount(laser), Is.EqualTo(45), "laser starts with a full battery buffer");
+            Assert.That(guns.GetAmmoCount(ion), Is.EqualTo(4), "ion starts with a full battery buffer");
+            Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(50), "plasma starts with half a tank");
+            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(1000));
+        });
+
+        // Without a powered APC the batteries must not recharge.
+        await server.WaitPost(() =>
+        {
+            batteries.SetCharge((laser, entMan.GetComponent<BatteryComponent>(laser)), 1000f);
+            batteries.SetCharge((ion, entMan.GetComponent<BatteryComponent>(ion)), 1000f);
+        });
+        await server.WaitRunTicks(20);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(batteries.GetCharge((laser, entMan.GetComponent<BatteryComponent>(laser))), Is.LessThanOrEqualTo(1000f),
+                "unpowered laser must not recharge");
+            Assert.That(batteries.GetCharge((ion, entMan.GetComponent<BatteryComponent>(ion))), Is.LessThanOrEqualTo(1000f),
+                "unpowered ion cannon must not recharge");
+        });
+
+        // An APC within cable range charges both electric guns.
+        await server.WaitPost(() =>
+        {
+            entMan.SpawnEntity("APCBasic", new EntityCoordinates(grid, 0.5f, 1.5f));
+        });
+        await server.WaitRunTicks(40);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(batteries.GetCharge((laser, entMan.GetComponent<BatteryComponent>(laser))), Is.GreaterThan(1000f),
+                "laser must charge from the APC");
+            Assert.That(batteries.GetCharge((ion, entMan.GetComponent<BatteryComponent>(ion))), Is.GreaterThan(1000f),
+                "ion cannon must charge from the APC");
+        });
+
+        // Firing spends battery charge and plasma material.
+        await server.WaitAssertion(() =>
+        {
+            var target = new EntityCoordinates(grid, 2.5f, 1.5f);
+            var laserBefore = guns.GetAmmoCount(laser);
+            var ionBefore = guns.GetAmmoCount(ion);
+            var plasmaBefore = guns.GetAmmoCount(plasma);
+            Assert.That(laserBefore, Is.GreaterThan(0));
+            Assert.That(ionBefore, Is.GreaterThan(0));
+            Assert.That(plasmaBefore, Is.EqualTo(50));
+
+            Assert.That(guns.AttemptShoot(laser, (laser, entMan.GetComponent<GunComponent>(laser)), target), Is.True);
+            Assert.That(guns.AttemptShoot(ion, (ion, entMan.GetComponent<GunComponent>(ion)), target), Is.True);
+            Assert.That(guns.AttemptShoot(plasma, (plasma, entMan.GetComponent<GunComponent>(plasma)), target), Is.True);
+
+            Assert.That(guns.GetAmmoCount(laser), Is.EqualTo(laserBefore - 1), "laser shot must spend battery charge");
+            Assert.That(guns.GetAmmoCount(ion), Is.EqualTo(ionBefore - 1), "ion shot must spend battery charge");
+            Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(plasmaBefore - 1), "plasma shot must spend plasma");
+            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(980));
+        });
+
+        // A plasma sheet tops the cannon up; other sheets are rejected.
+        await server.WaitPost(() =>
+        {
+            plasmaSheet = entMan.SpawnEntity("SheetPlasma1", new EntityCoordinates(grid, 2.5f, 0.5f));
+            steelSheet = entMan.SpawnEntity("SheetSteel1", new EntityCoordinates(grid, 2.5f, -0.5f));
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(materialStorage.TryInsertMaterialEntity(human, steelSheet, plasma), Is.False,
+                "only plasma should fuel the plasma cannon");
+            Assert.That(materialStorage.TryInsertMaterialEntity(human, plasmaSheet, plasma), Is.True,
+                "a plasma sheet must refuel the plasma cannon");
+            Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(54), "one plasma sheet adds five shots");
+            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(1080));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShuttleConsoleWindowShowsCombatMode()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Fresh = true });
+        await pair.Client.WaitAssertion(() =>
+        {
+            using var window = new ShuttleConsoleWindow();
+            var nav = window.NavContainer;
+            var combat = nav.FindControl<CombatModeButton>("CombatButton");
+            Assert.That(combat, Is.Not.Null, "combat mode button must exist");
+            Assert.That(combat!.Sight, Is.Not.Null, "red sight icon must load from the turret RSI");
+            var panel = nav.FindControl<PanelContainer>("CombatPanel");
+            Assert.That(panel, Is.Not.Null, "combat panel must exist");
+            Assert.That(panel!.Visible, Is.False, "combat panel starts closed");
+            Assert.That(nav.FindControl<Button>("FireButton"), Is.Not.Null, "auto-fire button must exist");
+            Assert.That(nav.FindNameScope()?.Find("SignalButton"), Is.Null, "old device activation button must be gone");
+        });
         await pair.CleanReturnAsync();
     }
 }

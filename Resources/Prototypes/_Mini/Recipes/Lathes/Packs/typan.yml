@@ -197,7 +197,7 @@
   recipes:
   - OreProcessorIndustrialMachineCircuitboardTypan
   - CargoTelepadMachineCircuitboard
-  - ShuttleGunKineticCircuitboard
+  - MiniShuttleMachineGunCircuitboard
   - SalvageExpeditionsComputerCircuitboard
   - CargoTelepadMachineCircuitboardTypan
 

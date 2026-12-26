@@ -30,6 +30,7 @@ using Content.Shared.Roles;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -1936,6 +1937,171 @@ public sealed class ShipyardPurchaseTest
         await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() == 1, maxTicks: 600);
         Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits,
             Is.EqualTo(beforeShield - 50_000 + 118_400));
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DeployedShuttleArmamentUpgradeSequence()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Dirty = true,
+            DummyTicker = false,
+            InLobby = true,
+        });
+        var server = pair.Server;
+        var ticker = server.System<GameTicker>();
+        await server.WaitPost(() =>
+        {
+            ticker.SetGamePreset("Sandbox");
+            ticker.ClearGameRules();
+            ticker.ToggleReadyAll(true);
+            ticker.StartRound(force: true);
+        });
+        await PoolManager.WaitUntil(server,
+            () => ticker.RunLevel == GameRunLevel.InRound && pair.Player?.AttachedEntity != null,
+            maxTicks: 600);
+
+        var session = pair.Player!;
+        var mob = session.AttachedEntity!.Value;
+        var db = server.ResolveDependency<IServerDbManager>();
+        var user = session.UserId.UserId;
+        await db.ChangePayrollBalance(user, false, 1_000_000);
+        var entities = server.ResolveDependency<IEntityManager>();
+        var maps = server.System<SharedMapSystem>();
+        var stations = server.System<StationSystem>();
+        var yard = server.System<ShipyardSystem>();
+        var appearance = server.System<SharedAppearanceSystem>();
+        var map = await pair.CreateTestMap();
+        var mapId = map.MapId;
+        EntityUid console = default;
+        await server.WaitAssertion(() =>
+        {
+            var station = entities.SpawnEntity(null, new MapCoordinates(Vector2.Zero, mapId));
+            entities.EnsureComponent<StationDataComponent>(station);
+            stations.AddGridToStation(station, map.Grid.Owner);
+            var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
+            server.System<SharedTransformSystem>().SetCoordinates(mob, coords);
+            console = entities.SpawnEntity("ComputerShipyardPublic", coords);
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsolePurchaseMessage("Garden") { Actor = mob });
+        });
+        await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() > 1, maxTicks: 600);
+
+        var ship = EntityUid.Invalid;
+        EntityUid machineGun = default;
+        EntityUid laser = default;
+        await server.WaitPost(() =>
+        {
+            ship = maps.GetAllGrids(mapId).Select(g => g.Owner).Single(g => g != map.Grid.Owner);
+            var shipGrid = entities.GetComponent<MapGridComponent>(ship);
+            var tiles = maps.GetAllTiles(ship, shipGrid).ToArray();
+            var xform = server.System<SharedTransformSystem>();
+            machineGun = entities.SpawnEntity("MiniShuttleMachineGun",
+                new EntityCoordinates(ship, tiles[0].GridIndices.X + 0.5f, tiles[0].GridIndices.Y + 0.5f));
+            xform.AnchorEntity(machineGun);
+            laser = entities.SpawnEntity("MiniShuttleLaser",
+                new EntityCoordinates(ship, tiles[^1].GridIndices.X + 0.5f, tiles[^1].GridIndices.Y + 0.5f));
+            xform.AnchorEntity(laser);
+            entities.GetComponent<BasicEntityAmmoProviderComponent>(machineGun).Count = 9;
+            entities.GetComponent<RechargeBasicEntityAmmoComponent>(machineGun).NextCharge = null;
+        });
+        await server.WaitIdleAsync();
+
+        ShipyardConsoleComponent consoleComp = default!;
+        await server.WaitAssertion(() =>
+        {
+            consoleComp = entities.GetComponent<ShipyardConsoleComponent>(console);
+            var initial = yard.BuildState(consoleComp, user, 0, true, false).Owned.Single();
+            Assert.Multiple(() =>
+            {
+                Assert.That(initial.ArmamentTier, Is.EqualTo(1));
+                Assert.That(initial.ArmamentCount, Is.EqualTo(2));
+                Assert.That(initial.ArmamentCost, Is.EqualTo(20_000));
+                // 38000 base * 80% = 30400 with no upgrades yet.
+                Assert.That(initial.SellPrice, Is.EqualTo(30_400));
+            });
+        });
+
+        // Two turrets at 10000 credits each for Mk II.
+        var beforeTier2 = (await db.ChangePayrollBalance(user, false, 0))!.Value.Credits;
+        await server.WaitAssertion(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsoleUpgradeMessage("Garden", 0, ShipyardUpgrade.Armament, 2, 20_000) { Actor = mob });
+        });
+        await PoolManager.WaitUntil(server,
+            () => entities.TryGetComponent<ShuttleTurretTierComponent>(machineGun, out var a) && a.Tier == 2 &&
+                  entities.TryGetComponent<ShuttleTurretTierComponent>(laser, out var b) && b.Tier == 2,
+            maxTicks: 600);
+        Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(beforeTier2 - 20_000));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.GetComponent<BasicEntityAmmoProviderComponent>(machineGun).Proto?.Id,
+                Is.EqualTo("BulletShuttleMachineGunMk2"));
+            Assert.That(entities.GetComponent<BasicEntityAmmoProviderComponent>(machineGun).Count, Is.EqualTo(9),
+                "live upgrade must preserve loaded ammo");
+            Assert.That(entities.GetComponent<BatteryAmmoProviderComponent>(laser).Prototype.Id,
+                Is.EqualTo("BulletShuttleLaserMk2"));
+            Assert.That(appearance.TryGetData<int>(machineGun, ShuttleTurretTierVisuals.Tier, out var tier), Is.True);
+            Assert.That(tier, Is.EqualTo(2));
+            var afterTier2 = yard.BuildState(consoleComp, user, 0, true, false).Owned.Single();
+            Assert.Multiple(() =>
+            {
+                Assert.That(afterTier2.ArmamentTier, Is.EqualTo(2));
+                Assert.That(afterTier2.ArmamentCost, Is.EqualTo(40_000));
+                // (38000 base + 20000 armament) * 80% = 46400.
+                Assert.That(afterTier2.SellPrice, Is.EqualTo(46_400));
+            });
+        });
+
+        // Repeating the installed tier with its old quote must be rejected without a charge.
+        var afterTier2 = (await db.ChangePayrollBalance(user, false, 0))!.Value.Credits;
+        await server.WaitAssertion(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsoleUpgradeMessage("Garden", 0, ShipyardUpgrade.Armament, 2, 20_000) { Actor = mob });
+        });
+        await pair.RunTicksSync(20);
+        Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(afterTier2));
+
+        // Two turrets at 20000 credits each for Mk III.
+        await server.WaitAssertion(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsoleUpgradeMessage("Garden", 0, ShipyardUpgrade.Armament, 3, 40_000) { Actor = mob });
+        });
+        await PoolManager.WaitUntil(server,
+            () => entities.GetComponent<ShuttleTurretTierComponent>(machineGun).Tier == 3 &&
+                  entities.GetComponent<ShuttleTurretTierComponent>(laser).Tier == 3,
+            maxTicks: 600);
+        Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(afterTier2 - 40_000));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.GetComponent<BasicEntityAmmoProviderComponent>(machineGun).Proto?.Id,
+                Is.EqualTo("BulletShuttleMachineGunMk3"));
+            Assert.That(entities.GetComponent<BatteryAmmoProviderComponent>(laser).Prototype.Id,
+                Is.EqualTo("BulletShuttleLaserMk3"));
+            var maxed = yard.BuildState(consoleComp, user, 0, true, false).Owned.Single();
+            Assert.Multiple(() =>
+            {
+                Assert.That(maxed.ArmamentTier, Is.EqualTo(3));
+                Assert.That(maxed.ArmamentCost, Is.Zero, "maxed armament must not offer another tier");
+                // (38000 base + 60000 armament) * 80% = 78400.
+                Assert.That(maxed.SellPrice, Is.EqualTo(78_400));
+            });
+        });
+
+        // Selling refunds the invested armament value at 80%.
+        var beforeSell = (await db.ChangePayrollBalance(user, false, 0))!.Value.Credits;
+        await server.WaitAssertion(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(console,
+                new ShipyardConsoleSellMessage("Garden", 0, 78_400) { Actor = mob });
+        });
+        await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() == 1, maxTicks: 600);
+        Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(beforeSell + 78_400));
 
         await pair.CleanReturnAsync();
     }

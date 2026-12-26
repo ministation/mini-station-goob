@@ -154866,7 +154866,7 @@ entities:
     - type: Transform
       pos: 19.661535,-9.563926
       parent: 2
-- proto: GunneryControlComputerCircuitboard
+- proto: ShuttleConsoleCircuitboard
   entities:
   - uid: 32758
     components:
@@ -159270,7 +159270,7 @@ entities:
     - type: Transform
       pos: -52.5,5.5
       parent: 2
-- proto: MachineGCSLowCircuitboard
+- proto: MiniShuttleMachineGunCircuitboard
   entities:
   - uid: 32759
     components:

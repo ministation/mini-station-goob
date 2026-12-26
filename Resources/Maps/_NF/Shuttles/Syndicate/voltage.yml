@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 06/27/2026 04:05:16
-  entityCount: 633
+  entityCount: 635
 maps: []
 grids:
 - 1
@@ -2019,14 +2019,6 @@ entities:
     - type: Transform
       pos: 3.5,1.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        632:
-        - - ShuttleConsoleSender
-          - Trigger
-        633:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: ComputerTabletopStationRecords
   entities:
   - uid: 255
@@ -4646,7 +4638,7 @@ entities:
     - type: Transform
       pos: 3.5,-8.5
       parent: 1
-- proto: ShuttleGunDuster
+- proto: MiniShuttleRocket
   entities:
   - uid: 632
     components:
@@ -4654,12 +4646,28 @@ entities:
       rot: 3.141592653589793 rad
       pos: 3.5,3.5
       parent: 1
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 633
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,-2.5
+      parent: 1
+- proto: MiniShuttleAutocannon
+  entities:
+  - uid: 634
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 13.5,-5.5
+      parent: 1
+- proto: MiniShuttleLaser
+  entities:
+  - uid: 635
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -6.5,-6.5
       parent: 1
 ...

@@ -1942,14 +1942,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,4.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        758:
-        - - ShuttleConsoleSender
-          - Trigger
-        759:
-        - - ShuttleConsoleSender
-          - Trigger
 - proto: CrateEngineering
   entities:
   - uid: 216
@@ -5890,7 +5882,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 4.5,6.5
-- proto: ShuttleGunSvalinnMachineGun
+- proto: MiniShuttleLaser
   entities:
   - uid: 758
     components:
@@ -5898,7 +5890,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -4.5,-10.5
       parent: 1
-- proto: ShuttleGunPerforator
+- proto: MiniShuttleIon
   entities:
   - uid: 759
     components:

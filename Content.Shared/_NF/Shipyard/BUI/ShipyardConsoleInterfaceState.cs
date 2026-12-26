@@ -44,9 +44,13 @@ public sealed class ShipyardOwnedVessel
     public readonly int EngineCount;
     public readonly int EngineCost;
     public readonly int SellPrice;
+    public readonly int ArmamentTier;
+    public readonly int ArmamentCount;
+    public readonly int ArmamentCost;
 
     public ShipyardOwnedVessel(ProtoId<VesselPrototype> vessel, int slot, bool deployed, int damage, int repairCost,
-        int shieldTier, int shieldCost, int engineTier, int engineCount, int engineCost, int sellPrice)
+        int shieldTier, int shieldCost, int engineTier, int engineCount, int engineCost, int sellPrice,
+        int armamentTier = 0, int armamentCount = 0, int armamentCost = 0)
     {
         Vessel = vessel;
         Slot = slot;
@@ -59,5 +63,8 @@ public sealed class ShipyardOwnedVessel
         EngineCount = engineCount;
         EngineCost = engineCost;
         SellPrice = sellPrice;
+        ArmamentTier = armamentTier;
+        ArmamentCount = armamentCount;
+        ArmamentCost = armamentCost;
     }
 }

@@ -27,7 +27,8 @@ public sealed partial class ShuttleConsoleSystem
 
     private void OnShuttlePortButtonPressed(EntityUid uid, ShuttleConsoleComponent component, ShuttlePortButtonPressedMessage args)
     {
-        _deviceLink.SendSignal(uid, args.SourcePort, true);
+        if (component.SourcePorts.Contains(args.SourcePort))
+            _deviceLink.SendSignal(uid, args.SourcePort, true);
     }
 
     private void OnConsoleStartup(EntityUid uid, ShuttleConsoleComponent component, ComponentStartup args)

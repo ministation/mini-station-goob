@@ -60,6 +60,16 @@ public sealed partial class VendingMachineSystem
         ["SpeedLoaderPistol"] = 800,
         ["SpeedLoaderMagnum"] = 1000,
 
+        // Ship turret ammunition
+        ["MiniShuttleMachineGunAmmo"] = 1200,
+        ["MiniShuttleLaserAmmo"] = 1500,
+        ["MiniShuttleIonAmmo"] = 2000,
+        ["MiniShuttleGrenadeAmmo"] = 2500,
+        ["MiniShuttleAutocannonAmmo"] = 2000,
+        ["MiniShuttleRailgunAmmo"] = 5000,
+        ["MiniShuttlePlasmaAmmo"] = 2000,
+        ["MiniShuttleRocketAmmo"] = 3000,
+
         // Practice and less-lethal ammunition
         ["MagazineBoxPistolPractice"] = 600,
         ["MagazineBoxRiflePractice"] = 700,
@@ -197,6 +207,8 @@ public sealed partial class VendingMachineSystem
         ["MaterialSiloFlatpack"] = 6000,
         ["MedicalBiofabricatorFlatpack"] = 8000,
         ["MedicalScannerFlatpack"] = 7000,
+        ["MiniShuttleMachineGunFlatpack"] = 10000,
+        ["MiniShuttleLaserFlatpack"] = 12000,
         ["NFHolopadShipFlatpack"] = 6000,
         ["PrinterDocFlatpack"] = 1500,
         ["ResearchComputerFlatpack"] = 3000,
