@@ -29,11 +29,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             </PanelContainer>
             <BoxContainer SeparationOverride="0">
                 <Button Name="DampenerOff" HorizontalExpand="True" StyleClasses="OpenRight" ToggleMode="True"
-                        Text="{Loc 'shuttle-console-inertia-dampener-off'}"/>
+                        ClipText="True" Text="{Loc 'shuttle-console-inertia-dampener-off'}"/>
                 <Button Name="DampenerOn" HorizontalExpand="True" StyleClasses="OpenBoth" ToggleMode="True"
-                        Text="{Loc 'shuttle-console-inertia-dampener-dampen'}"/>
+                        ClipText="True" Text="{Loc 'shuttle-console-inertia-dampener-dampen'}"/>
                 <Button Name="AnchorOn" HorizontalExpand="True" StyleClasses="OpenLeft" ToggleMode="True"
-                        Text="{Loc 'shuttle-console-inertia-dampener-anchor'}"/>
+                        ClipText="True" Text="{Loc 'shuttle-console-inertia-dampener-anchor'}"/>
             </BoxContainer>
             <ui:CombatModeButton Name="CombatButton" ToggleMode="True" MinHeight="40" Margin="0 5 0 0"
                                  Text="{Loc 'shuttle-combat-mode'}" TextAlign="Center" ToolTip="{Loc 'shuttle-combat-help'}"/>
@@ -43,19 +43,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 </PanelContainer.PanelOverride>
                 <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="5">
                     <Label Name="TargetLabel" ClipText="True" StyleClasses="LabelKeyText"/>
-                    <Label Name="BatteryLabel" FontColorOverride="#FFB5AF"/>
-                    <Button Name="FireButton" StyleClasses="ButtonColorRed" MinHeight="34" Disabled="True"/>
-                    <Button Name="ReleaseButton" Text="{Loc 'shuttle-combat-release'}" Disabled="True"/>
+                    <Label Name="BatteryLabel" ClipText="True" FontColorOverride="#FFB5AF"/>
+                    <Button Name="FireButton" StyleClasses="ButtonColorRed" MinHeight="34" ClipText="True" Disabled="True"/>
+                    <Button Name="ReleaseButton" Text="{Loc 'shuttle-combat-release'}" ClipText="True" Disabled="True"/>
                 </BoxContainer>
             </PanelContainer>
             <Label Text="{Loc 'shuttle-console-nav-settings'}" StyleClasses="LabelHeading" Margin="0 6 0 0"/>
-            <BoxContainer SeparationOverride="0">
-                <Button Name="IFFToggle" Text="{Loc 'shuttle-console-iff-toggle'}" HorizontalExpand="True"
-                        StyleClasses="OpenRight" ToggleMode="True"/>
-                <Button Name="IFFShuttleToggle" Text="{Loc 'shuttle-console-iffshuttles-toggle'}" HorizontalExpand="True"
-                        StyleClasses="OpenLeft" ToggleMode="True"/>
-            </BoxContainer>
-            <Button Name="DockToggle" Text="{Loc 'shuttle-console-dock-toggle'}" ToggleMode="True"/>
+            <Button Name="IFFToggle" Text="{Loc 'shuttle-console-iff-toggle'}" HorizontalExpand="True"
+                    ClipText="True" ToggleMode="True"/>
+            <Button Name="IFFShuttleToggle" Text="{Loc 'shuttle-console-iffshuttles-toggle'}" HorizontalExpand="True"
+                    ClipText="True" ToggleMode="True"/>
+            <Button Name="DockToggle" Text="{Loc 'shuttle-console-dock-toggle'}" HorizontalExpand="True"
+                    ClipText="True" ToggleMode="True"/>
             <Label Text="{Loc 'shuttle-console-iff-search'}"/>
             <LineEdit Name="IffSearchCriteria" Access="Public"/>
             <Label Text="{Loc 'shuttle-console-maximum-iff-distance'}"/>
