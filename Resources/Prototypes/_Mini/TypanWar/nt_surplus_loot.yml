@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 - type: typanWarSurplusLoot
   id: TypanWarNtSurplusLoot
   entries:
@@ -74,8 +78,6 @@
   - item: ClothingOuterHardsuitERTJuggernaut
     probability: 0.02
     lateRoundProbability: 0.08
-  - item: ClothingOuterHardsuitSecurityRed
-    probability: 0.12
   - item: ClothingOuterArmorBasic
     probability: 0.62
   - item: ClothingOuterArmorBasicSlim

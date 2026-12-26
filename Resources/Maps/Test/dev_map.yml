@@ -16727,7 +16727,7 @@ entities:
     - type: Transform
       pos: 35.454895,-1.3196449
       parent: 1
-- proto: ClothingOuterHardsuitSecurityRed
+- proto: ClothingOuterHardsuitSecHosRed
   entities:
   - uid: 3455
     components:

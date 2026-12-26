@@ -55,26 +55,6 @@
         - Pilot
 
 - type: listing
-  id: UplinkSecurityHardsuitBreacher
-  name: uplink-security-hardsuit-breacher-name
-  description: uplink-security-hardsuit-breacher-desc
-  productEntity: ClothingOuterHardsuitSecBreacher
-  cost:
-    FrontierUplinkCoin: 8
-  categories:
-    - UplinkSecurityHardsuits
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-    - !type:BuyerJobCondition
-      whitelist:
-        - HeadOfSecurity
-        - Warden
-        - SecurityOfficer
-
-- type: listing
   id: UplinkSecurityHardsuitWarden
   name: uplink-security-hardsuit-warden-name
   description: uplink-security-hardsuit-warden-desc
@@ -95,12 +75,12 @@
         - WardenHelper
 
 - type: listing
-  id: UplinkSecurityHardsuitHos
-  name: uplink-security-hardsuit-hos-name
-  description: uplink-security-hardsuit-hos-desc
-  productEntity: ClothingOuterHardsuitSecHos
+  id: UplinkSecurityHardsuitHosRed
+  name: uplink-security-hardsuit-hos-red-name
+  description: uplink-security-hardsuit-hos-red-desc
+  productEntity: ClothingOuterHardsuitSecHosRed
   cost:
-    FrontierUplinkCoin: 5
+    FrontierUplinkCoin: 3
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -183,24 +163,6 @@
         - HeadOfSecurity
         - Warden
         - WardenHelper
-
-- type: listing
-  id: UplinkSecurityHardsuitHosStandard
-  name: uplink-security-hardsuit-hos-standard-name
-  description: uplink-security-hardsuit-hos-standard-desc
-  productEntity: ClothingOuterHardsuitSecurityRed
-  cost:
-    FrontierUplinkCoin: 2
-  categories:
-    - UplinkSecurityHardsuits
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-    - !type:BuyerJobCondition
-      whitelist:
-        - HeadOfSecurity
 
 - type: listing
   id: UplinkSecurityHardsuitBrigmedicStandard

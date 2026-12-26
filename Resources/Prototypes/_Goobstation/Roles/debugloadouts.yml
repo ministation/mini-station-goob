@@ -52,8 +52,8 @@
   id: SecurityHoSSuit
   parent: HoSGearDebug
   equipment:
-    outerClothing: ClothingOuterHardsuitSecurityRed
-    head: ClothingHeadHelmetHardsuitSecurityRed
+    outerClothing: ClothingOuterHardsuitSecHosRed
+    head: ClothingHeadHelmetHardsuitSecHosRed
 
 - type: startingGear
   id: SecurityWardenSuit
@@ -131,4 +131,3 @@
   equipment:
     outerClothing: ClothingOuterHardsuitCap
     head: ClothingHeadHelmetHardsuitCap
-

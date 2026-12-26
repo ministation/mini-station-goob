@@ -3681,8 +3681,6 @@
     children:
     - id: ClothingOuterHardsuitSecurity
       weight: 0.35
-    - id: ClothingOuterHardsuitSecurityRed
-      weight: 0.25
     - id: ClothingOuterHardsuitBrigmedic
       weight: 0.2
     - id: ClothingOuterHardsuitSalvage
