@@ -6,7 +6,7 @@
   parent: JobIcon
   id: JobIconNFPirate
   icon:
-    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
+    sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
     state: pirate
   jobName: job-name-nf-pirate
 
@@ -14,7 +14,7 @@
   parent: JobIcon
   id: JobIconNFPirateCaptain
   icon:
-    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
+    sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
     state: piratecaptain
   jobName: job-name-nf-pirate-captain
 
@@ -22,6 +22,6 @@
   parent: JobIcon
   id: JobIconNFPirateFirstMate
   icon:
-    sprite: /Textures/_Mini/Interface/Misc/job_icons.rsi
+    sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
     state: piratefirstmate
   jobName: job-name-nf-pirate-first-mate

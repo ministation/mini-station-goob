@@ -1546,15 +1546,15 @@
   components:
   - type: Pda
     id: PirateIDCard
-  - type: Sprite # Mini: pirate PDA redrawn in Mini style (red hull, gold stripes, skull screen)
-    sprite: _Mini/Objects/Devices/pda.rsi
+  - type: Sprite # Mini: pirate keeps vanilla pda.rsi (typan rsi has no pda-pirate)
+    sprite: Objects/Devices/pda.rsi
   - type: Appearance
     appearanceDataInit:
      enum.PdaVisuals.PdaType:
        !type:String
        pda-pirate
   - type: Icon
-    sprite: _Mini/Objects/Devices/pda.rsi
+    sprite: Objects/Devices/pda.rsi
     state: pda-pirate
 
 - type: entity

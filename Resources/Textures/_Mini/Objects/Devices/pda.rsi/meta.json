@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "Custom",
-  "copyright": "tgstation PDA variants. Base overlays from tgstation. Job-specific sprites from tgstation resprites. pda-rancher redrawn from the tgstation PDA template. pda-pirate redrawn in Mini style from base pda.png with gold stripes from stock CentCom PDA and a skull motif on the screen. | LicenseRef-tgstation-1.0 (ТГ Станция)",
+  "copyright": "tgstation PDA variants. Base overlays from tgstation. Job-specific sprites from tgstation resprites. pda-rancher redrawn from the tgstation PDA template. | LicenseRef-tgstation-1.0 (ТГ Станция)",
   "size": {
     "x": 32,
     "y": 32
@@ -63,9 +63,6 @@
     },
     {
       "name": "pda-rancher"
-    },
-    {
-      "name": "pda-pirate"
     }
   ]
 }

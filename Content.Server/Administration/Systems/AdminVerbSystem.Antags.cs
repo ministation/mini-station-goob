@@ -140,7 +140,7 @@ public sealed partial class AdminVerbSystem
         {
             Text = nfPirateName,
             Category = VerbCategory.Antag,
-            Icon = new SpriteSpecifier.Rsi(new("/Textures/_Mini/Interface/Misc/job_icons.rsi"), "pirate"),
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/_NF/Interface/Misc/job_icons.rsi"), "pirate"),
             Act = () =>
             {
                 EnsureComp<AutoPirateComponent>(args.Target);
@@ -156,7 +156,7 @@ public sealed partial class AdminVerbSystem
         {
             Text = nfPirateFirstMateName,
             Category = VerbCategory.Antag,
-            Icon = new SpriteSpecifier.Rsi(new("/Textures/_Mini/Interface/Misc/job_icons.rsi"), "piratefirstmate"),
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/_NF/Interface/Misc/job_icons.rsi"), "piratefirstmate"),
             Act = () =>
             {
                 EnsureComp<AutoPirateFirstMateComponent>(args.Target);
@@ -172,7 +172,7 @@ public sealed partial class AdminVerbSystem
         {
             Text = nfPirateCaptainName,
             Category = VerbCategory.Antag,
-            Icon = new SpriteSpecifier.Rsi(new("/Textures/_Mini/Interface/Misc/job_icons.rsi"), "piratecaptain"),
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/_NF/Interface/Misc/job_icons.rsi"), "piratecaptain"),
             Act = () =>
             {
                 EnsureComp<AutoPirateCaptainComponent>(args.Target);
