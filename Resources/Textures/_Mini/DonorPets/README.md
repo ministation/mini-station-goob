@@ -30,6 +30,8 @@ The other sprites come from OpenGameArt, Arcane, Goobstation, tgstation and Dead
 - rouge.rsi: three-headed snake from Dead Space 14, CC-BY-SA-3.0
   https://github.com/dead-space-server/dead-space-14/blob/master/Resources/Textures/_DeadSpace/Mobs/Pets/rouge.rsi
   The original sprite is from Paradise (ss220-space/Paradise, icons/mob/pets.dmi).
+- tree_frog.rsi, axolotl.rsi: original code-drawn pixel art for Mini Station, CC-BY-SA-3.0.
+  Both have four directions, a four-frame moving animation at 0.15s and a dead state.
 
 The original meta.json files are kept next to each RSI and carry the license and
 copyright fields. Do not strip them when editing these sprites.

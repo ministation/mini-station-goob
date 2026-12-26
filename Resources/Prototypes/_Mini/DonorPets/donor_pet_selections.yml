@@ -161,3 +161,19 @@
   name: donor-pet-slime-gold-name
   description: donor-pet-slime-gold-desc
   order: 76
+
+- type: donorPet
+  id: DonorPetTreeFrogChoice
+  pet: DonorPetTreeFrog
+  tier: 2
+  name: donor-pet-tree-frog-name
+  description: donor-pet-tree-frog-desc
+  order: 38
+
+- type: donorPet
+  id: DonorPetAxolotlChoice
+  pet: DonorPetAxolotl
+  tier: 2
+  name: donor-pet-axolotl-name
+  description: donor-pet-axolotl-desc
+  order: 39
