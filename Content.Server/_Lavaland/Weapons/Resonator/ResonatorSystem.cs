@@ -38,6 +38,9 @@ public sealed class ResonatorSystem : EntitySystem
 
     private const string FieldPrototype = "LavalandResonanceField";
     private const string BurstEffect = "BulletImpactEffectKinetic";
+    private const float MatrixTriggerRadius = 0.5f;
+
+    private readonly HashSet<EntityUid> _mobsOnField = new();
 
     /// <summary>
     /// How long a field must exist before clicking it detonates it early, so rapid clicks
@@ -84,6 +87,11 @@ public sealed class ResonatorSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        // Respect the click cooldown after placing a field, matching TG's CLICK_CD_MELEE.
+        if (_timing.CurTime < ent.Comp.NextFieldAt)
+            return;
+
         // Aim at the clicked rock tile instead of the raw click point so the field
         // always covers the rock that was clicked.
         var coords = args.Target is { } target && HasComp<GatherableComponent>(target)
@@ -111,7 +119,8 @@ public sealed class ResonatorSystem : EntitySystem
             return;
         }
 
-        CreateField(coords, args.User, ent.Owner, ent.Comp.Mode, 1f, 0);
+        if (CreateField(coords, args.User, ent.Owner, ent.Comp.Mode, 1f, 0) != null)
+            ent.Comp.NextFieldAt = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.FieldCooldown);
     }
 
     private int CountFields(EntityUid resonator)
@@ -148,6 +157,14 @@ public sealed class ResonatorSystem : EntitySystem
         comp.FailureProb = failure;
         comp.Matrix = mode == ResonatorMode.Matrix;
 
+        // Remember who is already standing on the tile so a matrix trap only triggers
+        // when someone steps onto it later, not when it is placed under them.
+        if (comp.Matrix)
+        {
+            foreach (var (mob, _) in _lookup.GetEntitiesInRange<MobStateComponent>(coords, MatrixTriggerRadius))
+                comp.Occupants.Add(mob);
+        }
+
         var autoDelay = 2f;
         var matrixLifetime = 60f;
         var manualLifetime = 60f; // shortcut: hardcoded TG 60 s, add a ResonatorComponent field if it needs tuning.
@@ -182,7 +199,7 @@ public sealed class ResonatorSystem : EntitySystem
                 continue;
 
             if (field.Matrix
-                && HasAliveMob(Transform(uid).Coordinates, 0.5f))
+                && ShouldTriggerMatrixTrap(uid, field))
             {
                 (due ??= new()).Add((uid, field));
                 continue;
@@ -205,14 +222,28 @@ public sealed class ResonatorSystem : EntitySystem
         }
     }
 
-    private bool HasAliveMob(EntityCoordinates coords, float range)
+    private bool ShouldTriggerMatrixTrap(EntityUid uid, ResonanceFieldComponent field)
     {
-        foreach (var (mob, _) in _lookup.GetEntitiesInRange<MobStateComponent>(coords, range))
+        _mobsOnField.Clear();
+
+        var coords = Transform(uid).Coordinates;
+        var triggered = false;
+        foreach (var (mob, _) in _lookup.GetEntitiesInRange<MobStateComponent>(coords, MatrixTriggerRadius))
         {
-            if (_mobState.IsAlive(mob))
-                return true;
+            _mobsOnField.Add(mob);
+
+            if (field.Occupants.Contains(mob) || !_mobState.IsAlive(mob))
+                continue;
+
+            triggered = true;
         }
 
+        if (triggered)
+            return true;
+
+        // Forget mobs that left so they can trigger the trap by stepping onto it again.
+        field.Occupants.RemoveWhere(mob => !_mobsOnField.Contains(mob));
+        field.Occupants.UnionWith(_mobsOnField);
         return false;
     }
 
