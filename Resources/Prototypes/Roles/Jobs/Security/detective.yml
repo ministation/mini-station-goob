@@ -46,11 +46,13 @@
     #gloves: ClothingHandsGlovesForensic - Goobstation, moved to loadouts
     ears: ClothingHeadsetAltSecurityRegular # Goobstation
     belt: ClothingBeltHolsterFilled
+    pocket2: BaseSecurityUplinkRadioCadet # Mini: аплинк СБ
   storage:
     back:
     - Flash
     - ForensicPad
     - ForensicScanner
+    - ContrabandAppraisalTool # Mini: оценка контрабанды
 #   - ClothingMaskGasSecurity # Goobstation # CorvaxGoob-changes: commented
 
 - type: chameleonOutfit

@@ -44,6 +44,7 @@
     id: PilotPDA
     ears: ClothingHeadsetAltSecurityRegular
     pocket1: WeaponPistolMk58Empty
+    pocket2: BaseSecurityUplinkRadioOfficer # Mini: аплинк СБ
   storage:
     back:
     - Flash

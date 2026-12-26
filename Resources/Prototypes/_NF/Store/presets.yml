@@ -1,6 +1,24 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 - type: entity
+  id: StorePresetSecurityUplink
+  abstract: true
+  components:
+  - type: Store
+    name: store-preset-name-nfsd-uplink
+    categories:
+    - UplinkSecurityHardsuits
+    - UplinkSecurityWeapons
+    - UplinkSecurityAmmo
+    - UplinkSecurityUtility
+    - UplinkSecurityExplosives
+    - UplinkSecurityBundles
+    currencyWhitelist:
+    - FrontierUplinkCoin
+    balance:
+      FrontierUplinkCoin: 0
+
+- type: entity
   id: StorePresetPirateUplink
   abstract: true
   components:

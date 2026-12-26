@@ -527,3 +527,240 @@
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetCBURNCommander
   - type: DNALocker
+
+# region Security uplink hardsuits (Mini)
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitSecPatrol
+  name: патрульный скафандр СБ
+  description: Облегчённый скафандр службы безопасности с алыми панелями. Создан для патрулей и быстрого реагирования.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_patrol.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_patrol.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSecPatrol
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.7
+        Caustic: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitSecRiot
+  name: осадный скафандр СБ «Бастион»
+  description: Тяжёлый скафандр с усиленными наплечниками и бронёй. Держит удар там, где обычная защита уже сдалась.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_riot.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_riot.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSecRiot
+  - type: ExplosionResistance
+    damageCoefficient: 0.35
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.35
+        Slash: 0.4
+        Piercing: 0.5
+        Heat: 0.65
+        Caustic: 0.55
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+  - type: StaminaResistance
+    damageCoefficient: 0.45
+  - type: ModifyDelayedKnockdown
+    delayDelta: 3.5
+    knockdownTimeDelta: -3.5
+
+- type: entity
+  parent: ClothingOuterHardsuitWarden
+  id: ClothingOuterHardsuitSecWarden
+  name: скафандр смотрителя СБ
+  description: Укреплённый скафандр с золотой отделкой, символ порядка в бриге и за его пределами.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_warden.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_warden.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSecWarden
+  - type: ExplosionResistance
+    damageCoefficient: 0.35
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.3
+        Slash: 0.35
+        Piercing: 0.45
+        Heat: 0.65
+        Caustic: 0.55
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurityRed
+  id: ClothingOuterHardsuitSecHos
+  name: скафандр главы СБ «Цербер»
+  description: Элитный скафандр главы службы безопасности. Чёрные плиты, алые вставки и усиленный шлем внушают уважение с первого взгляда.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_hos.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_hos.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSecHos
+  - type: ExplosionResistance
+    damageCoefficient: 0.35
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.45
+        Slash: 0.45
+        Piercing: 0.45
+        Heat: 0.6
+        Radiation: 0.2
+        Caustic: 0.3
+  - type: ClothingSpeedModifier
+    walkModifier: 1.0
+    sprintModifier: 1.0
+  - type: StaminaResistance
+    damageCoefficient: 0.45
+
+- type: entity
+  parent: ClothingOuterHardsuitBrigmedic
+  id: ClothingOuterHardsuitSecBrigmedic
+  name: скафандр бригмедика СБ
+  description: Белый медицинский скафандр с алыми вставками. Помогает вытащить раненого из самого пекла.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_brigmedic.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_brigmedic.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSecBrigmedic
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.55
+        Slash: 0.55
+        Piercing: 0.55
+        Heat: 0.7
+        Radiation: 0.2
+        Caustic: 0.2
+  - type: ClothingSpeedModifier
+    walkModifier: 1.0
+    sprintModifier: 1.0
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitSecRecon
+  name: разведывательный скафандр СБ «Тень»
+  description: Лёгкий и подвижный скафандр для скрытных операций. Пластин меньше, зато шаг быстрее.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_recon.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_recon.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSecRecon
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.5
+        Heat: 0.7
+        Caustic: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 1.05
+    sprintModifier: 1.05
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitSecBreacher
+  name: прорывной скафандр СБ
+  description: Массивный скафандр для штурма укреплённых позиций. Стальные и оранжево-красные пластины выдержат даже плотный огонь.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_breacher.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_breacher.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSecBreacher
+  - type: ExplosionResistance
+    damageCoefficient: 0.3
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.3
+        Slash: 0.3
+        Piercing: 0.4
+        Heat: 0.6
+        Radiation: 0.3
+        Caustic: 0.4
+  - type: ClothingSpeedModifier
+    walkModifier: 0.75
+    sprintModifier: 0.75
+  - type: StaminaResistance
+    damageCoefficient: 0.4
+  - type: ModifyDelayedKnockdown
+    delayDelta: 4
+    knockdownTimeDelta: -4
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitSecExperimental
+  name: экспериментальный скафандр СБ «Феникс»
+  description: Прототип нового поколения. Чёрный корпус с багровыми плитами и холодным свечением. Дорого, редко, смертельно эффективно.
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_experimental.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/OuterClothing/Hardsuits/sec_experimental.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.3
+    lowPressureMultiplier: 1000
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitSecExperimental
+  - type: ExplosionResistance
+    damageCoefficient: 0.25
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.35
+        Slash: 0.35
+        Piercing: 0.35
+        Heat: 0.45
+        Radiation: 0.15
+        Caustic: 0.25
+  - type: ClothingSpeedModifier
+    walkModifier: 1.0
+    sprintModifier: 1.0
+  - type: StaminaResistance
+    damageCoefficient: 0.4
+  - type: ModifyDelayedKnockdown
+    delayDelta: 3
+    knockdownTimeDelta: -3

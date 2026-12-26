@@ -1,11 +1,11 @@
 contraband-price-gun-pricing-result = The device deems {THE($object)} {$price ->
-    [0] worth no doubloons.
-    [one] worth {$price} doubloon.
-    *[other] worth {$price} doubloons.
+    [0] worth no Frontier Uplink Coins.
+    [one] worth {$price} Frontier Uplink Coin.
+    *[other] worth {$price} Frontier Uplink Coins.
 }
 contraband-price-gun-verb-text = Appraisal
 contraband-price-gun-verb-message = Appraise {THE($object)}.
-contraband-price-gun-pricing-result-none = The device deems {THE($object)} to be worth no doubloons.
+contraband-price-gun-pricing-result-none = The device deems {THE($object)} to be worth no Frontier Uplink Coins.
 
 pirate-contraband-price-gun-pricing-result = Skizzit's says {THE($object)} {$price ->
     [0] isn't worth any doubloons.

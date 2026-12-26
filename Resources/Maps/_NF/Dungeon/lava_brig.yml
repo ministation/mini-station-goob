@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 6
   postmapinit: false
@@ -8131,7 +8135,7 @@ entities:
     - type: Transform
       pos: 10.5,48.5
       parent: 588
-- proto: GatfruitSeeds
+- proto: CarrotSeeds
   entities:
   - uid: 562
     components:
@@ -11635,7 +11639,7 @@ entities:
     - type: Transform
       pos: 13.5,43.5
       parent: 588
-- proto: StimpackMini
+- proto: EmergencyMedipen
   entities:
   - uid: 1879
     components:
