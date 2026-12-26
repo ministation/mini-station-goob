@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Map
@@ -104703,7 +104707,7 @@ entities:
     - type: Transform
       pos: 46.552734,8.130552
       parent: 2
-- proto: ChemDispenserMachineCircuitboard
+- proto: EnergyChemDispenserMachineCircuitboard
   entities:
   - uid: 15742
     components:

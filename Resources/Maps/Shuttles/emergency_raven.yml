@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 6
   postmapinit: false
@@ -6530,7 +6534,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 16.5,23.5
       parent: 1
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 1905
     components:

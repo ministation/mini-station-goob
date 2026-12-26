@@ -42951,7 +42951,7 @@ entities:
     - type: Transform
       pos: 4.5,-19.5
       parent: 2
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 4427
     components:
@@ -42963,7 +42963,7 @@ entities:
     - type: Transform
       pos: 21.5,-74.5
       parent: 2
-- proto: ChemDispenserMachineCircuitboard
+- proto: EnergyChemDispenserMachineCircuitboard
   entities:
   - uid: 8030
     components:

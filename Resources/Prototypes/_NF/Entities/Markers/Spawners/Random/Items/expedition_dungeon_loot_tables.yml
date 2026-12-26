@@ -1520,7 +1520,7 @@
       - id: MedicalTechFabCircuitboard
       - id: ChemMasterMachineCircuitboard
       - id: CentrifugeMachineCircuitboard
-      - id: ChemDispenserMachineCircuitboard
+      - id: EnergyChemDispenserMachineCircuitboard
       - id: CryoPodMachineCircuitboard
       - id: ElectrolysisUnitMachineCircuitboard
       - id: HotplateMachineCircuitboard

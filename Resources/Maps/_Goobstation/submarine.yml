@@ -96137,7 +96137,7 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -21.491974,55.78306
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 1143
     components:

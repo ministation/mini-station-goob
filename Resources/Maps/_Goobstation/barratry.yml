@@ -39275,7 +39275,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -69.5,39.5
       parent: 2
-- proto: ChemDispenserMachineCircuitboard
+- proto: EnergyChemDispenserMachineCircuitboard
   entities:
   - uid: 5278
     components:
@@ -49887,7 +49887,7 @@ entities:
     - type: Transform
       pos: 27.345951,23.492924
       parent: 2
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 5200
     components:

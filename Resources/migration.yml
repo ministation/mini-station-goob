@@ -1003,10 +1003,6 @@ BibleSatanic: null
 # 2026-01-18
 DVSmartFridgeMedical: SmartFridgeMedical
 
-## 2026-01-10 Goobstation Change Mapped Chem to Energy Chem by default
-#ChemDispenser: EnergyChemDispenser
-# Edit: this was un-done at some point. wow.
-
 #2026-2-13 CorvaxGoob
 PlushieLeguia: null
 PlushiePasha: null
@@ -1117,8 +1113,6 @@ DnaModifierConsole: ComputerGeneticsConsole
 BoxDnaInjector: BoxGeneticsDisk
 BoxDnaFisk: BoxGeneticsDisk
 DnaModifierComputerCircuitboard: GeneticsConsoleCircuitboard
-#2026-09-09 CorvaxGoob
-EnergyChemDispenser: ChemDispenser
 
 # 2026-10-31 Goob - MODsuit refactor
 UndeterminedVoidsuitParamedic: ClothingOuterHardsuitVoidParamed
@@ -1148,3 +1142,8 @@ MailAllAccessSpam: MailSpamLetter
 MailCentcommRetributionSpam: MailSpamLetter
 MailEvilLizardSpam: MailSpamLetter
 MailParentsNeedMoneySpam: MailSpamLetter
+
+# 2026-12-26 Mini: replace chem dispensers with energy chem dispensers
+ChemDispenser: EnergyChemDispenser
+ChemDispenserEmpty: EnergyChemDispenser
+ChemDispenserMachineCircuitboard: EnergyChemDispenserMachineCircuitboard

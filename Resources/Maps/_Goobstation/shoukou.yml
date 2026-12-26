@@ -33247,12 +33247,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -43.50117,-6.4077773
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 4861
     components:
-    - type: MetaData
-      desc: An industrial grade chemical dispenser. There's a service note on the maintenance panel that reads; "I had to swap these out for regular dispensers due to budget cuts, sorry. -Harrington"
     - type: Transform
       parent: 2
       pos: 3.5,-26.5

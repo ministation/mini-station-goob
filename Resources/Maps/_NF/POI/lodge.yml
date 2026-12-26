@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 05/08/2026 04:56:30
-  entityCount: 2570
+  entityCount: 2572
 maps: []
 grids:
 - 1
@@ -7957,6 +7957,13 @@ entities:
     components:
     - type: Transform
       pos: -16.5,10.5
+      parent: 1
+- proto: DefaultStationBeaconAnchor
+  entities:
+  - uid: 2586
+    components:
+    - type: Transform
+      pos: 14.5,8.5
       parent: 1
 - proto: DefaultStationBeaconBar
   entities:
@@ -16202,6 +16209,13 @@ entities:
     components:
     - type: Transform
       pos: -4.5,12.5
+      parent: 1
+- proto: StationAnchorIndestructible
+  entities:
+  - uid: 2585
+    components:
+    - type: Transform
+      pos: 14.5,8.5
       parent: 1
 - proto: StationMap
   entities:

@@ -957,7 +957,7 @@ entities:
     - type: Transform
       pos: 8.5,12.5
       parent: 1
-- proto: ChemDispenserEmpty
+- proto: EnergyChemDispenser
   entities:
   - uid: 92
     components:

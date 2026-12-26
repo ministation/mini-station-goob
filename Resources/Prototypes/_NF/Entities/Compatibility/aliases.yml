@@ -72,7 +72,7 @@
   name: folding table
 
 - type: entity
-  parent: ChemDispenser
+  parent: EnergyChemDispenser
   id: MedicalAssembler
   name: medical assembler
   description: Great for medicine, apparently. You do not know how it works.

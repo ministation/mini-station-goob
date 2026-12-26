@@ -219,7 +219,7 @@
     children:
     - id: SpaceCash100
       weight: 15
-    - id: ChemDispenserMachineCircuitboard
+    - id: EnergyChemDispenserMachineCircuitboard
     - id: SyndicateMicrowaveMachineCircuitboard
     - id: HydroponicsTrayMachineCircuitboard
     - id: DawInstrumentMachineCircuitboard

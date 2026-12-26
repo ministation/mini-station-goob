@@ -124879,7 +124879,7 @@ entities:
     - type: Transform
       parent: 2
       pos: 46.552734,8.130552
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 19239
     components:

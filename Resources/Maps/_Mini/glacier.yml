@@ -5,7 +5,7 @@ meta:
   forkId: ministation
   forkVersion: ""
   time: 11/02/2026 14:30:30
-  entityCount: 58669
+  entityCount: 58668
 maps:
 - 1
 grids:
@@ -58087,25 +58087,6 @@ entities:
     - type: ContainedSolution
       containerName: pen
       container: 53057
-  - uid: 53064
-    mapInit: true
-    paused: true
-    components:
-    - type: MetaData
-      name: solution - beaker
-    - type: Transform
-      parent: 53063
-    - type: Solution
-      solution:
-        name: beaker
-        maxVol: 200
-        reagents:
-        - ReagentId: SalicylicAcid
-          data: []
-          Quantity: 200
-    - type: ContainedSolution
-      containerName: beaker
-      container: 53063
   - uid: 53358
     components:
     - type: MetaData
@@ -160616,7 +160597,7 @@ entities:
     - type: Transform
       parent: 42031
       pos: 44.5,57.5
-- proto: ChemDispenser
+- proto: EnergyChemDispenser
   entities:
   - uid: 17893
     components:
@@ -160633,37 +160614,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -10.5,39.5
-- proto: ChemDispenserEmpty
+- proto: EnergyChemDispenser
   entities:
   - uid: 53062
     components:
     - type: Transform
       parent: 53039
       pos: 5.5,5.5
-    - type: Storage
-      storedItems:
-        53063:
-          position: 0,0
-          _rotation: South
-    - type: ContainerContainer
-      containers:
-        machine_board: !type:Container
-          ents: []
-          showEnts: False
-          occludes: True
-        machine_parts: !type:Container
-          ents: []
-          showEnts: False
-          occludes: True
-        beakerSlot: !type:ContainerSlot
-          ent: null
-          showEnts: False
-          occludes: True
-        storagebase: !type:Container
-          ents:
-          - 53063
-          showEnts: False
-          occludes: True
   - uid: 56339
     components:
     - type: Transform
@@ -239166,32 +239123,6 @@ entities:
       containers:
         solution@beaker: !type:ContainerSlot
           ent: 53050
-  - uid: 53063
-    mapInit: true
-    paused: true
-    components:
-    - type: MetaData
-      name: кувшин (салициловая кислота)
-    - type: Transform
-      parent: 53062
-    - type: MeleeWeapon
-      nextAttack: -4515.9213567
-    - type: Physics
-      canCollide: False
-    - type: Label
-      currentLabel: салициловая кислота
-    - type: SolutionContainerManager
-      solutions: null
-      containers:
-      - beaker
-    - type: EmitSoundOnCollide
-      nextSound: -54121.311333
-    - type: NameModifier
-      baseName: кувшин
-    - type: ContainerContainer
-      containers:
-        solution@beaker: !type:ContainerSlot
-          ent: 53064
 - proto: Jukebox
   entities:
   - uid: 24218

@@ -19,7 +19,7 @@
         - proto: CyborgEndoskeleton
           cost: 3
           prob: 0.5
-        - proto: ChemDispenserMachineCircuitboard
+        - proto: EnergyChemDispenserMachineCircuitboard
           cost: 2
         - proto: CircuitImprinter
           cost: 2
