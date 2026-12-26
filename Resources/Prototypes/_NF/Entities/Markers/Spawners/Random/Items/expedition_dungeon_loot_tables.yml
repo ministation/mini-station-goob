@@ -620,13 +620,9 @@
   table: !type:GroupSelector
     children:
     - id: BriefcaseBrown
-      weight: 0.65
-    - id: BriefcaseThiefBribingBundleFilled # 20k spesos
-      weight: 0.2
-    - id: BriefcaseSyndieSniperBundleFilled
-      weight: 0.1
+      weight: 0.8
     - id: BriefcaseBrownFilled
-      weight: 0.05
+      weight: 0.2
 
 - type: entityTable
   id: TableDungeonLootGeneralBureaucracy
@@ -664,12 +660,6 @@
       weight: 0.2
     - id: PenHop
       weight: 0.1
-    - id: HypopenBox
-      weight: 0.05
-    - id: PenExplodingBox
-      weight: 0.025
-    - id: EnergyDagger
-      weight: 0.025
 
 - type: entityTable
   id: TableDungeonLootGeneralCircuitBoards
@@ -767,10 +757,9 @@
   id: TableDungeonLootGeneralCratesVehicle
   table: !type:GroupSelector
     children:
-    - id: CrateFunATV
-      weight: 0.69
-    - id: CrateFunScurret
-      weight: 0.01
+    # Vehicle crates (ATV and similar) were removed from expedition loot for balance.
+    - !type:NestedSelector
+      tableId: TableDungeonLootGeneralCrates
 
 - type: entityTable
   id: TableDungeonLootGeneralFlares
@@ -837,14 +826,10 @@
       children:
       - id: Matchstick
         weight: 0.6
-      - id: GorlexMatchstick
-        weight: 0.4
     - !type:GroupSelector
       children:
       - id: Matchbox
         weight: 0.9
-      - id: GorlexMatchbox
-        weight: 0.1
     - id: CheapLighter
     - id: Lighter
     - id: FlippoLighter
@@ -1145,8 +1130,6 @@
       id: VendingMachineCigs
     - weight: 35
       id: VendingMachineSyndieDrobe
-    - weight: 8
-      id: VendingMachineSyndieContraband
 
 - type: entityTable
   id: TableDungeonLootGeneralVendomatsTools
@@ -2121,44 +2104,18 @@
   table: !type:GroupSelector
     children:
     - id: Hypospray
-      weight: 0.05
-    - id: SyndiHypo
-      weight: 0.01
 
 - type: entityTable
   id: TableDungeonLootMedicalToolsImplanters
   table: !type:GroupSelector
     children:
-    - !type:GroupSelector
-      weight: 0.6
-      children:
-      - id: Implanter
-      - id: LightImplanter
-      - id: SadTromboneImplanter
-      - id: BikeHornImplanter
-      - id: TrackingImplanter
-      - id: MindShieldImplanter
-    - !type:GroupSelector
-      weight: 0.3
-      children:
-      - id: DeathAcidifierImplanter
-      - id: MicroBombImplanter
-      - id: FakeMindShieldImplanter
-      - id: DeathRattleImplanter
-      - id: EmpImplanter
-    - !type:GroupSelector
-      weight: 0.05
-      children:
-      - id: DnaScramblerImplanter
-      - id: FreedomImplanter
-      - id: StorageImplanter
-      - id: ScramImplanter
-      - id: RadioImplanter # Syndicate radio
-      - id: MacroBombImplanter
-    - !type:GroupSelector
-      weight: 0.001
-      children:
-      - id: UplinkImplanter
+    # Non-Syndicate implants only: fun, tracking and mindshield.
+    - id: Implanter
+    - id: LightImplanter
+    - id: SadTromboneImplanter
+    - id: BikeHornImplanter
+    - id: TrackingImplanter
+    - id: MindShieldImplanter
 
 - type: entityTable
   id: TableDungeonLootMedicalToolsJugsFilled
@@ -2260,9 +2217,6 @@
     - !type:GroupSelector
       weight: 0.05
       children:
-      - id: CombatMedipen
-      - id: Stimpack
-      - id: StimpackMini
       - id: WehMedipen
 
 - type: entityTable
@@ -2350,8 +2304,6 @@
     children:
     - id: ClothingBackpackDuffelSurgeryFilled
       weight: 0.35
-    - id: ClothingBackpackDuffelSyndicateFilledMedical
-      weight: 0.1
 
 - type: entityTable
   id: TableDungeonLootMedicalToolsSyringesFilled
@@ -2470,15 +2422,12 @@
       weight: 0.35
       children:
       - id: ClothingOuterArmorHeavy
-      - id: ClothingOuterVestWeb
 
 - type: entityTable
   id: TableDungeonLootMercenaryClothesBelts
   table: !type:GroupSelector
     children:
     - id: ClothingBeltSecurityWebbing
-    - id: ClothingBeltMilitaryWebbingMed
-    - id: ClothingBeltMilitaryWebbing
     - id: ClothingBeltBandolier
     - id: ClothingBeltSecurity
     - id: ClothingBeltHolster
@@ -2613,7 +2562,6 @@
       weight: 0.1
       children:
       - id: TelescopicShield
-      - id: EnergyShield
 
 - type: entityTable
   id: TableDungeonLootMercenarySuitStorageUnits
@@ -3108,8 +3056,6 @@
     - id: VendingMachineCondiments
     - id: BoozeDispenserEmpty
     - id: SodaDispenserEmpty
-    - id: SyndicateMicrowave
-      weight: 0.025
 
 - type: entityTable
   id: TableDungeonLootServiceMugs
@@ -3497,10 +3443,11 @@
   id: TableDungeonLootSyndicateSuitStorageUnits
   table: !type:GroupSelector
     children:
-    - weight: 87
-      id: SuitStorageEVASyndicate
-    - weight: 10
-      id: SuitStorageSyndie
+    # Standard EVA and empty units instead of Syndicate hardsuits/EVA.
+    - weight: 70
+      id: SuitStorageEVA
+    - weight: 30
+      id: SuitStorageBase
 
 - type: entityTable
   id: TableDungeonLootWeaponsMelee
@@ -3592,9 +3539,7 @@
     - !type:GroupSelector
       weight: 0.95
       children:
-      - id: CaneBlade
       - id: Cutlass
-      - id: ClothingHandsKnuckleDustersSyndicate
       - id: WeaponBaguette
       - id: SpearReinforced
       - id: Sledgehammer
@@ -3602,8 +3547,6 @@
       - id: SpearPlasma
       - id: SpearSharkMinnow
       - id: CaptainSabre
-      - id: ClothingHandsGlovesNorthStar
-      - id: ToolboxSyndicate
       - id: WeaponCrusherDagger
       - id: WeaponCrusher
       - id: WeaponCrusherGlaive
@@ -3618,11 +3561,9 @@
     - !type:GroupSelector
       weight: 0.95
       children:
-      - id: ClothingHandsGlovesBoxingRigged
       - id: UnholyHalberd
-      - id: ThrowingKnife
       - id: MiningDrillDiamond
-      - id: EnergyKatana
+      - id: Katana
       - id: Truncheon
     - !type:NestedSelector
       weight: 0.05
@@ -3651,15 +3592,15 @@
     children:
     - id: WeaponPistolMk58
       weight: 0.12
-    - id: WeaponPistolViper
+    - id: WeaponRevolverInspector
       weight: 0.12
-    - id: WeaponSubMachineGunC20r
+    - id: WeaponSubMachineGunWt550
       weight: 0.15
-    - id: WeaponSubMachineGunAtreides
+    - id: WeaponSubMachineGunDrozd
       weight: 0.1
     - id: WeaponRifleLecter
       weight: 0.15
-    - id: WeaponShotgunBulldog
+    - id: WeaponShotgunEnforcer
       weight: 0.1
     - id: WeaponLaserCarbine
       weight: 0.12
@@ -3714,11 +3655,12 @@
   id: TableDungeonLootCratesSyndicateSecure
   table: !type:GroupSelector
     children:
+    # Curated supply crates instead of random surplus bundles that could contain top-tier gear.
     - id: CrateSyndicateSecure
       weight: 0.5
-    - id: CrateSyndicateSurplusBundle
+    - id: CrateSyndicateSupplies
       weight: 0.3
-    - id: CrateSyndicateSuperSurplusBundle
+    - id: CrateSyndicateSidearms
       weight: 0.2
 
 - type: entityTable

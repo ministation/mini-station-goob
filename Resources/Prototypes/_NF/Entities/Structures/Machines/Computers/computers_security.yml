@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Security contraband exchange console (Frontier Uplink Coins).
+
+- type: entity
+  id: ComputerContrabandPalletConsole
+  parent: BaseComputer
+  name: contraband exchange computer
+  description: Used to exchange contraband for Frontier Uplink Coins.
+  components:
+  - type: Anchorable
+    flags: None
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: contraband
+    - map: ["computerLayerKeys"]
+      state: telesci_key
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: ContrabandPalletConsole
+    cashType: FrontierUplinkCoin
+    faction: Security
+  - type: ActivatableUI
+    key: enum.ContrabandPalletConsoleUiKey.Contraband
+  - type: UserInterface
+    interfaces:
+      enum.ContrabandPalletConsoleUiKey.Contraband:
+        type: ContrabandPalletConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface

@@ -27,8 +27,8 @@ public sealed class ExplosionOverlaySystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentInit>(OnExplosionInit);
-        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentRemove>(OnCompRemove);
+        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentStartup>(OnExplosionInit);
+        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentShutdown>(OnCompShutdown);
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentHandleState>(OnExplosionHandleState);
         _overlayMan.AddOverlay(new ExplosionOverlay(_appearance));
     }
@@ -53,13 +53,13 @@ public sealed class ExplosionOverlaySystem : EntitySystem
         component.SpaceTileSize = state.SpaceTileSize;
     }
 
-    private void OnCompRemove(EntityUid uid, ExplosionVisualsComponent component, ComponentRemove args)
+    private void OnCompShutdown(EntityUid uid, ExplosionVisualsComponent component, ref ComponentShutdown args)
     {
         if (TryComp(uid, out ExplosionVisualsTexturesComponent? textures) && !Deleted(textures.LightEntity))
             QueueDel(textures.LightEntity);
     }
 
-    private void OnExplosionInit(EntityUid uid, ExplosionVisualsComponent component, ComponentInit args)
+    private void OnExplosionInit(EntityUid uid, ExplosionVisualsComponent component, ComponentStartup args)
     {
         EnsureComp<ExplosionVisualsTexturesComponent>(uid);
 

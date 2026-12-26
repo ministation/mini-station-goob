@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using System.Collections.Generic;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared.Damage;
@@ -9,8 +10,6 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using System.Numerics;
 using Content.Server.Cargo.Systems;
-using Content.Server._Mini.ShipyardShop;
-using Content.Server._Mini.TypanWar;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
@@ -24,6 +23,7 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
 using Robust.Shared.GameObjects;
+using Robust.Shared.ContentPack;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -50,7 +50,6 @@ public sealed class RealShipyardPurchaseTest
         var stationSystem = server.System<StationSystem>();
         var mapSystem = server.System<SharedMapSystem>();
         var tileDef = server.ResolveDependency<ITileDefinitionManager>()["Plating"];
-        var prototypes = server.ResolveDependency<IPrototypeManager>();
 
         await server.WaitIdleAsync();
 
@@ -126,19 +125,13 @@ public sealed class RealShipyardPurchaseTest
             var metadata = server.System<MetaDataSystem>();
             var uniqueName = Guid.NewGuid().ToString();
             metadata.SetEntityName(marker, uniqueName);
-            var originalFlags = mapSystem.GetTileRef(ship, shipGrid, change).Tile.Flags;
-            var modifiedFlags = (byte) (originalFlags == 1 ? 2 : 1);
-            mapSystem.SetTile(ship, entMan.GetComponent<MapGridComponent>(ship), change, new Tile(tileDef.TileId, modifiedFlags));
+            mapSystem.SetTile(ship, entMan.GetComponent<MapGridComponent>(ship), change, new Tile(tileDef.TileId, 1));
             var wall = entMan.SpawnEntity("WallShuttle", tileCentre);
             metadata.SetEntityName(wall, uniqueName + "-wall");
-            var blunt = prototypes.Index<DamageTypePrototype>("Blunt");
+            var blunt = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
             server.System<DamageableSystem>().TryChangeDamage(wall, new DamageSpecifier(blunt, 5), true);
-            Assert.That(entMan.GetComponent<DamageableComponent>(wall).TotalDamage.Float(), Is.Positive);
-
-            // Improvements survive; items, damage, name and tile edits must be reset to the blueprint.
-            var shieldTier = prototypes.Index<VesselPrototype>(vessel).Category == VesselSize.Large ? 2 : 1;
-            entMan.EnsureComponent<SectorDeflectorComponent>(ship).ShuttleTier = shieldTier;
-            entMan.EnsureComponent<ShipyardDriveComponent>(ship).Tier = 2;
+            var damage = entMan.GetComponent<DamageableComponent>(wall).TotalDamage;
+            Assert.That(damage.Float(), Is.Positive);
             yard.SaveShips();
             entMan.DeleteEntity(ship);
             yard.OnRoundRestart(new RoundRestartCleanupEvent());
@@ -164,17 +157,12 @@ public sealed class RealShipyardPurchaseTest
                 entMan.GetComponent<TransformComponent>(t.Owner).GridUid == restored), Is.True);
             Assert.That(entMan.EntityQuery<ShuttleConsoleComponent>().Any(t =>
                 entMan.GetComponent<TransformComponent>(t.Owner).GridUid == restored), Is.True);
-            Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName == uniqueName + "-wall"), Is.False,
-                "damaged walls must not survive recall");
+            var restoredWall = entMan.EntityQuery<MetaDataComponent>().Single(m => m.EntityName == uniqueName + "-wall");
+            Assert.That(entMan.GetComponent<DamageableComponent>(restoredWall.Owner).TotalDamage, Is.EqualTo(damage));
             Assert.That(mapSystem.GetTileRef(restored, entMan.GetComponent<MapGridComponent>(restored), change).Tile.Flags,
-                Is.EqualTo(originalFlags), "modified tiles must be restored from the blueprint");
+                Is.EqualTo(1));
             Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName == uniqueName &&
-                entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.False,
-                "loose items must not survive recall");
-            Assert.That(entMan.GetComponent<SectorDeflectorComponent>(restored).ShuttleTier, Is.EqualTo(shieldTier),
-                "shield upgrades must survive recall");
-            Assert.That(entMan.GetComponent<ShipyardDriveComponent>(restored).Tier, Is.EqualTo(2),
-                "engine upgrades must survive recall");
+                entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored), Is.True);
         });
 
         await server.WaitPost(() =>
@@ -199,6 +187,7 @@ public sealed class RealShipyardPurchaseTest
         var transform = server.System<SharedTransformSystem>();
         var docking = server.System<DockingSystem>();
         var yard = server.System<ShipyardSystem>();
+        var resources = server.ResolveDependency<IResourceManager>();
 
         EntityUid station = default;
         EntityUid trademallGrid = default;
@@ -234,6 +223,45 @@ public sealed class RealShipyardPurchaseTest
         });
         await server.WaitIdleAsync();
 
+        const string vessel = "Charon";
+        const int price = 85_000;
+        var buyer = Guid.NewGuid();
+        var credits = 200_000;
+        var path = new ResPath($"/Shipyard/{buyer:N}/{vessel}.yml");
+        var gridsBefore = new HashSet<EntityUid>();
+        EntityUid ship = default;
+        EntityUid restored = default;
+
+        void Pay(int cost, Func<bool> deliver)
+        {
+            if (credits < cost)
+                return;
+            credits -= cost;
+            if (!deliver())
+                credits += cost;
+        }
+
+        void Order(EntityUid console, bool recall, int slot = -1)
+        {
+            var comp = entMan.GetComponent<ShipyardConsoleComponent>(console);
+            comp.NextPurchaseTime = TimeSpan.Zero;
+            yard.Order((console, comp), actor, buyer,
+                new ShipyardConsolePurchaseMessage(vessel, recall, slot) { Actor = actor }, () => true, Pay);
+        }
+
+        bool IsDockedTo(EntityUid shipUid, EntityUid targetGrid)
+        {
+            var docks = entMan.EntityQueryEnumerator<DockingComponent, TransformComponent>();
+            while (docks.MoveNext(out _, out var dock, out var xform))
+            {
+                if (xform.GridUid == shipUid && dock.DockedWith is { } other &&
+                    entMan.GetComponent<TransformComponent>(other).GridUid == targetGrid)
+                    return true;
+            }
+
+            return false;
+        }
+
         await server.WaitAssertion(() =>
         {
             Assert.Multiple(() =>
@@ -265,45 +293,10 @@ public sealed class RealShipyardPurchaseTest
                     "lodge must have its real expedition shipyard console");
             });
 
-            const string vessel = "Charon";
-            const int price = 85_000;
-            var buyer = Guid.NewGuid();
-            var credits = 200_000;
-
-            void Pay(int cost, Func<bool> deliver)
-            {
-                if (credits < cost)
-                    return;
-                credits -= cost;
-                if (!deliver())
-                    credits += cost;
-            }
-
-            void Order(EntityUid console, bool recall, int slot = -1)
-            {
-                var comp = entMan.GetComponent<ShipyardConsoleComponent>(console);
-                comp.NextPurchaseTime = TimeSpan.Zero;
-                yard.Order((console, comp), actor, buyer,
-                    new ShipyardConsolePurchaseMessage(vessel, recall, slot) { Actor = actor }, () => true, Pay);
-            }
-
-            bool IsDockedTo(EntityUid ship, EntityUid targetGrid)
-            {
-                var docks = entMan.EntityQueryEnumerator<DockingComponent, TransformComponent>();
-                while (docks.MoveNext(out _, out var dock, out var xform))
-                {
-                    if (xform.GridUid == ship && dock.DockedWith is { } other &&
-                        entMan.GetComponent<TransformComponent>(other).GridUid == targetGrid)
-                        return true;
-                }
-
-                return false;
-            }
-
-            var gridsBefore = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).ToHashSet();
+            gridsBefore = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).ToHashSet();
             Order(lodgeConsole, recall: false);
             Assert.That(credits, Is.EqualTo(200_000 - price));
-            var ship = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => !gridsBefore.Contains(g));
+            ship = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => !gridsBefore.Contains(g));
             Assert.Multiple(() =>
             {
                 Assert.That(entMan.GetComponent<TransformComponent>(ship).MapID, Is.EqualTo(map.MapId));
@@ -311,41 +304,83 @@ public sealed class RealShipyardPurchaseTest
                     "an expedition shuttle bought at the lodge must dock there");
             });
 
-            docking.UndockDocks(ship);
-            transform.SetMapCoordinates(ship, new MapCoordinates(new Vector2(100, 100), otherMapId));
-            Assert.That(mapSystem.GetAllGrids(otherMapId).Count(), Is.EqualTo(1));
-
-            // The public console at the trade mall returns a deployed expedition shuttle to the mall.
-            Order(trademallConsole, recall: true, slot: 0);
-            Assert.Multiple(() =>
-            {
-                Assert.That(credits, Is.EqualTo(200_000 - price), "return must not charge credits");
-                Assert.That(mapSystem.GetAllGrids(otherMapId).Count(), Is.Zero);
-                Assert.That(entMan.GetComponent<TransformComponent>(ship).MapID, Is.EqualTo(map.MapId));
-                Assert.That(IsDockedTo(ship, trademallGrid), Is.True,
-                    "the public trade mall console must dock a returned expedition shuttle");
-                Assert.That(stationSystem.GetOwningStation(ship), Is.EqualTo(station));
-            });
-
-            // The expedition lodge console still returns the deployed shuttle to its own grid.
-            docking.UndockDocks(ship);
-            transform.SetMapCoordinates(ship, new MapCoordinates(new Vector2(100, 100), otherMapId));
+            // Returning a docked shuttle stores it in the hangar instead of leaving it deployed.
             Order(lodgeConsole, recall: true, slot: 0);
             Assert.Multiple(() =>
             {
                 Assert.That(credits, Is.EqualTo(200_000 - price), "return must not charge credits");
-                Assert.That(mapSystem.GetAllGrids(otherMapId).Count(), Is.Zero);
-                Assert.That(entMan.GetComponent<TransformComponent>(ship).MapID, Is.EqualTo(map.MapId));
-                Assert.That(IsDockedTo(ship, lodgeGrid), Is.True,
-                    "the expedition lodge console must dock a returned expedition shuttle");
-                Assert.That(stationSystem.GetOwningStation(ship), Is.EqualTo(station));
+                Assert.That(resources.UserData.Exists(path), Is.True, "return must save the shuttle immediately");
+                var stowed = yard.BuildState(entMan.GetComponent<ShipyardConsoleComponent>(lodgeConsole),
+                    buyer, credits, true, false);
+                Assert.That(stowed.Owned.Single(o => o.Vessel.ToString() == vessel).Deployed, Is.False,
+                    "a docked shuttle must be moved back to the hangar");
+            });
+        });
+
+        await PoolManager.WaitUntil(server,
+            () => !mapSystem.GetAllGrids(map.MapId).Any(g => !gridsBefore.Contains(g.Owner)), maxTicks: 600);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.Deleted(ship), Is.True, "returned shuttle grid must be removed from the map");
+                Assert.That(resources.UserData.Exists(path), Is.True);
             });
 
-            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+            // The shuttle saved on return can be recalled from the lodge console again.
+            Order(lodgeConsole, recall: true, slot: 0);
+            Assert.That(credits, Is.EqualTo(200_000 - price), "recall must not charge credits");
+            restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => !gridsBefore.Contains(g));
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.GetComponent<TransformComponent>(restored).MapID, Is.EqualTo(map.MapId));
+                Assert.That(IsDockedTo(restored, lodgeGrid), Is.True, "recalled shuttle must dock at the lodge");
+                Assert.That(stationSystem.GetOwningStation(restored), Is.EqualTo(station));
+            });
+
+            // A deployed expedition shuttle in space can be returned from the public trade mall console.
+            docking.UndockDocks(restored);
+            transform.SetMapCoordinates(restored, new MapCoordinates(new Vector2(100, 100), otherMapId));
+            Assert.That(mapSystem.GetAllGrids(otherMapId).Count(), Is.EqualTo(1));
+            Order(trademallConsole, recall: true, slot: 0);
+            Assert.Multiple(() =>
+            {
+                Assert.That(credits, Is.EqualTo(200_000 - price), "return must not charge credits");
+                Assert.That(resources.UserData.Exists(path), Is.True, "return must update the stored shuttle snapshot");
+                var stowed = yard.BuildState(entMan.GetComponent<ShipyardConsoleComponent>(trademallConsole),
+                    buyer, credits, true, false);
+                Assert.That(stowed.Owned.Single(o => o.Vessel.ToString() == vessel).Deployed, Is.False,
+                    "the public console must return a deployed expedition shuttle to the hangar");
+            });
+        });
+
+        await PoolManager.WaitUntil(server,
+            () => mapSystem.GetAllGrids(otherMapId).Count() == 0 &&
+                  !mapSystem.GetAllGrids(map.MapId).Any(g => !gridsBefore.Contains(g.Owner)), maxTicks: 600);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.Deleted(restored), Is.True, "returned shuttle grid must be removed from the map");
+                Assert.That(resources.UserData.Exists(path), Is.True);
+            });
+
+            // The stored shuttle is still recallable from storage at the lodge console.
+            Order(lodgeConsole, recall: true, slot: 0);
+            Assert.That(credits, Is.EqualTo(200_000 - price));
+            var recalledAgain = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => !gridsBefore.Contains(g));
+            Assert.That(IsDockedTo(recalledAgain, lodgeGrid), Is.True);
+            Assert.That(stationSystem.GetOwningStation(recalledAgain), Is.EqualTo(station));
         });
 
         await server.WaitPost(() =>
         {
+            var ownerDir = new ResPath($"/Shipyard/{buyer:N}");
+            if (resources.UserData.Exists(ownerDir))
+                resources.UserData.Delete(ownerDir);
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
             entMan.DeleteEntity(station);
             if (entMan.EntityExists(trademallGrid))
                 entMan.DeleteEntity(trademallGrid);

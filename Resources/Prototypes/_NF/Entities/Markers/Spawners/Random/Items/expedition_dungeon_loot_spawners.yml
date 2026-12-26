@@ -963,7 +963,7 @@
 - type: entity
   parent: MarkerBase
   id: SpawnDungeonLootCrateVehicle
-  name: random vehicle crate
+  name: random crate
   suffix: "Loot (Frontier)"
   components:
   - type: Sprite
@@ -971,8 +971,8 @@
       - state: green
       - sprite: Structures/Storage/Crates/livestock.rsi
         state: base
-      - sprite: _NF/Objects/Vehicles/hoverbike.rsi
-        state: vehicle
+      - sprite: Structures/Storage/Crates/generic.rsi
+        state: icon
       - sprite: _NF/Markers/general.rsi
         state: questionmark
         color: red
@@ -1662,7 +1662,7 @@
   parent: MarkerBase
   id: SpawnDungeonLootSuitStorageUnitsSyndie
   name: random suit storage unit
-  suffix: "Loot (Frontier), Syndie"
+  suffix: "Loot (Frontier), EVA"
   components:
   - type: Sprite
     layers:
@@ -2122,4 +2122,3 @@
       tableId: TableDungeonLootGeneralVendomatsTools
 
 #region Materials
-

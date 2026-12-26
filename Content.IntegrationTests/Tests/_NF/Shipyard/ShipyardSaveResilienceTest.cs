@@ -33,8 +33,9 @@ using Serilog.Events;
 namespace Content.IntegrationTests.Tests._NF.Shipyard;
 
 /// <summary>
-/// Round-end ship saves must write a clean blueprint snapshot even when players left complex state on the
-/// live ship: assembled payloads, external links, cryoed crew and storage with non-savable items.
+/// Round-end ship saves must survive everything players leave on a ship: assembled payloads with a signal
+/// trigger, a silo linked to machines on another grid, device links to cryoed players and to items carried by
+/// crew, and storage holding non-savable items. Each of those used to abort TrySaveGrid and lose the ship file.
 /// </summary>
 [TestFixture]
 public sealed class ShipyardSaveResilienceTest
@@ -51,7 +52,7 @@ public sealed class ShipyardSaveResilienceTest
 ";
 
     [Test]
-    public async Task ComplexLiveShipSavesCleanSnapshotAndRecallsClean()
+    public async Task ShipWithPayloadSiloCryoAndCrewLinksSavesAndRecalls()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -223,11 +224,10 @@ public sealed class ShipyardSaveResilienceTest
                 Assert.That(saved, Does.Not.Contain("grantedComponents"),
                     "Runtime component types must not be written to the ship file");
                 Assert.That(saved, Does.Not.Contain("- invalid"), "The saved ship must not contain invalid entity references");
-                Assert.That(saved, Does.Not.Contain("resilience-"),
-                    "Player items and machines must not be written to the clean ship file");
+                Assert.That(saved, Does.Contain("proto: SignalTrigger"), "SignalTrigger must be saved");
+                Assert.That(saved, Does.Contain("proto: ModularGrenade"), "The payload case must be saved");
+                Assert.That(saved, Does.Contain("proto: MachineMaterialSiloTypan"), "The silo must be saved");
                 Assert.That(saved, Does.Not.Contain(SavableCrewId), "Crew must be excluded from the ship save");
-                Assert.That(saved, Does.Not.Contain("StoredShipDamage"),
-                    "Clean snapshots must not store damage or missing hull parts");
 
                 // Live links are restored after the save instead of being lost by the pruning.
                 Assert.That(siloSource.LinkedPorts.Keys, Is.EquivalentTo(new[] { lathe1, lathe2 }),
@@ -239,7 +239,7 @@ public sealed class ShipyardSaveResilienceTest
                 Assert.That(boxStorage.StoredItems.Count, Is.EqualTo(2),
                     "Live storage entries for skipped items must be restored after the save");
 
-                // Recall loads a fresh hull from the blueprint: the messy live state must not come back.
+                // Recall must load the snapshot back without errors.
                 var pausedMapId = entMan.GetComponent<TransformComponent>(mob).MapID;
                 entMan.DeleteEntity(ship);
                 yard.OnRoundRestart(new RoundRestartCleanupEvent());
@@ -247,15 +247,38 @@ public sealed class ShipyardSaveResilienceTest
                 Assert.That(mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Count(g => g != home), Is.EqualTo(1),
                     "The saved ship must be recallable in the next round");
                 var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
-                Assert.Multiple(() =>
+                Assert.That(restored, Is.Not.EqualTo(EntityUid.Invalid));
+
+                EntityUid RestoredEntity(string name)
                 {
-                    Assert.That(restored, Is.Not.EqualTo(EntityUid.Invalid));
-                    Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m =>
-                            m.EntityName.StartsWith("resilience-", StringComparison.Ordinal)),
-                        Is.False, "Payloads, silos, boxes and other player items must not be restored");
-                    Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName == "resilience-crew"),
-                        Is.False, "Crew must not be restored from the ship file");
-                });
+                    var matches = entMan.EntityQuery<MetaDataComponent>()
+                        .Where(m => m.EntityName == name)
+                        .Select(m => m.Owner)
+                        .ToList();
+                    Assert.That(matches, Has.Count.EqualTo(1), $"Expected one restored entity named {name}");
+                    return matches[0];
+                }
+
+                var restoredGrenade = RestoredEntity("resilience-grenade");
+                Assert.That(entMan.HasComponent<TimerTriggerComponent>(restoredGrenade), Is.True,
+                    "Granted case components must be restored with the payload case");
+                var restoredTrigger = RestoredEntity("resilience-trigger");
+                Assert.That(entMan.HasComponent<PayloadTriggerComponent>(restoredTrigger), Is.True);
+
+                var restoredSilo = RestoredEntity("resilience-silo");
+                Assert.That(entMan.GetComponent<DeviceLinkSourceComponent>(restoredSilo).LinkedPorts, Is.Empty,
+                    "The restored silo must not keep links to entities outside the saved grid");
+                var restoredSignaller = RestoredEntity("resilience-signaller");
+                Assert.That(entMan.GetComponent<DeviceLinkSourceComponent>(restoredSignaller).LinkedPorts, Is.Empty,
+                    "The restored signaller must not keep links to cryoed players' items");
+                var restoredCrewSignaller = RestoredEntity("resilience-crew-signaller");
+                Assert.That(entMan.GetComponent<DeviceLinkSourceComponent>(restoredCrewSignaller).LinkedPorts, Is.Empty,
+                    "The restored signaller must not keep links to crew items");
+                var restoredBox = RestoredEntity("resilience-box");
+                Assert.That(entMan.GetComponent<StorageComponent>(restoredBox).StoredItems, Is.Empty,
+                    "The restored box must not keep StoredItems keys for non-savable items");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>().Any(m => m.EntityName == "resilience-crew"), Is.False,
+                    "Crew must not be restored from the ship file");
 
                 // Clean up the paused cryo map and the buyer directory created by this test.
                 if (mapSystem.MapExists(pausedMapId))

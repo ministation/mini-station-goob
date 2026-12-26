@@ -48,15 +48,15 @@
     - !type:GroupSelector
       weight: 0.5
       children:
-      - id: WeaponSubMachineGunAtreides
-      - id: WeaponSubMachineGunC20r
-      - id: WeaponShotgunBulldog
+      - id: WeaponSubMachineGunDrozd
+      - id: WeaponSubMachineGunWt550
+      - id: WeaponShotgunEnforcer
       - id: WeaponRifleLecter
     - !type:GroupSelector
       weight: 0.4
       children:
       - id: WeaponLaserCarbine
-      - id: WeaponPistolViper
+      - id: WeaponRevolverInspector
       - id: WeaponSniperMosin
     - !type:GroupSelector
       weight: 0.1
@@ -64,6 +64,7 @@
       - id: MagazinePistolSubMachineGun
       - id: MagazinePistol
       - id: MagazineRifle
+      - id: SpeedLoaderMagnum
       - id: BoxLethalshot
 
 - type: entity
@@ -111,7 +112,7 @@
     table: !type:NestedSelector
       tableId: BluespaceLootArmoryRare
 
-# Syndicate contraband crate: uses our existing syndicate crates instead of Frontier trade crates.
+# Contraband crate spawner: curated Syndicate supply crates instead of random surplus bundles.
 - type: entity
   name: Contraband Crate Spawner
   suffix: Event
@@ -125,10 +126,10 @@
       state: icon
   - type: RandomSpawner
     prototypes:
-    - CrateSyndicateSurplusBundle
+    - CrateSyndicateSupplies
     rarePrototypes:
-    - CrateSyndicateSuperSurplusBundle
-    rareChance: 0.1
+    - CrateSyndicateSidearms
+    rareChance: 0.3
 
 # Frontier naval voidsmen are ported as our existing hostile syndicate footsoldiers.
 - type: entity

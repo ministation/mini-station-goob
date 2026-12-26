@@ -1,7 +1,7 @@
 contraband-price-gun-pricing-result = Прибор оценивает { $object } {$price ->
-    [0] в ноль дублонов.
-    [one] в {$price} дублон.
-    *[other] в {$price} дублонов.
+    [0] в ноль жетонов аплинка.
+    [one] в {$price} жетон аплинка.
+    *[other] в {$price} жетонов аплинка.
 }
 contraband-price-gun-verb-text = Оценить
 contraband-price-gun-verb-message = Оценить { $object }.

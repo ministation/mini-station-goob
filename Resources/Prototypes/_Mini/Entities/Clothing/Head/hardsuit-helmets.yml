@@ -305,3 +305,108 @@
         Heat: 0.9
   - type: ZombificationResistance
     zombificationResistanceCoefficient: 0.75
+
+# region Security uplink hardsuit helmets (Mini)
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecPatrol
+  name: шлем патрульного скафандра СБ
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_patrol.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_patrol.rsi
+  - type: PointLight
+    color: "#ffb347"
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecRiot
+  name: шлем осадного скафандра СБ «Бастион»
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_riot.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_riot.rsi
+  - type: PointLight
+    color: "#ff4d4d"
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecWarden
+  name: шлем скафандра смотрителя СБ
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_warden.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_warden.rsi
+  - type: PointLight
+    color: "#ffd700"
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecHos
+  name: шлем скафандра главы СБ «Цербер»
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_hos.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_hos.rsi
+  - type: PointLight
+    color: "#ff2a2a"
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecBrigmedic
+  name: шлем скафандра бригмедика СБ
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_brigmedic.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_brigmedic.rsi
+  - type: PointLight
+    color: "#7dffb0"
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecRecon
+  name: шлем разведывательного скафандра СБ «Тень»
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_recon.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_recon.rsi
+  - type: PointLight
+    color: "#ff7a45"
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecBreacher
+  name: шлем прорывного скафандра СБ
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_breacher.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_breacher.rsi
+  - type: PointLight
+    color: "#ff8c1a"
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitSecurity
+  id: ClothingHeadHelmetHardsuitSecExperimental
+  name: шлем экспериментального скафандра СБ «Феникс»
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_experimental.rsi
+  - type: Clothing
+    sprite: _Mini/Clothing/Head/Hardsuits/sec_experimental.rsi
+  - type: PointLight
+    color: "#66e0ff"

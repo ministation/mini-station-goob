@@ -50,6 +50,7 @@
     ears: ClothingHeadsetAltSecurityRegular # Goobstation
     belt: ClothingBeltSecurityFilled
     #pocket1: WeaponDisabler #Goobstation (Disablers in belts)
+    pocket1: BaseSecurityUplinkRadioCadet # Mini: аплинк СБ
     pocket2: BookSecurity
   storage:
     back:

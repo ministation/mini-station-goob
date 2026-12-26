@@ -30,6 +30,7 @@ shipyard-console-no-bank = Личный счёт недоступен.
 shipyard-console-insufficient-funds = Недостаточно средств: нужно { $cost } [credit/].
 shipyard-console-load-failed = Не удалось загрузить шаттл.
 shipyard-console-dock-failed = Не удалось доставить шаттл.
+shipyard-console-store-failed = Не удалось убрать шаттл в ангар.
 shipyard-console-purchased = Куплен шаттл «{ $vessel }».
 shipyard-console-owned = Ваш корабль
 shipyard-console-owned-label = Уже в ангаре
