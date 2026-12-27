@@ -10,7 +10,7 @@ public sealed partial class NtVaultProtectionComponent : Component
 {
     /// <summary>Credits paid to each security crew member when the vault survives.</summary>
     [DataField]
-    public int Reward = 5000;
+    public int Reward = 20_000;
 
     public bool SnapshotTaken;
     public bool Breached;

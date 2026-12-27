@@ -32,6 +32,7 @@ public sealed class PirateUplinkTest
         "UplinkPirateAmmo",
         "UplinkPirateUtility",
         "UplinkPirateExplosives",
+        "UplinkPirateMedical",
     };
 
     [Test]
@@ -100,6 +101,19 @@ public sealed class PirateUplinkTest
             Assert.That(pirateListings, Is.Not.Empty, "Pirate uplink catalogue must have listings.");
             Assert.That(pirateListings.Any(p => p.ID == "UplinkPirateRevolver"), Is.True,
                 "Catalogue must contain the pirate revolver listing.");
+            Assert.That(pirateListings.Any(p => p.Categories.Contains("UplinkPirateMedical")), Is.True,
+                "Catalogue must contain pirate medical listings.");
+            foreach (var id in new[]
+                     {
+                         "UplinkPirateRifle", "UplinkPirateShotgun",
+                         "UplinkPirateBrutepack", "UplinkPirateOintment", "UplinkPirateGauze", "UplinkPirateBloodpack",
+                         "UplinkPirateEmergencyMedipen", "UplinkPirateMedkitFilled", "UplinkPirateCombatMedipen",
+                         "UplinkPirateMedkitCombatFilled",
+                     })
+            {
+                Assert.That(pirateListings.Any(p => p.ID == id), Is.True,
+                    $"Catalogue must contain {id}.");
+            }
             foreach (var listing in pirateListings)
             {
                 Assert.Multiple(() =>
@@ -119,6 +133,8 @@ public sealed class PirateUplinkTest
             var available = storeSystem.GetAvailableListings(buyer, captainUplink, captainStore).ToList();
             Assert.That(available.Any(x => x.ID == "UplinkPirateRevolver"), Is.True,
                 "Jobless buyer must see unrestricted pirate weapons.");
+            Assert.That(available.Any(x => x.ID == "UplinkPirateRifle"), Is.True,
+                "Jobless buyer must see unrestricted pirate rifles.");
             Assert.That(available.Any(x => x.ID == "UplinkPirateHardsuitCaptain"), Is.False,
                 "Captain-only listing must be hidden from a jobless buyer.");
             Assert.That(available.Any(x => x.ID == "UplinkEnergyCutlass"), Is.False,

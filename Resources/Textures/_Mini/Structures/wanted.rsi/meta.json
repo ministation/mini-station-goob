@@ -8,7 +8,8 @@
   },
   "states": [
     {
-      "name": "board"
+      "name": "board",
+      "directions": 4
     }
   ]
 }

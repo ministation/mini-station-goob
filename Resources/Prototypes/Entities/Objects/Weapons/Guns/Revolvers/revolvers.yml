@@ -200,7 +200,7 @@
   name: pirate revolver
   parent: [BaseWeaponRevolver, BaseMajorContraband]
   id: WeaponRevolverPirate
-  description: A crude single-action revolver handmade by a space pirate. Old and covered in rust, it somehow still works. Loads 5 rounds of .45 magnum.
+  description: A crude single-action revolver handmade by a space pirate. Old and covered in rust, it somehow still works. Loads 6 rounds of .45 magnum.
   components:
   # Pirate weapons are not valid pirate bounty targets (as on Frontier).
   - type: PirateBountyItem
@@ -212,14 +212,14 @@
   - type: Item
     storedOffset: 1,-5
   - type: Gun
-    fireRate: 1
+    fireRate: 1.5
   - type: ContainerContainer
     containers:
       revolver-ammo: !type:Container
   - type: RevolverAmmoProvider
-    capacity: 5
-    chambers: [ True, True, True, True, True ]
-    ammoSlots: [ null, null, null, null, null ]
+    capacity: 6
+    chambers: [ True, True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null, null ]
 
 - type: entity
   parent: WeaponRevolverPirate
@@ -228,6 +228,6 @@
   components:
   - type: RevolverAmmoProvider
     proto: null
-    capacity: 5
-    chambers: [ null, null, null, null, null ]
-    ammoSlots: [ null, null, null, null, null ]
+    capacity: 6
+    chambers: [ null, null, null, null, null, null ]
+    ammoSlots: [ null, null, null, null, null, null ]

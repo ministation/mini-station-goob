@@ -686,6 +686,13 @@ entities:
     - type: Transform
       pos: 1.352911,4.131369
       parent: 1
+- proto: MiniShuttleGrenadeAmmo
+  entities:
+  - uid: 244
+    components:
+    - type: Transform
+      pos: 0.5,4.25
+      parent: 1
 - proto: Catwalk
   entities:
   - uid: 46
@@ -1399,7 +1406,7 @@ entities:
     - type: Transform
       pos: 4.5,3.5
       parent: 1
-- proto: MiniShuttleMachineGun
+- proto: MiniShuttleGrenade
   entities:
   - uid: 61
     components:

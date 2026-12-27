@@ -12,6 +12,7 @@
     - UplinkSecurityAmmo
     - UplinkSecurityUtility
     - UplinkSecurityExplosives
+    - UplinkSecurityMedical
     - UplinkSecurityBundles
     currencyWhitelist:
     - FrontierUplinkCoin
@@ -30,6 +31,7 @@
     - UplinkPirateAmmo
     - UplinkPirateUtility
     - UplinkPirateExplosives
+    - UplinkPirateMedical
     currencyWhitelist:
     - Doubloon
     balance:

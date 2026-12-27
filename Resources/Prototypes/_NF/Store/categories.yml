@@ -32,9 +32,15 @@
   accentColor: "#E85D04"
 
 - type: storeCategory
+  id: UplinkSecurityMedical
+  name: store-category-secmedical
+  priority: 5
+  accentColor: "#2E8B57"
+
+- type: storeCategory
   id: UplinkSecurityBundles
   name: store-category-secbundles
-  priority: 5
+  priority: 6
   accentColor: "#8B5A2B"
 
 # Pirate uplink
@@ -67,3 +73,9 @@
   name: store-category-pirateexplosives
   priority: 4
   accentColor: "#E85D04"
+
+- type: storeCategory
+  id: UplinkPirateMedical
+  name: store-category-piratemedical
+  priority: 5
+  accentColor: "#2E8B57"

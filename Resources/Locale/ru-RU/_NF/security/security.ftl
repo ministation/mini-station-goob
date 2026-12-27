@@ -7,6 +7,7 @@ store-category-secweapons = Оружие
 store-category-secammo = Боеприпасы
 store-category-secutility = Разное
 store-category-secexplosives = Взрывчатка
+store-category-secmedical = Медицина
 store-category-secbundles = Наборы
 store-currency-display-security-telecrystal = ФУК
 
@@ -279,6 +280,27 @@ uplink-security-medkit-desc = Укомплектованная аптечка д
 
 uplink-security-ambuzol-name = Шприц с амбузолом
 uplink-security-ambuzol-desc = Антидот против зомби-вируса. Лучше иметь под рукой, чем жалеть.
+
+uplink-security-brutepack-name = Набор для ушибов
+uplink-security-brutepack-desc = Гелевый пакет и бинты от тупых травм. Помогает офицеру остаться на ногах.
+
+uplink-security-ointment-name = Мазь
+uplink-security-ointment-desc = Мазь от ожогов для обработки на месте.
+
+uplink-security-gauze-name = Марлевый бинт
+uplink-security-gauze-desc = Стерильный бинт от режущих и колющих ран.
+
+uplink-security-bloodpack-name = Пакет крови
+uplink-security-bloodpack-desc = Универсальный кровезаменитель при кровопотере.
+
+uplink-security-emergency-medipen-name = Экстренный медипен
+uplink-security-emergency-medipen-desc = Быстрый инъектор: стабилизирует раненого и останавливает кровотечение.
+
+uplink-security-medkit-filled-name = Аптечка первой помощи
+uplink-security-medkit-filled-desc = Укомплектованная аптечка для обработки ран вдали от брига.
+
+uplink-security-combat-medipen-name = Боевой медипен
+uplink-security-combat-medipen-desc = Одноразовый коктейль, лечащий почти все виды повреждений под огнём.
 
 uplink-security-swat-mask-name = Штурмовой противогаз
 uplink-security-swat-mask-desc = Усиленный противогаз для работы в дыму и газе.
