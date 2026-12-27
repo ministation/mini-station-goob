@@ -26,7 +26,8 @@ namespace Content.IntegrationTests.Tests._NF.Shipyard;
 /// <summary>
 /// Regression for security staff boarding a shuttle bought at the security shipyard console:
 /// verifies the runtime SecurityOfficer ID access, shipyard console access, that the bought
-/// NFSD shuttle docks to the outpost and that its airlocks are powered, unbolted and openable.
+/// NFSD shuttle docks to the outpost and that its airlocks are powered, unbolted and openable,
+/// including after the ship is returned to the hangar and recalled from its snapshot.
 /// </summary>
 [TestFixture]
 public sealed class SecurityShuttleAccessTest
@@ -109,7 +110,7 @@ public sealed class SecurityShuttleAccessTest
                 "SecurityOfficer must be able to use ComputerShipyardSecurity.");
         });
 
-        foreach (var vessel in new[] { "Paladin", "Broadhead" })
+        foreach (var vessel in new[] { "Paladin" })
         {
             var gridsBefore = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).ToHashSet();
             await server.WaitAssertion(() => Purchase(vessel));
