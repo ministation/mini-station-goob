@@ -141,10 +141,12 @@ public sealed class SectorPirateVisibilityTest
             applied = (bool) apply.Invoke(sector, null)!;
         });
 
-        // Dungeon debris is generated asynchronously; wait for one chunk around Taipan and one around the cove.
+        // Dungeon debris is generated asynchronously; wait until both outer stations have debris.
+        // A single debris chunk may be split into several grids when its noise islands are disconnected.
         var debris = new List<EntityUid>();
         var excluded = new HashSet<EntityUid> { map.Grid.Owner, ntGrid, typanGrid, coveGrid, typanExtraGrid };
-        for (var i = 0; i < 400 && debris.Count < 2; i++)
+        var outerDebrisFound = false;
+        for (var i = 0; i < 400 && !outerDebrisFound; i++)
         {
             await server.WaitRunTicks(5);
             await server.WaitPost(() =>
@@ -156,6 +158,19 @@ public sealed class SectorPirateVisibilityTest
                     if (gridXform.MapID == map.MapId && !excluded.Contains(uid))
                         debris.Add(uid);
                 }
+
+                var typanCenter = GridCenter(entMan, xform, typanGrid);
+                var coveCenter = GridCenter(entMan, xform, coveGrid);
+                var nearTaipan = false;
+                var nearCove = false;
+                foreach (var debrisUid in debris)
+                {
+                    var center = GridCenter(entMan, xform, debrisUid);
+                    nearTaipan |= Vector2.Distance(center, typanCenter) < 1000f;
+                    nearCove |= Vector2.Distance(center, coveCenter) < 1000f;
+                }
+
+                outerDebrisFound = nearTaipan && nearCove;
             });
         }
 
@@ -189,7 +204,7 @@ public sealed class SectorPirateVisibilityTest
                     "the pirate cove must stay far away from Taipan");
             });
 
-            Assert.That(debris, Has.Count.EqualTo(2), "Taipan and the pirate cove must each get debris");
+            Assert.That(debris, Is.Not.Empty, "Taipan and the pirate cove must each get debris");
             var anchorPositions = new[] { ntPos, typanPos, covePos };
             var counts = new int[anchorPositions.Length];
             foreach (var uid in debris)
@@ -205,8 +220,12 @@ public sealed class SectorPirateVisibilityTest
                 Assert.That(Vector2.Distance(center, anchorPositions[nearest]), Is.LessThan(1000f),
                     "debris must stay near the station it was spawned around");
             }
-            Assert.That(counts, Is.EqualTo(new[] { 0, 1, 1 }),
-                "one debris chunk must spawn around Taipan and one around the pirate cove");
+            Assert.Multiple(() =>
+            {
+                Assert.That(counts[0], Is.Zero, "outer debris must not spawn around the NT station");
+                Assert.That(counts[1], Is.GreaterThan(0), "Taipan must get debris");
+                Assert.That(counts[2], Is.GreaterThan(0), "the pirate cove must get debris");
+            });
 
             var coveSide = entMan.GetComponent<SectorStationSideComponent>(coveGrid);
             Assert.Multiple(() =>
