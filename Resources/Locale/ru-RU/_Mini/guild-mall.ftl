@@ -9,6 +9,7 @@ guild-mall-sender = Глава гильдии
 guild-mall-console-title = Консоль главы гильдии
 guild-mall-console-shield = Щит торгового центра: { $status }
 guild-mall-console-shield-on = активен
+guild-mall-console-shield-overloaded = перегружен
 guild-mall-console-shield-off = отключён
 guild-mall-console-shield-enable = Включить щит
 guild-mall-console-shield-disable = Отключить щит

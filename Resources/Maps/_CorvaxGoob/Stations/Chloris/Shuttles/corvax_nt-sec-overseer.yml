@@ -1099,13 +1099,13 @@ entities:
     components:
     - type: Transform
       rot: 3.141592653589793 rad
-      pos: -3.5,1.5
+      pos: -3.5,4.5
       parent: 40765
   - uid: 40871
     components:
     - type: Transform
       rot: 3.141592653589793 rad
-      pos: 4.5,1.5
+      pos: 4.5,4.5
       parent: 40765
 - proto: ShuttleWindow
   entities:

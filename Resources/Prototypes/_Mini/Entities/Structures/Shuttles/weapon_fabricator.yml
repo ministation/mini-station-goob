@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  id: MiniShuttleWeaponFabricator
+  parent: [ BaseMachinePowered, ConstructibleMachine ]
+  name: ship weapon fabricator
+  description: An industrial machine that fabricates shuttle weapon flatpacks from blueprint boards and stored materials.
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ship_weapon_fabricator.rsi
+    noRot: true
+    snapCardinals: true
+    layers:
+    - state: base
+    - state: base-on
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+      visible: false
+    - state: working
+      map: ["anim"]
+      shader: unshaded
+      visible: false
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+      enum.ShipWeaponFabricatorVisuals.Fabricating:
+        anim:
+          True: { visible: true }
+          False: { visible: false }
+  - type: ShipWeaponFabricator
+  - type: Machine
+    board: MiniShuttleWeaponFabricatorCircuitboard
+  - type: OreSiloClient
+  - type: MaterialStorage
+    whitelist:
+      tags:
+      - Sheet
+      - RawMaterial
+      - Ingot
+    canEjectStoredMaterials: true
+  - type: WiresPanel
+  - type: WiresVisuals
+  - type: Appearance
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      weapon_board: !type:Container
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 2500
+
+- type: entity
+  id: MiniShuttleWeaponFabricatorCircuitboard
+  parent: BaseMachineCircuitboard
+  name: ship weapon fabricator circuit board
+  description: A machine printed circuit board for a ship weapon fabricator.
+  components:
+  - type: Sprite
+    state: security
+  - type: MachineBoard
+    prototype: MiniShuttleWeaponFabricator
+    partRequirements:
+      Servo: 10
+    stackRequirements:
+      Steel: 10
+      Glass: 5
+      CableHV: 5
+      Gold: 2

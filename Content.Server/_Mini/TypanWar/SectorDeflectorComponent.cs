@@ -11,18 +11,34 @@ public sealed partial class SectorDeflectorComponent : Component
     public const float ActivationSpeed = 10f;
     public const float ShieldMargin = 10f;
 
+    // Durability is separate from grid power: HP drains per interception and recovers after a delay.
+    public const float StationShieldMinHp = 10_000f;
+    public const float StationShieldMaxHp = 30_000f;
+    public const float ShuttleShieldMinHp = 1_000f;
+    public const float ShuttleShieldMaxHp = 5_000f;
+    public const float StationShieldRecoveryTime = 30f;
+    public const float ShuttleShieldRecoveryTime = 15f;
+    public const float ShieldRecoveryDelay = 5f;
+
     public const float ShuttleShieldCapacity = 2_000_000f;
     public const float ShuttleShieldRegen = 25_000f;
     public const float ShuttleActivationCharge = 100_000f;
-    public const float ShuttleDamageCost = 1_000f;
-    public const float ShuttleMeteorCost = 100_000f;
-    public const float ShuttleGrenadeCost = 20_000f;
-    public const float ShuttleHitscanCost = 5_000f;
-    public const float ShuttleCollisionCostFactor = 100f;
-    public const float ShuttleCollisionMinCost = 5_000f;
-    public const float ShuttleCollisionMaxCost = 1_000_000f;
+    // Shield HP is the primary durability; shuttle grid energy is spent proportionally to HP damage.
+    public const float ShuttleEnergyPerHp = 100f;
+    public const float ShuttleMeteorHp = 100f;
+    public const float ShuttleGrenadeHp = 20f;
+    public const float ShuttleHitscanHp = 5f;
+    public const float ShuttleCollisionHpFactor = 0.1f;
+    public const float ShuttleCollisionMinHp = 5f;
+    public const float ShuttleCollisionMaxHp = 1_000f;
 
     public bool Powered;
+    public float Health;
+    public float MaxHealth;
+    public float RecoveryTime;
+    public TimeSpan LastDamage;
+    public bool Broken;
+    public TimeSpan RecoveryEnd;
     public float Charge;
     public float Capacity;
     public float BufferCharge;
@@ -43,4 +59,15 @@ public sealed partial class SectorDeflectorComponent : Component
     public bool Pirate;
     public int Hits;
     public TimeSpan LastHit;
+
+    public bool IsActive => Powered && !Broken && Health > 0f;
+
+    public static float ComputeMaxHealth(float width, float height, int shuttleTier)
+    {
+        var area = MathF.Max(0f, width) * MathF.Max(0f, height);
+        if (shuttleTier > 0)
+            return Math.Clamp(ShuttleShieldMinHp + area * 2.5f, ShuttleShieldMinHp, ShuttleShieldMaxHp);
+
+        return Math.Clamp(StationShieldMinHp + area * 0.25f, StationShieldMinHp, StationShieldMaxHp);
+    }
 }

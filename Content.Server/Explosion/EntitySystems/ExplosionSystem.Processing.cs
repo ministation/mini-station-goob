@@ -523,7 +523,8 @@ public sealed partial class ExplosionSystem
         // An active station deflector keeps the hull floor intact.
         if (TryComp<SectorDeflectorComponent>(tileRef.GridUid, out var shield) &&
             shield.ShuttleTier <= 0 &&
-            _deflectorPower.TryPower(tileRef.GridUid, shield))
+            _deflectorPower.TryPower(tileRef.GridUid, shield) &&
+            shield.IsActive)
             return;
 
         if (_tileDefinitionManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef

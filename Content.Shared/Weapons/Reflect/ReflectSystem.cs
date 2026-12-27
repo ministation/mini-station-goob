@@ -8,6 +8,7 @@ using Robust.Shared.Timing;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._Goobstation.Wizard.Projectiles;
+using Content.Shared._Mono.SpaceArtillery;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Audio;
 using Content.Shared.Damage;
@@ -111,6 +112,10 @@ public sealed class ReflectSystem : EntitySystem
 
     public bool TryReflectProjectile(Entity<ReflectComponent> reflector, EntityUid user, Entity<ProjectileComponent?> projectile)
     {
+        // Ship weapons must be able to damage shuttle hulls even though shuttle walls reflect regular bullets.
+        if (HasComp<ShipWeaponProjectileComponent>(projectile.Owner))
+            return false;
+
         var rand = SharedRandomExtensions.PredictedRandom(_timing, GetNetEntity(reflector)); // Trauma
         if (!TryComp<ReflectiveComponent>(projectile, out var reflective) ||
             (reflector.Comp.Reflects & reflective.Reflective) == 0x0 ||

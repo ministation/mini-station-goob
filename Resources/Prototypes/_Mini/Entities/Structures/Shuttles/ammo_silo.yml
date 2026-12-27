@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Shipboard ammo silo: stores turret ammo items and feeds one matching item per refill
+# into anchored turrets on the same grid while the silo is powered.
+
+- type: entity
+  id: MiniShuttleAmmoSilo
+  parent: [ BaseMachinePowered, ConstructibleMachine ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/ammo_silo.rsi
+    layers:
+    - state: silo
+      map: [ "base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        base:
+          True: { state: silo_active }
+          False: { state: silo }
+  - type: ShuttleAmmoSilo
+  - type: Storage
+    grid:
+    - 0,0,4,4
+    maxItemSize: Normal
+    openOnActivate: true
+    storageOpenSound: /Audio/Effects/closetopen.ogg
+    storageCloseSound: /Audio/Effects/closetclose.ogg
+    whitelist:
+      components:
+      - ShuttleTurretAmmo
+      tags:
+      - SheetPlasma
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      storagebase: !type:Container
+  - type: ApcPowerReceiver
+    powerLoad: 500
+  - type: Machine
+    board: MiniShuttleAmmoSiloCircuitboard
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: StaticPrice
+    price: 2000
+
+- type: entity
+  id: MiniShuttleAmmoSiloCircuitboard
+  parent: BaseMachineCircuitboard
+  components:
+  - type: Sprite
+    state: security
+  - type: MachineBoard
+    prototype: MiniShuttleAmmoSilo
+    partRequirements: # Mini: Orion MachineParts
+      Servo: 8
+    stackRequirements:
+      Steel: 10
+      Glass: 5
+      CableHV: 3

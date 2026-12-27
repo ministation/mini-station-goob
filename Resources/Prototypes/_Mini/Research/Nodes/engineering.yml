@@ -277,10 +277,6 @@
   - ComputerTelevisionCircuitboard
   - SurveillanceWirelessCameraMovableCircuitboard
   - SurveillanceWirelessCameraAnchoredCircuitboard
-  - MiniShuttleMachineGunCircuitboard
-  - MiniShuttleLaserCircuitboard
-  - MiniShuttleGrenadeCircuitboard
-  - MiniShuttleAutocannonCircuitboard
   - UniformPrinterMachineCircuitboard
   - MassMediaCircuitboard
   - JukeboxCircuitBoard
@@ -341,10 +337,6 @@
   recipeUnlocks:
   - ShuttleConsoleCircuitboard
   - AdvancedRadarConsoleCircuitboard
-  - MiniShuttleIonCircuitboard
-  - MiniShuttleRailgunCircuitboard
-  - MiniShuttlePlasmaCircuitboard
-  - MiniShuttleRocketCircuitboard
   - ThrusterMachineCircuitboard
   - GyroscopeMachineCircuitboard
   - MiniGravityGeneratorCircuitboard

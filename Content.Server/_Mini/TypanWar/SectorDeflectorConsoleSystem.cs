@@ -51,9 +51,11 @@ public sealed class SectorDeflectorConsoleSystem : EntitySystem
 
         _power.TryPower(grid, shield);
         var lastHitAge = shield.Hits > 0 ? (float) (_timing.CurTime - shield.LastHit).TotalSeconds : -1f;
+        var recoveryRemaining = SectorDeflectorPowerSystem.GetRecoveryRemaining(shield, _timing.CurTime);
         var state = new SectorDeflectorConsoleState(
             shield.Powered, shield.Charge, shield.Capacity, shield.SmesCount,
-            shield.Radius, shield.Hits, shield.Typan, lastHitAge, SectorDeflectorPowerSystem.PowerDraw, shield.Pirate);
+            shield.Radius, shield.Hits, shield.Typan, lastHitAge, SectorDeflectorPowerSystem.PowerDraw, shield.Pirate,
+            shield.IsActive, shield.Health, shield.MaxHealth, shield.RecoveryTime, recoveryRemaining);
         _ui.SetUiState(uid, SectorDeflectorConsoleUiKey.Key, state);
     }
 }

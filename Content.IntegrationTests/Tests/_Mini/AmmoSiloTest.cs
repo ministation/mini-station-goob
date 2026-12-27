@@ -1,0 +1,252 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Content.Server.Power.Components;
+using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared.Materials;
+using Content.Shared.Power.Components;
+using Content.Shared.Power.EntitySystems;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests._Mini;
+
+/// <summary>
+/// A powered ammo silo refills matching anchored shuttle turrets on its own grid
+/// from its storage, one item per turret, and does not waste ammo on full or out-of-range turrets.
+/// </summary>
+[TestFixture]
+public sealed class AmmoSiloTest
+{
+    private static void DepleteTurret(IEntityManager entMan, GunSystem gun, EntityUid turret, int count)
+    {
+        var provider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(turret);
+        gun.UpdateBasicEntityAmmoCount((turret, provider), count);
+        // Stop autonomous turret recharge so only the silo can refill it during the test.
+        entMan.GetComponent<RechargeBasicEntityAmmoComponent>(turret).NextCharge = null;
+    }
+
+    [Test]
+    public async Task PoweredSiloRefillsMatchingTurretsOnItsGridOnly()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var gun = server.System<GunSystem>();
+        var batteries = server.System<SharedBatterySystem>();
+        var storage = server.System<SharedStorageSystem>();
+        var materialStorage = server.System<SharedMaterialStorageSystem>();
+        var maps = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+
+        EntityUid silo = default;
+        EntityUid mg1 = default;
+        EntityUid mg2 = default;
+        EntityUid laser = default;
+        EntityUid mgUnanchored = default;
+        EntityUid mgOtherGrid = default;
+        EntityUid plasma = default;
+        EntityUid mgAmmo1 = default;
+        EntityUid mgAmmo2 = default;
+        EntityUid ionAmmo = default;
+        EntityUid extraMgAmmo = default;
+
+        await server.WaitPost(() =>
+        {
+            var grid = map.Grid.Owner;
+            var gridComp = map.Grid.Comp;
+            for (var x = 0; x <= 5; x++)
+                maps.SetTile(grid, gridComp, new Vector2i(x, 0), map.Tile.Tile);
+
+            silo = entMan.SpawnEntity("MiniShuttleAmmoSilo", new EntityCoordinates(grid, 0.5f, 0.5f));
+            xform.AnchorEntity(silo);
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(silo);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+
+            // Two machine guns of the same family and one laser turret of another family.
+            mg1 = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(grid, 1.5f, 0.5f));
+            xform.AnchorEntity(mg1);
+            mg2 = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(grid, 2.5f, 0.5f));
+            xform.AnchorEntity(mg2);
+            laser = entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(grid, 3.5f, 0.5f));
+            xform.AnchorEntity(laser);
+            plasma = entMan.SpawnEntity("MiniShuttlePlasma", new EntityCoordinates(grid, 5.5f, 0.5f));
+            xform.AnchorEntity(plasma);
+
+            // An unanchored turret on the silo grid must not be fed.
+            mgUnanchored = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(grid, 4.5f, 0.5f));
+            xform.Unanchor(mgUnanchored);
+
+            // A turret on a separate grid of the same map must not be fed either.
+            var secondGrid = maps.CreateGridEntity(map.MapId);
+            for (var x = 0; x <= 1; x++)
+                maps.SetTile(secondGrid, new Vector2i(x, 0), map.Tile.Tile);
+            mgOtherGrid = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(secondGrid.Owner, 0.5f, 0.5f));
+            xform.AnchorEntity(mgOtherGrid);
+        });
+        await server.WaitRunTicks(2);
+
+        // Phase 1: two matching items and one unrelated item refill two emptied machine guns.
+        await server.WaitAssertion(() =>
+        {
+            var siloGrid = entMan.GetComponent<TransformComponent>(silo).GridUid;
+            Assert.Multiple(() =>
+            {
+                Assert.That(siloGrid, Is.Not.Null, "silo must be anchored on a grid");
+                Assert.That(entMan.GetComponent<TransformComponent>(mg1).Anchored, Is.True,
+                    "test machine gun must be anchored");
+                Assert.That(entMan.GetComponent<TransformComponent>(mgUnanchored).Anchored, Is.False,
+                    "test turret must be unanchored");
+                Assert.That(entMan.GetComponent<TransformComponent>(mgOtherGrid).Anchored, Is.True,
+                    "test turret on the other grid must be anchored");
+                Assert.That(entMan.GetComponent<TransformComponent>(mgOtherGrid).GridUid, Is.Not.EqualTo(siloGrid),
+                    "test turret must be on another grid");
+            });
+
+            DepleteTurret(entMan, gun, mg1, 0);
+            DepleteTurret(entMan, gun, mg2, 0);
+            DepleteTurret(entMan, gun, mgUnanchored, 0);
+            DepleteTurret(entMan, gun, mgOtherGrid, 0);
+            batteries.SetCharge((laser, entMan.GetComponent<BatteryComponent>(laser)), 500f);
+
+            mgAmmo1 = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", map.GridCoords);
+            mgAmmo2 = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", map.GridCoords);
+            ionAmmo = entMan.SpawnEntity("MiniShuttleIonAmmo", map.GridCoords);
+            Assert.Multiple(() =>
+            {
+                Assert.That(storage.Insert(silo, mgAmmo1, out _), Is.True, "machine gun ammo must fit into the silo");
+                Assert.That(storage.Insert(silo, mgAmmo2, out _), Is.True, "second machine gun ammo must fit into the silo");
+                Assert.That(storage.Insert(silo, ionAmmo, out _), Is.True, "ion ammo must fit into the silo");
+            });
+        });
+
+        // The silo refills once per second; tick past the interval.
+        await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
+
+        await server.WaitAssertion(() =>
+        {
+            var storageComp = entMan.GetComponent<StorageComponent>(silo);
+            var mg1Provider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mg1);
+            var mg2Provider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mg2);
+            var looseProvider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mgUnanchored);
+            var otherProvider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mgOtherGrid);
+            var laserBattery = entMan.GetComponent<BatteryComponent>(laser);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(mg1Provider.Count, Is.EqualTo(mg1Provider.Capacity), "first machine gun must be refilled");
+                Assert.That(mg2Provider.Count, Is.EqualTo(mg2Provider.Capacity), "second machine gun must be refilled");
+                Assert.That(entMan.Deleted(mgAmmo1), Is.True, "first matching ammo item must be consumed");
+                Assert.That(entMan.Deleted(mgAmmo2), Is.True, "second matching ammo item must be consumed");
+                Assert.That(entMan.Deleted(ionAmmo), Is.False, "unrelated ammo must not be consumed");
+                Assert.That(storageComp.Container.Contains(ionAmmo), Is.True, "unrelated ammo must stay in storage");
+                Assert.That(batteries.GetCharge((laser, laserBattery)), Is.EqualTo(500f),
+                    "a laser turret must not take machine gun or ion ammo");
+                Assert.That(looseProvider.Count, Is.EqualTo(0), "unanchored turret must not be refilled");
+                Assert.That(otherProvider.Count, Is.EqualTo(0), "turret on another grid must not be refilled");
+            });
+
+            // Phase 2: a spare matching item (an extracted full belt) must stay in storage while every matching turret is full.
+            extraMgAmmo = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", map.GridCoords);
+            entMan.GetComponent<ShuttleTurretAmmoComponent>(extraMgAmmo).AmmoCount = 60;
+            Assert.That(storage.Insert(silo, extraMgAmmo, out _), Is.True, "spare machine gun ammo must fit into the silo");
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
+
+        await server.WaitAssertion(() =>
+        {
+            var storageComp = entMan.GetComponent<StorageComponent>(silo);
+            var mg1Provider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mg1);
+            var mg2Provider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mg2);
+            var looseProvider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mgUnanchored);
+            var otherProvider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mgOtherGrid);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.Deleted(extraMgAmmo), Is.False, "spare matching ammo must not be consumed on full turrets");
+                Assert.That(storageComp.Container.Contains(extraMgAmmo), Is.True, "spare matching ammo must stay in storage");
+                Assert.That(entMan.Deleted(ionAmmo), Is.False, "unrelated ammo must still be in storage");
+                Assert.That(mg1Provider.Count, Is.EqualTo(mg1Provider.Capacity));
+                Assert.That(mg2Provider.Count, Is.EqualTo(mg2Provider.Capacity));
+                Assert.That(looseProvider.Count, Is.EqualTo(0), "spare ammo must not reach an unanchored turret");
+                Assert.That(otherProvider.Count, Is.EqualTo(0), "spare ammo must not reach a turret on another grid");
+            });
+
+            // Phase 3: without power the silo must not refill or consume anything.
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(silo);
+            receiver.Powered = false;
+            receiver.NeedsPower = true;
+            DepleteTurret(entMan, gun, mg1, 0);
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
+
+        await server.WaitAssertion(() =>
+        {
+            var storageComp = entMan.GetComponent<StorageComponent>(silo);
+            var mg1Provider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mg1);
+            Assert.Multiple(() =>
+            {
+                Assert.That(mg1Provider.Count, Is.EqualTo(0), "unpowered silo must not refill turrets");
+                Assert.That(entMan.Deleted(extraMgAmmo), Is.False, "unpowered silo must not consume ammo");
+                Assert.That(storageComp.Container.Contains(extraMgAmmo), Is.True, "unpowered silo must keep its ammo");
+            });
+
+            // Phase 4: powered again, a partially used ammo item tops up only the missing rounds and keeps the rest.
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(silo);
+            receiver.Powered = true;
+            receiver.NeedsPower = false;
+            entMan.GetComponent<ShuttleTurretAmmoComponent>(extraMgAmmo).AmmoCount = 20;
+            DepleteTurret(entMan, gun, mg1, (mg1Provider.Capacity ?? 0) - 10);
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
+
+        await server.WaitAssertion(() =>
+        {
+            var storageComp = entMan.GetComponent<StorageComponent>(silo);
+            var mg1Provider = entMan.GetComponent<BasicEntityAmmoProviderComponent>(mg1);
+            var spare = entMan.GetComponent<ShuttleTurretAmmoComponent>(extraMgAmmo);
+            Assert.Multiple(() =>
+            {
+                Assert.That(mg1Provider.Count, Is.EqualTo(mg1Provider.Capacity), "partially emptied turret must be topped up");
+                Assert.That(entMan.Deleted(extraMgAmmo), Is.False, "partially used ammo item must stay in storage");
+                Assert.That(storageComp.Container.Contains(extraMgAmmo), Is.True);
+                Assert.That(spare.AmmoCount, Is.EqualTo(10), "unused rounds must remain on the stored ammo item");
+            });
+
+            // Phase 5: plasma sheets feed the plasma cannon through the same silo.
+            var plasmaStorage = entMan.GetComponent<MaterialStorageComponent>(plasma);
+            Assert.That(plasmaStorage.Storage["Plasma"], Is.EqualTo(3000), "plasma cannon starts full");
+            Assert.That(materialStorage.TryChangeMaterialAmount(plasma, "Plasma", -100, plasmaStorage), Is.True);
+        });
+
+        EntityUid plasmaSheet = default;
+        await server.WaitAssertion(() =>
+        {
+            plasmaSheet = entMan.SpawnEntity("SheetPlasma1", map.GridCoords);
+            Assert.That(storage.Insert(silo, plasmaSheet, out _), Is.True, "a plasma sheet must fit into the silo");
+        });
+        await server.WaitRunTicks(90);
+        await server.WaitAssertion(() =>
+        {
+            var plasmaStorage = entMan.GetComponent<MaterialStorageComponent>(plasma);
+            Assert.Multiple(() =>
+            {
+                Assert.That(plasmaStorage.Storage["Plasma"], Is.EqualTo(3000),
+                    "a plasma sheet must top up the plasma cannon by 100 plasma");
+                Assert.That(entMan.Deleted(plasmaSheet), Is.True, "the used plasma sheet must be consumed");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+}

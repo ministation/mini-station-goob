@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: technology
+  id: ShuttleWeaponFabrication
+  name: research-technology-shuttle-weapon-fabrication-name
+  description: research-technology-shuttle-weapon-fabrication-desc
+  icon:
+    sprite: _Mini/Structures/Shuttles/ship_weapon_fabricator.rsi
+    state: icon
+  discipline: Engineering
+  tier: 1
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 5000
+  technologyPrerequisites:
+  - Construction
+  recipeUnlocks:
+  - MiniShuttleWeaponFabricatorCircuitboard
+  - MiniShuttleMachineGunCircuitboard
+  - MiniShuttleAutocannonCircuitboard
+  position: 9,5
+
+- type: technology
+  id: ShuttleEnergyArmament
+  name: research-technology-shuttle-energy-armament-name
+  description: research-technology-shuttle-energy-armament-desc
+  icon:
+    sprite: _Mini/Structures/Shuttles/turrets.rsi
+    state: laser
+  discipline: Engineering
+  tier: 2
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 10000
+  technologyPrerequisites:
+  - ShuttleWeaponFabrication
+  recipeUnlocks:
+  - MiniShuttleLaserCircuitboard
+  - MiniShuttleIonCircuitboard
+  - MiniShuttleGrenadeCircuitboard
+  position: 9,6
+
+- type: technology
+  id: ShuttleHeavyArmament
+  name: research-technology-shuttle-heavy-armament-name
+  description: research-technology-shuttle-heavy-armament-desc
+  icon:
+    sprite: _Mini/Structures/Shuttles/turrets.rsi
+    state: railgun
+  discipline: Engineering
+  tier: 3
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 15000
+  technologyPrerequisites:
+  - ShuttleEnergyArmament
+  recipeUnlocks:
+  - MiniShuttleRailgunCircuitboard
+  - MiniShuttlePlasmaCircuitboard
+  - MiniShuttleRocketCircuitboard
+  position: 9,8
+
+- type: technology
+  id: ShuttleAmmunitionStorage
+  name: research-technology-shuttle-ammunition-storage-name
+  description: research-technology-shuttle-ammunition-storage-desc
+  icon:
+    sprite: _Mini/Structures/Shuttles/ammo_silo.rsi
+    state: silo
+  discipline: Engineering
+  tier: 2
+  announceChannels:
+  - Engineering
+  pointCosts:
+  - type: General
+    amount: 8000
+  technologyPrerequisites:
+  - ShuttleWeaponFabrication
+  recipeUnlocks:
+  - MiniShuttleAmmoSiloCircuitboard
+  position: 10,5

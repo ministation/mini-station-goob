@@ -116,6 +116,10 @@ public sealed class GuildMallConsoleSystem : EntitySystem
         var capacity = 0f;
         var smesCount = 0;
         var radius = 0f;
+        var shieldActive = false;
+        var shieldHealth = 0f;
+        var shieldMaxHealth = 0f;
+        var shieldRecoveryRemaining = 0f;
         var currentLevel = string.Empty;
         var levels = new List<string>();
 
@@ -130,6 +134,10 @@ public sealed class GuildMallConsoleSystem : EntitySystem
                 capacity = shield.Capacity;
                 smesCount = shield.SmesCount;
                 radius = shield.Radius;
+                shieldActive = shield.IsActive;
+                shieldHealth = shield.Health;
+                shieldMaxHealth = shield.MaxHealth;
+                shieldRecoveryRemaining = SectorDeflectorPowerSystem.GetRecoveryRemaining(shield, _timing.CurTime);
             }
 
             currentLevel = _mall.GetSectorLevel(gridUid);
@@ -139,6 +147,7 @@ public sealed class GuildMallConsoleSystem : EntitySystem
         var cooldown = MathF.Max(0f, (float) (comp.NextAnnouncement - _timing.CurTime).TotalSeconds);
         _ui.SetUiState(uid, GuildMallConsoleUiKey.Key, new GuildMallConsoleState(
             shieldEnabled, shieldPowered, charge, capacity, smesCount, radius,
-            SectorDeflectorPowerSystem.PowerDraw, currentLevel, levels, cooldown));
+            SectorDeflectorPowerSystem.PowerDraw, currentLevel, levels, cooldown,
+            shieldActive, shieldHealth, shieldMaxHealth, shieldRecoveryRemaining));
     }
 }

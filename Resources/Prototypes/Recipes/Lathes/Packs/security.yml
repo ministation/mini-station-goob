@@ -110,6 +110,8 @@
   - MiniShuttleRailgunCircuitboard
   - MiniShuttlePlasmaCircuitboard
   - MiniShuttleRocketCircuitboard
+  - MiniShuttleWeaponFabricatorCircuitboard
+  - MiniShuttleAmmoSiloCircuitboard
 
 - type: latheRecipePack
   id: SecurityExplosives
