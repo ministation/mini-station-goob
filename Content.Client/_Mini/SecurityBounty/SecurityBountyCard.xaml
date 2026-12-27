@@ -1,0 +1,62 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+<PanelContainer xmlns="https://spacestation14.io"
+                xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                HorizontalExpand="True">
+    <PanelContainer.PanelOverride>
+        <gfx:StyleBoxFlat BackgroundColor="#121C26" BorderColor="#29455E" BorderThickness="1" />
+    </PanelContainer.PanelOverride>
+    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="0">
+        <PanelContainer Name="AccentRail" MinWidth="5" MaxWidth="5" SetWidth="5" VerticalExpand="True" Margin="0 0 10 0">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BackgroundColor="#3B77A8" />
+            </PanelContainer.PanelOverride>
+        </PanelContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="0 8 0 8" SeparationOverride="5">
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="8">
+                <Label Name="OrderLabel" StyleClasses="LabelKeyText" VerticalAlignment="Center" />
+                <PanelContainer VerticalAlignment="Center">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#16232F" BorderColor="#35607F" BorderThickness="1" />
+                    </PanelContainer.PanelOverride>
+                    <Label Name="RoleLabel" Margin="6 1" StyleClasses="FontBold" FontColorOverride="#A8C8E8" />
+                </PanelContainer>
+                <Control HorizontalExpand="True" />
+                <Label Name="StatusLabel" StyleClasses="FontBold" VerticalAlignment="Center" />
+            </BoxContainer>
+            <Label Name="NameLabel" StyleClasses="LabelHeadingBigger" HorizontalExpand="True" />
+            <RichTextLabel Name="ConditionsLabel" StyleClasses="LabelSubText" HorizontalExpand="True" />
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="8">
+                <PanelContainer>
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#16232F" BorderColor="#35607F" BorderThickness="1" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Horizontal" Margin="6 2" SeparationOverride="5">
+                        <Label Text="{Loc 'security-bounty-board-difficulty-label'}" StyleClasses="LabelSubText" VerticalAlignment="Center" />
+                        <Label Name="DifficultyLabel" StyleClasses="FontBold" VerticalAlignment="Center" />
+                    </BoxContainer>
+                </PanelContainer>
+                <PanelContainer>
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#16232F" BorderColor="#35607F" BorderThickness="1" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Horizontal" Margin="6 2" SeparationOverride="5">
+                        <Label Text="{Loc 'security-bounty-board-wealth-label'}" StyleClasses="LabelSubText" VerticalAlignment="Center" />
+                        <Label Name="WealthLabel" StyleClasses="FontBold" VerticalAlignment="Center" />
+                    </BoxContainer>
+                </PanelContainer>
+            </BoxContainer>
+            <PanelContainer StyleClasses="LowDivider" Margin="0 2" />
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="10">
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="0">
+                    <Label Text="{Loc 'security-bounty-board-reward-label'}" StyleClasses="LabelSubText" />
+                    <Label Name="RewardLabel" StyleClasses="FontBold" FontColorOverride="#E8C56B" />
+                </BoxContainer>
+                <Button Name="SelectButton" Text="{Loc 'security-bounty-board-select'}" MinWidth="110" MinHeight="30" VerticalAlignment="Center" />
+                <Button Name="RedeemButton" Text="{Loc 'security-bounty-board-redeem'}" MinWidth="120" MinHeight="30" VerticalAlignment="Center" />
+            </BoxContainer>
+        </BoxContainer>
+    </BoxContainer>
+</PanelContainer>
