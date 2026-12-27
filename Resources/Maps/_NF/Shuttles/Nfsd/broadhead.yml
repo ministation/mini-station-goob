@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 05/19/2026 11:53:02
-  entityCount: 766
+  entityCount: 767
 maps: []
 grids:
 - 2
@@ -1691,6 +1691,11 @@ entities:
     components:
     - type: Transform
       pos: 3.5,-16.5
+      parent: 2
+  - uid: 767
+    components:
+    - type: Transform
+      pos: -1.5,-3.5
       parent: 2
 - proto: CableHV
   entities:
