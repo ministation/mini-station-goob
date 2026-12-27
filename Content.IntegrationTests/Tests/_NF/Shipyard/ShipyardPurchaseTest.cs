@@ -2224,7 +2224,23 @@ public sealed class ShipyardPurchaseTest
     }
 
     [Test]
-    public async Task RepairRejectedWhenMoreThanHalfStructureIsLost()
+    public void RepairBlockedPastFortyPercent()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(ShipyardSystem.IsRepairBlockedByMissingParts(2, 5), Is.False,
+                "exactly 40% damaged must stay repairable");
+            Assert.That(ShipyardSystem.IsRepairBlockedByMissingParts(3, 7), Is.True,
+                "more than 40% damaged must count as lost");
+            Assert.That(ShipyardSystem.IsRepairBlockedByMissingParts(40, 100), Is.False);
+            Assert.That(ShipyardSystem.IsRepairBlockedByMissingParts(41, 100), Is.True);
+            Assert.That(ShipyardSystem.IsRepairBlockedByMissingParts(1, 0), Is.False,
+                "a vessel without a blueprint must not be blocked by part counts");
+        });
+    }
+
+    [Test]
+    public async Task RepairRejectedWhenMoreThan40PercentStructureIsLost()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
@@ -2314,7 +2330,7 @@ public sealed class ShipyardPurchaseTest
         });
         await pair.RunTicksSync(20);
         Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(beforeDeployed),
-            "repair of a shuttle missing more than half of its structure must not charge credits");
+            "repair of a shuttle missing more than 40% of its structure must not charge credits");
         await server.WaitAssertion(() =>
         {
             Assert.That(server.System<ShipyardSystem>().TryRepairDeployed(ship, vesselProto), Is.False,

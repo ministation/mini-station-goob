@@ -14,6 +14,7 @@ public sealed partial class NtVaultProtectionComponent : Component
 
     public bool SnapshotTaken;
     public bool Breached;
+    public bool Evaluated;
 
     public readonly List<EntityUid> Loot = new();
     public readonly List<EntityUid> Structures = new();

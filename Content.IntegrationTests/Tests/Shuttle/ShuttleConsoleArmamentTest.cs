@@ -83,7 +83,7 @@ public sealed class ShuttleConsoleArmamentTest
             shuttleSys.Enable(target);
             xform.SetWorldPosition(target, new Vector2(150f, 0f));
 
-            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, -0.5f, 1.5f));
             var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
             receiver.NeedsPower = false;
             receiver.Powered = true;
@@ -92,7 +92,7 @@ public sealed class ShuttleConsoleArmamentTest
             // A helm on the target grid keeps this scenario close to real shuttles.
             entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, 0.5f, 0.5f));
 
-            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 1.5f));
             tags.AddTag(actor, CanPilotTag);
             entMan.EnsureComponent<PilotComponent>(actor);
             ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
@@ -235,13 +235,13 @@ public sealed class ShuttleConsoleArmamentTest
             shuttleSys.Disable(target);
             xform.SetWorldPosition(target, new Vector2(150f, 0f));
 
-            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, -0.5f, 1.5f));
             var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
             receiver.NeedsPower = false;
             receiver.Powered = true;
             machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, 0.5f));
 
-            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 1.5f));
             tags.AddTag(actor, CanPilotTag);
             entMan.EnsureComponent<PilotComponent>(actor);
             ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);

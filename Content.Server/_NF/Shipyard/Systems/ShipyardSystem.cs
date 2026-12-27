@@ -1100,7 +1100,7 @@ public sealed class ShipyardSystem : EntitySystem
     {
         var total = GetBlueprintTotalParts(vessel);
         var missing = CountMissingParts(ship, vessel);
-        if (total > 0 && missing * 2 > total)
+        if (IsRepairBlockedByMissingParts(missing, total))
             return false;
 
         var repaired = ClearAllDamage(ship);
@@ -1426,14 +1426,17 @@ public sealed class ShipyardSystem : EntitySystem
     internal bool IsRepairBlocked(EntityUid ship, VesselPrototype vessel)
     {
         var total = GetBlueprintTotalParts(vessel);
-        return total > 0 && CountMissingParts(ship, vessel) * 2 > total;
+        return IsRepairBlockedByMissingParts(CountMissingParts(ship, vessel), total);
     }
 
     internal bool IsRepairBlocked(MappingDataNode root, VesselPrototype vessel)
     {
         var total = GetBlueprintTotalParts(vessel);
-        return total > 0 && ShipyardShopSystem.GetStoredMissingParts(root) * 2 > total;
+        return IsRepairBlockedByMissingParts(ShipyardShopSystem.GetStoredMissingParts(root), total);
     }
+
+    /// <summary>Shuttles missing more than 40% of hull and structure cannot be repaired.</summary>
+    internal static bool IsRepairBlockedByMissingParts(int missing, int total) => total > 0 && missing * 5 > total * 2;
 
     private int GetBlueprintTotalParts(VesselPrototype vessel) =>
         GetBlueprintInfo(vessel)?.TotalParts ?? 0;
@@ -1990,26 +1993,56 @@ public sealed class ShipyardSystem : EntitySystem
         }
     }
 
-    private bool TryGetDockTarget(EntityUid console, out EntityUid station, out StationDataComponent stationData,
-        out EntityUid targetGrid)
+    private bool TryGetDockTarget(EntityUid console, VesselPrototype vessel, out EntityUid station,
+        out StationDataComponent? stationData, out EntityUid targetGrid)
     {
         station = default;
-        stationData = default!;
+        stationData = null;
         targetGrid = default;
 
-        if (_station.GetOwningStation(console) is not { Valid: true } owning ||
-            !TryComp<StationDataComponent>(owning, out var data) ||
-            _station.GetLargestGrid((owning, data)) is not { } largestGrid)
+        var consoleGrid = Transform(console).GridUid;
+        var owning = _station.GetOwningStation(console);
+        if (owning is not { Valid: true } && consoleGrid is { } grid)
+        {
+            var docked = GetDockedGrid(grid) ?? grid;
+            consoleGrid = docked;
+            owning = _station.GetOwningStation(docked);
+        }
+
+        if (owning is { Valid: true } owningId &&
+            TryComp<StationDataComponent>(owningId, out var data) &&
+            _station.GetLargestGrid((owningId, data)) is { } largestGrid)
+        {
+            station = owningId;
+            stationData = data;
+            // Consoles on outpost grids (trade mall, expedition lodge) dock to their own grid;
+            // consoles on the main station keep docking to the largest station grid.
+            targetGrid = consoleGrid is { } anchor && anchor != largestGrid ? anchor : largestGrid;
+            return true;
+        }
+
+        if (vessel.Group == VesselGroup.Expedition || consoleGrid is not { } fallback)
             return false;
 
-        station = owning;
-        stationData = data;
-        // Consoles on outpost grids (trade mall, expedition lodge) dock to their own grid;
-        // consoles on the main station keep docking to the largest station grid.
-        targetGrid = Transform(console).GridUid is { } consoleGrid && consoleGrid != largestGrid
-            ? consoleGrid
-            : largestGrid;
+        // A console on a ship outside a station docks new vessels to the ship's docked grid,
+        // or next to the ship itself when it is not docked.
+        targetGrid = fallback;
         return true;
+    }
+
+    private EntityUid? GetDockedGrid(EntityUid grid)
+    {
+        var docks = EntityQueryEnumerator<DockingComponent, TransformComponent>();
+        while (docks.MoveNext(out _, out var dock, out var xform))
+        {
+            if (xform.GridUid != grid || dock.DockedWith is not { } other || !Exists(other))
+                continue;
+
+            if (Transform(other).GridUid is { } dockedGrid && dockedGrid != grid)
+                return dockedGrid;
+        }
+
+        return null;
     }
 
     private bool TryStoreDeployedToHangar(EntityUid console, ResPath path, out string? error)
@@ -2064,7 +2097,7 @@ public sealed class ShipyardSystem : EntitySystem
         ResPath path, bool recall)
     {
         var console = ent.Owner;
-        if (!TryGetDockTarget(console, out var station, out var stationData, out var targetGrid))
+        if (!TryGetDockTarget(console, vessel, out var station, out var stationData, out var targetGrid))
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-invalid-station"));
             return false;

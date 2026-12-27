@@ -4,7 +4,7 @@
   id: MiniSecurityBountyBoard
   parent: BaseStructure
   name: security wanted board
-  description: "A board with named security warrants for intruders who entered the sector. Turn in a detained suspect alive and in handcuffs to earn a reward: security uplink tokens or credits. The reward depends on the difficulty of the task, the target's role and their wealth. The target's wealth is based on their bank account, not a random roll (for Typan, Telecrystals)."
+  description: "A board with named security warrants for intruders who entered the sector. Turn in a detained suspect alive or dead and in handcuffs to earn a reward: security uplink tokens or credits. The reward depends on the difficulty of the task, the target's role and their wealth. The target's wealth is based on their bank account, not a random roll (for Typan, Telecrystals)."
   components:
   - type: Sprite
     noRot: true

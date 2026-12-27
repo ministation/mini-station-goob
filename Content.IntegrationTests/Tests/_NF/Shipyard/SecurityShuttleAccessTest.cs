@@ -10,6 +10,7 @@ using Content.Server.Doors.Systems;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
@@ -256,6 +257,149 @@ public sealed class SecurityShuttleAccessTest
                 });
             }
         }
+
+        await server.WaitPost(() => entMan.DeleteEntity(station));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task EmpressConsoleSellsShuttleOutsideStation()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var mapSystem = server.System<SharedMapSystem>();
+        var stationSystem = server.System<StationSystem>();
+        var loader = server.System<MapLoaderSystem>();
+        var spawning = server.System<StationSpawningSystem>();
+        var docking = server.System<DockingSystem>();
+        var yard = server.System<ShipyardSystem>();
+
+        EntityUid station = default;
+        EntityUid outpost = default;
+        EntityUid officer = default;
+        EntityUid outpostConsole = default;
+        var credits = 1_000_000;
+
+        void Pay(int price, Func<bool> deliver)
+        {
+            if (credits < price)
+                return;
+            credits -= price;
+            if (!deliver())
+                credits += price;
+        }
+
+        void Order(EntityUid console, Guid owner, string vesselId)
+        {
+            var comp = entMan.GetComponent<ShipyardConsoleComponent>(console);
+            comp.NextPurchaseTime = TimeSpan.Zero;
+            var msg = new ShipyardConsolePurchaseMessage(vesselId) { Actor = officer };
+            yard.Order((console, comp), officer, owner, msg, () => true, Pay);
+        }
+
+        await server.WaitPost(() =>
+        {
+            station = entMan.SpawnEntity("StandardNanotrasenStation", MapCoordinates.Nullspace);
+            Assert.That(loader.TryLoadGrid(map.MapId, new ResPath("/Maps/_NF/POI/nfsd.yml"), out var loaded), Is.True,
+                "nfsd.yml must load as a grid.");
+            outpost = loaded!.Value.Owner;
+            stationSystem.AddGridToStation(station, outpost);
+
+            var profile = HumanoidCharacterProfile.Random();
+            officer = spawning.SpawnPlayerMob(new EntityCoordinates(outpost, new Vector2(7.5f, 4.5f)),
+                "SecurityOfficer", profile, station: station);
+
+            var consoles = entMan.EntityQueryEnumerator<ShipyardConsoleComponent, MetaDataComponent, TransformComponent>();
+            while (consoles.MoveNext(out var uid, out _, out var meta, out var xform))
+            {
+                if (xform.GridUid == outpost && meta.EntityPrototype?.ID == "ComputerShipyardSecurity")
+                {
+                    outpostConsole = uid;
+                    break;
+                }
+            }
+        });
+        await server.WaitRunTicks(2);
+
+        EntityUid empress = default;
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(outpostConsole, Is.Not.EqualTo(default(EntityUid)),
+                "nfsd.yml must contain ComputerShipyardSecurity.");
+            var before = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).ToHashSet();
+            Order(outpostConsole, Guid.NewGuid(), "Empress");
+            Assert.That(credits, Is.EqualTo(1_000_000 - 165_000),
+                "Empress must be charged at the security console price.");
+            empress = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner)
+                .Single(g => !before.Contains(g));
+            Assert.That(stationSystem.GetOwningStation(empress), Is.Null,
+                "a security vessel bought for a player must not be added to the station.");
+        });
+        await server.WaitIdleAsync();
+        await server.WaitRunTicks(20);
+
+        EntityUid empressConsole = default;
+        await server.WaitAssertion(() =>
+        {
+            var consoles = entMan.EntityQueryEnumerator<ShipyardConsoleComponent, MetaDataComponent, TransformComponent>();
+            while (consoles.MoveNext(out var uid, out _, out var meta, out var xform))
+            {
+                if (xform.GridUid == empress && meta.EntityPrototype?.ID == "ComputerShipyardSecurity")
+                {
+                    empressConsole = uid;
+                    break;
+                }
+            }
+            Assert.That(empressConsole, Is.Not.EqualTo(default(EntityUid)),
+                "Empress must contain ComputerShipyardSecurity.");
+        });
+
+        async Task BuyFromEmpress(string vesselId, int price)
+        {
+            await server.WaitAssertion(() =>
+            {
+                var before = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).ToHashSet();
+                var balanceBefore = credits;
+                Order(empressConsole, Guid.NewGuid(), vesselId);
+                Assert.That(credits, Is.EqualTo(balanceBefore - price),
+                    $"the Empress shipyard console must charge {price} for {vesselId}.");
+                var spawned = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner)
+                    .Where(g => !before.Contains(g)).ToArray();
+                Assert.That(spawned.Length, Is.EqualTo(1),
+                    $"the Empress shipyard console must launch one {vesselId}.");
+                var ship = spawned[0];
+                Assert.That(entMan.GetComponent<TransformComponent>(ship).MapID, Is.EqualTo(map.MapId),
+                    $"a {vesselId} bought from the Empress console must arrive on the ship's map.");
+                Assert.That(stationSystem.GetOwningStation(ship), Is.Null,
+                    $"the launched {vesselId} must not be added to the station.");
+            });
+        }
+
+        // Real reported path: the Empress arrives at the outpost and its own console sells another vessel.
+        await BuyFromEmpress("Paladin", 34_220);
+
+        // A console on a ship that is not docked must still let the ship sell vessels nearby.
+        await server.WaitAssertion(() => docking.UndockDocks(empress));
+        await BuyFromEmpress("Fighter", 9_000);
+
+        // Expedition vessels still require a station-backed console.
+        await server.WaitAssertion(() =>
+        {
+            var expeditionConsole = entMan.SpawnEntity("ComputerTabletopShipyardExpedition",
+                new EntityCoordinates(empress, 0.5f, 0.5f));
+            var before = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).ToHashSet();
+            var balanceBefore = credits;
+            Order(expeditionConsole, Guid.NewGuid(), "Charon");
+            Assert.Multiple(() =>
+            {
+                Assert.That(credits, Is.EqualTo(balanceBefore),
+                    "an expedition vessel must not be charged when the console is outside a station.");
+                Assert.That(mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Where(g => !before.Contains(g)),
+                    Is.Empty, "an expedition vessel must not launch without a station.");
+            });
+        });
 
         await server.WaitPost(() => entMan.DeleteEntity(station));
         await pair.CleanReturnAsync();

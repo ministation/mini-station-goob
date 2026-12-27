@@ -87,6 +87,10 @@ public sealed class NtVaultProtectionSystem : EntitySystem
     /// <summary>Called before the event removes the vault grid.</summary>
     public void EvaluateVault(EntityUid grid, NtVaultProtectionComponent vault)
     {
+        if (vault.Evaluated)
+            return;
+
+        vault.Evaluated = true;
         if (vault.SnapshotTaken == false)
             TakeSnapshot(grid, vault);
 
