@@ -1204,3 +1204,7 @@ MachineGCSMediumCircuitboard: null
 MachineGCSHighCircuitboard: null
 MachineGCSUltraCircuitboard: null
 GunneryControlComputerCircuitboard: RadarConsoleCircuitboard
+
+# 2026-12-27 Mini: deleted shipyard mining hardsuit lockers (old maps and stored ships)
+LockerCaptainFilledMiningHardsuit: LockerSalvageSpecialistFilledHardsuit
+SuitStorageCaptainMining: SuitStorageSalv
