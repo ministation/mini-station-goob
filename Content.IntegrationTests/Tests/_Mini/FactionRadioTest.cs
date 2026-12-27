@@ -27,7 +27,8 @@ public sealed class FactionRadioTest
         {
             foreach (var (job, expected) in new[] { ("NFPirate", "Freelance"), ("TypanPatrol", "Typan") })
             {
-                var mob = spawning.SpawnPlayerMob(map.GridCoords, job, HumanoidCharacterProfile.Random(), station: null);
+                // IPC has no ears slot, so pin a species that can wear the faction headset.
+                var mob = spawning.SpawnPlayerMob(map.GridCoords, job, HumanoidCharacterProfile.RandomWithSpecies("Human"), station: null);
                 Assert.That(inv.TryGetSlotEntity(mob, "ears", out var ears), Is.True, $"{job} ears");
                 var holder = entMan.GetComponent<EncryptionKeyHolderComponent>(ears!.Value);
                 Assert.That(holder.Channels.Select(c => c.Id), Is.EquivalentTo(new[] { expected }), $"{job} channels");
