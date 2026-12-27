@@ -11,3 +11,14 @@
     updateTargetName: false
     targetName: pinpointer-cult-mode-auto
   - type: CultThreatPinpointer
+
+- type: entity
+  name: security wanted pinpointer
+  description: A handheld tracking device locked onto a suspect wanted by security. Keep upright to retain accuracy.
+  id: PinpointerSecurityWanted
+  parent: PinpointerUniversal
+  components:
+  - type: Pinpointer
+    updateTargetName: true
+    canRetarget: false
+    canEmag: false

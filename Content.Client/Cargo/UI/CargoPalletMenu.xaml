@@ -20,9 +20,6 @@ SPDX-License-Identifier: MIT
             <Label Name="CountLabel"
                    Text="{Loc 'cargo-pallet-menu-no-goods-text'}" />
         </BoxContainer>
-        <Label Text="{Loc 'cargo-pallet-menu-market-label'}"
-               StyleClasses="LabelKeyText" />
-        <RichTextLabel Name="MarketRatesLabel" />
         <Button Name="AppraiseButton"
                 Text="{Loc 'cargo-pallet-appraise-button'}"/>
         <Button Name="SellButton"

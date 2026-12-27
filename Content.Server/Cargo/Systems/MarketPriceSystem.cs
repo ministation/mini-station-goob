@@ -153,11 +153,4 @@ public sealed class MarketPriceSystem : EntitySystem
         return delta;
     }
 
-    public Dictionary<string, float> GetRates()
-    {
-        var rates = new Dictionary<string, float>();
-        foreach (var category in Enum.GetValues<MarketCategory>())
-            rates[category.ToString()] = _modifiers[category];
-        return rates;
-    }
 }
