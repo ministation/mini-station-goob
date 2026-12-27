@@ -106,10 +106,17 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly LightBulbSystem _lightBulbs = default!;
 
     private readonly Dictionary<ResPath, EntityUid> _deployed = new();
+    private readonly Dictionary<EntityUid, ShuttleNumberInfo> _shuttleNumbers = new();
     private readonly HashSet<Guid> _modifying = new();
     private int _round;
     private bool _ended;
     private EntityUid? _saving;
+    private int _nextShuttleNumber = 100;
+
+    private readonly record struct ShuttleNumberInfo(int Number, string BaseName, string NumberedName);
+
+    private static string FormatShuttleName(string baseName, int number) =>
+        $"{baseName} {number.ToString("D3", CultureInfo.InvariantCulture)}";
 
     private static ResPath OwnerDirectory(Guid owner) => new($"/Shipyard/{owner:N}");
 
@@ -336,6 +343,7 @@ public sealed class ShipyardSystem : EntitySystem
     internal void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         _deployed.Clear();
+        _shuttleNumbers.Clear();
         _modifying.Clear();
         _round++;
         _ended = false;
@@ -1609,6 +1617,7 @@ public sealed class ShipyardSystem : EntitySystem
             if (_resources.UserData.Exists(path))
                 _resources.UserData.Delete(path);
             _deployed.Remove(path);
+            ForgetShuttleNumber(ship);
             QueueDel(ship);
             return true;
         }
@@ -1844,10 +1853,67 @@ public sealed class ShipyardSystem : EntitySystem
     }
 #pragma warning restore RA0002
 
+    private int NextShuttleNumber()
+    {
+        List<EntityUid>? stale = null;
+        foreach (var uid in _shuttleNumbers.Keys)
+        {
+            if (!Exists(uid) || TerminatingOrDeleted(uid))
+                (stale ??= new()).Add(uid);
+        }
+
+        if (stale != null)
+        {
+            foreach (var uid in stale)
+                _shuttleNumbers.Remove(uid);
+        }
+
+        var used = new HashSet<int>();
+        foreach (var info in _shuttleNumbers.Values)
+            used.Add(info.Number);
+
+        for (var i = 0; i < 900; i++)
+        {
+            if (_nextShuttleNumber is < 100 or > 999)
+                _nextShuttleNumber = 100;
+            var candidate = _nextShuttleNumber++;
+            if (!used.Contains(candidate))
+                return candidate;
+        }
+
+        return _nextShuttleNumber = 100;
+    }
+
+    private void AssignShuttleNumber(EntityUid ship, string baseName)
+    {
+        if (!TryComp<MetaDataComponent>(ship, out var metadata))
+            return;
+
+        var number = NextShuttleNumber();
+        var numberedName = FormatShuttleName(baseName, number);
+        _metaData.SetEntityName(ship, numberedName, metadata);
+        _shuttleNumbers[ship] = new ShuttleNumberInfo(number, baseName, numberedName);
+    }
+
+    private void ForgetShuttleNumber(EntityUid ship) => _shuttleNumbers.Remove(ship);
+
     private bool TrySaveGridForPersistence(EntityUid grid, TextWriter writer)
     {
         var persisted = CollectPersistedEntities(grid);
         var pruned = PruneExcludedReferences(persisted);
+        var restoreNumberedName = false;
+        var numberedName = string.Empty;
+        if (_shuttleNumbers.TryGetValue(grid, out var numberInfo) &&
+            TryComp<MetaDataComponent>(grid, out var metadata) &&
+            metadata.EntityName == numberInfo.NumberedName)
+        {
+            // The hull number is session-only: keep it out of the stored snapshot and give the
+            // shuttle a fresh one whenever the snapshot is loaded again.
+            numberedName = numberInfo.NumberedName;
+            _metaData.SetEntityName(grid, numberInfo.BaseName, metadata, raiseEvents: false);
+            restoreNumberedName = true;
+        }
+
         _saving = grid;
         _mapLoader.OnIsSerializable += ExcludeUnpersisted;
         try
@@ -1859,6 +1925,9 @@ public sealed class ShipyardSystem : EntitySystem
         {
             _saving = null;
             _mapLoader.OnIsSerializable -= ExcludeUnpersisted;
+            if (restoreNumberedName && Exists(grid) && !TerminatingOrDeleted(grid) &&
+                TryComp<MetaDataComponent>(grid, out var restoredMetadata))
+                _metaData.SetEntityName(grid, numberedName, restoredMetadata, raiseEvents: false);
             RestoreExcludedReferences(pruned);
         }
     }
@@ -1912,6 +1981,7 @@ public sealed class ShipyardSystem : EntitySystem
         }
 
         _deployed.Remove(path);
+        ForgetShuttleNumber(ship);
         QueueDel(ship);
         return true;
     }
@@ -1966,8 +2036,10 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var ship = loaded.Owner;
-            if (!recall)
-                _metaData.SetEntityName(ship, LocalizedVesselName(vessel));
+            var baseName = recall ? MetaData(ship).EntityName : LocalizedVesselName(vessel);
+            if (string.IsNullOrWhiteSpace(baseName))
+                baseName = LocalizedVesselName(vessel);
+            _metaData.SetEntityName(ship, baseName);
             _shuttleIndex += loaded.Comp.LocalAABB.Width + SpawnBuffer;
             if (!recall)
             {
@@ -2013,6 +2085,7 @@ public sealed class ShipyardSystem : EntitySystem
             if (vessel.Group == VesselGroup.Expedition)
                 _station.AddGridToStation(station, ship, loaded.Comp, stationData);
 
+            AssignShuttleNumber(ship, baseName);
             _deployed.Add(path, ship);
             return true;
         }
