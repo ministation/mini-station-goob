@@ -6882,18 +6882,6 @@ entities:
     - type: Transform
       pos: 2.4660487,-4.2594047
       parent: 1
-- proto: FuelBananium
-  entities:
-  - uid: 2107
-    components:
-    - type: Transform
-      pos: -3.3873246,13.729659
-      parent: 1
-  - uid: 2108
-    components:
-    - type: Transform
-      pos: -3.1477413,13.635844
-      parent: 1
 - proto: FuelPlasma
   entities:
   - uid: 218

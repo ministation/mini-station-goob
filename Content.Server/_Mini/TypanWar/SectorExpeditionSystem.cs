@@ -47,7 +47,11 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     private const string WarPresetId = "TypanStationWar";
     private const string NtCrateProto = "CrateNtSurplusBundle";
     private const string TypanCrateProto = "CrateTypanSurplusBundle";
-    private const float StationSeparationTiles = 4800f;
+    /// <summary>Random distance band from the sector centre for the second station and pirate cove.</summary>
+    public const float SectorOuterRadiusMin = 5200f;
+    public const float SectorOuterRadiusMax = 6000f;
+    private const float SectorOuterRadiusJitter = MathF.PI / 4f;
+    private const int SectorPlacementAttempts = 32;
     private const string PirateFactionId = "NFPirate";
     private const float FreighterAlongMin = 0.42f;
     private const float FreighterAlongMax = 0.58f;
@@ -64,6 +68,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly ShuttleSystem _shuttle = default!;
     [Dependency] private readonly TTStationHandleJobSystem _stationJobs = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly MindSystem _mind = default!;
@@ -105,7 +110,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         }
 
         _layoutApplied = true;
-        Log.Info($"Sector: merged stations on map {Transform(_ntGrid!.Value).MapID} with {StationSeparationTiles} tile offset.");
+        Log.Info($"Sector: merged stations on map {Transform(_ntGrid!.Value).MapID}.");
         RaiseLocalEvent(new SectorRadarUpdatedEvent());
     }
 
@@ -131,25 +136,31 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         UndockStationGrids(ntData);
         UndockStationGrids(typanData);
 
-        if (ntXform.MapID != typanXform.MapID)
-        {
-            var ntMap = ntXform.MapID;
-            var ntCenter = _transform.GetWorldPosition(ntGrid.Value);
-            var typanCenter = _transform.GetWorldPosition(typanGrid.Value);
-            var offset = ntCenter + new Vector2(StationSeparationTiles, 0f) - typanCenter;
+        var ntMap = ntXform.MapID;
+        CenterStationAtOrigin(ntGrid.Value, ntMap);
 
-            foreach (var grid in typanData.Grids.ToList())
-            {
-                var worldPos = _transform.GetWorldPosition(grid);
-                _transform.SetMapCoordinates(grid, new MapCoordinates(worldPos + offset, ntMap));
-            }
-        }
+        var ignoredByTaipan = new HashSet<EntityUid>(typanData.Grids);
+        CollectPirateOutpostGrids(ntStation, ntMap, ignoredByTaipan);
+        var typanAabb = GetGridWorldAabb(typanGrid.Value);
+        var typanHalfExtents = new Vector2(typanAabb.Width, typanAabb.Height) * 0.5f;
+        var typanTarget = PickOuterPosition(ntMap, typanHalfExtents, Angle.Zero, MathF.PI, ignoredByTaipan);
+        MoveTypanStation(typanData, typanGrid.Value, typanTarget, typanXform.MapID, ntMap);
 
         _ntGrid = ntGrid;
         _typanGrid = typanGrid;
         TagStationSide(ntStation, ntData, TypanWarSide.Nanotrasen);
         TagStationSide(typanStation, typanData, TypanWarSide.Typan);
-        RepositionPirateOutpost(ntStation, GetGridCenter(ntGrid.Value) - new Vector2(StationSeparationTiles, 0f), ntXform.MapID);
+
+        if (TryGetPirateOutpostHalfExtents(ntStation, ntMap, out var coveHalfExtents))
+        {
+            // Keep the pirate cove on the far side from Taipan, with a random angle jitter.
+            var opposite = new Angle(MathF.Atan2(-typanTarget.Y, -typanTarget.X));
+            var ignoredByCove = new HashSet<EntityUid>();
+            CollectPirateOutpostGrids(ntStation, ntMap, ignoredByCove);
+            var coveTarget = PickOuterPosition(ntMap, coveHalfExtents, opposite, SectorOuterRadiusJitter, ignoredByCove);
+            RepositionPirateOutpost(ntStation, coveTarget, ntMap);
+        }
+
         var ntShield = EnsureComp<SectorDeflectorComponent>(ntGrid.Value);
         var typanShield = EnsureComp<SectorDeflectorComponent>(typanGrid.Value);
         typanShield.Typan = true;
@@ -157,6 +168,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         _deflector.RefreshBounds(typanGrid.Value, typanShield);
         _deflectorPlacement.Place(ntGrid.Value);
         _deflectorPlacement.Place(typanGrid.Value);
+        SpawnOuterDebris(ntStation, typanGrid.Value, ntMap);
         return true;
     }
 
@@ -239,6 +251,140 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
             _dock.UndockDocks(grid);
     }
 
+    /// <summary>
+    /// Moves every grid on the station map so the NT station AABB centre sits at (0, 0).
+    /// </summary>
+    private void CenterStationAtOrigin(EntityUid ntGrid, MapId mapId)
+    {
+        var center = GetGridCenter(ntGrid);
+        if (center.LengthSquared() < 0.001f)
+            return;
+
+        foreach (var grid in _map.GetAllGrids(mapId).ToList())
+            _transform.SetWorldPosition(grid.Owner, _transform.GetWorldPosition(grid.Owner) - center);
+    }
+
+    private void MoveTypanStation(
+        StationDataComponent typanData,
+        EntityUid typanGrid,
+        Vector2 targetCenter,
+        MapId typanMap,
+        MapId ntMap)
+    {
+        var offset = targetCenter - GetGridCenter(typanGrid);
+        // Move every grid of the Typan map, not only station members, so pre-placed shuttles survive the merge.
+        IEnumerable<EntityUid> grids = typanMap == ntMap
+            ? typanData.Grids
+            : _map.GetAllGrids(typanMap).Select(grid => grid.Owner).ToList();
+
+        foreach (var grid in grids)
+        {
+            var worldPos = _transform.GetWorldPosition(grid);
+            _transform.SetMapCoordinates(grid, new MapCoordinates(worldPos + offset, ntMap));
+        }
+    }
+
+    private Vector2 PickOuterPosition(
+        MapId mapId,
+        Vector2 halfExtents,
+        Angle baseAngle,
+        float angleJitter,
+        HashSet<EntityUid>? ignore = null)
+    {
+        var target = Vector2.Zero;
+        for (var attempt = 0; attempt < SectorPlacementAttempts; attempt++)
+        {
+            var angle = baseAngle + new Angle(_random.NextFloat(-angleJitter, angleJitter));
+            var distance = _random.NextFloat(SectorOuterRadiusMin, SectorOuterRadiusMax);
+            target = angle.RotateVec(new Vector2(distance, 0f));
+            if (IsPlacementFree(mapId, target, halfExtents, ignore))
+                return target;
+        }
+
+        return target;
+    }
+
+    private bool IsPlacementFree(MapId mapId, Vector2 center, Vector2 halfExtents, HashSet<EntityUid>? ignore)
+    {
+        var candidate = new Box2(center - halfExtents, center + halfExtents);
+        foreach (var grid in _map.GetAllGrids(mapId))
+        {
+            if (ignore != null && ignore.Contains(grid.Owner))
+                continue;
+
+            var other = GetGridWorldAabb(grid.Owner, grid.Comp);
+            var intersection = candidate.Intersect(other);
+            if (!intersection.IsEmpty() && intersection.Width * intersection.Height > 4f)
+                return false;
+        }
+
+        return true;
+    }
+
+    private void CollectPirateOutpostGrids(EntityUid ntStation, MapId mapId, HashSet<EntityUid> result)
+    {
+        var query = EntityQueryEnumerator<PirateOutpostComponent, TransformComponent>();
+        while (query.MoveNext(out var grid, out _, out var xform))
+        {
+            if (xform.MapID != mapId)
+                continue;
+
+            if (TryComp<StationMemberComponent>(grid, out var member) && member.Station != ntStation)
+                continue;
+
+            result.Add(grid);
+        }
+    }
+
+    private bool TryGetPirateOutpostHalfExtents(EntityUid ntStation, MapId mapId, out Vector2 halfExtents)
+    {
+        halfExtents = default;
+        var query = EntityQueryEnumerator<PirateOutpostComponent, MapGridComponent, TransformComponent>();
+        while (query.MoveNext(out var grid, out _, out var gridComp, out var xform))
+        {
+            if (xform.MapID != mapId)
+                continue;
+
+            if (TryComp<StationMemberComponent>(grid, out var member) && member.Station != ntStation)
+                continue;
+
+            var aabb = GetGridWorldAabb(grid, gridComp);
+            halfExtents = new Vector2(aabb.Width, aabb.Height) * 0.5f;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Spawns the station debris group around secondary stations that were moved away from the NT station.
+    /// </summary>
+    private void SpawnOuterDebris(EntityUid ntStation, EntityUid typanGrid, MapId mapId)
+    {
+        if (!TryComp<GridSpawnComponent>(ntStation, out var spawn) ||
+            !spawn.Groups.TryGetValue("wrecks", out var raw) ||
+            raw is not DungeonSpawnGroup wrecks)
+            return;
+
+        _shuttle.SpawnDungeonGroupAround(typanGrid, wrecks);
+
+        var pirateGrids = new List<EntityUid>();
+        var pirates = EntityQueryEnumerator<PirateOutpostComponent, TransformComponent>();
+        while (pirates.MoveNext(out var pirateGrid, out _, out var pirateXform))
+        {
+            if (pirateXform.MapID != mapId)
+                continue;
+
+            if (TryComp<StationMemberComponent>(pirateGrid, out var member) && member.Station != ntStation)
+                continue;
+
+            pirateGrids.Add(pirateGrid);
+        }
+
+        foreach (var pirateGrid in pirateGrids)
+            _shuttle.SpawnDungeonGroupAround(pirateGrid, wrecks);
+    }
+
     protected override void Started(EntityUid uid, SectorFreightRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
         base.Started(uid, component, gameRule, args);
@@ -295,8 +441,8 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         }
 
         var mapId = Transform(ntGrid).MapID;
-        var ntPos = _transform.GetWorldPosition(ntGrid);
-        var typanPos = _transform.GetWorldPosition(typanGrid);
+        var ntPos = GetGridCenter(ntGrid);
+        var typanPos = GetGridCenter(typanGrid);
         var delta = typanPos - ntPos;
         var perpendicular = new Vector2(-delta.Y, delta.X);
         if (perpendicular.LengthSquared() > 0.001f)
@@ -415,10 +561,21 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
 
     private Vector2 GetGridCenter(EntityUid grid)
     {
-        if (TryComp<MapGridComponent>(grid, out var mapGrid))
-            return _transform.GetWorldMatrix(grid).TransformBox(mapGrid.LocalAABB).Center;
+        return GetGridWorldAabb(grid).Center;
+    }
 
-        return _transform.GetWorldPosition(grid);
+    private Box2 GetGridWorldAabb(EntityUid grid)
+    {
+        if (TryComp<MapGridComponent>(grid, out var mapGrid))
+            return GetGridWorldAabb(grid, mapGrid);
+
+        var position = _transform.GetWorldPosition(grid);
+        return new Box2(position, position);
+    }
+
+    private Box2 GetGridWorldAabb(EntityUid grid, MapGridComponent mapGrid)
+    {
+        return _transform.GetWorldMatrix(grid).TransformBox(mapGrid.LocalAABB);
     }
 
     /// <summary>

@@ -152,6 +152,28 @@ public sealed partial class ShuttleSystem
     }
 
     /// <summary>
+    /// Spawns dungeon debris from <paramref name="group"/> around <paramref name="targetGrid"/> on its current map.
+    /// </summary>
+    public int SpawnDungeonGroupAround(EntityUid targetGrid, DungeonSpawnGroup group)
+    {
+        if (!_cfg.GetCVar(CCVars.GridFill))
+            return 0;
+
+        var count = _random.Next(group.MinCount, group.MaxCount + 1);
+        var spawnedCount = 0;
+        for (var i = 0; i < count; i++)
+        {
+            if (!TryDungeonSpawn(targetGrid, group, out var spawned))
+                continue;
+
+            FinalizeGridSpawn(spawned, null, group);
+            spawnedCount++;
+        }
+
+        return spawnedCount;
+    }
+
+    /// <summary>
     /// Linearly interpolates the tile cap scale between the group's minimum and maximum spawn distance.
     /// </summary>
     public static float GetTileCapScale(DungeonSpawnGroup group, float distance)
@@ -365,32 +387,35 @@ public sealed partial class ShuttleSystem
                         throw new NotImplementedException();
                 }
 
-                if (_protoManager.Resolve(group.NameDataset, out var dataset))
-                {
-                    _metadata.SetEntityName(spawned, _salvage.GetFTLName(dataset, _random.Next()));
-                }
-                else if (!string.IsNullOrEmpty(group.NameLoc))
-                {
-                    _metadata.SetEntityName(spawned, Loc.GetString(group.NameLoc));
-                }
-
-                if (group.Hide)
-                {
-                    var iffComp = EnsureComp<IFFComponent>(spawned);
-                    iffComp.Flags |= IFFFlags.HideLabel;
-                    Dirty(spawned, iffComp);
-                }
-
-                if (group.StationGrid)
-                {
-                    _station.AddGridToStation(uid, spawned);
-                }
-
-                EntityManager.AddComponents(spawned, group.AddComponents);
+                FinalizeGridSpawn(spawned, uid, group);
             }
         }
 
         _mapSystem.DeleteMap(mapId);
+    }
+
+    private void FinalizeGridSpawn(EntityUid spawned, EntityUid? stationUid, IGridSpawnGroup group)
+    {
+        if (_protoManager.Resolve(group.NameDataset, out var dataset))
+        {
+            _metadata.SetEntityName(spawned, _salvage.GetFTLName(dataset, _random.Next()));
+        }
+        else if (!string.IsNullOrEmpty(group.NameLoc))
+        {
+            _metadata.SetEntityName(spawned, Loc.GetString(group.NameLoc));
+        }
+
+        if (group.Hide)
+        {
+            var iffComp = EnsureComp<IFFComponent>(spawned);
+            iffComp.Flags |= IFFFlags.HideLabel;
+            Dirty(spawned, iffComp);
+        }
+
+        if (group.StationGrid && stationUid is { } station)
+            _station.AddGridToStation(station, spawned);
+
+        EntityManager.AddComponents(spawned, group.AddComponents);
     }
 
     private void OnGridFillMapInit(EntityUid uid, GridFillComponent component, MapInitEvent args)
