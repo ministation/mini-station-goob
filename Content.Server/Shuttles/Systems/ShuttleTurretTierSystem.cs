@@ -118,6 +118,7 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     [Dependency] private readonly GunSystem _gun = default!;
     [Dependency] private readonly SharedBatterySystem _battery = default!;
     [Dependency] private readonly SharedMaterialStorageSystem _materialStorage = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly ItemSlotsSystem _slots = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
 
@@ -141,6 +142,12 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     /// <summary>Every turret spawns and recalls fully loaded, regardless of saved counts.</summary>
     private void EnsureFullAmmo(EntityUid uid)
     {
+        // Startup on uninitialized maps (e.g. the prototype save sweep) must not mutate saved
+        // component data; prototype defaults are already full. Recalled ships load onto an
+        // initialized map, so they still refill here.
+        if (!_map.IsInitialized(Transform(uid).MapID))
+            return;
+
         if (TryComp<BasicEntityAmmoProviderComponent>(uid, out var basic) &&
             basic.Capacity is { } capacity && (basic.Count ?? 0) < capacity)
             _gun.UpdateBasicEntityAmmoCount((uid, basic), capacity);

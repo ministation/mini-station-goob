@@ -18,6 +18,9 @@
       map: ["enum.GunVisualLayers.Mag"]
   - type: Clothing
     sprite: _DV/Objects/Weapons/Guns/Pistols/universal.rsi
+  # Mk58 inherits a flashlight upgrade layer; that state is only in mk58.rsi.
+  - type: ItemMapper
+    sprite: Objects/Weapons/Guns/Pistols/mk58.rsi
   - type: Gun
     fireRate: 6
     soundGunshot:
