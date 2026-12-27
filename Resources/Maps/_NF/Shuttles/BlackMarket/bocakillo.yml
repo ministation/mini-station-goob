@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Grid
@@ -1033,7 +1037,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -1.5,9.5
       parent: 1
-- proto: CratePirateChestCannonBall
+- proto: MiniShuttleAutocannonAmmo
   entities:
   - uid: 110
     components:
