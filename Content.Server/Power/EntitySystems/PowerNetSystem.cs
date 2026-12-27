@@ -31,6 +31,31 @@ namespace Content.Server.Power.EntitySystems
         private readonly PowerState _powerState = new();
         private readonly HashSet<PowerNet> _powerNetReconnectQueue = new();
         private readonly HashSet<ApcNet> _apcNetReconnectQueue = new();
+        private readonly Dictionary<PowerState.NodeId, RechargeNetworkState> _rechargeNetworkStates = new();
+        private readonly List<PowerState.NodeId> _rechargeNetworks = new();
+
+        private struct RechargeNetworkState
+        {
+            /// <summary>
+            ///     Sum of current loads of battery-backed receivers on this network.
+            /// </summary>
+            public float CurrentBatteryLoad;
+
+            /// <summary>
+            ///     Sum of idle loads of battery-backed receivers on this network.
+            /// </summary>
+            public float BaseBatteryLoad;
+
+            /// <summary>
+            ///     Total recharge load requested by battery-backed receivers on this network.
+            /// </summary>
+            public float DesiredRecharge;
+
+            /// <summary>
+            ///     Recharge load that can be supplied without causing a network brownout.
+            /// </summary>
+            public float AllocatedRecharge;
+        }
 
         private EntityQuery<ApcPowerReceiverBatteryComponent> _apcBatteryQuery;
         private EntityQuery<BatteryComponent> _batteryQuery;
@@ -325,10 +350,15 @@ namespace Content.Server.Power.EntitySystems
 
         private bool IsPoweredCalculate(ApcPowerReceiverComponent comp)
         {
-            return !comp.PowerDisabled
-                   && (!comp.NeedsPower
-                       || MathHelper.CloseToPercent(comp.NetworkLoad.ReceivingPower,
-                           comp.Load));
+            // Power is disabled, so unpowered
+            if (comp.PowerDisabled)
+                return false;
+
+            // Doesn't need power, so always powered
+            if (!comp.NeedsPower)
+                return true;
+
+            return comp.Load > 0 && MathHelper.CloseToPercent(comp.NetworkLoad.ReceivingPower, comp.Load);
         }
 
         public override bool IsPoweredCalculate(SharedApcPowerReceiverComponent comp)
@@ -336,8 +366,68 @@ namespace Content.Server.Power.EntitySystems
             return IsPoweredCalculate((ApcPowerReceiverComponent)comp);
         }
 
+        /// <summary>
+        ///     Calculates how much recharge load each battery-backed receiver can add without
+        ///     pushing its network over available supply. This prevents recharge demand from
+        ///     causing a brownout that would in turn disable recharging and oscillate every tick.
+        /// </summary>
+        private void CalculateApcRechargeAllocations()
+        {
+            _rechargeNetworkStates.Clear();
+            _rechargeNetworks.Clear();
+
+            var batteryReceivers = AllEntityQuery<ApcPowerReceiverComponent, ApcPowerReceiverBatteryComponent>();
+            while (batteryReceivers.MoveNext(out var uid, out var apcReceiver, out var apcBattery))
+            {
+                if (!_batteryQuery.TryComp(uid, out var battery) || Paused(uid))
+                    continue;
+
+                var netId = apcReceiver.NetworkLoad.LinkedNetwork;
+                if (netId == default)
+                    continue;
+
+                if (!_rechargeNetworkStates.TryGetValue(netId, out var state))
+                {
+                    state = default;
+                    _rechargeNetworks.Add(netId);
+                }
+
+                if (apcReceiver.NetworkLoad.Enabled && !apcReceiver.NetworkLoad.Paused)
+                {
+                    state.CurrentBatteryLoad += apcReceiver.Load;
+                    state.BaseBatteryLoad += apcBattery.IdleLoad;
+
+                    var powered = IsPoweredCalculate(apcReceiver);
+                    if (powered
+                        && !_battery.IsFull((uid, battery))
+                        && apcBattery.BatteryRechargeRate > 0f
+                        && apcBattery.BatteryRechargeEfficiency > 0f)
+                    {
+                        state.DesiredRecharge += apcBattery.BatteryRechargeRate * apcBattery.BatteryRechargeEfficiency;
+                    }
+                }
+
+                _rechargeNetworkStates[netId] = state;
+            }
+
+            foreach (var netId in _rechargeNetworks)
+            {
+                var state = _rechargeNetworkStates[netId];
+                var network = _powerState.Networks[netId];
+
+                // Work out the demand excluding the recharge portion of battery-backed receivers.
+                var baseLoad = network.LastCombinedLoad - state.CurrentBatteryLoad + state.BaseBatteryLoad;
+                var headroom = MathF.Max(0f, network.LastCombinedSupply - MathF.Max(0f, baseLoad));
+
+                state.AllocatedRecharge = MathF.Min(state.DesiredRecharge, headroom);
+                _rechargeNetworkStates[netId] = state;
+            }
+        }
+
         private void UpdateApcPowerReceiver(float frameTime)
         {
+            CalculateApcRechargeAllocations();
+
             var enumerator = AllEntityQuery<ApcPowerReceiverComponent>();
             while (enumerator.MoveNext(out var uid, out var apcReceiver))
             {
@@ -365,8 +455,36 @@ namespace Content.Server.Power.EntitySystems
                     // Otherwise try to charge the battery
                     else if (powered && !_battery.IsFull((uid, battery)))
                     {
-                        apcReceiver.Load += apcBattery.BatteryRechargeRate * apcBattery.BatteryRechargeEfficiency;
-                        _battery.ChangeCharge((uid, battery), apcBattery.BatteryRechargeRate * frameTime);
+                        var rechargeEnergyRate = 0f;
+
+                        if (apcBattery.BatteryRechargeEfficiency > 0f)
+                        {
+                            var netId = apcReceiver.NetworkLoad.LinkedNetwork;
+                            if (apcBattery.BatteryRechargeRate > 0f
+                                && netId != default
+                                && _rechargeNetworkStates.TryGetValue(netId, out var rechargeState)
+                                && rechargeState.DesiredRecharge > 0f)
+                            {
+                                var desiredLoad = apcBattery.BatteryRechargeRate * apcBattery.BatteryRechargeEfficiency;
+                                var availableLoad = rechargeState.AllocatedRecharge * (desiredLoad / rechargeState.DesiredRecharge);
+                                availableLoad = MathF.Min(availableLoad, desiredLoad);
+
+                                if (availableLoad > 0f)
+                                {
+                                    apcReceiver.Load += availableLoad;
+                                    rechargeEnergyRate = availableLoad / apcBattery.BatteryRechargeEfficiency;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            // Preserve the old zero-efficiency behavior used by hotfixed content:
+                            // charge without adding any dynamic load to the network.
+                            rechargeEnergyRate = apcBattery.BatteryRechargeRate;
+                        }
+
+                        if (rechargeEnergyRate > 0f)
+                            _battery.ChangeCharge((uid, battery), rechargeEnergyRate * frameTime);
                     }
 
                     // Enable / disable the battery if the state changed
