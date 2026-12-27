@@ -10,3 +10,4 @@ plumbing-smart-dispenser-jug-full = Контейнер уже полон.
 plumbing-smart-dispenser-filled = Выдано {$amount}u {$reagent}.
 plumbing-smart-dispenser-not-powered = Для автовыдачи требуется питание.
 plumbing-smart-dispenser-access-denied = Доступ запрещён.
+refill-reagent-filter-unsuitable-reagent = В этот контейнер нельзя налить этот реагент.

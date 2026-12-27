@@ -274,6 +274,8 @@ public sealed class PirateCoveMapTest
         {
             Assert.That(clientTicker.JobsAvailable[netOutpost].ContainsKey(Crew), Is.False,
                 "Exhausted outpost-only jobs must be hidden from the late-join list.");
+            Assert.That(clientTicker.JobsAvailable[netStation].ContainsKey(Crew), Is.False,
+                "Exhausted outpost-only jobs must not stay on the station late-join list.");
         });
 
         await server.WaitPost(() => entMan.DeleteEntity(station));

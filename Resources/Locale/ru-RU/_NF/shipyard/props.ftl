@@ -27,6 +27,9 @@ ent-CrateWoodCage = деревянная клетка
 ent-CageParrot = переноска для попугая
     .desc = Дом вдали от дома для вашего крикливого пернатого друга.
 
+ent-MobParrotNF = { ent-MobParrot }
+    .desc = { ent-MobParrot.desc }
+
 ent-WoodenBarrel = деревянная бочка
     .desc = Затхлая старая деревянная бочка.
 

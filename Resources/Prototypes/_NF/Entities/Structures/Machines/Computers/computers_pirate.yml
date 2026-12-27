@@ -25,6 +25,9 @@
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
   - type: PirateBountyConsole
+  - type: AccessReader
+    access: [["Pirate"]]
+  - type: ActivatableUIRequiresAccess
   - type: ActivatableUI
     key: enum.PirateConsoleUiKey.Bounty
   - type: UserInterface

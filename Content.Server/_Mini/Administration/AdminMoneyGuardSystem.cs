@@ -33,11 +33,13 @@ public sealed class AdminMoneyGuardSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IComponentFactory _componentFactory = default!;
 
-    // Credit stacks are already protected by CashComponent; Telecrystal is the second in-game currency.
+    // Credit stacks are already protected by CashComponent; the rest are in-game currencies.
     private static readonly HashSet<string> MoneyStackTypes = new()
     {
         "Credit",
         "Telecrystal",
+        "Doubloon",
+        "FrontierUplinkCoin",
     };
 
     public override void Initialize()

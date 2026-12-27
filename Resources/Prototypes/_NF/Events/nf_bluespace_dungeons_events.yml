@@ -28,7 +28,6 @@
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 3500
-        spawnBiasTarget: 'vgroid'
         nameWarp: false
         addComponents: &dungeonComponents
         - type: Gravity
@@ -56,7 +55,6 @@
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 3500
-        spawnBiasTarget: 'vgroid'
         nameWarp: false
         addComponents: *dungeonComponents
         protos:
@@ -73,7 +71,6 @@
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 3500
-        spawnBiasTarget: 'vgroid'
         nameWarp: false
         addComponents: *dungeonComponents
         protos:
@@ -90,7 +87,6 @@
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 3500
-        spawnBiasTarget: 'vgroid'
         nameWarp: false
         addComponents: *dungeonComponents
         protos:
@@ -107,7 +103,6 @@
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 3500
-        spawnBiasTarget: 'vgroid'
         nameWarp: false
         addComponents: *dungeonComponents
         protos:
@@ -124,7 +119,6 @@
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 3500
-        spawnBiasTarget: 'vgroid'
         nameWarp: false
         addComponents: *dungeonComponents
         protos:

@@ -35,6 +35,7 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
         SubscribeLocalEvent<OreSiloComponent, ConnectAllOreSiloClientsMessage>(OnConnectAll);
         SubscribeLocalEvent<OreSiloComponent, DisconnectAllOreSiloClientsMessage>(OnDisconnectAll);
         SubscribeLocalEvent<BeforeSerializationEvent>(OnBeforeSerialization);
+        SubscribeLocalEvent<OreSiloClientComponent, ComponentStartup>(OnClientStartup);
     }
 
     /// <summary>
@@ -53,7 +54,7 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
                 continue;
 
             // Уже подключена (к этому или другому сило) — пропускаем.
-            if (client.Comp.Silo != null)
+            if (client.Comp.Silo is { Valid: true } silo && !TerminatingOrDeleted(silo))
                 continue;
 
             // TryConnectClient сам проверит грид, питание и дистанцию.
@@ -84,6 +85,20 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
         }
 
         UpdateOreSiloUi(ent);
+    }
+
+    // Старые снимки кораблей могли записать silo: invalid или ссылку на удалённое сило.
+    // Связь с несуществующим сило не должна попадать в PVS-оверрайды и UI.
+    private void OnClientStartup(Entity<OreSiloClientComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.Silo is not { } silo)
+            return;
+
+        if (!silo.IsValid() || TerminatingOrDeleted(silo) || !HasComp<OreSiloComponent>(silo))
+        {
+            ent.Comp.Silo = null;
+            Dirty(ent);
+        }
     }
 
     // Не сохранять ссылку на сило, которое не попадает в сохранение (другая сетка или уже удалено):
@@ -146,7 +161,7 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
         foreach (var client in _clientLookup)
         {
             // don't show already-linked clients.
-            if (client.Comp.Silo is not null)
+            if (client.Comp.Silo is { Valid: true } silo && !TerminatingOrDeleted(silo))
                 continue;
 
             var netEnt = GetNetEntity(client);
@@ -199,7 +214,7 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
             var clientQuery = EntityQueryEnumerator<OreSiloClientComponent, TransformComponent>();
             while (clientQuery.MoveNext(out _, out var clientComp, out var clientXform))
             {
-                if (clientComp.Silo == null)
+                if (clientComp.Silo is not { Valid: true } silo || TerminatingOrDeleted(silo))
                     continue;
 
                 // We limit it to same-grid checks only for peak perf
@@ -208,11 +223,11 @@ public sealed class OreSiloSystem : SharedOreSiloSystem
 
                 if ((actorXform.LocalPosition - clientXform.LocalPosition).LengthSquared() <= OreSiloPreloadRangeSquared)
                 {
-                    _silosToAdd.Add(clientComp.Silo.Value);
+                    _silosToAdd.Add(silo);
                 }
                 else
                 {
-                    _silosToRemove.Add(clientComp.Silo.Value);
+                    _silosToRemove.Add(silo);
                 }
             }
 

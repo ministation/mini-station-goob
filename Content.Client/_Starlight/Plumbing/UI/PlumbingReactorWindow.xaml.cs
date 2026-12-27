@@ -40,7 +40,7 @@ public sealed partial class PlumbingReactorWindow : DefaultWindow
 
         SetTemperatureButton.OnPressed += _ =>
         {
-            if (!float.TryParse(TemperatureInput.Text, out var temp) || temp < 0)
+            if (!float.TryParse(TemperatureInput.Text, out var temp) || !float.IsFinite(temp) || temp < 0)
                 return;
 
             OnSetTemperature?.Invoke(temp);

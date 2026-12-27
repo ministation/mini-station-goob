@@ -156,6 +156,7 @@
       - HighRiskItem
       - ClothingBeltGeminiHoloProjector
 # CorvaxGoob-start:
+  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

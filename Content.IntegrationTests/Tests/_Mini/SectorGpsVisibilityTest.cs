@@ -7,8 +7,10 @@ using Content.Goobstation.Common.CCVar;
 using Content.Goobstation.Shared.GPS;
 using Content.Goobstation.Shared.GPS.Components;
 using Content.Server._Mini.TypanWar;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Mini.TypanWar;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
 using NUnit.Framework;
@@ -26,6 +28,8 @@ namespace Content.IntegrationTests.Tests._Mini;
 [TestFixture]
 public sealed class SectorGpsVisibilityTest
 {
+    private const string PirateFaction = "NFPirate";
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task GpsHidesForeignStationBeacons(bool warMode)
@@ -42,6 +46,9 @@ public sealed class SectorGpsVisibilityTest
         EntityUid gps = default;
         EntityUid ownBeacon = default;
         EntityUid foreignBeacon = default;
+        EntityUid coveBeacon = default;
+        EntityUid coveGps = default;
+        EntityUid pirateMob = default;
 
         await server.WaitAssertion(() =>
         {
@@ -83,6 +90,25 @@ public sealed class SectorGpsVisibilityTest
                 typeof(SectorExpeditionSystem).GetField("_typanGrid", flags)!.SetValue(sector, typanGrid.Owner);
             }
 
+            if (!warMode)
+            {
+                var cove = maps.CreateGridEntity(map.MapId);
+                maps.SetTile(cove, Vector2i.Zero, map.Tile.Tile);
+                xform.SetWorldPosition(cove.Owner, new Vector2(-4800f, 0f));
+                entMan.EnsureComponent<PirateOutpostComponent>(cove.Owner);
+                var coveSide = entMan.EnsureComponent<SectorStationSideComponent>(cove.Owner);
+                coveSide.Side = TypanWarSide.Nanotrasen;
+                coveSide.HideOnRadar = true;
+                coveSide.PirateOnly = true;
+
+                coveBeacon = entMan.SpawnEntity("DefaultStationBeacon", new EntityCoordinates(cove.Owner, 0.5f, 0.5f));
+                coveGps = entMan.SpawnEntity("HandheldGPSBasic", new EntityCoordinates(cove.Owner, 0.5f, 0.5f));
+                pirateMob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(cove.Owner, 0.5f, 0.5f));
+                server.System<NpcFactionSystem>().AddFaction(pirateMob, PirateFaction);
+                var coveUi = server.System<SharedUserInterfaceSystem>();
+                Assert.That(coveUi.TryOpenUi(coveGps, GpsUiKey.Key, pirateMob), Is.True, "GPS UI must open for the pirate");
+            }
+
             ownBeacon = entMan.SpawnEntity("DefaultStationBeacon", new EntityCoordinates(ntGrid, 0.5f, 0.5f));
             foreignBeacon = entMan.SpawnEntity("DefaultStationBeacon", new EntityCoordinates(typanGrid.Owner, 0.5f, 0.5f));
 
@@ -103,6 +129,15 @@ public sealed class SectorGpsVisibilityTest
                 "GPS must show beacons of the observer's station");
             Assert.That(entries.Any(e => e.NetEntity == entMan.GetNetEntity(foreignBeacon)), Is.False,
                 "GPS must hide beacons of a foreign station");
+            if (!warMode)
+            {
+                Assert.That(sector.IsGpsEntryHidden(coveBeacon, coveGps, pirateMob), Is.False,
+                    "the UI actor must reveal the pirate cove beacon");
+                Assert.That(sector.IsGpsEntryHidden(coveBeacon, coveGps), Is.True,
+                    "without a pirate actor the cove beacon must stay hidden");
+                Assert.That(entMan.GetComponent<GPSComponent>(coveGps).GpsEntries.Any(e => e.NetEntity == entMan.GetNetEntity(coveBeacon)), Is.True,
+                    "a pirate opening GPS on the cove floor must see the cove beacon");
+            }
         });
 
         // The pooled pair keeps system state while the dummy ticker is on, so clear the layout flag for the next test.

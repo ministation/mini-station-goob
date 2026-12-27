@@ -795,7 +795,7 @@ entities:
     - type: Transform
       pos: 0.5,-3.5
       parent: 1
-- proto: WallShuttleInterior
+- proto: WallShuttle
   entities:
   - uid: 11
     components:

@@ -10,6 +10,7 @@ using Content.Shared.Chemistry.Prototypes;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Labels.Components;
 using Content.Shared.Popups;
@@ -465,6 +466,19 @@ public abstract partial class SharedPlumbingSmartDispenserSystem : EntitySystem
 
         if (sourceReagent is not { } sourceReagentValue)
             return false;
+
+        if (TryComp<InjectorComponent>(targetContainer, out var targetInjector)
+            && targetInjector.ReagentWhitelist is { } whitelist
+            && !whitelist.Contains(reagentId.Prototype))
+        {
+            if (showPopup && user is { Valid: true })
+            {
+                var target = Identity.Entity(ent.Owner, EntityManager);
+                _popup.PopupPredicted(Loc.GetString("injector-component-cannot-draw-message", ("target", target)), ent.Owner, user.Value);
+            }
+
+            return false;
+        }
 
         if (TryComp<RefillReagentFilterComponent>(targetContainer, out var filter)
             && !filter.Reagents.Contains(reagentId.Prototype))

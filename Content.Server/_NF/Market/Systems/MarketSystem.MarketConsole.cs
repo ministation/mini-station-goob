@@ -202,7 +202,8 @@ public sealed partial class MarketSystem
             }
             else
             {
-                count += 1;
+                // Non-stack goods take one entity slot per unit.
+                count += Math.Max(1, data.Quantity);
             }
         }
 

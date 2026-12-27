@@ -18,9 +18,29 @@ public sealed class UseDelaySystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<UseDelayComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<UseDelayComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<UseDelayComponent, EntityUnpausedEvent>(OnUnpaused);
         SubscribeLocalEvent<UseDelayComponent, ComponentGetState>(OnDelayGetState);
         SubscribeLocalEvent<UseDelayComponent, ComponentHandleState>(OnDelayHandleState);
+    }
+
+    // Saved ship snapshots store absolute server time. If the server was restarted since the snapshot
+    // was written, the old EndTime can be hours in the future, leaving items stuck on cooldown.
+    private void OnStartup(Entity<UseDelayComponent> ent, ref ComponentStartup args)
+    {
+        var curTime = _gameTiming.CurTime;
+        foreach (var entry in ent.Comp.Delays.Values)
+        {
+            if (entry.StartTime > curTime)
+                entry.StartTime = curTime;
+
+            if (entry.EndTime > curTime + entry.Length)
+            {
+                entry.EndTime = curTime;
+                if (entry.StartTime > entry.EndTime)
+                    entry.StartTime = entry.EndTime;
+            }
+        }
     }
 
     private void OnDelayHandleState(Entity<UseDelayComponent> ent, ref ComponentHandleState args)

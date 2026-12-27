@@ -141,11 +141,34 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
                 return true;
             }
 
-            if (TryComp<BallisticAmmoProviderComponent>(magazine, out var ballistic) &&
-                ballistic.Proto is not null && ballistic.Count < ballistic.Capacity)
+            if (TryComp<BallisticAmmoProviderComponent>(magazine, out var ballistic))
             {
-                _gun.RefillBallisticAmmo((magazine, ballistic));
-                return true;
+                if (ballistic.Proto is not null && ballistic.Count < ballistic.Capacity)
+                {
+                    _gun.RefillBallisticAmmo((magazine, ballistic));
+                    return true;
+                }
+
+                // An empty cartridge has no round prototype to fill, so swap it for the trade cartridge.
+                if (ballistic.Proto is null && ammo.Magazine is { } replacementProto)
+                {
+                    if (!_slots.TryEject(target, SharedGunSystem.MagazineSlot, null, out var ejected, doAfter: false))
+                        return false;
+
+                    var replacement = Spawn(replacementProto, Transform(target).Coordinates);
+                    if (!_slots.TryInsert(target, SharedGunSystem.MagazineSlot, replacement, null))
+                    {
+                        QueueDel(replacement);
+                        _slots.TryInsert(target, SharedGunSystem.MagazineSlot, ejected.Value, null);
+                        return false;
+                    }
+
+                    if (TryComp<BallisticAmmoProviderComponent>(replacement, out var replacementBallistic))
+                        _gun.RefillBallisticAmmo((replacement, replacementBallistic));
+
+                    QueueDel(ejected.Value);
+                    return true;
+                }
             }
 
             return false;

@@ -151,19 +151,42 @@ public sealed class TypanStationWarLayoutSystem : EntitySystem
             return;
 
         var ntCenter = _transform.GetWorldMatrix(ntXform).TransformBox(ntMapGrid.LocalAABB).Center;
-        var target = ntCenter - new Vector2(separation, 0f);
+        var mapId = ntXform.MapID;
+        var grids = new List<Entity<MapGridComponent>>();
 
         var pirates = EntityQueryEnumerator<PirateOutpostComponent, MapGridComponent, TransformComponent>();
         while (pirates.MoveNext(out var grid, out _, out var gridComp, out var gridXform))
         {
-            if (gridXform.MapID != ntXform.MapID)
+            if (gridXform.MapID != mapId)
                 continue;
 
             if (TryComp<StationMemberComponent>(grid, out var member) && member.Station != ntStation)
                 continue;
 
+            var origin = _transform.GetWorldPosition(gridXform);
             var center = _transform.GetWorldMatrix(gridXform).TransformBox(gridComp.LocalAABB).Center;
-            _transform.SetWorldPosition(grid, _transform.GetWorldPosition(gridXform) + target - center);
+            var placed = false;
+            // Prefer the side opposite Taipan, then nearby spots, so the hidden cove never lands inside another grid.
+            for (var ring = 0; ring < 4 && !placed; ring++)
+            {
+                var distance = separation + ring * 100f;
+                foreach (var bearing in new[] { 180f, 150f, 210f, 120f, 240f, 90f, 270f })
+                {
+                    var target = ntCenter + Angle.FromDegrees(bearing).RotateVec(new Vector2(distance, 0f));
+                    _transform.SetWorldPosition(grid, origin + target - center);
+                    if (HasBlockingOverlap(grid, gridComp, mapId, grids))
+                        continue;
+
+                    placed = true;
+                    break;
+                }
+            }
+
+            if (!placed)
+            {
+                _transform.SetWorldPosition(grid, origin + ntCenter - new Vector2(separation, 0f) - center);
+                Log.Warning($"Typan station war layout: failed to find a free spot for pirate outpost {grid} near {separation}m.");
+            }
         }
     }
 

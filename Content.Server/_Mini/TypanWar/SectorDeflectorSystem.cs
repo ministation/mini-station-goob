@@ -114,7 +114,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 var field = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), shield.Center,
                     shield.Radius, 0f, shield.Typan, shield.Outpost, 1f, info.Xform.MapID, info.WorldCenter,
                     pirate: shield.Pirate);
-                RaiseNetworkEvent(new SectorDeflectorFieldEvent(field), Filter.BroadcastMap(info.Xform.MapID));
+                RaiseNetworkEvent(new SectorDeflectorFieldEvent(field), GetShieldEventFilter(info.Xform.MapID, shield.Pirate));
             }
         }
 
@@ -462,7 +462,20 @@ public sealed class SectorDeflectorSystem : EntitySystem
         var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan, info.Comp.Outpost,
             arcScale, info.Xform.MapID, info.WorldCenter,
             MathF.Atan2(worldPoint.Y - info.WorldCenter.Y, worldPoint.X - info.WorldCenter.X), shuttle, pirate: info.Comp.Pirate);
-        RaiseNetworkEvent(ev, Filter.BroadcastMap(info.Xform.MapID));
+        RaiseNetworkEvent(ev, GetShieldEventFilter(info.Xform.MapID, info.Comp.Pirate));
+    }
+
+    /// <summary>
+    /// Pirate shield events carry the hidden outpost coordinates, so only pirates may receive them.
+    /// </summary>
+    private Filter GetShieldEventFilter(MapId mapId, bool pirate)
+    {
+        var filter = Filter.BroadcastMap(mapId);
+        if (!pirate)
+            return filter;
+
+        var sector = EntityManager.System<SectorExpeditionSystem>();
+        return filter.RemoveWhereAttachedEntity(actor => !sector.IsPirate(actor));
     }
 
     private static bool TrySegmentCircle(Vector2 start, Vector2 end, Vector2 center, float radius, out Vector2 hit)

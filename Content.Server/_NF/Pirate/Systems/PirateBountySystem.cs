@@ -25,6 +25,7 @@ using JetBrains.Annotations;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -115,6 +116,9 @@ public sealed partial class PirateBountySystem : EntitySystem
 
     private void OnPirateBountyAccept(EntityUid uid, PirateBountyConsoleComponent component, PirateBountyAcceptMessage args)
     {
+        if (!args.Actor.Valid)
+            return;
+
         if (_timing.CurTime < component.NextPrintTime)
             return;
 
@@ -455,8 +459,7 @@ public sealed partial class PirateBountySystem : EntitySystem
             redeemedBounties = Loc.GetString("pirate-bounty-redemption-append", ("bounty", id), ("empty", string.IsNullOrEmpty(redeemedBounties) ? 0 : 1), ("prev", redeemedBounties));
             TryRemovePirateBounty(serviceId, id, bountyDb);
             amount += bounty.Prototype.Reward;
-            foreach (var entity in bounty.Entities)
-                Del(entity);
+            ConsumeBountyEntities(bounty, Transform(args.Actor).Coordinates);
         }
 
         foreach (var (id, bounty) in bountySearchState.LooseObjectBounties)
@@ -468,8 +471,7 @@ public sealed partial class PirateBountySystem : EntitySystem
             redeemedBounties = Loc.GetString("pirate-bounty-redemption-append", ("bounty", id), ("empty", string.IsNullOrEmpty(redeemedBounties) ? 0 : 1), ("prev", redeemedBounties));
             TryRemovePirateBounty(serviceId, id, bountyDb);
             amount += bounty.Prototype.Reward;
-            foreach (var entity in bounty.Entities)
-                Del(entity);
+            ConsumeBountyEntities(bounty, Transform(args.Actor).Coordinates);
         }
 
         if (amount > 0)
@@ -504,11 +506,26 @@ public sealed partial class PirateBountySystem : EntitySystem
         return true;
     }
 
+    private void ConsumeBountyEntities(PirateBountyState bounty, EntityCoordinates dropCoordinates)
+    {
+        // Split off excess stack units before deleting anything, so stacks inside a handed-in crate are not lost.
+        foreach (var (entity, amount) in bounty.Entities)
+        {
+            if (!TryComp<StackComponent>(entity, out var stack) || stack.Count <= amount)
+                continue;
+
+            _stack.Split(entity, stack.Count - amount, dropCoordinates, stack);
+        }
+
+        foreach (var entity in bounty.Entities.Keys)
+            Del(entity);
+    }
+
     private sealed class PirateBountyState
     {
         public readonly PirateBountyData Data;
         public readonly PirateBountyPrototype Prototype;
-        public readonly HashSet<EntityUid> Entities = new();
+        public readonly Dictionary<EntityUid, int> Entities = new();
         public readonly Dictionary<string, int> Entries = new();
         public bool Calculating;
 
@@ -547,7 +564,7 @@ public sealed partial class PirateBountySystem : EntitySystem
 
         if (TryComp<ContainerManagerComponent>(uid, out var containers))
         {
-            bounty.Entities.Add(uid);
+            bounty.Entities[uid] = 1;
             bounty.Calculating = true;
 
             foreach (var container in containers.Containers.Values)
@@ -608,12 +625,13 @@ public sealed partial class PirateBountySystem : EntitySystem
             if (!TryComp<PirateBountyItemComponent>(target, out var targetBounty) || targetBounty.ID != entry.ID)
                 continue;
 
+            var needed = entry.Amount - existing;
+            var taken = 1;
             if (TryComp<StackComponent>(target, out var stack))
-                bounty.Entries[entry.Name] = existing + stack.Count;
-            else
-                bounty.Entries[entry.Name] = existing + 1;
+                taken = Math.Min(needed, stack.Count);
 
-            bounty.Entities.Add(target);
+            bounty.Entries[entry.Name] = existing + taken;
+            bounty.Entities[target] = taken;
             return true;
         }
 

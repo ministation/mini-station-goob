@@ -127,62 +127,62 @@
       replacement: AsteroidRock
       entity: AsteroidRockTin
       count: 2
-      minGroupSize: 2
-      maxGroupSize: 4
+      minGroupSize: 1
+      maxGroupSize: 2
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockQuartz
       count: 2
-      minGroupSize: 2
-      maxGroupSize: 4
+      minGroupSize: 1
+      maxGroupSize: 2
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockCoal
       count: 1
       minGroupSize: 1
-      maxGroupSize: 3
+      maxGroupSize: 1
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockSalt
       count: 1
       minGroupSize: 1
-      maxGroupSize: 2
+      maxGroupSize: 1
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockGold
       count: 1
-      minGroupSize: 2
-      maxGroupSize: 3
+      minGroupSize: 1
+      maxGroupSize: 2
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockSilver
       count: 1
-      minGroupSize: 2
-      maxGroupSize: 3
+      minGroupSize: 1
+      maxGroupSize: 2
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockPlasma
       count: 1
       minGroupSize: 1
-      maxGroupSize: 2
+      maxGroupSize: 1
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockUranium
       count: 1
       minGroupSize: 1
-      maxGroupSize: 2
+      maxGroupSize: 1
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockBananium
       count: 1
       minGroupSize: 1
-      maxGroupSize: 2
+      maxGroupSize: 1
     - !type:OreDunGen
       replacement: AsteroidRock
       entity: AsteroidRockArtifactFragment
       count: 1
       minGroupSize: 1
-      maxGroupSize: 2
+      maxGroupSize: 1
 
 - type: dungeonConfig
   id: ChunkDebrisSmallOre
@@ -229,20 +229,20 @@
     replacement: AsteroidRock
     entity: AsteroidRockTin
     count: 1
-    minGroupSize: 2
-    maxGroupSize: 3
+    minGroupSize: 1
+    maxGroupSize: 2
   - !type:OreDunGen
     replacement: AsteroidRock
     entity: AsteroidRockQuartz
     count: 1
-    minGroupSize: 2
-    maxGroupSize: 3
+    minGroupSize: 1
+    maxGroupSize: 2
   - !type:OreDunGen
     replacement: AsteroidRock
     entity: AsteroidRockCoal
     count: 1
     minGroupSize: 1
-    maxGroupSize: 2
+    maxGroupSize: 1
   - !type:OreDunGen
     replacement: AsteroidRock
     entity: AsteroidRockSalt
@@ -254,13 +254,13 @@
     entity: AsteroidRockGold
     count: 1
     minGroupSize: 1
-    maxGroupSize: 2
+    maxGroupSize: 1
   - !type:OreDunGen
     replacement: AsteroidRock
     entity: AsteroidRockSilver
     count: 1
     minGroupSize: 1
-    maxGroupSize: 2
+    maxGroupSize: 1
   - !type:OreDunGen
     replacement: AsteroidRock
     entity: AsteroidRockPlasma

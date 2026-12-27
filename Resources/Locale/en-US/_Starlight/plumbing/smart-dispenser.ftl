@@ -10,3 +10,4 @@ plumbing-smart-dispenser-jug-full = Container is already full.
 plumbing-smart-dispenser-filled = Filled {$amount}u of {$reagent}.
 plumbing-smart-dispenser-not-powered = Smart dispensing functionality requires power.
 plumbing-smart-dispenser-access-denied = Access Denied.
+refill-reagent-filter-unsuitable-reagent = This container cannot hold that reagent.

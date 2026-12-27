@@ -91,7 +91,7 @@ public sealed partial class ResearchSystem
             serverComp.Clients.Count <= 0)
             return true;
 
-        foreach (var console in serverComp.Clients)
+        foreach (var console in serverComp.Clients.ToArray())
         {
             SyncClientWithServer(console);
             UpdateConsoleInterface(console);

@@ -123,7 +123,8 @@ public sealed partial class ResearchSystem
 
     private void OnServerDatabaseModified(EntityUid uid, ResearchServerComponent component, ref TechnologyDatabaseModifiedEvent args)
     {
-        foreach (var client in component.Clients)
+        // SyncClientWithServer can unregister and move a client while the event is being handled.
+        foreach (var client in component.Clients.ToArray())
         {
             RaiseLocalEvent(client, ref args);
         }

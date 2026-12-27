@@ -47,7 +47,14 @@ public sealed partial class GpsSystem : SharedGpsSystem
 
         while (activeGpsQuery.MoveNext(out var uid, out var gps, out _, out var xform))
         {
-            gps.GpsEntries = GetGpsEntries(uid, xform.MapID);
+            EntityUid? actor = null;
+            foreach (var viewer in UiSystem.GetActors(uid, GpsUiKey.Key))
+            {
+                actor = viewer;
+                break;
+            }
+
+            gps.GpsEntries = GetGpsEntries(uid, xform.MapID, actor);
             DirtyField(uid, gps, nameof(GPSComponent.GpsEntries));
 
             if (gps.TrackedEntity is not { } tracked)
@@ -70,11 +77,11 @@ public sealed partial class GpsSystem : SharedGpsSystem
             return;
 
         // Refresh on open so entries cached while the UI was closed never leak to a new observer.
-        ent.Comp.GpsEntries = GetGpsEntries(ent.Owner, _transform.GetMapCoordinates(ent.Owner).MapId);
+        ent.Comp.GpsEntries = GetGpsEntries(ent.Owner, _transform.GetMapCoordinates(ent.Owner).MapId, args.Actor);
         DirtyField(ent.Owner, ent.Comp, nameof(GPSComponent.GpsEntries));
     }
 
-    private List<GpsEntry> GetGpsEntries(EntityUid observer, MapId mapId)
+    private List<GpsEntry> GetGpsEntries(EntityUid observer, MapId mapId, EntityUid? actor = null)
     {
         var entries = new List<GpsEntry>();
         var gpsQuery = EntityQueryEnumerator<GPSComponent, TransformComponent>();
@@ -84,7 +91,7 @@ public sealed partial class GpsSystem : SharedGpsSystem
                 continue;
 
             var coordinates = _transform.GetMapCoordinates(otherUid, otherTransform);
-            if (coordinates.MapId != mapId || _sector.IsGpsEntryHidden(otherUid, observer))
+            if (coordinates.MapId != mapId || _sector.IsGpsEntryHidden(otherUid, observer, actor))
                 continue;
 
             var displayName = string.IsNullOrEmpty(otherGps.GpsName) ? "Unknown GPS" : otherGps.GpsName;
@@ -104,7 +111,7 @@ public sealed partial class GpsSystem : SharedGpsSystem
                 continue;
 
             var coordinates = _transform.GetMapCoordinates(beaconUid, beaconTransform);
-            if (coordinates.MapId != mapId || _sector.IsGpsEntryHidden(beaconUid, observer))
+            if (coordinates.MapId != mapId || _sector.IsGpsEntryHidden(beaconUid, observer, actor))
                 continue;
 
             entries.Add(new GpsEntry(

@@ -1,5 +1,6 @@
 using Content.Server._Starlight.Plumbing.Components;
 using Content.Server._Starlight.Plumbing.Nodes;
+using Content.Server.Power.EntitySystems;
 using Content.Shared._Starlight.Plumbing.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.NodeContainer;
@@ -15,6 +16,7 @@ public sealed partial class PlumbingInletSystem : EntitySystem
 {
     [Dependency] private SharedSolutionContainerSystem _solutionSystem = default!;
     [Dependency] private PlumbingPullSystem _pullSystem = default!;
+    [Dependency] private PowerReceiverSystem _power = default!;
 
     public override void Initialize()
     {
@@ -26,8 +28,14 @@ public sealed partial class PlumbingInletSystem : EntitySystem
     {
         // When the pill press is in mixing mode, don't pull from the normal inlet
         // mixing inlets handle all pulling instead.
-        if (TryComp<PlumbingPillPressComponent>(ent.Owner, out var pillPress) && pillPress.MixingEnabled)
-            return;
+        if (TryComp<PlumbingPillPressComponent>(ent.Owner, out var pillPress))
+        {
+            if (pillPress.MixingEnabled)
+                return;
+
+            if (!_power.IsPowered(ent.Owner))
+                return;
+        }
 
         // Plumbing filters handle inlet pulling in PlumbingReagentFilterSystem to split into lanes.
         if (HasComp<PlumbingReagentFilterComponent>(ent.Owner))

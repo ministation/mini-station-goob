@@ -524,6 +524,12 @@ public sealed partial class StationJobsSystem : EntitySystem
         "NFPirate",
     };
 
+    /// <summary>
+    /// Returns whether a job is provided only by outposts and must not be joined on the station itself.
+    /// </summary>
+    public bool IsOutpostOnlyJob(string jobPrototypeId) =>
+        OutpostOnlyJobs.Any(job => job.Id == jobPrototypeId);
+
     private string GetStationIcon(EntityUid station, StationJobsComponent comp)
     {
         if (HasComp<TypanStationComponent>(station))
@@ -599,18 +605,18 @@ public sealed partial class StationJobsSystem : EntitySystem
                     outpostJobs[job] = outpostSlots;
             }
 
-            if (outpostJobs.Count == 0)
-                continue;
-
             // Outpost-only jobs are advertised only at their outpost; the station keeps the slots for spawn assignment.
             if (jobs.TryGetValue(GetNetEntity(member.Station), out var stationJobs))
             {
                 foreach (var outpostOnlyJob in OutpostOnlyJobs)
                 {
-                    if (outpostJobs.ContainsKey(outpostOnlyJob))
+                    if (outpost.Jobs.Contains(outpostOnlyJob))
                         stationJobs.Remove(outpostOnlyJob);
                 }
             }
+
+            if (outpostJobs.Count == 0)
+                continue;
 
             var netOutpost = GetNetEntity(outpostUid);
             jobs.Add(netOutpost, outpostJobs);

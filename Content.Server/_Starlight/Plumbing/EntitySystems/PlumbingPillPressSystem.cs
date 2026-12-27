@@ -13,6 +13,7 @@ using Content.Shared.Labels.EntitySystems;
 using Content.Shared.NodeContainer;
 using Content.Shared.Tag;
 using JetBrains.Annotations;
+using Content.Server.Power.EntitySystems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -40,6 +41,7 @@ public sealed partial class PlumbingPillPressSystem : EntitySystem
     [Dependency] private LabelSystem _labelSystem = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private PowerReceiverSystem _power = default!;
 
     private static readonly EntProtoId _pillPrototypeId = "Pill";
     private const string DefaultPatchPrototypeId = "MedicalPatchBasic";
@@ -71,7 +73,7 @@ public sealed partial class PlumbingPillPressSystem : EntitySystem
 
     private void OnDeviceUpdate(Entity<PlumbingPillPressComponent> ent, ref PlumbingDeviceUpdateEvent args)
     {
-        if (!ent.Comp.Enabled)
+        if (!ent.Comp.Enabled || !_power.IsPowered(ent.Owner))
         {
             _appearance.SetData(ent.Owner, PlumbingVisuals.Running, false);
             return;
@@ -86,6 +88,13 @@ public sealed partial class PlumbingPillPressSystem : EntitySystem
 
         var dosage = GetEffectiveDosage(ent.Comp, out var patchSolutionName, out _);
         var produced = false;
+
+        if (ent.Comp.OutputMode == PillPressOutputMode.Patch && patchSolutionName == null)
+        {
+            _appearance.SetData(ent.Owner, PlumbingVisuals.Running, false);
+            UpdateUiState(ent);
+            return;
+        }
 
         if (solution.Volume >= dosage)
         {
@@ -149,7 +158,14 @@ public sealed partial class PlumbingPillPressSystem : EntitySystem
     {
         var totalRatio = ent.Comp.InletRatioEast + ent.Comp.InletRatioWest;
         if (totalRatio <= 0)
-            return;
+        {
+            // 0/0 is an unconfigured split: treat it as an even 50/50 mix instead of stalling.
+            ent.Comp.InletRatioEast = 50f;
+            ent.Comp.InletRatioWest = 50f;
+            DirtyField(ent, ent.Comp, nameof(PlumbingPillPressComponent.InletRatioEast));
+            DirtyField(ent, ent.Comp, nameof(PlumbingPillPressComponent.InletRatioWest));
+            totalRatio = 100f;
+        }
 
         if (!_solutionSystem.TryGetSolution(ent.Owner, ent.Comp.BufferSolutionName, out var bufferEnt, out var buffer))
             return;
@@ -281,6 +297,9 @@ public sealed partial class PlumbingPillPressSystem : EntitySystem
 
     private void OnSetInletRatio(Entity<PlumbingPillPressComponent> ent, ref PlumbingPillPressSetInletRatioMessage args)
     {
+        if (!float.IsFinite(args.Ratio))
+            return;
+
         var ratio = Math.Clamp(args.Ratio, 0f, 100f);
         var complement = 100f - ratio;
 

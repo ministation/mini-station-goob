@@ -328767,7 +328767,7 @@ entities:
           - Open
         - - Middle
           - Close
-- proto: UndeterminedVoidsuitSecurity
+- proto: ClothingOuterVoidsuitSecurity
   entities:
   - uid: 2349
     components:

@@ -84,13 +84,13 @@ public sealed partial class PlumbingPillPressComponent : Component
     ///     Ratio percentage for the east inlet (0–100).
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float InletRatioEast;
+    public float InletRatioEast = 50f;
 
     /// <summary>
     ///     Ratio percentage for the west inlet (0–100).
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float InletRatioWest;
+    public float InletRatioWest = 50f;
 
     /// <summary>
     ///     Name of the east staging solution.
