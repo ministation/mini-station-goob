@@ -485,6 +485,18 @@ public sealed class SectorDeflectorSystem : EntitySystem
         Intercept(info, _transform.GetWorldPosition(xform), GrenadeArcScale);
     }
 
+    public bool TryAbsorbImpact(EntityUid grid, float energy, Vector2 worldPoint)
+    {
+        if (!_power.TryAbsorbImpact(grid, energy))
+            return false;
+
+        var shield = Comp<SectorDeflectorComponent>(grid);
+        var xform = Transform(grid);
+        var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(xform));
+        Intercept(new ShieldInfo(grid, shield, xform, null, center), worldPoint, ShuttleArcScale, shuttle: true);
+        return true;
+    }
+
     private bool IsHullStructure(EntityUid uid)
     {
         if (_tags.HasAnyTag(uid, WallTag, WindowTag, AirlockTag))
@@ -597,7 +609,8 @@ public sealed class SectorDeflectorSystem : EntitySystem
         var angle = MathF.Atan2(local.Y - info.Comp.Center.Y, local.X - info.Comp.Center.X);
         var ev = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), info.Comp.Center, info.Comp.Radius, angle, info.Comp.Typan, info.Comp.Outpost,
             arcScale, info.Xform.MapID, info.WorldCenter,
-            MathF.Atan2(worldPoint.Y - info.WorldCenter.Y, worldPoint.X - info.WorldCenter.X), shuttle, pirate: info.Comp.Pirate);
+            MathF.Atan2(worldPoint.Y - info.WorldCenter.Y, worldPoint.X - info.WorldCenter.X), shuttle, pirate: info.Comp.Pirate,
+            broken: info.Comp.Broken);
         RaiseNetworkEvent(ev, GetShieldEventFilter(info.Xform.MapID, info.Comp.Pirate));
     }
 

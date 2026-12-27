@@ -4,6 +4,7 @@
 using System.Numerics;
 using Content.Client.Parallax;
 using Content.Shared._Mini.TypanWar;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
@@ -21,6 +22,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     [Dependency] private readonly Robust.Client.Audio.AudioSystem _audio = default!;
+    [Dependency] private readonly MapSystem _maps = default!;
     [Dependency] private readonly IEyeManager _eyes = default!;
 
     private readonly Dictionary<NetEntity, (SectorDeflectorHitEvent Field, float Expiry)> _fields = new();
@@ -125,6 +127,8 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             _fields[ev.Field.Grid] = (ev.Field, _clock + 1.1f));
         SubscribeNetworkEvent<SectorDeflectorHitEvent>(hit =>
         {
+            if (hit.Broken)
+                _fields.Remove(hit.Grid);
             overlay.AddHit(hit);
             PlayImpact(hit);
         });
@@ -144,7 +148,9 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
         SharedTransformSystem transform,
         ShaderInstance shader) : Overlay
     {
-        private const float Lifetime = 0.42f;
+        private const float Lifetime = 0.55f;
+        private readonly List<(NetEntity Grid, float Angle)> _contacts = new();
+        private float _nextContact;
         private const int Segments = 128;
         private const int MaxColumns = 320;
         private const int MaxRows = 5;
@@ -159,10 +165,47 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
         // No manual per-sample LOS clipping: it cut whole band columns at sample resolution and looked ragged.
         public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowWorld;
 
-        public void AddHit(SectorDeflectorHitEvent hit) => _hits.Add((hit, 0f));
+        public void AddHit(SectorDeflectorHitEvent hit)
+        {
+            if (hit.Broken)
+                _hits.RemoveAll(entry => entry.Hit.Grid == hit.Grid);
+            _hits.Add((hit, 0f));
+        }
 
         protected override void FrameUpdate(FrameEventArgs args)
         {
+            if (system._clock >= _nextContact)
+            {
+                _nextContact = system._clock + 0.08f;
+                _contacts.Clear();
+                var eye = system._eyes.CurrentEye.Position;
+                foreach (var (field, _) in system._fields.Values)
+                {
+                    if (field.Map != eye.MapId || field.Radius <= 0f)
+                        continue;
+
+                    var center = system.WorldCenter(field);
+                    var delta = eye.Position - center;
+                    if (MathF.Abs(delta.Length() - field.Radius) >= 12f)
+                        continue;
+
+                    // Trace only the visible band. Floors hide the field, so light its entry and exit.
+                    var angle = MathF.Atan2(delta.Y, delta.X);
+                    var length = MathF.Min(24f, MathF.PI * field.Radius);
+                    var inside = false;
+                    for (var s = -length; s <= length; s += 0.5f)
+                    {
+                        var theta = angle + s / field.Radius;
+                        var point = center + new Vector2(MathF.Cos(theta), MathF.Sin(theta)) * field.Radius;
+                        var occupied = system._maps.TryFindGridAt(field.Map, point, out var grid, out _) &&
+                            entities.GetNetEntity(grid) != field.Grid;
+                        if (occupied != inside && s > -length)
+                            _contacts.Add((field.Grid, theta - 0.25f / field.Radius));
+                        inside = occupied;
+                    }
+                }
+            }
+
             for (var i = _hits.Count - 1; i >= 0; i--)
             {
                 var (hit, age) = _hits[i];
@@ -219,7 +262,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             handle.UseShader(null);
         }
 
-        private static float Duration(SectorDeflectorHitEvent hit) => hit.Shuttle ? 1.15f : Lifetime;
+        private static float Duration(SectorDeflectorHitEvent hit) => hit.Broken ? 0.9f : hit.Shuttle ? 1.15f : Lifetime;
 
         private static Color ShieldColor(SectorDeflectorHitEvent field) =>
             SectorDeflectorHitEvent.GetShieldColor(field.Typan, field.Outpost, field.Pirate);
@@ -246,7 +289,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
                 return;
 
             var impact = progress >= 0f;
-            var extent = impact
+            var extent = field.Broken ? MathF.PI : impact
                 ? MathF.Min(MathF.PI, SectorDeflectorHitEvent.BaseTotalHalfAngle * field.ArcScale)
                 : MathF.Min(MathF.PI, 24f / radius);
             if (extent <= 0f)
@@ -257,7 +300,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             if (fade <= 0f)
                 return;
             var wave = impact ? 1f - fade * fade : 0f;
-            var rows = impact ? (field.Shuttle ? MaxRows : 3) : 2;
+            var rows = impact ? (field.Shuttle || field.Broken ? MaxRows : 3) : 2;
             var pitch = MathF.Min(0.85f, radius / (MaxRows + 1));
             var depth = pitch * rows;
             var halfLength = radius * extent;
@@ -272,8 +315,8 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
                 var t = 2f * i / segments - 1f;
                 var theta = angle + extent * t;
                 var normal = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
-                var edge = center + normal * radius;
-                var pulse = Strength(t, wave, impact);
+                var edge = center + normal * (radius + (field.Broken ? wave * 0.65f : 0f));
+                var pulse = Pulse(theta, 0f);
                 var alpha = fade * pulse;
                 var core = Color.InterpolateBetween(tint, Color.White, impact ? 0.75f * pulse : 0.13f);
                 var j = 2 * i;
@@ -319,26 +362,98 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
             }
             handle.DrawPrimitives(DrawPrimitiveTopology.LineList, white, _lines.AsSpan(0, used));
 
-            DrawVertexUV2DColor GridVertex(float theta, float inset)
+            if (impact)
+                DrawBurst(handle, center, radius, angle, tint, progress, field.Broken);
+
+            float Pulse(float theta, float inset)
             {
                 var t = (theta - angle) / extent;
-                var alpha = fade * Strength(t, wave, impact) * (1f - inset / depth);
+                if (field.Broken)
+                {
+                    var fracture = 0.5f + 0.25f * (MathF.Sin(theta * 41f) + MathF.Sin(theta * 17f + inset));
+                    return Math.Clamp(1.3f + fracture - 2.5f * progress, 0f, 1f);
+                }
+
+                var envelope = MathF.Max(0f, 1f - t * t);
+                if (impact)
+                {
+                    var distance = (MathF.Sqrt(t * t + inset * inset / (depth * depth)) - wave) * 6f;
+                    return envelope * (0.22f + 0.78f / (1f + distance * distance));
+                }
+
+                var glow = 0f;
+                foreach (var (grid, contact) in _contacts)
+                {
+                    if (grid != field.Grid)
+                        continue;
+                    var distance = MathF.Abs(MathF.IEEERemainder(theta - contact, MathF.Tau)) * radius;
+                    var ripple = MathF.Cos(distance * 5f + inset * 3f - system._clock * 9f);
+                    glow = MathF.Max(glow, (0.65f + 0.25f * ripple) / (1f + distance * distance));
+                }
+                return (0.45f + glow) * envelope;
+            }
+
+            DrawVertexUV2DColor GridVertex(float theta, float inset)
+            {
+                var alpha = fade * Pulse(theta, inset) * (1f - inset / depth);
                 var direction = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
-                return Vertex(center + direction * (radius - inset), tint, alpha * 0.85f);
+                var drift = field.Broken ? wave * (0.6f + MathF.Sin(37f * theta + inset)) : 0f;
+                return Vertex(center + direction * (radius - inset + drift), tint, alpha * 0.85f);
             }
         }
 
         private static DrawVertexUV2DColor Vertex(Vector2 point, Color tint, float alpha) =>
             new(point, Vector2.Zero, tint.WithAlpha(Math.Clamp(alpha, 0f, 1f)));
 
-        private static float Strength(float t, float wave, bool impact)
+        private void DrawBurst(DrawingHandleWorld handle, Vector2 center, float radius, float angle,
+            Color tint, float progress, bool broken)
         {
-            var envelope = MathF.Max(0f, 1f - t * t);
-            if (!impact)
-                return 0.52f * envelope;
+            var normal = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            var origin = center + normal * radius;
+            var flash = MathF.Max(0f, 1f - progress * 3.5f);
+            var color = broken ? new Color(1f, 0.48f, 0.12f) : tint;
+            var size = broken ? 2.4f : 1.15f;
+            var used = 0;
+            if (flash > 0f)
+            {
+                // Two radial gradients: a short white core and a broader colored bloom.
+                for (var layer = 0; layer < 2; layer++)
+                {
+                    var reach = size * (layer == 0 ? 1f : 0.34f) * (1.4f - flash * 0.6f);
+                    var previous = origin + Vector2.UnitX * reach;
+                    for (var i = 1; i <= 24; i++)
+                    {
+                        var a = i * MathF.Tau / 24f;
+                        var next = origin + new Vector2(MathF.Cos(a), MathF.Sin(a)) * reach;
+                        _lines[used++] = Vertex(origin, Color.White, flash);
+                        _lines[used++] = Vertex(previous, color, 0f);
+                        _lines[used++] = Vertex(next, color, 0f);
+                        previous = next;
+                    }
+                }
+                handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, _lines.AsSpan(0, used));
+                used = 0;
+                var streak = Vector2.UnitX * size * 4f * flash;
+                _lines[used++] = Vertex(origin - streak, color, 0f);
+                _lines[used++] = Vertex(origin, Color.White, flash);
+                _lines[used++] = Vertex(origin, Color.White, flash);
+                _lines[used++] = Vertex(origin + streak, color, 0f);
+            }
 
-            var distance = (MathF.Abs(t) - wave) * 7f;
-            return envelope * (0.3f + 0.7f / (1f + distance * distance));
+            var fade = 1f - progress;
+            var count = broken ? 36 : 18;
+            for (var i = 0; i < count; i++)
+            {
+                var a = angle + i * 2.4f;
+                var direction = new Vector2(MathF.Cos(a), MathF.Sin(a));
+                if (!broken)
+                    direction += normal * 0.62f;
+                var speed = size * (1.3f + 0.6f * MathF.Sin(i * 43f));
+                var tip = origin + direction * speed * (1.15f - fade * fade);
+                _lines[used++] = Vertex(tip, Color.White, fade * fade);
+                _lines[used++] = Vertex(tip - direction * speed * fade * 0.35f, color, 0f);
+            }
+            handle.DrawPrimitives(DrawPrimitiveTopology.LineList, Texture.White, _lines.AsSpan(0, used));
         }
     }
 }

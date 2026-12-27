@@ -195,6 +195,13 @@
   description: An auxiliary power unit for a shuttle - 6kW.
   suffix: APU, 6kW
   components:
+  - type: Sprite
+    layers:
+    - state: apu
+    - state: apu-on
+      shader: unshaded
+  - type: PowerMonitoringDevice
+    state: apu
   - type: PowerSupplier
     supplyRate: 6000
   - type: Construction
