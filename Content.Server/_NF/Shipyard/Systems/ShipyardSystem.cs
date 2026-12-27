@@ -830,6 +830,13 @@ public sealed class ShipyardSystem : EntitySystem
             return;
         }
 
+        if (_timing.CurTime < ent.Comp.NextRepairTime)
+        {
+            _modifying.Remove(owner);
+            Deny(ent, actor, Loc.GetString("shipyard-console-repair-wait"));
+            return;
+        }
+
         var charged = 0;
         try
         {
@@ -891,6 +898,7 @@ public sealed class ShipyardSystem : EntitySystem
                 return;
             }
 
+            ent.Comp.NextRepairTime = _timing.CurTime + ent.Comp.RepairCooldown;
             var repaired = current.Deployed
                 ? TryRepairDeployed(current.Ship, current.Proto)
                 : TryRepairStored(current.Path, current.Proto);
@@ -1090,11 +1098,14 @@ public sealed class ShipyardSystem : EntitySystem
 
     internal bool TryRepairDeployed(EntityUid ship, VesselPrototype vessel)
     {
-        if (IsRepairBlocked(ship, vessel))
+        var total = GetBlueprintTotalParts(vessel);
+        var missing = CountMissingParts(ship, vessel);
+        if (total > 0 && missing * 2 > total)
             return false;
 
         var repaired = ClearAllDamage(ship);
-        repaired |= RestoreFromBlueprint(ship, vessel.ShuttlePath);
+        if (missing > 0)
+            repaired |= RestoreFromBlueprint(ship, vessel.ShuttlePath);
         repaired |= RepairLights(ship);
         repaired |= CleanShipFloor(ship);
         if (repaired)
@@ -2106,6 +2117,8 @@ public sealed class ShipyardSystem : EntitySystem
             _shuttle.TryFTLDock(ship, shuttle, targetGrid);
             if (Transform(ship).MapID != Transform(targetGrid).MapID)
             {
+                // Failed docking carried a whole vessel load; do not repeat it on the next click.
+                ent.Comp.NextPurchaseTime = _timing.CurTime + TimeSpan.FromSeconds(10);
                 Deny(ent, actor, Loc.GetString("shipyard-console-dock-failed"));
                 return false;
             }

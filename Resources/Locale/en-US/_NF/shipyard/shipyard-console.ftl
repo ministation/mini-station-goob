@@ -23,6 +23,7 @@ shipyard-console-category-Large = Large
 
 shipyard-console-access-denied = No access to this console.
 shipyard-console-please-wait = Please wait a moment before buying again.
+shipyard-console-repair-wait = Please wait a moment before repairing again.
 shipyard-console-invalid-vessel = Unknown vessel.
 shipyard-console-not-offered = This vessel is not offered by this console.
 shipyard-console-invalid-station = This console is not connected to a station.

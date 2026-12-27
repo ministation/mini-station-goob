@@ -28,7 +28,6 @@ namespace Content.Shared.Fluids.EntitySystems;
 /// </summary>
 public sealed class DrainSystem : EntitySystem
 {
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedAmbientSoundSystem _ambientSound = default!;
@@ -39,6 +38,7 @@ public sealed class DrainSystem : EntitySystem
     [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private readonly TagSystem _tag = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     private readonly HashSet<Entity<PuddleComponent>> _puddles = [];
 
@@ -161,7 +161,21 @@ public sealed class DrainSystem : EntitySystem
             if (drain.AutoDrain)
             {
                 _puddles.Clear();
-                _lookup.GetEntitiesInRange(Transform(uid).Coordinates, drain.Range, _puddles);
+                // Puddles are few, while GetEntitiesInRange does a grid-tree query over the whole map for every drain.
+                var drainXform = Transform(uid);
+                var drainPos = _transform.GetWorldPosition(drainXform);
+                var rangeSq = drain.Range * drain.Range;
+                var puddleQuery = EntityQueryEnumerator<PuddleComponent, TransformComponent>();
+                while (puddleQuery.MoveNext(out var puddleUid, out var puddleComp, out var puddleXform))
+                {
+                    if (puddleXform.MapID != drainXform.MapID
+                        || (_transform.GetWorldPosition(puddleXform) - drainPos).LengthSquared() > rangeSq)
+                    {
+                        continue;
+                    }
+
+                    _puddles.Add((puddleUid, puddleComp));
+                }
 
                 if (_puddles.Count == 0 && drainSolution.Volume <= 0)
                 {

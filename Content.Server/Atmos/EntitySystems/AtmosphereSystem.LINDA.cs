@@ -119,7 +119,13 @@ namespace Content.Server.Atmos.EntitySystems
         private void Archive(TileAtmosphere tile, int fireCount)
         {
             if (tile.Air != null)
-                tile.AirArchived = new GasMixture(tile.Air);
+            {
+                // Reuse the archived mixture; active tiles are archived every cycle and this was a steady allocation.
+                if (tile.AirArchived is { Immutable: false })
+                    tile.AirArchived.CopyFrom(tile.Air);
+                else
+                    tile.AirArchived = new GasMixture(tile.Air);
+            }
 
             tile.ArchivedCycle = fireCount;
         }

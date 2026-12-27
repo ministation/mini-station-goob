@@ -39,6 +39,19 @@ public sealed class SpreaderSystem : EntitySystem
     private readonly Dictionary<EntityUid, Dictionary<string, int>> _gridUpdates = [];
 
     private EntityQuery<EdgeSpreaderComponent> _query;
+    private EntityQuery<AirtightComponent> _airtightQuery;
+    private EntityQuery<DockingComponent> _dockQuery;
+    private EntityQuery<TransformComponent> _xformQuery;
+
+    private readonly List<(EntityUid Uid, ActiveEdgeSpreaderComponent Comp)> _spreaders = new();
+
+    private static readonly AtmosDirection[] CardinalDirections =
+    {
+        AtmosDirection.North,
+        AtmosDirection.East,
+        AtmosDirection.South,
+        AtmosDirection.West,
+    };
 
     // goob edit - faster smoke.
     // it's funny how it's stored here and spreader prototype updates have 0 references.
@@ -57,6 +70,9 @@ public sealed class SpreaderSystem : EntitySystem
         SetupPrototypes();
 
         _query = GetEntityQuery<EdgeSpreaderComponent>();
+        _airtightQuery = GetEntityQuery<AirtightComponent>();
+        _dockQuery = GetEntityQuery<DockingComponent>();
+        _xformQuery = GetEntityQuery<TransformComponent>();
     }
 
     private void OnPrototypeReload(PrototypesReloadedEventArgs obj)
@@ -110,22 +126,21 @@ public sealed class SpreaderSystem : EntitySystem
             return;
 
         var query = EntityQueryEnumerator<ActiveEdgeSpreaderComponent>();
-        var xforms = GetEntityQuery<TransformComponent>();
-        var spreaderQuery = GetEntityQuery<EdgeSpreaderComponent>();
+        var xforms = _xformQuery;
+        var spreaderQuery = _query;
 
-        var spreaders = new List<(EntityUid Uid, ActiveEdgeSpreaderComponent Comp)>(Count<ActiveEdgeSpreaderComponent>());
-
-        // Build a list of all existing Edgespreaders, shuffle them
+        // Build a list of all existing Edgespreaders, shuffle them. Reuse the buffer to avoid per-update allocations.
+        _spreaders.Clear();
         while (query.MoveNext(out var uid, out var comp))
         {
-            spreaders.Add((uid, comp));
+            _spreaders.Add((uid, comp));
         }
 
-        _robustRandom.Shuffle(spreaders);
+        _robustRandom.Shuffle(_spreaders);
 
         // Remove the EdgeSpreaderComponent from any entity
         // that doesn't meet a few trivial prerequisites
-        foreach (var (uid, comp) in spreaders)
+        foreach (var (uid, comp) in _spreaders)
         {
             // Get xform first, as entity may have been deleted due to interactions triggered by other spreaders.
             if (!xforms.TryGetComponent(uid, out var xform))
@@ -163,7 +178,7 @@ public sealed class SpreaderSystem : EntitySystem
 
     private void Spread(EntityUid uid, TransformComponent xform, ProtoId<EdgeSpreaderPrototype> prototype, ref int updates)
     {
-        GetNeighbors(uid, xform, prototype, out var freeTiles, out _, out var neighbors);
+        GetNeighbors(uid, xform, prototype, out var freeTiles, out var neighbors);
 
         var ev = new SpreadNeighborsEvent()
         {
@@ -179,12 +194,10 @@ public sealed class SpreaderSystem : EntitySystem
     /// <summary>
     /// Gets the neighboring node data for the specified entity and the specified node group.
     /// </summary>
-    public void GetNeighbors(EntityUid uid, TransformComponent comp, ProtoId<EdgeSpreaderPrototype> prototype, out ValueList<(MapGridComponent, TileRef)> freeTiles, out ValueList<Vector2i> occupiedTiles, out ValueList<EntityUid> neighbors)
+    public void GetNeighbors(EntityUid uid, TransformComponent comp, ProtoId<EdgeSpreaderPrototype> prototype, out ValueList<(MapGridComponent, TileRef)> freeTiles, out ValueList<EntityUid> neighbors)
     {
         freeTiles = [];
-        occupiedTiles = [];
         neighbors = [];
-        // TODO remove occupiedTiles -- its currently unused and just slows this method down.
         if (!_prototype.Resolve(prototype, out var spreaderPrototype))
             return;
 
@@ -192,10 +205,10 @@ public sealed class SpreaderSystem : EntitySystem
             return;
 
         var tile = _map.TileIndicesFor(comp.GridUid.Value, grid, comp.Coordinates);
-        var spreaderQuery = GetEntityQuery<EdgeSpreaderComponent>();
-        var airtightQuery = GetEntityQuery<AirtightComponent>();
-        var dockQuery = GetEntityQuery<DockingComponent>();
-        var xformQuery = GetEntityQuery<TransformComponent>();
+        var spreaderQuery = _query;
+        var airtightQuery = _airtightQuery;
+        var dockQuery = _dockQuery;
+        var xformQuery = _xformQuery;
         var blockedAtmosDirs = AtmosDirection.Invalid;
 
         // Due to docking ports they may not necessarily be opposite directions.
@@ -227,7 +240,7 @@ public sealed class SpreaderSystem : EntitySystem
                 continue;
             }
 
-            foreach (var value in new[] { AtmosDirection.North, AtmosDirection.East, AtmosDirection.South, AtmosDirection.West })
+            foreach (var value in CardinalDirections)
             {
                 if ((value & airtight.AirBlockedDirection) == 0x0)
                     continue;
@@ -285,7 +298,7 @@ public sealed class SpreaderSystem : EntitySystem
                 directionEnumerator = _map.GetAnchoredEntitiesEnumerator(neighborEnt, neighborGrid, neighborPos);
             }
 
-            var oldCount = occupiedTiles.Count;
+            var hasNeighbor = false;
             // Goob edit end
 
             while (directionEnumerator.MoveNext(out var ent))
@@ -297,11 +310,11 @@ public sealed class SpreaderSystem : EntitySystem
                     continue;
 
                 neighbors.Add(ent.Value);
-                occupiedTiles.Add(neighborPos);
+                hasNeighbor = true;
                 break;
             }
 
-            if (oldCount == occupiedTiles.Count)
+            if (!hasNeighbor)
                 freeTiles.Add((neighborGrid, tileRef));
         }
     }

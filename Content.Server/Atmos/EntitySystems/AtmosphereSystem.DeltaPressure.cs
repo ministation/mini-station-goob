@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Server.Atmos.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -23,6 +27,11 @@ public sealed partial class AtmosphereSystem
     public const int DeltaPressurePreAllocateLength = 1000;
 
     /// <summary>
+    /// Grids with at most this many delta pressure entities are processed inline instead of via a parallel job.
+    /// </summary>
+    private const int DeltaPressureSequentialThreshold = 64;
+
+    /// <summary>
     /// Processes a singular entity, determining the pressures it's experiencing and applying damage based on that.
     /// </summary>
     /// <param name="ent">The entity to process.</param>
@@ -42,29 +51,23 @@ public sealed partial class AtmosphereSystem
 
         var airtightComp = _airtightQuery.Comp(ent);
         var currentPos = airtightComp.LastPosition.Tile;
-        var tiles = new TileAtmosphere?[Atmospherics.Directions];
-        for (var i = 0; i < Atmospherics.Directions; i++)
-        {
-            var direction = (AtmosDirection)(1 << i);
-            var offset = currentPos.Offset(direction);
-            tiles[i] = gridAtmosComp.Tiles.GetValueOrDefault(offset);
-        }
 
         Span<float> pressures = stackalloc float[Atmospherics.Directions];
 
-        GetBulkTileAtmospherePressures(tiles, pressures);
+        GetBulkTileAtmospherePressures(gridAtmosComp, currentPos, pressures);
 
         // This entity could be airtight but still be able to contain air on the tile it's on (ex. directional windows).
         // As such, substitute the pressure of the pressure on top of the entity for the directions that it can accept air from.
         // (Or rather, don't do so for directions that it blocks air from.)
         if (!airtightComp.NoAirWhenFullyAirBlocked)
         {
+            var ownPressure = gridAtmosComp.Tiles.GetValueOrDefault(currentPos)?.Air?.Pressure ?? 0f;
             for (var i = 0; i < Atmospherics.Directions; i++)
             {
                 var direction = (AtmosDirection)(1 << i);
                 if (!airtightComp.AirBlockedDirection.HasFlag(direction))
                 {
-                    pressures[i] = gridAtmosComp.Tiles.GetValueOrDefault(currentPos)?.Air?.Pressure ?? 0f;
+                    pressures[i] = ownPressure;
                 }
             }
         }
@@ -107,21 +110,21 @@ public sealed partial class AtmosphereSystem
 
     /// <summary>
     /// A DeltaPressure helper method that retrieves the pressures of all gas mixtures
-    /// in the given array of <see cref="TileAtmosphere"/>s, and stores the results in the
-    /// provided <paramref name="pressures"/> span.
-    /// The tiles array length is limited to Atmosphereics.Directions.
+    /// adjacent to the given tile, and stores the results in the provided <paramref name="pressures"/> span.
+    /// The span length is limited to Atmospherics.Directions.
     /// </summary>
-    /// <param name="tiles">The tiles array to find the pressures of.</param>
+    /// <param name="gridAtmosComp">The atmosphere component to look tiles up in.</param>
+    /// <param name="currentPos">The tile to read the adjacent pressures for.</param>
     /// <param name="pressures">The span to store the pressures to - this should be the same length
-    /// as the tile array.</param>
+    /// as Atmospherics.Directions.</param>
     /// <remarks>This is for internal use of the DeltaPressure system -
     /// it may not be a good idea to use this generically.</remarks>
-    private static void GetBulkTileAtmospherePressures(TileAtmosphere?[] tiles, Span<float> pressures)
+    private static void GetBulkTileAtmospherePressures(GridAtmosphereComponent gridAtmosComp, Vector2i currentPos, Span<float> pressures)
     {
         #if DEBUG
         // Just in case someone tries to use this method incorrectly.
-        if (tiles.Length != pressures.Length || tiles.Length != Atmospherics.Directions)
-            throw new ArgumentException("Length of arrays must be the same and of Atmospherics.Directions length.");
+        if (pressures.Length != Atmospherics.Directions)
+            throw new ArgumentException("Length of span must be of Atmospherics.Directions length.");
         #endif
 
         // This hardcoded direction limit is stopping goobers from
@@ -133,9 +136,10 @@ public sealed partial class AtmosphereSystem
         Span<float> mixtMoles = stackalloc float[Atmospherics.Directions];
         Span<float> atmosR = stackalloc float[Atmospherics.Directions];
 
-        for (var i = 0; i < tiles.Length; i++)
+        for (var i = 0; i < Atmospherics.Directions; i++)
         {
-            if (tiles[i] is not { Air: { } mixture })
+            var tile = gridAtmosComp.Tiles.GetValueOrDefault(currentPos.Offset((AtmosDirection)(1 << i)));
+            if (tile is not { Air: { } mixture })
             {
                 pressures[i] = 0f;
 

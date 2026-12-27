@@ -489,18 +489,30 @@ namespace Content.Server.Atmos.EntitySystems
                 atmosphere.DeltaPressureDamageResults.Clear();
             }
 
-            var remaining = count - atmosphere.DeltaPressureCursor;
             var batchSize = Math.Max(50, DeltaPressureParallelProcessPerIteration);
-            var toProcess = Math.Min(batchSize, remaining);
 
             var timeCheck1 = 0;
             while (atmosphere.DeltaPressureCursor < count)
             {
-                var job = new DeltaPressureParallelJob(this,
-                    atmosphere,
-                    atmosphere.DeltaPressureCursor,
-                    DeltaPressureParallelBatchSize);
-                _parallel.ProcessNow(job, toProcess);
+                var remaining = count - atmosphere.DeltaPressureCursor;
+                var toProcess = Math.Min(batchSize, remaining);
+
+                // Parallel dispatch costs more than the work itself for small grids (shuttles, small ships),
+                // which are most of the grids hitting this stage.
+                if (toProcess <= DeltaPressureSequentialThreshold)
+                {
+                    var end = atmosphere.DeltaPressureCursor + toProcess;
+                    for (var i = atmosphere.DeltaPressureCursor; i < end; i++)
+                        ProcessDeltaPressureEntity(atmosphere.DeltaPressureEntities[i], atmosphere);
+                }
+                else
+                {
+                    var job = new DeltaPressureParallelJob(this,
+                        atmosphere,
+                        atmosphere.DeltaPressureCursor,
+                        DeltaPressureParallelBatchSize);
+                    _parallel.ProcessNow(job, toProcess);
+                }
 
                 atmosphere.DeltaPressureCursor += toProcess;
 

@@ -36,4 +36,13 @@ public sealed partial class ShipyardConsoleComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextPurchaseTime = TimeSpan.Zero;
+
+    /// <summary>
+    /// Minimum delay between repair attempts; rebuilding missing parts loads the vessel blueprint.
+    /// </summary>
+    [DataField]
+    public TimeSpan RepairCooldown = TimeSpan.FromSeconds(8);
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextRepairTime = TimeSpan.Zero;
 }

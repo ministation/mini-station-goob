@@ -22,7 +22,6 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Heretic;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Robust.Shared.Collections;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -44,6 +43,7 @@ public sealed class MetabolizerSystem : SharedMetabolizerSystem
     private EntityQuery<SolutionContainerManagerComponent> _solutionQuery;
     private static readonly ProtoId<MetabolismGroupPrototype> Gas = "Gas";
     private readonly List<ReagentQuantity> _metabolizeList = new(); // Goob
+    private readonly List<(EntityUid Uid, MetabolizerComponent Component)> _metabolizers = new();
 
     public override void Initialize()
     {
@@ -83,20 +83,21 @@ public sealed class MetabolizerSystem : SharedMetabolizerSystem
     {
         base.Update(frameTime);
 
-        var metabolizers = new ValueList<(EntityUid Uid, MetabolizerComponent Component)>(Count<MetabolizerComponent>());
+        // Reuse the buffer and only collect metabolizers that are due this tick.
+        _metabolizers.Clear();
+        var curTime = _gameTiming.CurTime;
         var query = EntityQueryEnumerator<MetabolizerComponent>();
 
         while (query.MoveNext(out var uid, out var comp))
         {
-            metabolizers.Add((uid, comp));
-        }
-
-        foreach (var (uid, metab) in metabolizers)
-        {
-            // Only update as frequently as it should
-            if (_gameTiming.CurTime < metab.NextUpdate)
+            if (curTime < comp.NextUpdate)
                 continue;
 
+            _metabolizers.Add((uid, comp));
+        }
+
+        foreach (var (uid, metab) in _metabolizers)
+        {
             metab.NextUpdate += metab.AdjustedUpdateInterval;
             TryMetabolize((uid, metab));
         }

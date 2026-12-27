@@ -149,10 +149,17 @@ public sealed partial class AutoCleaningSystem : EntitySystem
         var skippedAnchored = 0;
         var skippedDisallowed = 0;
 
-        var query = EntityQueryEnumerator<TagComponent, TransformComponent>();
+        // TagComponent-only query: most tagged entities are not litter, so only fetch TransformComponent for candidates.
+        var query = EntityQueryEnumerator<TagComponent>();
 
-        while (query.MoveNext(out var uid, out var tag, out var transform))
+        while (query.MoveNext(out var uid, out var tag))
         {
+            if (!_tag.HasAnyTag(tag, CleaningTags))
+                continue;
+
+            if (!TryComp<TransformComponent>(uid, out var transform))
+                continue;
+
             switch (ClassifyLitter(uid, tag, transform))
             {
                 case LitterState.NotLitter:

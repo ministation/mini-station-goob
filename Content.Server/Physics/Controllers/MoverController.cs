@@ -7,6 +7,7 @@ using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NPC;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Prometheus;
@@ -30,6 +31,8 @@ public sealed class MoverController : SharedMoverController
     private Dictionary<EntityUid, (ShuttleComponent, List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>)> _shuttlePilots = new();
 
     private EntityQuery<ActiveInputMoverComponent> _activeQuery;
+    private EntityQuery<ActorComponent> _actorQuery;
+    private EntityQuery<ActiveNPCComponent> _activeNpcQuery;
     private EntityQuery<DroneConsoleComponent> _droneQuery;
     private EntityQuery<ShuttleComponent> _shuttleQuery;
 
@@ -57,6 +60,8 @@ public sealed class MoverController : SharedMoverController
         SubscribeLocalEvent<InputMoverComponent, PlayerDetachedEvent>(OnPlayerDetached);
 
         _activeQuery = GetEntityQuery<ActiveInputMoverComponent>();
+        _actorQuery = GetEntityQuery<ActorComponent>();
+        _activeNpcQuery = GetEntityQuery<ActiveNPCComponent>();
         _droneQuery = GetEntityQuery<DroneConsoleComponent>();
         _shuttleQuery = GetEntityQuery<ShuttleComponent>();
     }
@@ -177,6 +182,9 @@ public sealed class MoverController : SharedMoverController
         var inputQueryEnumerator = AllEntityQuery<ActiveInputMoverComponent, InputMoverComponent>();
         while (inputQueryEnumerator.MoveNext(out var uid, out var activeComp, out var moverComp))
         {
+            if (ShouldSkipMover(uid, activeComp, moverComp))
+                continue;
+
             _seenRelayMovers.Clear(); // O(1) if already empty
             QueueRelaySources(activeComp.RelayedFrom);
 
@@ -194,6 +202,42 @@ public sealed class MoverController : SharedMoverController
 
         HandleShuttleMovement(frameTime);
         return;
+
+        // Most ActiveInputMover entities are sleeping NPCs, brains or other blocked movers: they get no input
+        // and carry no velocity, so running full HandleMobMovement for them every substep is wasted work.
+        bool ShouldSkipMover(EntityUid moverUid, ActiveInputMoverComponent active, InputMoverComponent mover)
+        {
+            // Relays forward rotation to a target even when the mob itself cannot move, and players
+            // still need rotation lerp while frozen, cuffed or incapacitated.
+            if (_actorQuery.HasComp(moverUid)
+                || active.RelayedFrom != null
+                || RelayQuery.HasComp(moverUid)
+                || RelayTargetQuery.HasComp(moverUid))
+            {
+                return false;
+            }
+
+            // HandleMobMovement only sets UsedMobMovement=false and returns for movers that cannot move.
+            if (!mover.CanMove)
+                return true;
+
+            if (PullableQuery.TryComp(moverUid, out var pullable) && pullable.BeingPulled)
+                return false;
+
+            // Bodies still moving (conveyor, throw, explosion) need the usual friction and solver handoff.
+            if (PhysicsQuery.TryComp(moverUid, out var physics)
+                && (physics.LinearVelocity != Vector2.Zero || physics.AngularVelocity != 0f))
+            {
+                return false;
+            }
+
+            if (mover.WishDir != Vector2.Zero)
+                return false;
+
+            // Nothing feeds input to an entity without ActorComponent, a relay or ActiveNPCComponent (NPC steering
+            // only iterates ActiveNPCComponent), so an idle, still mover has nothing to do until woken or driven.
+            return !_activeNpcQuery.HasComp(moverUid);
+        }
 
         // When we insert a chain of relay sources we have to flip its ordering
         // It's going to be extremely uncommon for a relay chain to be more than
