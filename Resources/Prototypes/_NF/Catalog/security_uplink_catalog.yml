@@ -22,7 +22,7 @@
   description: uplink-security-hardsuit-riot-desc
   productEntity: ClothingOuterHardsuitSecRiot
   cost:
-    FrontierUplinkCoin: 4
+    FrontierUplinkCoin: 10
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -37,7 +37,7 @@
   description: uplink-security-hardsuit-recon-desc
   productEntity: ClothingOuterHardsuitSecRecon
   cost:
-    FrontierUplinkCoin: 6
+    FrontierUplinkCoin: 10
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -117,7 +117,7 @@
   description: uplink-security-hardsuit-experimental-desc
   productEntity: ClothingOuterHardsuitSecExperimental
   cost:
-    FrontierUplinkCoin: 15
+    FrontierUplinkCoin: 20
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -135,7 +135,7 @@
   description: uplink-security-hardsuit-standard-desc
   productEntity: ClothingOuterHardsuitSecurity
   cost:
-    FrontierUplinkCoin: 1
+    FrontierUplinkCoin: 2
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -150,7 +150,7 @@
   description: uplink-security-hardsuit-warden-standard-desc
   productEntity: ClothingOuterHardsuitWarden
   cost:
-    FrontierUplinkCoin: 2
+    FrontierUplinkCoin: 3
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -170,7 +170,7 @@
   description: uplink-security-hardsuit-brigmedic-standard-desc
   productEntity: ClothingOuterHardsuitBrigmedic
   cost:
-    FrontierUplinkCoin: 1
+    FrontierUplinkCoin: 2
   categories:
     - UplinkSecurityHardsuits
   conditions:
