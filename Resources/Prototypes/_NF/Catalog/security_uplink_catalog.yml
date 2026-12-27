@@ -70,9 +70,7 @@
           - SecurityUplink
     - !type:BuyerJobCondition
       whitelist:
-        - HeadOfSecurity
         - Warden
-        - WardenHelper
 
 - type: listing
   id: UplinkSecurityHardsuitHosRed
@@ -160,9 +158,7 @@
           - SecurityUplink
     - !type:BuyerJobCondition
       whitelist:
-        - HeadOfSecurity
         - Warden
-        - WardenHelper
 
 - type: listing
   id: UplinkSecurityHardsuitBrigmedicStandard
