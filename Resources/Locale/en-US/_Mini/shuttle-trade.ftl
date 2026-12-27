@@ -6,7 +6,7 @@ ent-MiniShuttleLaserFlatpack = shuttle laser machine gun flatpack
     .desc = A flatpack used for constructing a shuttle laser machine gun.
 
 ent-MiniShuttleMachineGunAmmo = shuttle machine gun ammo
-    .desc = A belt of ammunition for a shuttle machine gun. Use it on the gun to reload its belt.
+    .desc = A box of ammunition for a shuttle machine gun. Use it on the gun to reload.
 ent-MiniShuttleLaserAmmo = shuttle laser machine gun ammo
     .desc = A charged battery pack for a shuttle laser machine gun. Use it on the gun to refill its battery. The battery itself recharges only from the ship's grid.
 ent-MiniShuttleIonAmmo = shuttle ion cannon ammo
@@ -14,7 +14,7 @@ ent-MiniShuttleIonAmmo = shuttle ion cannon ammo
 ent-MiniShuttleGrenadeAmmo = shuttle grenade launcher ammo
     .desc = A rack of standard grenade cartridges for a shuttle grenade launcher. Use it on the launcher to reload its magazine or install a frag cartridge.
 ent-MiniShuttleAutocannonAmmo = shuttle autocannon ammo
-    .desc = A belt of rounds for a shuttle autocannon. Use it on the cannon to reload its belt.
+    .desc = A box of shells for a shuttle autocannon. Use it on the cannon to reload.
 ent-MiniShuttleRailgunAmmo = shuttle railgun ammo
     .desc = A heavy slug for a shuttle railgun. Use it on the railgun to reload it.
 ent-MiniShuttleRocketAmmo = shuttle rocket launcher ammo
@@ -22,3 +22,5 @@ ent-MiniShuttleRocketAmmo = shuttle rocket launcher ammo
 
 shuttle-turret-ammo-refilled = Replenished: { $turret }.
 shuttle-turret-ammo-full = Already full: { $turret }.
+shuttle-turret-ammo-unload = Ammo
+shuttle-turret-ammo-unloaded = Removed ammo: { $turret }.

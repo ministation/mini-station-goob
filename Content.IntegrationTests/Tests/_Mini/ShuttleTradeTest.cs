@@ -7,6 +7,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Construction.Components;
 using Content.Shared.Explosion.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Power.Components;
@@ -69,6 +70,8 @@ public sealed class ShuttleTradeTest
         var batteries = server.System<SharedBatterySystem>();
         var materialStorage = server.System<SharedMaterialStorageSystem>();
         var tierSystem = server.System<ShuttleTurretTierSystem>();
+        var turretAmmo = server.System<ShuttleTurretAmmoSystem>();
+        var hands = server.System<SharedHandsSystem>();
 
         // Trademall and lodge flatpack machines both sell the turret flatpacks and all ammo.
         foreach (var inventoryId in new[] { "FlatpackVendInventory", "ExpeditionaryFlatpackVendInventory" })
@@ -144,6 +147,7 @@ public sealed class ShuttleTradeTest
         EntityUid laser = default;
         EntityUid plasma = default;
         EntityUid grenade = default;
+        EntityUid unloadedAmmo = default;
         await server.WaitPost(() =>
         {
             var grid = map.Grid.Owner;
@@ -301,6 +305,48 @@ public sealed class ShuttleTradeTest
                 // Upgrading must keep the loaded tank untouched; sheets still refuel it.
                 Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(3000));
             }
+
+            // Ammo-fed turrets give their supply to the user like a removed magazine;
+            // electric turrets do not have a removable ammo item.
+            Assert.That(turretAmmo.TryUnloadAmmo(laser, actor), Is.False,
+                "electric turrets must not yield an ammo item");
+            gun.UpdateBasicEntityAmmoCount((machineGun, basic), 10);
+            Assert.That(turretAmmo.TryUnloadAmmo(machineGun, actor), Is.True,
+                "machine gun must allow its ammo supply to be removed");
+            EntityUid? unloaded = null;
+            foreach (var held in hands.EnumerateHeld(actor))
+            {
+                if (entMan.GetComponent<MetaDataComponent>(held).EntityPrototype?.ID == "MiniShuttleMachineGunAmmo")
+                {
+                    unloaded = held;
+                    break;
+                }
+            }
+            Assert.That(unloaded, Is.Not.Null, "unloaded ammo must be placed in the user's hand");
+            unloadedAmmo = unloaded!.Value;
+            Assert.Multiple(() =>
+            {
+                Assert.That(basic.Count, Is.EqualTo(0), "unloaded machine gun must be empty");
+                Assert.That(entMan.GetComponent<MetaDataComponent>(unloadedAmmo).EntityPrototype?.ID,
+                    Is.EqualTo("MiniShuttleMachineGunAmmo"), "unloaded item must be matching ammo");
+                Assert.That(entMan.GetComponent<RechargeBasicEntityAmmoComponent>(machineGun).NextCharge, Is.Null,
+                    "unloaded turret must not self-recharge");
+            });
+        });
+
+        // Wait longer than the machine gun recharge cooldown; the unloaded belt must stay empty.
+        await server.WaitRunTicks(30);
+        await server.WaitAssertion(() =>
+        {
+            var basic = entMan.GetComponent<BasicEntityAmmoProviderComponent>(machineGun);
+            Assert.That(basic.Count, Is.EqualTo(0), "unloaded turret must stay empty until it is loaded");
+            var coords = entMan.GetComponent<TransformComponent>(machineGun).Coordinates;
+            entMan.EventBus.RaiseLocalEvent(machineGun, new InteractUsingEvent(actor, unloadedAmmo, machineGun, coords), true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(basic.Count, Is.EqualTo(10), "unloaded ammo item must restore its remaining rounds");
+                Assert.That(entMan.IsQueuedForDeletion(unloadedAmmo), Is.True, "reloaded ammo item must be consumed");
+            });
         });
 
         await pair.CleanReturnAsync();

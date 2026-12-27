@@ -93,6 +93,12 @@ uplink-pirate-grapeshot-desc = A chest full of cluster balls made to shoot a wid
 uplink-pirate-glassshot-name = Glassshot Chest
 uplink-pirate-glassshot-desc = A chest full of brittle glass balls that will fire multiple projectiles in a tight spread.
 
+uplink-pirate-machinegunammo-name = Shuttle Machine Gun Ammo Belt
+uplink-pirate-machinegunammo-desc = A belt of ammunition for reloading a shuttle machine gun. Use it on the gun to refill its belt.
+
+uplink-pirate-autocannonammo-name = Shuttle Autocannon Ammo
+uplink-pirate-autocannonammo-desc = A belt of rounds for reloading a shuttle autocannon. Use it on the cannon to refill its belt.
+
 uplink-pirate-crate-captain-name = Pirate Captain's Chest
 uplink-pirate-crate-captain-desc = A chest filled with the necessary goodies for a pirate captain.
 

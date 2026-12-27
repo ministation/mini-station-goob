@@ -93,6 +93,12 @@ uplink-pirate-grapeshot-desc = Сундук, полный кластерных �
 uplink-pirate-glassshot-name = Сундук со стеклянными ядрами
 uplink-pirate-glassshot-desc = Сундук, полный хрупких стеклянных ядер, стреляющих несколькими снарядами кучно.
 
+uplink-pirate-machinegunammo-name = Лента патронов для корабельного пулемёта
+uplink-pirate-machinegunammo-desc = Лента боеприпасов для пополнения боезапаса корабельного пулемёта. Используйте на пулемёте, чтобы пополнить ленту.
+
+uplink-pirate-autocannonammo-name = Боеприпасы для корабельной автопушки
+uplink-pirate-autocannonammo-desc = Лента снарядов для пополнения боезапаса корабельной автопушки. Используйте на автопушке, чтобы пополнить ленту.
+
 uplink-pirate-crate-captain-name = Сундук пиратского капитана
 uplink-pirate-crate-captain-desc = Сундук с нужными капитану пиратов вещами.
 
