@@ -57,6 +57,10 @@ namespace Content.Server.Power.Components
             DesiredPower = 5
         };
 
+        // Scratch flag for PowerNetSystem's per-tick update: set for receivers handled by its
+        // battery-backed pass so the common pass can skip the battery component lookup.
+        internal bool BatteryBackedThisTick;
+
         public float PowerReceived => NetworkLoad.ReceivingPower;
     }
 }

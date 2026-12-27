@@ -53,13 +53,27 @@ public sealed class SectorDeflectorSystem : EntitySystem
 
     private readonly Dictionary<EntityUid, (MapId Map, Vector2 Position)> _projectilePrev = new();
     private readonly Dictionary<(EntityUid Shuttle, EntityUid Shield), float> _shuttleEdge = new();
+    private readonly Dictionary<EntityUid, TrackedProjectile> _trackedProjectiles = new();
+    private readonly Dictionary<EntityUid, (MapId Map, Vector2 Center, float Radius)> _shuttleLast = new();
+    private readonly Dictionary<EntityUid, (MapId Map, Vector2 Center, float Radius)> _shieldLast = new();
+    private readonly List<ShieldInfo> _shields = new();
 
     private readonly record struct ShieldInfo(
         EntityUid Grid,
         SectorDeflectorComponent Comp,
         TransformComponent Xform,
         PhysicsComponent? Body,
-        Vector2 WorldCenter);
+        Vector2 WorldCenter,
+        bool Changed = false);
+
+    private readonly record struct TrackedProjectile(
+        ProjectileComponent Projectile,
+        TransformComponent Xform,
+        PhysicsComponent Body,
+        MetaDataComponent Meta,
+        bool IsMeteor,
+        bool IsShipProjectile,
+        bool HasGrenadeId);
 
     public override void Initialize()
     {
@@ -67,6 +81,10 @@ public sealed class SectorDeflectorSystem : EntitySystem
         SubscribeLocalEvent<SectorDeflectorComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(OnBeforeSolve);
         SubscribeLocalEvent<HitscanBasicRaycastComponent, AttemptHitscanRaycastFiredEvent>(OnHitscanAttempt);
+        SubscribeLocalEvent<ProjectileComponent, ComponentStartup>(OnProjectileStartup);
+        SubscribeLocalEvent<ProjectileComponent, ComponentShutdown>(OnProjectileShutdown);
+        SubscribeLocalEvent<MeteorComponent, ComponentStartup>(OnMeteorStartup);
+        SubscribeLocalEvent<ShipWeaponProjectileComponent, ComponentStartup>(OnShipProjectileStartup);
         // TransformComponent is present on every damageable entity and its event pair is free;
         // DamageableComponent already has a directed handler for this event in Goobstation.
         SubscribeLocalEvent<TransformComponent, BeforeDamageChangedEvent>(OnBeforeDamageChanged);
@@ -75,6 +93,47 @@ public sealed class SectorDeflectorSystem : EntitySystem
     private void OnStartup(EntityUid uid, SectorDeflectorComponent component, ComponentStartup args)
     {
         RefreshBounds(uid, component);
+    }
+
+    private void OnProjectileStartup(EntityUid uid, ProjectileComponent projectile, ComponentStartup args)
+    {
+        TryTrackProjectile(uid, projectile);
+    }
+
+    private void OnMeteorStartup(EntityUid uid, MeteorComponent component, ComponentStartup args)
+    {
+        if (TryComp<ProjectileComponent>(uid, out var projectile))
+            TryTrackProjectile(uid, projectile);
+    }
+
+    private void OnShipProjectileStartup(EntityUid uid, ShipWeaponProjectileComponent component, ComponentStartup args)
+    {
+        if (TryComp<ProjectileComponent>(uid, out var projectile))
+            TryTrackProjectile(uid, projectile);
+    }
+
+    private void OnProjectileShutdown(EntityUid uid, ProjectileComponent projectile, ComponentShutdown args)
+    {
+        _trackedProjectiles.Remove(uid);
+        _projectilePrev.Remove(uid);
+    }
+
+    private void TryTrackProjectile(EntityUid uid, ProjectileComponent projectile)
+    {
+        var isMeteor = HasComp<MeteorComponent>(uid);
+        var isShipProjectile = HasComp<ShipWeaponProjectileComponent>(uid);
+        var hasGrenadeId = IsGrenadeProjectile(uid);
+        if (!isMeteor && !isShipProjectile && !hasGrenadeId)
+            return;
+
+        if (!TryComp<TransformComponent>(uid, out var xform) ||
+            !TryComp<PhysicsComponent>(uid, out var body) ||
+            !TryComp<MetaDataComponent>(uid, out var meta))
+        {
+            return;
+        }
+
+        _trackedProjectiles[uid] = new TrackedProjectile(projectile, xform, body, meta, isMeteor, isShipProjectile, hasGrenadeId);
     }
 
     public void RefreshBounds(EntityUid grid, SectorDeflectorComponent shield)
@@ -97,10 +156,13 @@ public sealed class SectorDeflectorSystem : EntitySystem
         if (ev.Prediction)
             return;
 
-        var shields = CollectShields();
+        var shields = CollectShields(_shields, trackChanges: true);
         if (shields.Count == 0)
         {
             _projectilePrev.Clear();
+            _shuttleEdge.Clear();
+            _shuttleLast.Clear();
+            _shieldLast.Clear();
             return;
         }
 
@@ -124,9 +186,10 @@ public sealed class SectorDeflectorSystem : EntitySystem
         ProcessShuttles(shields);
     }
 
-    private List<ShieldInfo> CollectShields()
+    private List<ShieldInfo> CollectShields(List<ShieldInfo>? target = null, bool trackChanges = false)
     {
-        var shields = new List<ShieldInfo>();
+        var shields = target ?? new List<ShieldInfo>();
+        shields.Clear();
         var query = EntityQueryEnumerator<SectorDeflectorComponent, TransformComponent>();
         while (query.MoveNext(out var grid, out var shield, out var xform))
         {
@@ -138,7 +201,15 @@ public sealed class SectorDeflectorSystem : EntitySystem
 
             var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(xform));
             TryComp<PhysicsComponent>(grid, out var body);
-            shields.Add(new ShieldInfo(grid, shield, xform, body, center));
+            var changed = false;
+            if (trackChanges)
+            {
+                var state = (xform.MapID, center, shield.Radius);
+                changed = !_shieldLast.TryGetValue(grid, out var last) || last != state;
+                if (changed)
+                    _shieldLast[grid] = state;
+            }
+            shields.Add(new ShieldInfo(grid, shield, xform, body, center, changed));
         }
 
         return shields;
@@ -146,16 +217,18 @@ public sealed class SectorDeflectorSystem : EntitySystem
 
     private void ProcessProjectiles(List<ShieldInfo> shields)
     {
-        var projectiles = EntityQueryEnumerator<ProjectileComponent, TransformComponent, PhysicsComponent>();
-        while (projectiles.MoveNext(out var uid, out _, out var xform, out var body))
+        // Only tracked projectiles can interact with the shield; ordinary bullets are skipped by
+        // construction instead of being scanned and rejected every physics step.
+        foreach (var (uid, tracked) in _trackedProjectiles)
         {
-            if (TerminatingOrDeleted(uid) || xform.MapID == MapId.Nullspace)
+            var xform = tracked.Xform;
+            if (TerminatingOrDeleted(uid, tracked.Meta) || tracked.Body.Deleted || xform.MapID == MapId.Nullspace || Paused(uid, tracked.Meta))
                 continue;
 
             // Ordinary bullets pass through the shield without any reaction.
-            var isMeteor = HasComp<MeteorComponent>(uid);
-            var isShipProjectile = HasComp<ShipWeaponProjectileComponent>(uid);
-            var hasGrenadeId = IsGrenadeProjectile(uid);
+            var isMeteor = tracked.IsMeteor;
+            var isShipProjectile = tracked.IsShipProjectile;
+            var hasGrenadeId = tracked.HasGrenadeId;
             var isGrenade = !isShipProjectile && hasGrenadeId;
             if (!isMeteor && !isGrenade && !isShipProjectile)
                 continue;
@@ -163,15 +236,6 @@ public sealed class SectorDeflectorSystem : EntitySystem
             var position = _transform.GetWorldPosition(xform);
             var hadPrevious = _projectilePrev.TryGetValue(uid, out var previous) && previous.Map == xform.MapID;
             var intercepted = false;
-
-            var shipDamage = 0f;
-            if (isShipProjectile && TryComp<ProjectileComponent>(uid, out var projectile))
-                shipDamage = GetDamageTotal(projectile.Damage);
-            var hpDamage = isMeteor
-                ? SectorDeflectorComponent.ShuttleMeteorHp
-                : isGrenade
-                    ? SectorDeflectorComponent.ShuttleGrenadeHp
-                    : MathF.Max(shipDamage, hasGrenadeId ? SectorDeflectorComponent.ShuttleGrenadeHp : 1f);
 
             foreach (var info in shields)
             {
@@ -187,6 +251,12 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 if (!crossing && !alreadyInside)
                     continue;
 
+                var hpDamage = isMeteor
+                    ? SectorDeflectorComponent.ShuttleMeteorHp
+                    : isGrenade
+                        ? SectorDeflectorComponent.ShuttleGrenadeHp
+                        : MathF.Max(GetDamageTotal(tracked.Projectile.Damage), hasGrenadeId ? SectorDeflectorComponent.ShuttleGrenadeHp : 1f);
+
                 if (!_power.TryIntercept(info.Grid, info.Comp, hpDamage))
                     continue;
 
@@ -198,7 +268,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 }
                 else
                 {
-                    ReflectProjectile(uid, body, info, previous.Position, position, hit);
+                    ReflectProjectile(uid, tracked.Body, info, previous.Position, position, hit);
                     _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
                 }
                 Intercept(info, hit, isMeteor ? MeteorArcScale : isGrenade ? GrenadeArcScale : GetBulletArcScale(info.Comp.Radius));
@@ -208,19 +278,6 @@ public sealed class SectorDeflectorSystem : EntitySystem
 
             if (!intercepted)
                 _projectilePrev[uid] = (xform.MapID, position);
-        }
-
-        if (_projectilePrev.Count > 256)
-        {
-            var stale = new List<EntityUid>();
-            foreach (var uid in _projectilePrev.Keys)
-            {
-                if (!Exists(uid))
-                    stale.Add(uid);
-            }
-
-            foreach (var uid in stale)
-                _projectilePrev.Remove(uid);
         }
     }
 
@@ -241,9 +298,18 @@ public sealed class SectorDeflectorSystem : EntitySystem
             // A shuttle that is already inside (docked, slow entry, FTL arrival) is not touched by the shield.
             var center = Vector2.Transform(mapGrid.LocalAABB.Center, _transform.GetWorldMatrix(xform));
             var shipRadius = new Vector2(mapGrid.LocalAABB.Width, mapGrid.LocalAABB.Height).Length() * 0.5f;
+            var state = (xform.MapID, center, shipRadius);
+            var moved = !_shuttleLast.TryGetValue(shuttle, out var last) || last != state;
+            if (moved)
+                _shuttleLast[shuttle] = state;
 
             foreach (var info in shields)
             {
+                // An unchanged shuttle against an unchanged shield has the same edge as last tick,
+                // so it cannot cross the boundary and the stored edge needs no update.
+                if (!moved && !info.Changed)
+                    continue;
+
                 if (info.Grid == shuttle || info.Xform.MapID != xform.MapID)
                     continue;
 
@@ -278,17 +344,48 @@ public sealed class SectorDeflectorSystem : EntitySystem
             }
         }
 
+        // Shuttle and shield components cannot subscribe to ComponentShutdown: ShuttleSystem already owns
+        // the ShuttleComponent shutdown event. Drop stale tracking entries lazily instead.
+        if (_shuttleLast.Count > 128 || _shuttleEdge.Count > 128 || _shieldLast.Count > 32)
+            PruneStaleTracking();
+    }
+
+    private void PruneStaleTracking()
+    {
+        if (_shuttleLast.Count > 128)
+        {
+            var stale = new List<EntityUid>();
+            foreach (var uid in _shuttleLast.Keys)
+            {
+                if (!Exists(uid))
+                    stale.Add(uid);
+            }
+            foreach (var uid in stale)
+                _shuttleLast.Remove(uid);
+        }
+
         if (_shuttleEdge.Count > 128)
         {
-            var stale = new List<(EntityUid, EntityUid)>();
+            var stale = new List<(EntityUid Shuttle, EntityUid Shield)>();
             foreach (var (shuttle, shield) in _shuttleEdge.Keys)
             {
                 if (!Exists(shuttle) || !Exists(shield))
                     stale.Add((shuttle, shield));
             }
-
             foreach (var key in stale)
                 _shuttleEdge.Remove(key);
+        }
+
+        if (_shieldLast.Count > 32)
+        {
+            var stale = new List<EntityUid>();
+            foreach (var uid in _shieldLast.Keys)
+            {
+                if (!Exists(uid))
+                    stale.Add(uid);
+            }
+            foreach (var uid in stale)
+                _shieldLast.Remove(uid);
         }
     }
 

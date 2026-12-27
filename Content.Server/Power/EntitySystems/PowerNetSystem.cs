@@ -57,7 +57,6 @@ namespace Content.Server.Power.EntitySystems
             public float AllocatedRecharge;
         }
 
-        private EntityQuery<ApcPowerReceiverBatteryComponent> _apcBatteryQuery;
         private EntityQuery<BatteryComponent> _batteryQuery;
 
         private BatteryRampPegSolver _solver = new();
@@ -66,7 +65,6 @@ namespace Content.Server.Power.EntitySystems
         {
             base.Initialize();
 
-            _apcBatteryQuery = GetEntityQuery<ApcPowerReceiverBatteryComponent>();
             _batteryQuery = GetEntityQuery<BatteryComponent>();
 
             UpdatesAfter.Add(typeof(NodeGroupSystem));
@@ -376,10 +374,12 @@ namespace Content.Server.Power.EntitySystems
             _rechargeNetworkStates.Clear();
             _rechargeNetworks.Clear();
 
-            var batteryReceivers = AllEntityQuery<ApcPowerReceiverComponent, ApcPowerReceiverBatteryComponent>();
-            while (batteryReceivers.MoveNext(out var uid, out var apcReceiver, out var apcBattery))
+            // Battery-backed receivers are rare (turrets, silicons, dispensers). Drive the query from
+            // that rare component, otherwise every ApcPowerReceiverComponent is scanned for it.
+            var batteryReceivers = EntityQueryEnumerator<ApcPowerReceiverBatteryComponent, ApcPowerReceiverComponent, BatteryComponent>();
+            while (batteryReceivers.MoveNext(out var uid, out var apcBattery, out var apcReceiver, out var battery))
             {
-                if (!_batteryQuery.TryComp(uid, out var battery) || Paused(uid))
+                if (Paused(uid))
                     continue;
 
                 var netId = apcReceiver.NetworkLoad.LinkedNetwork;
@@ -428,88 +428,107 @@ namespace Content.Server.Power.EntitySystems
         {
             CalculateApcRechargeAllocations();
 
+            // Handle battery-backed receivers in their own pass so the common pass below does not
+            // need a component lookup for every receiver to tell whether it has an internal battery.
+            var batteryReceivers = AllEntityQuery<ApcPowerReceiverBatteryComponent, ApcPowerReceiverComponent>();
+            while (batteryReceivers.MoveNext(out var uid, out var apcBattery, out var apcReceiver))
+            {
+                if (!_batteryQuery.TryComp(uid, out var battery))
+                    continue;
+
+                apcReceiver.BatteryBackedThisTick = true;
+                var powered = IsPoweredCalculate(apcReceiver);
+                var metadata = MetaData(uid);
+                if (Paused(uid, metadata))
+                    continue;
+
+                apcReceiver.Load = apcBattery.IdleLoad;
+
+                // Try to draw power from the battery if there isn't sufficient external power
+                var requireBattery = !powered && !apcReceiver.PowerDisabled;
+
+                if (requireBattery)
+                {
+                    _battery.ChangeCharge((uid, battery), -apcBattery.IdleLoad * frameTime);
+                }
+                // Otherwise try to charge the battery
+                else if (powered && !_battery.IsFull((uid, battery)))
+                {
+                    var rechargeEnergyRate = 0f;
+
+                    if (apcBattery.BatteryRechargeEfficiency > 0f)
+                    {
+                        var netId = apcReceiver.NetworkLoad.LinkedNetwork;
+                        if (apcBattery.BatteryRechargeRate > 0f
+                            && netId != default
+                            && _rechargeNetworkStates.TryGetValue(netId, out var rechargeState)
+                            && rechargeState.DesiredRecharge > 0f)
+                        {
+                            var desiredLoad = apcBattery.BatteryRechargeRate * apcBattery.BatteryRechargeEfficiency;
+                            var availableLoad = rechargeState.AllocatedRecharge * (desiredLoad / rechargeState.DesiredRecharge);
+                            availableLoad = MathF.Min(availableLoad, desiredLoad);
+
+                            if (availableLoad > 0f)
+                            {
+                                apcReceiver.Load += availableLoad;
+                                rechargeEnergyRate = availableLoad / apcBattery.BatteryRechargeEfficiency;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        // Preserve the old zero-efficiency behavior used by hotfixed content:
+                        // charge without adding any dynamic load to the network.
+                        rechargeEnergyRate = apcBattery.BatteryRechargeRate;
+                    }
+
+                    if (rechargeEnergyRate > 0f)
+                        _battery.ChangeCharge((uid, battery), rechargeEnergyRate * frameTime);
+                }
+
+                // Enable / disable the battery if the state changed
+                var currentCharge = _battery.GetCharge((uid, battery));
+                var enableBattery = requireBattery && currentCharge > 0;
+
+                if (apcBattery.Enabled != enableBattery)
+                {
+                    apcBattery.Enabled = enableBattery;
+                    Dirty(uid, apcBattery, metadata);
+
+                    var apcBatteryEv = new ApcPowerReceiverBatteryChangedEvent(enableBattery);
+                    RaiseLocalEvent(uid, ref apcBatteryEv);
+
+                    _appearance.SetData(uid, PowerDeviceVisuals.BatteryPowered, enableBattery);
+                }
+
+                powered |= enableBattery;
+
+                if (apcReceiver.Powered == powered)
+                    continue;
+
+                apcReceiver.Powered = powered;
+                Dirty(uid, apcReceiver, metadata);
+
+                var ev = new PowerChangedEvent(powered, apcReceiver.NetworkLoad.ReceivingPower);
+                RaiseLocalEvent(uid, ref ev);
+            }
+
             var enumerator = AllEntityQuery<ApcPowerReceiverComponent>();
             while (enumerator.MoveNext(out var uid, out var apcReceiver))
             {
-                var powered = IsPoweredCalculate(apcReceiver);
-
-                MetaDataComponent? metadata = null;
-
-                // TODO: If we get archetypes would be better to split this out.
-                // Check if the entity has an internal battery
-                if (_apcBatteryQuery.TryComp(uid, out var apcBattery) && _batteryQuery.TryComp(uid, out var battery))
+                if (apcReceiver.BatteryBackedThisTick)
                 {
-                    metadata = MetaData(uid);
-                    if (Paused(uid, metadata))
-                        continue;
-
-                    apcReceiver.Load = apcBattery.IdleLoad;
-
-                    // Try to draw power from the battery if there isn't sufficient external power
-                    var requireBattery = !powered && !apcReceiver.PowerDisabled;
-
-                    if (requireBattery)
-                    {
-                        _battery.ChangeCharge((uid, battery), -apcBattery.IdleLoad * frameTime);
-                    }
-                    // Otherwise try to charge the battery
-                    else if (powered && !_battery.IsFull((uid, battery)))
-                    {
-                        var rechargeEnergyRate = 0f;
-
-                        if (apcBattery.BatteryRechargeEfficiency > 0f)
-                        {
-                            var netId = apcReceiver.NetworkLoad.LinkedNetwork;
-                            if (apcBattery.BatteryRechargeRate > 0f
-                                && netId != default
-                                && _rechargeNetworkStates.TryGetValue(netId, out var rechargeState)
-                                && rechargeState.DesiredRecharge > 0f)
-                            {
-                                var desiredLoad = apcBattery.BatteryRechargeRate * apcBattery.BatteryRechargeEfficiency;
-                                var availableLoad = rechargeState.AllocatedRecharge * (desiredLoad / rechargeState.DesiredRecharge);
-                                availableLoad = MathF.Min(availableLoad, desiredLoad);
-
-                                if (availableLoad > 0f)
-                                {
-                                    apcReceiver.Load += availableLoad;
-                                    rechargeEnergyRate = availableLoad / apcBattery.BatteryRechargeEfficiency;
-                                }
-                            }
-                        }
-                        else
-                        {
-                            // Preserve the old zero-efficiency behavior used by hotfixed content:
-                            // charge without adding any dynamic load to the network.
-                            rechargeEnergyRate = apcBattery.BatteryRechargeRate;
-                        }
-
-                        if (rechargeEnergyRate > 0f)
-                            _battery.ChangeCharge((uid, battery), rechargeEnergyRate * frameTime);
-                    }
-
-                    // Enable / disable the battery if the state changed
-                    var currentCharge = _battery.GetCharge((uid, battery));
-                    var enableBattery = requireBattery && currentCharge > 0;
-
-                    if (apcBattery.Enabled != enableBattery)
-                    {
-                        apcBattery.Enabled = enableBattery;
-                        Dirty(uid, apcBattery, metadata);
-
-                        var apcBatteryEv = new ApcPowerReceiverBatteryChangedEvent(enableBattery);
-                        RaiseLocalEvent(uid, ref apcBatteryEv);
-
-                        _appearance.SetData(uid, PowerDeviceVisuals.BatteryPowered, enableBattery);
-                    }
-
-                    powered |= enableBattery;
+                    apcReceiver.BatteryBackedThisTick = false;
+                    continue;
                 }
+
+                var powered = IsPoweredCalculate(apcReceiver);
 
                 // If new value is the same as the old, then exit
                 if (apcReceiver.Powered == powered)
                     continue;
 
-                metadata ??= MetaData(uid);
+                var metadata = MetaData(uid);
                 if (Paused(uid, metadata))
                     continue;
 

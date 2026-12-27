@@ -14,6 +14,14 @@ namespace Content.Server.Atmos.Rotting;
 
 public sealed class RottingSystem : SharedRottingSystem
 {
+    /// <summary>
+    /// Perish/rot timers are 5s by default, so scanning all perishables every tick is wasted work.
+    /// Scanning at 5Hz keeps timer error under 0.2s.
+    /// </summary>
+    private static readonly TimeSpan ScanInterval = TimeSpan.FromSeconds(0.2);
+
+    private TimeSpan _nextScan;
+
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
     [Dependency] private readonly ContainerSystem _container = default!;
@@ -69,10 +77,16 @@ public sealed class RottingSystem : SharedRottingSystem
     {
         base.Update(frameTime);
 
+        var curTime = _timing.CurTime;
+        if (curTime < _nextScan)
+            return;
+
+        _nextScan = curTime + ScanInterval;
+
         var perishQuery = EntityQueryEnumerator<PerishableComponent>();
         while (perishQuery.MoveNext(out var uid, out var perishable))
         {
-            if (_timing.CurTime < perishable.RotNextUpdate)
+            if (curTime < perishable.RotNextUpdate)
                 continue;
 
             perishable.RotNextUpdate += perishable.PerishUpdateRate;
@@ -92,14 +106,14 @@ public sealed class RottingSystem : SharedRottingSystem
             if (perishable.RotAccumulator >= perishable.RotAfter)
             {
                 var rot = AddComp<RottingComponent>(uid);
-                rot.NextRotUpdate = _timing.CurTime + rot.RotUpdateRate;
+                rot.NextRotUpdate = curTime + rot.RotUpdateRate;
             }
         }
 
         var rotQuery = EntityQueryEnumerator<RottingComponent, PerishableComponent, TransformComponent>();
         while (rotQuery.MoveNext(out var uid, out var rotting, out var perishable, out var xform))
         {
-            if (_timing.CurTime < rotting.NextRotUpdate) // This is where it starts to get noticable on larger animals, no need to run every second
+            if (curTime < rotting.NextRotUpdate) // This is where it starts to get noticable on larger animals, no need to run every second
                 continue;
             rotting.NextRotUpdate += rotting.RotUpdateRate;
 

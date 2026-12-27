@@ -51,6 +51,7 @@ public sealed partial class RespiratorSystem : EntitySystem // Goob - made parti
     [Dependency] private readonly ConsciousnessSystem _consciousness = default!; // Shitmed Change
 
     private static readonly ProtoId<MetabolismGroupPrototype> GasId = new("Gas");
+    private readonly List<(EntityUid Uid, RespiratorComponent Respirator)> _respirators = new();
 
     public override void Initialize()
     {
@@ -78,18 +79,22 @@ public sealed partial class RespiratorSystem : EntitySystem // Goob - made parti
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<RespiratorComponent, BodyComponent>();
-        var respirators = new List<(EntityUid Uid, RespiratorComponent Respirator)>();
-        while (query.MoveNext(out var uid, out var respirator, out _))
-            respirators.Add((uid, respirator));
-
         // Mini: события дыхания могут менять набор компонентов, обходим снапшот, а не query.
-        foreach (var (uid, respirator) in respirators)
+        // Снапшот переиспользуем и берём только тех, кому пора обновляться.
+        _respirators.Clear();
+        var curTime = _gameTiming.CurTime;
+        var query = EntityQueryEnumerator<RespiratorComponent, BodyComponent>();
+        while (query.MoveNext(out var uid, out var respirator, out _))
         {
-            if (TerminatingOrDeleted(uid))
+            if (TerminatingOrDeleted(uid) || curTime < respirator.NextUpdate)
                 continue;
 
-            if (_gameTiming.CurTime < respirator.NextUpdate)
+            _respirators.Add((uid, respirator));
+        }
+
+        foreach (var (uid, respirator) in _respirators)
+        {
+            if (TerminatingOrDeleted(uid))
                 continue;
 
             respirator.NextUpdate += respirator.AdjustedUpdateInterval;

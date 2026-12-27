@@ -23,6 +23,7 @@ shipyard-console-category-Large = Большой
 
 shipyard-console-access-denied = Нет доступа к этой консоли.
 shipyard-console-please-wait = Подождите немного перед следующей покупкой.
+shipyard-console-repair-wait = Подождите немного перед следующим ремонтом.
 shipyard-console-invalid-vessel = Неизвестный шаттл.
 shipyard-console-not-offered = Этот шаттл не продаётся в данной консоли.
 shipyard-console-invalid-station = Консоль не привязана к станции.

@@ -301,9 +301,10 @@ public sealed class AtmosMonitorSystem : EntitySystem
         if (monitor.GasThresholds != null)
         {
             var tripped = false;
+            var totalMoles = air.TotalMoles;
             foreach (var (gas, threshold) in monitor.GasThresholds)
             {
-                var gasRatio = air.GetMoles(gas) / air.TotalMoles;
+                var gasRatio = air.GetMoles(gas) / totalMoles;
                 if (threshold.CheckThreshold(gasRatio, out var gasState)
                     && gasState > state)
                 {
