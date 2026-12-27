@@ -35,6 +35,7 @@ using Content.Shared.Light.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Doors.Electronics;
 using Content.Shared.Mind.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.Storage;
@@ -1734,7 +1735,14 @@ public sealed class ShipyardSystem : EntitySystem
         if (!TryComp<TransformComponent>(uid, out var xform))
             return false;
 
-        return xform.Anchored || IsInstalledLightBulb(uid);
+        if (xform.Anchored || IsInstalledLightBulb(uid))
+            return true;
+
+        // A door board is part of the airlock/windoor, not loose cargo. Recalled snapshots skip
+        // MapInit (so ContainerFill does not refill it), and without the board the door denies everyone.
+        return HasComp<DoorElectronicsComponent>(uid) &&
+               TryComp<AccessReaderComponent>(xform.ParentUid, out var parentReader) &&
+               parentReader.ContainerAccessProvider != null;
     }
 
     private HashSet<EntityUid> CollectPersistedEntities(EntityUid grid)

@@ -202,7 +202,6 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
         explosive.TotalIntensity *= factor;
         explosive.MaxIntensity *= factor;
-        Dirty(uid, explosive);
     }
 
     /// <summary>
