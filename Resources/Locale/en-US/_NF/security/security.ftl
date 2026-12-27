@@ -74,7 +74,7 @@ uplink-security-weapon-drozd-name = Drozd SMG
 uplink-security-weapon-drozd-desc = A compact submachine gun for close quarters.
 
 uplink-security-weapon-wt550-name = WT-550 SMG
-uplink-security-weapon-wt550-desc = A submachine gun with a grip magazine. Accurate and fast-firing.
+uplink-security-weapon-wt550-desc = A submachine gun with a top-mounted magazine. Accurate and fast-firing.
 
 uplink-security-weapon-disablersmg-name = Disabler SMG
 uplink-security-weapon-disablersmg-desc = An automatic disabler for crowd control. Shocks without killing.
@@ -198,7 +198,7 @@ uplink-security-n1984-name = N1984 Pistol
 uplink-security-n1984-desc = A heavy .45 hand cannon. Powerful, prestigious and full of character.
 
 uplink-security-energy-shotgun-name = Energy Shotgun
-uplink-security-energy-shotgun-desc = A shotgun that fires energy charges. No shells, no reloads.
+uplink-security-energy-shotgun-desc = A shotgun that fires energy charges. Needs recharging, not shells.
 
 uplink-security-energy-rifle-name = Energy Rifle
 uplink-security-energy-rifle-desc = A powerful energy rifle for serious firefights. Expensive but worth it.
@@ -208,6 +208,9 @@ uplink-security-china-lake-desc = A three-shot drum grenade launcher for deliver
 
 uplink-security-rocket-launcher-name = RPG-7
 uplink-security-rocket-launcher-desc = A rocket launcher for special occasions. One shot, lots of noise.
+
+uplink-security-rocket-name = PG-7VL rocket
+uplink-security-rocket-desc = A 1.5 warhead designed for the RPG-7 launcher.
 
 uplink-security-atreides-name = Atreides SMG
 uplink-security-atreides-desc = A reliable submachine gun for close quarters and boarding actions.
@@ -245,14 +248,14 @@ uplink-security-speedloader-magnum-desc = A quick reload for the Inspector revol
 uplink-security-magazine-light-rifle-name = .30 Rifle Magazine
 uplink-security-magazine-light-rifle-desc = A .30 magazine for the Vulcan and other rifles.
 
-uplink-security-magazine-pistol-highcap-name = High-Capacity Pistol Magazine
-uplink-security-magazine-pistol-highcap-desc = A high-capacity .35 pistol magazine.
-
 uplink-security-magazine-smg-name = SMG Magazine
 uplink-security-magazine-smg-desc = A magazine for the Drozd and Atreides submachine guns.
 
 uplink-security-magazine-smg-topmounted-name = WT-550 Magazine
 uplink-security-magazine-smg-topmounted-desc = A top-mounted magazine for the WT-550 submachine gun.
+
+uplink-security-energy-mag-rifle-name = Energy Rifle Magazine
+uplink-security-energy-mag-rifle-desc = A charged energy rifle magazine with lethal rounds for the energy rifle.
 
 uplink-security-box-shotgun-slug-name = Box of Slug Shells
 uplink-security-box-shotgun-slug-desc = Shotgun shells loaded with slugs for punching through armor.
@@ -260,14 +263,14 @@ uplink-security-box-shotgun-slug-desc = Shotgun shells loaded with slugs for pun
 uplink-security-box-shotgun-incendiary-name = Box of Incendiary Shells
 uplink-security-box-shotgun-incendiary-desc = Shotgun shells loaded with incendiary mix. Use with care.
 
-uplink-security-box-grenades-flash-name = Box of Flashbangs
-uplink-security-box-grenades-flash-desc = A box of flashbangs for crowd control.
+uplink-security-box-grenades-flash-name = Box of 40mm Flashbang Rounds
+uplink-security-box-grenades-flash-desc = Flashbang rounds for grenade launchers.
 
-uplink-security-box-grenades-teargas-name = Box of Tear Gas Grenades
-uplink-security-box-grenades-teargas-desc = A box of tear gas grenades.
+uplink-security-box-grenades-teargas-name = Box of 40mm Tear Gas Rounds
+uplink-security-box-grenades-teargas-desc = Tear gas rounds for grenade launchers.
 
-uplink-security-grenade-emp-name = EMP Grenade
-uplink-security-grenade-emp-desc = A grenade that disrupts electronics and energy weapons.
+uplink-security-grenade-emp-name = 40mm EMP Round
+uplink-security-grenade-emp-desc = A 40mm EMP round for grenade launchers. Disrupts electronics and energy weapons.
 
 uplink-security-telescopic-shield-name = Telescopic Shield
 uplink-security-telescopic-shield-desc = A compact shield that unfolds into full cover.

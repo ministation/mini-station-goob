@@ -379,6 +379,14 @@ public sealed class RealShipyardRepairTest
             var pipePosition = entMan.GetComponent<TransformComponent>(pipe).LocalPosition;
             var pipeColor = entMan.GetComponent<AtmosPipeColorComponent>(pipe).Color;
 
+            var grinder = entMan.EntityQuery<MetaDataComponent>(true)
+                .Select(m => m.Owner)
+                .First(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "KitchenReagentGrinder" &&
+                              entMan.GetComponent<TransformComponent>(uid).GridUid == ship &&
+                              entMan.GetComponent<TransformComponent>(uid).Anchored);
+            var grinderProto = entMan.GetComponent<MetaDataComponent>(grinder).EntityPrototype!.ID;
+            var grinderPosition = entMan.GetComponent<TransformComponent>(grinder).LocalPosition;
+
             EntityUid FindOnGrid(EntityUid grid, string prototype, Vector2 localPosition) =>
                 entMan.EntityQuery<MetaDataComponent>(true)
                     .Select(m => m.Owner)
@@ -394,6 +402,13 @@ public sealed class RealShipyardRepairTest
                                   entMan.GetComponent<TransformComponent>(uid).GridUid == ship &&
                                   entMan.GetComponent<TransformComponent>(uid).LocalPosition == wallPosition);
                 entMan.DeleteEntity(targetWall);
+                entMan.SpawnEntity("Girder", new EntityCoordinates(ship, wallPosition));
+                var targetGrinder = FindOnGrid(ship, grinderProto, grinderPosition);
+                if (targetGrinder != EntityUid.Invalid)
+                {
+                    entMan.DeleteEntity(targetGrinder);
+                    entMan.SpawnEntity("MachineFrameDestroyed", new EntityCoordinates(ship, grinderPosition));
+                }
                 var targetAlarm = FindOnGrid(ship, airAlarmProto, airAlarmPosition);
                 if (targetAlarm != EntityUid.Invalid)
                     entMan.DeleteEntity(targetAlarm);
@@ -417,6 +432,13 @@ public sealed class RealShipyardRepairTest
                                   new Vector2i((int) MathF.Floor(entMan.GetComponent<TransformComponent>(m.Owner).LocalPosition.X),
                                       (int) MathF.Floor(entMan.GetComponent<TransformComponent>(m.Owner).LocalPosition.Y)) == wallTile),
                     Is.True, "destroyed wall must be restored from the blueprint");
+                Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m =>
+                        entMan.GetComponent<TransformComponent>(m.Owner).GridUid == grid &&
+                        (m.EntityPrototype?.ID == "Girder" || m.EntityPrototype?.ID == "GirderDiagonal" ||
+                         m.EntityPrototype?.ID == "MachineFrameDestroyed")), Is.False,
+                    "repair must remove girder and destroyed machine frame debris");
+                Assert.That(FindOnGrid(grid, grinderProto, grinderPosition), Is.Not.EqualTo(EntityUid.Invalid),
+                    "destroyed machine must be restored from the blueprint");
                 var probe = entMan.SpawnEntity("FoodApple",
                     new EntityCoordinates(grid, floorTile.X + 0.5f, floorTile.Y + 0.5f));
                 var air = atmosphere.GetTileMixture(new Entity<TransformComponent?>(probe, null));
@@ -495,6 +517,8 @@ public sealed class RealShipyardRepairTest
                 Assert.That(saved, Does.Not.Contain(crateName), "loose cargo must not be stored");
                 Assert.That(saved, Does.Not.Contain(gpsName), "loose items must not be stored");
                 Assert.That(saved, Does.Not.Contain(passengerName), "crew must not be stored");
+                Assert.That(saved, Does.Not.Match(@"(?m)^- proto: (?:Girder|GirderDiagonal|MachineFrameDestroyed)\s*$"),
+                    "destroyed wall and machine debris must not be stored");
             });
 
             entMan.DeleteEntity(ship);
@@ -505,6 +529,8 @@ public sealed class RealShipyardRepairTest
             Assert.That(resources.UserData.TryReadAllText(path, out var repaired), Is.True);
             Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(repaired)), Is.Zero);
             Assert.That(repaired, Does.Not.Contain("StoredShipDamageComponent"));
+            Assert.That(repaired, Does.Not.Match(@"(?m)^- proto: (?:Girder|GirderDiagonal|MachineFrameDestroyed)\s*$"),
+                "stored repair must not keep destroyed wall and machine debris");
             Assert.Multiple(() =>
             {
                 Assert.That(repaired, Does.Not.Contain(storedTrashName),

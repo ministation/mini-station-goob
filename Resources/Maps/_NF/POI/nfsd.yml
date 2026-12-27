@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/26/2026 23:26:05
-  entityCount: 4650
+  entityCount: 4649
 maps: []
 grids:
 - 1
@@ -25700,19 +25700,16 @@ entities:
     - type: Transform
       pos: 18.25,24.5
       parent: 1
+    - type: AccessReader
+      access:
+      - - Security
+      - - Chemistry
 - proto: ClosetJanitorFilled
   entities:
   - uid: 3185
     components:
     - type: Transform
       pos: -17.75,22.5
-      parent: 1
-- proto: LockerEngineerFilled
-  entities:
-  - uid: 3186
-    components:
-    - type: Transform
-      pos: 18.25,22.5
       parent: 1
 - proto: LockerMedicalFilled
   entities:
@@ -25721,6 +25718,10 @@ entities:
     - type: Transform
       pos: 18.75,22.5
       parent: 1
+    - type: AccessReader
+      access:
+      - - Security
+      - - Medical
 - proto: LockerWardenFilled
   entities:
   - uid: 3188

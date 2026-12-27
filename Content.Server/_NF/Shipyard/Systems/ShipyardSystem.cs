@@ -1114,7 +1114,8 @@ public sealed class ShipyardSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Removes puddles and AutoCleaning-eligible trash from a ship grid.
+    ///     Removes puddles, AutoCleaning-eligible trash, airlock assemblies and destroyed
+    ///     wall/machine debris from a ship grid.
     /// </summary>
     private bool CleanShipFloor(EntityUid grid)
     {
@@ -1139,6 +1140,15 @@ public sealed class ShipyardSystem : EntitySystem
         while (assemblies.MoveNext(out var uid, out var xform))
         {
             if (xform.GridUid == grid && IsAirlockAssembly(uid))
+                toDelete.Add(uid);
+        }
+
+        // A destroyed wall becomes a girder and a destroyed machine becomes a frame.
+        // Repair rebuilds those parts from the blueprint, so the remnants are removed too.
+        var debris = EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+        while (debris.MoveNext(out var uid, out var meta, out var xform))
+        {
+            if (xform.GridUid == grid && IsRepairDebris(meta.EntityPrototype?.ID))
                 toDelete.Add(uid);
         }
 
@@ -1451,7 +1461,7 @@ public sealed class ShipyardSystem : EntitySystem
                 continue;
 
             var prototype = MetaData(child).EntityPrototype?.ID;
-            if (string.IsNullOrEmpty(prototype))
+            if (string.IsNullOrEmpty(prototype) || IsRepairDebris(prototype))
                 continue;
 
             var key = (TileIndex(xform.LocalPosition), prototype);
@@ -1518,7 +1528,7 @@ public sealed class ShipyardSystem : EntitySystem
                     continue;
 
                 var prototype = MetaData(child).EntityPrototype?.ID;
-                if (string.IsNullOrEmpty(prototype))
+                if (string.IsNullOrEmpty(prototype) || IsRepairDebris(prototype))
                     continue;
 
                 var key = (TileIndex(xform.LocalPosition), prototype);
@@ -1762,7 +1772,16 @@ public sealed class ShipyardSystem : EntitySystem
     }
 
     private bool IsSerializableForSave(EntityUid uid) =>
-        !IsCrew(uid) && MetaData(uid).EntityPrototype?.MapSavable != false;
+        !IsCrew(uid) && !IsRepairDebris(uid) && MetaData(uid).EntityPrototype?.MapSavable != false;
+
+    private bool IsRepairDebris(EntityUid uid) =>
+        IsRepairDebris(MetaData(uid).EntityPrototype?.ID);
+
+    private static bool IsRepairDebris(string? prototype) =>
+        prototype == "MachineFrameDestroyed" ||
+        prototype is not null &&
+        (prototype.EndsWith("Girder", StringComparison.Ordinal) ||
+         prototype.EndsWith("GirderDiagonal", StringComparison.Ordinal));
 
     private bool IsInstalledLightBulb(EntityUid uid)
     {
@@ -1776,7 +1795,8 @@ public sealed class ShipyardSystem : EntitySystem
     private bool IsPersistedEntity(EntityUid uid)
     {
         if (TerminatingOrDeleted(uid) || !TryComp<MetaDataComponent>(uid, out var meta) ||
-            meta.EntityPrototype?.MapSavable == false || IsCrew(uid) || HasComp<PuddleComponent>(uid))
+            meta.EntityPrototype?.MapSavable == false || IsCrew(uid) || HasComp<PuddleComponent>(uid) ||
+            IsRepairDebris(meta.EntityPrototype?.ID))
             return false;
 
         if (!TryComp<TransformComponent>(uid, out var xform))

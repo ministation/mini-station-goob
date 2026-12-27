@@ -74,7 +74,7 @@ uplink-security-weapon-drozd-name = ПП «Дрозд»
 uplink-security-weapon-drozd-desc = Компактный пистолет-пулемёт для ближнего боя.
 
 uplink-security-weapon-wt550-name = ПП WT-550
-uplink-security-weapon-wt550-desc = Пистолет-пулемёт с магазином в рукояти. Точен и скорострелен.
+uplink-security-weapon-wt550-desc = Пистолет-пулемёт с верхним магазином. Точен и скорострелен.
 
 uplink-security-weapon-disablersmg-name = ПП-дизейблер
 uplink-security-weapon-disablersmg-desc = Автоматический дизейблер для толпы. Бьёт током, но не убивает.
@@ -198,7 +198,7 @@ uplink-security-n1984-name = Пистолет N1984
 uplink-security-n1984-desc = Тяжёлый пистолет под патрон .45. Мощный, статусный, с характером.
 
 uplink-security-energy-shotgun-name = Энергетический дробовик
-uplink-security-energy-shotgun-desc = Дробовик, стреляющий энергетическими зарядами. Не оставляет гильз и не требует боеприпасов.
+uplink-security-energy-shotgun-desc = Дробовик, стреляющий энергетическими зарядами. Не требует патронов, но нуждается в зарядке.
 
 uplink-security-energy-rifle-name = Энергетическая винтовка
 uplink-security-energy-rifle-desc = Мощная энергетическая винтовка для серьёзных перестрелок. Дорогая, но того стоит.
@@ -208,6 +208,9 @@ uplink-security-china-lake-desc = Барабанный гранатомёт на
 
 uplink-security-rocket-launcher-name = РПГ-7
 uplink-security-rocket-launcher-desc = Ракетница для особых случаев. Один выстрел, много шума.
+
+uplink-security-rocket-name = Ракета ПГ-7ВЛ
+uplink-security-rocket-desc = Осколочно-фугасный заряд для гранатомёта РПГ-7.
 
 uplink-security-atreides-name = ПП «Атрейдес»
 uplink-security-atreides-desc = Надёжный пистолет-пулемёт для ближнего боя. Хорош в тесных коридорах и на абордаже.
@@ -245,14 +248,14 @@ uplink-security-speedloader-magnum-desc = Быстрая зарядка к ре�
 uplink-security-magazine-light-rifle-name = Магазин .30
 uplink-security-magazine-light-rifle-desc = Магазин к винтовке «Вулкан» и другому оружию под .30.
 
-uplink-security-magazine-pistol-highcap-name = Увеличенный магазин к пистолету
-uplink-security-magazine-pistol-highcap-desc = Магазин повышенной ёмкости под .35.
-
 uplink-security-magazine-smg-name = Магазин к ПП
 uplink-security-magazine-smg-desc = Магазин к пистолетам-пулемётам «Дрозд» и «Атрейдес».
 
 uplink-security-magazine-smg-topmounted-name = Магазин к WT-550
 uplink-security-magazine-smg-topmounted-desc = Верхний магазин к пистолету-пулемёту WT-550.
+
+uplink-security-energy-mag-rifle-name = Магазин к энергетической винтовке
+uplink-security-energy-mag-rifle-desc = Заряженный энергетический магазин с летальными зарядами для энергетической винтовки.
 
 uplink-security-box-shotgun-slug-name = Коробка пулевых патронов
 uplink-security-box-shotgun-slug-desc = Дробовые патроны с пулей для пробития брони.
@@ -260,14 +263,14 @@ uplink-security-box-shotgun-slug-desc = Дробовые патроны с пу�
 uplink-security-box-shotgun-incendiary-name = Коробка зажигательных патронов
 uplink-security-box-shotgun-incendiary-desc = Дробовые патроны с зажигательной смесью. Осторожно с планами на будущее.
 
-uplink-security-box-grenades-flash-name = Коробка светошумовых гранат
-uplink-security-box-grenades-flash-desc = Запас светошумовых гранат для сдерживания толпы.
+uplink-security-box-grenades-flash-name = Коробка 40-мм светошумовых выстрелов
+uplink-security-box-grenades-flash-desc = Светошумовые выстрелы для гранатомёта.
 
-uplink-security-box-grenades-teargas-name = Коробка гранат со слезоточивым газом
-uplink-security-box-grenades-teargas-desc = Запас гранат со слезоточивым газом.
+uplink-security-box-grenades-teargas-name = Коробка 40-мм выстрелов со слезоточивым газом
+uplink-security-box-grenades-teargas-desc = Выстрелы со слезоточивым газом для гранатомёта.
 
-uplink-security-grenade-emp-name = ЭМИ-граната
-uplink-security-grenade-emp-desc = Граната, выводящая из строя электронику и энергетическое оружие.
+uplink-security-grenade-emp-name = ЭМИ-выстрел (40 мм)
+uplink-security-grenade-emp-desc = 40-мм ЭМИ-выстрел для гранатомёта. Выводит из строя электронику и энергетическое оружие.
 
 uplink-security-telescopic-shield-name = Телескопический щит
 uplink-security-telescopic-shield-desc = Компактный щит, раскладывающийся в полноценное укрытие.

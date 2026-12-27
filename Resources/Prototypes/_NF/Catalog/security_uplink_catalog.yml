@@ -37,7 +37,7 @@
   description: uplink-security-hardsuit-recon-desc
   productEntity: ClothingOuterHardsuitSecRecon
   cost:
-    FrontierUplinkCoin: 10
+    FrontierUplinkCoin: 5
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -71,6 +71,7 @@
     - !type:BuyerJobCondition
       whitelist:
         - Warden
+        - WardenHelper
 
 - type: listing
   id: UplinkSecurityHardsuitHosRed
@@ -78,7 +79,7 @@
   description: uplink-security-hardsuit-hos-red-desc
   productEntity: ClothingOuterHardsuitSecHosRed
   cost:
-    FrontierUplinkCoin: 3
+    FrontierUplinkCoin: 10
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -133,7 +134,7 @@
   description: uplink-security-hardsuit-standard-desc
   productEntity: ClothingOuterHardsuitSecurity
   cost:
-    FrontierUplinkCoin: 2
+    FrontierUplinkCoin: 1
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -166,7 +167,7 @@
   description: uplink-security-hardsuit-brigmedic-standard-desc
   productEntity: ClothingOuterHardsuitBrigmedic
   cost:
-    FrontierUplinkCoin: 2
+    FrontierUplinkCoin: 1
   categories:
     - UplinkSecurityHardsuits
   conditions:
@@ -292,7 +293,7 @@
   description: uplink-security-weapon-enforcer-desc
   productEntity: WeaponShotgunEnforcer
   cost:
-    FrontierUplinkCoin: 3
+    FrontierUplinkCoin: 4
   categories:
     - UplinkSecurityWeapons
   conditions:
@@ -495,6 +496,12 @@
       whitelist:
         tags:
           - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
 
 - type: listing
   id: UplinkSecurityBoxLethalshot
@@ -531,6 +538,12 @@
       whitelist:
         tags:
           - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
 
 - type: listing
   id: UplinkSecurityMagazineBoxPistol
@@ -930,6 +943,7 @@
       whitelist:
         - HeadOfSecurity
         - Warden
+        - WardenHelper
         - SecurityOfficer
 
 - type: listing
@@ -1091,7 +1105,7 @@
   description: uplink-security-china-lake-desc
   productEntity: WeaponLauncherChinaLake
   cost:
-    FrontierUplinkCoin: 6
+    FrontierUplinkCoin: 8
   categories:
     - UplinkSecurityWeapons
   conditions:
@@ -1378,21 +1392,6 @@
         - SecurityOfficer
 
 - type: listing
-  id: UplinkSecurityMagazinePistolHighCapacity
-  name: uplink-security-magazine-pistol-highcap-name
-  description: uplink-security-magazine-pistol-highcap-desc
-  productEntity: MagazinePistolHighCapacity
-  cost:
-    FrontierUplinkCoin: 1
-  categories:
-    - UplinkSecurityAmmo
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-
-- type: listing
   id: UplinkSecurityMagazineSMG
   name: uplink-security-magazine-smg-name
   description: uplink-security-magazine-smg-desc
@@ -1432,9 +1431,27 @@
       whitelist:
         - HeadOfSecurity
         - Warden
+
+- type: listing
+  id: UplinkSecurityEnergyMagRifle
+  name: uplink-security-energy-mag-rifle-name
+  description: uplink-security-energy-mag-rifle-desc
+  productEntity: EnergyMagRifleLethal
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
         - WardenHelper
         - SecurityOfficer
-        - Pilot
 
 - type: listing
   id: UplinkSecurityBoxShotgunSlug
@@ -1450,6 +1467,31 @@
       whitelist:
         tags:
           - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
+
+- type: listing
+  id: UplinkSecurityRocket
+  name: uplink-security-rocket-name
+  description: uplink-security-rocket-desc
+  productEntity: CartridgeRocket
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
 
 - type: listing
   id: UplinkSecurityBoxShotgunIncendiary
@@ -1486,6 +1528,12 @@
       whitelist:
         tags:
           - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
 
 - type: listing
   id: UplinkSecurityBoxGrenadesTeargas
@@ -1501,6 +1549,12 @@
       whitelist:
         tags:
           - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - HeadOfSecurity
+        - Warden
+        - WardenHelper
+        - SecurityOfficer
 
 - type: listing
   id: UplinkSecurityGrenadeEMP
@@ -1565,7 +1619,7 @@
   description: uplink-security-medkit-desc
   productEntity: MedkitCombatFilled
   cost:
-    FrontierUplinkCoin: 2
+    FrontierUplinkCoin: 4
   categories:
     - UplinkSecurityMedical
   conditions:
@@ -1694,7 +1748,7 @@
   description: uplink-security-combat-medipen-desc
   productEntity: CombatMedipen
   cost:
-    FrontierUplinkCoin: 2
+    FrontierUplinkCoin: 3
   categories:
     - UplinkSecurityMedical
   conditions:
