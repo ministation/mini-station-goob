@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Goob Station Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Numerics;
 using Content.Client.Parallax;
 using Content.Goobstation.Shared.Parallax;
@@ -111,7 +115,7 @@ public sealed partial class MeteorParallaxOverlay : Overlay
         var length = m.TrailLength * m.Scale;
 
         var drawColor = MeteorColor(m, cfg, time);
-        var headColor = Color.FromSrgb(drawColor);
+        var headColor = drawColor;
         var tailColor = headColor.WithAlpha(0f);
 
         _trailVerts[0] = new DrawVertexUV2DColor(center + perp * halfWidth, headColor);

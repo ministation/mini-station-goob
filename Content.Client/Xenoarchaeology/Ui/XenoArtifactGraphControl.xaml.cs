@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Linq;
 using Content.Client.Resources;
 using System.Numerics;
@@ -159,7 +163,7 @@ public sealed partial class XenoArtifactGraphControl : BoxContainer
                     }
 
                     // render circle and text with node id inside
-                    handle.DrawCircle(pos, NodeRadius, Color.ToSrgb(color), false);
+                    handle.DrawCircle(pos, NodeRadius, color, false);
 
                     var text = _artifactSystem.GetNodeId(node);
                     var dimensions = handle.GetDimensions(_font, text, 1);

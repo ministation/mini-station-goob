@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 #Консоль атмос труб
 - type: entity
   parent: BaseItem
@@ -36,7 +40,7 @@
       - AtmosphericNetworkMonitor
       - DeviceMonitoringAndControl
     - type: AtmosMonitoringConsole
-      navMapTileColor: "#1a1a1a"
+      navMapTileColor: "#030303"
       navMapWallColor: "#404040"
 
 - type: entity

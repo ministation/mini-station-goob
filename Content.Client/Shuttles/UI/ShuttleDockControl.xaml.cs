@@ -190,7 +190,7 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
                 var collisionCenter = verts[0] + verts[1] + verts[3] + verts[5];
 
-                var otherDockConnection = Color.ToSrgb(Color.Pink);
+                var otherDockConnection = Color.Pink;
                 handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, verts, otherDockConnection.WithAlpha(0.2f));
                 handle.DrawPrimitives(DrawPrimitiveTopology.LineList, verts, otherDockConnection);
 
@@ -216,11 +216,11 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
                 if (HighlightedDock == dock.Entity)
                 {
-                    otherDockColor = Color.ToSrgb(dock.HighlightedColor);
+                    otherDockColor = dock.HighlightedColor;
                 }
                 else
                 {
-                    otherDockColor = Color.ToSrgb(dock.Color);
+                    otherDockColor = dock.Color;
                 }
 
                 /*
@@ -301,8 +301,8 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
         // Draw the selected dock with the same explicit geometry used for remote ports.
         // Drawing a rotated box from only two opposite corners can collapse it into a line.
         var rotation = Matrix3Helpers.CreateRotation(-_angle.Value + MathF.PI);
-        var dockColor = Color.ToSrgb(_viewedState?.HighlightedColor ?? _fallbackHighlightedColor);
-        var connectionColor = Color.ToSrgb(Color.Pink);
+        var dockColor = _viewedState?.HighlightedColor ?? _fallbackHighlightedColor;
+        var connectionColor = Color.Pink;
 
         DrawRotatedRect(handle, new Vector2(-0.2f, -0.7f), new Vector2(0.2f, -0.5f), rotation, connectionColor, 0.2f);
         DrawRotatedRect(handle, new Vector2(-0.5f, -0.5f), new Vector2(0.5f, 0.5f), rotation, dockColor, 0.35f);
