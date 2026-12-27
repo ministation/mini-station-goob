@@ -1973,7 +1973,7 @@ entities:
     - type: Transform
       pos: 3.5,-13.5
       parent: 1
-- proto: CratePirateChestCannonBall
+- proto: MiniShuttleAutocannonAmmo
   entities:
   - uid: 191
     components:

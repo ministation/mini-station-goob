@@ -2413,7 +2413,7 @@ entities:
     - type: Transform
       pos: 0.5,12.5
       parent: 1
-- proto: CratePirateChestCannonBall
+- proto: MiniShuttleAutocannonAmmo
   entities:
   - uid: 302
     components:

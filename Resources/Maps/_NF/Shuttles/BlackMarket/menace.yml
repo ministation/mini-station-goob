@@ -665,7 +665,7 @@ entities:
     - type: Transform
       pos: 6.5,-0.5
       parent: 1
-- proto: NFCannonBall
+- proto: MiniShuttleAutocannonAmmo
   entities:
   - uid: 101
     components:
