@@ -3,6 +3,7 @@
 #nullable enable
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
 using Content.Server.Preferences.Managers;
@@ -11,7 +12,9 @@ using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Preferences;
+using NUnit.Framework;
 using Robust.Shared.Player;
+using Robust.UnitTesting.Pool;
 
 namespace Content.IntegrationTests.Pair;
 
@@ -126,5 +129,19 @@ public sealed partial class TestPair
         Assert.That(mind!.VisitingEntity, Is.Null);
         Assert.That(mind.OwnedEntity, Is.EqualTo(session.AttachedEntity!.Value));
         Assert.That(mind.UserId, Is.EqualTo(session.UserId));
+    }
+
+    // CleanReturnAsync returns the pair to the pool while the test's `await using` scope is still open.
+    // If the next test already acquired the pair, the previous owner's late DisposeAsync must not
+    // dirty-dispose it: ActivateContext reassigns TestOut to the new test's writer.
+    public new ValueTask DisposeAsync()
+    {
+        if ((State is PairState.InUse or PairState.CleanDisposed) &&
+            !ReferenceEquals(TestOut, TestContext.Out))
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        return base.DisposeAsync();
     }
 }
