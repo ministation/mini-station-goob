@@ -59,14 +59,17 @@ public sealed partial class FootWalkAnimationComponent : Component
     public float OuterFootCut = 0.2f;
 
     /// <summary>
-    /// UV height of the leg region (hip line measured from sprite bottom) used to cut hardsuits
-    /// instead of <see cref="OuterFootCut"/>. With the low boot band the opaque suit torso hid
-    /// every moving leg pixel, so a hardsuit walk read as a plain whole-body bounce; the hip cut
-    /// lets the suit's leg halves walk with the legs. Coats and robes keep the boot band: their
-    /// one-piece art would shear at the hip line.
+    /// UV height of the leg region (measured from sprite bottom) used to cut hardsuits instead of
+    /// <see cref="OuterFootCut"/>. With the low boot band the opaque suit torso hid every moving leg
+    /// pixel, so a hardsuit walk read as a plain whole-body bounce. The cut sits at the leg line
+    /// (row 24 of 32, the bottom 8 rows) so the waist, hips and the arms resting against them stay
+    /// with the torso; cutting higher (row 19) dragged the belt and the attached arms up with the
+    /// legs, which made the suit look skewed. Hardsuits whose legs only separate lower than row 24
+    /// still tear less at the leg line than across the whole hip. Coats and robes keep the boot
+    /// band: their one-piece art would shear at the hip line.
     /// </summary>
     [DataField]
-    public float OuterLegCut = 0.42f;
+    public float OuterLegCut = 0.25f;
 
     /// <summary>
     /// UV height of the pant region on the jumpsuit (hip line measured from sprite bottom).
@@ -241,14 +244,6 @@ public sealed partial class FootWalkAnimationComponent : Component
     /// </summary>
     [ViewVariables]
     public readonly List<string> OuterSideBandKeys = new();
-
-    /// <summary>
-    /// Rest-pose copies of the lower hardsuit band, drawn under the moving halves/band. The suit art
-    /// is not opaque everywhere (crotch, armholes); those gaps ride up with the sliding band and
-    /// would flash the bare hands and pelvis behind it for a couple of pixels on every step.
-    /// </summary>
-    [ViewVariables]
-    public readonly List<string> OuterHipPatchKeys = new();
 
     /// <summary>
     /// Runtime sleeve layers: a copy of the garment clipped to the arm's own art, keyed by layer key

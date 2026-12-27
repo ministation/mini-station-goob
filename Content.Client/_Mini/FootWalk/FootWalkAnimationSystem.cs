@@ -37,7 +37,7 @@ namespace Content.Client._Mini.FootWalk;
 
 /// <summary>
 /// Walk bob for each lower-body side (leg + foot + markings).
-/// Shoes are split into L/R halves; hardsuit boot band is punched and split the same way.
+/// Shoes are split into L/R halves; hardsuit leg band is punched and split the same way.
 /// Far foot is suppressed when facing E/W.
 /// On top sits a Stardew-style whole-body bounce: the sprite itself rises on each footfall while
 /// legs/feet/boots compensate, so torso, head and every piece of clothing visibly bob.
@@ -51,7 +51,6 @@ public sealed partial class FootWalkAnimationSystem : EntitySystem
     private const string WalkRightSuffix = "-walk-R";
     private const string WalkBandSuffix = "-walk-band";
     private const string SleeveSuffix = "-walk-sleeve";
-    private const string HipPatchSuffix = "-walk-hip";
 
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private StandingStateSystem _standing = default!;
@@ -411,8 +410,8 @@ public sealed partial class FootWalkAnimationSystem : EntitySystem
 
                 ApplySplitHalves((uid, sprite), walk, walk.ShoeSplitKeys, leftY, rightY, invert);
 
-                // Outer "splits" are the hardsuit BOOT halves (the cut texture keeps the boot band,
-                // not the suit body) - they are footwear and must ride the legs exactly.
+                // Outer "splits" are the hardsuit LEG halves (the cut texture keeps the legs below the
+                // leg line, not the torso) - they are the legs and must ride the body legs exactly.
                 ApplySplitHalves((uid, sprite), walk, walk.OuterSplitKeys, leftY, rightY, invert);
 
                 // Pant halves ride their leg exactly; lifts are never negative, so a half can
@@ -619,9 +618,11 @@ public sealed partial class FootWalkAnimationSystem : EntitySystem
     }
 
     /// <summary>
-    /// Cut height for the worn outer garment. Hardsuits are cut at the hip line so their leg
-    /// halves walk with the legs - the low boot band left the opaque suit torso covering every
-    /// moving leg pixel, and the walk read as a plain bounce. Coats and robes keep the boot band.
+    /// Cut height for the worn outer garment. Hardsuits are cut at the leg line (row 24) so their
+    /// leg halves walk with the legs while the belt, hips and the arms resting against them stay
+    /// with the torso - a higher cut sheared the belt and only the low boot band left the opaque
+    /// suit torso covering every moving leg pixel, reading as a plain bounce. Coats and robes keep
+    /// the boot band.
     /// </summary>
     private float OuterCutFor(Entity<FootWalkAnimationComponent> ent)
     {
@@ -629,7 +630,7 @@ public sealed partial class FootWalkAnimationSystem : EntitySystem
     }
 
     /// <summary>
-    /// True when the worn outer garment is a hardsuit, i.e. it is cut at the hip and its lower
+    /// True when the worn outer garment is a hardsuit, i.e. it is cut at the leg line and its lower
     /// band moves with the legs.
     /// </summary>
     private bool UsesHardsuitHipCut(Entity<FootWalkAnimationComponent> ent)
@@ -1357,7 +1358,6 @@ public sealed partial class FootWalkAnimationSystem : EntitySystem
         ClearOuterSideBands(ent, sprite, clearHole: false);
 
         var cut = OuterCutFor(ent);
-        var hipCut = UsesHardsuitHipCut(ent);
 
         foreach (var key in sourceKeys)
         {
@@ -1387,23 +1387,6 @@ public sealed partial class FootWalkAnimationSystem : EntitySystem
 
             SetBaseOffset(ent.Comp, bandKey, src.Offset);
             ent.Comp.OuterSideBandKeys.Add(bandKey);
-
-            // Hardsuit: the same band again, static, directly under the sliding one. Its own
-            // transparent gaps then stay at rest instead of riding up over the bare hands/pelvis.
-            if (!hipCut)
-                continue;
-
-            var patchKey = key + HipPatchSuffix;
-            var patch = _sprite.AddBlankLayer((ent.Owner, sprite), srcIndex + 1);
-            _sprite.LayerMapSet((ent.Owner, sprite), patchKey, srcIndex + 1);
-            _sprite.LayerSetTexture(patch, bandTexture);
-            _sprite.LayerSetColor(patch, src.Color);
-            _sprite.LayerSetOffset(patch, src.Offset);
-            _sprite.LayerSetScale(patch, src.Scale);
-            _sprite.LayerSetVisible(patch, true);
-
-            SetBaseOffset(ent.Comp, patchKey, src.Offset);
-            ent.Comp.OuterHipPatchKeys.Add(patchKey);
         }
     }
 
@@ -1785,17 +1768,12 @@ public sealed partial class FootWalkAnimationSystem : EntitySystem
             foreach (var key in ent.Comp.OuterSideBandKeys)
                 _sprite.RemoveLayer((ent.Owner, sprite), key, logMissing: false);
 
-            foreach (var key in ent.Comp.OuterHipPatchKeys)
-                _sprite.RemoveLayer((ent.Owner, sprite), key, logMissing: false);
-
             if (clearHole)
                 ClearOuterHoles(ent, sprite);
         }
 
         ForgetBaseOffsets(ent.Comp, ent.Comp.OuterSideBandKeys);
-        ForgetBaseOffsets(ent.Comp, ent.Comp.OuterHipPatchKeys);
         ent.Comp.OuterSideBandKeys.Clear();
-        ent.Comp.OuterHipPatchKeys.Clear();
         if (clearHole)
             ent.Comp.HoledOuterKeys.Clear();
     }
@@ -2012,7 +1990,6 @@ public sealed partial class FootWalkAnimationSystem : EntitySystem
             && ent.Comp.ShoeSplitKeys.Count == 0
             && ent.Comp.OuterSplitKeys.Count == 0
             && ent.Comp.OuterSideBandKeys.Count == 0
-            && ent.Comp.OuterHipPatchKeys.Count == 0
             && ent.Comp.JumpsuitSplitKeys.Count == 0
             && ent.Comp.JumpsuitBandKeys.Count == 0)
         {
