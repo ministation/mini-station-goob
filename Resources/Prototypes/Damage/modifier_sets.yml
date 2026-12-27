@@ -133,18 +133,17 @@
 - type: damageModifierSet
   id: RGlass
   coefficients:
-    Blunt: 0.5
-    Slash: 0.3
-    Piercing: 0.6
+    Blunt: 0.8
+    Slash: 0.4
+    Piercing: 0.8
     Heat: 0.5
     Shock: 0
-    Structural: 0.5
+    Structural: 0.8
   flatReductions:
-    Blunt: 5
-    Slash: 5
-    Piercing: 5
+    Slash: 4
+    Piercing: 4
     Heat: 5
-    Structural: 10
+    Structural: 3
 
 - type: damageModifierSet
   id: Wood

@@ -2,6 +2,7 @@
 
 typan-station-goal-objective-default-title = Station goal
 typan-station-goal-objective-default-desc = Complete the order received by fax from Typan command.
+nt-station-goal-objective-default-desc = Complete the station goal received by fax from Central Command.
 typan-station-goal-objective-task-title = Special task «{$name}»
 
 station-goal-syndicate-maid-card-title = Special task «Spy»

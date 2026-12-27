@@ -493,7 +493,8 @@ public sealed class SectorDeflectorSystem : EntitySystem
         var shield = Comp<SectorDeflectorComponent>(grid);
         var xform = Transform(grid);
         var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(xform));
-        Intercept(new ShieldInfo(grid, shield, xform, null, center), worldPoint, ShuttleArcScale, shuttle: true);
+        // Hull contact gets the visual hit effect, but it is not a deflected threat.
+        Intercept(new ShieldInfo(grid, shield, xform, null, center), worldPoint, ShuttleArcScale, shuttle: true, countHit: false);
         return true;
     }
 
@@ -601,9 +602,10 @@ public sealed class SectorDeflectorSystem : EntitySystem
         }
     }
 
-    private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale, bool shuttle = false)
+    private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale, bool shuttle = false, bool countHit = true)
     {
-        info.Comp.Hits++;
+        if (countHit)
+            info.Comp.Hits++;
         info.Comp.LastHit = _timing.CurTime;
         var local = Vector2.Transform(worldPoint, _transform.GetInvWorldMatrix(info.Xform));
         var angle = MathF.Atan2(local.Y - info.Comp.Center.Y, local.X - info.Comp.Center.X);

@@ -2,7 +2,6 @@
 
 using System.Linq;
 using Content.Server.Cargo.Components;
-using Content.Server.Spawners.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
@@ -247,9 +246,9 @@ public sealed partial class CargoSystem
         if (!SellPallets(gridUid, station, out var goods))
             return;
 
-        // Trade outposts pay the seller directly in cash instead of crediting the station cargo account.
+        // Outpost consoles pay the seller directly in cash instead of crediting the station cargo account.
         // This mirrors Frontier's cargo sale consoles and makes selling on outposts useful to visitors.
-        if (HasComp<TradeStationComponent>(gridUid) || HasComp<AdventurerOutpostComponent>(gridUid))
+        if (IsOutpostConsole(uid))
         {
             var payout = (int) Math.Round(goods.Sum(g => g.Item3));
             if (payout > 0 && args.Actor is { Valid: true } actor)

@@ -3,6 +3,7 @@
 using Content.Shared._Mono.SpaceArtillery;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Movement.Events;
+using Content.Shared.Physics;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Physics.Events;
@@ -37,10 +38,25 @@ namespace Content.Shared.Shuttles.Systems
         }
 
         // Deck guns fire above their own hull, not through other ships or stations.
+        // People, consoles, machines and furniture on the same grid still block shells.
         private void OnShellCollision(EntityUid uid, ShipWeaponProjectileComponent shell, ref PreventCollideEvent args)
         {
-            if (shell.LaunchGrid is { } grid && GetNetEntity(Transform(args.OtherEntity).GridUid) == grid)
+            if (args.Cancelled || shell.LaunchGrid is not { } grid ||
+                GetNetEntity(Transform(args.OtherEntity).GridUid) != grid)
+            {
+                return;
+            }
+
+            var layer = args.OtherFixture.CollisionLayer;
+            // Only hull fixtures keep the old pass-through: walls, windows, grilles, airlocks and flimsy barriers.
+            if (layer == (int) CollisionGroup.WallLayer ||
+                layer == (int) CollisionGroup.GlassLayer ||
+                layer == (int) CollisionGroup.AirlockLayer ||
+                layer == (int) CollisionGroup.GlassAirlockLayer ||
+                layer == (int) CollisionGroup.FlimsyLayer)
+            {
                 args.Cancelled = true;
+            }
         }
 
         [Serializable, NetSerializable]

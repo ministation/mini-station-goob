@@ -11,8 +11,6 @@ using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mind;
-using Content.Shared.Mobs;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Pinpointer;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
@@ -42,8 +40,8 @@ public readonly record struct SecurityBountyProfile(
 /// <summary>
 /// Security wanted board: lists named warrants for pirates and Taipan intruders
 /// (selected by SecurityBountyTargets) and pays one reward per target per round,
-/// set by the target's difficulty, current role and bank-based wealth, when a cuffed,
-/// living suspect is handed in.
+/// set by the target's difficulty, current role and bank-based wealth, when a cuffed
+/// suspect (alive or dead) is handed in.
 /// </summary>
 public sealed partial class SecurityBountySystem : EntitySystem
 {
@@ -229,7 +227,7 @@ public sealed partial class SecurityBountySystem : EntitySystem
 
     /// <summary>
     /// Server-side turn-in of a wanted target. The client only supplies an order id; the
-    /// target entity, its mind, cuffs, living state and the board access are all checked here.
+    /// target entity, its mind, cuffs and the board access are all checked here.
     /// </summary>
     public async Task<bool> TryRedeemSecurityBountyAsync(EntityUid board, EntityUid actor, string id)
     {
@@ -303,13 +301,6 @@ public sealed partial class SecurityBountySystem : EntitySystem
         if (IsForbiddenActor(actor, target.MindId))
         {
             Notify(board, actor, "security-bounty-redeem-denied");
-            return false;
-        }
-
-        // Alive or critical counts as delivered alive; a corpse does not.
-        if (!TryComp<MobStateComponent>(target.Mob, out var mobState) || mobState.CurrentState == MobState.Dead)
-        {
-            Notify(board, actor, "security-bounty-redeem-dead");
             return false;
         }
 

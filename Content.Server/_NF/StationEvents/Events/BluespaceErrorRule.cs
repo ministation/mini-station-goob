@@ -10,6 +10,7 @@ using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.StationEvents.Events;
 using Content.Shared.Dataset;
+using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Gravity;
 using Content.Shared.Procedural;
@@ -41,6 +42,29 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     [Dependency] private readonly LinkedLifecycleGridSystem _linkedLifecycleGrid = default!;
     [Dependency] private readonly GameTicker _ticker = default!;
     [Dependency] private readonly NtVaultProtectionSystem _vaultProtection = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<RoundEndedEvent>(OnRoundEnded);
+    }
+
+    /// <summary>
+    /// Rewards intact NT vaults while the payroll crew is still online. A vault event that is
+    /// still running when the round ends would otherwise be cleared after RoundRestartCleanupEvent.
+    /// </summary>
+    private void OnRoundEnded(RoundEndedEvent ev)
+    {
+        var rules = EntityQueryEnumerator<BluespaceErrorRuleComponent>();
+        while (rules.MoveNext(out _, out var rule))
+        {
+            foreach (var gridUid in rule.GridsUid)
+            {
+                if (!TerminatingOrDeleted(gridUid) && TryComp<NtVaultProtectionComponent>(gridUid, out var vault))
+                    _vaultProtection.EvaluateVault(gridUid, vault);
+            }
+        }
+    }
 
     protected override void Started(EntityUid uid, BluespaceErrorRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {

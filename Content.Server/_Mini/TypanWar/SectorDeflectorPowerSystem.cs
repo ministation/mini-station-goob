@@ -13,7 +13,7 @@ namespace Content.Server._Mini.TypanWar;
 
 public sealed class SectorDeflectorPowerSystem : EntitySystem
 {
-    public const float PowerDraw = 15000f;
+    public const float PowerDraw = 5000f;
 
     [Dependency] private readonly SharedBatterySystem _battery = default!;
     [Dependency] private readonly IGameTiming _timing = default!;

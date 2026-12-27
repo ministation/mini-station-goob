@@ -14,7 +14,6 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map;
@@ -72,12 +71,11 @@ public sealed partial class SecurityBountySystem : EntitySystem
 
     [Dependency] private readonly RoleSystem _bountyRoles = default!;
     [Dependency] private readonly SharedTransformSystem _bountyTransform = default!;
-    [Dependency] private readonly MobStateSystem _bountyMobState = default!;
     [Dependency] private readonly NpcFactionSystem _bountyFactions = default!;
     [Dependency] private readonly TTStationHandleJobSystem _bountyStationJobs = default!;
 
     /// <summary>
-    /// Current named warrants: live pirate and Taipan characters with a faction role
+    /// Current named warrants: pirate and Taipan characters with a faction role
     /// standing outside their own base on a sector map.
     /// </summary>
     public List<SecurityBountyTarget> GetSecurityBountyTargets()
@@ -92,10 +90,10 @@ public sealed partial class SecurityBountySystem : EntitySystem
             if (mind.OwnedEntity is not { } mob || !Exists(mob) || Deleted(mob))
                 continue;
 
-            // Only living humanoids that can actually be handcuffed can be handed in.
+            // Only humanoids that can actually be handcuffed can be handed in, alive or dead.
             if (!HasComp<HumanoidAppearanceComponent>(mob))
                 continue;
-            if (!TryComp<MobStateComponent>(mob, out var mobState) || _bountyMobState.IsDead(mob, mobState))
+            if (!HasComp<MobStateComponent>(mob))
                 continue;
             if (!HasComp<CuffableComponent>(mob) || !TryComp<HandsComponent>(mob, out var hands) || hands.Count <= 0)
                 continue;

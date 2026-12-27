@@ -207,7 +207,7 @@
       types:
         Heat: 64
   - type: ApcPowerReceiver
-    powerLoad: 2500
+    powerLoad: 1250
   - type: Destructible
     thresholds:
     - trigger:
@@ -241,7 +241,7 @@
       types:
         Heat: 100
   - type: ApcPowerReceiver
-    powerLoad: 4000
+    powerLoad: 2000
   - type: Destructible
     thresholds:
     - trigger:

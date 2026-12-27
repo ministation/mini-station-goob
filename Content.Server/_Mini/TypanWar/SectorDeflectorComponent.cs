@@ -24,7 +24,7 @@ public sealed partial class SectorDeflectorComponent : Component
     public const float ShuttleShieldRegen = 25_000f;
     public const float ShuttleActivationCharge = 100_000f;
     // Shield HP is the primary durability; shuttle grid energy is spent proportionally to HP damage.
-    public const float ShuttleEnergyPerHp = 100f;
+    public const float ShuttleEnergyPerHp = 50f;
     public const float ShuttleMeteorHp = 100f;
     public const float ShuttleGrenadeHp = 20f;
     public const float ShuttleHitscanHp = 5f;

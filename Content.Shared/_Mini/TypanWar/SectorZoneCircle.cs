@@ -9,7 +9,8 @@ namespace Content.Shared._Mini.TypanWar;
 
 /// <summary>
 /// A zone boundary pair around one station or outpost anchor: the inner circle is the
-/// green or special zone edge, the outer circle is the gray zone edge.
+/// anchor zone edge (green or special, gray for trade centers), the outer circle is the
+/// gray zone edge.
 /// </summary>
 [Serializable, NetSerializable]
 public readonly record struct SectorZoneCircle(

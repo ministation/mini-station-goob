@@ -1,9 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Server.Fax;
 using Content.Server._Mini.Typan.StationGoal;
 using Content.Server._Mini.TypanWar;
-using Content.Server._TT.StationHandleJob;
 using Content.Server.Station.Systems;
 using Content.Shared._CorvaxGoob.CCCVars;
+using Content.Shared._Mini.Typan;
 using Content.Shared.Fax.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Paper;
@@ -118,8 +122,9 @@ namespace Content.Server._CorvaxGoob.StationGoal
             );
 
             var wasSent = false;
+            var spawnedGoalItems = false;
             // Typan goals stay on Typan — Centcomm receiveAll must not get syndicate station goals.
-            var isTypanStation = HasComp<TTStationHandleJobComponent>(ent);
+            var isTypanStation = HasComp<TypanStationComponent>(ent);
             var query = EntityQueryEnumerator<FaxMachineComponent>();
             while (query.MoveNext(out var faxUid, out var fax))
             {
@@ -133,8 +138,14 @@ namespace Content.Server._CorvaxGoob.StationGoal
 
                 _fax.Receive(faxUid, printout, null, fax);
 
-                foreach (var spawnEnt in goal.Spawns)
-                    SpawnAtPosition(spawnEnt, Transform(faxUid).Coordinates);
+                // Goal items belong to the station once: spawning them per receiving fax
+                // duplicates them on the station and places copies on Central Command.
+                if (!spawnedGoalItems && ownsThisStation && goal.Spawns.Count > 0)
+                {
+                    foreach (var spawnEnt in goal.Spawns)
+                        SpawnAtPosition(spawnEnt, Transform(faxUid).Coordinates);
+                    spawnedGoalItems = true;
+                }
 
                 // Centcomm (receiveAllStationGoals) also counts as a successful delivery for NT objective assignment.
                 wasSent |= fax.ReceiveStationGoal || fax.ReceiveAllStationGoals;
@@ -142,7 +153,7 @@ namespace Content.Server._CorvaxGoob.StationGoal
 
             if (wasSent)
             {
-                if (HasComp<TTStationHandleJobComponent>(ent))
+                if (isTypanStation)
                     _typanGoals.OnStationGoalSent(ent, goal);
                 else
                     _ntGoals.OnStationGoalSent(ent, goal);

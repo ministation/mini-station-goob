@@ -8,6 +8,7 @@ using System.Reflection;
 using Content.Client._Mini.Locations;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mini.TypanWar;
+using Content.Server.Cargo.Components;
 using Content.Server.Mind;
 using Content.Server.Roles;
 using Content.Server.Spawners.Components;
@@ -172,6 +173,171 @@ public sealed class SectorZoneTest
                     "a grid entity uses its AABB centre, not its origin");
                 Assert.That(zones.GetZone(map.MapId, longGridOrigin), Is.EqualTo(SectorZoneKind.Gray),
                     "the long grid origin itself lies outside the green buffer");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ClassifiesTradeCentersAsGrayZone()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var maps = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var zones = server.System<SectorZoneSystem>();
+
+        EntityUid tradeGrid = default;
+        EntityUid mallGrid = default;
+        EntityUid typanTradeGrid = default;
+        EntityUid stationGrid = default;
+        EntityUid tradeMob = default;
+        EntityUid mallMob = default;
+        EntityUid typanTradeMob = default;
+        EntityUid observer = default;
+        var tradeCenter = Vector2.Zero;
+        var tradeRadius = 0f;
+        var mallCenter = Vector2.Zero;
+        var mallRadius = 0f;
+        var typanCenter = Vector2.Zero;
+        var stationCenter = Vector2.Zero;
+        var stationRadius = 0f;
+
+        await server.WaitPost(() =>
+        {
+            var tradeEntity = maps.CreateGridEntity(map.MapId);
+            var mallEntity = maps.CreateGridEntity(map.MapId);
+            var typanTradeEntity = maps.CreateGridEntity(map.MapId);
+            var stationEntity = maps.CreateGridEntity(map.MapId);
+            tradeGrid = tradeEntity.Owner;
+            mallGrid = mallEntity.Owner;
+            typanTradeGrid = typanTradeEntity.Owner;
+            stationGrid = stationEntity.Owner;
+
+            foreach (var grid in new[] { tradeEntity, mallEntity, typanTradeEntity, stationEntity })
+            {
+                for (var x = -1; x <= 1; x++)
+                {
+                    for (var y = -1; y <= 1; y++)
+                        maps.SetTile(grid, new Vector2i(x, y), map.Tile.Tile);
+                }
+            }
+
+            xform.SetWorldPosition(tradeGrid, new Vector2(0f, 0f));
+            xform.SetWorldPosition(mallGrid, new Vector2(0f, 4000f));
+            xform.SetWorldPosition(typanTradeGrid, new Vector2(-4000f, 0f));
+            xform.SetWorldPosition(stationGrid, new Vector2(0f, -250f));
+
+            entMan.EnsureComponent<ProtectedGridComponent>(tradeGrid);
+            entMan.EnsureComponent<TradeStationComponent>(tradeGrid);
+            var tradeShield = entMan.AddComponent<SectorDeflectorComponent>(tradeGrid);
+            tradeShield.Outpost = true;
+            deflector.RefreshBounds(tradeGrid, tradeShield);
+            tradeCenter = Vector2.Transform(tradeShield.Center, xform.GetWorldMatrix(tradeGrid));
+            tradeRadius = tradeShield.Radius;
+
+            entMan.EnsureComponent<ProtectedGridComponent>(mallGrid);
+            entMan.EnsureComponent<AdventurerOutpostComponent>(mallGrid);
+            var mallShield = entMan.AddComponent<SectorDeflectorComponent>(mallGrid);
+            mallShield.Outpost = true;
+            deflector.RefreshBounds(mallGrid, mallShield);
+            mallCenter = Vector2.Transform(mallShield.Center, xform.GetWorldMatrix(mallGrid));
+            mallRadius = mallShield.Radius;
+
+            // The Taipan trade post is a trade anchor owned by Taipan, so it stays special.
+            entMan.EnsureComponent<ProtectedGridComponent>(typanTradeGrid);
+            entMan.EnsureComponent<TradeStationComponent>(typanTradeGrid);
+            var typanSide = entMan.EnsureComponent<SectorStationSideComponent>(typanTradeGrid);
+            typanSide.Side = TypanWarSide.Typan;
+            typanSide.HideOnRadar = true;
+            var typanShield = entMan.AddComponent<SectorDeflectorComponent>(typanTradeGrid);
+            typanShield.Outpost = true;
+            deflector.RefreshBounds(typanTradeGrid, typanShield);
+            typanCenter = Vector2.Transform(typanShield.Center, xform.GetWorldMatrix(typanTradeGrid));
+
+            var stationShield = entMan.AddComponent<SectorDeflectorComponent>(stationGrid);
+            deflector.RefreshBounds(stationGrid, stationShield);
+            stationCenter = Vector2.Transform(stationShield.Center, xform.GetWorldMatrix(stationGrid));
+            stationRadius = stationShield.Radius;
+
+            var tradeComp = entMan.GetComponent<MapGridComponent>(tradeGrid);
+            tradeMob = entMan.SpawnEntity("MobHuman", maps.GridTileToLocal(tradeGrid, tradeComp, Vector2i.Zero));
+            var mallComp = entMan.GetComponent<MapGridComponent>(mallGrid);
+            mallMob = entMan.SpawnEntity("MobHuman", maps.GridTileToLocal(mallGrid, mallComp, Vector2i.Zero));
+            var typanComp = entMan.GetComponent<MapGridComponent>(typanTradeGrid);
+            typanTradeMob = entMan.SpawnEntity("MobHuman", maps.GridTileToLocal(typanTradeGrid, typanComp, Vector2i.Zero));
+            observer = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(0f, -3000f), map.MapId));
+        });
+
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var tradeInside = tradeCenter + new Vector2(tradeRadius - 1f, 0f);
+            var tradeBuffer = tradeCenter + new Vector2(tradeRadius + SectorZoneSystem.GreenBuffer - 50f, 0f);
+            var tradeRange = tradeCenter + new Vector2(SectorStationSideComponent.ShuttleDetectionRange - 1f, 0f);
+            var tradeRed = tradeCenter + new Vector2(SectorStationSideComponent.ShuttleDetectionRange + 100f, 0f);
+            var mallRed = mallCenter + new Vector2(SectorStationSideComponent.ShuttleDetectionRange + 100f, 0f);
+            var stationGreenOverlap = stationCenter + new Vector2(0f, stationRadius + SectorZoneSystem.GreenBuffer - 50f);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(zones.GetZone(map.MapId, tradeCenter), Is.EqualTo(SectorZoneKind.Gray),
+                    "the trade station shield is gray");
+                Assert.That(zones.GetZone(map.MapId, tradeInside), Is.EqualTo(SectorZoneKind.Gray),
+                    "inside the trade station shield is gray");
+                Assert.That(zones.GetZone(map.MapId, tradeBuffer), Is.EqualTo(SectorZoneKind.Gray),
+                    "the trade station buffer is gray");
+                Assert.That(zones.GetZone(map.MapId, tradeRange), Is.EqualTo(SectorZoneKind.Gray),
+                    "within 1000 m of the trade station is gray");
+                Assert.That(zones.GetZone(map.MapId, tradeRed), Is.EqualTo(SectorZoneKind.Red),
+                    "beyond 1000 m from the trade station is red");
+                Assert.That(zones.GetZone(tradeMob), Is.EqualTo(SectorZoneKind.Gray),
+                    "an entity on the trade station is gray");
+                Assert.That(zones.GetZone(tradeGrid), Is.EqualTo(SectorZoneKind.Gray),
+                    "the trade station grid itself is gray");
+                Assert.That(zones.GetZone(map.MapId, mallCenter), Is.EqualTo(SectorZoneKind.Gray),
+                    "the trade mall shield is gray");
+                Assert.That(zones.GetZone(mallMob), Is.EqualTo(SectorZoneKind.Gray),
+                    "an entity on the trade mall is gray");
+                Assert.That(zones.GetZone(mallGrid), Is.EqualTo(SectorZoneKind.Gray),
+                    "the trade mall grid itself is gray");
+                Assert.That(zones.GetZone(map.MapId, mallRed), Is.EqualTo(SectorZoneKind.Red),
+                    "beyond 1000 m from the trade mall is red");
+                Assert.That(zones.GetZone(map.MapId, stationGreenOverlap), Is.EqualTo(SectorZoneKind.Green),
+                    "a green station buffer takes priority over the trade center buffer");
+                Assert.That(zones.GetZone(map.MapId, typanCenter), Is.EqualTo(SectorZoneKind.Special),
+                    "the Taipan trade post stays special");
+                Assert.That(zones.GetZone(typanTradeGrid), Is.EqualTo(SectorZoneKind.Special),
+                    "the Taipan trade post grid stays special");
+                Assert.That(zones.GetZone(typanTradeMob), Is.EqualTo(SectorZoneKind.Special),
+                    "an entity on the Taipan trade post stays special");
+            });
+
+            var circles = zones.GetZoneCircles(observer);
+            Assert.Multiple(() =>
+            {
+                Assert.That(circles, Has.Count.EqualTo(4), "every anchor on the map has a circle");
+
+                var tradeCircle = circles.Single(c => Vector2.Distance(c.Center, tradeCenter) < 1f);
+                Assert.That(tradeCircle.Kind, Is.EqualTo(SectorZoneKind.Gray), "the trade station circle is gray");
+                Assert.That(tradeCircle.Map, Is.EqualTo(map.MapId));
+                Assert.That(tradeCircle.InnerRadius, Is.EqualTo(tradeRadius + SectorZoneSystem.GreenBuffer).Within(0.01f));
+                Assert.That(tradeCircle.OuterRadius, Is.EqualTo(SectorStationSideComponent.ShuttleDetectionRange).Within(0.01f));
+
+                var mallCircle = circles.Single(c => Vector2.Distance(c.Center, mallCenter) < 1f);
+                Assert.That(mallCircle.Kind, Is.EqualTo(SectorZoneKind.Gray), "the trade mall circle is gray");
+                Assert.That(mallCircle.InnerRadius, Is.EqualTo(mallRadius + SectorZoneSystem.GreenBuffer).Within(0.01f));
+
+                var typanCircle = circles.Single(c => Vector2.Distance(c.Center, typanCenter) < 1f);
+                Assert.That(typanCircle.Kind, Is.EqualTo(SectorZoneKind.Special), "the Taipan trade post circle stays special");
+
+                var stationCircle = circles.Single(c => Vector2.Distance(c.Center, stationCenter) < 1f);
+                Assert.That(stationCircle.Kind, Is.EqualTo(SectorZoneKind.Green), "a regular station circle stays green");
             });
         });
 

@@ -13,6 +13,9 @@ using Content.Shared._Mini.SecurityBounty;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Pinpointer;
 using Content.Shared.Roles;
 using Content.Shared.Stacks;
@@ -60,21 +63,6 @@ public sealed class SecurityBountyBoardTest
 
         async Task CheckAsync()
         {
-            (int Coins, int Credits) Payout()
-            {
-                var coins = 0;
-                var credits = 0;
-                var query = entMan.EntityQueryEnumerator<StackComponent>();
-                while (query.MoveNext(out _, out var stack))
-                {
-                    if (stack.StackTypeId.Id == "FrontierUplinkCoin")
-                        coins += stack.Count;
-                    else if (stack.StackTypeId.Id == "Credit")
-                        credits += stack.Count;
-                }
-                return (coins, credits);
-            }
-
             entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
             Assert.That(await db.ChangePayrollBalance(user.UserId, telecrystals, deposit), Is.Not.Null);
             var suspect = entMan.SpawnEntity("MobHuman", map.GridCoords);
@@ -100,7 +88,7 @@ public sealed class SecurityBountyBoardTest
             Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out var returned), Is.True);
             Assert.That(await bounties.GetSecurityBountyProfileAsync(returned), Is.EqualTo(profile));
 
-            var before = Payout();
+            var before = Payout(entMan);
             var expected = profile.Currency switch
             {
                 SecurityBountyCurrency.UplinkTokens => (before.Coins + reward, before.Credits),
@@ -128,11 +116,11 @@ public sealed class SecurityBountyBoardTest
             Assert.That(server.System<CuffableSystem>().TryAddNewCuffs(suspect, officer, cuffs), Is.True);
             var civilian = entMan.SpawnEntity("MobHuman", map.GridCoords);
             Assert.That(await bounties.TryRedeemSecurityBountyAsync(board, civilian, warrant.Id), Is.False, "No access");
-            Assert.That(Payout(), Is.EqualTo(before));
+            Assert.That(Payout(entMan), Is.EqualTo(before));
 
             Assert.That(await bounties.TryRedeemSecurityBountyAsync(board, officer, warrant.Id), Is.True);
             Assert.That(bounties.IsSecurityBountyPaid(mind.Owner), Is.True);
-            Assert.That(Payout(), Is.EqualTo(expected));
+            Assert.That(Payout(entMan), Is.EqualTo(expected));
             var otherBoard = entMan.SpawnEntity("MiniSecurityBountyBoard", map.GridCoords);
             Assert.That(await bounties.TryRedeemSecurityBountyAsync(otherBoard, officer, warrant.Id), Is.False);
 
@@ -142,8 +130,82 @@ public sealed class SecurityBountyBoardTest
             Assert.That(updated.RoleBonus, Is.EqualTo(newRoleBonus));
             Assert.That(await bounties.GetSecurityBountyProfileAsync(updated), Is.EqualTo(profile));
             Assert.That(await bounties.TryRedeemSecurityBountyAsync(otherBoard, officer, updated.Id), Is.False);
-            Assert.That(Payout(), Is.EqualTo(expected));
+            Assert.That(Payout(entMan), Is.EqualTo(expected));
         }
+    }
+
+    [Test]
+    public async Task SecurityBountyBoardPaysForDeadCuffedTarget()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        Task check = null!;
+        await server.WaitPost(() => check = CheckAsync());
+        await PoolManager.WaitUntil(server, () => check.IsCompleted);
+        await check;
+        await pair.CleanReturnAsync();
+
+        async Task CheckAsync()
+        {
+            entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var suspect = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var minds = server.System<MindSystem>();
+            var suspectMind = minds.CreateMind(null);
+            minds.TransferTo(suspectMind.Owner, suspect, mind: suspectMind);
+            server.System<RoleSystem>().MindAddJobRole(suspectMind.Owner, jobPrototype: "NFPirate");
+
+            var bounties = server.System<SecurityBountySystem>();
+            var warrant = bounties.GetSecurityBountyTargets().Single(t => t.MindId == suspectMind.Owner);
+            var profile = await bounties.GetSecurityBountyProfileAsync(warrant);
+            var reward = SecurityBountyEntry.RewardFor(profile.Difficulty, profile.Wealth, warrant.RoleBonus);
+
+            var board = entMan.SpawnEntity("MiniSecurityBountyBoard", map.GridCoords);
+            var officer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            minds.TransferTo(minds.CreateMind(null).Owner, officer);
+            entMan.EnsureComponent<AccessComponent>(officer);
+            server.System<SharedAccessSystem>().SetAccessToJob(officer, server.ProtoMan.Index<JobPrototype>("SecurityOfficer"), extended: false);
+
+            // A dead suspect stays on the wanted list; handcuffs are still required before turn-in.
+            server.System<MobStateSystem>().ChangeMobState(suspect, MobState.Dead);
+            Assert.That(entMan.GetComponent<MobStateComponent>(suspect).CurrentState, Is.EqualTo(MobState.Dead));
+            Assert.That(bounties.GetSecurityBountyTargets().Any(t => t.MindId == suspectMind.Owner), Is.True);
+            Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out _), Is.True);
+
+            var before = Payout(entMan);
+            Assert.That(await bounties.TryRedeemSecurityBountyAsync(board, officer, warrant.Id), Is.False, "Dead but not cuffed");
+            Assert.That(Payout(entMan), Is.EqualTo(before));
+
+            var cuffs = entMan.SpawnEntity("Handcuffs", map.GridCoords);
+            Assert.That(server.System<CuffableSystem>().TryAddNewCuffs(suspect, officer, cuffs), Is.True, "target must be cuffable");
+
+            var expected = profile.Currency switch
+            {
+                SecurityBountyCurrency.UplinkTokens => (before.Coins + reward, before.Credits),
+                SecurityBountyCurrency.Credits => (before.Coins, before.Credits + reward * 1000),
+                _ => throw new AssertionException($"Unexpected bounty currency: {profile.Currency}"),
+            };
+
+            Assert.That(await bounties.TryRedeemSecurityBountyAsync(board, officer, warrant.Id), Is.True);
+            Assert.That(bounties.IsSecurityBountyPaid(suspectMind.Owner), Is.True);
+            Assert.That(Payout(entMan), Is.EqualTo(expected));
+        }
+    }
+
+    private static (int Coins, int Credits) Payout(IEntityManager entMan)
+    {
+        var coins = 0;
+        var credits = 0;
+        var query = entMan.EntityQueryEnumerator<StackComponent>();
+        while (query.MoveNext(out _, out var stack))
+        {
+            if (stack.StackTypeId.Id == "FrontierUplinkCoin")
+                coins += stack.Count;
+            else if (stack.StackTypeId.Id == "Credit")
+                credits += stack.Count;
+        }
+        return (coins, credits);
     }
 
     [Test]

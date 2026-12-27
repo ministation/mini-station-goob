@@ -3,9 +3,11 @@
 
 using Content.Server._CorvaxGoob.StationGoal;
 using Content.Server._Mini.Typan.StationGoal;
-using Content.Server._TT.StationHandleJob;
 using Content.Server.Mind;
+using Content.Server.Station.Systems;
 using Content.Shared._Mini.TypanWar;
+using Content.Shared._Mini.Typan;
+using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
@@ -34,6 +36,7 @@ public sealed class NtStationGoalObjectiveSystem : EntitySystem
     [Dependency] private readonly MindSystem _mind = default!;
     [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly SharedJobSystem _jobs = default!;
+    [Dependency] private readonly StationSystem _station = default!;
 
     private readonly Dictionary<EntityUid, (ProtoId<StationGoalPrototype> Id, string Title, string Description)> _activeGoals = new();
 
@@ -41,16 +44,26 @@ public sealed class NtStationGoalObjectiveSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<TypanWarStartedEvent>(OnWarStarted);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+    }
+
+    private void OnRoundRestart(RoundRestartCleanupEvent ev)
+    {
+        _activeGoals.Clear();
     }
 
     public void OnStationGoalSent(EntityUid station, StationGoalPrototype goal)
     {
-        if (HasComp<TTStationHandleJobComponent>(station))
+        if (HasComp<TypanStationComponent>(station))
             return;
 
         var stationName = MetaData(station).EntityName;
-        var (title, description) = TypanStationGoalCardText.Build(goal, stationName);
+        var (title, description) = TypanStationGoalCardText.Build(goal, stationName, typan: false);
         _activeGoals[station] = (goal.ID, title, description);
+
+        // A goal sent by an admin after the war has already started must still reach command staff.
+        if (TypanStationWarRuleSystem.IsWarActive)
+            AssignGoalToStationCommand(station, goal.ID, title, description);
     }
 
     public bool TryGetActiveGoalTitle(EntityUid station, out string title)
@@ -84,16 +97,22 @@ public sealed class NtStationGoalObjectiveSystem : EntitySystem
         if (!_activeGoals.TryGetValue(ev.NtStation, out var goal))
             return;
 
+        AssignGoalToStationCommand(ev.NtStation, goal.Id, goal.Title, goal.Description);
+    }
+
+    private void AssignGoalToStationCommand(EntityUid station, ProtoId<StationGoalPrototype> goalId,
+        string title, string description)
+    {
         var minds = EntityQueryEnumerator<MindComponent>();
         while (minds.MoveNext(out var mindId, out var mind))
         {
-            if (!IsMindAlive(mind))
+            if (!IsMindAlive(mind) || !IsMindOnStation(mind, station))
                 continue;
 
             if (!_jobs.MindTryGetJobId(mindId, out var jobId) || jobId == null || !CommandJobs.Contains(jobId.Value))
                 continue;
 
-            TryAssignGoal(mindId, mind, goal.Id, goal.Title, goal.Description);
+            TryAssignGoal(mindId, mind, goalId, title, description);
         }
     }
 
@@ -107,6 +126,7 @@ public sealed class NtStationGoalObjectiveSystem : EntitySystem
         if (HasGoal(mind, goalId))
             return;
 
+        RemoveOldGoalObjectives(mindId, mind);
         var objective = Spawn(ObjectiveProto);
         EnsureComp<NtStationGoalObjectiveComponent>(objective).GoalId = goalId;
         _metaData.SetEntityName(objective, title, MetaData(objective));
@@ -126,6 +146,16 @@ public sealed class NtStationGoalObjectiveSystem : EntitySystem
         return false;
     }
 
+    private void RemoveOldGoalObjectives(EntityUid mindId, MindComponent mind)
+    {
+        var query = GetEntityQuery<NtStationGoalObjectiveComponent>();
+        for (var i = mind.Objectives.Count - 1; i >= 0; i--)
+        {
+            if (query.TryGetComponent(mind.Objectives[i], out _))
+                _mind.TryRemoveObjective(mindId, mind, i);
+        }
+    }
+
     private bool IsMindAlive(MindComponent mind)
     {
         var entity = mind.CurrentEntity;
@@ -139,5 +169,11 @@ public sealed class NtStationGoalObjectiveSystem : EntitySystem
             return mobState.CurrentState != MobState.Dead;
 
         return true;
+    }
+
+    private bool IsMindOnStation(MindComponent mind, EntityUid station)
+    {
+        var entity = mind.CurrentEntity;
+        return entity != null && entity.Value.IsValid() && _station.GetOwningStation(entity.Value) == station;
     }
 }
