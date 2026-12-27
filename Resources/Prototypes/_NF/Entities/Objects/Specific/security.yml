@@ -68,11 +68,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Objects/Devices/communication.rsi
+    sprite: _Mini/Objects/Devices/security_uplink.rsi
     layers:
     - state: walkietalkie
   - type: Item
-    sprite: Objects/Devices/communication.rsi
+    sprite: _Mini/Objects/Devices/security_uplink.rsi
     heldPrefix: walkietalkie
   - type: UserInterface
     interfaces:

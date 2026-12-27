@@ -18,6 +18,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 
 namespace Content.Server._Mini.SecurityBounty;
 
@@ -64,6 +65,7 @@ public sealed record SecurityBountyTarget(
 
 public sealed partial class SecurityBountySystem : EntitySystem
 {
+    private const float PirateOutpostHomeRadius = 500f;
     private const string PirateJobPrefix = "NFPirate";
     private const string PirateFactionId = "NFPirate";
     private const string TypanFactionId = "Typan";
@@ -272,6 +274,17 @@ public sealed partial class SecurityBountySystem : EntitySystem
 
         // A shuttle docked inside a home shield also counts as home.
         var position = _bountyTransform.GetWorldPosition(mob);
+        if (pirate)
+        {
+            var outposts = EntityQueryEnumerator<PirateOutpostComponent, TransformComponent>();
+            while (outposts.MoveNext(out var outpostGrid, out _, out var outpostXform))
+            {
+                if (outpostXform.MapID == mobXform.MapID &&
+                    Vector2.Distance(position, GetGridCenter(outpostGrid)) <= PirateOutpostHomeRadius)
+                    return true;
+            }
+        }
+
         var shields = EntityQueryEnumerator<SectorDeflectorComponent, TransformComponent>();
         while (shields.MoveNext(out var shieldGrid, out var shield, out var shieldXform))
         {
@@ -306,5 +319,13 @@ public sealed partial class SecurityBountySystem : EntitySystem
                && Exists(member.Station)
                && _bountyStationJobs.IsTypanFactionStation(member.Station)
                && !HasComp<ShuttleComponent>(grid);
+    }
+
+    private Vector2 GetGridCenter(EntityUid grid)
+    {
+        if (TryComp<MapGridComponent>(grid, out var mapGrid))
+            return _bountyTransform.GetWorldMatrix(grid).TransformBox(mapGrid.LocalAABB).Center;
+
+        return _bountyTransform.GetWorldPosition(grid);
     }
 }

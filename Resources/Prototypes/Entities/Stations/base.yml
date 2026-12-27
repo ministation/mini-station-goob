@@ -189,8 +189,8 @@
         pirate_cove: !type:GridSpawnGroup
           nameGrid: false
           nameLoc: latejoin-outpost-pirate-name
-          minimumDistance: 200
-          maximumDistance: 800
+          minimumDistance: 1200
+          maximumDistance: 1800
           addComponents:
             - type: ProtectedGrid
             - type: PirateOutpost

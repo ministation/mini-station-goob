@@ -2648,7 +2648,7 @@ entities:
     - type: Transform
       pos: -28.5,-0.5
       parent: 1
-- proto: APCBasic
+- proto: APCSecurityBasic
   entities:
   - uid: 74
     components:

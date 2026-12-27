@@ -5,6 +5,7 @@
 using System.Text;
 using Content.Client._Mini.Payroll;
 using Content.Client._Mini.RoundIntro;
+using Content.Client.Popups;
 using Content.Client.Gameplay;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
@@ -180,6 +181,7 @@ public sealed class RoundEndCinematicUIController : UIController
         var card = new RoundIntroCard();
         card.SkipRequested += OnSkipRequested;
         UIManager.RootControl.AddChild(card);
+        UIManager.GetUIController<PopupUIController>().BringToFront();
         LayoutContainer.SetAnchorPreset(card, LayoutContainer.LayoutPreset.Wide);
         _card = card;
 
@@ -234,6 +236,7 @@ public sealed class RoundEndCinematicUIController : UIController
         crawl.SetContent(_styledParagraphs);
 
         UIManager.RootControl.AddChild(crawl);
+        UIManager.GetUIController<PopupUIController>().BringToFront();
         LayoutContainer.SetAnchorPreset(crawl, LayoutContainer.LayoutPreset.Wide);
         _crawl = crawl;
         _crawlOpacity = crawl.Opacity;

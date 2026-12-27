@@ -846,13 +846,13 @@ public sealed class SectorDeflectorTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 1), Is.InRange(1_000f, 5_000f));
-            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(40f, 40f, 1), Is.EqualTo(5_000f));
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 1), Is.InRange(SectorDeflectorComponent.ShuttleShieldMinHp, SectorDeflectorComponent.ShuttleShieldMaxHp));
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(40f, 40f, 1), Is.EqualTo(SectorDeflectorComponent.ShuttleShieldMaxHp));
             Assert.That(SectorDeflectorComponent.ComputeMaxHealth(40f, 40f, 1),
                 Is.GreaterThan(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 1)),
                 "larger shuttles must get more shield HP");
-            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 0), Is.InRange(10_000f, 30_000f));
-            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(300f, 300f, 0), Is.EqualTo(30_000f));
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 0), Is.InRange(SectorDeflectorComponent.StationShieldMinHp, SectorDeflectorComponent.StationShieldMaxHp));
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(300f, 300f, 0), Is.EqualTo(SectorDeflectorComponent.StationShieldMaxHp));
             Assert.That(SectorDeflectorComponent.ComputeMaxHealth(300f, 300f, 0),
                 Is.GreaterThan(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 0)),
                 "larger stations must get more shield HP");

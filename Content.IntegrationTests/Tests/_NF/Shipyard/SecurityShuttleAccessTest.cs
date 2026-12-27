@@ -7,6 +7,8 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Doors.Systems;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._NF.Shipyard.Components;
@@ -175,10 +177,25 @@ public sealed class SecurityShuttleAccessTest
                 }
                 Assert.That(checkedAirlocks, Is.GreaterThan(0), $"{vessel} must have airlocks.");
                 Assert.That(failures, Is.Empty, $"{vessel}: " + string.Join("; ", failures));
+
+                AssertApcsAllowed(entMan, access, officer, ship, vessel);
             });
 
             if (vessel == "Paladin")
             {
+                // Leave the ship with its APC breaker off; recall must turn it back on.
+                await server.WaitAssertion(() =>
+                {
+                    var apcSystem = server.System<ApcSystem>();
+                    var apcs = entMan.EntityQueryEnumerator<ApcComponent, TransformComponent>();
+                    while (apcs.MoveNext(out var apcUid, out var apc, out var apcXform))
+                    {
+                        if (apcXform.GridUid == ship && apc.MainBreakerEnabled)
+                            apcSystem.ApcToggleBreaker(apcUid, apc);
+                    }
+                });
+                await server.WaitRunTicks(2);
+
                 // Returning to the hangar and recalling from the saved snapshot must keep doors usable.
                 await server.WaitAssertion(() => Purchase(vessel, recall: true, slot: 0));
                 await PoolManager.WaitUntil(server, () => !entMan.EntityExists(ship), maxTicks: 600);
@@ -234,6 +251,8 @@ public sealed class SecurityShuttleAccessTest
                     }
                     Assert.That(checkedAirlocks, Is.GreaterThan(0), "Recalled Paladin must have airlocks.");
                     Assert.That(failures, Is.Empty, "Paladin after recall: " + string.Join("; ", failures));
+
+                    AssertApcsAllowed(entMan, access, officer, ship, "Recalled Paladin");
                 });
             }
         }
@@ -258,5 +277,23 @@ public sealed class SecurityShuttleAccessTest
             }
             return any;
         }, maxTicks: 600);
+    }
+
+    private static void AssertApcsAllowed(IEntityManager entMan, AccessReaderSystem access, EntityUid officer, EntityUid ship, string label)
+    {
+        var checkedApcs = 0;
+        var apcs = entMan.EntityQueryEnumerator<ApcComponent, MetaDataComponent, TransformComponent>();
+        while (apcs.MoveNext(out var uid, out _, out var meta, out var xform))
+        {
+            if (xform.GridUid != ship)
+                continue;
+            checkedApcs++;
+            var apcComp = entMan.GetComponent<ApcComponent>(uid);
+            Assert.That(apcComp.MainBreakerEnabled, Is.True,
+                $"{label}: {meta.EntityPrototype?.ID ?? "APC"} must be enabled on launch.");
+            Assert.That(access.IsAllowed(officer, uid), Is.True,
+                $"{label}: {meta.EntityPrototype?.ID ?? "APC"} must allow SecurityOfficer access.");
+        }
+        Assert.That(checkedApcs, Is.GreaterThan(0), $"{label} must have an APC.");
     }
 }

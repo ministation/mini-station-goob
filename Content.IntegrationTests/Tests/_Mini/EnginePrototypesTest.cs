@@ -79,9 +79,8 @@ public sealed class EnginePrototypesTest
                     Is.EqualTo(new EntProtoId("ThrusterTier3")));
             });
 
-            // All engines keep the tier 1 sprite, including engines installed after an upgrade.
-            AssertTierOneAppearance(appearance, thruster);
-            AssertTierOneAppearance(appearance, tier2);
+            AssertTierAppearance(appearance, thruster, 2);
+            AssertTierAppearance(appearance, tier2, 2);
 
             var tier3 = entMan.SpawnEntity("ThrusterTier3", new EntityCoordinates(grid, 4.5f, 0.5f));
             var lateThruster = entMan.SpawnEntity("Thruster", new EntityCoordinates(grid, 5.5f, 0.5f));
@@ -91,8 +90,9 @@ public sealed class EnginePrototypesTest
                 Assert.That(drive.Tier, Is.EqualTo(3), "A tier 3 engine must raise the grid tier");
                 Assert.That(shuttle.BaseMaxLinearVelocity, Is.EqualTo(drive.Speed));
             });
-            AssertTierOneAppearance(appearance, tier3);
-            AssertTierOneAppearance(appearance, lateThruster);
+            AssertTierAppearance(appearance, tier2, 3);
+            AssertTierAppearance(appearance, tier3, 3);
+            AssertTierAppearance(appearance, lateThruster, 3);
 
             // A tier 1 engine must never lower an upgraded grid's tier or speed.
             Assert.That(drive.Tier, Is.EqualTo(3), "A tier 1 engine must not downgrade the grid tier");
@@ -129,11 +129,11 @@ public sealed class EnginePrototypesTest
         await pair.CleanReturnAsync();
     }
 
-    private static void AssertTierOneAppearance(SharedAppearanceSystem appearance, EntityUid uid)
+    private static void AssertTierAppearance(SharedAppearanceSystem appearance, EntityUid uid, int expected)
     {
         Assert.That(appearance.TryGetData<int>(uid, ThrusterVisualState.EngineTier, out var tier), Is.True,
             "thruster must publish an engine tier");
-        Assert.That(tier, Is.EqualTo(1), "every engine must use the tier 1 sprite");
+        Assert.That(tier, Is.EqualTo(expected));
     }
 
     private static MappingDataNode Parse(string text)

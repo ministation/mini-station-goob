@@ -278,19 +278,25 @@ public sealed class ThrusterSystem : EntitySystem
             or "ThrusterTier2" or "ThrusterTier3"))
             return;
 
-        // Higher engine tiers are separate prototypes; every engine displays the tier 1 sprite.
-        _appearance.SetData(uid, ThrusterVisualState.EngineTier, 1);
+        var tier = PrototypeTier(uid);
+        var xform = Transform(uid);
+        if (xform.Anchored && TryComp<ShipyardDriveComponent>(xform.GridUid, out var drive))
+            tier = Math.Max(tier, Math.Clamp(drive.Tier, 1, 3));
+
+        _appearance.SetData(uid, ThrusterVisualState.EngineTier, tier);
     }
+
+    private int PrototypeTier(EntityUid uid) => MetaData(uid).EntityPrototype?.ID switch
+    {
+        "ThrusterTier2" => 2,
+        "ThrusterTier3" => 3,
+        _ => 1,
+    };
 
     /// <summary>Raises the shuttle engine tier when a tier 2 or 3 engine is anchored on its grid.</summary>
     private void ApplyEngineTier(EntityUid uid)
     {
-        var tier = MetaData(uid).EntityPrototype?.ID switch
-        {
-            "ThrusterTier2" => 2,
-            "ThrusterTier3" => 3,
-            _ => 1,
-        };
+        var tier = PrototypeTier(uid);
 
         if (tier <= 1 ||
             !TryComp<TransformComponent>(uid, out var xform) ||
@@ -307,7 +313,10 @@ public sealed class ThrusterSystem : EntitySystem
 
         var drive = EnsureComp<ShipyardDriveComponent>(gridUid);
         if (drive.Tier < tier)
+        {
             drive.Tier = tier;
+            RefreshEngineTier(gridUid);
+        }
 
         if (TryComp<ShuttleComponent>(gridUid, out var shuttle))
             shuttle.BaseMaxLinearVelocity = drive.Speed;

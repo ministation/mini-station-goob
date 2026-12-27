@@ -3,6 +3,7 @@
 using System.Numerics;
 using Content.Server._NF.StationEvents.Components;
 using Content.Server._NF.StationEvents.Systems;
+using Content.Server._Mini.NtVault;
 using Content.Server.GameTicking;
 using Content.Server.Procedural;
 using Content.Server.Shuttles.Components;
@@ -39,6 +40,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     [Dependency] private readonly SharedSalvageSystem _salvage = default!;
     [Dependency] private readonly LinkedLifecycleGridSystem _linkedLifecycleGrid = default!;
     [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private readonly NtVaultProtectionSystem _vaultProtection = default!;
 
     protected override void Started(EntityUid uid, BluespaceErrorRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
@@ -244,6 +246,9 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
         {
             if (TerminatingOrDeleted(gridUid))
                 continue;
+
+            if (TryComp<NtVaultProtectionComponent>(gridUid, out var vault))
+                _vaultProtection.EvaluateVault(gridUid, vault);
 
             _linkedLifecycleGrid.UnparentPlayersFromGrid(gridUid, component.DeleteGridsOnEnd);
         }

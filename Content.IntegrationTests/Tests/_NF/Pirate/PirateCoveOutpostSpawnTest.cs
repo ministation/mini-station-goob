@@ -125,11 +125,7 @@ public sealed class PirateCoveOutpostSpawnTest
             });
 
             var distance = Vector2.Distance(stationCenter, coveCenter);
-            Assert.Multiple(() =>
-            {
-                Assert.That(distance, Is.GreaterThanOrEqualTo(199.5f), "Pirate Cove must not spawn closer than 200 tiles to the station");
-                Assert.That(distance, Is.LessThanOrEqualTo(800.5f), "Pirate Cove must not spawn further than 800 tiles from the station");
-            });
+            Assert.That(distance, Is.InRange(1199.5f, 1800.5f), "Pirate Cove must spawn 1200-1800 tiles from the station");
 
             var member = entMan.GetComponent<StationMemberComponent>(cove);
             Assert.That(member.Station, Is.EqualTo(station), "Pirate Cove must belong to the station");
