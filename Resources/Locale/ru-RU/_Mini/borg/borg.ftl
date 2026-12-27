@@ -57,3 +57,11 @@ ent-PlayerBorgTypanMedical = { ent-BorgChassisTypanMedical }
     .desc = { ent-BorgChassisTypanMedical.desc }
 ent-PlayerBorgTypanSecurity = { ent-BorgChassisTypanSecurity }
     .desc = { ent-BorgChassisTypanSecurity.desc }
+
+ent-BorgChassisSecurityStation = борг СБ
+    .desc = Вооружённый охранный борг для дистанционного управления станционным ИИ.
+    .suffix = Стартовый, с батареей
+ent-BorgChassisTypanSecurityStation = борг СБ Тайпана
+    .desc = Вооружённый патрульный борг Тайпана с дистанционным управлением.
+    .suffix = Стартовый, с батареей
+station-security-borg-name = Борг СБ { $part0 }
