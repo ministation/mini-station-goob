@@ -63,8 +63,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     public bool CombatTargeting { get; set; }
     public NetEntity? SelectedTarget { get; set; }
     public Action<NetEntity>? OnTargetSelected;
-    private readonly List<(NetEntity Net, Vector2 WorldCenter, Box2 WorldBounds, UIBox2 ViewBounds)> _targetHits = new();
-    private Matrix3x2 _viewToWorld = Matrix3x2.Identity;
+    private readonly List<(NetEntity Net, Box2 ViewBounds)> _targetHits = new();
     private Vector2 _pointerPos = new(-10000f);
 
     private static Color _dockLabelColor = Color.White; // Frontier
@@ -109,7 +108,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
-        _pointerPos = args.RelativePosition;
+        _pointerPos = args.RelativePixelPosition;
     }
 
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
@@ -121,7 +120,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
 
         if (CombatTargeting)
         {
-            if (TryPickTarget(args.RelativePosition, out var target))
+            if (TryPickTarget(args.RelativePixelPosition, out var target))
                 OnTargetSelected?.Invoke(target);
             return;
         }
@@ -129,7 +128,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         if (_coordinates == null || _rotation == null || OnRadarClick == null)
             return;
 
-        var a = InverseScalePosition(args.RelativePosition);
+        var a = InverseScalePosition(args.RelativePixelPosition);
         var relativeWorldPos = a with { Y = -a.Y };
         relativeWorldPos = _rotation.Value.RotateVec(relativeWorldPos);
         var coords = _coordinates.Value.Offset(relativeWorldPos);
@@ -142,14 +141,15 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         if (_targetHits.Count == 0)
             return false;
 
-        var worldPoint = Vector2.Transform(viewPoint, _viewToWorld);
+        var tolerance = 18f * UIScale;
+        var maxDistance = tolerance * tolerance;
         var best = float.MaxValue;
         var found = false;
         foreach (var hit in _targetHits)
         {
-            var nearest = hit.WorldBounds.ClosestPoint(worldPoint);
-            var distance = Vector2.DistanceSquared(worldPoint, nearest);
-            if (distance < best && distance <= 18f * 18f)
+            var nearest = hit.ViewBounds.ClosestPoint(viewPoint);
+            var distance = Vector2.DistanceSquared(viewPoint, nearest);
+            if (distance <= maxDistance && distance < best)
             {
                 best = distance;
                 target = hit.Net;
@@ -275,30 +275,17 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             return;
 
         var title = Loc.GetString(SectorZoneStyles.TitleLoc(zone));
-        var description = Loc.GetString(SectorZoneStyles.DescriptionLoc(zone));
         var color = SectorZoneStyles.GetColor(zone);
 
         var titleScale = UIScale * 0.9f;
-        var descriptionScale = UIScale * 0.68f;
         var margin = 8f * UIScale;
         var padding = 6f * UIScale;
-        var lineGap = 2f * UIScale;
         var pos = new Vector2(margin, margin);
         var titleDims = handle.GetDimensions(Font, title, titleScale);
-        var descriptionDims = string.IsNullOrEmpty(description)
-            ? Vector2.Zero
-            : handle.GetDimensions(Font, description, descriptionScale);
-        var contentWidth = MathF.Max(titleDims.X, descriptionDims.X);
-        var contentHeight = titleDims.Y + (descriptionDims.Y > 0f ? lineGap + descriptionDims.Y : 0f);
         var box = new UIBox2(pos.X - padding, pos.Y - padding,
-            pos.X + contentWidth + padding, pos.Y + contentHeight + padding);
+            pos.X + titleDims.X + padding, pos.Y + titleDims.Y + padding);
         handle.DrawRect(box, Color.Black.WithAlpha(0.55f));
         handle.DrawString(Font, pos, title, titleScale, color);
-        if (descriptionDims.Y > 0f)
-        {
-            handle.DrawString(Font, new Vector2(pos.X, pos.Y + titleDims.Y + lineGap),
-                description, descriptionScale, color);
-        }
     }
 
     private void DrawSectorZoneCircles(DrawingHandleScreen handle, MapCoordinates mapPos,
@@ -354,7 +341,6 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         var shuttleToWorld = Matrix3x2.Multiply(posMatrix, ourEntMatrix);
         Matrix3x2.Invert(shuttleToWorld, out var worldToShuttle);
         var shuttleToView = Matrix3x2.CreateScale(new Vector2(MinimapScale, -MinimapScale)) * Matrix3x2.CreateTranslation(MidPointVector);
-        Matrix3x2.Invert(worldToShuttle * shuttleToView, out _viewToWorld);
 
         // Frontier Corvax: north line drawing
         var rot = ourEntRot + _rotation.Value;
@@ -437,11 +423,8 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             var curGridToView = curGridToWorld * worldToShuttle * shuttleToView;
             if (gridBody.BodyType == BodyType.Dynamic)
             {
-                var worldBox = curGridToWorld.TransformBox(grid.Comp.LocalAABB);
-                var v1 = Vector2.Transform(grid.Comp.LocalAABB.BottomLeft, curGridToView);
-                var v2 = Vector2.Transform(grid.Comp.LocalAABB.TopRight, curGridToView);
-                var viewBox = new UIBox2(MathF.Min(v1.X, v2.X), MathF.Min(v1.Y, v2.Y), MathF.Max(v1.X, v2.X), MathF.Max(v1.Y, v2.Y));
-                _targetHits.Add((EntManager.GetNetEntity(gUid), worldBox.Center, worldBox, viewBox));
+                var viewBox = curGridToView.TransformBox(grid.Comp.LocalAABB);
+                _targetHits.Add((EntManager.GetNetEntity(gUid), viewBox));
             }
 
             var labelColor = _shuttles.GetIFFColor(grid, self: false, iff);
@@ -744,20 +727,8 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         var selected = SelectedTarget;
 
         NetEntity hovered = NetEntity.Invalid;
-        if (CombatTargeting && _targetHits.Count > 0)
-        {
-            var worldPoint = Vector2.Transform(_pointerPos, _viewToWorld);
-            var best = float.MaxValue;
-            foreach (var hit in _targetHits)
-            {
-                var d = Vector2.DistanceSquared(worldPoint, hit.WorldBounds.ClosestPoint(worldPoint));
-                if (d < best && d <= 18f * 18f)
-                {
-                    best = d;
-                    hovered = hit.Net;
-                }
-            }
-        }
+        if (CombatTargeting && TryPickTarget(_pointerPos, out var hoveredTarget))
+            hovered = hoveredTarget;
 
         foreach (var hit in _targetHits)
         {
@@ -788,7 +759,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         }
     }
 
-    private void DrawTargetBrackets(DrawingHandleScreen handle, UIBox2 box, Color color, bool solid)
+    private void DrawTargetBrackets(DrawingHandleScreen handle, Box2 box, Color color, bool solid)
     {
         var s = UIScale;
         var center = box.Center;

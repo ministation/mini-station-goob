@@ -45030,7 +45030,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -9.5,2.5
-- proto: MiniShuttleGrenade
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 5283
     components:

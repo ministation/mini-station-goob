@@ -16,6 +16,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Mind;
 using Content.Shared.Roles;
 using Content.Shared.Stacks;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;
 using Content.Shared.Tag;
@@ -171,11 +172,23 @@ public sealed class SecurityUplinkTest
                 .Where(p => p.Categories.Overlaps(categories))
                 .ToList();
             Assert.That(listings, Is.Not.Empty, "Security uplink catalogue must have listings.");
-            Assert.That(listings.Count, Is.GreaterThanOrEqualTo(40), "Security uplink catalogue must be rich.");
+            Assert.That(listings.Count, Is.GreaterThanOrEqualTo(80), "Security uplink catalogue must be rich.");
             Assert.That(listings.Count(p => p.Categories.Contains("UplinkSecurityHardsuits")),
                 Is.GreaterThanOrEqualTo(10), "Security uplink must offer many hardsuits.");
+            Assert.That(listings.Count(p => p.Categories.Contains("UplinkSecurityWeapons")),
+                Is.GreaterThanOrEqualTo(20), "Security uplink must offer plenty of weapons.");
             Assert.That(listings.Any(p => p.ProductEntity == PatrolHardsuit), Is.True);
             Assert.That(listings.Any(p => p.ProductEntity == ExperimentalHardsuit), Is.True);
+            foreach (var product in new[]
+                     {
+                         "NFWeaponRifleAssaultVulcan", "NFWeaponPistolUniversalNfsd", "NFWeaponLauncherGrenadeNfsd",
+                         "WeaponRevolverInspector", "WeaponLauncherChinaLake", "SecBreachingHammer",
+                         "PlasteelArmingSword", "Truncheon", "TelescopicShield", "EnergyShield",
+                     })
+            {
+                Assert.That(listings.Any(p => p.ProductEntity == product), Is.True,
+                    $"Security uplink must include {product}.");
+            }
             foreach (var listing in listings)
             {
                 Assert.Multiple(() =>
@@ -195,6 +208,36 @@ public sealed class SecurityUplinkTest
                         $"Listing {listing.ID} has an empty job whitelist.");
                     Assert.That(condition.Whitelist!.All(securityJobIds.Contains), Is.True,
                         $"Listing {listing.ID} whitelists a non-security job.");
+                }
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SecurityBeltAcceptsExpandedGear()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var storage = server.System<SharedStorageSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            // Both the duty belt and the security carrier inherit the unrestricted 8x2 belt storage.
+            foreach (var beltId in new[] { "ClothingBeltSecurity", "ClothingBeltSecurityWebbing" })
+            {
+                var belt = entMan.SpawnEntity(beltId, map.GridCoords);
+                foreach (var itemId in new[]
+                         {
+                             "MagazineRifle", "MedkitCombatFilled", "Handcuffs", "Flash", "WeaponPistolMk58",
+                         })
+                {
+                    var item = entMan.SpawnEntity(itemId, map.GridCoords);
+                    var inserted = storage.Insert(belt, item, out _, out var reason, playSound: false);
+                    Assert.That(inserted, Is.True, $"{beltId} must accept {itemId}: {reason}");
                 }
             }
         });

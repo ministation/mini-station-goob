@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using Content.Server.VendingMachines;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Construction.Components;
+using Content.Shared.Explosion.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.VendingMachines;
+using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.GameObjects;
@@ -49,7 +52,6 @@ public sealed class ShuttleTradeTest
         ("MiniShuttleGrenadeAmmo", "MiniShuttleGrenade", 2500),
         ("MiniShuttleAutocannonAmmo", "MiniShuttleAutocannon", 2000),
         ("MiniShuttleRailgunAmmo", "MiniShuttleRailgun", 5000),
-        ("MiniShuttlePlasmaAmmo", "MiniShuttlePlasma", 2000),
         ("MiniShuttleRocketAmmo", "MiniShuttleRocket", 3000),
     };
 
@@ -141,18 +143,20 @@ public sealed class ShuttleTradeTest
         EntityUid machineGun = default;
         EntityUid laser = default;
         EntityUid plasma = default;
+        EntityUid grenade = default;
         await server.WaitPost(() =>
         {
             var grid = map.Grid.Owner;
             var gridComp = entMan.GetComponent<MapGridComponent>(grid);
             var maps = server.System<SharedMapSystem>();
-            for (var x = 0; x <= 3; x++)
+            for (var x = 0; x <= 4; x++)
                 maps.SetTile(grid, gridComp, new Vector2i(x, 0), map.Tile.Tile);
 
             actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
             machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(grid, 1.5f, 0.5f));
             laser = entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(grid, 2.5f, 0.5f));
             plasma = entMan.SpawnEntity("MiniShuttlePlasma", new EntityCoordinates(grid, 3.5f, 0.5f));
+            grenade = entMan.SpawnEntity("MiniShuttleGrenade", new EntityCoordinates(grid, 4.5f, 0.5f));
         });
         await server.WaitRunTicks(2);
 
@@ -209,32 +213,54 @@ public sealed class ShuttleTradeTest
                 Assert.That(entMan.IsQueuedForDeletion(laserAmmo), Is.True, "applied laser ammo must be consumed");
             });
 
-            // MaterialStorage: plasma ammo adds 1000 plasma up to the tank limit.
             var plasmaStorage = entMan.GetComponent<MaterialStorageComponent>(plasma);
-            Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(1000));
-            var plasmaCoords = entMan.GetComponent<TransformComponent>(plasma).Coordinates;
-
-            var plasmaAmmo = entMan.SpawnEntity("MiniShuttlePlasmaAmmo", plasmaCoords);
-            entMan.EventBus.RaiseLocalEvent(plasma, new InteractUsingEvent(actor, plasmaAmmo, plasma, plasmaCoords), true);
             Assert.Multiple(() =>
             {
-                Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(2000),
-                    "plasma ammo must add 1000 plasma");
-                Assert.That(entMan.IsQueuedForDeletion(plasmaAmmo), Is.True, "applied plasma ammo must be consumed");
+                Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(3000),
+                    "plasma starts with a full tank");
+                Assert.That(gun.GetAmmoCount(plasma), Is.EqualTo(150), "plasma starts with 150 shots");
             });
 
-            var secondPlasmaAmmo = entMan.SpawnEntity("MiniShuttlePlasmaAmmo", plasmaCoords);
-            entMan.EventBus.RaiseLocalEvent(plasma, new InteractUsingEvent(actor, secondPlasmaAmmo, plasma, plasmaCoords), true);
-            Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(3000),
-                "plasma tank must cap at its storage limit");
-
-            var fullPlasmaAmmo = entMan.SpawnEntity("MiniShuttlePlasmaAmmo", plasmaCoords);
-            entMan.EventBus.RaiseLocalEvent(plasma, new InteractUsingEvent(actor, fullPlasmaAmmo, plasma, plasmaCoords), true);
+            // Magazine: the grenade launcher spawns with a full standard frag cartridge (4 shells).
+            var grenadeCoords = entMan.GetComponent<TransformComponent>(grenade).Coordinates;
+            Assert.That(gun.GetMagazineEntity(grenade), Is.Not.Null, "grenade launcher must spawn with a cartridge");
+            var fragMag = gun.GetMagazineEntity(grenade)!.Value;
+            var fragAmmo = entMan.GetComponent<BallisticAmmoProviderComponent>(fragMag);
             Assert.Multiple(() =>
             {
-                Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(3000));
-                Assert.That(entMan.IsQueuedForDeletion(fullPlasmaAmmo), Is.False,
-                    "plasma ammo must not be consumed when the tank is full");
+                Assert.That(fragAmmo.Capacity, Is.EqualTo(4), "grenade cartridge capacity");
+                Assert.That(fragAmmo.Count, Is.EqualTo(4), "grenade cartridge starts full");
+                Assert.That(fragAmmo.Proto?.Id, Is.EqualTo("GrenadeFrag"));
+            });
+
+            // Trade ammo refills the loaded cartridge and is not wasted when full.
+            gun.SetBallisticUnspawned((fragMag, fragAmmo), 1);
+            var grenadeAmmo = entMan.SpawnEntity("MiniShuttleGrenadeAmmo", grenadeCoords);
+            entMan.EventBus.RaiseLocalEvent(grenade, new InteractUsingEvent(actor, grenadeAmmo, grenade, grenadeCoords), true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(fragAmmo.Count, Is.EqualTo(fragAmmo.Capacity), "grenade ammo must refill the cartridge");
+                Assert.That(entMan.IsQueuedForDeletion(grenadeAmmo), Is.True, "applied grenade ammo must be consumed");
+            });
+
+            var fullGrenadeAmmo = entMan.SpawnEntity("MiniShuttleGrenadeAmmo", grenadeCoords);
+            entMan.EventBus.RaiseLocalEvent(grenade, new InteractUsingEvent(actor, fullGrenadeAmmo, grenade, grenadeCoords), true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(fragAmmo.Count, Is.EqualTo(fragAmmo.Capacity));
+                Assert.That(entMan.IsQueuedForDeletion(fullGrenadeAmmo), Is.False,
+                    "grenade ammo must not be consumed when the cartridge is full");
+            });
+
+            // Standard Duster-style cartridges load into the launcher's magazine slot.
+            var blastMag = entMan.SpawnEntity("MagazineGrenadeBlast", grenadeCoords);
+            entMan.EventBus.RaiseLocalEvent(grenade, new InteractUsingEvent(actor, blastMag, grenade, grenadeCoords), true);
+            Assert.That(gun.GetMagazineEntity(grenade), Is.EqualTo(blastMag), "blast cartridge must replace the loaded cartridge");
+            var blastAmmo = entMan.GetComponent<BallisticAmmoProviderComponent>(blastMag);
+            Assert.Multiple(() =>
+            {
+                Assert.That(blastAmmo.Proto?.Id, Is.EqualTo("GrenadeBlast"));
+                Assert.That(blastAmmo.Count, Is.EqualTo(4), "blast cartridge starts full");
             });
 
             // One consumable item per family works for every MK tier of that turret.
@@ -272,17 +298,63 @@ public sealed class ShuttleTradeTest
                     Assert.That(entMan.IsQueuedForDeletion(tierLaserAmmo), Is.True);
                 });
 
-                var plasmaDrain = materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage) - 1000;
-                if (plasmaDrain > 0)
-                    Assert.That(materialStorage.TryChangeMaterialAmount(plasma, "Plasma", -plasmaDrain, plasmaStorage), Is.True);
-                var tierPlasmaAmmo = entMan.SpawnEntity("MiniShuttlePlasmaAmmo", plasmaCoords);
-                entMan.EventBus.RaiseLocalEvent(plasma, new InteractUsingEvent(actor, tierPlasmaAmmo, plasma, plasmaCoords), true);
-                Assert.Multiple(() =>
-                {
-                    Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(2000));
-                    Assert.That(entMan.IsQueuedForDeletion(tierPlasmaAmmo), Is.True);
-                });
+                // Upgrading must keep the loaded tank untouched; sheets still refuel it.
+                Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(3000));
             }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task GrenadeCartridgesFireOrdinaryGrenadesAndTierScalesThem()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var gun = server.System<GunSystem>();
+        var tierSystem = server.System<ShuttleTurretTierSystem>();
+        var map = await pair.CreateTestMap();
+        EntityUid turret = default;
+        await server.WaitPost(() =>
+        {
+            turret = entMan.SpawnEntity("MiniShuttleGrenade", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var target = new EntityCoordinates(map.Grid.Owner, -2.5f, 0.5f);
+
+            float Fire(int tier)
+            {
+                if (tier > 1)
+                    tierSystem.SetTurretTier(turret, tier);
+                var gunComp = entMan.GetComponent<GunComponent>(turret);
+                gunComp.NextFire = TimeSpan.Zero;
+                Assert.That(gun.AttemptShoot(turret, (turret, gunComp), target), Is.True,
+                    $"tier {tier} grenade launcher must fire");
+
+                var explosion = 0f;
+                var fired = new List<EntityUid>();
+                var query = entMan.EntityQueryEnumerator<ExplosiveComponent>();
+                while (query.MoveNext(out var uid, out var comp))
+                {
+                    if (entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID != "BulletGrenadeFrag")
+                        continue;
+                    explosion = comp.TotalIntensity;
+                    fired.Add(uid);
+                }
+
+                Assert.That(fired, Is.Not.Empty, "fired shell must be an ordinary BulletGrenadeFrag");
+                foreach (var uid in fired)
+                    entMan.DeleteEntity(uid);
+                return explosion;
+            }
+
+            Assert.That(Fire(1), Is.EqualTo(75f).Within(0.001f), "base frag grenade explosion");
+            Assert.That(Fire(2), Is.EqualTo(93.75f).Within(0.001f), "Mk II must scale the ordinary frag grenade");
+            Assert.That(Fire(3), Is.EqualTo(112.5f).Within(0.001f), "Mk III must scale the ordinary frag grenade");
         });
 
         await pair.CleanReturnAsync();

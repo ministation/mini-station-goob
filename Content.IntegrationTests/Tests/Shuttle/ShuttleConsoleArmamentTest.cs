@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Linq;
 using System.Numerics;
 using Content.Client.Shuttles.UI;
 using Content.Server.Materials;
@@ -20,6 +21,7 @@ using Content.Shared._Mono.SpaceArtillery;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
@@ -232,8 +234,8 @@ public sealed class ShuttleConsoleArmamentTest
         {
             Assert.That(guns.GetAmmoCount(laser), Is.EqualTo(45), "laser starts with a full battery buffer");
             Assert.That(guns.GetAmmoCount(ion), Is.EqualTo(4), "ion starts with a full battery buffer");
-            Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(50), "plasma starts with half a tank");
-            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(1000));
+            Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(150), "plasma starts with a full tank");
+            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(3000));
         });
 
         // Without a powered APC the batteries must not recharge.
@@ -274,7 +276,7 @@ public sealed class ShuttleConsoleArmamentTest
             var plasmaBefore = guns.GetAmmoCount(plasma);
             Assert.That(laserBefore, Is.GreaterThan(0));
             Assert.That(ionBefore, Is.GreaterThan(0));
-            Assert.That(plasmaBefore, Is.EqualTo(50));
+            Assert.That(plasmaBefore, Is.EqualTo(150));
 
             Assert.That(guns.AttemptShoot(laser, (laser, entMan.GetComponent<GunComponent>(laser)), target), Is.True);
             Assert.That(guns.AttemptShoot(ion, (ion, entMan.GetComponent<GunComponent>(ion)), target), Is.True);
@@ -283,10 +285,11 @@ public sealed class ShuttleConsoleArmamentTest
             Assert.That(guns.GetAmmoCount(laser), Is.EqualTo(laserBefore - 1), "laser shot must spend battery charge");
             Assert.That(guns.GetAmmoCount(ion), Is.EqualTo(ionBefore - 1), "ion shot must spend battery charge");
             Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(plasmaBefore - 1), "plasma shot must spend plasma");
-            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(980));
+            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(2980));
         });
 
-        // A plasma sheet tops the cannon up; other sheets are rejected.
+        // A plasma sheet tops the cannon up; other sheets are rejected. The tank starts full at
+        // 3000 and one shot only frees 20, so drain enough before inserting a 100-plasma sheet.
         await server.WaitPost(() =>
         {
             plasmaSheet = entMan.SpawnEntity("SheetPlasma1", new EntityCoordinates(grid, 2.5f, 0.5f));
@@ -294,12 +297,116 @@ public sealed class ShuttleConsoleArmamentTest
         });
         await server.WaitAssertion(() =>
         {
+            Assert.That(materialStorage.TryInsertMaterialEntity(human, plasmaSheet, plasma), Is.False,
+                "a full plasma tank must reject a sheet until there is room");
+            Assert.That(materialStorage.TryChangeMaterialAmount(plasma, "Plasma", -80), Is.True,
+                "the plasma tank must have room for a plasma sheet");
+            Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(145));
+            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(2900));
             Assert.That(materialStorage.TryInsertMaterialEntity(human, steelSheet, plasma), Is.False,
                 "only plasma should fuel the plasma cannon");
             Assert.That(materialStorage.TryInsertMaterialEntity(human, plasmaSheet, plasma), Is.True,
                 "a plasma sheet must refuel the plasma cannon");
-            Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(54), "one plasma sheet adds five shots");
-            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(1080));
+            Assert.That(guns.GetAmmoCount(plasma), Is.EqualTo(150), "one plasma sheet adds five shots");
+            Assert.That(entMan.GetComponent<MaterialStorageComponent>(plasma).Storage["Plasma"], Is.EqualTo(3000));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CombatTargetStateReachesClientCounter()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Fresh = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var consoleSys = server.System<ShuttleConsoleSystem>();
+        var shuttleSys = server.System<ShuttleSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var tags = server.System<TagSystem>();
+        var clientUi = client.ResolveDependency<IUserInterfaceManager>();
+
+        EntityUid attacker = default;
+        EntityUid target = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+        NetEntity targetNet = default;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.CreateMap(out var mapId);
+            var gridA = mapSys.CreateGridEntity(mapId);
+            var gridB = mapSys.CreateGridEntity(mapId);
+            attacker = gridA.Owner;
+            target = gridB.Owner;
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    mapSys.SetTile(attacker, gridA.Comp, new Vector2i(x, y), new Tile(1));
+                    mapSys.SetTile(target, gridB.Comp, new Vector2i(x, y), new Tile(1));
+                }
+            }
+
+            entMan.EnsureComponent<ShuttleComponent>(attacker);
+            entMan.EnsureComponent<ShuttleComponent>(target);
+            shuttleSys.Enable(attacker);
+            shuttleSys.Enable(target);
+            xform.SetWorldPosition(target, new Vector2(150f, 0f));
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, 0.5f));
+            entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(attacker, -0.5f, 0.5f));
+            entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, 0.5f, 0.5f));
+            targetNet = entMan.GetNetEntity(target);
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            tags.AddTag(actor, CanPilotTag);
+            entMan.EnsureComponent<PilotComponent>(actor);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, actor, true);
+            ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            if (!entMan.TryGetComponent<PilotComponent>(actor, out var pilot) || pilot.Console != console)
+                consoleSys.AddPilot(console, actor, entMan.GetComponent<ShuttleConsoleComponent>(console));
+        });
+
+        ShuttleConsoleWindow? window = null;
+        for (var i = 0; i < 30 && window == null; i++)
+        {
+            await pair.RunTicksSync(1);
+            await client.WaitAssertion(() =>
+                window = clientUi.WindowRoot.Children.OfType<ShuttleConsoleWindow>().FirstOrDefault(w => w.IsOpen));
+        }
+
+        await client.WaitAssertion(() => Assert.That(window, Is.Not.Null, "shuttle console window must open for the pilot"));
+
+        // Click a target the way the nav radar does: through the client's BUI.
+        await client.WaitAssertion(() =>
+        {
+            var userInterface = client.EntMan.GetComponent<UserInterfaceComponent>(pair.ToClientUid(console));
+            var bui = userInterface.ClientOpenInterfaces[ShuttleConsoleUiKey.Key];
+            bui.SendMessage(new ShuttleTargetMessage(targetNet, false));
+        });
+
+        await pair.RunTicksSync(10);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True, "target lock must be created");
+            Assert.That(order!.Guns, Is.EqualTo(2), "server must count both mounted turrets");
+        });
+
+        await client.WaitAssertion(() =>
+        {
+            var battery = window!.NavContainer.FindControl<Label>("BatteryLabel");
+            Assert.That(battery, Is.Not.Null, "combat panel must have a salvo counter");
+            Assert.That(battery!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-battery", ("count", 2))),
+                "client counter must show the server salvo size");
         });
 
         await pair.CleanReturnAsync();
@@ -321,6 +428,41 @@ public sealed class ShuttleConsoleArmamentTest
             Assert.That(panel!.Visible, Is.False, "combat panel starts closed");
             Assert.That(nav.FindControl<Button>("FireButton"), Is.Not.Null, "auto-fire button must exist");
             Assert.That(nav.FindNameScope()?.Find("SignalButton"), Is.Null, "old device activation button must be gone");
+
+            var settingsControls = new Control?[]
+            {
+                nav.FindControl<Button>("IFFToggle"),
+                nav.FindControl<Button>("IFFShuttleToggle"),
+                nav.FindControl<Button>("DockToggle"),
+                nav.FindControl<Button>("DampenerOff"),
+                nav.FindControl<Button>("DampenerOn"),
+                nav.FindControl<Button>("AnchorOn"),
+                combat,
+            };
+            foreach (var control in settingsControls)
+                Assert.That(control, Is.Not.Null);
+
+            var size = new Vector2(984, 766);
+            window.SetSize = size;
+            window.Measure(size);
+            window.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
+            var rightEdge = nav.GlobalRect.Right + 0.5f;
+            foreach (var control in settingsControls)
+                Assert.That(control!.GlobalRect.Right, Is.LessThanOrEqualTo(rightEdge),
+                    $"{control.Name} must stay inside the nav settings panel");
+
+            var battery = nav.FindControl<Label>("BatteryLabel");
+            Assert.That(battery, Is.Not.Null, "salvo counter label must exist");
+            var iffToggle = nav.FindControl<Button>("IFFToggle")!;
+            var iffShuttleToggle = nav.FindControl<Button>("IFFShuttleToggle")!;
+            Assert.That(iffShuttleToggle.GlobalRect.Top, Is.GreaterThanOrEqualTo(iffToggle.GlobalRect.Bottom),
+                "long IFF toggle labels must be on separate rows");
+
+            nav.UpdateTarget(new ShuttleTargetState(ShuttleTargetStatus.Tracking, new NetEntity(1), 0));
+            Assert.That(battery!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-battery", ("count", 0))));
+            nav.UpdateTarget(new ShuttleTargetState(ShuttleTargetStatus.Firing, new NetEntity(1), 4));
+            Assert.That(battery.Text, Is.EqualTo(Loc.GetString("shuttle-combat-battery", ("count", 4))),
+                "client counter must follow the target state");
         });
         await pair.CleanReturnAsync();
     }

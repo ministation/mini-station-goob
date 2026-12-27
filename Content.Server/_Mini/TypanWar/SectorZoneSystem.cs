@@ -17,7 +17,7 @@ namespace Content.Server._Mini.TypanWar;
 public sealed class SectorZoneSystem : EntitySystem
 {
     /// <summary>Tiles outside a station shield that still count as green or special.</summary>
-    public const float GreenBuffer = 300f;
+    public const float GreenBuffer = 200f;
 
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SectorExpeditionSystem _sector = default!;

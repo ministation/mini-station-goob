@@ -507,10 +507,11 @@ public sealed partial class MobThresholdSystem : EntitySystem
     /// </summary>
     private void RaiseThresholdChecked(EntityUid target)
     {
-        if (!_player.TryGetSessionByEntity(target, out var session))
+        // TryGetSessionByEntity also returns true for an ActorComponent without a player session.
+        if (!_player.TryGetSessionByEntity(target, out var session) || session is null)
             return;
 
-        if (session.Status != SessionStatus.InGame || !session.Channel.IsConnected)
+        if (session.Status != SessionStatus.InGame || session.Channel is null || !session.Channel.IsConnected)
             return;
 
         RaiseNetworkEvent(new MobThresholdChecked(GetNetEntity(target)), session);

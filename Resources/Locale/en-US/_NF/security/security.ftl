@@ -185,3 +185,112 @@ uplink-security-bundle-duffel-desc = A roomy security duffel bag.
 
 uplink-security-bundle-holster-name = Detective Kit (Holster)
 uplink-security-bundle-holster-desc = A filled holster for a pistol and documents.
+
+# Security Uplink: expanded catalogue (Frontier ports and existing prototypes)
+uplink-security-revolver-inspector-name = Inspector Revolver
+uplink-security-revolver-inspector-desc = A detective's .45 revolver. Accurate and persuasive in trained hands.
+
+uplink-security-truncheon-name = Truncheon
+uplink-security-truncheon-desc = A weighted melee truncheon that hits harder than a stun baton.
+
+uplink-security-n1984-name = N1984 Pistol
+uplink-security-n1984-desc = A heavy .45 hand cannon. Powerful, prestigious and full of character.
+
+uplink-security-energy-shotgun-name = Energy Shotgun
+uplink-security-energy-shotgun-desc = A shotgun that fires energy charges. No shells, no reloads.
+
+uplink-security-energy-rifle-name = Energy Rifle
+uplink-security-energy-rifle-desc = A powerful energy rifle for serious firefights. Expensive but worth it.
+
+uplink-security-china-lake-name = GP-40 Grenade Launcher
+uplink-security-china-lake-desc = A three-shot drum grenade launcher for delivering trouble at range.
+
+uplink-security-rocket-launcher-name = RPG-7
+uplink-security-rocket-launcher-desc = A rocket launcher for special occasions. One shot, lots of noise.
+
+uplink-security-atreides-name = Atreides SMG
+uplink-security-atreides-desc = A reliable submachine gun for close quarters and boarding actions.
+
+uplink-security-kammerer-name = Kammerer Shotgun
+uplink-security-kammerer-desc = A classic combat shotgun. Simple, reliable and always useful.
+
+uplink-security-bulldog-name = Bulldog Shotgun
+uplink-security-bulldog-desc = An automatic drum-fed shotgun built for breaching.
+
+uplink-security-energy-sword-name = Energy Sword
+uplink-security-energy-sword-desc = A plasma blade that cuts through armor like paper. Loud and deadly.
+
+uplink-security-arming-sword-name = Plasteel Arming Sword
+uplink-security-arming-sword-desc = A modern take on an ancient sword. Sharp, light and occasionally deflects shots.
+
+uplink-security-breaching-hammer-name = Breaching Hammer
+uplink-security-breaching-hammer-desc = A heavy hammer for doors and skulls alike. A serious argument when wielded.
+
+uplink-security-vulcan-name = Vulcan Assault Rifle
+uplink-security-vulcan-desc = A heavy .30 assault rifle, one of the strongest long guns in the security arsenal.
+
+uplink-security-mk32-name = Mk32 "Universal" Service Pistol
+uplink-security-mk32-desc = A next-generation .35 service pistol. Handy, accurate and unmistakable.
+
+uplink-security-lake-name = NGP-40 "Lake" Grenade Launcher
+uplink-security-lake-desc = A compact single-shot 40mm grenade launcher.
+
+uplink-security-magazine-magnum-name = .45 Magazine
+uplink-security-magazine-magnum-desc = A .45 magazine for the N1984 and other magnum pistols.
+
+uplink-security-speedloader-magnum-name = .45 Speedloader
+uplink-security-speedloader-magnum-desc = A quick reload for the Inspector revolver.
+
+uplink-security-magazine-light-rifle-name = .30 Rifle Magazine
+uplink-security-magazine-light-rifle-desc = A .30 magazine for the Vulcan and other rifles.
+
+uplink-security-magazine-pistol-highcap-name = High-Capacity Pistol Magazine
+uplink-security-magazine-pistol-highcap-desc = A high-capacity .35 pistol magazine.
+
+uplink-security-magazine-smg-name = SMG Magazine
+uplink-security-magazine-smg-desc = A magazine for the Drozd and Atreides submachine guns.
+
+uplink-security-magazine-smg-topmounted-name = WT-550 Magazine
+uplink-security-magazine-smg-topmounted-desc = A top-mounted magazine for the WT-550 submachine gun.
+
+uplink-security-box-shotgun-slug-name = Box of Slug Shells
+uplink-security-box-shotgun-slug-desc = Shotgun shells loaded with slugs for punching through armor.
+
+uplink-security-box-shotgun-incendiary-name = Box of Incendiary Shells
+uplink-security-box-shotgun-incendiary-desc = Shotgun shells loaded with incendiary mix. Use with care.
+
+uplink-security-box-grenades-flash-name = Box of Flashbangs
+uplink-security-box-grenades-flash-desc = A box of flashbangs for crowd control.
+
+uplink-security-box-grenades-teargas-name = Box of Tear Gas Grenades
+uplink-security-box-grenades-teargas-desc = A box of tear gas grenades.
+
+uplink-security-grenade-emp-name = EMP Grenade
+uplink-security-grenade-emp-desc = A grenade that disrupts electronics and energy weapons.
+
+uplink-security-telescopic-shield-name = Telescopic Shield
+uplink-security-telescopic-shield-desc = A compact shield that unfolds into full cover.
+
+uplink-security-energy-shield-name = Energy Shield
+uplink-security-energy-shield-desc = A folding energy shield that reflects incoming shots. Expensive.
+
+uplink-security-medkit-name = Combat Medkit
+uplink-security-medkit-desc = A stocked medkit for emergency care under fire.
+
+uplink-security-ambuzol-name = Ambuzol Syringe
+uplink-security-ambuzol-desc = An antidote to the zombie virus. Better safe than sorry.
+
+uplink-security-swat-mask-name = SWAT Gas Mask
+uplink-security-swat-mask-desc = A reinforced gas mask for working in smoke and gas.
+
+uplink-security-med-glasses-name = Security Medical Glasses
+uplink-security-med-glasses-desc = Glasses with medical and security HUDs.
+
+uplink-security-magboots-name = Advanced Magboots
+uplink-security-magboots-desc = Advanced magboots for working in zero gravity.
+
+uplink-security-techfab-name = Security Techfab Board
+uplink-security-techfab-desc = A circuitboard for building a techfab that prints security gear.
+
+uplink-security-webbing-name = Officer Kit (Webbing)
+uplink-security-webbing-desc = A filled security carrier for gear and ammunition.

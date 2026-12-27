@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Damage.Components;
+using Content.Shared.Materials;
+using Content.Shared.Power.Components;
+using Content.Shared.Power.EntitySystems;
+using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared._Mono.SpaceArtillery;
+using Content.Server.Explosion.EntitySystems;
+using Content.Server.Weapons.Ranged.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Shuttles.Systems;
 
 /// <summary>Base turret prototype and tier projectile prototypes for one turret family.</summary>
-public readonly record struct ShuttleTurretFamily(string Turret, string BaseProjectile, string Mk2Projectile, string Mk3Projectile);
+public readonly record struct ShuttleTurretFamily(string Turret, string? BaseProjectile, string? Mk2Projectile, string? Mk3Projectile);
 
 /// <summary>Shared armament tier rules for the shipyard and the runtime turret tier system.</summary>
 public static class ShuttleTurretTiers
@@ -21,7 +33,8 @@ public static class ShuttleTurretTiers
         new("MiniShuttleMachineGun", "BulletShuttleMachineGun", "BulletShuttleMachineGunMk2", "BulletShuttleMachineGunMk3"),
         new("MiniShuttleLaser", "BulletShuttleLaser", "BulletShuttleLaserMk2", "BulletShuttleLaserMk3"),
         new("MiniShuttleIon", "BulletShuttleIon", "BulletShuttleIonMk2", "BulletShuttleIonMk3"),
-        new("MiniShuttleGrenade", "BulletGrenadeShuttleLauncher", "BulletGrenadeShuttleLauncherMk2", "BulletGrenadeShuttleLauncherMk3"),
+        // The grenade launcher fires ordinary grenade cartridges; its tier scales the spawned grenade.
+        new("MiniShuttleGrenade", null, null, null),
         new("MiniShuttleAutocannon", "BulletShuttleAutocannon", "BulletShuttleAutocannonMk2", "BulletShuttleAutocannonMk3"),
         new("MiniShuttleRailgun", "BulletShuttleRailgun", "BulletShuttleRailgunMk2", "BulletShuttleRailgunMk3"),
         new("MiniShuttlePlasma", "BulletShuttlePlasma", "BulletShuttlePlasmaMk2", "BulletShuttlePlasmaMk3"),
@@ -57,6 +70,12 @@ public static class ShuttleTurretTiers
     public static bool TryGetFamilyByProjectile(EntProtoId? projectile, out ShuttleTurretFamily family)
     {
         var id = projectile?.Id;
+        if (id == null)
+        {
+            family = default;
+            return false;
+        }
+
         foreach (var candidate in Families)
         {
             if (candidate.BaseProjectile == id || candidate.Mk2Projectile == id || candidate.Mk3Projectile == id)
@@ -90,12 +109,26 @@ public static class ShuttleTurretTiers
 /// <summary>Applies turret armament tiers to visuals and ammo providers.</summary>
 public sealed class ShuttleTurretTierSystem : EntitySystem
 {
+    private const string GrenadeTurret = "MiniShuttleGrenade";
+    private const string DefaultGrenadeMagazine = "MagazineGrenadeFrag";
+    private const float Mk2Scale = 1.25f;
+    private const float Mk3Scale = 1.5f;
+
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly GunSystem _gun = default!;
+    [Dependency] private readonly SharedBatterySystem _battery = default!;
+    [Dependency] private readonly SharedMaterialStorageSystem _materialStorage = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private readonly ItemSlotsSystem _slots = default!;
+    [Dependency] private readonly ExplosionSystem _explosion = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<ShuttleTurretComponent, ComponentStartup>(OnTurretStartup);
+        // SharedShuttleConsoleSystem owns ShuttleTurretComponent + AmmoShotEvent; listen on the gun
+        // component instead so both handlers can coexist.
+        SubscribeLocalEvent<GunComponent, AmmoShotEvent>(OnTurretShot);
     }
 
     // ComponentStartup also runs for recalled ships saved with mapInit: true, unlike MapInitEvent.
@@ -103,6 +136,101 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     {
         var tier = TryComp<ShuttleTurretTierComponent>(ent, out var tierComp) ? tierComp.Tier : 1;
         ApplyTier(ent.Owner, tier, updateProvider: tier > 1);
+        EnsureFullAmmo(ent.Owner);
+    }
+
+    /// <summary>Every turret spawns and recalls fully loaded, regardless of saved counts.</summary>
+    private void EnsureFullAmmo(EntityUid uid)
+    {
+        // Startup on uninitialized maps (e.g. the prototype save sweep) must not mutate saved
+        // component data; prototype defaults are already full. Recalled ships load onto an
+        // initialized map, so they still refill here.
+        if (!_map.IsInitialized(Transform(uid).MapID))
+            return;
+
+        if (TryComp<BasicEntityAmmoProviderComponent>(uid, out var basic) &&
+            basic.Capacity is { } capacity && (basic.Count ?? 0) < capacity)
+            _gun.UpdateBasicEntityAmmoCount((uid, basic), capacity);
+
+        if (TryComp<BatteryComponent>(uid, out var battery) && !_battery.IsFull((uid, battery)))
+            _battery.SetCharge((uid, battery), battery.MaxCharge);
+
+        if (TryComp<MaterialAmmoProviderComponent>(uid, out var material) &&
+            TryComp<MaterialStorageComponent>(uid, out var storage))
+        {
+            var limit = storage.StorageLimit ?? int.MaxValue;
+            var current = _materialStorage.GetMaterialAmount(uid, material.Material, storage);
+            if (current < limit)
+                _materialStorage.TryChangeMaterialAmount(uid, material.Material, limit - current, storage);
+        }
+
+        if (TryComp<MagazineAmmoProviderComponent>(uid, out _))
+            EnsureFullMagazine(uid);
+    }
+
+    private void EnsureFullMagazine(EntityUid uid)
+    {
+        if (_gun.GetMagazineEntity(uid) is not { } magazine)
+        {
+            if (!_slots.TryGetSlot(uid, SharedGunSystem.MagazineSlot, out var slot) || slot.HasItem)
+                return;
+
+            var spawned = Spawn(DefaultGrenadeMagazine, Transform(uid).Coordinates);
+            if (!_slots.TryInsert(uid, SharedGunSystem.MagazineSlot, spawned, null))
+                QueueDel(spawned);
+            else if (TryComp<BallisticAmmoProviderComponent>(spawned, out var spawnedBallistic))
+                _gun.RefillBallisticAmmo((spawned, spawnedBallistic));
+            return;
+        }
+
+        if (TryComp<BallisticAmmoProviderComponent>(magazine, out var ballistic) &&
+            ballistic.Proto is not null && ballistic.Count < ballistic.Capacity)
+            _gun.RefillBallisticAmmo((magazine, ballistic));
+    }
+
+    // Grenade tiers scale the fired ordinary grenade, while other families pick a tier projectile proto.
+    private void OnTurretShot(Entity<GunComponent> ent, ref AmmoShotEvent args)
+    {
+        if (!HasComp<ShuttleTurretComponent>(ent.Owner))
+            return;
+
+        if (!TryGetFamily(ent.Owner, out var family) || family.Turret != GrenadeTurret)
+            return;
+
+        var tier = TryComp<ShuttleTurretTierComponent>(ent, out var tierComp) ? tierComp.Tier : 1;
+        var scale = tier <= 1 ? 1f : tier >= 3 ? Mk3Scale : Mk2Scale;
+        foreach (var projectile in args.FiredProjectiles)
+        {
+            if (TerminatingOrDeleted(projectile) || !Exists(projectile))
+                continue;
+
+            // Ordinary grenades are not ship weapon projectiles by themselves; mark the fired shell
+            // so it behaves like other turret rounds and ignores its own hull.
+            if (!HasComp<ShipWeaponProjectileComponent>(projectile))
+            {
+                var shell = EnsureComp<ShipWeaponProjectileComponent>(projectile);
+                shell.LaunchGrid = GetNetEntity(Transform(ent.Owner).GridUid);
+                Dirty(projectile, shell);
+            }
+
+            if (scale == 1f)
+                continue;
+
+            if (TryComp<ProjectileComponent>(projectile, out var proj) && !proj.Damage.Empty)
+            {
+                proj.Damage *= scale;
+                Dirty(projectile, proj);
+            }
+
+            _explosion.ScaleExplosive(projectile, scale);
+
+            if (TryComp<StaminaDamageOnCollideComponent>(projectile, out var stamina))
+            {
+                stamina.Damage *= scale;
+                stamina.Overtime *= scale;
+                Dirty(projectile, stamina);
+            }
+        }
     }
 
     /// <summary>Sets a single turret tier and applies the matching visuals and ammo provider.</summary>
@@ -148,6 +276,9 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
             return;
 
         var projectile = tier >= 3 ? family.Mk3Projectile : family.Mk2Projectile;
+        if (projectile is null)
+            return;
+
         if (TryComp<BasicEntityAmmoProviderComponent>(uid, out var basic))
             basic.Proto = projectile;
         if (TryComp<BatteryAmmoProviderComponent>(uid, out var battery))

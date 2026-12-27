@@ -68,7 +68,6 @@ public sealed partial class VendingMachineSystem
         ["MiniShuttleGrenadeAmmo"] = 2500,
         ["MiniShuttleAutocannonAmmo"] = 2000,
         ["MiniShuttleRailgunAmmo"] = 5000,
-        ["MiniShuttlePlasmaAmmo"] = 2000,
         ["MiniShuttleRocketAmmo"] = 3000,
 
         // Practice and less-lethal ammunition

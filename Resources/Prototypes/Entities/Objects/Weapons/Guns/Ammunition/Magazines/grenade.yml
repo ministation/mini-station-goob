@@ -14,7 +14,7 @@
     whitelist:
       tags:
         - Grenade
-    capacity: 5
+    capacity: 4
     soundRack:
       path: /Audio/Weapons/Guns/Bolt/lmg_bolt_closed.ogg
       params:
@@ -55,6 +55,8 @@
   components:
   - type: BallisticAmmoProvider
     proto: GrenadeFrag
+  - type: BallisticAmmoSelfRefiller
+    autoRefillRate: 2.5s
 
 - type: entity
   parent: BaseMagazineGrenade
@@ -63,6 +65,8 @@
   components:
   - type: BallisticAmmoProvider
     proto: GrenadeEMP
+  - type: BallisticAmmoSelfRefiller
+    autoRefillRate: 2.5s
 
 - type: entity
   parent: BaseMagazineGrenade
@@ -71,6 +75,8 @@
   components:
   - type: BallisticAmmoProvider
     proto: GrenadeFlash
+  - type: BallisticAmmoSelfRefiller
+    autoRefillRate: 2.5s
 
 - type: entity
   parent: BaseMagazineGrenade
@@ -79,6 +85,8 @@
   components:
   - type: BallisticAmmoProvider
     proto: GrenadeBlast
+  - type: BallisticAmmoSelfRefiller
+    autoRefillRate: 2.5s
 
 - type: entity
   parent: BaseMagazineGrenade
@@ -87,3 +95,5 @@
   components:
   - type: BallisticAmmoProvider
     proto: GrenadeBaton
+  - type: BallisticAmmoSelfRefiller
+    autoRefillRate: 2.5s

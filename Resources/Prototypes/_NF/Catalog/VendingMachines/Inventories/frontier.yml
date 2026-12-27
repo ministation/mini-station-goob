@@ -110,7 +110,6 @@
     MiniShuttleLaserFlatpack: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
     MiniShuttleMachineGunFlatpack: 4294967295
-    MiniShuttlePlasmaAmmo: 4294967295
     MiniShuttleRailgunAmmo: 4294967295
     MiniShuttleRocketAmmo: 4294967295
     NFHolopadShipFlatpack: 4294967295
@@ -144,7 +143,6 @@
     MiniShuttleLaserFlatpack: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
     MiniShuttleMachineGunFlatpack: 4294967295
-    MiniShuttlePlasmaAmmo: 4294967295
     MiniShuttleRailgunAmmo: 4294967295
     MiniShuttleRocketAmmo: 4294967295
     NFHolopadShipFlatpack: 4294967295
@@ -512,7 +510,6 @@
     MiniShuttleIonAmmo: 4294967295
     MiniShuttleLaserAmmo: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
-    MiniShuttlePlasmaAmmo: 4294967295
     MiniShuttleRailgunAmmo: 4294967295
     MiniShuttleRocketAmmo: 4294967295
     SpeedLoaderMagnum: 4294967295

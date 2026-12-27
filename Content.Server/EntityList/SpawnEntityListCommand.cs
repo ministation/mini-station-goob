@@ -47,7 +47,7 @@ namespace Content.Server.EntityList
 
             var i = 0;
             var skipped = 0;
-            var blockMoney = _moneyGuard.IsActiveAdmin(player);
+            var blockMoney = _moneyGuard.IsRestrictedAdmin(player);
 
             foreach (var entity in prototype.GetEntities(_prototypeManager))
             {

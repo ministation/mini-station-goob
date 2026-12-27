@@ -118,6 +118,8 @@ public sealed class ShipyardPersistenceTest
             metadata.SetEntityName(turret, "persist-turret");
             turretTiers.SetTurretTier(turret, 2);
             entMan.GetComponent<BasicEntityAmmoProviderComponent>(turret).Proto = "BulletShuttleMachineGun";
+            // A depleted turret saved in the shipyard must come back fully loaded.
+            entMan.GetComponent<BasicEntityAmmoProviderComponent>(turret).Count = 10;
 
             // Two saveable damaged walls must be restored after recall.
             for (var i = 0; i < 2; i++)
@@ -214,6 +216,9 @@ public sealed class ShipyardPersistenceTest
                 Assert.That(entMan.GetComponent<ShuttleTurretTierComponent>(restoredTurret).Tier, Is.EqualTo(2));
                 Assert.That(entMan.GetComponent<BasicEntityAmmoProviderComponent>(restoredTurret).Proto?.Id,
                     Is.EqualTo("BulletShuttleMachineGunMk2"), "recall must restore the tier projectile");
+                var restoredAmmo = entMan.GetComponent<BasicEntityAmmoProviderComponent>(restoredTurret);
+                Assert.That(restoredAmmo.Count, Is.EqualTo(restoredAmmo.Capacity),
+                    "recall must refill turret ammo to capacity");
                 Assert.That(restoredAppearance.TryGetData<int>(restoredTurret, ShuttleTurretTierVisuals.Tier, out var restoredTier),
                     Is.True, "recall must restore the tier appearance");
                 Assert.That(restoredTier, Is.EqualTo(2));

@@ -400,13 +400,16 @@ public sealed partial class StationRecordsSystem : SharedStationRecordsSystem
     /// <summary>
     /// Build a record listing of id to name for a station and filter.
     /// </summary>
-    public Dictionary<uint, string> BuildListing(Entity<StationRecordsComponent> station, StationRecordsFilter? filter)
+    public Dictionary<uint, string> BuildListing(Entity<StationRecordsComponent> station, StationRecordsFilter? filter, Func<GeneralStationRecord, bool>? predicate = null)
     {
         var listing = new Dictionary<uint, string>();
 
         var records = GetRecordsOfType<GeneralStationRecord>(station, station.Comp);
         foreach (var pair in records)
         {
+            if (predicate != null && !predicate(pair.Item2))
+                continue;
+
             if (IsSkipped(filter, pair.Item2))
                 continue;
 

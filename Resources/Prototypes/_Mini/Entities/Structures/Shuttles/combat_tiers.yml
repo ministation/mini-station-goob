@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Armament upgrade projectiles for the eight shuttle turret families.
+# Armament upgrade projectiles for the shuttle turret families.
 # Mk II deals +25% damage, Mk III deals +50% damage compared to the base projectile.
 # Explosion totalIntensity and maxIntensity scale by the same factor; EMP and other effects stay as in combat.yml.
+# The grenade launcher fires ordinary grenades, so its tiers scale the spawned grenade in ShuttleTurretTierSystem.
 
 - type: entity
   id: BulletShuttleMachineGunMk2
@@ -103,44 +104,6 @@
         Shock: 60
         Structural: 52.5
         Ion: 45
-
-- type: entity
-  id: BulletGrenadeShuttleLauncherMk2
-  parent: BulletGrenadeShuttleLauncher
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/projectiles.rsi
-    layers:
-    - state: grenade-2
-      shader: unshaded
-  - type: Projectile
-    damage:
-      types:
-        Blunt: 31.25
-        Structural: 43.75
-  - type: Explosive
-    totalIntensity: 112.5
-    maxIntensity: 12.5
-
-- type: entity
-  id: BulletGrenadeShuttleLauncherMk3
-  parent: BulletGrenadeShuttleLauncher
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/projectiles.rsi
-    layers:
-    - state: grenade-3
-      shader: unshaded
-  - type: Projectile
-    damage:
-      types:
-        Blunt: 37.5
-        Structural: 52.5
-  - type: Explosive
-    totalIntensity: 135
-    maxIntensity: 15
 
 - type: entity
   id: BulletShuttleAutocannonMk2

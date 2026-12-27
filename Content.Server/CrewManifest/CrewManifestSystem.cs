@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using Content.Server._NF.Pirate;
 using Content.Server.Administration;
 using Content.Server.EUI;
 using Content.Server.Station.Systems;
@@ -113,11 +114,30 @@ public sealed class CrewManifestSystem : EntitySystem
     ///     Gets the crew manifest for a given station, along with the name of the station.
     /// </summary>
     /// <param name="station">Entity uid of the station.</param>
+    /// <param name="piratesOnly">Whether to only include pirate outpost crew entries.</param>
     /// <returns>The name and crew manifest entries (unordered) of the station.</returns>
-    public (string name, CrewManifestEntries? entries) GetCrewManifest(EntityUid station)
+    public (string name, CrewManifestEntries? entries) GetCrewManifest(EntityUid station, bool piratesOnly = false)
     {
-        var valid = _cachedEntries.TryGetValue(station, out var manifest);
-        return (valid ? MetaData(station).EntityName : string.Empty, valid ? manifest : null);
+        if (!_cachedEntries.TryGetValue(station, out var manifest))
+            return (string.Empty, null);
+
+        if (piratesOnly)
+        {
+            manifest = new CrewManifestEntries
+            {
+                Entries = manifest.Entries.Where(e => PirateCrew.IsPirateJob(e.JobPrototype)).ToArray()
+            };
+        }
+
+        return (MetaData(station).EntityName, manifest);
+    }
+
+    /// <summary>
+    ///     Whether a manifest viewer is standing on a pirate outpost grid.
+    /// </summary>
+    public bool IsPirateOutpostViewer(EntityUid entity)
+    {
+        return PirateCrew.IsOnPirateOutpost(entity, EntityManager);
     }
 
     private void UpdateEuis(EntityUid station)
