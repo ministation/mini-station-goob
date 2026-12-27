@@ -67,9 +67,9 @@ jobs:
             RobustToolbox/bin
             RobustToolbox/*/obj
           key: rt-build-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
+          # Только та же ревизия движка: в чужом кэше obj лежит старый assets.cache.
           restore-keys: |
             rt-build-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-
-            rt-build-ubuntu-Release-
       # Собираем только линтер, а не весь solution: так шаг короче и не тянет
       # Content.MapRenderer, который в CI больше не нужен.
       # Карты рендерил MapRenderer, но их загрузку и так проверяют тесты (MapTests).
