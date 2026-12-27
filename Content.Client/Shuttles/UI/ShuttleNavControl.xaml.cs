@@ -422,7 +422,9 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             var curGridToWorld = _transform.GetWorldMatrix(gUid);
             var curGridToView = curGridToWorld * worldToShuttle * shuttleToView;
             var gridMapPos = _transform.ToMapCoordinates(new EntityCoordinates(gUid, gridBody.LocalCenter)).Position;
-            if (gridBody.BodyType == BodyType.Dynamic &&
+            var ftlReady = !EntManager.TryGetComponent<FTLComponent>(gUid, out var ftl) ||
+                           ftl.State is FTLState.Available or FTLState.Cooldown;
+            if (ftlReady &&
                 Vector2.DistanceSquared(gridMapPos, mapPos.Position) <= ShuttleTurretComponent.Range * ShuttleTurretComponent.Range)
             {
                 var viewBox = curGridToView.TransformBox(grid.Comp.LocalAABB);

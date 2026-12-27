@@ -89,7 +89,7 @@ public sealed class ShuttleConsoleArmamentTest
             receiver.Powered = true;
             machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, 0.5f));
             laser = entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(attacker, -0.5f, 0.5f));
-            // A stationary, unmapped grid without a helm is not a valid combat target.
+            // A helm on the target grid keeps this scenario close to real shuttles.
             entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, 0.5f, 0.5f));
 
             actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 0.5f));
@@ -188,6 +188,97 @@ public sealed class ShuttleConsoleArmamentTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.HasComponent<ShuttleTargetComponent>(attacker), Is.False, "release must clear the target lock");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CombatTargetsStaticGridsWithoutHelm()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var consoleSys = server.System<ShuttleConsoleSystem>();
+        var shuttleSys = server.System<ShuttleSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var tags = server.System<TagSystem>();
+
+        EntityUid attacker = default;
+        EntityUid target = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+        EntityUid machineGun = default;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.CreateMap(out var mapId);
+            var gridA = mapSys.CreateGridEntity(mapId);
+            var gridB = mapSys.CreateGridEntity(mapId);
+            attacker = gridA.Owner;
+            target = gridB.Owner;
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    mapSys.SetTile(attacker, gridA.Comp, new Vector2i(x, y), new Tile(1));
+                    mapSys.SetTile(target, gridB.Comp, new Vector2i(x, y), new Tile(1));
+                }
+            }
+
+            // Both grids behave like anchored stations: static bodies, shuttle drive off, no helm on the target.
+            entMan.EnsureComponent<ShuttleComponent>(attacker).Enabled = false;
+            entMan.EnsureComponent<ShuttleComponent>(target).Enabled = false;
+            shuttleSys.Disable(attacker);
+            shuttleSys.Disable(target);
+            xform.SetWorldPosition(target, new Vector2(150f, 0f));
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, 0.5f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            tags.AddTag(actor, CanPilotTag);
+            entMan.EnsureComponent<PilotComponent>(actor);
+            ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            if (!entMan.TryGetComponent<PilotComponent>(actor, out var pilot) || pilot.Console != console)
+                consoleSys.AddPilot(console, actor, entMan.GetComponent<ShuttleConsoleComponent>(console));
+        });
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(entMan.GetNetEntity(target), false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True,
+                "a static grid without a helm must still be lockable as a target");
+            Assert.That(order!.Target, Is.EqualTo(target));
+            Assert.That(order.Guns, Is.EqualTo(1), "a battery on an anchored grid must connect to its console");
+
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(entMan.GetNetEntity(target), true) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(35);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True);
+            Assert.That(order!.Fire, Is.True);
+            Assert.That(entMan.GetComponent<GunComponent>(machineGun).NextFire, Is.GreaterThan(TimeSpan.Zero),
+                "the gun must fire at a static grid");
+
+            var shells = 0;
+            var query = entMan.EntityQueryEnumerator<ShipWeaponProjectileComponent>();
+            while (query.MoveNext(out _))
+                shells++;
+            Assert.That(shells, Is.GreaterThan(0), "guns must launch projectiles at a static grid");
         });
 
         await pair.CleanReturnAsync();

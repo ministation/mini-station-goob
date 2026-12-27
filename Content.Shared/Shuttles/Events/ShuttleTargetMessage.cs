@@ -20,6 +20,7 @@ public enum ShuttleTargetStatus : byte
     Lost,
     NoGuns,
     Busy,
+    Unavailable,
 }
 
 [Serializable, NetSerializable]

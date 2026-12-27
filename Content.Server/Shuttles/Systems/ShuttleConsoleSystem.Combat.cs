@@ -3,7 +3,6 @@
 using System.Numerics;
 using Content.Server.Administration.Logs;
 using Content.Server._Mini.TypanWar;
-using Content.Server.Cargo.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Weapons.Ranged.Systems;
@@ -55,14 +54,12 @@ public sealed partial class ShuttleConsoleSystem
         }
 
         if (!TryGetEntity(msg.Target, out var target) ||
-            !CanTrack(console, pilot, grid, target.Value, out _) ||
-            !HasHelm(target.Value) ||
-            msg.Fire && existing?.Target != target.Value)
+            !CanTrack(console, pilot, grid, target.Value, out _))
         {
             if (existing != null)
-                ClearTarget(grid, existing, ShuttleTargetStatus.Lost);
+                ClearTarget(grid, existing, ShuttleTargetStatus.Unavailable);
             else
-                SendTargetState(console, pilot, ShuttleTargetStatus.Lost);
+                SendTargetState(console, pilot, ShuttleTargetStatus.Unavailable);
             return;
         }
 
@@ -78,19 +75,6 @@ public sealed partial class ShuttleConsoleSystem
         order.Guns = 0; // Acknowledge after counting the mounted guns on the next tracking tick.
     }
 
-    // All grids, even debris, get ShuttleComponent. Require a real helm at acquisition.
-    private bool HasHelm(EntityUid target)
-    {
-        var query = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var xform))
-        {
-            if (xform.Anchored && xform.ParentUid == target && !HasComp<DroneConsoleComponent>(uid))
-                return true;
-        }
-
-        return false;
-    }
-
     private bool CanTrack(EntityUid console, EntityUid pilot, EntityUid grid, EntityUid target, out Vector2 position)
     {
         position = default;
@@ -101,8 +85,8 @@ public sealed partial class ShuttleConsoleSystem
             HasComp<DroneConsoleComponent>(console) || !this.IsPowered(console, EntityManager) ||
             !TryComp<RadarConsoleComponent>(console, out var radar) ||
             !_blocker.CanInteract(pilot, console) || !_blocker.CanAttack(pilot) ||
-            !IsShip(grid) || !IsShip(target) ||
-            !TryComp<PhysicsComponent>(target, out var body) || body.BodyType != BodyType.Dynamic ||
+            !IsCombatGrid(grid) || !IsCombatGrid(target) ||
+            !TryComp<PhysicsComponent>(target, out var body) ||
             !_shuttle.CanDraw(target, body))
             return false;
 
@@ -121,12 +105,13 @@ public sealed partial class ShuttleConsoleSystem
         return range > 0 && Vector2.DistanceSquared(_transform.GetWorldPosition(source), position) <= range * range;
     }
 
-    private bool IsShip(EntityUid grid)
+    /// <summary>
+    /// Any grid can shoot or be shot at; only grids in FTL transit are excluded.
+    /// </summary>
+    private bool IsCombatGrid(EntityUid grid)
     {
-        return HasComp<MapGridComponent>(grid) && TryComp<ShuttleComponent>(grid, out var ship) && ship.Enabled &&
-               !HasComp<TradeStationComponent>(grid) &&
-               (!TryComp<FTLComponent>(grid, out var ftl) || ftl.State is FTLState.Available or FTLState.Cooldown) &&
-               (_station.GetOwningStation(grid) is not { } station || _station.GetLargestGrid(station) != grid);
+        return HasComp<MapGridComponent>(grid) &&
+               (!TryComp<FTLComponent>(grid, out var ftl) || ftl.State is FTLState.Available or FTLState.Cooldown);
     }
 
     private void UpdateTargets()
