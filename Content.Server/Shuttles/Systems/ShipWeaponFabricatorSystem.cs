@@ -5,13 +5,16 @@ using Content.Server.Power.EntitySystems;
 using Content.Shared.Construction;
 using Content.Shared.Destructible;
 using Content.Shared.Examine;
+using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Popups;
 using Content.Shared.Power;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
+using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -30,6 +33,7 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedMaterialStorageSystem _materialStorage = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly UserInterfaceSystem _uiSys = default!;
 
     public override void Initialize()
     {
@@ -43,6 +47,8 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
         SubscribeLocalEvent<ShipWeaponFabricatorComponent, PowerChangedEvent>(OnPowerChanged);
         SubscribeLocalEvent<ShipWeaponFabricatorComponent, MachineDeconstructedEvent>(OnDeconstructed);
         SubscribeLocalEvent<ShipWeaponFabricatorComponent, DestructionEventArgs>(OnDestroyed);
+        SubscribeLocalEvent<ShipWeaponFabricatorComponent, BeforeActivatableUIOpenEvent>(OnBeforeUiOpen);
+        SubscribeLocalEvent<ShipWeaponFabricatorComponent, ShipWeaponFabricatorEjectMessage>(OnEjectMessage);
     }
 
     private void OnInit(EntityUid uid, ShipWeaponFabricatorComponent comp, ComponentInit args)
@@ -72,6 +78,7 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
             return;
 
         _popup.PopupEntity(Loc.GetString("ship-weapon-fabricator-board-inserted", ("name", Name(args.Used))), ent, args.User);
+        UpdateUiState(ent.Owner, ent.Comp);
     }
 
     private void OnGetVerbs(Entity<ShipWeaponFabricatorComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -129,8 +136,13 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
 
     private void OnPowerChanged(Entity<ShipWeaponFabricatorComponent> ent, ref PowerChangedEvent args)
     {
-        if (!args.Powered)
+        if (!args.Powered && ent.Comp.Fabricating)
+        {
             CancelFabrication(ent);
+            return;
+        }
+
+        UpdateUiState(ent.Owner, ent.Comp);
     }
 
     private void OnDeconstructed(Entity<ShipWeaponFabricatorComponent> ent, ref MachineDeconstructedEvent args)
@@ -141,6 +153,19 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
     private void OnDestroyed(Entity<ShipWeaponFabricatorComponent> ent, ref DestructionEventArgs args)
     {
         DropBlueprint(ent);
+    }
+
+    private void OnBeforeUiOpen(EntityUid uid, ShipWeaponFabricatorComponent comp, BeforeActivatableUIOpenEvent args)
+    {
+        UpdateUiState(uid, comp);
+    }
+
+    private void OnEjectMessage(Entity<ShipWeaponFabricatorComponent> ent, ref ShipWeaponFabricatorEjectMessage args)
+    {
+        if (!args.Actor.Valid || !TryComp<HandsComponent>(args.Actor, out _))
+            return;
+
+        TryEjectBlueprint(ent.Owner, args.Actor);
     }
 
     public override void Update(float frameTime)
@@ -179,6 +204,7 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
         ent.Comp.Fabricating = true;
         ent.Comp.FabricationEndTime = _timing.CurTime + TimeSpan.FromSeconds(blueprint.FabricationTime);
         _appearance.SetData(ent.Owner, ShipWeaponFabricatorVisuals.Fabricating, true);
+        UpdateUiState(ent.Owner, ent.Comp);
     }
 
     private void FinishFabrication(Entity<ShipWeaponFabricatorComponent> ent, MaterialStorageComponent storage)
@@ -206,6 +232,7 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
         _container.Remove(board.Value, ent.Comp.BoardContainer, reparent: false, force: true);
         QueueDel(board.Value);
         Spawn(blueprint.Flatpack, Transform(ent.Owner).Coordinates);
+        UpdateUiState(ent.Owner, ent.Comp);
     }
 
     private void CancelFabrication(Entity<ShipWeaponFabricatorComponent> ent)
@@ -216,6 +243,7 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
         ent.Comp.Fabricating = false;
         ent.Comp.FabricationEndTime = default;
         _appearance.SetData(ent.Owner, ShipWeaponFabricatorVisuals.Fabricating, false);
+        UpdateUiState(ent.Owner, ent.Comp);
     }
 
     private void TryEjectBlueprint(EntityUid uid, EntityUid user)
@@ -238,6 +266,7 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
 
         _hands.PickupOrDrop(user, board, checkActionBlocker: false);
         _popup.PopupEntity(Loc.GetString("ship-weapon-fabricator-board-ejected", ("name", Name(board))), uid, user);
+        UpdateUiState(uid, comp);
     }
 
     private void DropBlueprint(Entity<ShipWeaponFabricatorComponent> ent)
@@ -246,6 +275,23 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
             return;
 
         _container.EmptyContainer(ent.Comp.BoardContainer, true, Transform(ent.Owner).Coordinates);
+    }
+
+    private void UpdateUiState(EntityUid uid, ShipWeaponFabricatorComponent comp)
+    {
+        EntProtoId? blueprintId = null;
+        if (TryGetBlueprint(uid, out var board, out _) &&
+            MetaData(board.Value).EntityPrototype?.ID is { } id)
+        {
+            blueprintId = new EntProtoId(id);
+        }
+
+        var state = new ShipWeaponFabricatorBuiState(
+            blueprintId,
+            comp.Fabricating,
+            comp.FabricationEndTime,
+            this.IsPowered(uid, EntityManager));
+        _uiSys.SetUiState(uid, ShipWeaponFabricatorUiKey.Key, state);
     }
 
     private bool TryGetBlueprint(EntityUid uid,

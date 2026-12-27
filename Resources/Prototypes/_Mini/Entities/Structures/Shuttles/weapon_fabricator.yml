@@ -48,6 +48,13 @@
   - type: WiresPanel
   - type: WiresVisuals
   - type: Appearance
+  - type: ActivatableUI
+    key: enum.ShipWeaponFabricatorUiKey.Key
+  - type: ActivatableUIRequiresPower
+  - type: UserInterface
+    interfaces:
+      enum.ShipWeaponFabricatorUiKey.Key:
+        type: ShipWeaponFabricatorBoundUserInterface
   - type: ContainerContainer
     containers:
       machine_board: !type:Container
