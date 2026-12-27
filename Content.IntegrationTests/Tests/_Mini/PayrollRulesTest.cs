@@ -27,11 +27,12 @@ public sealed class PayrollRulesTest
         Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 1000, 100, 100), Is.EqualTo(1000));
         Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(10), false, 1000, 100, 100), Is.EqualTo(166));
 
-        // Typan: 1 telecrystal per 30 active minutes, at most 2 per shift, regardless of money multipliers.
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(29), true, 0, 100, 100), Is.Zero);
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(30), true, 0, 100, 100), Is.EqualTo(1));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), true, 0, 150, 50), Is.EqualTo(2));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), true, 0, 100, 100), Is.EqualTo(2));
+        // Typan: 10 telecrystals per hour, at most 20 per 2-hour shift, regardless of money multipliers.
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(5), true, 0, 100, 100), Is.Zero);
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(6), true, 0, 100, 100), Is.EqualTo(1));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(29), true, 0, 100, 100), Is.EqualTo(4));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), true, 0, 150, 50), Is.EqualTo(10));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), true, 0, 100, 100), Is.EqualTo(20));
     }
 
     [Test]
@@ -139,7 +140,7 @@ public sealed class PayrollRulesTest
         Assert.Multiple(() =>
         {
             Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.EqualTo(1000));
-            Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.EqualTo(5));
+            Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.EqualTo(20));
             Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.InRange(1, PayrollExchange.MaxCredits));
             Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.InRange(1, PayrollExchange.MaxTelecrystals));
 

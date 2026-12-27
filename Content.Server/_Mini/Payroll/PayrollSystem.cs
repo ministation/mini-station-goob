@@ -243,7 +243,7 @@ public sealed partial class PayrollSystem : EntitySystem
     {
         var minutes = Math.Clamp((int) worked.TotalMinutes, 0, 120);
         if (taipan)
-            return Math.Min(2, minutes * PayrollJobGrades.TaipanTcPerHour / 60);
+            return Math.Min(PayrollJobGrades.TaipanTcMaxPerShift, minutes * PayrollJobGrades.TaipanTcPerHour / 60);
 
         return minutes < 10 ? 0 : CalculateCredits(minutes, hourlyRate, rate, shiftRate);
     }

@@ -13,7 +13,7 @@ public static class PayrollExchange
     public const int MaxCredits = 100_000;
     public const int MaxTelecrystals = 100;
     public const int MaxCreditsWithdraw = 1000;
-    public const int MaxTelecrystalsPerShift = 5;
+    public const int MaxTelecrystalsPerShift = 20;
 
     public static bool IsTypanJob(string jobId) =>
         jobId.StartsWith("Typan", StringComparison.Ordinal);
