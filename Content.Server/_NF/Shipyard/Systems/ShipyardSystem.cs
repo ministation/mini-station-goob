@@ -22,6 +22,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Server._Mini.AntagTokens;
 using Content.Server._Mini.Payroll;
+using Content.Server._Mini.Research.Systems;
 using Content.Server._Mini.ShipyardShop;
 using Content.Server._Mini.TypanWar;
 using Content.Shared.Access.Components;
@@ -107,6 +108,7 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly PoweredLightSystem _poweredLight = default!;
     [Dependency] private readonly LightBulbSystem _lightBulbs = default!;
     [Dependency] private readonly ApcSystem _apc = default!;
+    [Dependency] private readonly ResearchServerPersistenceSystem _researchPersistence = default!;
 
     private readonly Dictionary<ResPath, EntityUid> _deployed = new();
     private readonly Dictionary<EntityUid, ShuttleNumberInfo> _shuttleNumbers = new();
@@ -2107,6 +2109,8 @@ public sealed class ShipyardSystem : EntitySystem
             return false;
         }
 
+        _researchPersistence.SaveResearchState();
+
         try
         {
             EvacuateCrew(ship, console);
@@ -2251,6 +2255,7 @@ public sealed class ShipyardSystem : EntitySystem
             return;
 
         _ended = true;
+        _researchPersistence.SaveResearchState();
         foreach (var (path, ship) in _deployed)
         {
             if (TerminatingOrDeleted(ship))

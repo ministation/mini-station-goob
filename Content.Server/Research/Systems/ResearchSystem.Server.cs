@@ -49,6 +49,7 @@ public sealed partial class ResearchSystem
         LogNetworkEvent(uid, "network", Loc.GetString("research-netlog-server-joined", ("server", component.ServerName)));
         Dirty(uid, component);
         ConnectUnregisteredClientsOnServerGrid(uid);
+        RaiseLocalEvent(uid, new ResearchServerMapInitEvent());
         Timer.Spawn(0, () => SyncServerClients(uid));
     }
 
