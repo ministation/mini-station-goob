@@ -89,7 +89,7 @@ public sealed partial class NavScreen : BoxContainer
 
     private void OnFirePressed(BaseButton.ButtonEventArgs args)
     {
-        if (_target == null || _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Busy)
+        if (_target == null || _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Busy or ShuttleTargetStatus.Unavailable)
             return;
 
         _firing = !_firing;
@@ -133,7 +133,7 @@ public sealed partial class NavScreen : BoxContainer
         }
         else if (state.Target is { } target)
             _target = target;
-        else if (state.Status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Idle)
+        else if (state.Status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Idle or ShuttleTargetStatus.Unavailable)
         {
             _target = null;
             _firing = false;
@@ -155,12 +155,13 @@ public sealed partial class NavScreen : BoxContainer
             ShuttleTargetStatus.NoGuns => Loc.GetString("shuttle-combat-noguns"),
             ShuttleTargetStatus.Busy => Loc.GetString("shuttle-combat-busy"),
             ShuttleTargetStatus.Lost => Loc.GetString("shuttle-combat-lost"),
+            ShuttleTargetStatus.Unavailable => Loc.GetString("shuttle-combat-unavailable"),
             _ when _target is { } target => Loc.GetString("shuttle-combat-target", ("name", GetGridName(target))),
             _ => Loc.GetString("shuttle-combat-no-target"),
         };
         BatteryLabel.Text = Loc.GetString("shuttle-combat-battery", ("count", _guns));
         FireButton.Text = Loc.GetString(_firing ? "shuttle-combat-cease" : "shuttle-combat-fire");
-        FireButton.Disabled = _target == null || _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Busy;
+        FireButton.Disabled = _target == null || _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Busy or ShuttleTargetStatus.Unavailable;
         ReleaseButton.Disabled = _target == null;
     }
 

@@ -24,14 +24,15 @@ shuttle-console-dock-toggle = Показ стыковочных портов
 
 # Боевой режим
 shuttle-combat-mode = Боевой режим
-shuttle-combat-help = Наведите прицел на чужой шаттл на сканере и щёлкните, чтобы захватить цель. Затем запустите автоогонь по всем орудиям.
+shuttle-combat-help = Наведите прицел на цель на сканере и щёлкните, чтобы захватить её. Затем запустите автоогонь по всем орудиям.
 shuttle-combat-target = Цель: { $name }
-shuttle-combat-no-target = Выберите шаттл на сканере
+shuttle-combat-no-target = Выберите цель на сканере
 shuttle-combat-battery = Орудий в залпе: { $count }
 shuttle-combat-fire = Начать автоогонь
 shuttle-combat-cease = Остановить огонь
 shuttle-combat-release = Снять цель
 shuttle-combat-lost = Цель потеряна: вне дальности, укрыта или ушла
+shuttle-combat-unavailable = Цель недоступна
 shuttle-combat-noguns = На корабле нет исправных орудий
 shuttle-combat-busy = Цель уже ведёт другой пилот
 shuttle-combat-range = 200 м · дальность огня

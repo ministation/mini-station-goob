@@ -28,14 +28,15 @@ shuttle-console-dock-toggle = Show docks
 
 # Combat mode
 shuttle-combat-mode = Combat mode
-shuttle-combat-help = Hover over another shuttle on the scanner and click to lock it as a target. Then start automatic fire from every gun.
+shuttle-combat-help = Hover over a target on the scanner and click to lock it. Then start automatic fire from every gun.
 shuttle-combat-target = Target: { $name }
-shuttle-combat-no-target = Select a shuttle on the scanner
+shuttle-combat-no-target = Select a target on the scanner
 shuttle-combat-battery = Guns in salvo: { $count }
 shuttle-combat-fire = Start automatic fire
 shuttle-combat-cease = Cease fire
 shuttle-combat-release = Release target
 shuttle-combat-lost = Target lost: out of range, hidden or gone
+shuttle-combat-unavailable = Target unavailable
 shuttle-combat-noguns = No operational guns aboard
 shuttle-combat-busy = Another pilot is already engaging
 shuttle-combat-range = 200 m · weapon range
