@@ -24,6 +24,10 @@ public sealed partial class MedievalAccentSystem : EntitySystem
 
         message = _replacement.ApplyReplacements(message, "medieval");
 
+        // the message can be empty after markup removal or replacements (e.g. a lone backslash)
+        if (message.Length == 0)
+            return;
+
         // Prefix
         if (_random.Prob(0.40f))
         {
