@@ -7,10 +7,13 @@
   description: "A board with named security warrants for intruders who entered the sector. Turn in a detained suspect alive and in handcuffs to earn a reward: security uplink tokens or credits. The reward depends on the difficulty of the task, the target's role and their wealth. The target's wealth is based on their bank account, not a random roll (for Typan, Telecrystals)."
   components:
   - type: Sprite
+    noRot: true
     sprite: _Mini/Structures/wanted.rsi
     state: board
     drawdepth: Mobs
-    # Rotate the offset with the two-tile fixture. Facing south, row 49 lands on the tile edge.
+    # Anchored entities snap to a tile center. 64x64 art is 2x2 tiles wide/tall and the
+    # feet sit at pixel row 49, so shift it onto a 2-tile row: x +0.5 centers on the
+    # seam of two tiles, y +0.0625 puts the feet on the bottom edge of the base row.
     offset: "0.5,0.0625"
   - type: Fixtures
     fixtures:
