@@ -4638,7 +4638,7 @@ entities:
     - type: Transform
       pos: 3.5,-8.5
       parent: 1
-- proto: MiniShuttleRocket
+- proto: MiniShuttleLaser
   entities:
   - uid: 632
     components:
@@ -4654,7 +4654,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 13.5,-2.5
       parent: 1
-- proto: MiniShuttleAutocannon
+- proto: MiniShuttleLaser
   entities:
   - uid: 634
     components:

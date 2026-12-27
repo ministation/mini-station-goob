@@ -358772,7 +358772,7 @@ entities:
       parent: 5
     - type: Physics
       canCollide: False
-- proto: MiniShuttlePlasma
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 52991
     components:
@@ -358808,7 +358808,7 @@ entities:
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 38.5,94.5
-- proto: MiniShuttlePlasma
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 52997
     components:
@@ -359252,7 +359252,7 @@ entities:
       parent: 41096
       rot: 1.5707963267948966 rad
       pos: 32.5,150.5
-- proto: MiniShuttleIon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 53069
     components:

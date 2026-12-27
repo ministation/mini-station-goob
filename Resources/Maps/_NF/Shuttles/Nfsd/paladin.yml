@@ -1760,7 +1760,7 @@ entities:
     - type: Transform
       pos: -1.6039674,-0.6227411
       parent: 1
-- proto: MiniShuttleAutocannon
+- proto: MiniShuttleRocket
   entities:
   - uid: 240
     components:

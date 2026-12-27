@@ -20636,7 +20636,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -4.5,-10.5
       parent: 1
-- proto: MiniShuttleIon
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 2828
     components:
@@ -20644,7 +20644,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -4.5,-14.5
       parent: 1
-- proto: MiniShuttleLaser
+- proto: MiniShuttleRailgun
   entities:
   - uid: 2829
     components:
@@ -20652,21 +20652,21 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 3.5,-10.5
       parent: 1
-- proto: MiniShuttleRocket
+- proto: MiniShuttleRailgun
   entities:
   - uid: 2830
     components:
     - type: Transform
       pos: 0.5,-19.5
       parent: 1
-- proto: MiniShuttlePlasma
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 2831
     components:
     - type: Transform
       pos: -24.5,-13.5
       parent: 1
-- proto: MiniShuttleMachineGun
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 2832
     components:

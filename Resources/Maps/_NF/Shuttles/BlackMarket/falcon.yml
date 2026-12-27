@@ -1977,7 +1977,7 @@ entities:
     - type: Transform
       pos: 3.5,-13.5
       parent: 1
-- proto: MiniShuttleAutocannonAmmo
+- proto: MiniShuttleRocketAmmo
   entities:
   - uid: 191
     components:
@@ -3769,7 +3769,7 @@ entities:
     - type: Transform
       pos: 8.5,-11.5
       parent: 1
-- proto: MiniShuttleAutocannon
+- proto: MiniShuttleRocket
   entities:
   - uid: 435
     components:

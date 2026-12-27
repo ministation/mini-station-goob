@@ -947,7 +947,7 @@ entities:
     - type: Transform
       pos: 0.5,-1.5
       parent: 18613
-- proto: MiniShuttleLaser
+- proto: MiniShuttleMachineGun
   entities:
   - uid: 18729
     components:

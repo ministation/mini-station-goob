@@ -7295,7 +7295,7 @@ entities:
     - type: Transform
       pos: -2.5,-13.5
       parent: 1
-- proto: MiniShuttleAutocannon
+- proto: MiniShuttleLaser
   entities:
   - uid: 875
     components:
