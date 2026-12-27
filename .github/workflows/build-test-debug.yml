@@ -85,6 +85,7 @@ jobs:
     # Ключ по точному SHA гитлинка — content-addressed, протухание исключено.
     # Fallback только на ту же ревизию движка: кэш от прошлой ревизии приносит
     # старый assets.cache, и сборка падает на обновлённых пакетах.
+    # v2: старые кэши RT300 содержали SpaceWizards.NetSerializer 1.1.1 при deps.json 1.2.0.
     - name: Detect engine revision
       id: rtsha
       run: echo "sha=$(git rev-parse HEAD:RobustToolbox)" >> "$GITHUB_OUTPUT"
@@ -96,9 +97,9 @@ jobs:
         path: |
           RobustToolbox/bin
           RobustToolbox/*/obj
-        key: rt-build-ubuntu-DebugOpt-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
+        key: rt-build-v2-ubuntu-DebugOpt-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
         restore-keys: |
-          rt-build-ubuntu-DebugOpt-${{ steps.rtsha.outputs.sha }}-
+          rt-build-v2-ubuntu-DebugOpt-${{ steps.rtsha.outputs.sha }}-
 
     - name: Install dependencies
       run: dotnet restore Content.IntegrationTests/Content.IntegrationTests.csproj

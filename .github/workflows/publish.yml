@@ -83,10 +83,11 @@ jobs:
         path: |
           RobustToolbox/bin
           RobustToolbox/*/obj
-        key: rt-build-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
+        # v2: старые кэши RT300 содержали SpaceWizards.NetSerializer 1.1.1 при deps.json 1.2.0.
+        key: rt-build-v2-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
         # Только та же ревизия движка: в чужом кэше obj лежит старый assets.cache.
         restore-keys: |
-          rt-build-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-
+          rt-build-v2-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-
 
     - name: Install dependencies
       run: dotnet restore

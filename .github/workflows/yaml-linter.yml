@@ -66,10 +66,11 @@ jobs:
           path: |
             RobustToolbox/bin
             RobustToolbox/*/obj
-          key: rt-build-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
+          # v2: старые кэши RT300 содержали SpaceWizards.NetSerializer 1.1.1 при deps.json 1.2.0.
+          key: rt-build-v2-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
           # Только та же ревизия движка: в чужом кэше obj лежит старый assets.cache.
           restore-keys: |
-            rt-build-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-
+            rt-build-v2-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-
       # Собираем только линтер, а не весь solution: так шаг короче и не тянет
       # Content.MapRenderer, который в CI больше не нужен.
       # Карты рендерил MapRenderer, но их загрузку и так проверяют тесты (MapTests).
