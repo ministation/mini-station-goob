@@ -6396,7 +6396,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 14.5,-3.5
       parent: 2
-- proto: MiniShuttleLaser
+- proto: MiniShuttleAutocannon
   entities:
   - uid: 968
     components:

@@ -155,6 +155,17 @@
     - state: base
     - state: ion
       map: ["barrel"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.95,0.45,0.95"
+        density: 800
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
   - type: Gun
     fireRate: 1
     projectileSpeed: 110
@@ -195,7 +206,7 @@
   parent: MiniShuttleTurretBase
   components:
   - type: Sprite
-    sprite: _Mini/Structures/Shuttles/turrets_heavy.rsi
+    sprite: _Mini/Structures/Shuttles/turrets.rsi
     layers:
     - state: base
     - state: grenade

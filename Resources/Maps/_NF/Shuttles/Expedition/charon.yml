@@ -8476,14 +8476,14 @@ entities:
     - type: Transform
       pos: -1.1835101,-1.9426599
       parent: 1
-- proto: MiniShuttleAutocannon
+- proto: MiniShuttleMachineGun
   entities:
   - uid: 1183
     components:
     - type: Transform
       pos: -7.5,-17.5
       parent: 1
-- proto: MiniShuttleLaser
+- proto: MiniShuttleGrenade
   entities:
   - uid: 1184
     components:

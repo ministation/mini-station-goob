@@ -2417,7 +2417,7 @@ entities:
     - type: Transform
       pos: 0.5,12.5
       parent: 1
-- proto: MiniShuttleAutocannonAmmo
+- proto: SheetPlasma10
   entities:
   - uid: 302
     components:
@@ -4638,7 +4638,7 @@ entities:
     - type: Transform
       pos: 2.5,18.5
       parent: 1
-- proto: MiniShuttleAutocannon
+- proto: MiniShuttlePlasma
   entities:
   - uid: 587
     components:

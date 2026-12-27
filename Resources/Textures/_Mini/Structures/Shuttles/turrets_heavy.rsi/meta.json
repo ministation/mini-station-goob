@@ -1,17 +1,14 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original sprites by DeepSeek for Mini Station, 2026",
-  "size": { "x": 64, "y": 64 },
+  "copyright": "Original sprites by DeepSeek, sized and revised for Mini Station, 2026",
+  "size": { "x": 32, "y": 64 },
   "states": [
     { "name": "base" },
     { "name": "ion" },
-    { "name": "grenade" },
     { "name": "base-2" },
     { "name": "ion-2" },
-    { "name": "grenade-2" },
     { "name": "base-3" },
-    { "name": "ion-3" },
-    { "name": "grenade-3" }
+    { "name": "ion-3" }
   ]
 }
