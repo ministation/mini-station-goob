@@ -162,6 +162,23 @@ namespace Content.IntegrationTests.Tests.Power
   - type: ExtensionCableReceiver
   - type: Transform
     anchored: true
+
+- type: entity
+  id: ApcBatteryReceiverDummy
+  components:
+  - type: ApcPowerReceiver
+    powerLoad: 5
+  - type: ApcPowerReceiverBattery
+    idleLoad: 5
+    batteryRechargeRate: 50
+    batteryRechargeEfficiency: 1
+  - type: Battery
+    netsync: false
+    maxCharge: 1000
+    startingCharge: 500
+  - type: ExtensionCableReceiver
+  - type: Transform
+    anchored: true
 ";
         /// <summary>
         ///     Test small power net with a simple surplus of power over the loads.
@@ -1359,5 +1376,86 @@ namespace Content.IntegrationTests.Tests.Power
             await pair.CleanReturnAsync();
         }
 
+        [Test]
+        public async Task ApcBatteryRechargeDoesNotOscillate()
+        {
+            await using var pair = await PoolManager.GetServerClient();
+            var server = pair.Server;
+            var entityManager = server.ResolveDependency<IEntityManager>();
+            var batterySys = entityManager.System<BatterySystem>();
+            var extensionCableSystem = entityManager.System<ExtensionCableSystem>();
+            var mapSys = entityManager.System<SharedMapSystem>();
+
+            ApcPowerReceiverComponent staticReceiver = default!;
+            ApcPowerReceiverComponent batteryReceiver = default!;
+            BatteryComponent receiverBattery = default!;
+
+            await server.WaitAssertion(() =>
+            {
+                var map = mapSys.CreateMap(out var mapId);
+                var grid = mapSys.CreateGridEntity(mapId);
+                const int range = 5;
+                for (var i = 0; i < range; i++)
+                    mapSys.SetTile(grid, new Vector2i(0, i), new Tile(1));
+
+                var apcEnt = entityManager.SpawnEntity("ApcDummy", grid.Owner.ToCoordinates(0, 0));
+                var apcExtensionEnt = entityManager.SpawnEntity("CableApcExtension", grid.Owner.ToCoordinates(0, 0));
+                var staticEnt = entityManager.SpawnEntity("ApcPowerReceiverDummy", grid.Owner.ToCoordinates(0, range - 1));
+                var batteryEnt = entityManager.SpawnEntity("ApcBatteryReceiverDummy", grid.Owner.ToCoordinates(0, range - 2));
+
+                extensionCableSystem.SetProviderTransferRange(apcExtensionEnt, range);
+                extensionCableSystem.SetReceiverReceptionRange(staticEnt, range);
+                extensionCableSystem.SetReceiverReceptionRange(batteryEnt, range);
+
+                var apcBattery = entityManager.GetComponent<BatteryComponent>(apcEnt);
+                batterySys.SetMaxCharge((apcEnt, apcBattery), 10000);
+                batterySys.SetCharge((apcEnt, apcBattery), 10000);
+
+                staticReceiver = entityManager.GetComponent<ApcPowerReceiverComponent>(staticEnt);
+                batteryReceiver = entityManager.GetComponent<ApcPowerReceiverComponent>(batteryEnt);
+                receiverBattery = entityManager.GetComponent<BatteryComponent>(batteryEnt);
+
+                // The dummy APC supplies at most 1000 W. Leave only 15 W of headroom after the
+                // static load and the battery receiver's idle load.
+                staticReceiver.Load = 980;
+                batterySys.SetCharge((batteryEnt, receiverBattery), 500);
+            });
+
+            var initialCharge = 0f;
+            await server.WaitAssertion(() =>
+            {
+                initialCharge = batterySys.GetCharge((batteryReceiver.Owner, receiverBattery));
+            });
+
+            // Let the network settle, then verify neither receiver loses power from tick to tick.
+            server.RunTicks(10);
+
+            for (var i = 0; i < 10; i++)
+            {
+                server.RunTicks(1);
+                await server.WaitAssertion(() =>
+                {
+                    Assert.Multiple(() =>
+                    {
+                        Assert.That(staticReceiver.Powered, Is.True, $"Static receiver lost power on tick {i}");
+                        Assert.That(batteryReceiver.Powered, Is.True, $"Battery receiver lost power on tick {i}");
+                    });
+                });
+            }
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.Multiple(() =>
+                {
+                    // Recharge should only use the 15 W of available headroom.
+                    Assert.That(batteryReceiver.Load, Is.EqualTo(20).Within(0.1));
+                    var currentCharge = batterySys.GetCharge((batteryReceiver.Owner, receiverBattery));
+                    Assert.That(currentCharge, Is.GreaterThan(initialCharge));
+                    Assert.That(currentCharge - initialCharge, Is.LessThanOrEqualTo(50 + 1));
+                });
+            });
+
+            await pair.CleanReturnAsync();
+        }
     }
 }

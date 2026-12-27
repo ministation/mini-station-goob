@@ -58,7 +58,7 @@
   - type: InteractionOutline
   - type: Appearance
   - type: ApcPowerReceiver
-    powerLoad: 0
+    powerLoad: 5
   - type: Tag
     tags:
     - Structure
