@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server._CorvaxGoob.StationGoal;
+using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -14,7 +15,7 @@ public static partial class TypanStationGoalCardText
     [GeneratedRegex(@"Спецзадача\s*«([^»]+)»|Special\s+task\s*«([^»]+)»", RegexOptions.IgnoreCase)]
     private static partial Regex TaskTitleRegex();
 
-    public static (string Title, string Description) Build(StationGoalPrototype goal, string stationName)
+    public static (string Title, string Description) Build(StationGoalPrototype goal, string stationName, bool typan = true)
     {
         var baseKey = goal.Text;
 
@@ -30,7 +31,7 @@ public static partial class TypanStationGoalCardText
         var title = TryExtractTaskTitle(plain)
                     ?? Loc.GetString("typan-station-goal-objective-default-title");
 
-        var description = BuildFallbackDescription(plain);
+        var description = typan ? BuildFallbackDescription(plain) : BuildNtFallbackDescription(plain);
         return (title, description);
     }
 
@@ -80,6 +81,28 @@ public static partial class TypanStationGoalCardText
         }
 
         return Loc.GetString("typan-station-goal-objective-default-desc");
+    }
+
+    private static string BuildNtFallbackDescription(string plain)
+    {
+        var lines = plain.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var start = Array.FindIndex(lines, static line =>
+            line.StartsWith("Цель", StringComparison.Ordinal) &&
+            !line.StartsWith("Цель смены", StringComparison.Ordinal) &&
+            !line.StartsWith("Цель станции", StringComparison.Ordinal));
+        if (start < 0)
+            return Loc.GetString("nt-station-goal-objective-default-desc");
+
+        var end = Array.FindIndex(lines, start, static line =>
+            line.StartsWith("После выполнения", StringComparison.Ordinal) ||
+            line.StartsWith("Слава NanoTrasen", StringComparison.Ordinal));
+        if (end < 0)
+            end = lines.Length;
+
+        var compact = string.Join('\n', lines[start..end].Take(8));
+        return string.IsNullOrWhiteSpace(compact)
+            ? Loc.GetString("nt-station-goal-objective-default-desc")
+            : compact;
     }
 
     private static string StripMarkup(string text)

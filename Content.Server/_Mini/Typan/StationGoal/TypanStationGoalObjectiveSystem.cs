@@ -2,10 +2,10 @@
 
 using Content.Server._CorvaxGoob.StationGoal;
 using Content.Server._Mini.Typan.StationGoal;
-using Content.Server._TT.StationHandleJob;
 using Content.Server.GameTicking;
 using Content.Server.Mind;
 using Content.Server.Station.Systems;
+using Content.Shared._Mini.Typan;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
@@ -31,11 +31,17 @@ public sealed class TypanStationGoalObjectiveSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+    }
+
+    private void OnRoundRestart(RoundRestartCleanupEvent ev)
+    {
+        _activeGoals.Clear();
     }
 
     public void OnStationGoalSent(EntityUid station, StationGoalPrototype goal)
     {
-        if (!HasComp<TTStationHandleJobComponent>(station))
+        if (!HasComp<TypanStationComponent>(station))
             return;
 
         var stationName = MetaData(station).EntityName;
@@ -74,7 +80,7 @@ public sealed class TypanStationGoalObjectiveSystem : EntitySystem
             return;
 
         var station = args.Station;
-        if (!HasComp<TTStationHandleJobComponent>(station))
+        if (!HasComp<TypanStationComponent>(station))
             return;
 
         if (!_activeGoals.TryGetValue(station, out var goal))
@@ -117,6 +123,7 @@ public sealed class TypanStationGoalObjectiveSystem : EntitySystem
         if (HasGoal(mind, goalId))
             return;
 
+        RemoveOldGoalObjectives(mindId, mind);
         var objective = Spawn(ObjectiveProto);
         EnsureComp<TypanStationGoalObjectiveComponent>(objective).GoalId = goalId;
         _metaData.SetEntityName(objective, title, MetaData(objective));
@@ -134,5 +141,15 @@ public sealed class TypanStationGoalObjectiveSystem : EntitySystem
         }
 
         return false;
+    }
+
+    private void RemoveOldGoalObjectives(EntityUid mindId, MindComponent mind)
+    {
+        var query = GetEntityQuery<TypanStationGoalObjectiveComponent>();
+        for (var i = mind.Objectives.Count - 1; i >= 0; i--)
+        {
+            if (query.TryGetComponent(mind.Objectives[i], out _))
+                _mind.TryRemoveObjective(mindId, mind, i);
+        }
     }
 }

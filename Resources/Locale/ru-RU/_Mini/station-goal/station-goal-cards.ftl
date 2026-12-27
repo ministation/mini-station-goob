@@ -2,6 +2,7 @@
 
 typan-station-goal-objective-default-title = Станционная цель
 typan-station-goal-objective-default-desc = Выполните приказ, полученный по факсу от руководства «Тайпан».
+nt-station-goal-objective-default-desc = Выполните цель станции, полученную по факсу от Центрального командования.
 typan-station-goal-objective-task-title = Спецзадача «{$name}»
 
 station-goal-syndicate-maid-card-title = Спецзадача «Шпион»

@@ -1,4 +1,5 @@
 typan-station-goal-objective-issuer = Станция Тайпан
+nt-station-goal-objective-issuer = Станция Нанотрейзен
 
 typan-war-objective-issuer = Война станций
 

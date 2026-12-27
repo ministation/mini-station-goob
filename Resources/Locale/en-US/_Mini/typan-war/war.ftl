@@ -1,4 +1,5 @@
 typan-station-goal-objective-issuer = Typan Station
+nt-station-goal-objective-issuer = Nanotrasen Station
 typan-war-objective-issuer = Station War
 
 typan-war-sender = Station War Command

@@ -25,10 +25,15 @@ namespace Content.Server._CorvaxGoob.StationGoal
                 return;
             }
 
-            if (!NetEntity.TryParse(args[0], out var euidNet) || !_entManager.TryGetEntity(euidNet, out var euid))
+            if (!EntityUid.TryParse(args[0], out var euid) || !_entManager.EntityExists(euid))
             {
-                shell.WriteError($"Failed to parse euid '{args[0]}'.");
-                return;
+                // Completions emit EntityUid; keep accepting NetEntity for older admin habits.
+                if (!NetEntity.TryParse(args[0], out var euidNet) || !_entManager.TryGetEntity(euidNet, out var netUid))
+                {
+                    shell.WriteError($"Failed to parse euid '{args[0]}'.");
+                    return;
+                }
+                euid = netUid.Value;
             }
 
             var protoId = args[1];
@@ -39,7 +44,7 @@ namespace Content.Server._CorvaxGoob.StationGoal
             }
 
             var stationGoalPaper = _entManager.System<StationGoalPaperSystem>();
-            if (!stationGoalPaper.SendStationGoal(euid.Value, protoId))
+            if (!stationGoalPaper.SendStationGoal(euid, protoId))
             {
                 shell.WriteError("Station goal was not sent");
                 return;
