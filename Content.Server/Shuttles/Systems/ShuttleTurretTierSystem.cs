@@ -125,7 +125,9 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<ShuttleTurretComponent, ComponentStartup>(OnTurretStartup);
-        SubscribeLocalEvent<ShuttleTurretComponent, AmmoShotEvent>(OnTurretShot);
+        // SharedShuttleConsoleSystem owns ShuttleTurretComponent + AmmoShotEvent; listen on the gun
+        // component instead so both handlers can coexist.
+        SubscribeLocalEvent<GunComponent, AmmoShotEvent>(OnTurretShot);
     }
 
     // ComponentStartup also runs for recalled ships saved with mapInit: true, unlike MapInitEvent.
@@ -180,8 +182,11 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     }
 
     // Grenade tiers scale the fired ordinary grenade, while other families pick a tier projectile proto.
-    private void OnTurretShot(Entity<ShuttleTurretComponent> ent, ref AmmoShotEvent args)
+    private void OnTurretShot(Entity<GunComponent> ent, ref AmmoShotEvent args)
     {
+        if (!HasComp<ShuttleTurretComponent>(ent.Owner))
+            return;
+
         if (!TryGetFamily(ent.Owner, out var family) || family.Turret != GrenadeTurret)
             return;
 
