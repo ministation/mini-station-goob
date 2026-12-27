@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original sprite by DeepSeek for Mini Station, 2026",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "base" },
+    { "name": "base-on" },
+    { "name": "working" },
+    { "name": "panel" },
+    { "name": "inserting" },
+    { "name": "icon" }
+  ]
+}

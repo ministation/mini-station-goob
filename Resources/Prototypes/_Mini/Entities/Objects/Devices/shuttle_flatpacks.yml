@@ -33,3 +33,105 @@
     - state: icon-default
   - type: StaticPrice
     price: 12000
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttleIonFlatpack
+  name: shuttle ion cannon flatpack
+  description: A flatpack used for constructing a shuttle ion cannon.
+  components:
+  - type: Flatpack
+    entity: MiniShuttleIon
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 18000
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttleGrenadeFlatpack
+  name: shuttle grenade launcher flatpack
+  description: A flatpack used for constructing a shuttle grenade launcher.
+  components:
+  - type: Flatpack
+    entity: MiniShuttleGrenade
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 13000
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttleAutocannonFlatpack
+  name: shuttle autocannon flatpack
+  description: A flatpack used for constructing a shuttle autocannon.
+  components:
+  - type: Flatpack
+    entity: MiniShuttleAutocannon
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 14500
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttleRailgunFlatpack
+  name: shuttle railgun flatpack
+  description: A flatpack used for constructing a shuttle railgun.
+  components:
+  - type: Flatpack
+    entity: MiniShuttleRailgun
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 27000
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttlePlasmaFlatpack
+  name: shuttle plasma cannon flatpack
+  description: A flatpack used for constructing a shuttle plasma cannon.
+  components:
+  - type: Flatpack
+    entity: MiniShuttlePlasma
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 20000
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttleRocketFlatpack
+  name: shuttle rocket launcher flatpack
+  description: A flatpack used for constructing a shuttle rocket launcher.
+  components:
+  - type: Flatpack
+    entity: MiniShuttleRocket
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 18000

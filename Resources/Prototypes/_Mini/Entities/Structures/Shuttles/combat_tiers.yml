@@ -19,7 +19,7 @@
     damage:
       types:
         Piercing: 20
-        Structural: 25
+        Structural: 87.5
 
 - type: entity
   id: BulletShuttleMachineGunMk3
@@ -35,7 +35,7 @@
     damage:
       types:
         Piercing: 24
-        Structural: 30
+        Structural: 105
 
 - type: entity
   id: BulletShuttleLaserMk2
@@ -51,7 +51,7 @@
     damage:
       types:
         Heat: 25
-        Structural: 15
+        Structural: 68.75
         Ion: 7.5
 
 - type: entity
@@ -68,7 +68,7 @@
     damage:
       types:
         Heat: 30
-        Structural: 18
+        Structural: 82.5
         Ion: 9
 
 - type: entity
@@ -84,8 +84,8 @@
   - type: Projectile
     damage:
       types:
-        Shock: 50
-        Structural: 43.75
+        Shock: 62.5
+        Structural: 150
         Ion: 37.5
 
 - type: entity
@@ -101,8 +101,8 @@
   - type: Projectile
     damage:
       types:
-        Shock: 60
-        Structural: 52.5
+        Shock: 75
+        Structural: 180
         Ion: 45
 
 - type: entity
@@ -118,9 +118,9 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 43.75
-        Blunt: 25
-        Structural: 56.25
+        Piercing: 50
+        Blunt: 31.25
+        Structural: 125
 
 - type: entity
   id: BulletShuttleAutocannonMk3
@@ -135,9 +135,9 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 52.5
-        Blunt: 30
-        Structural: 67.5
+        Piercing: 60
+        Blunt: 37.5
+        Structural: 150
 
 - type: entity
   id: BulletShuttleRailgunMk2

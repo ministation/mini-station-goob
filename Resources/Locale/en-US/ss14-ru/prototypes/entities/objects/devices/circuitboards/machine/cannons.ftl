@@ -1,16 +1,18 @@
-ent-MiniShuttleMachineGunCircuitboard = shuttle machine gun circuit board
-    .desc = A machine printed circuit board for a shuttle machine gun.
-ent-MiniShuttleLaserCircuitboard = shuttle laser machine gun circuit board
-    .desc = A machine printed circuit board for a shuttle laser machine gun.
-ent-MiniShuttleIonCircuitboard = shuttle ion cannon circuit board
-    .desc = A machine printed circuit board for a shuttle ion cannon.
-ent-MiniShuttleGrenadeCircuitboard = shuttle grenade launcher circuit board
-    .desc = A machine printed circuit board for a shuttle grenade launcher.
-ent-MiniShuttleAutocannonCircuitboard = shuttle autocannon circuit board
-    .desc = A machine printed circuit board for a shuttle autocannon.
-ent-MiniShuttleRailgunCircuitboard = shuttle railgun circuit board
-    .desc = A machine printed circuit board for a shuttle railgun.
-ent-MiniShuttlePlasmaCircuitboard = shuttle plasma cannon circuit board
-    .desc = A machine printed circuit board for a shuttle plasma cannon.
-ent-MiniShuttleRocketCircuitboard = shuttle rocket launcher circuit board
-    .desc = A machine printed circuit board for a shuttle rocket launcher.
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+ent-MiniShuttleMachineGunCircuitboard = shuttle machine gun blueprint
+    .desc = A blueprint for a ship weapon fabricator. Consumed to make a shuttle machine gun flatpack.
+ent-MiniShuttleLaserCircuitboard = shuttle laser machine gun blueprint
+    .desc = A blueprint for a ship weapon fabricator. Consumed to make a shuttle laser machine gun flatpack.
+ent-MiniShuttleIonCircuitboard = shuttle ion cannon blueprint
+    .desc = A blueprint for a ship weapon fabricator. Consumed to make a shuttle ion cannon flatpack.
+ent-MiniShuttleGrenadeCircuitboard = shuttle grenade launcher blueprint
+    .desc = A blueprint for a ship weapon fabricator. Consumed to make a shuttle grenade launcher flatpack.
+ent-MiniShuttleAutocannonCircuitboard = shuttle autocannon blueprint
+    .desc = A blueprint for a ship weapon fabricator. Consumed to make a shuttle autocannon flatpack.
+ent-MiniShuttleRailgunCircuitboard = shuttle railgun blueprint
+    .desc = A blueprint for a ship weapon fabricator. Consumed to make a shuttle railgun flatpack.
+ent-MiniShuttlePlasmaCircuitboard = shuttle plasma cannon blueprint
+    .desc = A blueprint for a ship weapon fabricator. Consumed to make a shuttle plasma cannon flatpack.
+ent-MiniShuttleRocketCircuitboard = shuttle rocket launcher blueprint
+    .desc = A blueprint for a ship weapon fabricator. Consumed to make a shuttle rocket launcher flatpack.

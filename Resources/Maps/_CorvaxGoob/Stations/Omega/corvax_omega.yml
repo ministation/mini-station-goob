@@ -90525,7 +90525,7 @@ entities:
     - type: Transform
       parent: 14900
       rot: 3.141592653589793 rad
-      pos: -0.5,8.5
+      pos: -0.5,10.5
 - proto: ShuttleWindow
   entities:
   - uid: 15055

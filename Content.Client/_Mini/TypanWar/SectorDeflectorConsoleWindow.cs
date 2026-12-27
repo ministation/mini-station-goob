@@ -13,6 +13,8 @@ public sealed class SectorDeflectorConsoleWindow : DefaultWindow
     private readonly Label _side = new();
     private readonly Label _status = new();
     private readonly Label _charge = new();
+    private readonly Label _health = new();
+    private readonly Label _recovery = new();
     private readonly Label _smes = new();
     private readonly Label _radius = new();
     private readonly Label _hits = new();
@@ -22,7 +24,7 @@ public sealed class SectorDeflectorConsoleWindow : DefaultWindow
     public SectorDeflectorConsoleWindow()
     {
         Title = Loc.GetString("sector-deflector-console-title");
-        MinSize = new Vector2(360, 230);
+        MinSize = new Vector2(360, 270);
 
         var box = new BoxContainer
         {
@@ -32,6 +34,8 @@ public sealed class SectorDeflectorConsoleWindow : DefaultWindow
         };
         box.AddChild(_side);
         box.AddChild(_status);
+        box.AddChild(_health);
+        box.AddChild(_recovery);
         box.AddChild(_charge);
         box.AddChild(_smes);
         box.AddChild(_radius);
@@ -49,7 +53,13 @@ public sealed class SectorDeflectorConsoleWindow : DefaultWindow
         var side = Loc.GetString(sideKey);
         _side.Text = Loc.GetString("sector-deflector-console-side", ("side", side));
         _status.Text = Loc.GetString("sector-deflector-console-status",
-            ("status", Loc.GetString(state.Powered ? "sector-deflector-console-status-active" : "sector-deflector-console-status-offline")));
+            ("status", Loc.GetString(state.Active ? "sector-deflector-console-status-active"
+                : state.Powered ? "sector-deflector-console-status-overloaded" : "sector-deflector-console-status-offline")));
+        _health.Text = Loc.GetString("sector-deflector-console-health",
+            ("health", $"{state.Health:0}"), ("max", $"{state.MaxHealth:0}"));
+        _recovery.Text = Loc.GetString(state.RecoveryRemaining > 0f
+                ? "sector-deflector-console-recovery" : "sector-deflector-console-recovery-time",
+            ("seconds", $"{(state.RecoveryRemaining > 0f ? state.RecoveryRemaining : state.RecoveryTime):0}"));
         _charge.Text = Loc.GetString("sector-deflector-console-charge",
             ("charge", FormatEnergy(state.Charge)), ("capacity", FormatEnergy(state.Capacity)));
         _smes.Text = Loc.GetString("sector-deflector-console-smes", ("count", state.SmesCount));

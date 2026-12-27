@@ -75,7 +75,7 @@ public partial class BaseShuttleControl : MapGridControl
         handle.DrawString(Font,
             new Vector2(coordsMargins, PixelHeight) - new Vector2(0f, coordsDimensions.Y + coordsMargins),
             text,
-            Color.FromSrgb(IFFComponent.SelfColor));
+            IFFComponent.SelfColor);
     }
 
     protected void DrawCircles(DrawingHandleScreen handle)

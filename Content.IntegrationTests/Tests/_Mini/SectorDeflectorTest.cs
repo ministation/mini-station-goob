@@ -29,6 +29,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._Mini;
 
@@ -778,6 +779,120 @@ public sealed class SectorDeflectorTest
             var report = blips.AssembleBlipsReport(radar, null);
             Assert.That(report.Any(b => b.Shape == RadarBlipShape.Ring && b.Grid == gridNet), Is.False,
                 "powerless deflector must not be shown on radar");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShipProjectilesReflectOffActiveShieldAndDrainHp()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var power = server.System<SectorDeflectorPowerSystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid projectile = default;
+        Vector2 shieldCenter = default;
+        var maxHp = 0f;
+
+        await server.WaitAssertion(() =>
+        {
+            shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid);
+            deflector.RefreshBounds(map.Grid, shield);
+            SpawnSmes(pair, map, 1_000_000f);
+            Assert.That(power.TryPower(map.Grid, shield), Is.True);
+            Assert.That(shield.MaxHealth, Is.InRange(SectorDeflectorComponent.StationShieldMinHp, SectorDeflectorComponent.StationShieldMaxHp));
+            Assert.That(shield.Health, Is.EqualTo(shield.MaxHealth), "powered shield starts at full HP");
+            maxHp = shield.MaxHealth;
+            shieldCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
+            projectile = entMan.SpawnEntity("BulletShuttleMachineGun",
+                new MapCoordinates(shieldCenter - new Vector2(shield.Radius + 3f, 0f), map.MapId));
+            physics.SetLinearVelocity(projectile, Vector2.UnitX * 40f, body: entMan.GetComponent<PhysicsComponent>(projectile));
+        });
+
+        await server.WaitRunTicks(25);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.EntityExists(projectile), Is.True, "ship projectile must bounce, not disappear");
+            Assert.That(shield.Hits, Is.EqualTo(1), "active shield must intercept the ship projectile");
+            Assert.That(shield.Health, Is.EqualTo(maxHp - 86f).Within(0.1f), "HP cost must match the projectile damage");
+            var body = entMan.GetComponent<PhysicsComponent>(projectile);
+            var radial = xform.GetWorldPosition(projectile) - shieldCenter;
+            Assert.That(radial.Length(), Is.GreaterThan(shield.Radius), "reflected projectile must be outside the field");
+            Assert.That(Vector2.Dot(body.LinearVelocity, radial), Is.GreaterThan(0f), "reflected projectile must fly outward");
+
+            // An overloaded shield stops reflecting until it recovers.
+            Assert.That(power.TryIntercept(map.Grid, shield, shield.Health), Is.True);
+            Assert.That(shield.IsActive, Is.False);
+            projectile = entMan.SpawnEntity("BulletShuttleMachineGun",
+                new MapCoordinates(shieldCenter - new Vector2(shield.Radius + 3f, 0f), map.MapId));
+            physics.SetLinearVelocity(projectile, Vector2.UnitX * 40f, body: entMan.GetComponent<PhysicsComponent>(projectile));
+        });
+
+        await server.WaitRunTicks(25);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Hits, Is.EqualTo(1), "overloaded shield must let ship projectiles through");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShieldHpScalesWithSizeAndRecovers()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 1), Is.InRange(1_000f, 5_000f));
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(40f, 40f, 1), Is.EqualTo(5_000f));
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(40f, 40f, 1),
+                Is.GreaterThan(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 1)),
+                "larger shuttles must get more shield HP");
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 0), Is.InRange(10_000f, 30_000f));
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(300f, 300f, 0), Is.EqualTo(30_000f));
+            Assert.That(SectorDeflectorComponent.ComputeMaxHealth(300f, 300f, 0),
+                Is.GreaterThan(SectorDeflectorComponent.ComputeMaxHealth(8f, 8f, 0)),
+                "larger stations must get more shield HP");
+        });
+
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var power = server.System<SectorDeflectorPowerSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        EntityUid shuttle = default;
+        SectorDeflectorComponent shield = default!;
+
+        await server.WaitAssertion(() =>
+        {
+            shuttle = CreateShuttleGrid(pair, map, new Vector2(100f, 100f));
+            shield = AddShuttleShield(pair, shuttle);
+            Assert.That(power.TryPower(shuttle, shield), Is.True);
+            Assert.That(shield.MaxHealth, Is.InRange(SectorDeflectorComponent.ShuttleShieldMinHp, SectorDeflectorComponent.ShuttleShieldMaxHp));
+            Assert.That(shield.Health, Is.EqualTo(shield.MaxHealth), "powered shuttle shield starts at full HP");
+            Assert.That(shield.RecoveryTime, Is.EqualTo(SectorDeflectorComponent.ShuttleShieldRecoveryTime));
+
+            shield.RecoveryTime = 0.5f;
+            Assert.That(power.TryIntercept(shuttle, shield, shield.Health), Is.True);
+            Assert.That(shield.Health, Is.EqualTo(0f), "a full hit must deplete the shield");
+            Assert.That(shield.Broken, Is.True, "a depleted shield must go offline for its recovery time");
+            Assert.That(shield.IsActive, Is.False, "depleted shield must be inactive");
+            Assert.That(power.TryIntercept(shuttle, shield, 1f), Is.False, "depleted shield must not intercept");
+        });
+
+        await server.WaitRunTicks(75);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.Health, Is.EqualTo(shield.MaxHealth).Within(0.1f), "recovery must restore the full pool");
+            Assert.That(shield.Broken, Is.False, "shield must come back online after its recovery time");
+            Assert.That(shield.IsActive, Is.True, "recovered shield must intercept again");
+            Assert.That(power.TryIntercept(shuttle, shield, 1f), Is.True, "recovered shield must spend HP again");
+            Assert.That(SectorDeflectorPowerSystem.GetRecoveryRemaining(shield, timing.CurTime), Is.GreaterThan(0f),
+                "a damaged shield must report remaining recovery time");
         });
         await pair.CleanReturnAsync();
     }

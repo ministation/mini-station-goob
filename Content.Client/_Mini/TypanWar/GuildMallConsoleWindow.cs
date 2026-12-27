@@ -11,6 +11,7 @@ public sealed class GuildMallConsoleWindow : DefaultWindow
 {
     private readonly Label _shieldStatus = new();
     private readonly Label _shieldDetails = new();
+    private readonly Label _shieldHealth = new();
     private readonly Label _draw = new();
     private readonly Button _shieldButton = new();
     private readonly Label _code = new();
@@ -45,6 +46,7 @@ public sealed class GuildMallConsoleWindow : DefaultWindow
 
         box.AddChild(_shieldStatus);
         box.AddChild(_shieldDetails);
+        box.AddChild(_shieldHealth);
         box.AddChild(_draw);
         _shieldButton.Text = Loc.GetString("guild-mall-console-shield-disable");
         _shieldButton.OnPressed += _ => ToggleShieldRequested?.Invoke();
@@ -123,9 +125,16 @@ public sealed class GuildMallConsoleWindow : DefaultWindow
     public void UpdateState(GuildMallConsoleState state)
     {
         _shieldStatus.Text = Loc.GetString("guild-mall-console-shield",
-            ("status", Loc.GetString(state.ShieldPowered ? "guild-mall-console-shield-on" : "guild-mall-console-shield-off")));
+            ("status", Loc.GetString(state.ShieldActive ? "guild-mall-console-shield-on"
+                : state.ShieldPowered ? "guild-mall-console-shield-overloaded" : "guild-mall-console-shield-off")));
         _shieldDetails.Text = Loc.GetString("guild-mall-console-charge",
             ("charge", FormatEnergy(state.Charge)), ("capacity", FormatEnergy(state.Capacity)));
+        _shieldHealth.Text = state.ShieldRecoveryRemaining > 0f
+            ? Loc.GetString("sector-deflector-console-health-recovery",
+                ("health", $"{state.ShieldHealth:0}"), ("max", $"{state.ShieldMaxHealth:0}"),
+                ("seconds", $"{state.ShieldRecoveryRemaining:0}"))
+            : Loc.GetString("sector-deflector-console-health",
+                ("health", $"{state.ShieldHealth:0}"), ("max", $"{state.ShieldMaxHealth:0}"));
         _draw.Text = Loc.GetString("guild-mall-console-draw", ("power", $"{state.PowerDraw / 1000f:0.#}"));
         _shieldButton.Text = Loc.GetString(state.ShieldEnabled ? "guild-mall-console-shield-disable" : "guild-mall-console-shield-enable");
 

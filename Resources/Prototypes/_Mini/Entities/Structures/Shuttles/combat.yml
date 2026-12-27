@@ -8,15 +8,17 @@
 # Machine gun, grenade, autocannon, railgun and rocket recharge ammo over time.
 # Laser and ion charge from the ship's APC; plasma burns plasma sheets loaded into its tank.
 #
-# Balance notes (wall = 600 HP WallShuttle, StructuralMetallicStrong):
-# machine gun  ~37 wall DPS at 20 Hz console tracking, anti-crew
-# laser MG     ~28 wall DPS, anti-crew and anti-electronics
-# ion cannon   ~22 wall DPS plus EMP burst, disables electronics and drains batteries
+# Balance notes (WallShuttle, StructuralMetallicStrong: 400 damage to girder, 600 to destroy):
+# Direct projectile damage is reduced by the wall modifiers; explosions ignore resistances.
+# Explosion wall damage below is at the blast center.
+# machine gun  ~144 wall DPS burst (8/s), ~129 sustained after the 60-round belt, anti-crew
+# laser        ~128 wall DPS burst (6/s), ~106 sustained from the APC (5 shots/s), anti-crew and anti-electronics
+# ion cannon   ~35 wall DPS sustained (0.4/s: 400 APC recharge / 1000 per shot), 4-shell burst at 1/s plus EMP
 # grenade      standard 40mm grenades (frag, blast, EMP, flash, baton), deflected by deflector shields
-# autocannon   ~53 wall DPS sustained, medium kinetic
-# railgun      ~74 wall DPS, one heavy armor-piercing shot every 6 s
-# plasma       ~77 wall DPS, energy splash
-# rocket       ~66 wall DPS, two heavy explosive rockets per reload, deflected by deflector shields
+# autocannon   ~112 wall DPS burst (2.5/s), ~90 sustained (2/s after the 16-round belt), medium kinetic
+# railgun      ~143 raw wall DPS (183 direct + ~672 HardBomb per 6 s shot), one-shots hull
+# plasma       ~176 raw wall DPS (100 direct + ~120 Default blast, ~64 adjacent), energy splash
+# rocket       ~440 burst / ~220 sustained raw wall DPS (55 direct + ~826 DemolitionCharge blast), two heavy rockets per reload, deflected by deflector shields
 
 - type: entity
   id: MiniShuttleTurretBase
@@ -97,8 +99,6 @@
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 0.14
     rechargeSound: null
-  - type: Machine
-    board: MiniShuttleMachineGunCircuitboard
   - type: StaticPrice
     price: 1800
 
@@ -140,8 +140,6 @@
   - type: ApcPowerReceiver
     powerLoad: 500
   - type: ExtensionCableReceiver
-  - type: Machine
-    board: MiniShuttleLaserCircuitboard
   - type: StaticPrice
     price: 2200
 
@@ -185,8 +183,6 @@
   - type: ApcPowerReceiver
     powerLoad: 400
   - type: ExtensionCableReceiver
-  - type: Machine
-    board: MiniShuttleIonCircuitboard
   - type: StaticPrice
     price: 3200
 
@@ -239,8 +235,6 @@
         ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
         startingItem: MagazineGrenadeFrag
   - type: MagazineAmmoProvider
-  - type: Machine
-    board: MiniShuttleGrenadeCircuitboard
   - type: StaticPrice
     price: 2400
 
@@ -277,8 +271,6 @@
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 0.5
     rechargeSound: null
-  - type: Machine
-    board: MiniShuttleAutocannonCircuitboard
   - type: StaticPrice
     price: 2600
 
@@ -320,8 +312,6 @@
       params:
         pitch: 1.2
         variation: 0.08
-  - type: Machine
-    board: MiniShuttleRailgunCircuitboard
   - type: StaticPrice
     price: 5000
 
@@ -363,8 +353,6 @@
     proto: BulletShuttlePlasma
     material: Plasma
     fireCost: 20
-  - type: Machine
-    board: MiniShuttlePlasmaCircuitboard
   - type: StaticPrice
     price: 3600
 
@@ -401,8 +389,6 @@
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 4
     rechargeSound: null
-  - type: Machine
-    board: MiniShuttleRocketCircuitboard
   - type: StaticPrice
     price: 3200
 
@@ -411,7 +397,7 @@
 # the shuttle console marks the launch grid and radar can recognize it. TimedDespawn lifetime is
 # speed * seconds, chosen so each round covers at least 200 m (the ShuttleTurret range).
 
-# 160 m/s * 1.5 s = 240 m. Piercing 16 + Structural 20: 5.5 wall damage per shot.
+# 160 m/s * 1.5 s = 240 m. Piercing 16 + Structural 70: 18 wall damage per shot.
 - type: entity
   id: BulletShuttleMachineGun
   parent: BaseBullet
@@ -426,7 +412,7 @@
     damage:
       types:
         Piercing: 16
-        Structural: 20
+        Structural: 70
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
@@ -442,8 +428,8 @@
     shape: Triangle
     requireNoGrid: true
 
-# 150 m/s * 1.6 s = 240 m. Heat 20 + Structural 12 + Ion 6: 5.5 wall damage per bolt,
-# Ion hurts silicons and electronics.
+# 150 m/s * 1.6 s = 240 m. Heat 20 + Structural 55 + Ion 6: 21.25 wall damage per bolt.
+# StructuralInorganic hulls ignore Ion, but it hurts silicons and electronics.
 - type: entity
   id: BulletShuttleLaser
   parent: BaseBullet
@@ -467,7 +453,7 @@
     damage:
       types:
         Heat: 20
-        Structural: 12
+        Structural: 55
         Ion: 6
   - type: Ammo
     muzzleFlash: null
@@ -484,7 +470,8 @@
     shape: Triangle
     requireNoGrid: true
 
-# 110 m/s * 2.1 s = 231 m. Shock 40 + Structural 35 + Ion 30: 54 wall damage plus EMP pulse.
+# 110 m/s * 2.1 s = 231 m. Shock 50 + Structural 120 + Ion 30: 87.5 wall damage plus EMP pulse.
+# StructuralInorganic hulls ignore Ion.
 - type: entity
   id: BulletShuttleIon
   parent: BaseBulletTrigger
@@ -502,8 +489,8 @@
     impactEffect: BulletImpactEffectBlueDisabler
     damage:
       types:
-        Shock: 40
-        Structural: 35
+        Shock: 50
+        Structural: 120
         Ion: 30
   - type: Ammo
     muzzleFlash: null
@@ -524,7 +511,7 @@
     energyConsumption: 1000000
     disableDuration: 6
 
-# 120 m/s * 1.9 s = 228 m. Piercing 35 + Blunt 20 + Structural 45: 26 wall damage per round.
+# 120 m/s * 1.9 s = 228 m. Piercing 40 + Blunt 25 + Structural 100: 45 wall damage per round.
 - type: entity
   id: BulletShuttleAutocannon
   parent: BaseBullet
@@ -538,9 +525,9 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 35
-        Blunt: 20
-        Structural: 45
+        Piercing: 40
+        Blunt: 25
+        Structural: 100
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
@@ -557,7 +544,7 @@
     requireNoGrid: true
 
 # 160 m/s * 1.5 s = 240 m. Armor-piercing slug: Structural 160 + Piercing 90 + Blunt 70
-# with 50% armor penetration (183 wall damage), then a 1.8-tile HardBomb blast (258 wall damage).
+# with 50% armor penetration (183 direct wall damage), then a HardBomb blast (~672 bypassing resistances).
 - type: entity
   id: BulletShuttleRailgun
   parent: BaseBulletTrigger
@@ -597,7 +584,7 @@
     maxIntensity: 6
     maxTileBreak: 2
 
-# 95 m/s * 2.4 s = 228 m. Heat 70 + Structural 50 + Shock 25: 70 wall damage, then a small fire blast.
+# 95 m/s * 2.4 s = 228 m. Heat 70 + Structural 50 + Shock 25: 100 direct wall damage, then a Default blast (~120 center, ~64 adjacent).
 - type: entity
   id: BulletShuttlePlasma
   parent: BaseBulletTrigger
@@ -639,7 +626,7 @@
     maxIntensity: 8
     maxTileBreak: 1
 
-# 85 m/s * 2.7 s = 229.5 m. Blunt 55 + Heat 30 + Structural 60: 45 wall damage, then a 3-tile demolition blast.
+# 85 m/s * 2.7 s = 229.5 m. Blunt 55 + Heat 30 + Structural 60: 55 direct wall damage, then a DemolitionCharge blast (~826 bypassing resistances).
 - type: entity
   id: BulletGrenadeShuttleRocket
   parent: BaseBulletTrigger

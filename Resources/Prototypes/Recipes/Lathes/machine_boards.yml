@@ -141,6 +141,20 @@
   result: MiniShuttleRocketCircuitboard
   completetime: 12
 
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleWeaponFabricatorCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/ship_weapon_fabricator.rsi, state: icon }
+  result: MiniShuttleWeaponFabricatorCircuitboard
+  completetime: 12
+
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleAmmoSiloCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/ammo_silo.rsi, state: silo }
+  result: MiniShuttleAmmoSiloCircuitboard
+  completetime: 10
+
 ## Circuit imprinter
 
 ## Engineering

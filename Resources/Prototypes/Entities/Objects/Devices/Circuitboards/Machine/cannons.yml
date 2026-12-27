@@ -1,132 +1,144 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+# Blueprint boards consumed by the ship weapon fabricator to make turret flatpacks.
+# They are not MachineBoards and cannot be installed into a machine frame.
 - type: entity
-  id: MiniShuttleMachineGunCircuitboard
-  parent: BaseMachineCircuitboard
-  name: shuttle machine gun circuit board
-  description: A machine printed circuit board for a shuttle machine gun.
+  id: BaseShipWeaponBlueprint
+  parent: BaseItem
+  abstract: true
+  name: ship weapon blueprint
+  description: A blueprint board for a ship weapon fabricator.
   components:
   - type: Sprite
+    sprite: Objects/Misc/module.rsi
     state: security
-  - type: MachineBoard
-    prototype: MiniShuttleMachineGun
-    partRequirements: # Mini: Orion MachineParts
-      Servo: 5
-    stackRequirements:
-      Steel: 5
-      CableHV: 2
+  - type: Item
+    storedRotation: -90
+  - type: Tag
+    tags:
+    - DroneUsable
+  - type: StaticPrice
+    price: 40
+  - type: PhysicalComposition
+    materialComposition:
+      Glass: 125
+      Steel: 25
+    chemicalComposition:
+      Silicon: 20
+  - type: Circuitboard
+  - type: ShipWeaponBlueprint
+
+- type: entity
+  id: MiniShuttleMachineGunCircuitboard
+  parent: BaseShipWeaponBlueprint
+  name: shuttle machine gun blueprint
+  description: A fabricator blueprint for a shuttle machine gun. Use it in a ship weapon fabricator with materials.
+  components:
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleMachineGunFlatpack
+    fabricationTime: 8
+    materials:
+      Steel: 500
+      Plastic: 200
 
 - type: entity
   id: MiniShuttleLaserCircuitboard
-  parent: BaseMachineCircuitboard
-  name: shuttle laser machine gun circuit board
-  description: A machine printed circuit board for a shuttle laser machine gun.
+  parent: BaseShipWeaponBlueprint
+  name: shuttle laser machine gun blueprint
+  description: A fabricator blueprint for a shuttle laser machine gun. Use it in a ship weapon fabricator with materials.
   components:
-  - type: Sprite
-    state: security
-  - type: MachineBoard
-    prototype: MiniShuttleLaser
-    partRequirements: # Mini: Orion MachineParts
-      Servo: 6
-    stackRequirements:
-      Steel: 5
-      CableHV: 5
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleLaserFlatpack
+    fabricationTime: 10
+    materials:
+      Steel: 500
+      Glass: 500
+      Plastic: 300
 
 - type: entity
   id: MiniShuttleIonCircuitboard
-  parent: BaseMachineCircuitboard
-  name: shuttle ion cannon circuit board
-  description: A machine printed circuit board for a shuttle ion cannon.
+  parent: BaseShipWeaponBlueprint
+  name: shuttle ion cannon blueprint
+  description: A fabricator blueprint for a shuttle ion cannon. Use it in a ship weapon fabricator with materials.
   components:
-  - type: Sprite
-    state: security
-  - type: MachineBoard
-    prototype: MiniShuttleIon
-    partRequirements: # Mini: Orion MachineParts
-      Servo: 10
-    stackRequirements:
-      Steel: 10
-      CableHV: 5
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleIonFlatpack
+    fabricationTime: 14
+    materials:
+      Steel: 800
+      Glass: 500
+      Gold: 200
+      Plastic: 300
 
 - type: entity
   id: MiniShuttleGrenadeCircuitboard
-  parent: BaseMachineCircuitboard
-  name: shuttle grenade launcher circuit board
-  description: A machine printed circuit board for a shuttle grenade launcher.
+  parent: BaseShipWeaponBlueprint
+  name: shuttle grenade launcher blueprint
+  description: A fabricator blueprint for a shuttle grenade launcher. Use it in a ship weapon fabricator with materials.
   components:
-  - type: Sprite
-    state: security
-  - type: MachineBoard
-    prototype: MiniShuttleGrenade
-    partRequirements: # Mini: Orion MachineParts
-      Servo: 5
-    stackRequirements:
-      Steel: 7
-      CableHV: 5
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleGrenadeFlatpack
+    fabricationTime: 10
+    materials:
+      Steel: 600
+      Plastic: 300
 
 - type: entity
   id: MiniShuttleAutocannonCircuitboard
-  parent: BaseMachineCircuitboard
-  name: shuttle autocannon circuit board
-  description: A machine printed circuit board for a shuttle autocannon.
+  parent: BaseShipWeaponBlueprint
+  name: shuttle autocannon blueprint
+  description: A fabricator blueprint for a shuttle autocannon. Use it in a ship weapon fabricator with materials.
   components:
-  - type: Sprite
-    state: security
-  - type: MachineBoard
-    prototype: MiniShuttleAutocannon
-    partRequirements: # Mini: Orion MachineParts
-      Servo: 8
-    stackRequirements:
-      Steel: 10
-      CableHV: 5
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleAutocannonFlatpack
+    fabricationTime: 12
+    materials:
+      Steel: 800
+      Plastic: 300
 
 - type: entity
   id: MiniShuttleRailgunCircuitboard
-  parent: BaseMachineCircuitboard
-  name: shuttle railgun circuit board
-  description: A machine printed circuit board for a shuttle railgun.
+  parent: BaseShipWeaponBlueprint
+  name: shuttle railgun blueprint
+  description: A fabricator blueprint for a shuttle railgun. Use it in a ship weapon fabricator with materials.
   components:
-  - type: Sprite
-    state: security
-  - type: MachineBoard
-    prototype: MiniShuttleRailgun
-    partRequirements: # Mini: Orion MachineParts
-      Servo: 10
-    stackRequirements:
-      Steel: 10
-      CableHV: 5
-      Uranium: 2
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleRailgunFlatpack
+    fabricationTime: 20
+    materials:
+      Steel: 1200
+      Glass: 500
+      Gold: 300
+      Uranium: 200
+      Plastic: 300
 
 - type: entity
   id: MiniShuttlePlasmaCircuitboard
-  parent: BaseMachineCircuitboard
-  name: shuttle plasma cannon circuit board
-  description: A machine printed circuit board for a shuttle plasma cannon.
+  parent: BaseShipWeaponBlueprint
+  name: shuttle plasma cannon blueprint
+  description: A fabricator blueprint for a shuttle plasma cannon. Use it in a ship weapon fabricator with materials.
   components:
-  - type: Sprite
-    state: security
-  - type: MachineBoard
-    prototype: MiniShuttlePlasma
-    partRequirements: # Mini: Orion MachineParts
-      Servo: 10
-    stackRequirements:
-      Steel: 10
-      CableHV: 5
-      Uranium: 2
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttlePlasmaFlatpack
+    fabricationTime: 20
+    materials:
+      Steel: 1200
+      Glass: 500
+      Gold: 300
+      Uranium: 200
+      Plastic: 300
 
 - type: entity
   id: MiniShuttleRocketCircuitboard
-  parent: BaseMachineCircuitboard
-  name: shuttle rocket launcher circuit board
-  description: A machine printed circuit board for a shuttle rocket launcher.
+  parent: BaseShipWeaponBlueprint
+  name: shuttle rocket launcher blueprint
+  description: A fabricator blueprint for a shuttle rocket launcher. Use it in a ship weapon fabricator with materials.
   components:
-  - type: Sprite
-    state: security
-  - type: MachineBoard
-    prototype: MiniShuttleRocket
-    partRequirements: # Mini: Orion MachineParts
-      Servo: 10
-    stackRequirements:
-      Steel: 10
-      CableHV: 5
-      Uranium: 2
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleRocketFlatpack
+    fabricationTime: 16
+    materials:
+      Steel: 1000
+      Glass: 500
+      Plastic: 300
+      Gold: 200
