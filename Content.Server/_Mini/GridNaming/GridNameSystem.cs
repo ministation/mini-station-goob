@@ -17,11 +17,11 @@ public sealed class GridNameSystem : EntitySystem
         base.Initialize();
         // Runtime grids created via CreateGridEntity never receive MapInitEvent; GridStartupEvent
         // is raised for every grid without colliding with SharedMapSystem's ComponentStartup handler.
-        SubscribeLocalEvent<SharedMapSystem.GridStartupEvent>(OnGridStartup);
+        SubscribeLocalEvent<GridStartupEvent>(OnGridStartup);
         SubscribeLocalEvent<MapGridComponent, MapInitEvent>(OnGridMapInit);
     }
 
-    private void OnGridStartup(SharedMapSystem.GridStartupEvent ev)
+    private void OnGridStartup(GridStartupEvent ev)
     {
         LocalizeDefaultName(ev.EntityUid);
     }
