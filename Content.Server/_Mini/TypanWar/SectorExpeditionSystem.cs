@@ -47,9 +47,11 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     private const string WarPresetId = "TypanStationWar";
     private const string NtCrateProto = "CrateNtSurplusBundle";
     private const string TypanCrateProto = "CrateTypanSurplusBundle";
-    /// <summary>Random distance band from the sector centre for the second station and pirate cove.</summary>
+    /// <summary>Random distance bands from the sector centre for Taipan and the pirate cove.</summary>
     public const float SectorOuterRadiusMin = 5200f;
     public const float SectorOuterRadiusMax = 6000f;
+    public const float PirateCoveRadiusMin = 7200f;
+    public const float PirateCoveRadiusMax = 8000f;
     private const float SectorOuterRadiusJitter = MathF.PI / 4f;
     private const int SectorPlacementAttempts = 32;
     private const string PirateFactionId = "NFPirate";
@@ -143,7 +145,8 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         CollectPirateOutpostGrids(ntStation, ntMap, ignoredByTaipan);
         var typanAabb = GetGridWorldAabb(typanGrid.Value);
         var typanHalfExtents = new Vector2(typanAabb.Width, typanAabb.Height) * 0.5f;
-        var typanTarget = PickOuterPosition(ntMap, typanHalfExtents, Angle.Zero, MathF.PI, ignoredByTaipan);
+        var typanTarget = PickOuterPosition(ntMap, typanHalfExtents, Angle.Zero, MathF.PI,
+            SectorOuterRadiusMin, SectorOuterRadiusMax, ignoredByTaipan);
         MoveTypanStation(typanData, typanGrid.Value, typanTarget, typanXform.MapID, ntMap);
 
         _ntGrid = ntGrid;
@@ -157,7 +160,8 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
             var opposite = new Angle(MathF.Atan2(-typanTarget.Y, -typanTarget.X));
             var ignoredByCove = new HashSet<EntityUid>();
             CollectPirateOutpostGrids(ntStation, ntMap, ignoredByCove);
-            var coveTarget = PickOuterPosition(ntMap, coveHalfExtents, opposite, SectorOuterRadiusJitter, ignoredByCove);
+            var coveTarget = PickOuterPosition(ntMap, coveHalfExtents, opposite, SectorOuterRadiusJitter,
+                PirateCoveRadiusMin, PirateCoveRadiusMax, ignoredByCove);
             RepositionPirateOutpost(ntStation, coveTarget, ntMap);
         }
 
@@ -294,13 +298,15 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         Vector2 halfExtents,
         Angle baseAngle,
         float angleJitter,
+        float minRadius,
+        float maxRadius,
         HashSet<EntityUid>? ignore = null)
     {
         var target = Vector2.Zero;
         for (var attempt = 0; attempt < SectorPlacementAttempts; attempt++)
         {
             var angle = baseAngle + new Angle(_random.NextFloat(-angleJitter, angleJitter));
-            var distance = _random.NextFloat(SectorOuterRadiusMin, SectorOuterRadiusMax);
+            var distance = _random.NextFloat(minRadius, maxRadius);
             target = angle.RotateVec(new Vector2(distance, 0f));
             if (IsPlacementFree(mapId, target, halfExtents, ignore))
                 return target;

@@ -17,17 +17,18 @@ public sealed class ThrusterSystem : VisualizerSystem<ThrusterComponent>
     /// </summary>
     protected override void OnAppearanceChange(EntityUid uid, ThrusterComponent comp, ref AppearanceChangeEvent args)
     {
-        if (args.Sprite == null
-        || !AppearanceSystem.TryGetData<bool>(uid, ThrusterVisualState.State, out var state, args.Component))
+        if (args.Sprite == null)
             return;
 
-        if (AppearanceSystem.TryGetData<int>(uid, ThrusterVisualState.EngineTier, out _, args.Component))
+        if (AppearanceSystem.TryGetData<int>(uid, ThrusterVisualState.EngineTier, out var tier, args.Component))
         {
-            // Real engine tiers are separate prototypes; every thruster uses the tier 1 sprite.
-            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.Base, "mini-body-1");
-            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.ThrustOn, "mini-tier-1");
-            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.ThrustingUnshaded, "mini-jet-1");
+            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.Base, $"mini-body-{tier}");
+            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.ThrustOn, $"mini-tier-{tier}");
+            _sprite.LayerSetRsiState((uid, args.Sprite), ThrusterVisualLayers.ThrustingUnshaded, $"mini-jet-{tier}");
         }
+
+        if (!AppearanceSystem.TryGetData<bool>(uid, ThrusterVisualState.State, out var state, args.Component))
+            return;
 
         _sprite.LayerSetVisible((uid, args.Sprite), ThrusterVisualLayers.ThrustOn, state);
         SetThrusting(

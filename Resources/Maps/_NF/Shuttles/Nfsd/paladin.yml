@@ -255,7 +255,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 1.5,2.5
       parent: 1
-- proto: APCBasic
+- proto: APCSecurityBasic
   entities:
   - uid: 217
     components:

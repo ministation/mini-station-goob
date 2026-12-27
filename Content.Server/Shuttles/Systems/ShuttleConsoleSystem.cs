@@ -241,16 +241,10 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         // TODO: NEED TO MAKE SURE THIS UPDATES ON ANCHORING CHANGES!
         var result = new Dictionary<NetEntity, List<DockingPortState>>();
         var query = AllEntityQuery<DockingComponent, TransformComponent, MetaDataComponent>();
-        TypanWarSide? observerSide = null;
-        if (observer is { } observerUid && _sector.TryGetObserverSide(observerUid, out var side))
-            observerSide = side;
 
         while (query.MoveNext(out var uid, out var comp, out var xform, out var metadata))
         {
             if (xform.ParentUid != xform.GridUid || xform.GridUid is not { } gridUid)
-                continue;
-
-            if (_sector.IsHiddenFrom(gridUid, observerSide, observer))
                 continue;
 
             var gridDocks = result.GetOrNew(GetNetEntity(xform.GridUid.Value));

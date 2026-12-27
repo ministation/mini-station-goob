@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Client._Mini.RoundEnd;
+using Content.Client.Popups;
 using Content.Client.GameTicking.Managers;
 using Content.Shared.GameTicking;
 using Content.Shared.Input;
@@ -58,6 +59,7 @@ public sealed class RoundEndSummaryUIController : UIController,
 
         _window = new RoundEndSummaryWindow(message.GamemodeTitle, message.RoundEndText,
             message.RoundDuration, message.RoundId, message.AllPlayersEndInfo, EntityManager, _fileDialogManager); // CorvaxGoob-PhotoCamera
+        UIManager.GetUIController<PopupUIController>().BringToFront();
     }
 
     public void OnSystemLoaded(ClientGameTicker system)

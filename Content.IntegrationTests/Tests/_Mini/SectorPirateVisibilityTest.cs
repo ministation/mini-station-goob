@@ -197,8 +197,8 @@ public sealed class SectorPirateVisibilityTest
                 Assert.That(typanDistance, Is.InRange(SectorExpeditionSystem.SectorOuterRadiusMin - 0.5f,
                     SectorExpeditionSystem.SectorOuterRadiusMax + 0.5f),
                     "the Taipan station must spawn at a random outer distance");
-                Assert.That(coveDistance, Is.InRange(SectorExpeditionSystem.SectorOuterRadiusMin - 0.5f,
-                    SectorExpeditionSystem.SectorOuterRadiusMax + 0.5f),
+                Assert.That(coveDistance, Is.InRange(SectorExpeditionSystem.PirateCoveRadiusMin - 0.5f,
+                    SectorExpeditionSystem.PirateCoveRadiusMax + 0.5f),
                     "the pirate cove must spawn at a random outer distance");
                 Assert.That(Vector2.Distance(typanPos, covePos), Is.GreaterThan(SectorExpeditionSystem.SectorOuterRadiusMin),
                     "the pirate cove must stay far away from Taipan");

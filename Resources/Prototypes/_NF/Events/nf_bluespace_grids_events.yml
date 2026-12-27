@@ -85,6 +85,8 @@
         - type: LinkedLifecycleGridParent
         - type: ProtectedGrid
         - type: PreventPilot
+        - type: NtVaultProtection
+          reward: 5000
         paths:
         - /Maps/_NF/Bluespace/vault.yml
 
@@ -124,5 +126,7 @@
         - type: LinkedLifecycleGridParent
         - type: ProtectedGrid
         - type: PreventPilot
+        - type: NtVaultProtection
+          reward: 2500
         paths:
         - /Maps/_NF/Bluespace/vaultsmall.yml

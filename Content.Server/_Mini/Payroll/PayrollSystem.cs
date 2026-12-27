@@ -15,10 +15,12 @@ using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.PDA;
+using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Content.Shared._Mini.Payroll;
 using Robust.Server.Player;
+using Robust.Shared.Audio;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -268,6 +270,50 @@ public sealed partial class PayrollSystem : EntitySystem
             if (amount > 0)
                 Pay(user, employee.Taipan, amount, ev.RoundId);
         }
+    }
+
+    /// <summary>
+    /// Rewards every online security crew member in credits for an intact NT vault.
+    /// </summary>
+    public void RewardProtectedVault(int amount, string assetName)
+    {
+        if (amount <= 0 || !_protos.TryIndex<DepartmentPrototype>("Security", out var security))
+            return;
+
+        foreach (var (user, employee) in _crew)
+        {
+            if (employee.Taipan || employee.Dismissed ||
+                !security.Roles.Contains(employee.Job.ID) ||
+                !_players.TryGetSessionById(user, out _))
+                continue;
+
+            PayVaultReward(user, amount, assetName);
+        }
+    }
+
+    private async void PayVaultReward(NetUserId user, int amount, string assetName)
+    {
+        try
+        {
+            if (await _db.ChangePayrollBalance(user.UserId, false, amount) != null)
+                NotifyVaultReward(user, amount, assetName);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Vault reward failed for {user}, amount {amount}, asset {assetName}: {ex}");
+        }
+    }
+
+    private void NotifyVaultReward(NetUserId user, int amount, string assetName)
+    {
+        if (!_players.TryGetSessionById(user, out var session))
+            return;
+
+        _chat.DispatchServerMessage(session, Loc.GetString("payroll-vault-protected",
+            ("asset", assetName), ("amount", amount)), suppressLog: true);
+        _popup.PopupCursor(Loc.GetString("payroll-vault-protected-popup",
+            ("asset", assetName), ("amount", amount)), session, PopupType.Large);
+        _audio.PlayGlobal(PayrollPaidSound, session, AudioParams.Default.WithVolume(-4f));
     }
 
     private async void Pay(NetUserId user, bool taipan, int amount, int round)

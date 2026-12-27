@@ -12,10 +12,10 @@ public sealed partial class SectorDeflectorComponent : Component
     public const float ShieldMargin = 10f;
 
     // Durability is separate from grid power: HP drains per interception and recovers after a delay.
-    public const float StationShieldMinHp = 10_000f;
-    public const float StationShieldMaxHp = 30_000f;
-    public const float ShuttleShieldMinHp = 1_000f;
-    public const float ShuttleShieldMaxHp = 5_000f;
+    public const float StationShieldMinHp = 20_000f;
+    public const float StationShieldMaxHp = 60_000f;
+    public const float ShuttleShieldMinHp = 2_000f;
+    public const float ShuttleShieldMaxHp = 10_000f;
     public const float StationShieldRecoveryTime = 30f;
     public const float ShuttleShieldRecoveryTime = 15f;
     public const float ShieldRecoveryDelay = 5f;
@@ -66,8 +66,8 @@ public sealed partial class SectorDeflectorComponent : Component
     {
         var area = MathF.Max(0f, width) * MathF.Max(0f, height);
         if (shuttleTier > 0)
-            return Math.Clamp(ShuttleShieldMinHp + area * 2.5f, ShuttleShieldMinHp, ShuttleShieldMaxHp);
+            return Math.Clamp(ShuttleShieldMinHp + area * 5f, ShuttleShieldMinHp, ShuttleShieldMaxHp);
 
-        return Math.Clamp(StationShieldMinHp + area * 0.25f, StationShieldMinHp, StationShieldMaxHp);
+        return Math.Clamp(StationShieldMinHp + area * 0.5f, StationShieldMinHp, StationShieldMaxHp);
     }
 }

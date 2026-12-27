@@ -42,6 +42,14 @@ public sealed partial class PopupUIController : UIController, IOnStateEntered<Ga
         _popupControl = null;
     }
 
+    /// <summary>
+    /// Keeps cursor popups visible above full-screen overlays such as the round-end screen.
+    /// </summary>
+    public void BringToFront()
+    {
+        _popupControl?.SetPositionLast();
+    }
+
     public void DrawPopup(PopupSystem.PopupLabel popup, DrawingHandleScreen handle, Vector2 position, float scale)
     {
         var lifetime = PopupSystem.GetPopupLifetime(popup);

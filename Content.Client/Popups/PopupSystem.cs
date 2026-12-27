@@ -196,6 +196,7 @@ namespace Content.Client.Popups
             };
 
             _aliveCursorLabels.Add(popupData, label);
+            _uiManager.GetUIController<PopupUIController>().BringToFront();
         }
 
         public override void PopupCursor(string? message, PopupType type = PopupType.Small)

@@ -5302,7 +5302,7 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 1597
-- proto: APCBasic
+- proto: APCSecurityBasic
   entities:
   - uid: 155
     components:

@@ -260,8 +260,6 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
 
             var pos = centre + delta;
             var color = marker.Color;
-            handle.DrawCircle(pos, 7f * UIScale, color, filled: true);
-            handle.DrawCircle(pos, 12f * UIScale, color, filled: false);
 
             var distance = Vector2.Distance(mapPos.Position, marker.Position);
             var label = $"{marker.Name}  {distance:0}м";
@@ -392,20 +390,15 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             if (gUid == ourGridId || !fixturesQuery.HasComponent(gUid))
                 continue;
 
+            var hideMarker = false;
             if (SectorRadarActive &&
                 EntManager.TryGetComponent<SectorStationSideComponent>(gUid, out var stationSide))
             {
-                if (stationSide.PirateOnly)
-                {
-                    if (!ObserverIsPirate)
-                        continue;
-                }
-                else if (stationSide.HideOnRadar &&
-                         (ObserverSide == null || stationSide.Side != ObserverSide.Value))
-                {
-                    continue;
-                }
-                else if (!stationSide.HideOnRadar)
+                hideMarker = stationSide.PirateOnly
+                    ? !ObserverIsPirate
+                    : stationSide.HideOnRadar && stationSide.Side != ObserverSide;
+
+                if (!stationSide.HideOnRadar)
                 {
                     var gridCenter = _transform.GetWorldMatrix(gUid).TransformBox(grid.Comp.LocalAABB).Center;
                     if (Vector2.Distance(gridCenter, mapPos.Position) > SectorStationSideComponent.ShuttleDetectionRange)
@@ -439,8 +432,8 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             // Hostile default: Color.Firebrick
             var labelName = _shuttles.GetIFFLabel(grid, self: false, iff);
 
-            var shouldDrawIFF = ShowIFF && labelName != null;
-            if (IFFFilter != null)
+            var shouldDrawIFF = !hideMarker && ShowIFF && labelName != null;
+            if (!hideMarker && IFFFilter != null)
             {
                 var gridBounds = grid.Comp.LocalAABB;
 

@@ -15,6 +15,8 @@ using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Light.EntitySystems;
 using Content.Server.Popups;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
@@ -104,6 +106,7 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly AutoCleaningSystem _autoCleaning = default!;
     [Dependency] private readonly PoweredLightSystem _poweredLight = default!;
     [Dependency] private readonly LightBulbSystem _lightBulbs = default!;
+    [Dependency] private readonly ApcSystem _apc = default!;
 
     private readonly Dictionary<ResPath, EntityUid> _deployed = new();
     private readonly Dictionary<EntityUid, ShuttleNumberInfo> _shuttleNumbers = new();
@@ -1121,6 +1124,13 @@ public sealed class ShipyardSystem : EntitySystem
                 toDelete.Add(uid);
         }
 
+        var assemblies = EntityQueryEnumerator<TransformComponent>();
+        while (assemblies.MoveNext(out var uid, out var xform))
+        {
+            if (xform.GridUid == grid && IsAirlockAssembly(uid))
+                toDelete.Add(uid);
+        }
+
         var cleaned = false;
         foreach (var uid in toDelete)
         {
@@ -1223,7 +1233,28 @@ public sealed class ShipyardSystem : EntitySystem
                 _autoCleaning.ClassifyLitter(uid, tag, xform) == AutoCleaningSystem.LitterState.Cleanable)
                 count++;
         }
+
+        var assemblies = EntityQueryEnumerator<TransformComponent>();
+        while (assemblies.MoveNext(out var uid, out var xform))
+        {
+            if (xform.GridUid == grid && IsAirlockAssembly(uid))
+                count++;
+        }
+
         return count;
+    }
+
+    private bool IsAirlockAssembly(EntityUid uid) =>
+        MetaData(uid).EntityPrototype?.ID.Contains("AirlockAssembly", StringComparison.Ordinal) == true;
+
+    private void EnableShipApcs(EntityUid ship)
+    {
+        var query = EntityQueryEnumerator<ApcComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var apc, out var xform))
+        {
+            if (xform.GridUid == ship && !apc.MainBreakerEnabled)
+                _apc.ApcToggleBreaker(uid, apc);
+        }
     }
 
     private bool ClearAllDamage(EntityUid ship)
@@ -2032,6 +2063,7 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var ship = loaded.Owner;
+            EnableShipApcs(ship);
             var baseName = recall ? MetaData(ship).EntityName : LocalizedVesselName(vessel);
             if (string.IsNullOrWhiteSpace(baseName))
                 baseName = LocalizedVesselName(vessel);

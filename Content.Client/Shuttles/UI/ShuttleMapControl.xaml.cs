@@ -372,20 +372,15 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
                 continue;
 
             Entity<MapGridComponent> grid = (gridObj.Entity, mapGrid);
+            var hideMarker = false;
             if (SectorRadarActive &&
                 EntManager.TryGetComponent<SectorStationSideComponent>(grid.Owner, out var stationSide))
             {
-                if (stationSide.PirateOnly)
-                {
-                    if (!ObserverIsPirate)
-                        continue;
-                }
-                else if (stationSide.HideOnRadar &&
-                         (ObserverSide == null || stationSide.Side != ObserverSide.Value))
-                {
-                    continue;
-                }
-                else if (!stationSide.HideOnRadar &&
+                hideMarker = stationSide.PirateOnly
+                    ? !ObserverIsPirate
+                    : stationSide.HideOnRadar && (ObserverSide == null || stationSide.Side != ObserverSide.Value);
+
+                if (!stationSide.HideOnRadar &&
                     _shuttleEntity is { } ownShuttle &&
                     Vector2.Distance(_xformSystem.GetWorldPosition(ownShuttle), _xformSystem.GetWorldPosition(grid.Owner)) > SectorStationSideComponent.ShuttleDetectionRange)
                 {
@@ -420,7 +415,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             AddMapObject(existingEdges, existingVerts, mapObject);
 
             // Text
-            if (iffComp != null && (iffComp.Flags & IFFFlags.HideLabel) != 0x0)
+            if (hideMarker || (iffComp != null && (iffComp.Flags & IFFFlags.HideLabel) != 0x0))
                 continue;
 
             // Force drawing it at this point.

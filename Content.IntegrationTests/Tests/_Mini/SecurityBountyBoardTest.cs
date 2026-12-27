@@ -8,6 +8,7 @@ using Content.Server.Cuffs;
 using Content.Server.Database;
 using Content.Server.Mind;
 using Content.Server.Roles;
+using Content.Server.Spawners.Components;
 using Content.Shared._Mini.SecurityBounty;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Access.Components;
@@ -19,6 +20,7 @@ using NUnit.Framework;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Mini;
@@ -142,5 +144,59 @@ public sealed class SecurityBountyBoardTest
             Assert.That(await bounties.TryRedeemSecurityBountyAsync(otherBoard, officer, updated.Id), Is.False);
             Assert.That(Payout(), Is.EqualTo(expected));
         }
+    }
+
+    [Test]
+    public async Task HomeFactionRolesAreNotWanted()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var maps = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var minds = server.System<MindSystem>();
+        var roles = server.System<RoleSystem>();
+        var bounties = server.System<SecurityBountySystem>();
+        EntityUid pirateMind = default;
+        EntityUid typanMind = default;
+
+        await server.WaitPost(() =>
+        {
+            var coveEntity = maps.CreateGridEntity(map.MapId);
+            var typanEntity = maps.CreateGridEntity(map.MapId);
+            var cove = coveEntity.Owner;
+            var typanGrid = typanEntity.Owner;
+            maps.SetTile(coveEntity, Vector2i.Zero, map.Tile.Tile);
+            maps.SetTile(typanEntity, Vector2i.Zero, map.Tile.Tile);
+            xform.SetWorldPosition(typanGrid, new System.Numerics.Vector2(100f, 0f));
+            entMan.EnsureComponent<PirateOutpostComponent>(cove);
+            var side = entMan.EnsureComponent<SectorStationSideComponent>(typanGrid);
+            side.Side = TypanWarSide.Typan;
+            side.HideOnRadar = true;
+
+            var pirate = entMan.SpawnEntity("MobHuman", new EntityCoordinates(cove, 0.5f, 0.5f));
+            var pirateMindEnt = minds.CreateMind(null);
+            pirateMind = pirateMindEnt.Owner;
+            minds.TransferTo(pirateMind, pirate, mind: pirateMindEnt);
+            roles.MindAddJobRole(pirateMind, jobPrototype: "NFPirate");
+
+            var typan = entMan.SpawnEntity("MobHuman", new EntityCoordinates(typanGrid, 0.5f, 0.5f));
+            var typanMindEnt = minds.CreateMind(null);
+            typanMind = typanMindEnt.Owner;
+            minds.TransferTo(typanMind, typan, mind: typanMindEnt);
+            roles.MindAddJobRole(typanMind, jobPrototype: "TypanPatrol");
+        });
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var targets = bounties.GetSecurityBountyTargets();
+            Assert.That(targets.Any(t => t.MindId == pirateMind), Is.False, "pirate at home must not be wanted");
+            Assert.That(targets.Any(t => t.MindId == typanMind), Is.False, "taipan at home must not be wanted");
+        });
+
+        await pair.CleanReturnAsync();
     }
 }

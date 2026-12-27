@@ -118,7 +118,7 @@ public sealed class TypanStationWarLayoutSystem : EntitySystem
 
         RepositionTradeGrids(ev.NtStation, ntData, ntGrid.Value, rule.TradePostMaxDistanceTiles);
         RepositionTradeGrids(ev.TypanStation, typanData, typanGrid.Value, rule.TradePostMaxDistanceTiles);
-        RepositionPirateOutpost(ev.NtStation, ntGrid.Value, rule.StationSeparationTiles);
+        RepositionPirateOutpost(ev.NtStation, ntGrid.Value, MathF.Max(rule.StationSeparationTiles, 1200f));
 
         ApplyWarMapEnvironment(ntMap, rule);
 

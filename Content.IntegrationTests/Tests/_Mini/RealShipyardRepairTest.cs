@@ -311,10 +311,11 @@ public sealed class RealShipyardRepairTest
 
             // Repair must clean litter and puddles even without structural damage.
             var earlyTrash = entMan.SpawnEntity("TrashBananaPeel", floorCoords);
+            var earlyAssembly = entMan.SpawnEntity("AirlockAssembly", floorCoords);
             Assert.That(puddleSystem.TrySpillAt(floorCoords, new Solution("Water", FixedPoint2.New(20)), out var earlyPuddle),
                 Is.True);
             var messState = yard.BuildState(consoleComp, buyer, credits, true, false).Owned.Single(o => o.Vessel == vessel);
-            Assert.That(messState.Damage, Is.GreaterThanOrEqualTo(2), "puddles and cleanable litter must show repairable damage");
+            Assert.That(messState.Damage, Is.GreaterThanOrEqualTo(3), "puddles, cleanable litter and airlock assemblies must show repairable damage");
             Assert.That(messState.RepairCost, Is.EqualTo(ShipyardShopSystem.GetRepairCost(messState.Damage)),
                 "repair must be offered for mess");
             Assert.That(yard.TryRepairDeployed(ship, vesselProto), Is.True, "repair must clean mess without structural damage");
@@ -322,6 +323,7 @@ public sealed class RealShipyardRepairTest
             {
                 Assert.That(entMan.Deleted(earlyTrash), Is.True, "repair must remove cleanable litter");
                 Assert.That(entMan.Deleted(earlyPuddle), Is.True, "repair must remove puddles");
+                Assert.That(entMan.Deleted(earlyAssembly), Is.True, "repair must remove airlock assemblies");
             });
             Assert.That(yard.BuildState(consoleComp, buyer, credits, true, false).Owned.Single(o => o.Vessel == vessel).Damage,
                 Is.Zero, "a cleaned shuttle must not show repairable damage");

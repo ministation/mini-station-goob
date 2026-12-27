@@ -222,6 +222,16 @@
     maxAmount: 5000
 
 - type: entity
+  parent: APCBasic
+  id: APCSecurityBasic
+  suffix: Security, 50kJ
+  components:
+  - type: AccessReader
+    access:
+    - - Engineering
+    - - Security
+
+- type: entity
   parent: BaseAPC
   id: APCHighCapacity
   suffix: High Capacity, 100kJ

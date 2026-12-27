@@ -36474,7 +36474,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: IntercomMedical
+- proto: IntercomTypan
   entities:
   - uid: 2155
     components:
