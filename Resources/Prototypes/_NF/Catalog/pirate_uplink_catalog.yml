@@ -432,6 +432,38 @@
           - PirateUplink
 
 - type: listing
+  id: UplinkPirateMachineGunAmmo
+  name: uplink-pirate-machinegunammo-name
+  description: uplink-pirate-machinegunammo-desc
+  productEntity: MiniShuttleMachineGunAmmo
+  icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: machinegun }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateAutocannonAmmo
+  name: uplink-pirate-autocannonammo-name
+  description: uplink-pirate-autocannonammo-desc
+  productEntity: MiniShuttleAutocannonAmmo
+  icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: autocannon }
+  cost:
+    Doubloon: 3
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
   id: UplinkPirateCaptainCrateFilled
   name: uplink-pirate-crate-captain-name
   description: uplink-pirate-crate-captain-desc

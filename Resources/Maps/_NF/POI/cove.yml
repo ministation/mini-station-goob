@@ -7966,13 +7966,15 @@ entities:
     - type: Transform
       pos: -2.6314654,11.913444
       parent: 1
-- proto: NFCannonBallGrapeshot
+- proto: MiniShuttleAutocannonAmmo
   entities:
   - uid: 2069
     components:
     - type: Transform
       pos: -2.6731322,11.705111
       parent: 1
+- proto: MiniShuttleMachineGunAmmo
+  entities:
   - uid: 2070
     components:
     - type: Transform
