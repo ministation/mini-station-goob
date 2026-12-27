@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared._Starlight.Plumbing;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
@@ -40,7 +44,7 @@ public sealed partial class PlumbingReactorWindow : DefaultWindow
 
         SetTemperatureButton.OnPressed += _ =>
         {
-            if (!float.TryParse(TemperatureInput.Text, out var temp) || temp < 0)
+            if (!float.TryParse(TemperatureInput.Text, out var temp) || !float.IsFinite(temp) || temp < 0)
                 return;
 
             OnSetTemperature?.Invoke(temp);

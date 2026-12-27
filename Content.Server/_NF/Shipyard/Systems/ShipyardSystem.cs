@@ -980,7 +980,7 @@ public sealed class ShipyardSystem : EntitySystem
 
             var applied = current.Deployed
                 ? TryUpgradeDeployed(console, current.Ship, current.Proto, kind, targetTier)
-                : TryUpgradeStored(current.Path, current.Offer, kind, targetTier, currentCost, telecrystals);
+                : TryUpgradeStored(current.Path, current.Offer, kind, targetTier);
             if (!applied)
             {
                 await RefundAsync(owner, telecrystals, cost);
@@ -1011,34 +1011,30 @@ public sealed class ShipyardSystem : EntitySystem
         }
     }
 
+    private static int GetUpgradeCredits(ShipyardShopSystem.Offer offer, ShipyardUpgrade kind, int targetTier)
+    {
+        return kind switch
+        {
+            ShipyardUpgrade.Shield when targetTier == offer.ShieldTier && offer.ShieldCost > 0 => offer.ShieldCost,
+            ShipyardUpgrade.Engines when targetTier == offer.EngineTier + 1 && offer.EngineCost > 0 => offer.EngineCost,
+            ShipyardUpgrade.Armament when targetTier == offer.ArmamentTier + 1 && offer.ArmamentCost > 0 => offer.ArmamentCost,
+            _ => 0,
+        };
+    }
+
     private static bool TryQuoteUpgrade(ShipyardShopSystem.Offer offer, ShipyardUpgrade kind, int targetTier,
         bool telecrystals, out int consoleCost)
     {
-        consoleCost = 0;
-        int credits;
-        switch (kind)
-        {
-            case ShipyardUpgrade.Shield when targetTier == offer.ShieldTier && offer.ShieldCost > 0:
-                credits = offer.ShieldCost;
-                break;
-            case ShipyardUpgrade.Engines when targetTier == offer.EngineTier + 1 && offer.EngineCost > 0:
-                credits = offer.EngineCost;
-                break;
-            case ShipyardUpgrade.Armament when targetTier == offer.ArmamentTier + 1 && offer.ArmamentCost > 0:
-                credits = offer.ArmamentCost;
-                break;
-            default:
-                return false;
-        }
-
-        consoleCost = ShipyardShopSystem.ToConsoleCost(credits, telecrystals);
+        consoleCost = ShipyardShopSystem.ToConsoleCost(GetUpgradeCredits(offer, kind, targetTier), telecrystals);
         return consoleCost > 0;
     }
 
-    private bool TryUpgradeStored(ResPath path, ShipyardShopSystem.Offer offer, ShipyardUpgrade kind, int targetTier,
-        int consoleCost, bool telecrystals)
+    private bool TryUpgradeStored(ResPath path, ShipyardShopSystem.Offer offer, ShipyardUpgrade kind, int targetTier)
     {
-        var credits = telecrystals ? consoleCost * 1000 : consoleCost;
+        var credits = GetUpgradeCredits(offer, kind, targetTier);
+        if (credits <= 0)
+            return false;
+
         var root = ShipyardShopSystem.ReadSnapshot(_resources, path, _sawmill);
         if (root == null ||
             !ShipyardShopSystem.ApplyUpgrade(root, offer, kind, targetTier, credits, out var applied) ||
@@ -1260,7 +1256,7 @@ public sealed class ShipyardSystem : EntitySystem
         _map.CreateMap(out var tempMap);
         try
         {
-            using var reader = new StringReader(saved);
+            using var reader = new StringReader(SanitizeStoredShipForLoad(path, saved));
             if (!_mapLoader.TryLoadGrid(tempMap, reader, path.ToString(), out var loaded) || loaded is not { } loadedGrid)
             {
                 _sawmill.Warning($"Could not load stored ship {path} for repair");
@@ -2023,7 +2019,7 @@ public sealed class ShipyardSystem : EntitySystem
             {
                 if (!_resources.UserData.TryReadAllText(path, out var saved))
                     return false;
-                using var reader = new StringReader(saved);
+                using var reader = new StringReader(SanitizeStoredShipForLoad(path, saved));
                 _mapLoader.TryLoadGrid(shipyardMap, reader, path.ToString(), out grid, offset: offset);
             }
             else if (_resources.ContentFileExists(vessel.ShuttlePath))
@@ -2208,15 +2204,42 @@ public sealed class ShipyardSystem : EntitySystem
         if (_saving is not { } grid || !ev.Entities.Contains(grid))
             return;
 
+        StripRoundLinks(ev.Node);
+    }
+
+    // Old stored snapshots may still carry invalid references or round links. Sanitize the parsed YAML
+    // before loading so the entity deserializer does not log errors and stale links do not survive recall.
+    private string SanitizeStoredShipForLoad(ResPath path, string saved)
+    {
+        try
+        {
+            using var yaml = new StringReader(saved);
+            if (DataNodeParser.ParseYamlStream(yaml).FirstOrDefault()?.Root is not MappingDataNode root)
+                return saved;
+
+            StripRoundLinks(root);
+            using var writer = new StringWriter();
+            root.Write(writer);
+            return writer.ToString();
+        }
+        catch (Exception e)
+        {
+            _sawmill.Warning($"Could not sanitize stored ship {path}: {e}");
+            return saved;
+        }
+    }
+
+    private static void StripRoundLinks(MappingDataNode root)
+    {
         var validUids = new HashSet<string>();
-        foreach (MappingDataNode uidGroup in ev.Node.Get<SequenceDataNode>("entities"))
+        foreach (MappingDataNode uidGroup in root.Get<SequenceDataNode>("entities"))
         foreach (MappingDataNode uidEntity in uidGroup.Get<SequenceDataNode>("entities"))
         {
             if (uidEntity.TryGet<ValueDataNode>("uid", out var uidNode))
                 validUids.Add(uidNode.Value);
         }
 
-        foreach (MappingDataNode group in ev.Node.Get<SequenceDataNode>("entities"))
+        foreach (MappingDataNode group in root.Get<SequenceDataNode>("entities"))
         foreach (MappingDataNode entity in group.Get<SequenceDataNode>("entities"))
         {
             if (!entity.TryGet<SequenceDataNode>("components", out var components))

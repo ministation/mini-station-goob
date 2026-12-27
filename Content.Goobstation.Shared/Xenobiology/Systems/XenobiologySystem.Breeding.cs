@@ -189,7 +189,10 @@ public partial class XenobiologySystem
     private void OnPendingSlimeSpawnMapInit(Entity<PendingSlimeSpawnComponent> ent, ref MapInitEvent args)
     {
         if (SpawnSlime(ent, ent.Comp.BasePrototype, ent.Comp.Breed) is not { } slime)
+        {
+            QueueDel(ent.Owner);
             return;
+        }
 
         var comp = slime.Comp;
         // Каждый экземпляр слайма немного свой, как и в апстриме.

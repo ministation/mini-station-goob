@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Server._Starlight.Plumbing.Components;
 using Content.Server._Starlight.Plumbing.Nodes;
 using Content.Server.NodeContainer.EntitySystems;
@@ -92,6 +96,12 @@ public sealed partial class PlumbingReactorSystem : EntitySystem
         if (!ent.Comp.Enabled)
             return;
 
+        if (!_power.IsPowered(ent.Owner))
+        {
+            _appearance.SetData(ent.Owner, PlumbingVisuals.Running, false);
+            return;
+        }
+
         if (!_solutionSystem.TryGetSolution(ent.Owner, ent.Comp.BufferSolutionName, out var bufferEnt, out var buffer))
             return;
 
@@ -140,10 +150,7 @@ public sealed partial class PlumbingReactorSystem : EntitySystem
         if (allMet)
         {
             // Start heating only once reagents are ready
-            if (_power.IsPowered(ent.Owner))
-            {
-                ApplyTemperatureControl(ent, bufferEnt.Value, buffer, args.dt);
-            }
+            ApplyTemperatureControl(ent, bufferEnt.Value, buffer, args.dt);
 
             // Dont do the reaction until we reach the the target temperature or close enough, but update the ui.
             if (!MathHelper.CloseTo(buffer.Temperature, ent.Comp.TargetTemperature, TemperatureTolerance))
@@ -169,8 +176,13 @@ public sealed partial class PlumbingReactorSystem : EntitySystem
                 foreach (var (reagent, quantity) in products)
                 {
                     var removed = _solutionSystem.RemoveReagent(bufferEnt.Value, reagent, quantity);
-                    if (removed > 0)
-                        _solutionSystem.TryAddReagent(outputEnt.Value, reagent, removed, out _);
+                    if (removed <= 0)
+                        continue;
+
+                    _solutionSystem.TryAddReagent(outputEnt.Value, reagent, removed, out var accepted);
+                    var excess = removed - accepted;
+                    if (excess > 0)
+                        _solutionSystem.TryAddReagent(bufferEnt.Value, reagent, excess, out _);
                 }
             }
 
@@ -288,6 +300,9 @@ public sealed partial class PlumbingReactorSystem : EntitySystem
 
     private void OnSetTemperature(Entity<PlumbingReactorComponent> ent, ref PlumbingReactorSetTemperatureMessage args)
     {
+        if (!float.IsFinite(args.Temperature))
+            return;
+
         // Clamp to reasonable values
         ent.Comp.TargetTemperature = Math.Clamp(args.Temperature, MinTemperature, MaxTemperature);
         DirtyField(ent, ent.Comp, nameof(PlumbingReactorComponent.TargetTemperature));

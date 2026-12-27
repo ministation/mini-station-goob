@@ -7,10 +7,12 @@ using Content.Shared._NF.Contraband;
 using Content.Shared._NF.Contraband.BUI;
 using Content.Shared._NF.Contraband.Components;
 using Content.Shared._NF.Contraband.Events;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Contraband;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.VendingMachines;
 using Robust.Server.GameObjects;
 
 namespace Content.Server._NF.Contraband.Systems;
@@ -122,6 +124,10 @@ public sealed partial class ContrabandTurnInSystem : SharedContrabandTurnInSyste
 
     private bool CanSell(EntityUid uid, TransformComponent xform)
     {
+        // Vended and cargo-purchased goods cannot be turned in: exchanging them for currency would print money.
+        if (HasComp<VendedItemComponent>(uid) || HasComp<CargoPurchasedComponent>(uid))
+            return false;
+
         if (_mobQuery.TryGetComponent(uid, out var mob))
         {
             // Allow selling alive prisoners, deny dead ones.

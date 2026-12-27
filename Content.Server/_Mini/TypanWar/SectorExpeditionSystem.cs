@@ -200,6 +200,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     private void TagStationSide(EntityUid station, StationDataComponent data, TypanWarSide side)
     {
         SetSide(station, side);
+        var mainGrid = _station.GetLargestGrid((station, data));
         foreach (var grid in data.Grids)
         {
             // Pirate outposts stay owned by their station for jobs, but are hidden from everyone except pirates.
@@ -209,9 +210,13 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
                 continue;
             }
 
-            // Player shuttles stay visible to both sides; station fixtures and trade posts do not.
+            // Player shuttles stay visible to both sides; the home grid, outposts and trade posts do not.
             var hidden = TryComp<IFFComponent>(grid, out var iff) && (iff.Flags & IFFFlags.Hide) != 0;
-            var visibleShuttle = !hidden && HasComp<ShuttleComponent>(grid) && !HasComp<TradeStationComponent>(grid);
+            var stationFixture = (mainGrid is { } homeGrid && grid == homeGrid) ||
+                HasComp<TradeStationComponent>(grid) ||
+                HasComp<LateJoinOutpostComponent>(grid) ||
+                HasComp<AdventurerOutpostComponent>(grid);
+            var visibleShuttle = !hidden && !stationFixture && HasComp<ShuttleComponent>(grid);
             SetSide(grid, side, hideOnRadar: !visibleShuttle);
         }
     }
@@ -591,9 +596,9 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         if (observerSide is { } side)
         {
             var grid = side == TypanWarSide.Nanotrasen ? _ntGrid : _typanGrid;
+            var color = side == TypanWarSide.Nanotrasen ? TypanWarColors.Nanotrasen : TypanWarColors.Typan;
             if (grid is { } home && Exists(home))
             {
-                var color = side == TypanWarSide.Nanotrasen ? TypanWarColors.Nanotrasen : TypanWarColors.Typan;
                 result.Add(new SectorNavMarker(
                     MetaData(home).EntityName,
                     GetGridCenter(home),
@@ -602,14 +607,19 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
                     GetNetEntity(home)));
             }
 
-            // Own trade posts are hidden by side from PVS, so expose them as long-range markers of the same side.
-            var tradePosts = EntityQueryEnumerator<SectorStationSideComponent, TradeStationComponent, TransformComponent>();
-            while (tradePosts.MoveNext(out var tradeGrid, out var tradeSide, out _, out var tradeXform))
+            // Own trade posts and outposts are hidden by side from PVS, so expose them as long-range markers of the same side.
+            var tradePosts = EntityQueryEnumerator<SectorStationSideComponent, TransformComponent>();
+            while (tradePosts.MoveNext(out var tradeGrid, out var tradeSide, out var tradeXform))
             {
-                if (!tradeSide.HideOnRadar || tradeSide.Side != side || tradeXform.MapID != observerMap)
+                if (!tradeSide.HideOnRadar || tradeSide.PirateOnly || tradeSide.Side != side || tradeXform.MapID != observerMap)
                     continue;
 
-                var tradeColor = side == TypanWarSide.Nanotrasen ? TypanWarColors.Nanotrasen : TypanWarColors.Typan;
+                if ((grid is { } homeGrid && tradeGrid == homeGrid) ||
+                    (!HasComp<TradeStationComponent>(tradeGrid) &&
+                     !HasComp<LateJoinOutpostComponent>(tradeGrid) &&
+                     !HasComp<AdventurerOutpostComponent>(tradeGrid)))
+                    continue;
+
                 var tradeName = MetaData(tradeGrid).EntityName;
                 if (string.IsNullOrEmpty(tradeName))
                     tradeName = Loc.GetString("shuttle-console-unknown");
@@ -617,7 +627,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
                 result.Add(new SectorNavMarker(
                     tradeName,
                     GetGridCenter(tradeGrid),
-                    tradeColor,
+                    color,
                     SectorNavMarkerKind.Station,
                     GetNetEntity(tradeGrid)));
             }
@@ -970,20 +980,23 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     /// <paramref name="observer"/>. Mirrors radar visibility and also covers the war preset,
     /// where merged stations do not carry per-grid side components.
     /// </summary>
-    public bool IsGpsEntryHidden(EntityUid entry, EntityUid observer)
+    public bool IsGpsEntryHidden(EntityUid entry, EntityUid observer, EntityUid? actor = null)
     {
         if (!TryGetGrid(entry, out var entryGrid))
             return false;
 
-        var observerSide = GetGpsObserverSide(observer);
-        if (_layoutApplied && IsHiddenFrom(entryGrid, observerSide, observer))
+        var observerSide = GetGpsObserverSide(observer, actor);
+        if (_layoutApplied && IsHiddenFrom(entryGrid, observerSide, observer, actor))
             return true;
 
         return IsEnemyWarStation(entryGrid, observerSide);
     }
 
-    private TypanWarSide? GetGpsObserverSide(EntityUid observer)
+    private TypanWarSide? GetGpsObserverSide(EntityUid observer, EntityUid? actor)
     {
+        if (actor is { } actorUid && TryGetObserverSide(actorUid, out var actorSide))
+            return actorSide;
+
         if (TryGetObserverSide(observer, out var side))
             return side;
 

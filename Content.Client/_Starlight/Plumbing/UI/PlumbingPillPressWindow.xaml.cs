@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared._Starlight.Plumbing;
 using Content.Shared.Chemistry;
 using Content.Shared.FixedPoint;
@@ -97,7 +101,7 @@ public sealed partial class PlumbingPillPressWindow : DefaultWindow
             _eastLastEdited = true;
             SetRatioButton.Disabled = false;
 
-            if (float.TryParse(EastRatioInput.Text, out var val))
+            if (float.TryParse(EastRatioInput.Text, out var val) && float.IsFinite(val))
             {
                 val = Math.Clamp(val, 0f, 100f);
                 WestRatioInput.Text = ((int)(100f - val)).ToString();
@@ -109,7 +113,7 @@ public sealed partial class PlumbingPillPressWindow : DefaultWindow
             _eastLastEdited = false;
             SetRatioButton.Disabled = false;
 
-            if (float.TryParse(WestRatioInput.Text, out var val))
+            if (float.TryParse(WestRatioInput.Text, out var val) && float.IsFinite(val))
             {
                 val = Math.Clamp(val, 0f, 100f);
                 EastRatioInput.Text = ((int)(100f - val)).ToString();
@@ -121,13 +125,13 @@ public sealed partial class PlumbingPillPressWindow : DefaultWindow
             // Send whichever was last edited; server sets both (complement)
             if (_eastLastEdited)
             {
-                if (!float.TryParse(EastRatioInput.Text, out var val) || val < 0 || val > 100)
+                if (!float.TryParse(EastRatioInput.Text, out var val) || !float.IsFinite(val) || val < 0 || val > 100)
                     return;
                 OnSetInletRatio?.Invoke(PillPressInlet.East, val);
             }
             else
             {
-                if (!float.TryParse(WestRatioInput.Text, out var val) || val < 0 || val > 100)
+                if (!float.TryParse(WestRatioInput.Text, out var val) || !float.IsFinite(val) || val < 0 || val > 100)
                     return;
                 OnSetInletRatio?.Invoke(PillPressInlet.West, val);
             }

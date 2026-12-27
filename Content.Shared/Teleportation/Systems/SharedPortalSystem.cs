@@ -77,6 +77,9 @@ public abstract class SharedPortalSystem : EntitySystem
                 if (TerminatingOrDeleted(ent)) // Goobstation edit
                     return;
 
+                if (!Exists(destination) || TerminatingOrDeleted(destination))
+                    return;
+
                 TeleportEntity(ent, subject, Transform(destination).Coordinates, destination, false);
             },
             Disabled = disabled,
@@ -127,7 +130,13 @@ public abstract class SharedPortalSystem : EntitySystem
                 return;
 
             // pick a target and teleport there
-            var target = _random.Pick(link.LinkedEntities);
+            var targets = link.LinkedEntities
+                .Where(target => Exists(target) && !TerminatingOrDeleted(target))
+                .ToList();
+            if (targets.Count == 0)
+                return;
+
+            var target = _random.Pick(targets);
 
             if (HasComp<PortalComponent>(target))
             {

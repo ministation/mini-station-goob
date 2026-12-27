@@ -69,5 +69,6 @@
     shape:
     - 0,0,4,1
 # CorvaxGoob-start:
+  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.

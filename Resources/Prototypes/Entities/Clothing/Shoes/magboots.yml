@@ -73,6 +73,7 @@
   - type: StealTarget
     stealGroup: ClothingShoesBootsMagAdv
 # CorvaxGoob-start
+  - type: CargoSellBlacklist
   - type: SupermatterImmune
   - type: ClothingGrantComponent
     component:

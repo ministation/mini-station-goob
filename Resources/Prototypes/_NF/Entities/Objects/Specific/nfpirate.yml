@@ -27,6 +27,7 @@
     stackType: Doubloon
   - type: StaticPrice
     price: 0
+  - type: CargoSellBlacklist
   - type: StackPrice
     price: 200
   - type: Currency

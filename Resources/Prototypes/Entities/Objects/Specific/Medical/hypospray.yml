@@ -55,6 +55,7 @@
     fillBaseName: hypo_fill
     solutionName: hypospray
 # CorvaxGoob-start:
+  - type: CargoSellBlacklist
   - type: SupermatterImmune
 # CorvaxGoob-end.
 

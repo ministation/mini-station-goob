@@ -134,7 +134,6 @@ PosterContrabandGotWood: null
 PosterContrabandSafetyMothSyndie: null
 PosterContrabandSaucerNumberOne: null
 PosterLegitBarDrinks: null
-PosterLegitBotanyFood: null
 PosterLegitChknDnnr: null
 PosterLegitCornzza: null
 PosterLegitDejaVu: null
@@ -165,7 +164,6 @@ ReverseEngineeringMachine: null
 Roboisseur: null
 SalvagePartsSpawnerLow: null
 SalvagePartsSpawnerMid: null
-SecBreachingHammer: null
 Shinai: null
 ShockCollar: null
 shuttle_manipulator: null
@@ -360,10 +358,7 @@ DrinkGoldschlagerGlass: DrinkGildlagerGlass
 ClosetBase: ClosetSteelBase
 
 # 2024-01-08
-SalvagePartsT4Spawner: SalvageLootSpawner
 SalvagePartsT3Spawner: SalvageLootSpawner
-SalvagePartsT3T4Spawner: SalvageLootSpawner
-SalvagePartsT2Spawner: SalvageLootSpawner
 #SuperCapacitorStockPart: CapacitorStockPart
 #QuadraticCapacitorStockPart: CapacitorStockPart
 #NanoManipulatorStockPart: MicroManipulatorStockPart
@@ -386,7 +381,6 @@ ClothingHeadHatHoodRad: null
 # 2024-01-12
 
 # 2024-01-18
-ClothingHeadHelmetVoidParamed: null
 
 # 2024-01-19
 DefaultStationBeaconTeslaEngine: null
@@ -757,7 +751,6 @@ LightTree06: LightTree
 # 2024-12-22 # Lavaland Change: Migrations
 VendingMachineRestockSalvageEquipment: null
 ComputerSalvageExpedition: ComputerShuttleMiningLavaland
-SalvageExpeditionsComputerCircuitboard: LavalandShuttleConsoleCircuitboard
 
 # 2025-01-06
 BorgModuleRadiationDetection: null
@@ -772,7 +765,6 @@ WeaponSubMachineGunVector: null
 WeaponSubMachineGunVectorRubber: null
 
 # 2025-02-11
-WallShuttleInterior: WallShuttle
 
 # 2025-02-18
 PosterContrabandLustyExomorph: PosterContrabandRealExomorph
@@ -1116,7 +1108,6 @@ DnaModifierComputerCircuitboard: GeneticsConsoleCircuitboard
 
 # 2026-10-31 Goob - MODsuit refactor
 UndeterminedVoidsuitParamedic: ClothingOuterHardsuitVoidParamed
-UndeterminedVoidsuitSecurity: ClothingOuterVoidsuitSecurity
 UndeterminedVoidsuitHeadOfSecurity: ClothingOuterHardsuitSecHosRed
 UndeterminedVoidsuitEngineer: ClothingOuterHardsuitEngineering
 UndeterminedVoidsuitCaptain: ClothingOuterHardsuitCap

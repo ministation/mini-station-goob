@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Shared._Starlight.Medical.Items.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Components;
@@ -7,6 +11,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Random;
@@ -56,6 +61,9 @@ public sealed partial class PatchSystem : EntitySystem
     private bool TryApply(EntityUid patch, PatchComponent patchComponent, EntityUid user, EntityUid target)
     {
         if (!TryComp<DamageableComponent>(target, out var targetDamage))
+            return false;
+
+        if (!_solutionContainerSystem.TryGetInjectableSolution(target, out _, out _))
             return false;
 
         if (user != target && !_interactionSystem.InRangeUnobstructed(user, target, popup: true))
@@ -127,27 +135,32 @@ public sealed partial class PatchSystem : EntitySystem
 
             patchUser.NextUpdateTime += patchUser.Delay;
 
-            if (_solutionContainerSystem.TryGetInjectableSolution(uid, out var injectableSolution, out _) && injectableSolution != null)
+            if (!_solutionContainerSystem.TryGetInjectableSolution(uid, out var injectableSolution, out _) || injectableSolution == null)
             {
-                for (int i = patchUser.ReagentsToInsert.Count - 1; i >= 0; i--)
-                {
-                    var reagent = patchUser.ReagentsToInsert[i];
-                    var quantityToInsert = reagent.Quantity >= patchUser.ReagentInjectAmount ? 0.5 : reagent.Quantity;
-
-                    if (reagent.Quantity <= quantityToInsert)
-                        patchUser.ReagentsToInsert.RemoveAt(i);
-                    else
-                    {
-                        patchUser.ReagentsToInsert[i] = new ReagentQuantity(reagent.Reagent, reagent.Quantity - quantityToInsert);
-                    }
-
-                    var reagentToInject = new ReagentQuantity(reagent.Reagent, quantityToInsert);
-                    var solutionToInject = new Solution();
-                    solutionToInject.AddReagent(reagentToInject);
-                    _solutionContainerSystem.Inject(uid, injectableSolution.Value, solutionToInject);
-                }
+                RemComp<PatchUserComponent>(uid);
+                continue;
             }
 
+            var injectAmount = FixedPoint2.New(patchUser.ReagentInjectAmount);
+            for (int i = patchUser.ReagentsToInsert.Count - 1; i >= 0; i--)
+            {
+                var reagent = patchUser.ReagentsToInsert[i];
+                var quantityToInsert = FixedPoint2.Min(reagent.Quantity, injectAmount);
+                if (quantityToInsert <= FixedPoint2.Zero)
+                    continue;
+
+                if (reagent.Quantity <= quantityToInsert)
+                    patchUser.ReagentsToInsert.RemoveAt(i);
+                else
+                {
+                    patchUser.ReagentsToInsert[i] = new ReagentQuantity(reagent.Reagent, reagent.Quantity - quantityToInsert);
+                }
+
+                var reagentToInject = new ReagentQuantity(reagent.Reagent, quantityToInsert);
+                var solutionToInject = new Solution();
+                solutionToInject.AddReagent(reagentToInject);
+                _solutionContainerSystem.Inject(uid, injectableSolution.Value, solutionToInject);
+            }
         }
     }
 }

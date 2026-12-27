@@ -4,6 +4,7 @@
   name: bluespace crate
   description: A large storage container made of a steel alloy and bluespace crystals.
   components:
+  - type: CargoSellBlacklist
   - type: Icon
     sprite: _CorvaxGoob/Bluespace/Crates/limited_secure.rsi
   - type: Sprite
@@ -132,4 +133,3 @@
       - !type:PlaySoundBehavior
         sound:
           path: /Audio/Effects/stealthoff.ogg
-

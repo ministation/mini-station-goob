@@ -70,7 +70,7 @@ public abstract class SharedOreSiloSystem : EntitySystem
             return false;
 
         // Уже подключена к другому сило — не воруем её у соседнего хранилища.
-        if (clientComp.Silo != null)
+        if (clientComp.Silo is { Valid: true } existingSilo && !TerminatingOrDeleted(existingSilo))
             return false;
 
         // Проверяем питание, грид и дистанцию.
@@ -150,7 +150,7 @@ public abstract class SharedOreSiloSystem : EntitySystem
         if (HasActiveSiloUtilizer(ent.Owner))
             return;
 
-        if (ent.Comp.Silo is not { } silo)
+        if (ent.Comp.Silo is not { Valid: true } silo || TerminatingOrDeleted(silo))
             return;
 
         if (!CanTransmitMaterials(silo, ent))
@@ -177,7 +177,8 @@ public abstract class SharedOreSiloSystem : EntitySystem
         if (HasActiveSiloUtilizer(ent.Owner))
             return;
 
-        if (ent.Comp.Silo is not { } silo || !TryComp<MaterialStorageComponent>(silo, out var materialStorage))
+        if (ent.Comp.Silo is not { Valid: true } silo || TerminatingOrDeleted(silo) ||
+            !TryComp<MaterialStorageComponent>(silo, out var materialStorage))
             return;
 
         if (!CanTransmitMaterials(silo, ent))
@@ -212,7 +213,7 @@ public abstract class SharedOreSiloSystem : EntitySystem
     [PublicAPI]
     public bool CanTransmitMaterials(Entity<OreSiloComponent?> silo, EntityUid client)
     {
-        if (!Resolve(silo, ref silo.Comp))
+        if (!Resolve(silo, ref silo.Comp, false))
             return false;
 
         if (!_powerReceiver.IsPowered(silo.Owner))

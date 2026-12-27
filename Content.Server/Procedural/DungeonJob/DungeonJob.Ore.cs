@@ -84,14 +84,17 @@ public sealed partial class DungeonJob
             var frontier = new ValueList<Vector2i>(32);
 
             // Iterate the group counts and pathfind out each group.
-            for (var i = 0; i < gen.Count; i++)
+            for (var i = 0; i < gen.Count && availableTiles.Count > 0; i++)
             {
                 await SuspendDungeon();
 
                 if (!ValidateResume())
                     return;
 
-                var groupSize = random.Next(gen.MinGroupSize, gen.MaxGroupSize + 1);
+                // Keep at least one tile per remaining group so a short vein does not starve later groups.
+                var remainingGroups = Math.Min(gen.Count - i, availableTiles.Count);
+                var maxGroupSize = Math.Max(1, availableTiles.Count - (remainingGroups - 1) * gen.MinGroupSize);
+                var groupSize = Math.Min(random.Next(gen.MinGroupSize, gen.MaxGroupSize + 1), maxGroupSize);
 
                 // While we have remaining tiles keep iterating
                 while (groupSize > 0 && availableTiles.Count > 0)
@@ -141,11 +144,6 @@ public sealed partial class DungeonJob
 
                         groupSize--;
                     }
-                }
-
-                if (groupSize > 0)
-                {
-                    _sawmill.Warning($"Found remaining group size for ore veins of {gen.Replacement ?? "null"}!");
                 }
             }
         }

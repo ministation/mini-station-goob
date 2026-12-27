@@ -421,7 +421,9 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
 
             var curGridToWorld = _transform.GetWorldMatrix(gUid);
             var curGridToView = curGridToWorld * worldToShuttle * shuttleToView;
-            if (gridBody.BodyType == BodyType.Dynamic)
+            var gridMapPos = _transform.ToMapCoordinates(new EntityCoordinates(gUid, gridBody.LocalCenter)).Position;
+            if (gridBody.BodyType == BodyType.Dynamic &&
+                Vector2.DistanceSquared(gridMapPos, mapPos.Position) <= ShuttleTurretComponent.Range * ShuttleTurretComponent.Range)
             {
                 var viewBox = curGridToView.TransformBox(grid.Comp.LocalAABB);
                 _targetHits.Add((EntManager.GetNetEntity(gUid), viewBox));
@@ -491,7 +493,6 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             //var mapCenter = curGridToWorld. * gridBody.LocalCenter;
             //shouldDrawIFF = NfCheckShouldDrawIffRangeCondition(shouldDrawIFF, mapCenter, curGridToWorld); // Frontier code
             // Frontier: range checks
-            var gridMapPos = _transform.ToMapCoordinates(new EntityCoordinates(gUid, gridBody.LocalCenter)).Position;
             shouldDrawIFF = NfCheckShouldDrawIffRangeCondition(shouldDrawIFF, gridMapPos - mapPos.Position);
             // End Frontier
 

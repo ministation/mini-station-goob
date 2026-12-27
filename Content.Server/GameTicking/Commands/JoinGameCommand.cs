@@ -119,6 +119,12 @@ namespace Content.Server.GameTicking.Commands
                 }
                 else
                 {
+                    if (stationJobs.IsOutpostOnlyJob(jobPrototype.ID))
+                    {
+                        shell.WriteLine($"{jobPrototype.LocalizedName} is not available at this station.");
+                        return;
+                    }
+
                     if (!_entManager.TryGetComponent<StationJobsComponent>(station, out var stationJobsComp) ||
                         !stationJobs.TryGetJobSlot(station, jobPrototype, out var slots, stationJobsComp) ||
                         slots == 0)

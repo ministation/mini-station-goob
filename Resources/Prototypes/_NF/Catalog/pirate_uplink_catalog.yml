@@ -374,7 +374,7 @@
   productEntity: CratePirateChestCannonBall
   icon: { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: ball }
   cost:
-    Doubloon: 2
+    Doubloon: 6
   categories:
     - UplinkPirateAmmo
   conditions:
@@ -390,7 +390,7 @@
   productEntity: CratePirateChestNFCannonBallEmp
   icon: { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: emp }
   cost:
-    Doubloon: 2
+    Doubloon: 6
   categories:
     - UplinkPirateAmmo
   conditions:
@@ -406,7 +406,7 @@
   productEntity: CratePirateChestGrapeShot
   icon: { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: grapeshot }
   cost:
-    Doubloon: 2
+    Doubloon: 6
   categories:
     - UplinkPirateAmmo
   conditions:
@@ -422,7 +422,7 @@
   productEntity: CratePirateChestGlassShot
   icon: { sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: glassshot }
   cost:
-    Doubloon: 2
+    Doubloon: 6
   categories:
     - UplinkPirateAmmo
   conditions:
@@ -489,7 +489,7 @@
   productEntity: CratePirateChest
   icon: { sprite: Structures/Storage/Crates/piratechest.rsi, state: crate_icon }
   cost:
-    Doubloon: 8
+    Doubloon: 10
   categories:
     - UplinkPirateUtility
   conditions:
