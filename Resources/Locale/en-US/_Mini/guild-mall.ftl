@@ -9,6 +9,7 @@ guild-mall-sender = Guild Master
 guild-mall-console-title = Guild Master Console
 guild-mall-console-shield = Mall shield: { $status }
 guild-mall-console-shield-on = online
+guild-mall-console-shield-overloaded = overloaded
 guild-mall-console-shield-off = offline
 guild-mall-console-shield-enable = Enable shield
 guild-mall-console-shield-disable = Disable shield

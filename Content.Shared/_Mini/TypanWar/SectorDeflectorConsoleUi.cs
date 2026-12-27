@@ -24,9 +24,16 @@ public sealed class SectorDeflectorConsoleState : BoundUserInterfaceState
     public readonly bool Pirate;
     public readonly float LastHitAge;
     public readonly float PowerDraw;
+    public readonly bool Active;
+    public readonly float Health;
+    public readonly float MaxHealth;
+    public readonly float RecoveryTime;
+    public readonly float RecoveryRemaining;
 
     public SectorDeflectorConsoleState(bool powered, float charge, float capacity, int smesCount,
-        float radius, int hits, bool typan, float lastHitAge, float powerDraw, bool pirate = false)
+        float radius, int hits, bool typan, float lastHitAge, float powerDraw, bool pirate = false,
+        bool active = false, float health = 0f, float maxHealth = 0f, float recoveryTime = 0f,
+        float recoveryRemaining = 0f)
     {
         Powered = powered;
         Charge = charge;
@@ -38,5 +45,10 @@ public sealed class SectorDeflectorConsoleState : BoundUserInterfaceState
         Pirate = pirate;
         LastHitAge = lastHitAge;
         PowerDraw = powerDraw;
+        Active = active;
+        Health = health;
+        MaxHealth = maxHealth;
+        RecoveryTime = recoveryTime;
+        RecoveryRemaining = recoveryRemaining;
     }
 }

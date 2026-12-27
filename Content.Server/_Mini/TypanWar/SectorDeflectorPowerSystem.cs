@@ -6,6 +6,8 @@ using Content.Server.Power.Components;
 using Content.Server.Power.SMES;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Mini.TypanWar;
 
@@ -14,6 +16,7 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
     public const float PowerDraw = 15000f;
 
     [Dependency] private readonly SharedBatterySystem _battery = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     private float _elapsed;
 
@@ -30,9 +33,15 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
         while (shields.MoveNext(out var grid, out var shield))
         {
             if (shield.ShuttleTier > 0)
+            {
                 RegenShuttle(grid, shield, elapsed);
+                RegenHealth(shield, elapsed);
+            }
             else
+            {
                 Refresh(grid, shield, PowerDraw * elapsed);
+                RegenHealth(shield, elapsed);
+            }
         }
     }
 
@@ -61,7 +70,7 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
     public bool TryConsume(EntityUid grid, SectorDeflectorComponent shield, float energy)
     {
         Refresh(grid, shield, 0f);
-        if (!shield.Powered)
+        if (!shield.IsActive)
             return false;
 
         if (shield.ShuttleTier <= 0)
@@ -91,8 +100,57 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
     }
 
     /// <summary>
+    /// Intercepts a threat if the shield has power and durability left, spending both HP and energy.
+    /// Stations pay for interceptions with HP only; shuttles also drain grid batteries and their buffer.
+    /// </summary>
+    public bool TryIntercept(EntityUid grid, SectorDeflectorComponent shield, float hpDamage)
+    {
+        Refresh(grid, shield, 0f);
+        if (!shield.IsActive)
+            return false;
+
+        if (shield.ShuttleTier > 0 &&
+            !TryConsume(grid, shield, hpDamage * SectorDeflectorComponent.ShuttleEnergyPerHp))
+            return false;
+
+        if (hpDamage > 0f)
+        {
+            shield.Health = MathF.Max(0f, shield.Health - hpDamage);
+            shield.LastDamage = _timing.CurTime;
+            if (shield.Health <= 0f && !shield.Broken)
+            {
+                shield.Broken = true;
+                shield.RecoveryEnd = _timing.CurTime + TimeSpan.FromSeconds(MathF.Max(0f, shield.RecoveryTime));
+            }
+        }
+
+        return true;
+    }
+
+    public static float GetRecoveryRemaining(SectorDeflectorComponent shield, TimeSpan now)
+    {
+        if (shield.Broken)
+            return MathF.Max(0f, (float) (shield.RecoveryEnd - now).TotalSeconds);
+
+        if (shield.MaxHealth <= 0f || shield.Health >= shield.MaxHealth)
+            return 0f;
+
+        var rate = shield.MaxHealth / MathF.Max(1f, shield.RecoveryTime);
+        var remaining = (shield.MaxHealth - shield.Health) / rate;
+        if (shield.Powered)
+        {
+            var since = now - shield.LastDamage;
+            var delay = TimeSpan.FromSeconds(SectorDeflectorComponent.ShieldRecoveryDelay);
+            if (since < delay)
+                remaining += (float) (delay - since).TotalSeconds;
+        }
+
+        return remaining;
+    }
+
+    /// <summary>
     /// Absorbs a grid collision on a shielded grid so neither hull tiles nor crew take damage.
-    /// Station shields stop collisions for free while powered; shuttle shields pay per impact.
+    /// Station shields stop collisions for free while active; shuttle shields spend HP and energy.
     /// </summary>
     public bool TryAbsorbImpact(EntityUid grid, float impactEnergy)
     {
@@ -100,11 +158,11 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
             return false;
 
         if (shield.ShuttleTier <= 0)
-            return TryConsume(grid, shield, 0f);
+            return TryIntercept(grid, shield, 0f);
 
-        var cost = Math.Clamp(impactEnergy * SectorDeflectorComponent.ShuttleCollisionCostFactor,
-            SectorDeflectorComponent.ShuttleCollisionMinCost, SectorDeflectorComponent.ShuttleCollisionMaxCost);
-        return TryConsume(grid, shield, cost);
+        var hpDamage = Math.Clamp(impactEnergy * SectorDeflectorComponent.ShuttleCollisionHpFactor,
+            SectorDeflectorComponent.ShuttleCollisionMinHp, SectorDeflectorComponent.ShuttleCollisionMaxHp);
+        return TryIntercept(grid, shield, hpDamage);
     }
 
     private void RegenShuttle(EntityUid grid, SectorDeflectorComponent shield, float elapsed)
@@ -113,6 +171,28 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
         shield.BufferCharge = MathF.Min(shield.BufferCapacity,
             shield.BufferCharge + SectorDeflectorComponent.ShuttleShieldRegen * elapsed);
         Refresh(grid, shield, 0f);
+    }
+
+    private void RegenHealth(SectorDeflectorComponent shield, float elapsed)
+    {
+        if (shield.Broken)
+        {
+            if (_timing.CurTime >= shield.RecoveryEnd)
+            {
+                shield.Broken = false;
+                shield.Health = shield.MaxHealth;
+            }
+            return;
+        }
+
+        if (!shield.Powered || shield.Health >= shield.MaxHealth)
+            return;
+
+        if (_timing.CurTime - shield.LastDamage < TimeSpan.FromSeconds(SectorDeflectorComponent.ShieldRecoveryDelay))
+            return;
+
+        var rate = shield.MaxHealth / MathF.Max(1f, shield.RecoveryTime);
+        shield.Health = MathF.Min(shield.MaxHealth, shield.Health + rate * elapsed);
     }
 
     private static void EnsureShuttleBuffer(SectorDeflectorComponent shield)
@@ -125,6 +205,7 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
 
     private void Refresh(EntityUid grid, SectorDeflectorComponent shield, float remaining)
     {
+        EnsureHealth(grid, shield);
         shield.Charge = 0f;
         shield.Capacity = 0f;
         shield.SmesCount = 0;
@@ -174,5 +255,36 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
         }
 
         shield.Powered = shield.Outpost || shield.Charge > 0f;
+    }
+
+    private void EnsureHealth(EntityUid grid, SectorDeflectorComponent shield)
+    {
+        var width = 0f;
+        var height = 0f;
+        if (TryComp<MapGridComponent>(grid, out var mapGrid))
+        {
+            width = mapGrid.LocalAABB.Width;
+            height = mapGrid.LocalAABB.Height;
+        }
+
+        var max = SectorDeflectorComponent.ComputeMaxHealth(width, height, shield.ShuttleTier);
+        if (shield.RecoveryTime <= 0f)
+            shield.RecoveryTime = shield.ShuttleTier > 0
+                ? SectorDeflectorComponent.ShuttleShieldRecoveryTime
+                : SectorDeflectorComponent.StationShieldRecoveryTime;
+
+        if (shield.MaxHealth <= 0f)
+        {
+            shield.MaxHealth = max;
+            shield.Health = max;
+            return;
+        }
+
+        if (MathF.Abs(shield.MaxHealth - max) > 0.5f)
+        {
+            var ratio = Math.Clamp(shield.Health / shield.MaxHealth, 0f, 1f);
+            shield.MaxHealth = max;
+            shield.Health = ratio * max;
+        }
     }
 }

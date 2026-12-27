@@ -145,7 +145,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
             var deflectorQuery = EntityQueryEnumerator<SectorDeflectorComponent, MapGridComponent, TransformComponent>();
             while (deflectorQuery.MoveNext(out var shieldUid, out var shield, out _, out var shieldXform))
             {
-                if (!shield.Powered || shield.Radius <= 0f || shieldXform.MapID != radarMapId)
+                if (!shield.IsActive || shield.Radius <= 0f || shieldXform.MapID != radarMapId)
                     continue;
 
                 if (shield.Pirate && !_sector.IsPirateObserver(uid, actor))

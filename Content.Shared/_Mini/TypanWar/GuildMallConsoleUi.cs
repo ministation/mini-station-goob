@@ -23,10 +23,15 @@ public sealed class GuildMallConsoleState : BoundUserInterfaceState
     public readonly string CurrentLevel;
     public readonly List<string> Levels;
     public readonly float AnnouncementCooldown;
+    public readonly bool ShieldActive;
+    public readonly float ShieldHealth;
+    public readonly float ShieldMaxHealth;
+    public readonly float ShieldRecoveryRemaining;
 
     public GuildMallConsoleState(bool shieldEnabled, bool shieldPowered, float charge, float capacity,
         int smesCount, float radius, float powerDraw, string currentLevel, List<string> levels,
-        float announcementCooldown)
+        float announcementCooldown, bool shieldActive = false, float shieldHealth = 0f,
+        float shieldMaxHealth = 0f, float shieldRecoveryRemaining = 0f)
     {
         ShieldEnabled = shieldEnabled;
         ShieldPowered = shieldPowered;
@@ -38,6 +43,10 @@ public sealed class GuildMallConsoleState : BoundUserInterfaceState
         CurrentLevel = currentLevel;
         Levels = levels;
         AnnouncementCooldown = announcementCooldown;
+        ShieldActive = shieldActive;
+        ShieldHealth = shieldHealth;
+        ShieldMaxHealth = shieldMaxHealth;
+        ShieldRecoveryRemaining = shieldRecoveryRemaining;
     }
 }
 

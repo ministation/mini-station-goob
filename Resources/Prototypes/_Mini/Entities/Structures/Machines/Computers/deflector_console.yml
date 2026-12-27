@@ -4,7 +4,7 @@
   parent: BaseComputer
   id: ComputerSectorDeflector
   name: консоль дефлекторных щитов
-  description: Показывает состояние, заряд и радиус дефлекторных щитов станции.
+  description: Показывает состояние, прочность, заряд и радиус дефлекторных щитов станции.
   components:
   - type: Sprite
     layers:

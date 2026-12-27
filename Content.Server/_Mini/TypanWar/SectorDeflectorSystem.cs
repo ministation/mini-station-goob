@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Shared._Mono.SpaceArtillery;
 using Content.Server.Atmos.Components;
 using Content.Server.Mining;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mini.TypanWar;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Doors.Components;
@@ -108,7 +110,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
             foreach (var info in shields)
             {
                 var shield = info.Comp;
-                if (!shield.Powered || shield.Radius <= 0f)
+                if (!shield.IsActive || shield.Radius <= 0f)
                     continue;
 
                 var field = new SectorDeflectorHitEvent(GetNetEntity(info.Grid), shield.Center,
@@ -151,13 +153,26 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 continue;
 
             // Ordinary bullets pass through the shield without any reaction.
-            if (!HasComp<MeteorComponent>(uid) && !IsGrenadeProjectile(uid))
+            var isMeteor = HasComp<MeteorComponent>(uid);
+            var isShipProjectile = HasComp<ShipWeaponProjectileComponent>(uid);
+            var hasGrenadeId = IsGrenadeProjectile(uid);
+            var isGrenade = !isShipProjectile && hasGrenadeId;
+            if (!isMeteor && !isGrenade && !isShipProjectile)
                 continue;
 
             var position = _transform.GetWorldPosition(xform);
             var hadPrevious = _projectilePrev.TryGetValue(uid, out var previous) && previous.Map == xform.MapID;
-            var isMeteor = HasComp<MeteorComponent>(uid);
             var intercepted = false;
+
+            var shipDamage = 0f;
+            if (isShipProjectile && TryComp<ProjectileComponent>(uid, out var projectile))
+                shipDamage = GetDamageTotal(projectile.Damage);
+            var hpDamage = isMeteor
+                ? SectorDeflectorComponent.ShuttleMeteorHp
+                : isGrenade
+                    ? SectorDeflectorComponent.ShuttleGrenadeHp
+                    : MathF.Max(shipDamage, hasGrenadeId ? SectorDeflectorComponent.ShuttleGrenadeHp : 1f);
+
             foreach (var info in shields)
             {
                 if (info.Xform.MapID != xform.MapID)
@@ -172,23 +187,21 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 if (!crossing && !alreadyInside)
                     continue;
 
-                var cost = isMeteor ? SectorDeflectorComponent.ShuttleMeteorCost : SectorDeflectorComponent.ShuttleGrenadeCost;
-                if (!TryInterceptPower(info, cost))
+                if (!_power.TryIntercept(info.Grid, info.Comp, hpDamage))
                     continue;
 
-                var arcScale = isMeteor ? MeteorArcScale : GrenadeArcScale;
-                if (IsGrenadeProjectile(uid))
-                {
-                    ReflectGrenade(uid, body, info, previous.Position, position, hit);
-                    _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
-                }
-                else
+                if (isMeteor)
                 {
                     QueueDel(uid);
                     // Keep tracking until the deletion is processed, otherwise alreadyInside repeats each physics step.
                     _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
                 }
-                Intercept(info, hit, arcScale);
+                else
+                {
+                    ReflectProjectile(uid, body, info, previous.Position, position, hit);
+                    _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
+                }
+                Intercept(info, hit, isMeteor ? MeteorArcScale : isGrenade ? GrenadeArcScale : GetBulletArcScale(info.Comp.Radius));
                 intercepted = true;
                 break;
             }
@@ -251,7 +264,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
                     var movingInward = Vector2.Dot(relativeVelocity, delta) < 0f;
                     if (movingInward &&
                         relativeVelocity.LengthSquared() >= SectorDeflectorComponent.ActivationSpeed * SectorDeflectorComponent.ActivationSpeed &&
-                        TryInterceptPower(info, SectorDeflectorComponent.ShuttleCollisionMinCost))
+                        _power.TryIntercept(info.Grid, info.Comp, SectorDeflectorComponent.ShuttleCollisionMinHp))
                     {
                         if (BounceShuttle(shuttle, info, ShuttleArcScale, reposition: true))
                         {
@@ -318,20 +331,13 @@ public sealed class SectorDeflectorSystem : EntitySystem
             if (!TryRayCircle(origin, direction, info.WorldCenter, info.Comp.Radius, out var hit))
                 continue;
 
-            if (!TryInterceptPower(info, SectorDeflectorComponent.ShuttleHitscanCost))
+            if (!_power.TryIntercept(info.Grid, info.Comp, SectorDeflectorComponent.ShuttleHitscanHp))
                 continue;
 
             args.Cancelled = true;
             Intercept(info, hit, GetBulletArcScale(info.Comp.Radius));
             return;
         }
-    }
-
-    private bool TryInterceptPower(in ShieldInfo info, float cost)
-    {
-        return info.Comp.ShuttleTier > 0
-            ? _power.TryConsume(info.Grid, info.Comp, cost)
-            : _power.TryPower(info.Grid, info.Comp);
     }
 
     private void OnBeforeDamageChanged(EntityUid uid, TransformComponent xform, ref BeforeDamageChangedEvent args)
@@ -347,6 +353,16 @@ public sealed class SectorDeflectorSystem : EntitySystem
             !TryComp<SectorDeflectorComponent>(grid, out var shield))
             return;
 
+        var damage = 0f;
+        foreach (var value in args.Damage.DamageDict.Values)
+        {
+            if (value > 0)
+                damage += value.Float();
+        }
+
+        if (damage <= 0f)
+            return;
+
         if (shield.ShuttleTier > 0)
         {
             // Damage dealt by someone standing on the same grid is internal and passes through.
@@ -355,20 +371,13 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 TryComp<TransformComponent>(origin, out var originXform) && originXform.GridUid == grid)
                 return;
 
-            var damage = 0f;
-            foreach (var value in args.Damage.DamageDict.Values)
-            {
-                if (value > 0)
-                    damage += value.Float();
-            }
-
-            if (damage <= 0f || !_power.TryConsume(grid, shield, damage * SectorDeflectorComponent.ShuttleDamageCost))
+            if (!_power.TryIntercept(grid, shield, damage))
                 return;
         }
         else
         {
             // Station shields keep the outer hull sealed even when the attacker is already inside the field.
-            if (!IsHullStructure(uid) || !_power.TryPower(grid, shield))
+            if (!IsHullStructure(uid) || !_power.TryIntercept(grid, shield, damage))
                 return;
         }
 
@@ -435,7 +444,22 @@ public sealed class SectorDeflectorSystem : EntitySystem
         return MetaData(projectile).EntityPrototype?.ID is { } id && id.StartsWith("BulletGrenade", StringComparison.Ordinal);
     }
 
-    private void ReflectGrenade(EntityUid projectile, PhysicsComponent body, in ShieldInfo info,
+    private static float GetDamageTotal(DamageSpecifier? damage)
+    {
+        if (damage == null)
+            return 0f;
+
+        var total = 0f;
+        foreach (var value in damage.DamageDict.Values)
+        {
+            if (value > 0)
+                total += value.Float();
+        }
+
+        return total;
+    }
+
+    private void ReflectProjectile(EntityUid projectile, PhysicsComponent body, in ShieldInfo info,
         Vector2 previousPosition, Vector2 position, Vector2 hit)
     {
         var normal = hit - info.WorldCenter;
@@ -451,6 +475,21 @@ public sealed class SectorDeflectorSystem : EntitySystem
         _transform.SetWorldPosition(projectile, bouncePosition);
         _physics.SetLinearVelocity(projectile, reflected, body: body);
         _physics.SetAngularVelocity(projectile, 0f, body: body);
+
+        // The bounced shell belongs to the shield now: it must not hit the hull it bounced off.
+        if (TryComp<ShipWeaponProjectileComponent>(projectile, out var shell))
+        {
+            shell.LaunchGrid = GetNetEntity(info.Grid);
+            Dirty(projectile, shell);
+        }
+
+        // Credit the bounce to the shield so it counts as external damage if it returns to the attacker.
+        if (TryComp<ProjectileComponent>(projectile, out var proj))
+        {
+            proj.Shooter = info.Grid;
+            proj.Weapon = info.Grid;
+            Dirty(projectile, proj);
+        }
     }
 
     private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale, bool shuttle = false)
