@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Инструменты ранчера: сканер курицы. Открывается исследованием RanchingTech.
+# Инструменты ранчера: сканер курицы. Печатается в сервисном техфабе.
 
 - type: entity
   parent: BaseItem

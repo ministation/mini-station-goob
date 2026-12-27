@@ -5,9 +5,6 @@ ent-RanchScanner = ranch scanner
 ent-RanchIncubator = incubator
     .desc = Put an egg in here to make a chicken!
 
-research-technology-ranching-name = Chicken ranching
-research-technology-ranching-desc = Handheld chicken scanner and an incubator for hatching eggs.
-
 ranching-pet-popup = You pet {THE($target)}. It looks happier.
 ranching-lay-egg-user = {THE($target)} lays an egg!
 ranching-lay-egg-others = {THE($target)} lays an egg.

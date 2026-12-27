@@ -364,9 +364,6 @@ ent-ChickenCubeWrapped = куриный кубик
 ent-ChickenCube = куриный кубик
     .desc = Просто добавьте воды!
 
-research-technology-ranching-name = Куриное ранчо
-research-technology-ranching-desc = Ручной сканер кур и инкубатор для высиживания яиц.
-
 ranching-scan-header = {THE($target)}:
 ranching-scan-breed = Порода: {$breed}
 ranching-scan-food = Последняя еда: {$food}
