@@ -99,6 +99,9 @@ public sealed class ShipyardPersistenceTest
             Assert.That(credits, Is.EqualTo(100_000 - price));
             var home = map.Grid.Owner;
             var ship = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
+            var numberedName = entMan.GetComponent<MetaDataComponent>(ship).EntityName;
+            Assert.That(numberedName, Does.Match(@".*\s\d{3}$"),
+                "a purchased shuttle must get a three-digit hull number");
             var shipGrid = entMan.GetComponent<MapGridComponent>(ship);
             var change = mapSystem.GetAllTiles(ship, shipGrid).First().GridIndices;
             var tileCentre = new EntityCoordinates(ship, change.X + 0.5f, change.Y + 0.5f);
@@ -166,6 +169,10 @@ public sealed class ShipyardPersistenceTest
             Assert.That(resources.UserData.Exists(path), Is.True,
                 "the purchased ship must be saved even with damaged save:false mobs aboard");
             Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
+            Assert.That(saved, Does.Not.Contain(numberedName),
+                "the hull number must not be written to the stored shuttle");
+            Assert.That(entMan.GetComponent<MetaDataComponent>(ship).EntityName, Is.EqualTo(numberedName),
+                "the shuttle keeps its hull number while deployed");
             Assert.That(ShipyardShopSystem.GetStoredDamage(Parse(saved)), Is.EqualTo(expectedDamage).Within(0.001),
                 "only damage of serializable entities may be stored");
             Assert.Multiple(() =>
@@ -187,6 +194,11 @@ public sealed class ShipyardPersistenceTest
             Assert.That(mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Count(g => g != home), Is.EqualTo(1),
                 "the purchased ship must be recallable in the next round");
             var restored = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != home);
+            var restoredName = entMan.GetComponent<MetaDataComponent>(restored).EntityName;
+            Assert.That(restoredName, Does.Match(@".*\s\d{3}$"),
+                "a recalled shuttle must get a fresh three-digit hull number");
+            Assert.That(restoredName, Is.Not.EqualTo(numberedName),
+                "loading a stored shuttle must not restore its previous hull number");
             var restoredWalls = entMan.EntityQuery<MetaDataComponent>()
                 .Where(m => m.EntityName.StartsWith("persist-wall-") &&
                             entMan.GetComponent<TransformComponent>(m.Owner).GridUid == restored)
