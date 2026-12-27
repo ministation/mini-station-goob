@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -28,4 +29,38 @@ public sealed partial class ShipWeaponFabricatorComponent : Component
 public enum ShipWeaponFabricatorVisuals : byte
 {
     Fabricating,
+}
+
+[Serializable, NetSerializable]
+public enum ShipWeaponFabricatorUiKey : byte
+{
+    Key,
+}
+
+/// <summary>
+/// State sent to the fabricator UI: installed blueprint, fabrication progress and power.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class ShipWeaponFabricatorBuiState : BoundUserInterfaceState
+{
+    public EntProtoId? Blueprint;
+    public bool Fabricating;
+    public TimeSpan FabricationEndTime;
+    public bool Powered;
+
+    public ShipWeaponFabricatorBuiState(EntProtoId? blueprint, bool fabricating, TimeSpan fabricationEndTime, bool powered)
+    {
+        Blueprint = blueprint;
+        Fabricating = fabricating;
+        FabricationEndTime = fabricationEndTime;
+        Powered = powered;
+    }
+}
+
+/// <summary>
+/// Sent by the UI to eject the installed blueprint board.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class ShipWeaponFabricatorEjectMessage : BoundUserInterfaceMessage
+{
 }

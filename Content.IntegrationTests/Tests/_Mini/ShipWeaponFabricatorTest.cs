@@ -3,10 +3,13 @@
 using System.Linq;
 using Content.Server.Power.Components;
 using Content.Shared.Construction.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Materials;
+using Content.Shared.Power;
 using Content.Shared.Research.Prototypes;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.UserInterface;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -40,6 +43,8 @@ public sealed class ShipWeaponFabricatorTest
         var protoMan = server.ProtoMan;
         var compFact = server.ResolveDependency<IComponentFactory>();
         var materialStorage = server.System<SharedMaterialStorageSystem>();
+        var hands = server.System<SharedHandsSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
 
         // Blueprints are fabricator items, not machine boards, and every one points at an existing flatpack.
         foreach (var (boardId, flatpackId, turretId) in Blueprints)
@@ -167,6 +172,52 @@ public sealed class ShipWeaponFabricatorTest
             Assert.That(flatpack, Is.Not.EqualTo(EntityUid.Invalid), "fabricator must spawn the flatpack");
         });
 
+        // Activating the powered machine opens its UI through ActivatableUI; its eject message returns an installed board to the actor.
+        await server.WaitAssertion(() =>
+        {
+            entMan.EventBus.RaiseLocalEvent(fabricator, new ActivateInWorldEvent(actor, fabricator, true), true);
+            Assert.That(ui.IsUiOpen(fabricator, ShipWeaponFabricatorUiKey.Key, actor), Is.True,
+                "activating the powered fabricator must open its UI");
+        });
+
+        EntityUid uiBoard = default;
+        await server.WaitAssertion(() =>
+        {
+            uiBoard = entMan.SpawnEntity("MiniShuttleMachineGunCircuitboard", map.GridCoords);
+            var coords = entMan.GetComponent<TransformComponent>(fabricator).Coordinates;
+            entMan.EventBus.RaiseLocalEvent(fabricator, new InteractUsingEvent(actor, uiBoard, fabricator, coords), true);
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            var comp = entMan.GetComponent<ShipWeaponFabricatorComponent>(fabricator);
+            Assert.Multiple(() =>
+            {
+                Assert.That(comp.BoardContainer.ContainedEntities, Does.Contain(uiBoard),
+                    "board must be inserted before ejecting through the UI");
+                Assert.That(comp.Fabricating, Is.False, "board without stored materials must stay idle");
+            });
+
+            Assert.That(ui.TryGetUiState<ShipWeaponFabricatorBuiState>(fabricator, ShipWeaponFabricatorUiKey.Key, out var state),
+                Is.True, "fabricator must push UI state when a board is inserted");
+            Assert.That(state!.Blueprint, Is.EqualTo(new EntProtoId("MiniShuttleMachineGunCircuitboard")),
+                "UI state must identify the inserted blueprint");
+
+            entMan.EventBus.RaiseLocalEvent(fabricator, new ShipWeaponFabricatorEjectMessage { Actor = actor }, true);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(comp.BoardContainer.ContainedEntities, Does.Not.Contain(uiBoard),
+                    "eject message must remove the board from the fabricator");
+                Assert.That(hands.IsHolding(actor, uiBoard), Is.True,
+                    "eject message must place the board in the actor's hand");
+            });
+
+            Assert.That(ui.TryGetUiState<ShipWeaponFabricatorBuiState>(fabricator, ShipWeaponFabricatorUiKey.Key, out var ejectedState),
+                Is.True, "fabricator must push UI state after ejecting");
+            Assert.That(ejectedState!.Blueprint, Is.Null, "UI state must clear the blueprint after ejecting");
+        });
+
         // Cutting power during fabrication cancels it without consuming the blueprint or materials.
         await server.WaitAssertion(() =>
         {
@@ -183,9 +234,21 @@ public sealed class ShipWeaponFabricatorTest
         {
             var comp = entMan.GetComponent<ShipWeaponFabricatorComponent>(fabricator);
             Assert.That(comp.Fabricating, Is.True, "laser blueprint must start fabricating");
+
+            entMan.EventBus.RaiseLocalEvent(fabricator, new ShipWeaponFabricatorEjectMessage { Actor = actor }, true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(comp.BoardContainer.ContainedEntities, Does.Contain(board),
+                    "eject message must be refused while fabricating");
+                Assert.That(hands.IsHolding(actor, board), Is.False,
+                    "fabricating board must not be placed in the actor's hand");
+            });
+
             var power = entMan.GetComponent<ApcPowerReceiverComponent>(fabricator);
             power.NeedsPower = true;
             power.Powered = false;
+            var powerChanged = new PowerChangedEvent(false, 0f);
+            entMan.EventBus.RaiseLocalEvent(fabricator, ref powerChanged, true);
         });
         await server.WaitRunTicks(2);
         await server.WaitAssertion(() =>
@@ -203,6 +266,12 @@ public sealed class ShipWeaponFabricatorTest
                 Assert.That(materialStorage.GetMaterialAmount(fabricator, "Plastic"), Is.EqualTo(300),
                     "cancelled fabrication must not consume plastic");
             });
+
+            Assert.That(ui.IsUiOpen(fabricator, ShipWeaponFabricatorUiKey.Key, actor), Is.False,
+                "losing power must close the fabricator UI");
+            entMan.EventBus.RaiseLocalEvent(fabricator, new ActivateInWorldEvent(actor, fabricator, true), true);
+            Assert.That(ui.IsUiOpen(fabricator, ShipWeaponFabricatorUiKey.Key, actor), Is.False,
+                "unpowered fabricator UI must not open");
         });
 
         await pair.CleanReturnAsync();
