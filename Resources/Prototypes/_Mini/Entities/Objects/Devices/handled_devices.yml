@@ -36,7 +36,7 @@
       - AtmosphericNetworkMonitor
       - DeviceMonitoringAndControl
     - type: AtmosMonitoringConsole
-      navMapTileColor: "#1a1a1a"
+      navMapTileColor: "#030303"
       navMapWallColor: "#404040"
 
 - type: entity

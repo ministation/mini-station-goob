@@ -222,7 +222,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
         private static float Duration(SectorDeflectorHitEvent hit) => hit.Shuttle ? 1.15f : Lifetime;
 
         private static Color ShieldColor(SectorDeflectorHitEvent field) =>
-            Color.FromSrgb(SectorDeflectorHitEvent.GetShieldColor(field.Typan, field.Outpost, field.Pirate));
+            SectorDeflectorHitEvent.GetShieldColor(field.Typan, field.Outpost, field.Pirate);
 
         private static bool ArcTouchesView(Vector2 center, float radius, float depth, in Box2 view)
         {
