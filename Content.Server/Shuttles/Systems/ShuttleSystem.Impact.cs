@@ -30,7 +30,7 @@ namespace Content.Server.Shuttles.Systems;
 // shuttle impact damage ported from Goobstation (AGPLv3) with agreement of all coders involved
 public sealed partial class ShuttleSystem
 {
-    [Dependency] private readonly SectorDeflectorPowerSystem _deflectorPower = default!;
+    [Dependency] private readonly SectorDeflectorSystem _deflectors = default!;
 
     private bool _enabled;
     private float _minimumImpactInertia;
@@ -271,8 +271,8 @@ public sealed partial class ShuttleSystem
             var totalInertia = ourVelocity * ourMass + otherVelocity * otherMass;
             var inelasticVel = totalInertia / (ourMass + otherMass);
 
-            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy);
-            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy);
+            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy, worldPoint);
+            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy, worldPoint);
         }
     }
 
@@ -282,13 +282,14 @@ public sealed partial class ShuttleSystem
                               Vector2 velocity,
                               Vector2i tile,
                               int tiles,
-                              float energy)
+                              float energy,
+                              Vector2 worldPoint)
     {
         // for readability to not have .Comp1 .Comp2 for everything
         var (_, grid, _, body) = ent;
 
         // A shuttle deflector dissipates the collision before it can tear the hull or hurt the crew.
-        if (_deflectorPower.TryAbsorbImpact(ent.Owner, energy))
+        if (_deflectors.TryAbsorbImpact(ent.Owner, energy, worldPoint))
             return;
 
         // radius in which to actually do things so we don't hurt person 4 tiles away on slow bump

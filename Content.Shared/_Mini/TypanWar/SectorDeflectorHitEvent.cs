@@ -24,6 +24,7 @@ public sealed class SectorDeflectorHitEvent : EntityEventArgs
     public readonly Vector2 WorldCenter;
     public readonly float WorldAngle;
     public readonly bool Shuttle;
+    public readonly bool Broken;
     public readonly NetEntity Grid;
     public readonly Vector2 Center;
     public readonly float Radius;
@@ -34,12 +35,14 @@ public sealed class SectorDeflectorHitEvent : EntityEventArgs
     public readonly float ArcScale;
 
     public SectorDeflectorHitEvent(NetEntity grid, Vector2 center, float radius, float angle, bool typan, bool outpost, float arcScale,
-        Robust.Shared.Map.MapId map = default, Vector2 worldCenter = default, float worldAngle = 0f, bool shuttle = false, bool pirate = false)
+        Robust.Shared.Map.MapId map = default, Vector2 worldCenter = default, float worldAngle = 0f, bool shuttle = false, bool pirate = false,
+        bool broken = false)
     {
         Map = map;
         WorldCenter = worldCenter;
         WorldAngle = worldAngle;
         Shuttle = shuttle;
+        Broken = broken;
         Grid = grid;
         Center = center;
         Radius = radius;
