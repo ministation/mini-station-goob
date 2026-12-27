@@ -84,9 +84,9 @@ jobs:
           RobustToolbox/bin
           RobustToolbox/*/obj
         key: rt-build-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
+        # Только та же ревизия движка: в чужом кэше obj лежит старый assets.cache.
         restore-keys: |
           rt-build-ubuntu-Release-${{ steps.rtsha.outputs.sha }}-
-          rt-build-ubuntu-Release-
 
     - name: Install dependencies
       run: dotnet restore

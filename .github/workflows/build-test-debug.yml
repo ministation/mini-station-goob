@@ -83,6 +83,8 @@ jobs:
 
     # Кэш сборки движка: сабмодуль меняется редко, а пересобирается каждым PR.
     # Ключ по точному SHA гитлинка — content-addressed, протухание исключено.
+    # Fallback только на ту же ревизию движка: кэш от прошлой ревизии приносит
+    # старый assets.cache, и сборка падает на обновлённых пакетах.
     - name: Detect engine revision
       id: rtsha
       run: echo "sha=$(git rev-parse HEAD:RobustToolbox)" >> "$GITHUB_OUTPUT"
@@ -97,7 +99,6 @@ jobs:
         key: rt-build-ubuntu-DebugOpt-${{ steps.rtsha.outputs.sha }}-${{ hashFiles('**/nuget.config', '**/*.props') }}
         restore-keys: |
           rt-build-ubuntu-DebugOpt-${{ steps.rtsha.outputs.sha }}-
-          rt-build-ubuntu-DebugOpt-
 
     - name: Install dependencies
       run: dotnet restore Content.IntegrationTests/Content.IntegrationTests.csproj
