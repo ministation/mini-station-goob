@@ -52,5 +52,5 @@ public sealed partial class ProjectileGrenadeComponent : Component
     /// The trigger key that will activate the grenade.
     /// </summary>
     [DataField]
-    public string TriggerKey = "trigger"; // Goobstation shrapnel payload
+    public string TriggerKey = "timer";
 }

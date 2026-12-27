@@ -61,6 +61,7 @@
     containers:
       cluster-payload: !type:Container
   - type: ProjectileGrenade # Should be worse than the syndicate one
+    triggerKey: trigger
     fillPrototype: PelletClusterLethalWeak
     capacity: 20
 
