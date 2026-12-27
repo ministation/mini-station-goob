@@ -29,4 +29,10 @@ public sealed partial class ShuttleTurretAmmoComponent : Component
     /// </summary>
     [DataField]
     public EntProtoId? Magazine;
+
+    /// <summary>
+    /// Rounds left in an extracted basic ammo item. Null means a full supply.
+    /// </summary>
+    [DataField]
+    public int? AmmoCount;
 }

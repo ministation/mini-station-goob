@@ -7,7 +7,7 @@
   parent: BaseItem
   id: MiniShuttleMachineGunAmmo
   name: shuttle machine gun ammo
-  description: A belt of ammunition for a shuttle machine gun. Use it on the gun to reload its belt.
+  description: A box of ammunition for a shuttle machine gun. Use it on the gun to reload.
   components:
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/ammunition.rsi
@@ -68,7 +68,7 @@
   parent: BaseItem
   id: MiniShuttleAutocannonAmmo
   name: shuttle autocannon ammo
-  description: A belt of rounds for a shuttle autocannon. Use it on the cannon to reload its belt.
+  description: A box of shells for a shuttle autocannon. Use it on the cannon to reload.
   components:
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/ammunition.rsi
