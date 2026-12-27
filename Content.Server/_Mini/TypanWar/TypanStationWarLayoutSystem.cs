@@ -90,12 +90,24 @@ public sealed class TypanStationWarLayoutSystem : EntitySystem
         UndockStationGrids(typanData);
 
         var ntMap = ntXform.MapID;
+        var ntCenter = GetGridCenter(ntGrid.Value);
+        if (ntCenter.LengthSquared() > 0.001f)
+        {
+            foreach (var grid in _map.GetAllGrids(ntMap))
+                _transform.SetWorldPosition(grid.Owner, _transform.GetWorldPosition(grid.Owner) - ntCenter);
+            ntCenter = GetGridCenter(ntGrid.Value);
+        }
+
         var separation = new Vector2(rule.StationSeparationTiles, 0f);
-        var ntCenter = _transform.GetWorldPosition(ntGrid.Value);
-        var typanCenter = _transform.GetWorldPosition(typanGrid.Value);
+        var typanCenter = GetGridCenter(typanGrid.Value);
         var offset = ntCenter + separation - typanCenter;
 
-        foreach (var grid in typanData.Grids.ToList())
+        // Move every grid of the Typan map so pre-placed shuttles survive the merge.
+        IEnumerable<EntityUid> typanGrids = Transform(typanGrid.Value).MapID == ntMap
+            ? typanData.Grids
+            : _map.GetAllGrids(Transform(typanGrid.Value).MapID).Select(grid => grid.Owner).ToList();
+
+        foreach (var grid in typanGrids)
         {
             if (!TryComp(grid, out TransformComponent? gridXform))
                 continue;
@@ -120,6 +132,14 @@ public sealed class TypanStationWarLayoutSystem : EntitySystem
     {
         foreach (var grid in stationData.Grids.ToList())
             _dock.UndockDocks(grid);
+    }
+
+    private Vector2 GetGridCenter(EntityUid grid)
+    {
+        if (TryComp<MapGridComponent>(grid, out var mapGrid))
+            return _transform.GetWorldMatrix(grid).TransformBox(mapGrid.LocalAABB).Center;
+
+        return _transform.GetWorldPosition(grid);
     }
 
     /// <summary>
@@ -214,7 +234,7 @@ public sealed class TypanStationWarLayoutSystem : EntitySystem
             return false;
         }
 
-        var anchorCenter = _transform.GetWorldPosition(anchorGrid);
+        var anchorCenter = GetGridCenter(anchorGrid);
         var tradeExtent = MathF.Max(tradeMapGrid.LocalAABB.Width, tradeMapGrid.LocalAABB.Height) * 0.5f;
         var minDistance = TradePostMinDistance + tradeExtent;
         var maxDist = maxDistance - tradeExtent;

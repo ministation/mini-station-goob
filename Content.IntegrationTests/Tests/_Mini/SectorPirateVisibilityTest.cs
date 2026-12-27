@@ -14,9 +14,11 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._Mini.TypanWar;
+using Content.Shared.CCVar;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
+using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -25,8 +27,9 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests._Mini;
 
 /// <summary>
-/// Sector round wiring for pirates and Taipan shuttles: the pirate cove is moved opposite Taipan,
-/// is only visible to pirates, and Taipan shuttle crews see their own trade post.
+/// Sector round wiring for pirates and Taipan shuttles: the NT station is centred at the origin,
+/// Taipan and the pirate cove spawn at random outer positions with debris around them,
+/// the pirate cove is only visible to pirates, and Taipan shuttle crews see their own trade post.
 /// </summary>
 [TestFixture]
 public sealed class SectorPirateVisibilityTest
@@ -56,7 +59,7 @@ public sealed class SectorPirateVisibilityTest
     }
 
     [Test]
-    public async Task RoundLayoutRepositionsPirateCoveOppositeTaipan()
+    public async Task RoundLayoutCentersStationAndRandomizesOuterStations()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -70,10 +73,14 @@ public sealed class SectorPirateVisibilityTest
         EntityUid ntGrid = default;
         EntityUid typanGrid = default;
         EntityUid coveGrid = default;
-        var ntCenter = Vector2.Zero;
+        EntityUid typanExtraGrid = default;
 
         await server.WaitPost(() =>
         {
+            var cfg = server.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(CCVars.GridFill, true);
+
+            // Non-zero starting station position, like maps saved away from the origin.
             var ntEntity = maps.CreateGridEntity(map.MapId);
             ntGrid = ntEntity.Owner;
             for (var x = -3; x <= 3; x++)
@@ -81,8 +88,7 @@ public sealed class SectorPirateVisibilityTest
                 for (var y = -3; y <= 3; y++)
                     maps.SetTile(ntEntity, new Vector2i(x, y), map.Tile.Tile);
             }
-
-            ntCenter = GridCenter(entMan, xform, ntGrid);
+            xform.SetWorldPosition(ntGrid, new Vector2(-64f, -64f));
 
             // The Taipan station starts on its own map, like the real round before the merge.
             maps.CreateMap(out var typanMapId);
@@ -94,11 +100,17 @@ public sealed class SectorPirateVisibilityTest
                     maps.SetTile(typanEntity, new Vector2i(x, y), map.Tile.Tile);
             }
 
+            // A pre-placed grid on the Typan map must survive the merge even though it is not a station member.
+            var extraEntity = maps.CreateGridEntity(typanMapId);
+            typanExtraGrid = extraEntity.Owner;
+            maps.SetTile(extraEntity, Vector2i.Zero, map.Tile.Tile);
+            xform.SetWorldPosition(typanExtraGrid, new Vector2(100f, 50f));
+
             // The pirate cove is spawned by the NT station and starts close to it.
             var coveEntity = maps.CreateGridEntity(map.MapId);
             coveGrid = coveEntity.Owner;
             maps.SetTile(coveEntity, Vector2i.Zero, map.Tile.Tile);
-            xform.SetWorldPosition(coveGrid, ntCenter + new Vector2(250f, 300f));
+            xform.SetWorldPosition(coveGrid, GridCenter(entMan, xform, ntGrid) + new Vector2(250f, 300f));
             entMan.EnsureComponent<PirateOutpostComponent>(coveGrid);
 
             var ntStation = entMan.SpawnEntity("StandardNanotrasenStation", MapCoordinates.Nullspace);
@@ -106,6 +118,19 @@ public sealed class SectorPirateVisibilityTest
             stationSystem.AddGridToStation(ntStation, ntGrid);
             stationSystem.AddGridToStation(ntStation, coveGrid);
             stationSystem.AddGridToStation(typanStation, typanGrid);
+
+            // Keep the layout test cheap: one tiny debris chunk per outer station instead of the full wrecks group.
+            var spawn = entMan.GetComponent<GridSpawnComponent>(ntStation);
+#pragma warning disable RA0002
+            spawn.Groups["wrecks"] = new DungeonSpawnGroup
+            {
+                MinCount = 1,
+                MaxCount = 1,
+                MinimumDistance = 100f,
+                MaximumDistance = 200f,
+                Protos = { "ChunkDebrisSmall" },
+            };
+#pragma warning restore RA0002
         });
 
         var applied = false;
@@ -116,21 +141,90 @@ public sealed class SectorPirateVisibilityTest
             applied = (bool) apply.Invoke(sector, null)!;
         });
 
-        await server.WaitRunTicks(1);
+        // Dungeon debris is generated asynchronously; wait until both outer stations have debris.
+        // A single debris chunk may be split into several grids when its noise islands are disconnected.
+        var debris = new List<EntityUid>();
+        var excluded = new HashSet<EntityUid> { map.Grid.Owner, ntGrid, typanGrid, coveGrid, typanExtraGrid };
+        var outerDebrisFound = false;
+        for (var i = 0; i < 400 && !outerDebrisFound; i++)
+        {
+            await server.WaitRunTicks(5);
+            await server.WaitPost(() =>
+            {
+                debris.Clear();
+                var gridQuery = entMan.EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+                while (gridQuery.MoveNext(out var uid, out _, out var gridXform))
+                {
+                    if (gridXform.MapID == map.MapId && !excluded.Contains(uid))
+                        debris.Add(uid);
+                }
+
+                var typanCenter = GridCenter(entMan, xform, typanGrid);
+                var coveCenter = GridCenter(entMan, xform, coveGrid);
+                var nearTaipan = false;
+                var nearCove = false;
+                foreach (var debrisUid in debris)
+                {
+                    var center = GridCenter(entMan, xform, debrisUid);
+                    nearTaipan |= Vector2.Distance(center, typanCenter) < 1000f;
+                    nearCove |= Vector2.Distance(center, coveCenter) < 1000f;
+                }
+
+                outerDebrisFound = nearTaipan && nearCove;
+            });
+        }
 
         await server.WaitAssertion(() =>
         {
             Assert.That(applied, Is.True, "the sector round layout must apply to the two stations");
+
+            var ntPos = GridCenter(entMan, xform, ntGrid);
+            var typanPos = GridCenter(entMan, xform, typanGrid);
+            var covePos = GridCenter(entMan, xform, coveGrid);
+            var typanDistance = Vector2.Distance(typanPos, Vector2.Zero);
+            var coveDistance = Vector2.Distance(covePos, Vector2.Zero);
+
             Assert.Multiple(() =>
             {
                 Assert.That(xform.GetMapId(typanGrid), Is.EqualTo(map.MapId),
                     "the Taipan station grid must be merged onto the NT station map");
-                Assert.That(Vector2.Distance(GridCenter(entMan, xform, typanGrid), ntCenter + new Vector2(4800f, 0f)),
-                    Is.LessThan(1f), "the Taipan station must stay 4800 tiles from the NT station");
-                Assert.That(Vector2.Distance(GridCenter(entMan, xform, coveGrid), ntCenter - new Vector2(4800f, 0f)),
-                    Is.LessThan(1f), "the pirate cove must be moved opposite Taipan");
-                Assert.That(Vector2.Distance(GridCenter(entMan, xform, coveGrid), ntCenter),
-                    Is.GreaterThan(4000f), "the pirate cove must be far from the station and the sector centre");
+                Assert.That(xform.GetMapId(typanExtraGrid), Is.EqualTo(map.MapId),
+                    "non-station grids on the Typan map must be merged onto the NT station map");
+                Assert.That(Vector2.Distance(GridCenter(entMan, xform, typanExtraGrid), typanPos), Is.LessThan(200f),
+                    "the pre-placed Typan grid must stay next to the moved Taipan station");
+                Assert.That(Vector2.Distance(ntPos, Vector2.Zero), Is.LessThan(0.5f),
+                    "the NT station must always be centred at (0, 0)");
+                Assert.That(typanDistance, Is.InRange(SectorExpeditionSystem.SectorOuterRadiusMin - 0.5f,
+                    SectorExpeditionSystem.SectorOuterRadiusMax + 0.5f),
+                    "the Taipan station must spawn at a random outer distance");
+                Assert.That(coveDistance, Is.InRange(SectorExpeditionSystem.SectorOuterRadiusMin - 0.5f,
+                    SectorExpeditionSystem.SectorOuterRadiusMax + 0.5f),
+                    "the pirate cove must spawn at a random outer distance");
+                Assert.That(Vector2.Distance(typanPos, covePos), Is.GreaterThan(SectorExpeditionSystem.SectorOuterRadiusMin),
+                    "the pirate cove must stay far away from Taipan");
+            });
+
+            Assert.That(debris, Is.Not.Empty, "Taipan and the pirate cove must each get debris");
+            var anchorPositions = new[] { ntPos, typanPos, covePos };
+            var counts = new int[anchorPositions.Length];
+            foreach (var uid in debris)
+            {
+                var center = GridCenter(entMan, xform, uid);
+                var nearest = 0;
+                for (var i = 1; i < anchorPositions.Length; i++)
+                {
+                    if (Vector2.Distance(center, anchorPositions[i]) < Vector2.Distance(center, anchorPositions[nearest]))
+                        nearest = i;
+                }
+                counts[nearest]++;
+                Assert.That(Vector2.Distance(center, anchorPositions[nearest]), Is.LessThan(1000f),
+                    "debris must stay near the station it was spawned around");
+            }
+            Assert.Multiple(() =>
+            {
+                Assert.That(counts[0], Is.Zero, "outer debris must not spawn around the NT station");
+                Assert.That(counts[1], Is.GreaterThan(0), "Taipan must get debris");
+                Assert.That(counts[2], Is.GreaterThan(0), "the pirate cove must get debris");
             });
 
             var coveSide = entMan.GetComponent<SectorStationSideComponent>(coveGrid);

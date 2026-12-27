@@ -22,16 +22,10 @@ public sealed class CargoPalletConsoleInterfaceState : BoundUserInterfaceState
     /// </summary>
     public bool Enabled;
 
-    /// <summary>
-    /// Current market multipliers by category (enum name -> multiplier).
-    /// </summary>
-    public Dictionary<string, float> MarketRates = new();
-
-    public CargoPalletConsoleInterfaceState(int appraisal, int count, bool enabled, Dictionary<string, float>? marketRates = null)
+    public CargoPalletConsoleInterfaceState(int appraisal, int count, bool enabled)
     {
         Appraisal = appraisal;
         Count = count;
         Enabled = enabled;
-        MarketRates = marketRates ?? new();
     }
 }

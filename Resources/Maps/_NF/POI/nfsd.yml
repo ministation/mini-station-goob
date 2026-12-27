@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/26/2026 23:26:05
-  entityCount: 4643
+  entityCount: 4650
 maps: []
 grids:
 - 1
@@ -10560,7 +10560,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -5.5,25.5
       parent: 1
-- proto: ContrabandPallet
+- proto: CargoPalletSell
   entities:
   - uid: 1163
     components:
@@ -10586,8 +10586,6 @@ entities:
       rot: 3.141592653589793 rad
       pos: -9.5,7.5
       parent: 1
-- proto: CargoPalletSell
-  entities:
   - uid: 1167
     components:
     - type: Transform
@@ -10599,6 +10597,44 @@ entities:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -8.5,7.5
+      parent: 1
+- proto: ContrabandPallet
+  entities:
+  - uid: 1297
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -10.5,4.5
+      parent: 1
+  - uid: 1298
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -10.5,5.5
+      parent: 1
+  - uid: 1299
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -9.5,4.5
+      parent: 1
+  - uid: 1300
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -9.5,5.5
+      parent: 1
+  - uid: 1301
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -8.5,4.5
+      parent: 1
+  - uid: 1302
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -8.5,5.5
       parent: 1
 - proto: CarpetBlack
   entities:
@@ -11241,17 +11277,18 @@ entities:
       parent: 1
 - proto: ComputerContrabandPalletConsole
   entities:
+  - uid: 1272
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -6.5,4.5
+      parent: 1
+- proto: ComputerPalletConsole
+  entities:
   - uid: 1274
     components:
     - type: Transform
       pos: -6.5,8.5
-      parent: 1
-- proto: ComputerPalletConsole
-  entities:
-  - uid: 4668
-    components:
-    - type: Transform
-      pos: -6.5,7.5
       parent: 1
 - proto: ComputerPowerMonitoring
   entities:
@@ -26063,6 +26100,13 @@ entities:
       parent: 1
     - type: Fixtures
       fixtures: {}
+- proto: MiniSecurityBountyBoard
+  entities:
+  - uid: 4668
+    components:
+    - type: Transform
+      pos: 4.5,1.5
+      parent: 1
 - proto: Mirror
   entities:
   - uid: 3241
