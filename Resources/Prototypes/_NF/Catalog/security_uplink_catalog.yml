@@ -60,7 +60,7 @@
   description: uplink-security-hardsuit-warden-desc
   productEntity: ClothingOuterHardsuitSecWarden
   cost:
-    FrontierUplinkCoin: 3
+    FrontierUplinkCoin: 10
   categories:
     - UplinkSecurityHardsuits
   conditions:
