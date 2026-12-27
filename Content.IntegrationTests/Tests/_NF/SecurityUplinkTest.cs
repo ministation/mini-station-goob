@@ -199,6 +199,39 @@ public sealed class SecurityUplinkTest
                 Assert.That(listings.Any(p => p.ProductEntity == product && p.Categories.Contains("UplinkSecurityMedical")), Is.True,
                     $"Security uplink must include medical product {product}.");
             }
+            var yellowWarden = listings.Single(p => p.ProductEntity == "ClothingOuterHardsuitSecWarden");
+            var yellowWardenJobs = yellowWarden.Conditions!
+                .OfType<Content.Server.Store.Conditions.BuyerJobCondition>()
+                .SelectMany(c => c.Whitelist!)
+                .ToList();
+            Assert.Multiple(() =>
+            {
+                Assert.That(yellowWardenJobs, Does.Contain(new ProtoId<JobPrototype>("Warden")),
+                    "Warden must be able to buy the yellow Warden hardsuit.");
+                Assert.That(yellowWardenJobs, Does.Contain(new ProtoId<JobPrototype>("WardenHelper")),
+                    "Warden helper must be able to buy the yellow Warden hardsuit.");
+                Assert.That(listings.Any(p => p.ProductEntity == "CartridgeRocket" && p.Categories.Contains("UplinkSecurityAmmo")),
+                    Is.True, "Security uplink must sell rockets for the RPG-7.");
+                Assert.That(listings.Any(p => p.ProductEntity == "MagazinePistolHighCapacity"), Is.False,
+                    "Security uplink must not sell a magazine that fits none of its pistols.");
+            });
+            foreach (var product in new[]
+                     {
+                         "WeaponLauncherChinaLake", "WeaponShotgunBulldog", "EnergySword", "EnergyShield",
+                         "CombatMedipen", "WeaponLaserGun", "WeaponLauncherRocket", "GrenadeEMP",
+                         "CartridgeRocket", "WeaponEnergyShotgun", "ClothingShoesBootsMagAdv",
+                     })
+            {
+                Assert.That(protoMan.Index<EntityPrototype>(product)
+                    .TryGetComponent<ContrabandComponent>(out var gearContraband, compFact), Is.True,
+                    $"{product} must be contraband restricted to security.");
+                Assert.That(gearContraband!.AllowedDepartments,
+                    Does.Contain(new ProtoId<DepartmentPrototype>("Security")),
+                    $"{product} must be allowed for security.");
+            }
+            Assert.That(listings.Any(p => p.ProductEntity == "EnergyMagRifleLethal"
+                    && p.Categories.Contains("UplinkSecurityAmmo")), Is.True,
+                "Security uplink must sell magazines for the energy rifle.");
             foreach (var listing in listings)
             {
                 Assert.Multiple(() =>

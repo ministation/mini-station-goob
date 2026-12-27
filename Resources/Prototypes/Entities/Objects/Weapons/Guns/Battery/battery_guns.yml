@@ -263,7 +263,7 @@
 
 - type: entity
   name: retro laser blaster
-  parent: [BaseWeaponBatterySmall, BaseMajorContraband]
+  parent: [BaseWeaponBatterySmall, BaseSecurityContraband]
   id: WeaponLaserGun
   description: A laser pistol from another time. Its design is pretty rare in the current era, but it's compatible with modern rechargers. # Goobstation
   components:
@@ -1064,7 +1064,7 @@
 
 - type: entity
   name: Energy Shotgun # Goobstation
-  parent: [BaseWeaponBattery, BaseGunWieldable, BaseGrandTheftContraband] # Goobstation
+  parent: [BaseWeaponBattery, BaseGunWieldable, BaseSecurityContraband] # Goobstation
   id: WeaponEnergyShotgun
   description: A one-of-a-kind energy weapon that fires a barrage of red-hot plasma rather than a laser beam. Comes with a fire selector between narrow, wide, and disabling, making it a diverse weapon in the right hands. # Goobstation
   components:

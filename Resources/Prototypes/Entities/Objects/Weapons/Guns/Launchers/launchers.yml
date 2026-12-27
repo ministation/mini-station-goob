@@ -27,7 +27,7 @@
 
 - type: entity
   name: China Lake
-  parent: [BaseWeaponLauncher, BaseGunWieldable, BaseSyndicateContraband]
+  parent: [BaseWeaponLauncher, BaseGunWieldable, BaseSecurityContraband]
   id: WeaponLauncherChinaLake
   description: PLOOP.
   components:
@@ -120,7 +120,7 @@
 
 - type: entity
   name: RPG-7
-  parent: [ BaseWeaponLauncher, BaseMajorContraband ]
+  parent: [ BaseWeaponLauncher, BaseSecurityContraband ]
   id: WeaponLauncherRocket
   description: A modified ancient rocket-propelled grenade launcher.
   components:
