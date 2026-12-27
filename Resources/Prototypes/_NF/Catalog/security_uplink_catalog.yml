@@ -1567,7 +1567,7 @@
   cost:
     FrontierUplinkCoin: 2
   categories:
-    - UplinkSecurityUtility
+    - UplinkSecurityMedical
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -1587,7 +1587,7 @@
   cost:
     FrontierUplinkCoin: 1
   categories:
-    - UplinkSecurityUtility
+    - UplinkSecurityMedical
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -1597,6 +1597,111 @@
       whitelist:
         - HeadOfSecurity
         - Brigmedic
+
+- type: listing
+  id: UplinkSecurityBrutepack
+  name: uplink-security-brutepack-name
+  description: uplink-security-brutepack-desc
+  productEntity: Brutepack
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityOintment
+  name: uplink-security-ointment-name
+  description: uplink-security-ointment-desc
+  productEntity: Ointment
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityGauze
+  name: uplink-security-gauze-name
+  description: uplink-security-gauze-desc
+  productEntity: Gauze
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityBloodpack
+  name: uplink-security-bloodpack-name
+  description: uplink-security-bloodpack-desc
+  productEntity: Bloodpack
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityEmergencyMedipen
+  name: uplink-security-emergency-medipen-name
+  description: uplink-security-emergency-medipen-desc
+  productEntity: EmergencyMedipen
+  cost:
+    FrontierUplinkCoin: 1
+  categories:
+    - UplinkSecurityMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityMedkitFilled
+  name: uplink-security-medkit-filled-name
+  description: uplink-security-medkit-filled-desc
+  productEntity: MedkitFilled
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
+- type: listing
+  id: UplinkSecurityCombatMedipen
+  name: uplink-security-combat-medipen-name
+  description: uplink-security-combat-medipen-desc
+  productEntity: CombatMedipen
+  cost:
+    FrontierUplinkCoin: 2
+  categories:
+    - UplinkSecurityMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
 
 - type: listing
   id: UplinkSecuritySwatMask

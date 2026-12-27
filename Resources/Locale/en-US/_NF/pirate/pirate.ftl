@@ -7,6 +7,7 @@ store-category-pirateweapons = Weapons
 store-category-pirateammo = Ammunition
 store-category-pirateutility = Utility
 store-category-pirateexplosives = Explosives
+store-category-piratemedical = Medical
 store-currency-display-pirate-telecrystal = DB
 
 stack-doubloon = {$amount ->
@@ -35,6 +36,12 @@ uplink-pirate-revolver-desc = An odd, illegal, old-looking revolver, favoured by
 
 uplink-pirate-cannon-name = Pirate Cannon
 uplink-pirate-cannon-desc = Kaboom! Fires cannonballs loaded into it.
+
+uplink-pirate-rifle-name = Lecter Rifle
+uplink-pirate-rifle-desc = A military-grade automatic rifle chambered in .20. Reliable and accurate in a firefight.
+
+uplink-pirate-shotgun-name = Kammerer Shotgun
+uplink-pirate-shotgun-desc = A cheap, dependable pump-action shotgun. Loads 7 rounds of 12 gauge.
 
 uplink-pirate-flintlock-name = Flintlock Pistol
 uplink-pirate-flintlock-desc = A pirate captain's companion. Yarrr! Uses .45 magnum ammo.
@@ -119,6 +126,30 @@ uplink-pirate-pouch-captain-desc = This pouch shows your status as the captain. 
 
 uplink-pirate-pouch-name = Pirate's Pouch
 uplink-pirate-pouch-desc = A pouch for organizing miscellaneous items.
+
+uplink-pirate-brutepack-name = Bruise Pack
+uplink-pirate-brutepack-desc = A pirate's best friend after a boarding action. Treats blunt trauma.
+
+uplink-pirate-ointment-name = Ointment
+uplink-pirate-ointment-desc = For burns and close calls with fire.
+
+uplink-pirate-gauze-name = Roll of Gauze
+uplink-pirate-gauze-desc = Sterile gauze for cuts and stab wounds.
+
+uplink-pirate-bloodpack-name = Blood Pack
+uplink-pirate-bloodpack-desc = Universal blood replacement, no questions asked.
+
+uplink-pirate-emergency-medipen-name = Emergency Medipen
+uplink-pirate-emergency-medipen-desc = A quick shot to stop bleeding and stabilize a wounded mate.
+
+uplink-pirate-medkit-filled-name = First Aid Kit
+uplink-pirate-medkit-filled-desc = A stocked kit to patch up the crew between raids.
+
+uplink-pirate-combat-medipen-name = Combat Medipen
+uplink-pirate-combat-medipen-desc = A single-dose cocktail that treats most damage. Stolen from the Syndicate.
+
+uplink-pirate-combat-medkit-name = Combat Medkit
+uplink-pirate-combat-medkit-desc = A black combat medkit full of emergency supplies.
 
 # Pirate weapon rack
 weapon-rack-name-stored-weapon-slot = stored weapon

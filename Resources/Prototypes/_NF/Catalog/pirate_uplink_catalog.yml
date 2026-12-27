@@ -122,6 +122,38 @@
           - PirateUplink
 
 - type: listing
+  id: UplinkPirateRifle
+  name: uplink-pirate-rifle-name
+  description: uplink-pirate-rifle-desc
+  productEntity: WeaponRifleLecter
+  icon: { sprite: Objects/Weapons/Guns/Rifles/lecter.rsi, state: icon }
+  cost:
+    Doubloon: 7
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateShotgun
+  name: uplink-pirate-shotgun-name
+  description: uplink-pirate-shotgun-desc
+  productEntity: WeaponShotgunKammerer
+  icon: { sprite: Objects/Weapons/Guns/Shotguns/pump.rsi, state: icon }
+  cost:
+    Doubloon: 4
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
   id: UplinkFlintlock
   name: uplink-pirate-flintlock-name
   description: uplink-pirate-flintlock-desc
@@ -575,6 +607,134 @@
     Doubloon: 1
   categories:
     - UplinkPirateUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateBrutepack
+  name: uplink-pirate-brutepack-name
+  description: uplink-pirate-brutepack-desc
+  productEntity: Brutepack
+  icon: { sprite: Objects/Specific/Medical/medical.rsi, state: brutepack }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateOintment
+  name: uplink-pirate-ointment-name
+  description: uplink-pirate-ointment-desc
+  productEntity: Ointment
+  icon: { sprite: Objects/Specific/Medical/medical.rsi, state: ointment }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateGauze
+  name: uplink-pirate-gauze-name
+  description: uplink-pirate-gauze-desc
+  productEntity: Gauze
+  icon: { sprite: Objects/Specific/Medical/medical.rsi, state: gauze }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateBloodpack
+  name: uplink-pirate-bloodpack-name
+  description: uplink-pirate-bloodpack-desc
+  productEntity: Bloodpack
+  icon: { sprite: Objects/Specific/Medical/medical.rsi, state: bloodpack }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateEmergencyMedipen
+  name: uplink-pirate-emergency-medipen-name
+  description: uplink-pirate-emergency-medipen-desc
+  productEntity: EmergencyMedipen
+  icon: { sprite: Objects/Specific/Medical/medipen.rsi, state: medipen }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateMedkitFilled
+  name: uplink-pirate-medkit-filled-name
+  description: uplink-pirate-medkit-filled-desc
+  productEntity: MedkitFilled
+  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: firstaid }
+  cost:
+    Doubloon: 2
+  categories:
+    - UplinkPirateMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateCombatMedipen
+  name: uplink-pirate-combat-medipen-name
+  description: uplink-pirate-combat-medipen-desc
+  productEntity: CombatMedipen
+  icon: { sprite: Objects/Specific/Medical/medipen.rsi, state: morphen }
+  cost:
+    Doubloon: 3
+  categories:
+    - UplinkPirateMedical
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateMedkitCombatFilled
+  name: uplink-pirate-combat-medkit-name
+  description: uplink-pirate-combat-medkit-desc
+  productEntity: MedkitCombatFilled
+  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: blackkit }
+  cost:
+    Doubloon: 4
+  categories:
+    - UplinkPirateMedical
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:

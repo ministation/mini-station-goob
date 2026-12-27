@@ -39,17 +39,17 @@ public sealed class PayrollRulesTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(2800));
-            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfSecurity"), Is.EqualTo(2300));
-            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfPersonnel"), Is.EqualTo(2200));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Warden"), Is.EqualTo(1800));
-            Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(1600));
-            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(1500));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(1300));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(14000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfSecurity"), Is.EqualTo(11500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfPersonnel"), Is.EqualTo(11000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Warden"), Is.EqualTo(9000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(8000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(7500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(6500));
             Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.Zero);
-            Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(5000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(4000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(4600));
+            Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(25000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(20000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(23000));
             Assert.That(PayrollJobGrades.GetHourlyRate("TypanCommander"), Is.Zero);
             Assert.That(PayrollJobGrades.GetHourlyRate("UnlistedEventJob"), Is.EqualTo(PayrollJobGrades.DefaultHourlyRate));
 
@@ -146,7 +146,7 @@ public sealed class PayrollRulesTest
             // Pay multipliers cannot turn a passenger into a salaried employee.
             Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromHours(2), false,
                 PayrollJobGrades.GetHourlyRate("Passenger"), 150, 100), Is.Zero);
-            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(1500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(7500));
             Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.Zero);
             foreach (var job in new[] { "TypanCommander", "TypanTechnician" })
             {
@@ -156,9 +156,9 @@ public sealed class PayrollRulesTest
 
             // The bank state contract carries the job icon and base rate for management windows.
             var employee = new PayrollEmployee(7, "Alexandra Longsurname", "CargoTechnician", 125, false,
-                "JobIconCargoTechnician", 1500);
+                "JobIconCargoTechnician", 7500);
             Assert.That(employee.JobIcon, Is.EqualTo("JobIconCargoTechnician"));
-            Assert.That(employee.HourlyRate, Is.EqualTo(1500));
+            Assert.That(employee.HourlyRate, Is.EqualTo(7500));
         });
     }
 }

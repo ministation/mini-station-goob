@@ -7,6 +7,7 @@ store-category-pirateweapons = Оружие
 store-category-pirateammo = Боеприпасы
 store-category-pirateutility = Разное
 store-category-pirateexplosives = Взрывчатка
+store-category-piratemedical = Медицина
 store-currency-display-pirate-telecrystal = ДБ
 
 stack-doubloon = {$amount ->
@@ -35,6 +36,12 @@ uplink-pirate-revolver-desc = Странный, нелегальный, стар
 
 uplink-pirate-cannon-name = Пиратская пушка
 uplink-pirate-cannon-desc = Бабах! Стреляет загруженными в неё ядрами.
+
+uplink-pirate-rifle-name = Винтовка «Лектер»
+uplink-pirate-rifle-desc = Военная автоматическая винтовка под патроны .20. Надёжна и точна в перестрелке.
+
+uplink-pirate-shotgun-name = Дробовик «Каммерер»
+uplink-pirate-shotgun-desc = Дешёвый и надёжный помповый дробовик. Заряжается 7 патронами 12-го калибра.
 
 uplink-pirate-flintlock-name = Кремнёвый пистолет
 uplink-pirate-flintlock-desc = Спутник пиратского капитана. Йаррр! Использует патроны .45 магнум.
@@ -119,6 +126,30 @@ uplink-pirate-pouch-captain-desc = Этот подсумок показывае�
 
 uplink-pirate-pouch-name = Пиратский подсумок
 uplink-pirate-pouch-desc = Подсумок для хранения всякой мелочи.
+
+uplink-pirate-brutepack-name = Набор для ушибов
+uplink-pirate-brutepack-desc = Лучший друг пирата после абордажа. Лечит тупые травмы.
+
+uplink-pirate-ointment-name = Мазь
+uplink-pirate-ointment-desc = От ожогов и близких встреч с огнём.
+
+uplink-pirate-gauze-name = Марлевый бинт
+uplink-pirate-gauze-desc = Стерильный бинт от порезов и колотых ран.
+
+uplink-pirate-bloodpack-name = Пакет крови
+uplink-pirate-bloodpack-desc = Универсальный кровезаменитель, без лишних вопросов.
+
+uplink-pirate-emergency-medipen-name = Экстренный медипен
+uplink-pirate-emergency-medipen-desc = Быстрый укол, чтобы остановить кровь и стабилизировать раненого товарища.
+
+uplink-pirate-medkit-filled-name = Аптечка первой помощи
+uplink-pirate-medkit-filled-desc = Укомплектованная аптечка, чтобы подлатать команду между налётами.
+
+uplink-pirate-combat-medipen-name = Боевой медипен
+uplink-pirate-combat-medipen-desc = Одноразовый коктейль, лечащий почти все повреждения. Украден у Синдиката.
+
+uplink-pirate-combat-medkit-name = Боевая аптечка
+uplink-pirate-combat-medkit-desc = Чёрная боевая аптечка с запасом экстренной помощи.
 
 # Пиратская стойка для оружия
 weapon-rack-name-stored-weapon-slot = хранимое оружие

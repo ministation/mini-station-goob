@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/15/2025 05:40:14
-  entityCount: 299
+  entityCount: 300
 maps: []
 grids:
 - 1
@@ -1044,6 +1044,13 @@ entities:
     - type: Transform
       pos: 3.25,6.5
       parent: 1
+- proto: MiniShuttleGrenadeAmmo
+  entities:
+  - uid: 300
+    components:
+    - type: Transform
+      pos: 2.25,6.5
+      parent: 1
 - proto: DefibrillatorCabinetFilled
   entities:
   - uid: 111
@@ -1943,7 +1950,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 3.5,7.5
       parent: 1
-- proto: MiniShuttleAutocannon
+- proto: MiniShuttleGrenade
   entities:
   - uid: 209
     components:
@@ -1951,6 +1958,8 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 3.5,5.5
       parent: 1
+- proto: MiniShuttleAutocannon
+  entities:
   - uid: 210
     components:
     - type: Transform

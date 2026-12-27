@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/17/2025 04:04:08
-  entityCount: 588
+  entityCount: 589
 maps: []
 grids:
 - 1
@@ -2201,6 +2201,13 @@ entities:
     - type: Transform
       pos: 0.5,-2.5
       parent: 1
+- proto: MiniShuttleGrenadeAmmo
+  entities:
+  - uid: 589
+    components:
+    - type: Transform
+      pos: 1.5,-2.5
+      parent: 1
 - proto: CrateWoodCage
   entities:
   - uid: 246
@@ -3839,7 +3846,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -5.5,-3.5
       parent: 1
-- proto: MiniShuttleMachineGun
+- proto: MiniShuttleGrenade
   entities:
   - uid: 372
     components:
@@ -3847,6 +3854,8 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 6.5,-3.5
       parent: 1
+- proto: MiniShuttleMachineGun
+  entities:
   - uid: 373
     components:
     - type: Transform

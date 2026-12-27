@@ -86,7 +86,7 @@
         - type: ProtectedGrid
         - type: PreventPilot
         - type: NtVaultProtection
-          reward: 5000
+          reward: 20000
         paths:
         - /Maps/_NF/Bluespace/vault.yml
 
@@ -127,6 +127,6 @@
         - type: ProtectedGrid
         - type: PreventPilot
         - type: NtVaultProtection
-          reward: 2500
+          reward: 10000
         paths:
         - /Maps/_NF/Bluespace/vaultsmall.yml

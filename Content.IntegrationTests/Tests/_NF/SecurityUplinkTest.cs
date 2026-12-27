@@ -47,6 +47,7 @@ public sealed class SecurityUplinkTest
         "UplinkSecurityAmmo",
         "UplinkSecurityUtility",
         "UplinkSecurityExplosives",
+        "UplinkSecurityMedical",
         "UplinkSecurityBundles",
     };
 
@@ -188,6 +189,15 @@ public sealed class SecurityUplinkTest
             {
                 Assert.That(listings.Any(p => p.ProductEntity == product), Is.True,
                     $"Security uplink must include {product}.");
+            }
+            foreach (var product in new[]
+                     {
+                         "Brutepack", "Ointment", "Gauze", "Bloodpack", "EmergencyMedipen",
+                         "MedkitFilled", "CombatMedipen",
+                     })
+            {
+                Assert.That(listings.Any(p => p.ProductEntity == product && p.Categories.Contains("UplinkSecurityMedical")), Is.True,
+                    $"Security uplink must include medical product {product}.");
             }
             foreach (var listing in listings)
             {

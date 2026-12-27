@@ -7,6 +7,7 @@ store-category-secweapons = Weapons
 store-category-secammo = Ammunition
 store-category-secutility = Utility
 store-category-secexplosives = Explosives
+store-category-secmedical = Medical
 store-category-secbundles = Bundles
 store-currency-display-security-telecrystal = FUC
 
@@ -279,6 +280,27 @@ uplink-security-medkit-desc = A stocked medkit for emergency care under fire.
 
 uplink-security-ambuzol-name = Ambuzol Syringe
 uplink-security-ambuzol-desc = An antidote to the zombie virus. Better safe than sorry.
+
+uplink-security-brutepack-name = Bruise Pack
+uplink-security-brutepack-desc = A therapeutic gel pack and bandages for blunt-force trauma. Keeps an officer on their feet.
+
+uplink-security-ointment-name = Ointment
+uplink-security-ointment-desc = Burn ointment for treating burns in the field.
+
+uplink-security-gauze-name = Roll of Gauze
+uplink-security-gauze-desc = Sterile gauze for slash and piercing wounds.
+
+uplink-security-bloodpack-name = Blood Pack
+uplink-security-bloodpack-desc = Universal blood replacement for treating blood loss.
+
+uplink-security-emergency-medipen-name = Emergency Medipen
+uplink-security-emergency-medipen-desc = A quick injector that stabilizes the wounded and stops bleeding.
+
+uplink-security-medkit-filled-name = First Aid Kit
+uplink-security-medkit-filled-desc = A stocked first aid kit for treating wounds away from the brig.
+
+uplink-security-combat-medipen-name = Combat Medipen
+uplink-security-combat-medipen-desc = A single-dose cocktail that treats most kinds of damage under fire.
 
 uplink-security-swat-mask-name = SWAT Gas Mask
 uplink-security-swat-mask-desc = A reinforced gas mask for working in smoke and gas.

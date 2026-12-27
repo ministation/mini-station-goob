@@ -15,7 +15,7 @@
 # laser        ~128 wall DPS burst (6/s), ~106 sustained from the APC (5 shots/s), anti-crew and anti-electronics
 # ion cannon   ~35 wall DPS sustained (0.4/s: 400 APC recharge / 1000 per shot), 4-shell burst at 1/s plus EMP
 # grenade      standard 40mm grenades (frag, blast, EMP, flash, baton), deflected by deflector shields
-# autocannon   ~112 wall DPS burst (2.5/s), ~90 sustained (2/s after the 16-round belt), medium kinetic
+# autocannon   ~135 wall DPS burst (3/s), ~112 sustained (2.5/s after the 20-round belt), medium kinetic
 # railgun      ~143 raw wall DPS (183 direct + ~672 HardBomb per 6 s shot), one-shots hull
 # plasma       ~176 raw wall DPS (100 direct + ~120 Default blast, ~64 adjacent), energy splash
 # rocket       ~440 burst / ~220 sustained raw wall DPS (55 direct + ~826 DemolitionCharge blast), two heavy rockets per reload, deflected by deflector shields
@@ -249,7 +249,7 @@
   - type: StaticPrice
     price: 2400
 
-# Medium kinetic gun. 2.5 rounds/s, 16 rounds per belt, 1 round every 0.5 s after that.
+# Medium kinetic gun. 3 rounds/s, 20 rounds per belt, 1 round every 0.4 s after that.
 - type: entity
   id: MiniShuttleAutocannon
   parent: MiniShuttleTurretBase
@@ -260,8 +260,8 @@
     - state: autocannon
       map: ["barrel"]
   - type: Gun
-    fireRate: 2.5
-    projectileSpeed: 120
+    fireRate: 3
+    projectileSpeed: 140
     useKey: false
     muzzleDistance: 0
     selectedMode: SemiAuto
@@ -277,10 +277,10 @@
         pitch: 0.8
   - type: BasicEntityAmmoProvider
     proto: BulletShuttleAutocannon
-    capacity: 16
-    count: 16
+    capacity: 20
+    count: 20
   - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 0.5
+    rechargeCooldown: 0.4
     rechargeSound: null
   - type: StaticPrice
     price: 2600
@@ -522,7 +522,7 @@
     energyConsumption: 1000000
     disableDuration: 6
 
-# 120 m/s * 1.9 s = 228 m. Piercing 40 + Blunt 25 + Structural 100: 45 wall damage per round.
+# 140 m/s * 1.9 s = 266 m. Piercing 40 + Blunt 25 + Structural 100: 45 wall damage per round.
 - type: entity
   id: BulletShuttleAutocannon
   parent: BaseBullet
