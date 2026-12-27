@@ -1,5 +1,6 @@
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Silicons.StationAi;
+using Content.Shared.Tag;
 using Content.Shared.Wall;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -14,6 +15,8 @@ public sealed partial class StationAiOverlay
     private static readonly ProtoId<ShaderPrototype> AiMachineViewShader = "AiMachineView";
 
     private readonly HashSet<Entity<StationAiWhitelistComponent>> _aiMachineViewCandidates = new();
+    private static readonly ProtoId<TagPrototype> WallTag = "Wall";
+    private readonly HashSet<Entity<TagComponent>> _wallCandidates = new();
 
     public bool IsTileVisible(EntityUid gridUid, Vector2i tile)
     {
@@ -21,7 +24,7 @@ public sealed partial class StationAiOverlay
     }
 
     /// <summary>
-    /// Renders with shader the sprite of every anchored, powered, AI-whitelisted machine that is hidden by the static.
+    /// Draws walls behind powered machines without granting camera coverage or interaction access.
     /// </summary>
     private void DrawAiMachineView(in OverlayDrawArgs args, DrawingHandleWorld worldHandle, EntityUid gridUid, MapGridComponent grid)
     {
@@ -36,35 +39,44 @@ public sealed partial class StationAiOverlay
         var xforms = _entManager.System<SharedTransformSystem>();
         var maps = _entManager.System<SharedMapSystem>();
 
-        _aiMachineViewCandidates.Clear();
-        lookup.GetEntitiesIntersecting(args.MapId, args.WorldBounds, _aiMachineViewCandidates, LookupFlags.Static | LookupFlags.Sundries | LookupFlags.Approximate);
-
+        var tags = _entManager.System<TagSystem>();
         var shader = _proto.Index(AiMachineViewShader).Instance();
+        const LookupFlags flags = LookupFlags.Static | LookupFlags.Sundries | LookupFlags.Approximate;
 
+        _wallCandidates.Clear();
+        lookup.GetEntitiesIntersecting(args.MapId, args.WorldBounds, _wallCandidates, flags);
+        foreach (var wall in _wallCandidates)
+        {
+            if (tags.HasTag(wall.Comp, WallTag))
+                DrawHiddenSprite(wall.Owner, wall: true);
+        }
+
+        _aiMachineViewCandidates.Clear();
+        lookup.GetEntitiesIntersecting(args.MapId, args.WorldBounds, _aiMachineViewCandidates, flags);
         foreach (var ent in _aiMachineViewCandidates)
         {
-            if (!ent.Comp.Enabled)
-                continue;
+            if (ent.Comp.Enabled && power.IsPowered(ent.Owner))
+                DrawHiddenSprite(ent.Owner, wall: false);
+        }
 
-            if (!_entManager.TryGetComponent<TransformComponent>(ent.Owner, out var entXform)
-                || (!entXform.Anchored && !_entManager.HasComponent<WallMountComponent>(ent.Owner)) // WallMount fixtures (e.g. signal switches) aren't Anchored
-                || entXform.GridUid != gridUid)
-                continue;
-
-            if (!power.IsPowered(ent.Owner))
-                continue;
+        void DrawHiddenSprite(EntityUid uid, bool wall)
+        {
+            if (!_entManager.TryGetComponent<TransformComponent>(uid, out var entXform)
+                || entXform.GridUid != gridUid
+                || (!entXform.Anchored && (wall || !_entManager.HasComponent<WallMountComponent>(uid))))
+                return;
 
             var tile = maps.LocalToTile(gridUid, grid, entXform.Coordinates);
             if (_visibleTiles.Contains(tile))
-                continue; //don't draw already visible
+                return;
 
-            if (!_entManager.TryGetComponent<SpriteComponent>(ent.Owner, out var sprite) || !sprite.Visible)
-                continue;
+            if (!_entManager.TryGetComponent<SpriteComponent>(uid, out var sprite) || !sprite.Visible)
+                return;
 
             var (worldPos, worldRot) = xforms.GetWorldPositionRotation(entXform);
 
             worldHandle.UseShader(shader);
-            sprites.RenderSprite((ent.Owner, sprite), worldHandle, eye.Rotation, worldRot, worldPos);
+            sprites.RenderSprite((uid, sprite), worldHandle, eye.Rotation, worldRot, worldPos);
         }
     }
 }

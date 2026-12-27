@@ -20,6 +20,10 @@
   components:
     - type: Transform
     - type: TypanStation
+    - type: StationSecurityBorg
+      chassis: BorgChassisTypanSecurityStation
+      securityJob: TypanPatrol
+      borgJob: TypanBorg
     - type: TTStationHandleJob
       jobs:
       - TypanAtmosTech

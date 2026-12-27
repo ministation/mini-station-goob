@@ -35,6 +35,10 @@
   components:
     - type: Transform
     - type: StationBusDepot
+    - type: StationSecurityBorg
+      chassis: BorgChassisSecurityStation
+      securityJob: SecurityOfficer
+      borgJob: Borg
 
 - type: entity
   id: NanotrasenCentralCommand
