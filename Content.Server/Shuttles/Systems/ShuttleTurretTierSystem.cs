@@ -136,6 +136,10 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     {
         var tier = TryComp<ShuttleTurretTierComponent>(ent, out var tierComp) ? tierComp.Tier : 1;
         ApplyTier(ent.Owner, tier, updateProvider: tier > 1);
+        // Recalled ships load with mapInit: true, so GunComponent never gets its MapInitEvent.
+        // Uninitialized maps (prototype save sweep) must not mutate component data at startup.
+        if (_map.IsInitialized(Transform(ent.Owner).MapID) && TryComp<GunComponent>(ent.Owner, out var gun))
+            _gun.RefreshModifiers((ent.Owner, gun));
         EnsureFullAmmo(ent.Owner);
     }
 

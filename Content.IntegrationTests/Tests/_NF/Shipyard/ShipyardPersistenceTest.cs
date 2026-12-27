@@ -235,6 +235,14 @@ public sealed class ShipyardPersistenceTest
                     Is.True, "recall must restore the tier appearance");
                 Assert.That(restoredTier, Is.EqualTo(2));
             });
+            var recalledGun = entMan.GetComponent<GunComponent>(restoredTurret);
+            Assert.Multiple(() =>
+            {
+                Assert.That(recalledGun.FireRateModified, Is.GreaterThan(0f),
+                    "recalled turret must get its fire rate modifiers");
+                Assert.That(recalledGun.ProjectileSpeedModified, Is.GreaterThan(0f),
+                    "recalled turret must get its projectile speed modifiers");
+            });
 
             var directory = new ResPath($"/Shipyard/{buyer:N}");
             if (resources.UserData.Exists(directory))

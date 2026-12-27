@@ -266,3 +266,11 @@ research-technology-modsuit-security-desc = Пластины модульног�
 research-technology-modsuit-medical-desc = Пластины медицинского модульного скафандра и модули жизнеобеспечения.
 
 research-technology-modsuit-service-desc = Пластины сервисного модульного скафандра и вспомогательные модули.
+research-technology-shuttle-weapon-fabrication-name = Корабельное оружейное производство
+research-technology-shuttle-weapon-fabrication-desc = Промышленная сборка корабельных турелей из плат-чертежей, металла и стекла.
+research-technology-shuttle-energy-armament-name = Корабельное энергетическое вооружение
+research-technology-shuttle-energy-armament-desc = Чертёж лазерного пулемёта, ионной пушки и гранатомёта для корабельного боя.
+research-technology-shuttle-heavy-armament-name = Корабельное тяжёлое вооружение
+research-technology-shuttle-heavy-armament-desc = Чертёж рельсотрона, плазменной пушки и ракетной установки для тяжёлого корабельного боя.
+research-technology-shuttle-ammunition-storage-name = Корабельное хранение боеприпасов
+research-technology-shuttle-ammunition-storage-desc = Автоматические силосы боеприпасов, снабжающие корабельные турели в бою.

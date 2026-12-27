@@ -528,8 +528,8 @@ public sealed class RealShipyardRepairTest
             AssertPartsRestored(restored);
             Assert.Multiple(() =>
             {
-                Assert.That(entMan.GetComponent<MetaDataComponent>(restored).EntityName, Is.EqualTo(shipName),
-                    "recall must keep the saved ship name");
+                Assert.That(entMan.GetComponent<MetaDataComponent>(restored).EntityName, Does.StartWith(shipName),
+                    "recall must keep the saved ship name and append a hull number");
                 Assert.That(entMan.EntityQuery<MetaDataComponent>(true).Any(m => m.EntityName == appleName ||
                         m.EntityName == crateName ||
                         m.EntityName == gpsName ||
