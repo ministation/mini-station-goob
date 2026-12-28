@@ -98,6 +98,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         SubscribeLocalEvent<FTLDestinationComponent, ComponentShutdown>(OnFtlDestShutdown);
 
         InitializeFTL();
+        InitializeCombat();
     }
 
     private void OnSectorRadarUpdated(SectorRadarUpdatedEvent ev)
@@ -177,6 +178,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         AfterActivatableUIOpenEvent args)
     {
         TryPilot(args.User, uid);
+        SyncTargetState(uid, args.User);
     }
 
     private void OnConsoleAnchorChange(EntityUid uid, ShuttleConsoleComponent component,
@@ -389,7 +391,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             return;
 
         if (Transform(console.Value).GridUid is { } grid &&
-            TryComp<ShuttleTargetComponent>(grid, out var target) && target.Pilot == pilotUid)
+            TryComp<ShuttleTargetComponent>(grid, out var target) && target.Pilot == pilotUid && !target.Fire)
             ClearTarget(grid, target, ShuttleTargetStatus.Idle);
 
         pilotComponent.Console = null;

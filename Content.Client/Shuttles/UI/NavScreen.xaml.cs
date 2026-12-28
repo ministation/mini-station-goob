@@ -113,15 +113,6 @@ public sealed partial class NavScreen : BoxContainer
         RefreshCombatText();
     }
 
-    public void ExitCombat()
-    {
-        if (CombatButton.Pressed)
-            CombatButton.Pressed = false;
-        CombatPanel.Visible = false;
-        NavRadar.CombatTargeting = false;
-        ReleaseTarget();
-    }
-
     public void UpdateTarget(ShuttleTargetState state)
     {
         _status = state.Status;

@@ -22,7 +22,7 @@ public sealed class ShipShellCollisionTest
     private const int TravelTicks = 20;
 
     [Test]
-    public async Task ShellsHitOwnGridStructuresAndPeopleAndPassOwnHull()
+    public async Task ShellsHitOwnGridStructuresPeopleAndHull()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -36,6 +36,8 @@ public sealed class ShipShellCollisionTest
         EntityUid ownMob = default;
         EntityUid hullWall = default;
         EntityUid hullConsole = default;
+        EntityUid hullWindow = default;
+        EntityUid windowConsole = default;
         EntityUid foreignConsole = default;
 
         await server.WaitPost(() =>
@@ -46,20 +48,23 @@ public sealed class ShipShellCollisionTest
                     maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
             }
 
-            var launchGrid = entMan.GetNetEntity(map.Grid.Owner);
-
             // Console on the launch grid.
             ownConsole = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, 2.5f, 0.5f));
-            SpawnShell(entMan, physics, launchGrid, new EntityCoordinates(map.Grid.Owner, -2.5f, 0.5f));
+            SpawnShell(entMan, physics, new EntityCoordinates(map.Grid.Owner, -2.5f, 0.5f));
 
             // Standing person on the launch grid.
             ownMob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 2.5f, 2.5f));
-            SpawnShell(entMan, physics, launchGrid, new EntityCoordinates(map.Grid.Owner, -2.5f, 2.5f));
+            SpawnShell(entMan, physics, new EntityCoordinates(map.Grid.Owner, -2.5f, 2.5f));
 
-            // Own hull wall must not stop the shell; the console behind it still takes the hit.
+            // Own hull wall stops the shell; the console behind it stays intact.
             hullWall = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(map.Grid.Owner, 0.5f, 4.5f));
             hullConsole = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, 2.5f, 4.5f));
-            SpawnShell(entMan, physics, launchGrid, new EntityCoordinates(map.Grid.Owner, -2.5f, 4.5f));
+            SpawnShell(entMan, physics, new EntityCoordinates(map.Grid.Owner, -2.5f, 4.5f));
+
+            // Own hull window stops the shell too.
+            hullWindow = entMan.SpawnEntity("ShuttleWindow", new EntityCoordinates(map.Grid.Owner, 0.5f, 6.5f));
+            windowConsole = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, 2.5f, 6.5f));
+            SpawnShell(entMan, physics, new EntityCoordinates(map.Grid.Owner, -2.5f, 6.5f));
 
             // Console on another grid.
             var foreignGrid = maps.CreateGridEntity(map.MapId);
@@ -70,7 +75,7 @@ public sealed class ShipShellCollisionTest
             }
             xform.SetWorldPosition(foreignGrid.Owner, new Vector2(20f, 0f));
             foreignConsole = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(foreignGrid.Owner, 0.5f, 0.5f));
-            SpawnShell(entMan, physics, launchGrid, new EntityCoordinates(foreignGrid.Owner, -2.5f, 0.5f));
+            SpawnShell(entMan, physics, new EntityCoordinates(foreignGrid.Owner, -2.5f, 0.5f));
         });
 
         await server.WaitRunTicks(TravelTicks);
@@ -83,10 +88,14 @@ public sealed class ShipShellCollisionTest
                     "a shell on its own launch grid must damage a console instead of passing through");
                 Assert.That(entMan.GetComponent<DamageableComponent>(ownMob).TotalDamage.Float(), Is.GreaterThan(0f),
                     "a shell on its own launch grid must damage a standing person instead of passing through");
-                Assert.That(entMan.GetComponent<DamageableComponent>(hullWall).TotalDamage.Float(), Is.EqualTo(0f),
-                    "the firing hull wall must still let deck gun shells pass");
-                Assert.That(entMan.GetComponent<DamageableComponent>(hullConsole).TotalDamage.Float(), Is.GreaterThan(0f),
-                    "a shell passing over the firing hull must still hit a console behind it");
+                Assert.That(entMan.GetComponent<DamageableComponent>(hullWall).TotalDamage.Float(), Is.GreaterThan(0f),
+                    "an own hull wall must take the hit instead of letting the shell pass");
+                Assert.That(entMan.GetComponent<DamageableComponent>(hullConsole).TotalDamage.Float(), Is.EqualTo(0f),
+                    "a console behind an own hull wall must be shielded from the shell");
+                Assert.That(entMan.GetComponent<DamageableComponent>(hullWindow).TotalDamage.Float(), Is.GreaterThan(0f),
+                    "an own hull window must take the hit instead of letting the shell pass");
+                Assert.That(entMan.GetComponent<DamageableComponent>(windowConsole).TotalDamage.Float(), Is.EqualTo(0f),
+                    "a console behind an own hull window must be shielded from the shell");
                 Assert.That(entMan.GetComponent<DamageableComponent>(foreignConsole).TotalDamage.Float(), Is.GreaterThan(0f),
                     "a shell must still damage a console on another grid");
             });
@@ -107,7 +116,6 @@ public sealed class ShipShellCollisionTest
 
         EntityUid turret = default;
         EntityUid shell = default;
-        NetEntity launchGrid = default;
         Vector2 turretPosition = default;
         var fired = false;
         var ammoBefore = 0;
@@ -129,9 +137,6 @@ public sealed class ShipShellCollisionTest
             var gun = entMan.GetComponent<GunComponent>(turret);
             ammoBefore = guns.GetAmmoCount(turret);
             turretPosition = xform.GetWorldPosition(turret);
-            var turretGrid = entMan.GetComponent<TransformComponent>(turret).GridUid;
-            Assert.That(turretGrid, Is.Not.Null, "the turret must stand on a grid");
-            launchGrid = entMan.GetNetEntity(turretGrid.Value);
             fired = guns.AttemptShoot(turret, (turret, gun), new EntityCoordinates(map.Grid.Owner, 20.5f, 0.5f));
             ammoAfter = guns.GetAmmoCount(turret);
 
@@ -158,8 +163,6 @@ public sealed class ShipShellCollisionTest
             Assert.Multiple(() =>
             {
                 Assert.That(ammoAfter, Is.LessThan(ammoBefore), "firing must spend a round");
-                Assert.That(entMan.GetComponent<ShipWeaponProjectileComponent>(shell).LaunchGrid, Is.EqualTo(launchGrid),
-                    "the shell must remember its launch grid");
                 Assert.That(xform.GetWorldPosition(shell).X, Is.GreaterThan(turretPosition.X + 1f),
                     "the shell must leave the turret outward");
                 Assert.That(entMan.GetComponent<DamageableComponent>(turret).TotalDamage.Float(), Is.EqualTo(0f),
@@ -170,12 +173,9 @@ public sealed class ShipShellCollisionTest
         await pair.CleanReturnAsync();
     }
 
-    private static EntityUid SpawnShell(IEntityManager entMan, SharedPhysicsSystem physics, NetEntity launchGrid, EntityCoordinates coords)
+    private static EntityUid SpawnShell(IEntityManager entMan, SharedPhysicsSystem physics, EntityCoordinates coords)
     {
         var shell = entMan.SpawnEntity("BulletShuttleMachineGun", coords);
-        var shellComp = entMan.GetComponent<ShipWeaponProjectileComponent>(shell);
-        shellComp.LaunchGrid = launchGrid;
-        entMan.Dirty(shell, shellComp);
         physics.SetLinearVelocity(shell, Vector2.UnitX * ShellSpeed, body: entMan.GetComponent<PhysicsComponent>(shell));
         return shell;
     }

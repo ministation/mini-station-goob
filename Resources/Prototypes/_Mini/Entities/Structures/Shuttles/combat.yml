@@ -14,11 +14,11 @@
 # machine gun  ~144 wall DPS burst (8/s), ~129 sustained after the 60-round belt, anti-crew
 # laser        ~128 wall DPS burst (6/s), ~106 sustained from the APC (5 shots/s), anti-crew and anti-electronics
 # ion cannon   ~35 wall DPS sustained (0.4/s: 400 APC recharge / 1000 per shot), 4-shell burst at 1/s plus EMP
-# grenade      standard 40mm grenades (frag, blast, EMP, flash, baton), deflected by deflector shields
+# grenade      standard 40mm grenades (frag, blast, EMP, flash, baton), intercepted by deflector shields
 # autocannon   ~135 wall DPS burst (3/s), ~112 sustained (2.5/s after the 20-round belt), medium kinetic
 # railgun      ~143 raw wall DPS (183 direct + ~672 HardBomb per 6 s shot), one-shots hull
 # plasma       ~176 raw wall DPS (100 direct + ~120 Default blast, ~64 adjacent), energy splash
-# rocket       ~440 burst / ~220 sustained raw wall DPS (55 direct + ~826 DemolitionCharge blast), two heavy rockets per reload, deflected by deflector shields
+# rocket       ~440 burst / ~220 sustained raw wall DPS (55 direct + ~826 DemolitionCharge blast), two heavy rockets per reload, intercepted by deflector shields
 
 - type: entity
   id: MiniShuttleTurretBase
@@ -405,8 +405,9 @@
 
 # ---- Projectiles ----
 # Every projectile is a real flying entity fired by GunSystem and carries ShipWeaponProjectile so
-# the shuttle console marks the launch grid and radar can recognize it. TimedDespawn lifetime is
-# speed * seconds, chosen so each round covers at least 200 m (the ShuttleTurret range).
+# hull plating does not reflect it and other systems recognize it as a ship weapon round.
+# TimedDespawn lifetime is speed * seconds, chosen so each round covers at least 200 m
+# (the ShuttleTurret range).
 
 # 160 m/s * 1.5 s = 240 m. Piercing 16 + Structural 70: 18 wall damage per shot.
 - type: entity
@@ -638,6 +639,7 @@
     maxTileBreak: 1
 
 # 85 m/s * 2.7 s = 229.5 m. Blunt 55 + Heat 30 + Structural 60: 55 direct wall damage, then a DemolitionCharge blast (~826 bypassing resistances).
+# Rockets home in on the target grid selected in the shuttle console.
 - type: entity
   id: BulletGrenadeShuttleRocket
   parent: BaseBulletTrigger
@@ -657,6 +659,7 @@
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
+  - type: HomingProjectile
   - type: TimedDespawn
     lifetime: 2.7
   - type: PointLight

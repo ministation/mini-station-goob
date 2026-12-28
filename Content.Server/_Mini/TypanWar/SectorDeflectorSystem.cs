@@ -39,7 +39,6 @@ public sealed class SectorDeflectorSystem : EntitySystem
     private const float GrenadeArcScale = 0.25f;
     private const float ShuttleArcScale = 1.8f;
     private const float BounceRestitution = 0.55f;
-    private const float GrenadeBounceFactor = 0.75f;
     private const float MinBounceSpeed = 2f;
 
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
@@ -291,7 +290,8 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 var hit = position;
                 var crossing = hadPrevious && TrySegmentCircle(previous.Position, position, info.WorldCenter, info.Comp.Radius, out hit);
                 // Meteors are external hazards even when they first appear inside the field
-                // (spawned inside, or the shuttle flew into them). Grenades still only bounce on entry.
+                // (spawned inside, or the shuttle flew into them). Grenades and ship projectiles
+                // only interact when crossing into the field from outside.
                 var alreadyInside = !crossing && !hadPrevious && isMeteor &&
                     Vector2.DistanceSquared(position, info.WorldCenter) <= info.Comp.Radius * info.Comp.Radius;
                 if (!crossing && !alreadyInside)
@@ -306,17 +306,9 @@ public sealed class SectorDeflectorSystem : EntitySystem
                 if (!_power.TryIntercept(info.Grid, info.Comp, hpDamage))
                     continue;
 
-                if (isMeteor)
-                {
-                    QueueDel(uid);
-                    // Keep tracking until the deletion is processed, otherwise alreadyInside repeats each physics step.
-                    _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
-                }
-                else
-                {
-                    ReflectProjectile(uid, tracked.Body, info, previous.Position, position, hit);
-                    _projectilePrev[uid] = (xform.MapID, _transform.GetWorldPosition(uid));
-                }
+                QueueDel(uid);
+                // Keep the previous position until deletion is processed, otherwise the same impact is intercepted again next tick.
+                _projectilePrev[uid] = (xform.MapID, position);
                 Intercept(info, hit, isMeteor ? MeteorArcScale : isGrenade ? GrenadeArcScale : GetBulletArcScale(info.Comp.Radius));
                 intercepted = true;
                 break;
@@ -613,39 +605,6 @@ public sealed class SectorDeflectorSystem : EntitySystem
         }
 
         return total;
-    }
-
-    private void ReflectProjectile(EntityUid projectile, PhysicsComponent body, in ShieldInfo info,
-        Vector2 previousPosition, Vector2 position, Vector2 hit)
-    {
-        var normal = hit - info.WorldCenter;
-        normal = normal.LengthSquared() > 0.001f ? normal.Normalized() : Vector2.UnitX;
-        var velocity = body.LinearVelocity;
-        if (velocity.LengthSquared() < 0.01f)
-            velocity = position - previousPosition;
-        var reflected = velocity - 2f * Vector2.Dot(velocity, normal) * normal;
-        reflected *= GrenadeBounceFactor;
-        if (Vector2.Dot(reflected, normal) <= 0f)
-            reflected = normal * MathF.Max(velocity.Length() * GrenadeBounceFactor, 4f);
-        var bouncePosition = info.WorldCenter + normal * (info.Comp.Radius + 0.5f);
-        _transform.SetWorldPosition(projectile, bouncePosition);
-        _physics.SetLinearVelocity(projectile, reflected, body: body);
-        _physics.SetAngularVelocity(projectile, 0f, body: body);
-
-        // The bounced shell belongs to the shield now: it must not hit the hull it bounced off.
-        if (TryComp<ShipWeaponProjectileComponent>(projectile, out var shell))
-        {
-            shell.LaunchGrid = GetNetEntity(info.Grid);
-            Dirty(projectile, shell);
-        }
-
-        // Credit the bounce to the shield so it counts as external damage if it returns to the attacker.
-        if (TryComp<ProjectileComponent>(projectile, out var proj))
-        {
-            proj.Shooter = info.Grid;
-            proj.Weapon = info.Grid;
-            Dirty(projectile, proj);
-        }
     }
 
     private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale, bool shuttle = false, bool countHit = true)

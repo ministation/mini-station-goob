@@ -37,8 +37,7 @@ public sealed class ShuttleTurretDamageTest
             await server.WaitPost(() =>
             {
                 target = entMan.SpawnEntity(targetProto, map.GridCoords.Offset(new Vector2(0.5f, y)));
-                // Spawn the shell directly so LaunchGrid stays null: as for a shot from another grid,
-                // it must collide with this hull grid instead of ignoring it.
+                // Spawn the shell directly, as an incoming shot from another grid, so it hits this hull.
                 var shell = entMan.SpawnEntity(projectileProto, map.GridCoords.Offset(new Vector2(-2.5f, y)));
                 physics.SetLinearVelocity(shell, Vector2.UnitX * 15f, body: entMan.GetComponent<PhysicsComponent>(shell));
             });

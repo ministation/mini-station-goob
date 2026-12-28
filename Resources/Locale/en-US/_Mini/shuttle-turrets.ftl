@@ -7,7 +7,7 @@ ent-MiniShuttleLaser = shuttle laser machine gun
 ent-MiniShuttleIon = shuttle ion cannon
     .desc = An ion cannon that fires EMP shells. Disables electronics and drains batteries in a small radius on impact. Every shot consumes power from the ship's grid.
 ent-MiniShuttleGrenade = shuttle grenade launcher
-    .desc = An automatic grenade launcher that loads standard grenade cartridges: frag, blast, EMP, flash and baton. Its magazine holds 4 rounds and cartridges refill over time. Its shells explode on impact and are bounced back by deflector shields.
+    .desc = An automatic grenade launcher that loads standard grenade cartridges: frag, blast, EMP, flash and baton. Its magazine holds 4 rounds and cartridges refill over time. Its shells explode on impact but are intercepted by deflector shields.
 ent-MiniShuttleAutocannon = shuttle autocannon
     .desc = An upgraded medium-caliber autocannon. It fires faster and holds a longer burst against hulls and crew.
 ent-MiniShuttleRailgun = shuttle railgun
@@ -15,7 +15,7 @@ ent-MiniShuttleRailgun = shuttle railgun
 ent-MiniShuttlePlasma = shuttle plasma cannon
     .desc = A plasma cannon. Launches magnetically contained plasma bolts that burn and explode on impact. Refuel it with plasma sheets.
 ent-MiniShuttleRocket = shuttle rocket launcher
-    .desc = A rocket launcher. Its explosive rockets detonate on impact and are bounced back by deflector shields.
+    .desc = A rocket launcher. Its explosive rockets detonate on impact but are intercepted by deflector shields.
 
 ent-BulletShuttleMachineGun = shuttle machine gun round
     .desc = A heavy machine gun round.

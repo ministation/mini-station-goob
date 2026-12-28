@@ -1,10 +1,8 @@
-using Robust.Shared.GameStates;
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace Content.Shared._Mono.SpaceArtillery;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class ShipWeaponProjectileComponent : Component
-{
-    [AutoNetworkedField]
-    public NetEntity? LaunchGrid;
-}
+[RegisterComponent, NetworkedComponent]
+public sealed partial class ShipWeaponProjectileComponent : Component;
