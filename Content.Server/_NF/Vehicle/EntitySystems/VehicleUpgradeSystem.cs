@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using Content.Server.Construction;
 using Content.Shared._Mini.Construction.Prototypes;
 using Content.Shared._NF.Vehicle.Components;
