@@ -65,6 +65,12 @@
   - DefaultRule120
   - DefaultRule121
   - DefaultRule122
+  - DefaultRule130
+  - DefaultRule131
+  - DefaultRule132
+  - DefaultRule140
+  - DefaultRule141
+  - DefaultRule142
   - VoiceChatRule
   - DefaultTypanRuleset
 
@@ -564,3 +570,45 @@
   priority: 32
   ruleEntry: true
   text: "/ServerInfo/_Mini/ServerRules/DefaultRule122.xml"
+
+- type: guideEntry
+  id: DefaultRule130
+  name: guide-entry-default-rule130
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule130.xml"
+
+- type: guideEntry
+  id: DefaultRule131
+  name: guide-entry-default-rule131
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule131.xml"
+
+- type: guideEntry
+  id: DefaultRule132
+  name: guide-entry-default-rule132
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule132.xml"
+
+- type: guideEntry
+  id: DefaultRule140
+  name: guide-entry-default-rule140
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule140.xml"
+
+- type: guideEntry
+  id: DefaultRule141
+  name: guide-entry-default-rule141
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule141.xml"
+
+- type: guideEntry
+  id: DefaultRule142
+  name: guide-entry-default-rule142
+  priority: 32
+  ruleEntry: true
+  text: "/ServerInfo/_Mini/ServerRules/DefaultRule142.xml"
