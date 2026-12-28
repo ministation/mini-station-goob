@@ -29,72 +29,78 @@
 - type: entity
   parent: SpaceCashExpedition
   id: SpaceCashExpeditionT1
-  name: spesos (5,000)
+  name: spesos (4,500)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+      - id: SpaceCash2500
+      - id: SpaceCash1000
+        amount: 2
+    sound:
+      collection: storageRustle
+  - type: StaticPrice
+    price: 4500
+
+- type: entity
+  parent: SpaceCashExpedition
+  id: SpaceCashExpeditionT2
+  name: spesos (9,000)
   categories: [ HideSpawnMenu ]
   components:
   - type: SpawnItemsOnUse
     items:
       - id: SpaceCash5000
+      - id: SpaceCash1000
+        amount: 4
     sound:
       collection: storageRustle
   - type: StaticPrice
-    price: 5000
+    price: 9000
 
 - type: entity
   parent: SpaceCashExpedition
-  id: SpaceCashExpeditionT2
-  name: spesos (10,000)
+  id: SpaceCashExpeditionT3
+  name: spesos (17,500)
   categories: [ HideSpawnMenu ]
   components:
   - type: SpawnItemsOnUse
     items:
       - id: SpaceCash10000
+      - id: SpaceCash5000
+      - id: SpaceCash2500
     sound:
       collection: storageRustle
   - type: StaticPrice
-    price: 10000
-
-- type: entity
-  parent: SpaceCashExpedition
-  id: SpaceCashExpeditionT3
-  name: spesos (20,000)
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: SpawnItemsOnUse
-    items:
-      - id: SpaceCash20000
-    sound:
-      collection: storageRustle
-  - type: StaticPrice
-    price: 20000
+    price: 17500
 
 - type: entity
   parent: SpaceCashExpedition
   id: SpaceCashExpeditionT4
-  name: spesos (40,000)
+  name: spesos (32,500)
   categories: [ HideSpawnMenu ]
   components:
   - type: SpawnItemsOnUse
     items:
-      - id: SpaceCash20000
-        amount: 2
+      - id: SpaceCash30000
+      - id: SpaceCash2500
     sound:
       collection: storageRustle
   - type: StaticPrice
-    price: 40000
+    price: 32500
 
 - type: entity
   parent: SpaceCashExpedition
   id: SpaceCashExpeditionT5
-  name: spesos (70,000)
+  name: spesos (55,000)
   categories: [ HideSpawnMenu ]
   components:
   - type: SpawnItemsOnUse
     items:
       - id: SpaceCash25000
         amount: 2
-      - id: SpaceCash20000
+      - id: SpaceCash5000
     sound:
       collection: storageRustle
   - type: StaticPrice
-    price: 70000
+    price: 55000

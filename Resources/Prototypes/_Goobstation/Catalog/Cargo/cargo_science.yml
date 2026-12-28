@@ -6,7 +6,7 @@
     sprite: _Goobstation/Objects/Specific/Robotics/modsuit_parts.rsi
     state: mod-core-standard
   product: CrateScienceModsuitCoresFilled
-  cost: 3000
+  cost: 3300
   category: cargoproduct-category-name-science
   group: market
 
@@ -16,7 +16,7 @@
     sprite: _Goobstation/Xenobiology/Mobs/slimesBaby.rsi
     state: base
   product: CrateNPCXenobioSlime
-  cost: 12600
+  cost: 13850
   category: cargoproduct-category-name-science
   group: market
 
@@ -26,6 +26,6 @@
     sprite: Structures/Machines/server.rsi
     state: server
   product: CrateScienceResearchServerFilled
-  cost: 10000
+  cost: 11000
   category: cargoproduct-category-name-science
   group: market

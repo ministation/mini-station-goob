@@ -6,6 +6,6 @@
     sprite: Objects/Specific/Service/vending_machine_restock.rsi
     state: base
   product: CrateVendingMachineRestockSweetToofFilled
-  cost: 1800
+  cost: 1900
   category: cargoproduct-category-name-service
   group: market

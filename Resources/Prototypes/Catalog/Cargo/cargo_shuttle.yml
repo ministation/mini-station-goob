@@ -6,7 +6,7 @@
     sprite: Structures/Shuttles/thruster.rsi
     state: base
   product: CrateEngineeringThruster
-  cost: 1500
+  cost: 1650
   category: cargoproduct-category-name-shuttle
   group: market
 
@@ -16,7 +16,7 @@
     sprite: Structures/Shuttles/gyroscope.rsi
     state: base
   product: CrateEngineeringGyroscope
-  cost: 4000
+  cost: 4400
   category: cargoproduct-category-name-shuttle
   group: market
 

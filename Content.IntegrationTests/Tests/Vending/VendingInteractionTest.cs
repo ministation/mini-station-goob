@@ -8,6 +8,7 @@ using Content.Server.Cargo.Components;
 using Content.Server.Spawners.Components;
 using Content.Server.VendingMachines;
 using Content.Shared._Mini.Typan;
+using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -35,7 +36,7 @@ public sealed class VendingInteractionTest : InteractionTest
 
     private const string RestockBoxOtherProtoId = "InteractionTestRestockBoxOther";
     private const string WeaponVendingMachineProtoId = "InteractionTestWeaponVendingMachine";
-    private const int ChocolateSnackPrice = 150;
+    private const int ChocolateSnackPrice = 75;
     private static readonly ProtoId<DamageTypePrototype> TestDamageType = "Blunt";
 
     [TestPrototypes]
@@ -340,6 +341,10 @@ public sealed class VendingInteractionTest : InteractionTest
             SEntMan.EnsureComponent<LateJoinOutpostComponent>(MapData.Grid.Owner);
         });
 
+        var rifleCrate = ProtoMan.Index<CargoProductPrototype>("ArmoryRifle");
+        var suitCrate = ProtoMan.Index<CargoProductPrototype>("CargoLuxuryHardsuit");
+        var spatio = vendingSystem.GetVendPrice("SalvageEquipmentInventory", "ClothingOuterHardsuitSpatio", vendorEnt);
+        var security = vendingSystem.GetVendPrice("NfsdDrobeInventory", "ClothingOuterHardsuitSecurity", vendorEnt);
         var pistol = vendingSystem.GetVendPrice("WeaponryWorksVendPOIInventory", "WeaponPistolMk58", vendorEnt);
         var revolver = vendingSystem.GetVendPrice("PickNPackPOIInventory", "WeaponRevolverInspector", vendorEnt);
         var rifle = vendingSystem.GetVendPrice("WeaponryWorksVendPOIInventory", "WeaponRifleLecter", vendorEnt);
@@ -354,6 +359,11 @@ public sealed class VendingInteractionTest : InteractionTest
 
         Assert.Multiple(() =>
         {
+            var retail = 2 * rifle + 4 * magazine;
+            Assert.That(rifleCrate.GetCost(true), Is.InRange(retail * 85 / 100, retail));
+            Assert.That(rifleCrate.GetCost(false), Is.EqualTo(rifleCrate.Cost));
+            Assert.That(suitCrate.GetCost(true), Is.EqualTo(suitCrate.Cost));
+            Assert.That(spatio, Is.Positive.And.LessThan(security));
             Assert.That(pistol, Is.InRange(5000, 15000), "Pistols must cost 5-15k credits.");
             Assert.That(revolver, Is.InRange(5000, 15000), "Revolvers must cost 5-15k credits.");
             Assert.That(laser, Is.InRange(20000, 80000), "Laser carbines must cost 20-80k credits.");

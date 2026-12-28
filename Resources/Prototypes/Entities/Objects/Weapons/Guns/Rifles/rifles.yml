@@ -20,7 +20,8 @@
     - suitStorage
   - type: AmmoCounter
   - type: Gun
-    fireRate: 5
+    cameraRecoilScalar: 1.08
+    fireRate: 5.2
     selectedMode: FullAuto
     availableModes:
       - FullAuto
@@ -54,7 +55,7 @@
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: StaticPrice
-    price: 500
+    price: 700
   - type: Multishot # Goobstation V
     missChance: 0.4
     spreadMultiplier: 3
@@ -180,7 +181,7 @@
     zeroVisible: true
   - type: Appearance
   - type: Gun
-    fireRate: 6
+    fireRate: 5.6
 
 - type: entity
   name: Lecter
@@ -201,7 +202,7 @@
   - type: Clothing
     sprite: Objects/Weapons/Guns/Rifles/lecter.rsi
   - type: Gun
-    fireRate: 5 # Goobstation?
+    fireRate: 5.5 # Goobstation?
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/ltrifle.ogg
   - type: ItemSlots
@@ -250,7 +251,7 @@
     maxOffset: 2
     pvsIncrease: 0.2
   - type: StaticPrice
-    price: 1500 #3x lecter
+    price: 2100 #3x lecter
   - type: Gun
     shotsPerBurst: 3
     selectedMode: Burst

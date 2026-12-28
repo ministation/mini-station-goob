@@ -6,7 +6,8 @@
     sprite: Objects/Weapons/Guns/SMGs/wt550.rsi
     state: icon
   product: CrateArmorySMG
-  cost: 3000 # Goobstation # Nerfed guns == Nerfed price
+  cost: 3600
+  personalCost: 36000
   category: cargoproduct-category-name-armory
   group: market
 
@@ -16,7 +17,8 @@
     sprite: Objects/Weapons/Guns/Shotguns/enforcer.rsi
     state: icon
   product: CrateArmoryShotgun
-  cost: 6000 # Goobstation # 3k per gun + 1.5 shell boxes
+  cost: 7200
+  personalCost: 52000
   category: cargoproduct-category-name-armory
   group: market
 
@@ -26,7 +28,8 @@
     sprite: Clothing/OuterClothing/Armor/riot.rsi
     state: icon
   product: CrateSecurityRiot
-  cost: 7500
+  cost: 9000
+  personalCost: 49000
   category: cargoproduct-category-name-armory
   group: market
 
@@ -36,7 +39,8 @@
     sprite: Objects/Specific/Medical/implanter.rsi
     state: implanter0
   product: CrateTrackingImplants
-  cost: 1000
+  cost: 1200
+  personalCost: 3600
   category: cargoproduct-category-name-armory
   group: market
 
@@ -46,7 +50,7 @@
     sprite: Structures/Machines/bomb.rsi
     state: training-bomb
   product: CrateTrainingBombs
-  cost: 3000
+  cost: 3600
   category: cargoproduct-category-name-armory
   group: market
 
@@ -56,7 +60,8 @@
     sprite: Objects/Weapons/Guns/Battery/laser_gun.rsi
     state: icon
   product: CrateArmoryLaser
-  cost: 4800
+  cost: 5750
+  personalCost: 70000
   category: cargoproduct-category-name-armory
   group: market
 
@@ -66,7 +71,8 @@
     sprite: _Goobstation/Objects/Weapons/Guns/Pistols/mk58.rsi #GoobStation Resprite
     state: icon
   product: CrateArmoryPistols
-  cost: 3200 # Goobstation # they're kinda bad compared to the other guns so should be cheap
+  cost: 3850
+  personalCost: 10800
   category: cargoproduct-category-name-armory
   group: market
 
@@ -76,6 +82,7 @@
     sprite: Objects/Weapons/Guns/Rifles/lecter.rsi
     state: icon
   product: CrateArmoryRifle
-  cost: 8000
+  cost: 9600
+  personalCost: 46000
   category: cargoproduct-category-name-armory
   group: market

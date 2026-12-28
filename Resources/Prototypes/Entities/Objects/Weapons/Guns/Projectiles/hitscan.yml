@@ -46,7 +46,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 8
+        Heat: 9
 
 - type: entity
   parent: BasicHitscan
@@ -57,7 +57,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 15
+        Heat: 16
 
 - type: entity
   parent: BasicHitscan
@@ -68,7 +68,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 19
+        Heat: 20
 
 - type: entity
   parent: BasicHitscan
@@ -79,7 +79,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 31
+        Heat: 32
   - type: HitscanBasicVisuals
     muzzleFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
@@ -111,7 +111,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 11
+        Heat: 12
         Radiation: 11
         Ion: 17 #Goobstation
   - type: HitscanBasicVisuals
@@ -134,7 +134,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 33 # Goobstation
+        Heat: 30 # Goobstation
         Blunt: 6 # Split damage is cool. - Goobstation
   - type: HitscanBasicVisuals
     muzzleFlash:

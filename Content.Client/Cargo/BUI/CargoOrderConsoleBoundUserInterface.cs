@@ -169,7 +169,7 @@ namespace Content.Client.Cargo.BUI
                 || !EntMan.TryGetComponent<CargoOrderConsoleComponent>(Owner, out var orderConsole))
                 return;
 
-            int cost = obj.Pressed ? _product.Cost + orderConsole.SecureOrderCost : _product.Cost; // Цена либо с защищённым либо нет
+            var cost = _product.GetCost(_personalAccount) + (obj.Pressed ? orderConsole.SecureOrderCost : 0);
 
             _orderMenu.PointCost.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", cost));
         }
@@ -198,11 +198,11 @@ namespace Content.Client.Cargo.BUI
             OrderCapacity = cState.Capacity;
             OrderCount = cState.Count;
             _personalAccount = cState.PersonalAccount;
+            _menu?.SetPersonalAccount(_personalAccount);
             if (_personalAccount)
             {
                 BankBalance = _personalBalance;
                 AccountName = Loc.GetString("cargo-console-menu-personal-account-name");
-                _menu?.SetPersonalAccount(true);
                 if (!_payrollAttached)
                 {
                     _payrollUi.Attach(this);

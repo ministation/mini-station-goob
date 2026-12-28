@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 50
+        Piercing: 46
         Structural: 100
 
 - type: entity

@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-heimdall-name
   description: shipyard-vessel-heimdall-desc
-  price: 27000
+  price: 30000
   category: Small
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/heimdall.yml

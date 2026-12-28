@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-decadedove-name
   description: shipyard-vessel-decadedove-desc
-  price: 58000
+  price: 52000
   category: Medium
   group: Expedition
   shuttlePath: /Maps/_NF/Shuttles/Expedition/decadedove.yml

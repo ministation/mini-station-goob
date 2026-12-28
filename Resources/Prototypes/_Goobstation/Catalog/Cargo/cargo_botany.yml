@@ -6,6 +6,6 @@
     sprite: _NF/Structures/Storage/plantbox.rsi
     state: plantbox
   product: PlantBox
-  cost: 1000
+  cost: 1050
   category: cargoproduct-category-name-hydroponics
   group: market

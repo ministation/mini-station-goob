@@ -59,7 +59,7 @@
         variation: 0.125
     activatedDamage:
       types:
-        Slash: 15
+        Slash: 13
         Heat: 15
         Structural: 20
       woundSeverityMultipliers: # Goobstation
@@ -138,7 +138,7 @@
         variation: 0.250
         volume: -2
   - type: StaticPrice
-    price: 2500
+    price: 2200
 
 - type: entity
   name: energy dagger
@@ -372,7 +372,7 @@
         variation: 0.250
     activatedDamage:
         types:
-          Slash: 15   #Goob Station rebalance, was originally 12
+          Slash: 14   #Goob Station rebalance, was originally 12
           Heat: 15    #Goob Station rebalance, was originally 12
           Structural: 40 # Goob edit
         woundSeverityMultipliers: #Goob, Should be at least some reason to use this over eshield/base esword

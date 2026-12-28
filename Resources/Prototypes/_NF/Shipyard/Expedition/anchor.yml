@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-anchor-name
   description: shipyard-vessel-anchor-desc
-  price: 132000
+  price: 119000
   category: Large
   group: Expedition
   shuttlePath: /Maps/_NF/Shuttles/Expedition/anchor.yml

@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-paladin-name
   description: shipyard-vessel-paladin-desc
-  price: 34220
+  price: 38000
   category: Small
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/paladin.yml

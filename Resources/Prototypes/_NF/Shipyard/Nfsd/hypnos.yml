@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-hypnos-name
   description: shipyard-vessel-hypnos-desc
-  price: 35500
+  price: 39000
   category: Medium
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/hypnos.yml

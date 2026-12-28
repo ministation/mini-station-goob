@@ -27,12 +27,11 @@ public sealed class PayrollRulesTest
         Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), false, 1000, 100, 100), Is.EqualTo(1000));
         Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(10), false, 1000, 100, 100), Is.EqualTo(166));
 
-        // Typan: 10 telecrystals per hour, at most 20 per 2-hour shift, regardless of money multipliers.
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(5), true, 0, 100, 100), Is.Zero);
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(6), true, 0, 100, 100), Is.EqualTo(1));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(29), true, 0, 100, 100), Is.EqualTo(4));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), true, 0, 150, 50), Is.EqualTo(10));
-        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), true, 0, 100, 100), Is.EqualTo(20));
+        // Typan: 1 telecrystal per 30 active minutes, at most 2 per shift, regardless of money multipliers.
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(29), true, 0, 100, 100), Is.Zero);
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(30), true, 0, 100, 100), Is.EqualTo(1));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(60), true, 0, 150, 50), Is.EqualTo(2));
+        Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromMinutes(180), true, 0, 100, 100), Is.EqualTo(2));
     }
 
     [Test]
@@ -40,17 +39,17 @@ public sealed class PayrollRulesTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(14000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfSecurity"), Is.EqualTo(11500));
-            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfPersonnel"), Is.EqualTo(11000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Warden"), Is.EqualTo(9000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(8000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(7500));
-            Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(6500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Captain"), Is.EqualTo(3100));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfSecurity"), Is.EqualTo(2600));
+            Assert.That(PayrollJobGrades.GetHourlyRate("HeadOfPersonnel"), Is.EqualTo(2500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Warden"), Is.EqualTo(2100));
+            Assert.That(PayrollJobGrades.GetHourlyRate("MedicalDoctor"), Is.EqualTo(1900));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(1800));
+            Assert.That(PayrollJobGrades.GetHourlyRate("Clown"), Is.EqualTo(1600));
             Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.Zero);
-            Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(25000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(20000));
-            Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(23000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("ChiefCentcom"), Is.EqualTo(5000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CentralCommandAssistant"), Is.EqualTo(4000));
+            Assert.That(PayrollJobGrades.GetHourlyRate("OperatorCentcom"), Is.EqualTo(4600));
             Assert.That(PayrollJobGrades.GetHourlyRate("TypanCommander"), Is.Zero);
             Assert.That(PayrollJobGrades.GetHourlyRate("UnlistedEventJob"), Is.EqualTo(PayrollJobGrades.DefaultHourlyRate));
 
@@ -140,14 +139,14 @@ public sealed class PayrollRulesTest
         Assert.Multiple(() =>
         {
             Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.EqualTo(1000));
-            Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.EqualTo(20));
+            Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.EqualTo(5));
             Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.InRange(1, PayrollExchange.MaxCredits));
             Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.InRange(1, PayrollExchange.MaxTelecrystals));
 
             // Pay multipliers cannot turn a passenger into a salaried employee.
             Assert.That(PayrollSystem.CalculateSalary(TimeSpan.FromHours(2), false,
                 PayrollJobGrades.GetHourlyRate("Passenger"), 150, 100), Is.Zero);
-            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(7500));
+            Assert.That(PayrollJobGrades.GetHourlyRate("CargoTechnician"), Is.EqualTo(1800));
             Assert.That(PayrollJobGrades.GetHourlyRate("Passenger"), Is.Zero);
             foreach (var job in new[] { "TypanCommander", "TypanTechnician" })
             {
@@ -157,9 +156,9 @@ public sealed class PayrollRulesTest
 
             // The bank state contract carries the job icon and base rate for management windows.
             var employee = new PayrollEmployee(7, "Alexandra Longsurname", "CargoTechnician", 125, false,
-                "JobIconCargoTechnician", 7500);
+                "JobIconCargoTechnician", 1500);
             Assert.That(employee.JobIcon, Is.EqualTo("JobIconCargoTechnician"));
-            Assert.That(employee.HourlyRate, Is.EqualTo(7500));
+            Assert.That(employee.HourlyRate, Is.EqualTo(1500));
         });
     }
 }

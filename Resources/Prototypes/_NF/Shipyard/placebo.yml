@@ -5,7 +5,7 @@
   parent: BaseVessel
   name: shipyard-vessel-placebo-name
   description: shipyard-vessel-placebo-desc
-  price: 26500
+  price: 21000
   category: Small
   group: Shipyard
   shuttlePath: /Maps/_NF/Shuttles/placebo.yml

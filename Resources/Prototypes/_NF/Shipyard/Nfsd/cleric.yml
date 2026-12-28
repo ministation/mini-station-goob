@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-cleric-name
   description: shipyard-vessel-cleric-desc
-  price: 11800
+  price: 13000
   category: Micro
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/cleric.yml

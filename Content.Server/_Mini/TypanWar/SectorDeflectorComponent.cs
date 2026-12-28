@@ -20,8 +20,10 @@ public sealed partial class SectorDeflectorComponent : Component
     public const float ShuttleShieldRecoveryTime = 15f;
     public const float ShieldRecoveryDelay = 5f;
 
-    public const float ShuttleShieldCapacity = 2_000_000f;
-    public const float ShuttleShieldRegen = 25_000f;
+    public const float ShuttleShieldCapacity = 1_800_000f;
+    public const float ShuttleShieldRegen = 22_500f;
+    public const float HeavyShieldCapacity = 3_000_000f;
+    public const float HeavyShieldRegen = 35_000f;
     public const float ShuttleActivationCharge = 100_000f;
     // Shield HP is the primary durability; shuttle grid energy is spent proportionally to HP damage.
     public const float ShuttleEnergyPerHp = 50f;

@@ -4,7 +4,7 @@
     sprite: _CorvaxGoob/Objects/Fun/Tabletop/Spacessonne/boxes.rsi
     state: classic
   product: CrateFunCarc3
-  cost: 3000
+  cost: 3450
   category: cargoproduct-category-name-fun
   group: market
 
@@ -14,7 +14,7 @@
     sprite: _CorvaxGoob/Objects/Misc/bureaucracy.rsi
     state: icon
   product: CrateColoredPaper
-  cost: 650
+  cost: 750
   category: cargoproduct-category-name-fun
   group: market
 
@@ -24,6 +24,6 @@
     sprite: Objects/Economy/cash.rsi
     state: cash_1000000
   product: CrateGambling
-  cost: 5000
+  cost: 5750
   category: cargoproduct-category-name-fun
   group: market

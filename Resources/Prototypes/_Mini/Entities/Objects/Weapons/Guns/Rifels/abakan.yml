@@ -50,7 +50,7 @@
     price: 500
   - type: AmmoCounter
   - type: Gun
-    fireRate: 8
+    fireRate: 6.5
     selectedMode: FullAuto
     availableModes:
       - FullAuto

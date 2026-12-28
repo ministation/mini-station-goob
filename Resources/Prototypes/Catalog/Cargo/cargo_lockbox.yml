@@ -4,7 +4,7 @@
     sprite: Structures/Storage/Crates/lockbox.rsi
     state: icon
   product: CrateLockBoxEngineering
-  cost: 100
+  cost: 110
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -24,7 +24,7 @@
     sprite: Structures/Storage/Crates/lockbox.rsi
     state: icon
   product: CrateLockBoxScience
-  cost: 100
+  cost: 110
   category: cargoproduct-category-name-science
   group: market
 
@@ -34,7 +34,7 @@
     sprite: Structures/Storage/Crates/lockbox.rsi
     state: icon
   product: CrateLockBoxSecurity
-  cost: 100
+  cost: 115
   category: cargoproduct-category-name-security
   group: market
 
@@ -44,6 +44,6 @@
     sprite: Structures/Storage/Crates/lockbox.rsi
     state: icon
   product: CrateLockBoxService
-  cost: 100
+  cost: 105
   category: cargoproduct-category-name-service
   group: market

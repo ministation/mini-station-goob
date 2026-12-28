@@ -23,15 +23,15 @@ ent-BloodCollector = сборщик крови
 # Reward items
 ent-SpaceCash25000 = кредиты (25 000)
     .desc = { ent-SpaceCash.desc }
-ent-SpaceCashExpeditionT1 = кредиты (5 000)
+ent-SpaceCashExpeditionT1 = кредиты (4 500)
     .desc = Портфель, набитый свежими купюрами прямо с цифрового монетного двора. Пахнет успехом и неуплаченными налогами.
-ent-SpaceCashExpeditionT2 = кредиты (10 000)
+ent-SpaceCashExpeditionT2 = кредиты (9 000)
     .desc = { ent-SpaceCashExpeditionT1.desc }
-ent-SpaceCashExpeditionT3 = кредиты (20 000)
+ent-SpaceCashExpeditionT3 = кредиты (17 500)
     .desc = { ent-SpaceCashExpeditionT1.desc }
-ent-SpaceCashExpeditionT4 = кредиты (40 000)
+ent-SpaceCashExpeditionT4 = кредиты (32 500)
     .desc = { ent-SpaceCashExpeditionT1.desc }
-ent-SpaceCashExpeditionT5 = кредиты (70 000)
+ent-SpaceCashExpeditionT5 = кредиты (55 000)
     .desc = { ent-SpaceCashExpeditionT1.desc }
 
 # Zombies

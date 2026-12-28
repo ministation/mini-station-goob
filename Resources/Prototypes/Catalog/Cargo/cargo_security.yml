@@ -6,7 +6,8 @@
     sprite: Clothing/OuterClothing/Armor/bulletproof.rsi
     state: icon
   product: CrateSecurityArmor
-  cost: 1000 # Goobstation - less of a nerf
+  cost: 1150 # Goobstation - less of a nerf
+  personalCost: 6500
   category: cargoproduct-category-name-security
   group: market
 
@@ -16,7 +17,8 @@
     sprite: Clothing/Head/Helmets/security.rsi
     state: icon
   product: CrateSecurityHelmet
-  cost: 550
+  cost: 625
+  personalCost: 1600
   category: cargoproduct-category-name-security
   group: market
 
@@ -26,7 +28,8 @@
     sprite: Objects/Weapons/Guns/Battery/disabler.rsi
     state: base
   product: CrateSecurityNonlethal
-  cost: 4000
+  cost: 4600
+  personalCost: 9500
   category: cargoproduct-category-name-security
   group: market
 
@@ -36,7 +39,7 @@
     sprite: Objects/Storage/boxes.rsi
     state: box_security
   product: CrateSecuritySupplies
-  cost: 500
+  cost: 575
   category: cargoproduct-category-name-security
   group: market
 
@@ -46,7 +49,7 @@
     sprite: Objects/Misc/handcuffs.rsi
     state: handcuff
   product: CrateRestraints
-  cost: 1000
+  cost: 1150
   category: cargoproduct-category-name-security
   group: market
 
@@ -56,7 +59,7 @@
     sprite: Clothing/Head/Hoods/Bio/security.rsi
     state: icon
   product: CrateSecurityBiosuit
-  cost: 1600
+  cost: 1850
   category: cargoproduct-category-name-security
   group: market
 
@@ -66,7 +69,7 @@
     sprite: Objects/Specific/Security/barrier.rsi
     state: idle
   product: DeployableBarrier
-  cost: 1000
+  cost: 1150
   category: cargoproduct-category-name-security
   group: market
 
@@ -76,7 +79,7 @@
     sprite: Objects/Weapons/Grenades/stingergrenade.rsi
     state: icon
   product: CrateSecNonlethalThrowables
-  cost: 2500
+  cost: 2900
   category: cargoproduct-category-name-security
   group: market
 
@@ -86,6 +89,6 @@
     sprite: Structures/Storage/closet.rsi
     state: genpop
   product: LockerPrisoner
-  cost: 250
+  cost: 300
   category: cargoproduct-category-name-security
   group: market

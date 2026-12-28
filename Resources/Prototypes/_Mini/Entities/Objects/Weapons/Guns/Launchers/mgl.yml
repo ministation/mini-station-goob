@@ -16,7 +16,7 @@
     - suitStorage
   - type: AmmoCounter
   - type: Gun
-    fireRate: 1
+    fireRate: 0.85
     selectedMode: SemiAuto
     availableModes:
       - SemiAuto

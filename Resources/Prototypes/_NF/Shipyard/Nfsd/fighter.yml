@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-fighter-name
   description: shipyard-vessel-fighter-desc
-  price: 9000
+  price: 10000
   category: Micro
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/fighter.yml

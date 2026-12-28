@@ -78,13 +78,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 600
+        damage: 660
       behaviors:
         - !type:DoActsBehavior
           acts: ["Destruction"]
     - trigger:
         !type:DamageTrigger
-        damage: 300
+        damage: 330
       behaviors:
         - !type:DoActsBehavior
           acts: ["Destruction"]
@@ -134,13 +134,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1800
+        damage: 1980
       behaviors:
         - !type:DoActsBehavior
           acts: ["Destruction"]
     - trigger:
         !type:DamageTrigger
-        damage: 900
+        damage: 990
       behaviors:
         - !type:DoActsBehavior
           acts: ["Destruction"]
@@ -334,13 +334,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 300
+        damage: 360
       behaviors:
         - !type:DoActsBehavior
           acts: ["Destruction"]
     - trigger:
         !type:DamageTrigger
-        damage: 100
+        damage: 160
       behaviors:
         - !type:DoActsBehavior
           acts: ["Destruction"]

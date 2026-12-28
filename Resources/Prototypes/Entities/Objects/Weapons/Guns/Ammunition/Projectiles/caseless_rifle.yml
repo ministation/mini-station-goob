@@ -9,8 +9,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 25 # Goobstation edit
-      armorPenetration: -0.3 # Goobstation
+        Piercing: 22 # Goobstation edit
+      armorPenetration: -0.20 # Goobstation
 
 - type: entity
   id: BulletCaselessRiflePractice

@@ -6,7 +6,7 @@
     sprite: Objects/Specific/Hydroponics/banana.rsi
     state: seed
   product: CrateHydroponicsSeedsExotic
-  cost: 1000
+  cost: 1050
   category: cargoproduct-category-name-hydroponics
   group: market
 
@@ -16,7 +16,7 @@
     sprite: Objects/Specific/Hydroponics/galaxythistle.rsi
     state: seed
   product: CrateHydroponicsSeedsMedicinal
-  cost: 500
+  cost: 525
   category: cargoproduct-category-name-hydroponics
   group: market
 
@@ -26,7 +26,7 @@
     sprite: Objects/Tools/Hydroponics/hoe.rsi
     state: icon
   product: CrateHydroponicsTools
-  cost: 500
+  cost: 525
   category: cargoproduct-category-name-hydroponics
   group: market
 
@@ -36,7 +36,7 @@
     sprite: Objects/Specific/Hydroponics/apple.rsi
     state: seed
   product: CrateHydroponicsSeeds
-  cost: 600
+  cost: 625
   category: cargoproduct-category-name-hydroponics
   group: market
 
@@ -46,7 +46,7 @@
     sprite: Objects/Specific/Chemistry/jug.rsi
     state: icon_empty
   product: CratePlantBGone
-  cost: 750
+  cost: 800
   category: cargoproduct-category-name-hydroponics
   group: market
 
@@ -56,6 +56,6 @@
     sprite: Structures/Hydroponics/containers.rsi
     state: hydrotray3
   product: CrateHydroponicsTray
-  cost: 750
+  cost: 800
   category: cargoproduct-category-name-hydroponics
   group: market

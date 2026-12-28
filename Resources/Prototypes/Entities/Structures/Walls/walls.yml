@@ -1034,7 +1034,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 600
+        damage: 720
       behaviors:
         - !type:DoActsBehavior
           acts: [ "Destruction" ]
@@ -1043,7 +1043,7 @@
             collection: MetalSlam
     - trigger:
         !type:DamageTrigger
-        damage: 300
+        damage: 460
       behaviors:
       - !type:ChangeConstructionNodeBehavior
         node: girderDiagonal # CorvaxGob: diagonal-walls-crafts
@@ -1079,7 +1079,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 600
+        damage: 720
       behaviors:
       - !type:DoActsBehavior
         acts: ["Destruction"]
@@ -1088,7 +1088,7 @@
           collection: MetalSlam
     - trigger:
         !type:DamageTrigger
-        damage: 400
+        damage: 460
       behaviors:
       - !type:PlaySoundBehavior
         sound:

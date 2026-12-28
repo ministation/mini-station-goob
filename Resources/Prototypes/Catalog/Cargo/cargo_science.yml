@@ -6,7 +6,7 @@
     sprite: Structures/Storage/Crates/artifact.rsi
     state: artifact_container_icon
   product: CrateArtifactContainer
-  cost: 500
+  cost: 550
   category: cargoproduct-category-name-science
   group: market
 
@@ -16,7 +16,7 @@
     sprite: Objects/Storage/artifact_container.rsi
     state: icon
   product: HandheldArtifactContainer
-  cost: 500
+  cost: 550
   category: cargoproduct-category-name-science
   group: market
 
@@ -26,7 +26,7 @@
     sprite: Objects/Specific/Xenoarchaeology/xeno_artifacts.rsi
     state: ano13
   product: RandomArtifactSpawner
-  cost: 2000
+  cost: 2200
   category: cargoproduct-category-name-science
   group: market
 
@@ -36,7 +36,7 @@
     sprite: Clothing/Head/Hoods/Bio/scientist.rsi
     state: icon
   product: CrateScienceBiosuit
-  cost: 800
+  cost: 875
   category: cargoproduct-category-name-science
   group: market
 
@@ -46,7 +46,7 @@
     sprite: Structures/Machines/server.rsi
     state: server
   product: CrateCrewMonitoring
-  cost: 2000
+  cost: 2200
   category: cargoproduct-category-name-science
   group: market
 
@@ -56,6 +56,6 @@
     sprite: Mobs/Silicon/station_ai.rsi
     state: frame_4
   product: CrateStationAiCore
-  cost: 10000
+  cost: 11000
   category: cargoproduct-category-name-science
   group: market

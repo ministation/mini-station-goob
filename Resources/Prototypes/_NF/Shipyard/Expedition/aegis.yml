@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-aegis-name
   description: shipyard-vessel-aegis-desc
-  price: 52500
+  price: 47000
   category: Medium
   group: Expedition
   shuttlePath: /Maps/_NF/Shuttles/Expedition/aegis.yml

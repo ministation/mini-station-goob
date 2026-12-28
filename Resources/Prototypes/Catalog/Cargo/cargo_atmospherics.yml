@@ -76,7 +76,7 @@
     sprite: Structures/Storage/canister.rsi
     state: yellow
   product: StorageCanister
-  cost: 210 # No gases in it so it's cheaper
+  cost: 225 # No gases in it so it's cheaper
   category: cargoproduct-category-name-atmospherics
   group: market
 
@@ -97,7 +97,7 @@
     sprite: Structures/Storage/canister.rsi
     state: orange
   product: PlasmaCanister
-  cost: 2000 # Goobstation # for reference, bagel's 3x1 roundstart plasma chamber contains ~16kmol for free, this is $2k for 1870mol, so $16k to nearly refill a 3x1 (some are 3x3) chamber
+  cost: 2100
   category: cargoproduct-category-name-atmospherics
   group: market
 

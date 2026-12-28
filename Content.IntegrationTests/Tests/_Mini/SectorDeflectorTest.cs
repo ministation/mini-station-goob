@@ -81,12 +81,12 @@ public sealed class SectorDeflectorTest
         return smes;
     }
 
-    private static SectorDeflectorComponent AddShuttleShield(TestPair pair, EntityUid shuttle)
+    private static SectorDeflectorComponent AddShuttleShield(TestPair pair, EntityUid shuttle, int tier = 1)
     {
         var entMan = pair.Server.EntMan;
         var deflector = pair.Server.System<SectorDeflectorSystem>();
         var shield = entMan.AddComponent<SectorDeflectorComponent>(shuttle);
-        shield.ShuttleTier = 1;
+        shield.ShuttleTier = tier;
         deflector.RefreshBounds(shuttle, shield);
         return shield;
     }
@@ -565,8 +565,9 @@ public sealed class SectorDeflectorTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task ShuttleShieldAbsorbsDamageAndUsesEnergy()
+    [TestCase(1, 1_800_000f)]
+    [TestCase(2, 3_000_000f)]
+    public async Task ShuttleShieldAbsorbsDamageAndUsesEnergy(int tier, float capacity)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -592,9 +593,9 @@ public sealed class SectorDeflectorTest
             attacker = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(shuttle, 1.5f, 0.5f));
             xform.AnchorEntity(attacker);
             smes = SpawnSmesAt(pair, new EntityCoordinates(shuttle, 1.5f, 1.5f), 500_000f);
-            shield = AddShuttleShield(pair, shuttle);
+            shield = AddShuttleShield(pair, shuttle, tier);
             Assert.That(power.TryPower(shuttle, shield), Is.True, "charged shuttle must power its shield");
-            Assert.That(shield.BufferCapacity, Is.EqualTo(SectorDeflectorComponent.ShuttleShieldCapacity));
+            Assert.That(shield.BufferCapacity, Is.EqualTo(capacity));
         });
 
         await server.WaitAssertion(() =>

@@ -22,7 +22,7 @@
     maxAngle: 21
     angleIncrease: 4
     angleDecay: 16
-    fireRate: 6
+    fireRate: 6.5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
   - type: Sprite
@@ -61,7 +61,7 @@
       shape:
       - 0,0,4,3
     - type: Gun
-      fireRate: 9
+      fireRate: 7.5
       minAngle: 0
       maxAngle: 25
       angleDecay: 15
@@ -138,7 +138,7 @@
     maxAngle: 38
     angleIncrease: 3
     angleDecay: 14
-    fireRate: 6
+    fireRate: 6.25
   - type: Armor
     modifiers:
       coefficients:

@@ -78,7 +78,7 @@
     - state: machinegun
       map: ["barrel"]
   - type: Gun
-    fireRate: 8
+    fireRate: 7
     projectileSpeed: 160
     useKey: false
     muzzleDistance: 0
@@ -113,7 +113,7 @@
     - state: laser
       map: ["barrel"]
   - type: Gun
-    fireRate: 6
+    fireRate: 5
     projectileSpeed: 150
     useKey: false
     muzzleDistance: 0
@@ -167,7 +167,7 @@
         layer:
         - MachineLayer
   - type: Gun
-    fireRate: 1
+    fireRate: 1.2
     projectileSpeed: 110
     useKey: false
     muzzleDistance: 0
@@ -217,7 +217,7 @@
       machine_parts: !type:Container
       gun_magazine: !type:ContainerSlot
   - type: Gun
-    fireRate: 0.7
+    fireRate: 0.65
     projectileSpeed: 70
     useKey: false
     muzzleDistance: 0
@@ -260,7 +260,7 @@
     - state: autocannon
       map: ["barrel"]
   - type: Gun
-    fireRate: 3
+    fireRate: 2.6
     projectileSpeed: 140
     useKey: false
     muzzleDistance: 0
@@ -298,7 +298,7 @@
     - state: railgun
       map: ["barrel"]
   - type: Gun
-    fireRate: 0.2
+    fireRate: 0.24
     projectileSpeed: 160
     useKey: false
     muzzleDistance: 0
@@ -339,7 +339,7 @@
     - state: plasma
       map: ["barrel"]
   - type: Gun
-    fireRate: 0.8
+    fireRate: 0.9
     projectileSpeed: 95
     useKey: false
     muzzleDistance: 0
@@ -379,7 +379,7 @@
     - state: rocket
       map: ["barrel"]
   - type: Gun
-    fireRate: 0.5
+    fireRate: 0.45
     projectileSpeed: 85
     useKey: false
     muzzleDistance: 0
@@ -424,7 +424,7 @@
     damage:
       types:
         Piercing: 16
-        Structural: 70
+        Structural: 50
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
@@ -465,7 +465,7 @@
     damage:
       types:
         Heat: 20
-        Structural: 55
+        Structural: 48
         Ion: 6
   - type: Ammo
     muzzleFlash: null
@@ -502,7 +502,7 @@
     damage:
       types:
         Shock: 50
-        Structural: 120
+        Structural: 135
         Ion: 30
   - type: Ammo
     muzzleFlash: null
@@ -539,7 +539,7 @@
       types:
         Piercing: 40
         Blunt: 25
-        Structural: 100
+        Structural: 115
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
@@ -570,7 +570,7 @@
   - type: Projectile
     damage:
       types:
-        Structural: 160
+        Structural: 310
         Piercing: 90
         Blunt: 70
       armorPenetration: 0.5
@@ -591,7 +591,7 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: HardBomb
-    totalIntensity: 40
+    totalIntensity: 48
     intensitySlope: 8
     maxIntensity: 6
     maxTileBreak: 2
@@ -614,7 +614,7 @@
     damage:
       types:
         Heat: 70
-        Structural: 50
+        Structural: 75
         Shock: 25
   - type: Ammo
     muzzleFlash: null
@@ -633,7 +633,7 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default
-    totalIntensity: 25
+    totalIntensity: 28
     intensitySlope: 8
     maxIntensity: 8
     maxTileBreak: 1
@@ -655,7 +655,7 @@
       types:
         Blunt: 55
         Heat: 30
-        Structural: 60
+        Structural: 95
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
@@ -674,7 +674,7 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: DemolitionCharge
-    totalIntensity: 160
+    totalIntensity: 135
     intensitySlope: 6
     maxIntensity: 14
     maxTileBreak: 2

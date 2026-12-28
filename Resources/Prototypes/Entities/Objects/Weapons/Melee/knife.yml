@@ -19,7 +19,7 @@
     wideAnimationRotation: -135
     damage:
       types:
-        Slash: 10
+        Slash: 8
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
   # Goobstation edit start
@@ -95,7 +95,7 @@
   - type: DamageOtherOnHit # Goobstation
     damage:
       types:
-        Slash: 10
+        Slash: 9
 
 - type: entity
   name: butcher's cleaver
@@ -112,10 +112,10 @@
     state: butch
   - type: MeleeWeapon
     wideAnimationRotation: -115
-    attackRate: 1.5
+    attackRate: 1.25
     damage:
       types:
-        Slash: 13
+        Slash: 14
   - type: Item
     size: Normal
     sprite: Objects/Weapons/Melee/cleaver.rsi
@@ -157,10 +157,10 @@
     state: icon
   - type: MeleeWeapon
     wideAnimationRotation: -135
-    attackRate: 1.5
+    attackRate: 1.6
     damage:
       types:
-        Slash: 12
+        Slash: 13
   - type: EmbeddableProjectile
     sound: /Audio/Weapons/star_hit.ogg
     offset: -0.15,0.0
@@ -225,10 +225,10 @@
     state: icon
   - type: MeleeWeapon
     animationRotation: -45 # WWDP
-    attackRate: 1.0
+    attackRate: 1.15
     damage:
       types:
-        Slash: 15
+        Slash: 16
   - type: Item
     sprite: Objects/Weapons/Melee/kukri_knife.rsi
     storedSprite: null
@@ -291,10 +291,10 @@
     sprite: Objects/Weapons/Melee/shiv.rsi
     state: icon
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.6
     damage:
       types:
-        Slash: 6 # goob edit
+        Slash: 5 # goob edit
   - type: Item
     sprite: Objects/Weapons/Melee/shiv.rsi
   - type: DisarmMalus
@@ -325,10 +325,10 @@
     graph: ReinforcedShiv
     node: icon
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.6
     damage:
       types:
-        Slash: 8 #each "tier" grants an additional 2 damage # goob edit
+        Slash: 7 #each "tier" grants an additional 2 damage # goob edit
   - type: Item
     sprite: Objects/Weapons/Melee/reinforced_shiv.rsi
   - type: Sprite
@@ -344,10 +344,10 @@
     graph: PlasmaShiv
     node: icon
   - type: MeleeWeapon
-    attackRate: 1.5
+    attackRate: 1.6
     damage:
       types:
-        Slash: 10 # goob edit
+        Slash: 9 # goob edit
   - type: Item
     sprite: Objects/Weapons/Melee/plasma_shiv.rsi
   - type: Sprite

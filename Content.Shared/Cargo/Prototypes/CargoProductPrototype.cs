@@ -84,6 +84,12 @@ namespace Content.Shared.Cargo.Prototypes
         [DataField]
         public int Cost { get; private set; }
 
+        /// <summary>Credit price at outposts when departmental purchases are subsidized.</summary>
+        [DataField]
+        public int? PersonalCost { get; private set; }
+
+        public int GetCost(bool personalAccount) => personalAccount ? PersonalCost ?? Cost : Cost;
+
         /// <summary>
         ///     GoobStation - The cooldown in seconds before this product can be bought again.
         /// </summary>

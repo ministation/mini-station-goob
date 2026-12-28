@@ -41,7 +41,7 @@
   - type: MeleeWeapon
     damage:
       types:
-        Slash: 16
+        Slash: 17
       woundSeverityMultipliers:
         Slash: 2.5
     soundHit:
@@ -65,7 +65,7 @@
   - type: MeleeWeapon
     damage:
       types:
-        Slash: 15
+        Slash: 16
       woundSeverityMultipliers:
         Slash: 2
     soundHit:
@@ -96,10 +96,10 @@
     animationRotation: -95 # WWDP
     wideAnimationRotation: -135 # WWDP
     heavyStaminaCost: 2.5 # goob edit
-    attackRate: 1.5
+    attackRate: 1.4
     damage:
       types:
-        Slash: 19 #cmon, it has to be at least BETTER than the rest. # Goob edit
+        Slash: 18 #cmon, it has to be at least BETTER than the rest. # Goob edit
     soundHit:
         path: /Audio/Weapons/bladeslice.ogg
   - type: Reflect 
@@ -134,7 +134,7 @@
   - type: MeleeWeapon
     damage:
       types:
-        Slash: 15
+        Slash: 17
       woundSeverityMultipliers:
         Slash: 2.5
     soundHit:
@@ -170,7 +170,7 @@
     wideAnimationRotation: -60
     damage:
       types:
-        Slash: 30
+        Slash: 27
       woundSeverityMultipliers:
         Slash: 2
     soundHit: # Mini: энергетический звук удара вместо дефолтного bladeslice
@@ -219,10 +219,10 @@
   - type: Sprite
     sprite: Objects/Weapons/Melee/claymore.rsi
   - type: MeleeWeapon
-    attackRate: 0.75
+    attackRate: 0.85
     damage:
       types:
-        Slash: 20
+        Slash: 24
       woundSeverityMultipliers:
         Slash: 2.5
     soundHit:

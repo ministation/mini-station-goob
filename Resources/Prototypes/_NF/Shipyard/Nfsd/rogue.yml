@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-rogue-name
   description: shipyard-vessel-rogue-desc
-  price: 12200
+  price: 14000
   category: Micro
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/rogue.yml

@@ -4,6 +4,6 @@
     sprite: _CorvaxGoob/Objects/Misc/lavalamp.rsi
     state: lavalamp
   product: CrateLavaLamps
-  cost: 2000
+  cost: 2100
   category: cargoproduct-category-name-service
   group: market

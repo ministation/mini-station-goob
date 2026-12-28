@@ -12,7 +12,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 40
+        Piercing: 38
         Structural: 15
 
 
@@ -46,7 +46,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 10
+        Piercing: 8
         Structural: 15
       woundSeverityMultipliers:
         Piercing: 1.5 # Minced Meat
@@ -120,7 +120,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 3
+        Piercing: 4
         Slash: 3
 
 - type: entity
