@@ -1,0 +1,27 @@
+- type: entity
+  id: BorgChassisSecurityStation
+  parent: BorgChassisSecurity
+  suffix: Station, charged
+  components:
+  - type: RandomMetadata
+    nameFormat: station-security-borg-name
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellHigh
+
+- type: entity
+  id: BorgChassisTypanSecurityStation
+  parent: BorgChassisTypanSecurity
+  suffix: Station, charged
+  components:
+  - type: BorgSwitchableSubtype
+    borgSubtype: typan_security_default
+  - type: RandomMetadata
+    nameFormat: station-security-borg-name
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellHigh
