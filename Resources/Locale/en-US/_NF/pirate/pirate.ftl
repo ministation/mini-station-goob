@@ -151,6 +151,9 @@ uplink-pirate-combat-medipen-desc = A single-dose cocktail that treats most dama
 uplink-pirate-combat-medkit-name = Combat Medkit
 uplink-pirate-combat-medkit-desc = A black combat medkit full of emergency supplies.
 
+uplink-pirate-hoverbike-name = Pirate Hoverbike
+uplink-pirate-hoverbike-desc = Yarr! Dis be me sovereign space shuttle. Now, whaur me rum?
+
 # Pirate weapon rack
 weapon-rack-name-stored-weapon-slot = stored weapon
 weapon-rack-verb-insert-weapon-01 = "Insert weapon (1)"

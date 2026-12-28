@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseKey
+  id: VehicleKeyHoverbikeNF
+  name: hoverbike keys
+  description: Cute bibelot.
+  components:
+  - type: Tag
+    tags:
+    - VehicleKey
+    - HoverbikeKeys
+  - type: Sprite
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+    state: keys
+  - type: StaticPrice
+    price: 50

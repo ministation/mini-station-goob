@@ -390,3 +390,13 @@
   cost: 1000
   category: cargoproduct-category-name-fun
   group: market
+
+- type: cargoProduct
+  id: FunHoverbike
+  icon:
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+    state: vehicle
+  product: CrateFunHoverbikeNF
+  cost: 12000
+  category: cargoproduct-category-name-fun
+  group: market

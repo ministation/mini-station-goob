@@ -1,5 +1,10 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared._NF.Vehicle.Components;
 using Content.Shared.ActionBlocker;
 using Content.Shared.CCVar;
 using Content.Shared.Friction;
@@ -232,8 +237,6 @@ public abstract partial class SharedMoverController : VirtualController
 
         var moveSpeedComponent = ModifierQuery.CompOrNull(uid);
 
-        float friction;
-        float accel;
         Vector2 wishDir;
         var velocity = physicsComponent.LinearVelocity;
 
@@ -265,9 +268,13 @@ public abstract partial class SharedMoverController : VirtualController
             }
         }
 
-        var touching = false;
-        // Should we use tile friction or not?
-        if (weightless || inAirHelpless)
+        if (weightless && !inAirHelpless && moveSpeedComponent != null && HasComp<HoverbikeComponent>(uid))
+        {
+            // Use the upgraded motor speeds, not the weightless modifier for unpowered wheels.
+            wishDir = AssertValidWish(mover, moveSpeedComponent.CurrentWalkSpeed, moveSpeedComponent.CurrentSprintSpeed);
+            velocity = HoverVelocity(velocity, wishDir, moveSpeedComponent.Acceleration, mover.Sprinting, frameTime);
+        }
+        else if (weightless || inAirHelpless)
         {
             // Find the speed we should be moving at and make sure we're not trying to move faster than that
             var walkSpeed = moveSpeedComponent?.WeightlessWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
@@ -278,16 +285,16 @@ public abstract partial class SharedMoverController : VirtualController
             var ev = new CanWeightlessMoveEvent(uid);
             RaiseLocalEvent(uid, ref ev, true);
 
-            touching = ev.CanMove || xform.GridUid != null || MapGridQuery.HasComp(xform.GridUid);
+            var touching = ev.CanMove || xform.GridUid != null || MapGridQuery.HasComp(xform.GridUid);
 
             // If we're not on a grid, and not able to move in space check if we're close enough to a grid to touch.
             if (!touching && MobMoverQuery.TryComp(uid, out var mobMover))
                 touching |= IsAroundCollider((uid, physicsComponent, mobMover, xform));
 
             // If we're touching then use the weightless values
+            float friction;
             if (touching)
             {
-                touching = true;
                 if (wishDir != Vector2.Zero)
                     friction = moveSpeedComponent?.WeightlessFriction ?? _airDamping;
                 else
@@ -299,7 +306,8 @@ public abstract partial class SharedMoverController : VirtualController
                 friction = moveSpeedComponent?.OffGridFriction ?? _offGridDamping;
             }
 
-            accel = moveSpeedComponent?.WeightlessAcceleration ?? MovementSpeedModifierComponent.DefaultWeightlessAcceleration;
+            var accel = moveSpeedComponent?.WeightlessAcceleration ?? MovementSpeedModifierComponent.DefaultWeightlessAcceleration;
+            ApplyFrictionAndThrust(friction, accel, touching);
         }
         else
         {
@@ -314,6 +322,7 @@ public abstract partial class SharedMoverController : VirtualController
 
             wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
 
+            float friction;
             if (wishDir != Vector2.Zero)
             {
                 friction = moveSpeedComponent?.Friction ?? MovementSpeedModifierComponent.DefaultFriction * _frictionModifier;
@@ -325,20 +334,23 @@ public abstract partial class SharedMoverController : VirtualController
                 friction *= tileDef?.Friction ?? 1f;
             }
 
-            accel = moveSpeedComponent?.Acceleration ?? MovementSpeedModifierComponent.DefaultAcceleration;
+            var accel = moveSpeedComponent?.Acceleration ?? MovementSpeedModifierComponent.DefaultAcceleration;
             accel *= tileDef?.MobAcceleration ?? 1f;
+            ApplyFrictionAndThrust(friction, accel, true);
         }
 
-        // This way friction never exceeds acceleration when you're trying to move.
-        // If you want to slow down an entity with "friction" you shouldn't be using this system.
-        if (wishDir != Vector2.Zero)
-            friction = Math.Min(friction, accel);
-        friction = Math.Max(friction, _minDamping);
-        var minimumFrictionSpeed = moveSpeedComponent?.MinimumFrictionSpeed ?? MovementSpeedModifierComponent.DefaultMinimumFrictionSpeed;
-        Friction(minimumFrictionSpeed, frameTime, friction, ref velocity);
+        void ApplyFrictionAndThrust(float friction, float accel, bool touching)
+        {
+            // This way friction never exceeds acceleration when you're trying to move.
+            if (wishDir != Vector2.Zero)
+                friction = Math.Min(friction, accel);
+            friction = Math.Max(friction, _minDamping);
+            var minimumFrictionSpeed = moveSpeedComponent?.MinimumFrictionSpeed ?? MovementSpeedModifierComponent.DefaultMinimumFrictionSpeed;
+            Friction(minimumFrictionSpeed, frameTime, friction, ref velocity);
 
-        if (!weightless || touching)
-            Accelerate(ref velocity, in wishDir, accel, frameTime);
+            if (touching)
+                Accelerate(ref velocity, in wishDir, accel, frameTime);
+        }
 
         SetWishDir((uid, mover), wishDir);
 
@@ -398,6 +410,15 @@ public abstract partial class SharedMoverController : VirtualController
                 }
             }
         }
+    }
+
+    private static Vector2 HoverVelocity(Vector2 velocity, Vector2 target, float acceleration, bool sprinting, float frameTime)
+    {
+        // Blend the whole vector so turning sheds sideways drift without adding speed.
+        var braking = Vector2.Dot(velocity, target - velocity) < 0f;
+        var response = !sprinting ? 14f : braking ? 9f : acceleration;
+        var next = Vector2.Lerp(velocity, target, 1f - MathF.Exp(-response * frameTime));
+        return Vector2.DistanceSquared(next, target) < 0.05f * 0.05f ? target : next;
     }
 
     public Vector2 GetWishDir(Entity<InputMoverComponent?> mover)

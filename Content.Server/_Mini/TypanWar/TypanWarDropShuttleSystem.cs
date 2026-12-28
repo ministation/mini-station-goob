@@ -4,6 +4,7 @@ using Content.Shared.Destructible;
 
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Systems;
 using Content.Server.Destructible;
 using Content.Server.Destructible.Thresholds;
@@ -32,6 +33,7 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
     private const float DockRetryIntervalSeconds = 60f;
 
     [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
     [Dependency] private readonly DockingSystem _dock = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly MapLoaderSystem _loader = default!;
@@ -275,6 +277,8 @@ public sealed class TypanWarDropShuttleSystem : EntitySystem
         shuttleUid = shuttleGrid.Value;
         // Belt-and-suspenders: ensure ContainerFill / HTN still run if a map was re-saved post-init.
         RecursiveMapInit(shuttleUid);
+        // Drop shuttles should always spawn breathable, even if their map lost its saved atmosphere.
+        _atmosphere.EnsureBreathableAtmosphere(shuttleUid);
 
         if (!TryDockToFreePort(shuttleUid, shuttleXform, station, stationData, out var config, out var targetGrid))
         {

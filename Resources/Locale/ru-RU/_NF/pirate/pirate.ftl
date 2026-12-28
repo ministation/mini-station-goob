@@ -151,6 +151,9 @@ uplink-pirate-combat-medipen-desc = Одноразовый коктейль, л�
 uplink-pirate-combat-medkit-name = Боевая аптечка
 uplink-pirate-combat-medkit-desc = Чёрная боевая аптечка с запасом экстренной помощи.
 
+uplink-pirate-hoverbike-name = Пиратский ховербайк
+uplink-pirate-hoverbike-desc = Йарр! Это мой суверенный космический шаттл. А где мой ром?
+
 # Пиратская стойка для оружия
 weapon-rack-name-stored-weapon-slot = хранимое оружие
 weapon-rack-verb-insert-weapon-01 = "Вставить оружие (1)"

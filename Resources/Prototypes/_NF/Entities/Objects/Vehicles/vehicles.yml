@@ -1,0 +1,506 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Frontier hoverbikes ported to Mini.
+# Mini's VehicleComponent has no offset/radar fields, so offsets and radarBlip from Frontier are omitted.
+# Hover sounds use Mini's BikeHorn instead of Frontier's NFVehicleHorn.
+
+- type: entity
+  abstract: true
+  parent: BaseVehicle
+  id: BaseVehicleHoverbike
+  name: hoverbike
+  description: A turbine with bike handles. Very safe.
+  components:
+  - type: Vehicle
+    requiredHands: 0
+    renderOver: North, NorthEast, East, SouthEast, South, SouthWest, West, NorthWest
+    hornSound:
+      collection: BikeHorn
+      params:
+        variation: 0.125
+  - type: Hoverbike
+  - type: MovementIgnoreGravity
+    weightless: true
+  - type: CanMoveInAir
+  - type: AmbientSound
+    sound: /Audio/Effects/shuttle_thruster.ogg
+    range: 6
+    volume: -8
+    enabled: false
+  - type: MovementSpeedModifier
+    baseAcceleration: 5
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 8
+  - type: Sprite
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+    layers:
+    - state: frame
+    - state: hull
+      map: [ "enum.DamageStateVisualLayers.Base" ]
+    - state: engine
+      map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
+    - state: lights
+      map: [ "HoverLights" ]
+      visible: false
+      shader: unshaded
+    noRot: true
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      bag:
+        name: stored bag
+        whitelist:
+          components:
+            - Storage
+        priority: 2
+        insertSound:
+          path: /Audio/Items/belt_equip.ogg
+          params:
+            volume: -3
+  - type: ItemMapper
+    mapLayers:
+      bag:
+        whitelist:
+          components:
+            - Storage
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+  - type: Appearance
+  - type: UnpoweredFlashlight
+  - type: PointLight
+    enabled: false
+    radius: 7
+    energy: 3
+    softness: 2
+    lightMask: ConeSingle
+    autoRot: true
+  - type: ContainerContainer
+    containers:
+      machine_parts: !type:Container
+  - type: VehicleUpgrade
+    requirements:
+      Capacitor: 8
+    availableUpgrades:
+      Speed:
+        partType: Capacitor
+        # slightly smaller step from super to BS, still a noticeable speedup
+        upgradePerTier: [0.75, 1, 1.35, 1.70, 2]
+
+- type: entity
+  parent: BaseVehicleHoverbike
+  id: NFVehicleHoverbike
+  name: hoverbike
+  description: A turbine with bike handles. Very safe.
+  components:
+  - type: RandomSprite
+    available:
+    - enum.DamageStateVisualLayers.Base:
+        hull: Sixteen # Rainbow, Emagged, Departmental, Advanced
+
+- type: entity
+  parent: NFVehicleHoverbike
+  id: NFVehicleHoverbikeKeys
+  suffix: With key
+  components:
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        startingItem: VehicleKeyHoverbikeNF
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      bag:
+        name: stored bag
+        whitelist:
+          components:
+            - Storage
+        priority: 2
+        insertSound:
+          path: /Audio/Items/belt_equip.ogg
+          params:
+            volume: -3
+
+# Mail carrier
+- type: entity
+  parent: BaseVehicleHoverbike
+  id: VehicleHoverbikeMailcarrier
+  name: mail carrier hoverbike
+  description: You better run, better run, faster than my mail.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+    layers:
+    - state: frame
+    - state: hull
+      color: "#56baff"
+    - state: engine
+      map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
+    - state: mailtrim
+    - state: lights
+      map: [ "HoverLights" ]
+      visible: false
+      shader: unshaded
+    noRot: true
+  - type: Storage
+    grid:
+    - 0,0,1,3
+    - 3,0,6,3
+    - 8,0,9,3
+    maxItemSize: Huge
+    blacklist:
+      components:
+      - HumanoidAppearance
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+      machine_parts: !type:Container
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      mailgun:
+        name: rpds
+        whitelist:
+          components:
+            - Gun # Any gun, including RPDS
+        priority: 2
+  - type: ItemMapper
+    mapLayers:
+      mailgun:
+        whitelist:
+          components:
+            - Gun
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+
+- type: entity
+  parent: VehicleHoverbikeMailcarrier
+  id: VehicleHoverbikeMailcarrierKey
+  suffix: With key
+  components:
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        startingItem: VehicleKeyHoverbikeNF
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      mailgun:
+        name: rpds
+        whitelist:
+          components:
+            - Gun
+        priority: 2
+
+# NFSD
+- type: entity
+  parent:
+  - VehicleHoverbikeMailcarrier
+  - BaseSecurityContraband
+  id: NFVehicleHoverbikeNfsd
+  name: NFSD hoverbike
+  description: An NFSD issued turbine with bike handles. Very safe.
+  components:
+  - type: Vehicle
+    sirenSound:
+      collection: PoliceSiren
+      params:
+        variation: 0.125
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.4
+    baseSprintSpeed: 7.8
+  - type: Sprite
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+    layers:
+    - state: frame
+    - state: hull
+      color: "#df4747"
+    - state: engine
+      map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
+    - state: nfsdstar
+    - state: lights
+      map: [ "HoverLights" ]
+      visible: false
+      shader: unshaded
+    noRot: true
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      nfsdbaton:
+        name: stunbaton
+        whitelist:
+          components:
+            - Stunbaton
+        priority: 2
+  - type: ItemMapper
+    mapLayers:
+      nfsdbaton:
+        whitelist:
+          components:
+            - Stunbaton
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+  - type: RotatingLight
+    speed: 190
+  - type: PointLight
+    enabled: false
+    radius: 7
+    energy: 3
+    color: "#FF4020"
+  - type: Tag
+    tags:
+      - DoorBumpOpener
+      - EmagImmune
+
+- type: entity
+  parent: NFVehicleHoverbikeNfsd
+  id: NFVehicleHoverbikeNfsdKey
+  suffix: With key
+  components:
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        startingItem: VehicleKeyHoverbikeNF
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      nfsdbaton:
+        name: stunbaton
+        whitelist:
+          components:
+            - Stunbaton
+        priority: 2
+
+# Pirate
+- type: entity
+  parent:
+  - VehicleHoverbikeMailcarrier
+  - BaseMajorContraband
+  id: VehicleHoverbikePirate
+  name: pirate hoverbike
+  description: Yarr! Dis be me sovereign space shuttle. Now, whaur me rum?
+  components:
+  - type: Storage
+    grid:
+    - 0,0,5,3
+    maxItemSize: Huge
+  - type: Sprite
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+    layers:
+    - state: frame-yellow
+    - state: hull
+      color: "#bb7043"
+    - state: engine-yellow
+      map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
+    - state: pirate
+    - state: lights-yellow
+      map: [ "HoverLights" ]
+      visible: false
+      shader: unshaded
+    noRot: true
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      piratemusket:
+        name: gun
+        whitelist:
+          components:
+            - Gun
+        priority: 2
+  - type: ItemMapper
+    mapLayers:
+      piratemusket:
+        whitelist:
+          components:
+            - Gun
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+
+- type: entity
+  parent: VehicleHoverbikePirate
+  id: VehicleHoverbikePirateKey
+  suffix: With key
+  components:
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        startingItem: VehicleKeyHoverbikeNF
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      piratemusket:
+        name: gun
+        whitelist:
+          components:
+            - Gun
+        priority: 2
+
+# Syndicate
+- type: entity
+  parent:
+  - VehicleHoverbikeMailcarrier
+  - BaseSyndicateContraband
+  id: VehicleHoverbikeSyndicate
+  name: syndicate hoverbike
+  description: This thing screams style. And war crimes.
+  components:
+  - type: Storage
+    grid:
+    - 0,0,8,4
+  - type: Sprite
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+    layers:
+    - state: frame-green
+    - state: hull
+      color: "#e43c4b"
+    - state: engine-green
+      map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
+    - state: syndicatebags
+    - state: syndicatelights
+      map: [ "HoverLights" ]
+      visible: false
+      shader: unshaded
+    noRot: true
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      syndicategun:
+        name: gun
+        whitelist:
+          components:
+            - Gun
+        priority: 2
+  - type: ItemMapper
+    mapLayers:
+      syndicategun:
+        whitelist:
+          components:
+            - Gun
+    sprite: _NF/Objects/Vehicles/hoverbike.rsi
+  - type: PointLight
+    enabled: false
+    color: green
+    radius: 6
+    energy: 3
+
+- type: entity
+  parent: VehicleHoverbikeSyndicate
+  id: VehicleHoverbikeSyndicateKey
+  suffix: With key
+  components:
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - HoverbikeKeys
+        startingItem: VehicleKeyHoverbikeNF
+        priority: 1
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -5
+      syndicategun:
+        name: gun
+        whitelist:
+          components:
+            - Gun
+        priority: 2

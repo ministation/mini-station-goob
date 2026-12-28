@@ -2,6 +2,7 @@
 
 using System.Linq;
 using Content.Server._Mini.Construction.Components;
+using Content.Server._NF.Vehicle.EntitySystems;
 using Content.Server.Beam;
 using Content.Server.Construction;
 using Content.Server.Construction.Components;
@@ -10,6 +11,7 @@ using Content.Server.Storage.EntitySystems;
 using Content.Shared._Mini.Construction.Components;
 using Content.Shared._Mini.Construction.Events;
 using Content.Shared._Mini.Construction.Prototypes;
+using Content.Shared._NF.Vehicle.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Exchanger;
@@ -40,15 +42,22 @@ public sealed class PartExchangerSystem : EntitySystem
     [Dependency] private readonly TagSystem _tag = default!;
     [Dependency] private readonly BeamSystem _beam = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly VehicleUpgradeSystem _vehicleUpgrade = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<MachineComponent, InteractUsingEvent>(OnMachineInteractUsing);
+        SubscribeLocalEvent<VehicleUpgradeComponent, InteractUsingEvent>(OnVehicleInteractUsing);
         SubscribeLocalEvent<PartExchangerComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<PartExchangerComponent, ExchangerDoAfterEvent>(OnDoAfter);
     }
 
     private void OnMachineInteractUsing(EntityUid uid, MachineComponent component, InteractUsingEvent args)
+    {
+        TryStartExchange(uid, args);
+    }
+
+    private void OnVehicleInteractUsing(EntityUid uid, VehicleUpgradeComponent component, InteractUsingEvent args)
     {
         TryStartExchange(uid, args);
     }
@@ -93,7 +102,7 @@ public sealed class PartExchangerSystem : EntitySystem
         if (args.Target is not { } target)
             return;
 
-        if (!HasComp<MachineComponent>(target) && !HasComp<MachineFrameComponent>(target))
+        if (!HasComp<MachineComponent>(target) && !HasComp<MachineFrameComponent>(target) && !HasComp<VehicleUpgradeComponent>(target))
             return;
 
         args.Handled = true;
@@ -138,6 +147,18 @@ public sealed class PartExchangerSystem : EntitySystem
 
             if (args.Handled)
                 _audio.PlayPvs(component.ExchangeSound, uid);
+
+            return;
+        }
+
+        if (TryComp<VehicleUpgradeComponent>(target, out var vehicle))
+        {
+            args.Handled = true;
+
+            if (TryUpgradeVehicle(uid, target, vehicle, storage))
+                _audio.PlayPvs(component.ExchangeSound, uid);
+            else
+                _popup.PopupEntity(Loc.GetString("part-exchanger-no-upgrade"), target, args.User);
 
             return;
         }
@@ -545,6 +566,114 @@ public sealed class PartExchangerSystem : EntitySystem
 
         if (_machineFrame.IsComplete(machineFrame))
             _popup.PopupEntity(Loc.GetString("machine-frame-component-on-complete"), frameUid, user);
+
+        return true;
+    }
+
+    private bool TryUpgradeVehicle(EntityUid uid, EntityUid target, VehicleUpgradeComponent vehicle, StorageComponent storage)
+    {
+        if (storage.Container == null)
+            return false;
+
+        var partContainer = vehicle.PartContainer ?? _container.EnsureContainer<Container>(target, VehicleUpgradeComponent.PartContainerName);
+        vehicle.PartContainer = partContainer;
+
+        var available = new Dictionary<ProtoId<MachinePartPrototype>, List<(EntityUid Uid, MachinePartState State)>>();
+        foreach (var partUid in storage.Container.ContainedEntities)
+        {
+            if (!_construction.GetMachinePartState(partUid, out var partState))
+                continue;
+
+            if (!available.TryGetValue(partState.Part.Part, out var bucket))
+                available[partState.Part.Part] = bucket = new();
+
+            bucket.Add((partUid, partState));
+        }
+
+        var changed = false;
+        foreach (var (partType, required) in vehicle.Requirements)
+        {
+            var installed = new List<(EntityUid Uid, MachinePartState State)>();
+            foreach (var partUid in partContainer.ContainedEntities)
+            {
+                if (_construction.GetMachinePartState(partUid, out var partState) && partState.Part.Part == partType)
+                    installed.Add((partUid, partState));
+            }
+
+            available.TryGetValue(partType, out var candidates);
+            candidates?.Sort((a, b) => b.State.Part.Tier.CompareTo(a.State.Part.Tier));
+            installed.Sort((a, b) => a.State.Part.Tier.CompareTo(b.State.Part.Tier));
+
+            // Swap installed parts for higher-tier parts from the exchanger.
+            foreach (var current in installed.ToArray())
+            {
+                if (candidates == null || candidates.Count == 0)
+                    break;
+
+                var index = candidates.FindIndex(c => c.State.Part.Tier > current.State.Part.Tier);
+                if (index < 0)
+                    break;
+
+                if (!SwapVehiclePart(uid, target, partContainer, storage.Container, current.Uid, candidates[index].Uid))
+                    continue;
+
+                candidates.RemoveAt(index);
+                changed = true;
+            }
+
+            // Fill any missing requirement slots with the best parts available.
+            for (var i = installed.Count; i < required; i++)
+            {
+                if (candidates == null || candidates.Count == 0)
+                    break;
+
+                var candidate = candidates[0];
+                if (!_container.TryRemoveFromContainer(candidate.Uid, force: true))
+                {
+                    candidates.RemoveAt(0);
+                    continue;
+                }
+
+                if (!_container.Insert(candidate.Uid, partContainer, force: true))
+                {
+                    _container.Insert(candidate.Uid, storage.Container, force: true);
+                    break;
+                }
+
+                candidates.RemoveAt(0);
+                changed = true;
+            }
+        }
+
+        if (changed)
+            _vehicleUpgrade.UpdateParts((target, vehicle));
+
+        return changed;
+    }
+
+    private bool SwapVehiclePart(EntityUid exchangerUid, EntityUid target, Container partContainer, Container storageContainer, EntityUid oldPart, EntityUid newPart)
+    {
+        if (!_container.TryRemoveFromContainer(newPart, force: true))
+            return false;
+
+        _container.RemoveEntity(target, oldPart);
+
+        if (!_container.Insert(newPart, partContainer, force: true))
+        {
+            _container.Insert(newPart, storageContainer, force: true);
+            _container.Insert(oldPart, partContainer, force: true);
+            return false;
+        }
+
+        if (!_storage.Insert(exchangerUid, oldPart, out _, playSound: false)
+            && !_container.Insert(oldPart, storageContainer, force: true))
+        {
+            // Could not store the old part: roll the swap back.
+            _container.RemoveEntity(target, newPart);
+            _container.Insert(oldPart, partContainer, force: true);
+            _container.Insert(newPart, storageContainer, force: true);
+            return false;
+        }
 
         return true;
     }

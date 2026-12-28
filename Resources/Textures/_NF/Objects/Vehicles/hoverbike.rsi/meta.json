@@ -5,10 +5,22 @@
     "y": 32
   },
   "license": "CC-BY-SA-3.0",
-  "copyright": "Sprited for New Frontier by erhardsteinhauer",
+  "copyright": "Original design for New Frontier by erhardsteinhauer; new sprites and thruster animation for Mini Station, 2026, code-drawn by GPT-6.3-Astra",
   "states": [
     {
       "name": "vehicle",
+      "directions": 4
+    },
+    {
+      "name": "frame",
+      "directions": 4
+    },
+    {
+      "name": "frame-green",
+      "directions": 4
+    },
+    {
+      "name": "frame-yellow",
       "directions": 4
     },
     {
@@ -21,6 +33,26 @@
     },
     {
       "name": "engine",
+      "directions": 4,
+      "delays": [
+        [ 0.1, 0.1, 0.2, 0.1 ],
+        [ 0.1, 0.1, 0.2, 0.1 ],
+        [ 0.1, 0.1, 0.2, 0.1 ],
+        [ 0.1, 0.1, 0.2, 0.1 ]
+      ]
+    },
+    {
+      "name": "engine-green",
+      "directions": 4,
+      "delays": [
+        [ 0.1, 0.1, 0.2, 0.1 ],
+        [ 0.1, 0.1, 0.2, 0.1 ],
+        [ 0.1, 0.1, 0.2, 0.1 ],
+        [ 0.1, 0.1, 0.2, 0.1 ]
+      ]
+    },
+    {
+      "name": "engine-yellow",
       "directions": 4,
       "delays": [
         [ 0.1, 0.1, 0.2, 0.1 ],
@@ -73,6 +105,16 @@
     },
     {
       "name": "lights",
+      "directions": 4,
+      "delays": [
+        [ 0.2, 0.2, 0.2, 0.2 ],
+        [ 0.2, 0.2, 0.2, 0.2 ],
+        [ 0.2, 0.2, 0.2, 0.2 ],
+        [ 0.2, 0.2, 0.2, 0.2 ]
+      ]
+    },
+    {
+      "name": "lights-yellow",
       "directions": 4,
       "delays": [
         [ 0.2, 0.2, 0.2, 0.2 ],

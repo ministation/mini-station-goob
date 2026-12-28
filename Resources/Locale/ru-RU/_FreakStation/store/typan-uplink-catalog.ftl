@@ -80,3 +80,6 @@ uplink-typan-ak-bundle-desc = Культовое оружие всех войн.
 
 ent-ClothingBackpackDuffelSyndicateFilledAK = Набор АКМС
     .desc = Набор, содержащий АКМС и три магазина к нему.
+
+uplink-typan-hoverbike-name = Ховербайк Синдиката
+uplink-typan-hoverbike-desc = Упаковка с турбиной и рулём от мотоцикла. Ключи уже вставлены в замок зажигания. Эта штука кричит о стиле. И о военных преступлениях.

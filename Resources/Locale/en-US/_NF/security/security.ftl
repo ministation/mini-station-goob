@@ -319,3 +319,6 @@ uplink-security-techfab-desc = A circuitboard for building a techfab that prints
 
 uplink-security-webbing-name = Officer Kit (Webbing)
 uplink-security-webbing-desc = A filled security carrier for gear and ammunition.
+
+uplink-security-hoverbike-name = NFSD Hoverbike Flatpack
+uplink-security-hoverbike-desc = Flatpack containing NFSD issued turbine with bike handles. Keys already slotted in the ignition. Very safe.

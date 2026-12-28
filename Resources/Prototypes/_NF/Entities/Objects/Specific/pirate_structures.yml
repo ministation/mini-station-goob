@@ -106,13 +106,17 @@
     - id: NFCannonBallGlassshot
       amount: 6
 
-# Hoverbike vehicle prototype is not available in Mini, the crate stays as a map prop.
 - type: entity
   id: CrateFunHoverbikeNFPirate
   parent: CrateLivestock
   name: hoverbike crate
   suffix: Pirate
   description: Harder, better, faster, stronger? No, just faster, faster, faster.
+  components:
+  - type: StorageFill
+    contents:
+      - id: VehicleHoverbikePirate
+      - id: VehicleKeyHoverbikeNF
 
 # Pirate sidearm rack (ported without the construction graph, Mini has no weapon rack graph).
 - type: entity

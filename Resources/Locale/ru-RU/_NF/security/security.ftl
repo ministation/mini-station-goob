@@ -319,3 +319,6 @@ uplink-security-techfab-desc = Позволяет собрать техфабр�
 
 uplink-security-webbing-name = Набор офицера (разгрузка)
 uplink-security-webbing-desc = Заполненная разгрузка службы безопасности для снаряжения и боеприпасов.
+
+uplink-security-hoverbike-name = Упаковка ховербайка СБ
+uplink-security-hoverbike-desc = Упаковка с выданной СБ турбиной и рулём от мотоцикла. Ключи уже вставлены в замок зажигания. Очень безопасно.

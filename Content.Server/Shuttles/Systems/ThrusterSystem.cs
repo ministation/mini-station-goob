@@ -59,6 +59,22 @@ public sealed class ThrusterSystem : EntitySystem
         SubscribeLocalEvent<ThrusterComponent, ExaminedEvent>(OnThrusterExamine);
 
         SubscribeLocalEvent<ShuttleComponent, TileChangedEvent>(OnShuttleTileChange);
+        SubscribeLocalEvent<ShipyardDriveComponent, ComponentStartup>(OnDriveStartup);
+        SubscribeLocalEvent<ShipyardDriveComponent, ComponentShutdown>(OnDriveShutdown);
+    }
+
+    private void OnDriveStartup(EntityUid uid, ShipyardDriveComponent component, ComponentStartup args)
+    {
+        ApplyDriveStats(uid, component);
+    }
+
+    private void OnDriveShutdown(EntityUid uid, ShipyardDriveComponent component, ComponentShutdown args)
+    {
+        if (!TryComp<ShuttleComponent>(uid, out var shuttle))
+            return;
+
+        shuttle.DriveManeuverability = 1f;
+        shuttle.BaseMaxLinearVelocity = ShuttleComponent.DefaultMaxLinearVelocity;
     }
 
     private void OnThrusterExamine(EntityUid uid, ThrusterComponent component, ExaminedEvent args)
@@ -318,8 +334,29 @@ public sealed class ThrusterSystem : EntitySystem
             RefreshEngineTier(gridUid);
         }
 
-        if (TryComp<ShuttleComponent>(gridUid, out var shuttle))
+        ApplyDriveStats(gridUid, drive);
+    }
+
+    /// <summary>
+    ///     Applies the grid's engine tier to shuttle handling and maximum speed.
+    ///     Idempotent, so every tier change and ship load path can call it.
+    /// </summary>
+    public void ApplyDriveStats(EntityUid grid, ShipyardDriveComponent? drive = null)
+    {
+        if (!TryComp<ShuttleComponent>(grid, out var shuttle))
+            return;
+
+        if (drive == null && !TryComp<ShipyardDriveComponent>(grid, out drive))
+        {
+            shuttle.DriveManeuverability = 1f;
+            return;
+        }
+
+        if (drive != null)
+        {
             shuttle.BaseMaxLinearVelocity = drive.Speed;
+            shuttle.DriveManeuverability = drive.Maneuverability;
+        }
     }
 
     /// <summary>Refreshes engine tier visuals after a live shipyard upgrade.</summary>
