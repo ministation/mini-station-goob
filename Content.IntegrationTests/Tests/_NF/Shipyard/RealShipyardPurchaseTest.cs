@@ -38,8 +38,8 @@ namespace Content.IntegrationTests.Tests._NF.Shipyard;
 public sealed class RealShipyardPurchaseTest
 {
     [TestCase("Garden", 38000, false)]
-    [TestCase("Nightingale", 24000, false)]
-    [TestCase("Rivet", 29000, false)]
+    [TestCase("Nightingale", 18000, false)]
+    [TestCase("Rivet", 22000, false)]
     [TestCase("Anchor", 132000, true)]
     public async Task PurchaseRealVessel(string vessel, int price, bool expedition)
     {

@@ -5,7 +5,7 @@
   parent: BaseVessel
   name: shipyard-vessel-nightingale-name
   description: shipyard-vessel-nightingale-desc
-  price: 24000
+  price: 18000
   category: Small
   group: Shipyard
   shuttlePath: /Maps/_NF/Shuttles/nightingale.yml

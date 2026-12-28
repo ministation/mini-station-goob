@@ -5,7 +5,7 @@
   parent: BaseVesselBlackMarket
   name: shipyard-vessel-moray-name
   description: shipyard-vessel-moray-desc
-  price: 30000
+  price: 23000
   category: Small
   group: BlackMarket
   shuttlePath: /Maps/_NF/Shuttles/BlackMarket/moray.yml
