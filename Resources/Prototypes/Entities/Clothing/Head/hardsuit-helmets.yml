@@ -871,7 +871,10 @@
       - state: equipped-HELMET-light-vox
         shader: unshaded
       head-hydrakin:
-      - state: equipped-HELMET-hydrakin
+      - state: equipped-HELMET-light-hydrakin
+        shader: unshaded
+      head-reptilian:
+      - state: equipped-HELMET-light-reptilian
         shader: unshaded
   - type: Clothing
     sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
@@ -887,6 +890,10 @@
       head-hydrakin:
       - state: equipped-HELMET-hydrakin
       - state: equipped-HELMET-unshaded-hydrakin
+        shader: unshaded
+      head-reptilian:
+      - state: equipped-HELMET-reptilian
+      - state: equipped-HELMET-unshaded-reptilian
         shader: unshaded
   - type: PointLight # Color matches visor colors, radius/energy same as mining hardsuit for the big captain.
     color: "#f3ea9c"
