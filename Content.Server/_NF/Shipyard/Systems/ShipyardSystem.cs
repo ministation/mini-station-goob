@@ -1524,6 +1524,10 @@ public sealed class ShipyardSystem : EntitySystem
         if (!_resources.ContentFileExists(blueprintPath) || !TryComp<MapGridComponent>(target, out var targetGrid))
             return false;
 
+        // Restoring hull tiles on a damaged grid must not split it into off-grid pieces mid-repair.
+        var canSplit = targetGrid.CanSplit;
+        targetGrid.CanSplit = false;
+
         _map.CreateMap(out var tempMap);
         try
         {
@@ -1613,6 +1617,8 @@ public sealed class ShipyardSystem : EntitySystem
         {
             if (_map.MapExists(tempMap))
                 _map.DeleteMap(tempMap);
+            if (TryComp<MapGridComponent>(target, out var restoredGrid))
+                restoredGrid.CanSplit = canSplit;
         }
     }
 
@@ -2232,6 +2238,8 @@ public sealed class ShipyardSystem : EntitySystem
             if (vessel.Group == VesselGroup.Expedition)
                 _station.AddGridToStation(station, ship, loaded.Comp, stationData);
 
+            // Staged grids load with CanSplit disabled so a damaged hull arrives intact; restore splitting once deployed.
+            loaded.Comp.CanSplit = true;
             AssignShuttleNumber(ship, baseName);
             _deployed.Add(path, ship);
             return true;
@@ -2453,6 +2461,12 @@ public sealed class ShipyardSystem : EntitySystem
                         break;
                     case "DeviceLinkSource":
                         StripInvalidMappingKeys(component, "linkedPorts", validUids);
+                        break;
+                    case "MapGrid":
+                        // Stored vessels must be staged as a single grid. Splitting a damaged hull on load
+                        // strands off-grid chunks (and their devices) on the shipyard map, leaving cross-map
+                        // DeviceList references on the main grid.
+                        component["canSplit"] = new ValueDataNode("false");
                         break;
                     case "DeviceList":
                         StripInvalidSequence(component, "devices");
