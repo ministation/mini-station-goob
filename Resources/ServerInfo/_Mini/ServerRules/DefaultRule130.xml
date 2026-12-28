@@ -1,0 +1,17 @@
+<Document>
+  <ColorBox Color="#281C1C55" OutlineColor="#F8717133" OutlineThickness="1" Margin="2">
+    <Box Orientation="Vertical">
+      <Box Orientation="Horizontal" HorizontalAlignment="Center">
+        [color=#F87171][head=2]Правило 13. Пираты[/head][/color]
+      </Box>
+      <Box Orientation="Vertical" Margin="12">
+        Пираты являются антагонистами с Пиратской бухты: их можно выбрать в предпочтениях или зайти за них поздним заходом на бухте. Их цель: добыча и нажива, а не уничтожение станций и бессмысленная резня.
+
+        Пиратство регулируется общими правилами 2.3-2.8 и правилом 5. Пираты не обязаны соблюдать ступени эскалации (2.4), но отвечают по правилам 2.3, 5.1, 5.2 и 5.5.
+
+        - [textlink="13.1. Нападения и добыча" link="DefaultRule131"]
+        - [textlink="13.2. Пиратская бухта и команда" link="DefaultRule132"]
+      </Box>
+    </Box>
+  </ColorBox>
+</Document>
