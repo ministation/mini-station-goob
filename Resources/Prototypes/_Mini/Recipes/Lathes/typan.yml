@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # Base Recipes
 - type: latheRecipe
   abstract: true
@@ -223,15 +227,6 @@
     Steel: 150
     Plastic: 100
     Gold: 50
-
-- type: latheRecipe
-  id: HolyHandGrenade
-  parent: TypanBaseExplosiveRecipe
-  result: HolyHandGrenade
-  materials:
-    Steel: 200
-    Gold: 300
-    Plasma: 100
 
 - type: latheRecipe
   id: WhiteholeGrenade
