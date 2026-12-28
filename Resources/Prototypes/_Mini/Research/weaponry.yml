@@ -512,7 +512,7 @@
   name: research-technology-experimental-grenades
   description: research-technology-experimental-grenades
   icon:
-    sprite: Objects/Weapons/Grenades/holyhandgrenade.rsi
+    sprite: Objects/Weapons/Grenades/whiteholegrenade.rsi
     state: icon
   discipline: TypanWeaponry
   tier: 3
@@ -520,7 +520,6 @@
   - type: General
     amount: 30000
   recipeUnlocks:
-  - HolyHandGrenade
   - WhiteholeGrenade
   # Goobstation R&D Console rework start
   position: 9,30
