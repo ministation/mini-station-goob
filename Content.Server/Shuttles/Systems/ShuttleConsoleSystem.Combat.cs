@@ -6,6 +6,7 @@ using Content.Server._Mini.TypanWar;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Database;
 using Content.Shared.Physics;
@@ -13,6 +14,7 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Events;
 using Content.Shared.Shuttles.Systems;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -32,6 +34,31 @@ public sealed partial class ShuttleConsoleSystem
     private const double TurnStep = Math.PI * TrackingInterval;
     private const int OwnFireLineMask = (int) (CollisionGroup.Impassable | CollisionGroup.BulletImpassable);
     private TimeSpan _nextTracking;
+
+    private void InitializeCombat()
+    {
+        SubscribeLocalEvent<ShuttleTurretComponent, AmmoShotEvent>(OnTurretAmmoShot);
+    }
+
+    private void OnTurretAmmoShot(EntityUid uid, ShuttleTurretComponent turret, AmmoShotEvent args)
+    {
+        if (args.FiredProjectiles.Count == 0 ||
+            Transform(uid).GridUid is not { } grid ||
+            !TryComp<ShuttleTargetComponent>(grid, out var order) ||
+            TerminatingOrDeleted(order.Target))
+        {
+            return;
+        }
+
+        foreach (var projectile in args.FiredProjectiles)
+        {
+            if (TerminatingOrDeleted(projectile) || !TryComp<HomingProjectileComponent>(projectile, out var homing))
+                continue;
+
+            homing.Target = order.Target;
+            Dirty(projectile, homing);
+        }
+    }
 
     private void OnTargetMessage(EntityUid console, ShuttleConsoleComponent helm, ShuttleTargetMessage msg)
     {
@@ -74,22 +101,41 @@ public sealed partial class ShuttleConsoleSystem
         order.Pilot = pilot;
         order.Target = target.Value;
         order.Fire = msg.Fire;
-        order.Guns = 0; // Acknowledge after counting the mounted guns on the next tracking tick.
+        order.Guns = CountTurrets(grid);
+        SendTargetState(console, pilot, order.Fire ? ShuttleTargetStatus.Firing : ShuttleTargetStatus.Tracking, order);
     }
 
-    private bool CanTrack(EntityUid console, EntityUid pilot, EntityUid grid, EntityUid target, out Vector2 position)
+    private int CountTurrets(EntityUid grid)
+    {
+        var count = 0;
+        var turrets = EntityQueryEnumerator<ShuttleTurretComponent, TransformComponent>();
+        while (turrets.MoveNext(out var uid, out _, out var xform))
+        {
+            if (!TerminatingOrDeleted(uid) && xform.Anchored && xform.ParentUid == grid)
+                count++;
+        }
+
+        return count;
+    }
+
+    private bool CanTrack(EntityUid console, EntityUid pilot, EntityUid grid, EntityUid target,
+        out Vector2 position, bool requirePilot = true)
     {
         position = default;
         if (target == grid || TerminatingOrDeleted(target) || TerminatingOrDeleted(console) ||
-            !TryComp<PilotComponent>(pilot, out var control) || control.Console != console ||
-            !_ui.IsUiOpen(console, ShuttleConsoleUiKey.Key, pilot) ||
-            !TryComp<ShuttleConsoleComponent>(console, out var helm) || !helm.SubscribedPilots.Contains(pilot) ||
+            !TryComp<ShuttleConsoleComponent>(console, out var helm) ||
             HasComp<DroneConsoleComponent>(console) || !this.IsPowered(console, EntityManager) ||
             !TryComp<RadarConsoleComponent>(console, out var radar) ||
-            !_blocker.CanInteract(pilot, console) || !_blocker.CanAttack(pilot) ||
             !IsCombatGrid(grid) || !IsCombatGrid(target) ||
             !TryComp<PhysicsComponent>(target, out var body) ||
             !_shuttle.CanDraw(target, body))
+            return false;
+
+        if (requirePilot &&
+            (!TryComp<PilotComponent>(pilot, out var control) || control.Console != console ||
+             !_ui.IsUiOpen(console, ShuttleConsoleUiKey.Key, pilot) ||
+             !helm.SubscribedPilots.Contains(pilot) ||
+             !_blocker.CanInteract(pilot, console) || !_blocker.CanAttack(pilot)))
             return false;
 
         var source = Transform(console);
@@ -126,7 +172,7 @@ public sealed partial class ShuttleConsoleSystem
         var orders = EntityQueryEnumerator<ShuttleTargetComponent>();
         while (orders.MoveNext(out var grid, out var order))
         {
-            if (!CanTrack(order.Console, order.Pilot, grid, order.Target, out var position))
+            if (!CanTrack(order.Console, order.Pilot, grid, order.Target, out var position, requirePilot: !order.Fire))
             {
                 lost.Add((grid, order));
                 continue;
@@ -210,8 +256,8 @@ public sealed partial class ShuttleConsoleSystem
     }
 
     /// <summary>
-    /// Turrets fire over their own hull, but must not fire through people, consoles, machines or other
-    /// turrets on their own grid: those fixtures stop shells and would damage the firing ship.
+    /// Own hull, people, consoles, machines and other turrets all stop shells, so a turret only fires
+    /// when the line to its aim point crosses nothing on its own grid.
     /// </summary>
     private bool HasClearOwnFireLine(EntityUid weapon, TransformComponent xform, Vector2 origin, Vector2 aim)
     {
@@ -225,23 +271,7 @@ public sealed partial class ShuttleConsoleSystem
             if (entity == stateWeapon || entity == grid)
                 return true;
 
-            if (Transform(entity).GridUid != grid)
-                return true;
-
-            if (!TryComp<FixturesComponent>(entity, out var fixtures))
-                return false;
-
-            foreach (var fixture in fixtures.Fixtures.Values)
-            {
-                if (fixture.Hard &&
-                    (fixture.CollisionLayer & OwnFireLineMask) != 0 &&
-                    !PassesOwnHull(fixture.CollisionLayer))
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return Transform(entity).GridUid != grid;
         }
 
         foreach (var _ in _physics.IntersectRayWithPredicate(
@@ -258,6 +288,32 @@ public sealed partial class ShuttleConsoleSystem
         return true;
     }
 
+    /// <summary>
+    /// Restores the selected target on the client when a pilot reopens the console while an
+    /// automatic fire order is still running. A pilot who left the console may hand it over.
+    /// </summary>
+    private void SyncTargetState(EntityUid console, EntityUid pilot)
+    {
+        if (!TryComp<ShuttleConsoleComponent>(console, out var helm) ||
+            !helm.SubscribedPilots.Contains(pilot) ||
+            Transform(console).GridUid is not { } grid)
+        {
+            return;
+        }
+
+        if (!TryComp<ShuttleTargetComponent>(grid, out var order) || order.Console != console)
+        {
+            SendTargetState(console, pilot, ShuttleTargetStatus.Idle);
+            return;
+        }
+
+        if (order.Pilot != pilot && !helm.SubscribedPilots.Contains(order.Pilot))
+            order.Pilot = pilot;
+
+        if (order.Pilot == pilot)
+            SendTargetState(console, pilot, order.Fire ? ShuttleTargetStatus.Firing : ShuttleTargetStatus.Tracking, order);
+    }
+
     private void ClearTarget(EntityUid grid, ShuttleTargetComponent? order, ShuttleTargetStatus status)
     {
         if (order == null)
@@ -269,8 +325,13 @@ public sealed partial class ShuttleConsoleSystem
 
     private void SendTargetState(EntityUid console, EntityUid pilot, ShuttleTargetStatus status, ShuttleTargetComponent? order = null)
     {
-        if (!TerminatingOrDeleted(console) && !TerminatingOrDeleted(pilot))
-            _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key,
-                new ShuttleTargetState(status, GetNetEntity(order?.Target), order?.Guns ?? 0), pilot);
+        if (TerminatingOrDeleted(console) || TerminatingOrDeleted(pilot) ||
+            !TryComp<PilotComponent>(pilot, out var control) || control.Console != console ||
+            !_ui.IsUiOpen(console, ShuttleConsoleUiKey.Key, pilot))
+            return;
+
+        var guns = Transform(console).GridUid is { } grid ? CountTurrets(grid) : 0;
+        _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key,
+            new ShuttleTargetState(status, GetNetEntity(order?.Target), guns), pilot);
     }
 }

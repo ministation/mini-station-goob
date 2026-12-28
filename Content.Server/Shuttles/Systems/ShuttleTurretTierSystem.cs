@@ -126,8 +126,6 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<ShuttleTurretComponent, ComponentStartup>(OnTurretStartup);
-        // SharedShuttleConsoleSystem owns ShuttleTurretComponent + AmmoShotEvent; listen on the gun
-        // component instead so both handlers can coexist.
         SubscribeLocalEvent<GunComponent, AmmoShotEvent>(OnTurretShot);
     }
 
@@ -209,13 +207,8 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
                 continue;
 
             // Ordinary grenades are not ship weapon projectiles by themselves; mark the fired shell
-            // so it behaves like other turret rounds and ignores its own hull.
-            if (!HasComp<ShipWeaponProjectileComponent>(projectile))
-            {
-                var shell = EnsureComp<ShipWeaponProjectileComponent>(projectile);
-                shell.LaunchGrid = GetNetEntity(Transform(ent.Owner).GridUid);
-                Dirty(projectile, shell);
-            }
+            // so it behaves like other turret rounds and is not reflected by shuttle hull plating.
+            EnsureComp<ShipWeaponProjectileComponent>(projectile);
 
             if (scale == 1f)
                 continue;

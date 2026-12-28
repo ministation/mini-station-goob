@@ -155,13 +155,8 @@ public sealed class SectorDeflectorTest
         await server.WaitRunTicks(20);
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.EntityExists(grenade), Is.True, "grenade shell must bounce, not disappear");
-            Assert.That(shield.Hits, Is.EqualTo(1));
-            var grenadeBody = entMan.GetComponent<PhysicsComponent>(grenade);
-            var shieldCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid));
-            var radial = xform.GetWorldPosition(grenade) - shieldCenter;
-            Assert.That(radial.Length(), Is.GreaterThan(shield.Radius));
-            Assert.That(Vector2.Dot(grenadeBody.LinearVelocity, radial), Is.GreaterThan(0f), "grenade must fly back outward");
+            Assert.That(entMan.EntityExists(grenade), Is.False, "grenade shell must be destroyed by the shield");
+            Assert.That(shield.Hits, Is.EqualTo(1), "active shield must intercept the grenade shell");
         });
 
         await server.WaitRunTicks(45);
@@ -786,7 +781,7 @@ public sealed class SectorDeflectorTest
     }
 
     [Test]
-    public async Task ShipProjectilesReflectOffActiveShieldAndDrainHp()
+    public async Task ShipProjectilesHitActiveShieldAndDrainHp()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -819,26 +814,23 @@ public sealed class SectorDeflectorTest
         await server.WaitRunTicks(25);
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.EntityExists(projectile), Is.True, "ship projectile must bounce, not disappear");
+            Assert.That(entMan.EntityExists(projectile), Is.False, "ship projectile must be destroyed by the shield");
             Assert.That(shield.Hits, Is.EqualTo(1), "active shield must intercept the ship projectile");
             Assert.That(shield.Health, Is.EqualTo(maxHp - 86f).Within(0.1f), "HP cost must match the projectile damage");
-            var body = entMan.GetComponent<PhysicsComponent>(projectile);
-            var radial = xform.GetWorldPosition(projectile) - shieldCenter;
-            Assert.That(radial.Length(), Is.GreaterThan(shield.Radius), "reflected projectile must be outside the field");
-            Assert.That(Vector2.Dot(body.LinearVelocity, radial), Is.GreaterThan(0f), "reflected projectile must fly outward");
 
-            // An overloaded shield stops reflecting until it recovers.
+            // An overloaded shield stops intercepting until it recovers.
             Assert.That(power.TryIntercept(map.Grid, shield, shield.Health), Is.True);
             Assert.That(shield.IsActive, Is.False);
             projectile = entMan.SpawnEntity("BulletShuttleMachineGun",
-                new MapCoordinates(shieldCenter - new Vector2(shield.Radius + 3f, 0f), map.MapId));
+                new MapCoordinates(shieldCenter + new Vector2(-(shield.Radius + 3f), 2f), map.MapId));
             physics.SetLinearVelocity(projectile, Vector2.UnitX * 40f, body: entMan.GetComponent<PhysicsComponent>(projectile));
         });
 
         await server.WaitRunTicks(25);
         await server.WaitAssertion(() =>
         {
-            Assert.That(shield.Hits, Is.EqualTo(1), "overloaded shield must let ship projectiles through");
+            Assert.That(entMan.EntityExists(projectile), Is.True, "overloaded shield must let the new ship projectile through");
+            Assert.That(shield.Hits, Is.EqualTo(1), "overloaded shield must not intercept ship projectiles");
         });
         await pair.CleanReturnAsync();
     }

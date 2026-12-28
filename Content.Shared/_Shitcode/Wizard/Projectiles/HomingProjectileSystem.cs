@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Numerics;
 using Content.Shared._Goobstation.Wizard.TimeStop;
 using Content.Shared.Interaction;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -49,11 +51,19 @@ public sealed class HomingProjectileSystem : EntitySystem
             if (_frozenQuery.HasComp(uid))
                 continue;
 
-            if (!_xformQuery.TryComp(homing.Target, out var targetXform))
+            if (homing.Target is not { } target || !_xformQuery.TryComp(target, out var targetXform))
                 continue;
 
-            var goalAngle = (_transform.GetMapCoordinates(targetXform).Position -
-                             _transform.GetMapCoordinates(xform).Position).ToWorldAngle();
+            var projectilePosition = _transform.GetMapCoordinates(xform);
+            var targetPosition = _transform.GetMapCoordinates(targetXform);
+            if (projectilePosition.MapId != targetPosition.MapId)
+                continue;
+
+            var targetVector = targetPosition.Position;
+            if (HasComp<MapGridComponent>(target) && TryComp<PhysicsComponent>(target, out var targetBody))
+                targetVector = Vector2.Transform(targetBody.LocalCenter, _transform.GetWorldMatrix(targetXform));
+
+            var goalAngle = (targetVector - projectilePosition.Position).ToWorldAngle();
 
             var speed = float.MaxValue;
             if (homing.HomingSpeed != null)
