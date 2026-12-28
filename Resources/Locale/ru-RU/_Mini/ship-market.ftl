@@ -1,0 +1,21 @@
+## Ship market UI
+ship-market-ui-tab = Рынок
+ship-market-ui-hint = Выставьте сохранённый корабль на продажу за личные кредиты или купите корабль другого игрока. После покупки корабль переходит в ваш ангар, а кредиты продавцу.
+ship-market-ui-loading = Загрузка рынка...
+ship-market-ui-my-listings = Мои лоты
+ship-market-ui-market = Корабли в продаже
+ship-market-ui-no-stored = Нет сохранённых кораблей для продажи.
+ship-market-ui-empty = Сейчас на рынке нет кораблей.
+ship-market-ui-seller = Продавец: { $seller }
+ship-market-ui-price = { $amount } кр.
+ship-market-ui-price-placeholder = Цена: 1 - 100 000 000
+ship-market-ui-price-invalid = Цена должна быть целым числом от 1 до 100 000 000 кр.
+ship-market-ui-list = Выставить
+ship-market-ui-listed = На продаже за { $price }
+ship-market-ui-cancel = Снять с продажи
+ship-market-ui-buy = Купить
+ship-market-ui-poor = Не хватает кредитов: нужно { $price }
+ship-market-ui-confirm-title = Подтверждение покупки
+ship-market-ui-confirm-prompt = Купить корабль «{ $vessel }» у { $seller }? Цена: { $price } Кредиты спишутся с личного счёта, а корабль перейдёт в ваш ангар.
+ship-market-ui-confirm-buy = Подтвердить покупку
+ship-market-ui-confirm-cancel = Отмена

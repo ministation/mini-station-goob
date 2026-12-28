@@ -1,0 +1,21 @@
+## Ship market UI
+ship-market-ui-tab = Market
+ship-market-ui-hint = List a stored ship for sale for personal credits or buy another player's ship. After purchase the ship moves to your hangar and the credits go to the seller.
+ship-market-ui-loading = Loading market...
+ship-market-ui-my-listings = My listings
+ship-market-ui-market = Ships for sale
+ship-market-ui-no-stored = No stored ships to sell.
+ship-market-ui-empty = No ships on the market right now.
+ship-market-ui-seller = Seller: { $seller }
+ship-market-ui-price = { $amount } cr
+ship-market-ui-price-placeholder = Price: 1 - 100 000 000
+ship-market-ui-price-invalid = The price must be a whole number from 1 to 100000000 cr.
+ship-market-ui-list = List for sale
+ship-market-ui-listed = Listed for { $price }
+ship-market-ui-cancel = Cancel listing
+ship-market-ui-buy = Buy
+ship-market-ui-poor = Not enough credits: { $price } required
+ship-market-ui-confirm-title = Confirm purchase
+ship-market-ui-confirm-prompt = Buy the { $vessel } from { $seller }? Price: { $price } Credits will be charged from your personal account and the ship will move to your hangar.
+ship-market-ui-confirm-buy = Confirm purchase
+ship-market-ui-confirm-cancel = Cancel

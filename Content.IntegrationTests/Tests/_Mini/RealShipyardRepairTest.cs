@@ -7,6 +7,7 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Atmos.Piping.Components;
 using Content.Server._Mini.ShipyardShop;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server.Database;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.Light.EntitySystems;
 using Content.Server.Shuttles.Systems;
@@ -27,12 +28,14 @@ using Content.Shared.Light.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._Mini.ShipyardShop;
 using Content.Shared._NF.Shipyard.Events;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
@@ -53,6 +56,51 @@ public sealed class RealShipyardRepairTest
   group: Shipyard
   shuttlePath: /Maps/_Mini/Shuttles/typan_drop_shuttle.yml
 ";
+
+    [Test]
+    public async Task ShipMarketTransfersStoredShipAndCreditsOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var shop = server.System<ShipyardShopSystem>();
+        var db = server.ResolveDependency<IServerDbManager>();
+        var files = server.ResolveDependency<IResourceManager>().UserData;
+        var seller = new NetUserId(Guid.NewGuid());
+        var buyer = new NetUserId(Guid.NewGuid());
+        const string vessel = "TestShipyardTurretVessel";
+        var source = ShipyardSystem.Slot(seller.UserId, vessel, 1);
+        var target = ShipyardSystem.Slot(buyer.UserId, vessel);
+        const string snapshot = "meta: {format: 7}\nentities: []\n";
+        Task check = null!;
+        await server.WaitPost(() => check = CheckAsync());
+        await PoolManager.WaitUntil(server, () => check.IsCompleted);
+        await check;
+        await pair.CleanReturnAsync();
+
+        async Task CheckAsync()
+        {
+            files.CreateDir(source.Directory);
+            using (var writer = files.OpenWriteText(source))
+                writer.Write(snapshot);
+            var balance = (await db.ChangePayrollBalance(buyer.UserId, false, 0))!.Value.Credits;
+            var before = (await db.ChangePayrollBalance(seller.UserId, false, 0))!.Value.Credits;
+            var price = balance + 1;
+            var lot = shop.ListShip(seller, "Seller", new ShipMarketListRequestEvent(vessel, 1, price))!;
+            var buy = new ShipMarketPurchaseRequestEvent(seller, vessel, 1, price, lot.ListingId);
+            Assert.That(await shop.PurchaseShip(seller, buy), Is.EqualTo("ship-market-stale"));
+            Assert.That(await shop.PurchaseShip(buyer, buy), Is.EqualTo("ship-market-unpaid"));
+            Assert.That(files.Exists(source), Is.True);
+            Assert.That(files.Exists(target), Is.False);
+            await db.ChangePayrollBalance(buyer.UserId, false, 1);
+            Assert.That(await shop.PurchaseShip(buyer, buy), Is.Null);
+            Assert.That(await shop.PurchaseShip(buyer, buy), Is.EqualTo("ship-market-stale"));
+            Assert.That(files.Exists(source), Is.False);
+            Assert.That(files.TryReadAllText(target, out var saved), Is.True);
+            Assert.That(saved, Is.EqualTo(snapshot));
+            Assert.That((await db.ChangePayrollBalance(buyer.UserId, false, 0))?.Credits, Is.Zero);
+            Assert.That((await db.ChangePayrollBalance(seller.UserId, false, 0))?.Credits, Is.EqualTo(before + price));
+        }
+    }
 
     [Test]
     public async Task RepairedSavedShipRecallsFullyRepaired()
