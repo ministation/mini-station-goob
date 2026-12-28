@@ -2187,6 +2187,11 @@ public sealed class ShipyardSystem : EntitySystem
                 EntityManager.AddComponents(ship, vessel.AddComponents);
                 FillAtmosphere(ship);
             }
+            else
+            {
+                // Stored ships may predate an atmosphere or have been built in vacuum.
+                _atmosphere.EnsureBreathableAtmosphere(ship);
+            }
 
             if (recall && TryComp<StoredShipDamageComponent>(ship, out var stored))
             {

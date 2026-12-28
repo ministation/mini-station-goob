@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Station.Events;
 using Content.Shared.CCVar;
@@ -24,6 +25,8 @@ public sealed partial class ShuttleSystem
     private const int GridFillDockRetries = 10;
     private static readonly TimeSpan GridFillDockRetryDelay = TimeSpan.FromSeconds(20);
     private const int OutpostPlacementAttempts = 256;
+
+    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
 
     private void InitializeGridFills()
     {
@@ -416,6 +419,9 @@ public sealed partial class ShuttleSystem
             _station.AddGridToStation(station, spawned);
 
         EntityManager.AddComponents(spawned, group.AddComponents);
+        // Visible GridSpawn stations and shuttles should always spawn with breathable air.
+        if (!group.Hide)
+            _atmosphere.EnsureBreathableAtmosphere(spawned);
     }
 
     private void OnGridFillMapInit(EntityUid uid, GridFillComponent component, MapInitEvent args)
