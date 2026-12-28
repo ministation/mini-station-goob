@@ -139,6 +139,7 @@ public sealed partial class ShuttleSystem : SharedShuttleSystem
         }
 
         component.DampingModifier = component.BodyModifier;
+        _thruster.ApplyDriveStats(uid);
     }
 
     public void Toggle(EntityUid uid, ShuttleComponent component)

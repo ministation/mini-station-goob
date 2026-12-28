@@ -549,7 +549,7 @@ public sealed class MoverController : SharedMoverController
                             _thruster.EnableLinearThrustDirection(shuttle, DirectionFlag.East);
 
                         var index = (int) Math.Log2((int) DirectionFlag.East);
-                        force.X += shuttle.LinearThrust[index];
+                        force.X += shuttle.GetLinearThrust(index);
                     }
                     else if (shuttleVelocity.X > 0f)
                     {
@@ -559,7 +559,7 @@ public sealed class MoverController : SharedMoverController
                             _thruster.EnableLinearThrustDirection(shuttle, DirectionFlag.West);
 
                         var index = (int) Math.Log2((int) DirectionFlag.West);
-                        force.X -= shuttle.LinearThrust[index];
+                        force.X -= shuttle.GetLinearThrust(index);
                     }
 
                     if (shuttleVelocity.Y < 0f)
@@ -570,7 +570,7 @@ public sealed class MoverController : SharedMoverController
                             _thruster.EnableLinearThrustDirection(shuttle, DirectionFlag.North);
 
                         var index = (int) Math.Log2((int) DirectionFlag.North);
-                        force.Y += shuttle.LinearThrust[index];
+                        force.Y += shuttle.GetLinearThrust(index);
                     }
                     else if (shuttleVelocity.Y > 0f)
                     {
@@ -580,7 +580,7 @@ public sealed class MoverController : SharedMoverController
                             _thruster.EnableLinearThrustDirection(shuttle, DirectionFlag.South);
 
                         var index = (int) Math.Log2((int) DirectionFlag.South);
-                        force.Y -= shuttle.LinearThrust[index];
+                        force.Y -= shuttle.GetLinearThrust(index);
                     }
 
                     var impulse = force * brakeInput * ShuttleComponent.BrakeCoefficient;
@@ -601,7 +601,7 @@ public sealed class MoverController : SharedMoverController
 
                 if (body.AngularVelocity != 0f)
                 {
-                    var torque = shuttle.AngularThrust * brakeInput * (body.AngularVelocity > 0f ? -1f : 1f) * ShuttleComponent.BrakeCoefficient;
+                    var torque = shuttle.GetAngularThrust() * brakeInput * (body.AngularVelocity > 0f ? -1f : 1f) * ShuttleComponent.BrakeCoefficient;
                     var torqueMul = body.InvI * frameTime;
 
                     if (body.AngularVelocity > 0f)
@@ -663,7 +663,7 @@ public sealed class MoverController : SharedMoverController
 
                     var force = Vector2.Zero;
                     var index = (int) Math.Log2((int) dir);
-                    var thrust = shuttle.LinearThrust[index];
+                    var thrust = shuttle.GetLinearThrust(index);
 
                     switch (dir)
                     {
@@ -721,15 +721,15 @@ public sealed class MoverController : SharedMoverController
             else
             {
                 PhysicsSystem.SetSleepingAllowed(shuttleUid, body, false);
-                var torque = shuttle.AngularThrust * -angularInput;
+                var torque = shuttle.GetAngularThrust() * -angularInput;
 
                 // Need to cap the velocity if 1 tick of input brings us over cap so we don't continuously
                 // edge onto the cap over and over.
                 var torqueMul = body.InvI * frameTime;
 
                 torque = Math.Clamp(torque,
-                    (-ShuttleComponent.MaxAngularVelocity - body.AngularVelocity) / torqueMul,
-                    (ShuttleComponent.MaxAngularVelocity - body.AngularVelocity) / torqueMul);
+                    (-shuttle.MaxAngularVelocity - body.AngularVelocity) / torqueMul,
+                    (shuttle.MaxAngularVelocity - body.AngularVelocity) / torqueMul);
 
                 if (!torque.Equals(0f))
                 {
