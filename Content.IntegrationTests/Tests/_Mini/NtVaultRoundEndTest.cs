@@ -57,6 +57,11 @@ public sealed class NtVaultRoundEndTest
             entMan.DeleteEntity(ruleEntity);
         });
 
+        // Production raises this in ResettingCleanup after EndRound; without it round-scoped state
+        // leaks into the next test on the pooled pair, e.g. ShipyardSystem._ended.
+        await server.WaitPost(() =>
+            entMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent()));
+
         await pair.CleanReturnAsync();
     }
 }
