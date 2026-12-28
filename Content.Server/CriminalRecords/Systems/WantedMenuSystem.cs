@@ -83,6 +83,7 @@ public sealed partial class CriminalRecordsConsoleSystem
         // prevent malf client violating wanted/reason nullability
         var requireReason = msg.Status is SecurityStatus.Wanted
             or SecurityStatus.Suspected
+            or SecurityStatus.Hostile
             or SecurityStatus.Search
             or SecurityStatus.Dangerous
             or SecurityStatus.Demote; // Goobstation
@@ -134,6 +135,10 @@ public sealed partial class CriminalRecordsConsoleSystem
         // figure out which radio message to send depending on transition
         var statusString = (oldStatus, msg.Status) switch
         {
+            // person has been marked hostile
+            (_, SecurityStatus.Hostile) => "hostile",
+            // person has been marked eliminated
+            (_, SecurityStatus.Eliminated) => "eliminated",
             // person has been detained
             (_, SecurityStatus.Detained) => "detained",
             // person did something sus
@@ -154,6 +159,10 @@ public sealed partial class CriminalRecordsConsoleSystem
             (_, SecurityStatus.Demote) => "demote", // Goobstation
             // person is no longer sus
             (SecurityStatus.Suspected, SecurityStatus.None) => "not-suspected",
+            // person is no longer hostile
+            (SecurityStatus.Hostile, SecurityStatus.None) => "not-hostile",
+            // person is no longer marked eliminated
+            (SecurityStatus.Eliminated, SecurityStatus.None) => "not-eliminated",
             // going from wanted to none, must have been a mistake
             (SecurityStatus.Wanted, SecurityStatus.None) => "not-wanted",
             // criminal status removed

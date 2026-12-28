@@ -72,9 +72,11 @@ criminal-records-status-hostile = Враждебен
 criminal-records-status-eliminated = Ликвидирован
 
 criminal-records-console-hostile = { $name } ({ $job }) пометили враждебным, причина: { $reason }, ответственный: { $officer }.
+criminal-records-console-hostile-reason = Причина вражды
 
 criminal-records-console-not-hostile = { $name } ({ $job }) больше не помечен враждебным, ответственный: { $officer }.
 
 criminal-records-console-eliminated = { $name } ({ $job }) пометили ликвидированным, ответственный: { $officer }.
+criminal-records-console-eliminated-reason = Причина ликвидации
 
 criminal-records-console-not-eliminated = { $name } ({ $job }) больше не помечен ликвидированным, ответственный: { $officer }.
