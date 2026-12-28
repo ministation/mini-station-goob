@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Рецепты протолата, открываются исследованием RanchingTech.
+# Рецепты сервисного техфаба, доступны без исследования.
 # Цены в юнитах лата: 100 юнитов = 1 лист материала.
 
 - type: latheRecipePack
@@ -19,8 +19,8 @@
     Plastic: 200 # 2 листа
     Glass: 200   # 2 листа
 
-# id сохранён как RanchIncubator: на него ссылается research node RanchingTech,
-# а плата собирается по апстрим-рецепту BaseCircuitboardRecipe.
+# id рецепта RanchIncubator сохраняем для совместимости;
+# плата собирается по апстрим-рецепту BaseCircuitboardRecipe.
 - type: latheRecipe
   parent: BaseCircuitboardRecipe
   id: RanchIncubator

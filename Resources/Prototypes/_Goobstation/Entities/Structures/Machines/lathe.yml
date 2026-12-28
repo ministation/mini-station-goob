@@ -361,12 +361,12 @@
     - ChemistryStatic
     - TapeRecorderStatic
     - CondimentStatic
+    - RanchingDynamic # Mini
     dynamicPacks:
     - Janitor
     - Instruments
     - FauxTiles
     - ModsuitService
-    - RanchingDynamic
     # - ServiceWeapons
     - MedicalMisc
     - MechBoardsCivilian

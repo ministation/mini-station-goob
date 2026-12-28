@@ -269,7 +269,6 @@
     dynamicPacks:
     - PartsDynamic
     - AdvancedTools
-    - RanchingDynamic
     #- ScienceEquipment - Goobstation - Moved to Scifab
     #- ScienceExplosives - Goobstation - Moved to Scifab
     - ScienceClothing
