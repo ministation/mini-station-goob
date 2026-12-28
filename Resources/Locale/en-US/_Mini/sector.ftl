@@ -30,3 +30,5 @@ sector-zone-desc-green = piracy is forbidden
 sector-zone-desc-special = the owners' rules apply
 sector-zone-desc-gray = robbery is allowed
 sector-zone-desc-red = everything within IC rules
+sector-strike-warning-title = BSA: leave the green zone!
+sector-strike-warning-countdown = Strike in { $seconds } s

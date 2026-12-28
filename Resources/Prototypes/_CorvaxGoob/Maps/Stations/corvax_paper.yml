@@ -75,8 +75,8 @@
           CivilianPilot: [ 5, 5 ]
           # pirates
           NFPirateCaptain: [ 1, 1 ]
-          NFPirateFirstMate: [ 1, 1 ]
-          NFPirate: [ 3, 3 ]
+          NFPirateFirstMate: [ 3, 3 ]
+          NFPirate: [ -1, -1 ]
           Passenger: [ -1, -1 ]
           RadioHost: [ 1, 1 ]
           #silicon

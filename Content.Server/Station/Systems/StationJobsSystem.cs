@@ -55,8 +55,10 @@ public sealed partial class StationJobsSystem : EntitySystem
             .Select(x => Math.Max(x[1], 0))
             .Sum();
 
+        // Outpost-only jobs with unlimited slots are not overflow jobs: they must not be
+        // handed out randomly to players who only asked for overflow on the station.
         ent.Comp.OverflowJobs = ent.Comp.SetupAvailableJobs
-            .Where(x => x.Value[0] < 0)
+            .Where(x => x.Value[0] < 0 && !IsOutpostOnlyJob(x.Key.Id))
             .Select(x => x.Key)
             .ToHashSet();
     }
