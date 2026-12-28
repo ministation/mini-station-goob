@@ -37,9 +37,6 @@ uplink-pirate-revolver-desc = Странный, нелегальный, стар
 uplink-pirate-cannon-name = Пиратская пушка
 uplink-pirate-cannon-desc = Бабах! Стреляет загруженными в неё ядрами.
 
-uplink-pirate-rifle-name = Винтовка «Лектер»
-uplink-pirate-rifle-desc = Военная автоматическая винтовка под патроны .20. Надёжна и точна в перестрелке.
-
 uplink-pirate-shotgun-name = Дробовик «Каммерер»
 uplink-pirate-shotgun-desc = Дешёвый и надёжный помповый дробовик. Заряжается 7 патронами 12-го калибра.
 
@@ -61,11 +58,11 @@ uplink-pirate-greengrenade-desc = Дурно пахнущая граната, о
 uplink-pirate-graygrenade-name = Серая пиратская граната
 uplink-pirate-graygrenade-desc = Тяжёлая граната, похожая на пушечное ядро.
 
-uplink-pirate-shotgunammo-name = Коробка патронов для мушкетона
-uplink-pirate-shotgunammo-desc = Коробка дробовых патронов 12-го калибра для мушкетона.
+uplink-pirate-shotgunammo-name = Коробка патронов для «Каммерера»
+uplink-pirate-shotgunammo-desc = Коробка дробовых патронов 12-го калибра для дробовика «Каммерер» и мушкетона.
 
-uplink-pirate-shotgunammobeanbag-name = Коробка травматических патронов для мушкетона
-uplink-pirate-shotgunammobeanbag-desc = Коробка травматических патронов 12-го калибра для мушкетона.
+uplink-pirate-shotgunammobeanbag-name = Коробка травматических патронов для «Каммерера»
+uplink-pirate-shotgunammobeanbag-desc = Коробка травматических патронов 12-го калибра для дробовика «Каммерер» и мушкетона.
 
 uplink-pirate-revolverammo-name = Коробка патронов для пиратского револьвера
 uplink-pirate-revolverammo-desc = Коробка патронов .45 магнум для пиратского револьвера и кремнёвого пистолета.

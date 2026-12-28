@@ -100,17 +100,17 @@
 - type: entity
   parent: BasePirateUplink
   id: BasePirateUplinkRadioPirateCaptain
-  suffix: 20 DB, P. Captain
+  suffix: 30 DB, P. Captain
   components:
   - type: Store
     balance:
-      Doubloon: 20
+      Doubloon: 30
 
 - type: entity
   parent: BasePirateUplink
   id: BasePirateUplinkPirateCrew
-  suffix: 15 DB, Crew
+  suffix: 25 DB, Crew
   components:
   - type: Store
     balance:
-      Doubloon: 15
+      Doubloon: 25
