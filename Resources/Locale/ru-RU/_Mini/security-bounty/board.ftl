@@ -74,6 +74,10 @@ security-bounty-redeem-no-access = Доступ к доске розыска е�
 security-bounty-redeem-denied = У вас нет доступа к доске розыска
 security-bounty-board-access-denied = Доступ к доске розыска есть только у службы безопасности
 
+# Предупреждение о розыске
+security-wanted-warning-title = Вы в розыске!
+security-wanted-warning-desc = В течение 15 минут ваша локация раскрыта СБ: { $time }
+
 # Выдача пинпоинтера
 security-bounty-select-success = Пинпоинтер настроен на цель: { $target }
 security-bounty-select-already = Пинпоинтер на эту цель уже выдан

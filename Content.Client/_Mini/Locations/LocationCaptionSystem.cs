@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared._Mini.Locations;
+using Content.Shared._Mini.SecurityBounty;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.GameTicking;
 using Robust.Client.Graphics;
@@ -50,6 +51,34 @@ public sealed class LocationCaptionSystem : EntitySystem
     /// <summary>Real time at which the current strike countdown started.</summary>
     public TimeSpan WarningStart { get; private set; }
 
+    /// <summary>Whether the wanted warning is currently shown.</summary>
+    public bool WantedWarningActive { get; private set; }
+
+    /// <summary>Whether the wanted countdown is frozen because the suspect is inside the wanted zone.</summary>
+    public bool WantedWarningPaused { get; private set; }
+
+    /// <summary>Seconds left at the moment the last wanted warning update arrived.</summary>
+    public float WantedWarningSeconds { get; private set; }
+
+    /// <summary>Real time at which the current wanted warning started.</summary>
+    public TimeSpan WantedWarningStart { get; private set; }
+
+    /// <summary>Seconds left before the wanted warning ends, clamped to zero when inactive.</summary>
+    public float WantedWarningRemaining
+    {
+        get
+        {
+            if (!WantedWarningActive)
+                return 0f;
+
+            if (WantedWarningPaused)
+                return WantedWarningSeconds;
+
+            var remaining = WantedWarningSeconds - (float)(_timing.RealTime - WantedWarningStart).TotalSeconds;
+            return MathF.Max(0f, remaining);
+        }
+    }
+
     /// <summary>Seconds left before the strike lands, clamped to zero when inactive.</summary>
     public float WarningRemaining
     {
@@ -74,6 +103,7 @@ public sealed class LocationCaptionSystem : EntitySystem
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => ResetAll());
         SubscribeNetworkEvent<LocationCaptionEvent>(OnLocationCaption);
         SubscribeNetworkEvent<SectorStrikeWarningEvent>(OnSectorStrikeWarning);
+        SubscribeNetworkEvent<SecurityWantedWarningEvent>(OnWantedWarning);
     }
 
     public override void Shutdown()
@@ -108,6 +138,20 @@ public sealed class LocationCaptionSystem : EntitySystem
         WarningStart = _timing.RealTime;
     }
 
+    private void OnWantedWarning(SecurityWantedWarningEvent ev)
+    {
+        if (ev.RemainingSeconds <= 0f)
+        {
+            ResetWantedWarning();
+            return;
+        }
+
+        WantedWarningActive = true;
+        WantedWarningPaused = ev.Paused;
+        WantedWarningSeconds = ev.RemainingSeconds;
+        WantedWarningStart = _timing.RealTime;
+    }
+
     private void Reset()
     {
         ActiveText = null;
@@ -122,10 +166,19 @@ public sealed class LocationCaptionSystem : EntitySystem
         WarningStart = TimeSpan.Zero;
     }
 
+    private void ResetWantedWarning()
+    {
+        WantedWarningActive = false;
+        WantedWarningPaused = false;
+        WantedWarningSeconds = 0f;
+        WantedWarningStart = TimeSpan.Zero;
+    }
+
     private void ResetAll()
     {
         Reset();
         ResetWarning();
+        ResetWantedWarning();
     }
 
     public override void Update(float frameTime)
@@ -137,6 +190,9 @@ public sealed class LocationCaptionSystem : EntitySystem
 
         if (WarningActive && WarningRemaining <= 0f)
             ResetWarning();
+
+        if (WantedWarningActive && !WantedWarningPaused && WantedWarningRemaining <= 0f)
+            ResetWantedWarning();
 
         if (_player.LocalEntity is not { Valid: true })
             ResetAll();

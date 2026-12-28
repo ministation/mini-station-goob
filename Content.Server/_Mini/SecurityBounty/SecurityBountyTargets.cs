@@ -5,6 +5,7 @@ using Content.Server._NF.Pirate.Components;
 using Content.Server._NF.Roles.Components;
 using Content.Server.Roles;
 using Content.Server.Spawners.Components;
+using Content.Shared._Mini.SecurityBounty;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Hands.Components;
@@ -12,7 +13,11 @@ using Content.Shared.Humanoid;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Systems;
+using Robust.Server.Player;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Mini.SecurityBounty;
 
@@ -32,7 +37,7 @@ public enum SecurityBountyRole : byte
 }
 
 /// <summary>
-/// A named warrant for a real pirate or Taipan character in the gray or green sector zone.
+/// A named warrant for a real pirate or Taipan character seen in the gray or green sector zone.
 /// Deliberately carries no position or base data.
 /// </summary>
 public sealed record SecurityBountyTarget(
@@ -59,6 +64,15 @@ public sealed record SecurityBountyTarget(
 
 public sealed partial class SecurityBountySystem : EntitySystem
 {
+    /// <summary>How long a character stays wanted after last being in a wanted sector zone.</summary>
+    public static readonly TimeSpan WantedDuration = TimeSpan.FromMinutes(15);
+
+    private const string WantedWarningSoundPath = "/Audio/Machines/warning_buzzer.ogg";
+    private static readonly SoundPathSpecifier WantedWarningSound = new(WantedWarningSoundPath);
+
+    /// <summary>Number of wanted warning sounds played, for tests.</summary>
+    public int WantedWarningSoundCount { get; private set; }
+
     private const string PirateJobPrefix = "NFPirate";
     private const string PirateFactionId = "NFPirate";
     private const string TypanFactionId = "Typan";
@@ -66,14 +80,26 @@ public sealed partial class SecurityBountySystem : EntitySystem
     [Dependency] private readonly RoleSystem _bountyRoles = default!;
     [Dependency] private readonly NpcFactionSystem _bountyFactions = default!;
     [Dependency] private readonly SectorZoneSystem _zones = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+
+    // Mind -> deadline until which the character stays wanted after leaving the wanted zone.
+    private readonly Dictionary<EntityUid, TimeSpan> _wantedUntil = new();
+
+    // Minds whose client currently shows an active wanted warning.
+    private readonly HashSet<EntityUid> _wantedNotified = new();
 
     /// <summary>
     /// Current named warrants: pirate and Taipan characters with a faction role
-    /// standing in the gray or green zone of a sector station or outpost.
+    /// seen in the gray or green zone of a sector station or outpost. Once seen there,
+    /// a character stays wanted for <see cref="WantedDuration"/> after leaving the zone.
     /// </summary>
     public List<SecurityBountyTarget> GetSecurityBountyTargets()
     {
+        var now = _timing.CurTime;
         var targets = new List<SecurityBountyTarget>();
+        var listed = new HashSet<EntityUid>();
 
         var minds = EntityQueryEnumerator<MindComponent>();
         while (minds.MoveNext(out var mindId, out var mind))
@@ -95,8 +121,22 @@ public sealed partial class SecurityBountySystem : EntitySystem
                 continue;
             if (!IsOnSectorMap(mob))
                 continue;
-            if (!IsInWantedZone(mob))
+
+            // Standing in the zone refreshes the timer; otherwise the previous visit keeps the warrant alive.
+            var inZone = IsInWantedZone(mob);
+            var wasWanted = _wantedUntil.TryGetValue(mindId, out var previousUntil) && previousUntil > now;
+            if (inZone)
+            {
+                _wantedUntil[mindId] = now + WantedDuration;
+                if (!wasWanted)
+                    PlayWantedWarningSound(mind);
+            }
+
+            if (!_wantedUntil.TryGetValue(mindId, out var wantedUntil) || wantedUntil <= now)
+            {
+                _wantedUntil.Remove(mindId);
                 continue;
+            }
 
             var name = GetCharacterName(mob, mind);
             if (string.IsNullOrWhiteSpace(name))
@@ -104,6 +144,29 @@ public sealed partial class SecurityBountySystem : EntitySystem
 
             var id = $"{mindId.Id}:{(int) role}";
             targets.Add(new SecurityBountyTarget(id, mindId, mob, name, GetRoleLoc(role), role));
+            listed.Add(mindId);
+            SendWantedWarningState(mindId, mind, (float)(wantedUntil - now).TotalSeconds, paused: inZone);
+        }
+
+        // Hide the warning for characters that stopped being wanted or eligible.
+        if (_wantedNotified.Count > 0)
+        {
+            List<EntityUid>? stale = null;
+            foreach (var mindId in _wantedNotified)
+            {
+                if (!listed.Contains(mindId))
+                    (stale ??= new List<EntityUid>()).Add(mindId);
+            }
+
+            if (stale != null)
+            {
+                foreach (var mindId in stale)
+                {
+                    if (TryComp<MindComponent>(mindId, out var staleMind))
+                        SendWantedWarningState(mindId, staleMind, 0f, paused: false);
+                    _wantedNotified.Remove(mindId);
+                }
+            }
         }
 
         // Ordered by name for a stable board; the role does not affect the order.
@@ -222,11 +285,36 @@ public sealed partial class SecurityBountySystem : EntitySystem
     /// <summary>
     /// Gray and green zones of the sector: the space around stations and outposts where
     /// security can reach the suspect. Taipan and pirate bases are special zones and deep
-    /// space is red, so neither puts a character on the board.
+    /// space is red, so neither starts a warrant on its own.
     /// </summary>
     private bool IsInWantedZone(EntityUid mob)
     {
         return _zones.GetZone(mob) is SectorZoneKind.Gray or SectorZoneKind.Green;
+    }
+
+    private void PlayWantedWarningSound(MindComponent mind)
+    {
+        if (mind.UserId is not { } userId || !_player.TryGetSessionById(userId, out var session))
+            return;
+
+        _audio.PlayGlobal(WantedWarningSound, session, AudioParams.Default.WithVolume(-3f));
+        WantedWarningSoundCount++;
+    }
+
+    private void SendWantedWarningState(EntityUid mindId, MindComponent mind, float remainingSeconds, bool paused)
+    {
+        if (mind.UserId is not { } userId || !_player.TryGetSessionById(userId, out var session))
+            return;
+
+        if (remainingSeconds <= 0f)
+        {
+            RaiseNetworkEvent(new SecurityWantedWarningEvent(0f, false), session);
+            _wantedNotified.Remove(mindId);
+            return;
+        }
+
+        RaiseNetworkEvent(new SecurityWantedWarningEvent(remainingSeconds, paused), session);
+        _wantedNotified.Add(mindId);
     }
 
     private bool IsOnSectorMap(EntityUid mob)

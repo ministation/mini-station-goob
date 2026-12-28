@@ -47,7 +47,7 @@ public sealed class LocationCaptionOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        return IsActive() || _system.WarningActive;
+        return IsActive() || _system.WarningActive || _system.WantedWarningActive;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -65,8 +65,15 @@ public sealed class LocationCaptionOverlay : Overlay
         if (IsActive() && _system.ActiveText is { Length: > 0 } text)
             DrawCaption(handle, text, uiScale, maxWidth, centerX, top);
 
+        var warningTop = top + WarningOffset * uiScale;
         if (_system.WarningActive)
-            DrawStrikeWarning(handle, uiScale, maxWidth, centerX, top + WarningOffset * uiScale);
+        {
+            DrawStrikeWarning(handle, uiScale, maxWidth, centerX, warningTop);
+            warningTop += 68f * uiScale;
+        }
+
+        if (_system.WantedWarningActive)
+            DrawWantedWarning(handle, uiScale, maxWidth, centerX, warningTop);
     }
 
     private void DrawCaption(DrawingHandleScreen handle, string text, float uiScale, float maxWidth, float centerX,
@@ -158,28 +165,66 @@ public sealed class LocationCaptionOverlay : Overlay
         if (!_system.WarningActive)
             return;
 
-        _warningTitleFont ??= _cache.GetStack("Bold", size: WarningTitleFontSize);
-        _warningCountdownFont ??= _cache.GetStack("Regular", size: WarningCountdownFontSize);
+        EnsureWarningFonts();
+        var titleFont = _warningTitleFont!;
+        var countdownFont = _warningCountdownFont!;
 
         var remaining = _system.WarningRemaining;
         var seconds = remaining > 0f ? Math.Max(1, (int) MathF.Ceiling(remaining)) : 0;
         var title = Loc.GetString("sector-strike-warning-title");
         var countdown = Loc.GetString("sector-strike-warning-countdown", ("seconds", seconds));
 
-        var titleScale = FitScale(handle, _warningTitleFont, title, uiScale, maxWidth);
-        var titleWidth = handle.GetDimensions(_warningTitleFont, title, titleScale).X;
-        DrawLine(handle, _warningTitleFont, title, new Vector2(centerX - titleWidth * 0.5f, top),
+        var titleScale = FitScale(handle, titleFont, title, uiScale, maxWidth);
+        var titleWidth = handle.GetDimensions(titleFont, title, titleScale).X;
+        DrawLine(handle, titleFont, title, new Vector2(centerX - titleWidth * 0.5f, top),
             titleScale, 1f, uiScale, WarningColor);
 
-        var titleHeight = handle.GetDimensions(_warningTitleFont, "Ag", titleScale).Y;
+        var titleHeight = handle.GetDimensions(titleFont, "Ag", titleScale).Y;
         if (titleHeight <= 0f)
             titleHeight = WarningTitleFontSize * titleScale * 1.2f;
 
-        var countdownScale = FitScale(handle, _warningCountdownFont, countdown, uiScale, maxWidth);
-        var countdownWidth = handle.GetDimensions(_warningCountdownFont, countdown, countdownScale).X;
-        DrawLine(handle, _warningCountdownFont, countdown,
+        var countdownScale = FitScale(handle, countdownFont, countdown, uiScale, maxWidth);
+        var countdownWidth = handle.GetDimensions(countdownFont, countdown, countdownScale).X;
+        DrawLine(handle, countdownFont, countdown,
             new Vector2(centerX - countdownWidth * 0.5f, top + titleHeight + 4f * uiScale),
             countdownScale, 1f, uiScale, WarningColor, outlineThickness: 1.3f);
+    }
+
+    private void DrawWantedWarning(DrawingHandleScreen handle, float uiScale, float maxWidth, float centerX, float top)
+    {
+        if (!_system.WantedWarningActive)
+            return;
+
+        EnsureWarningFonts();
+        var titleFont = _warningTitleFont!;
+        var detailFont = _warningCountdownFont!;
+
+        var remaining = _system.WantedWarningRemaining;
+        var totalSeconds = Math.Max(0, (int) MathF.Ceiling(remaining));
+        var time = $"{totalSeconds / 60}:{totalSeconds % 60:00}";
+        var title = Loc.GetString("security-wanted-warning-title");
+        var description = Loc.GetString("security-wanted-warning-desc", ("time", time));
+
+        var titleScale = FitScale(handle, titleFont, title, uiScale, maxWidth);
+        var titleWidth = handle.GetDimensions(titleFont, title, titleScale).X;
+        DrawLine(handle, titleFont, title, new Vector2(centerX - titleWidth * 0.5f, top),
+            titleScale, 1f, uiScale, WarningColor);
+
+        var titleHeight = handle.GetDimensions(titleFont, "Ag", titleScale).Y;
+        if (titleHeight <= 0f)
+            titleHeight = WarningTitleFontSize * titleScale * 1.2f;
+
+        var descriptionScale = FitScale(handle, detailFont, description, uiScale, maxWidth);
+        var descriptionWidth = handle.GetDimensions(detailFont, description, descriptionScale).X;
+        DrawLine(handle, detailFont, description,
+            new Vector2(centerX - descriptionWidth * 0.5f, top + titleHeight + 4f * uiScale),
+            descriptionScale, 1f, uiScale, WarningColor, outlineThickness: 1.3f);
+    }
+
+    private void EnsureWarningFonts()
+    {
+        _warningTitleFont ??= _cache.GetStack("Bold", size: WarningTitleFontSize);
+        _warningCountdownFont ??= _cache.GetStack("Regular", size: WarningCountdownFontSize);
     }
 
     private static float FitScale(DrawingHandleScreen handle, Font font, string text, float uiScale, float maxWidth)
