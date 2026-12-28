@@ -4,6 +4,7 @@
 using System.Numerics;
 using Content.Shared._Mono.SpaceArtillery;
 using Content.Server.Atmos.Components;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Mining;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mini.TypanWar;
@@ -46,6 +47,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
 
     [Dependency] private readonly SectorDeflectorPowerSystem _power = default!;
+    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly TagSystem _tags = default!;
@@ -56,6 +58,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
     private readonly Dictionary<EntityUid, TrackedProjectile> _trackedProjectiles = new();
     private readonly Dictionary<EntityUid, (MapId Map, Vector2 Center, float Radius)> _shuttleLast = new();
     private readonly Dictionary<EntityUid, (MapId Map, Vector2 Center, float Radius)> _shieldLast = new();
+    private readonly HashSet<EntityUid> _sealedGrids = new();
     private readonly List<ShieldInfo> _shields = new();
 
     private readonly record struct ShieldInfo(
@@ -93,6 +96,8 @@ public sealed class SectorDeflectorSystem : EntitySystem
     private void OnStartup(EntityUid uid, SectorDeflectorComponent component, ComponentStartup args)
     {
         RefreshBounds(uid, component);
+        // Stations, outposts and shuttles spawn with a shield, so they should not start in vacuum.
+        _atmosphere.EnsureBreathableAtmosphere(uid);
     }
 
     private void OnProjectileStartup(EntityUid uid, ProjectileComponent projectile, ComponentStartup args)
@@ -157,6 +162,7 @@ public sealed class SectorDeflectorSystem : EntitySystem
             return;
 
         var shields = CollectShields(_shields, trackChanges: true);
+        SyncShieldAtmosphere(shields);
         if (shields.Count == 0)
         {
             _projectilePrev.Clear();
@@ -184,6 +190,46 @@ public sealed class SectorDeflectorSystem : EntitySystem
 
         ProcessProjectiles(shields);
         ProcessShuttles(shields);
+    }
+
+    private void SyncShieldAtmosphere(List<ShieldInfo> shields)
+    {
+        foreach (var info in shields)
+        {
+            var active = info.Comp.IsActive;
+            if (!_atmosphere.SetGridSpaceSealed(info.Grid, active))
+            {
+                _sealedGrids.Remove(info.Grid);
+                continue;
+            }
+
+            if (active)
+                _sealedGrids.Add(info.Grid);
+            else
+                _sealedGrids.Remove(info.Grid);
+        }
+
+        if (_sealedGrids.Count == 0)
+            return;
+
+        List<EntityUid>? stale = null;
+        foreach (var grid in _sealedGrids)
+        {
+            if (TryComp<SectorDeflectorComponent>(grid, out var shield) && shield.IsActive)
+                continue;
+
+            stale ??= new List<EntityUid>();
+            stale.Add(grid);
+        }
+
+        if (stale == null)
+            return;
+
+        foreach (var grid in stale)
+        {
+            _atmosphere.SetGridSpaceSealed(grid, false);
+            _sealedGrids.Remove(grid);
+        }
     }
 
     private List<ShieldInfo> CollectShields(List<ShieldInfo>? target = null, bool trackChanges = false)
