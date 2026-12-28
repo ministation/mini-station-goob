@@ -4,13 +4,7 @@
                 MouseFilter="Pass">
     <ui:VesselRowLayout HorizontalExpand="True"
                         Margin="12 10">
-        <PanelContainer Name="Frame" Margin="0 0 14 0" VerticalAlignment="Center">
-            <TextureRect Name="Preview"
-                         CanShrink="True" MinSize="110 110"
-                         Stretch="KeepAspectCentered"
-                         VerticalAlignment="Center"
-                         Margin="5" />
-        </PanelContainer>
+        <PanelContainer Name="Frame" Margin="0 0 14 0" VerticalAlignment="Center" />
         <BoxContainer Orientation="Vertical"
                       HorizontalExpand="True"
                       VerticalAlignment="Center" SeparationOverride="5">

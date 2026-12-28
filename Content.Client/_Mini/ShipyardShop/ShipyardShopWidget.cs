@@ -7,7 +7,6 @@ using Content.Client._Mini.Payroll;
 using Content.Shared._Mini.ShipyardShop;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
-using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
@@ -386,7 +385,8 @@ public sealed class ShipyardShopWidget : PanelContainer
             SeparationOverride = 12,
         };
         card.AddChild(row);
-        AddPreview(row, vesselId);
+        if (VesselPreview.Create(vesselId, 64) is { } preview)
+            row.AddChild(preview);
 
         var info = new BoxContainer
         {
@@ -451,22 +451,6 @@ public sealed class ShipyardShopWidget : PanelContainer
         row.AddChild(button);
 
         return card;
-    }
-
-    private static void AddPreview(BoxContainer row, string vesselId)
-    {
-        var cache = IoCManager.Resolve<IResourceCache>();
-        if (cache.TryGetResource<TextureResource>($"/Textures/_Mini/Interface/Shipyard/Previews/{vesselId}.png",
-                out var preview))
-        {
-            row.AddChild(new TextureRect
-            {
-                Texture = preview.Texture,
-                SetSize = new Vector2(64, 64),
-                Stretch = TextureRect.StretchMode.KeepAspectCentered,
-                VerticalAlignment = VAlignment.Center,
-            });
-        }
     }
 
     private void UpdateMarket(ShipMarketStateEvent state)

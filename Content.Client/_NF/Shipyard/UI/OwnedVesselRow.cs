@@ -8,7 +8,6 @@ using Content.Shared._Mini.ShipyardShop;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Client.Graphics;
-using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
@@ -62,23 +61,15 @@ public sealed class OwnedVesselRow : PanelContainer
         };
         root.AddChild(top);
 
-        var cache = IoCManager.Resolve<IResourceCache>();
-        if (cache.TryGetResource<TextureResource>($"/Textures/_Mini/Interface/Shipyard/Previews/{vessel.ID}.png",
-                out var preview))
+        if (VesselPreview.Create(vessel.ID) is { } preview)
         {
             var frame = new PanelContainer
             {
                 PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#100e17") },
                 VerticalAlignment = VAlignment.Center,
             };
-            frame.AddChild(new TextureRect
-            {
-                Texture = preview.Texture,
-                MinSize = new Vector2(110, 110),
-                Stretch = TextureRect.StretchMode.KeepAspectCentered,
-                VerticalAlignment = VAlignment.Center,
-                Margin = new Thickness(5),
-            });
+            preview.Margin = new Thickness(5);
+            frame.AddChild(preview);
             top.AddChild(frame);
         }
 
