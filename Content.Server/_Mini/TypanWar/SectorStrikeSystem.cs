@@ -41,6 +41,8 @@ public sealed class SectorStrikeSystem : EntitySystem
 {
     private const string PirateFactionId = "PirateFaction";
     private const string ArtillerySoundPath = "/Audio/_CorvaxGoob/Adminbuse/artillery.ogg";
+    private const string WarningStartSoundPath = "/Audio/_CorvaxGoob/Machines/alarm_beep.ogg";
+    private const string WarningBeepSoundPath = "/Audio/Machines/vessel_warning.ogg";
     private const string StrikeExplosionType = "Default";
     private const float StrikeIntensity = 200f;
     private const float StrikeSlope = 5f;
@@ -50,6 +52,8 @@ public sealed class SectorStrikeSystem : EntitySystem
     private const int MaxStrikePoints = 8;
     private static readonly ProtoId<DepartmentPrototype> SecurityDepartment = "Security";
     private static readonly SoundPathSpecifier ArtillerySound = new(ArtillerySoundPath);
+    private static readonly SoundPathSpecifier WarningStartSound = new(WarningStartSoundPath);
+    private static readonly SoundPathSpecifier WarningBeepSound = new(WarningBeepSoundPath);
 
     // Console prototypes that identify a pre-placed pirate or Taipan shuttle without an explicit tag.
     private static readonly HashSet<string> PirateHullMarkers = new()
@@ -85,6 +89,9 @@ public sealed class SectorStrikeSystem : EntitySystem
     /// <summary>How long before impact the artillery sound plays. Overridable in tests.</summary>
     public TimeSpan SoundLeadTime = TimeSpan.FromSeconds(5);
 
+    /// <summary>How often the countdown beeps for players aboard the targeted shuttle. Overridable in tests.</summary>
+    public TimeSpan WarningBeepInterval = TimeSpan.FromSeconds(10);
+
     /// <summary>How often shuttle candidates are rescanned. Overridable in tests.</summary>
     public TimeSpan ScanInterval = TimeSpan.FromSeconds(0.5);
 
@@ -96,7 +103,9 @@ public sealed class SectorStrikeSystem : EntitySystem
     private sealed class StrikeState
     {
         public TimeSpan Start;
+        public TimeSpan NextBeep;
         public bool SoundPlayed;
+        public int WarningSounds;
         public readonly HashSet<ICommonSession> Warned = new();
     }
 
@@ -190,6 +199,10 @@ public sealed class SectorStrikeSystem : EntitySystem
     }
 
     public int ActiveWarningCount => _active.Count;
+
+    /// <summary>How many warning sounds have been played to the crew of a tracked grid.</summary>
+    public int GetWarningSoundCount(EntityUid grid) =>
+        _active.TryGetValue(grid, out var state) ? state.WarningSounds : 0;
 
     private void CollectCrewCounts(Dictionary<EntityUid, CrewCounts> result)
     {
@@ -434,15 +447,26 @@ public sealed class SectorStrikeSystem : EntitySystem
 
     private void StartWarning(EntityUid grid)
     {
-        var state = new StrikeState { Start = _timing.CurTime };
+        var state = new StrikeState
+        {
+            Start = _timing.CurTime,
+            NextBeep = _timing.CurTime + WarningBeepInterval
+        };
         _active[grid] = state;
         NotifyPlayers(grid, state);
+        PlayWarningSound(state, WarningStartSound, AudioParams.Default.WithVolume(-4f));
     }
 
     private void AdvanceWarning(EntityUid grid, StrikeState state)
     {
         NotifyPlayers(grid, state);
         var remaining = state.Start + WarningDuration - _timing.CurTime;
+        if (WarningBeepInterval > TimeSpan.Zero && !state.SoundPlayed && state.NextBeep <= _timing.CurTime)
+        {
+            PlayWarningSound(state, WarningBeepSound);
+            state.NextBeep = _timing.CurTime + WarningBeepInterval;
+        }
+
         if (!state.SoundPlayed && remaining <= SoundLeadTime)
         {
             state.SoundPlayed = true;
@@ -473,6 +497,16 @@ public sealed class SectorStrikeSystem : EntitySystem
             if (state.Warned.Remove(session))
                 RaiseNetworkEvent(new SectorStrikeWarningEvent(0f), session);
         }
+    }
+
+    private void PlayWarningSound(StrikeState state, SoundSpecifier sound, AudioParams? audioParams = null)
+    {
+        if (state.Warned.Count == 0)
+            return;
+
+        foreach (var session in state.Warned)
+            _audio.PlayGlobal(sound, session, audioParams);
+        state.WarningSounds++;
     }
 
     private void NotifyCancel(StrikeState state)

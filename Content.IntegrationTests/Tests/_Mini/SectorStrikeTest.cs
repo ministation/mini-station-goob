@@ -130,6 +130,7 @@ public sealed class SectorStrikeTest
         {
             strike.WarningDuration = TimeSpan.FromSeconds(120);
             strike.SoundLeadTime = TimeSpan.FromSeconds(5);
+            strike.WarningBeepInterval = TimeSpan.FromMilliseconds(50);
             strike.ScanInterval = TimeSpan.Zero;
         });
 
@@ -145,12 +146,15 @@ public sealed class SectorStrikeTest
         await PoolManager.WaitUntil(server, () => strike.TryGetWarning(shuttle, out _, out _), maxTicks: 300);
         await pair.RunTicksSync(10);
 
+        await PoolManager.WaitUntil(server, () => strike.GetWarningSoundCount(shuttle) >= 2, maxTicks: 120);
         await server.WaitAssertion(() =>
         {
             Assert.That(strike.TryGetWarning(shuttle, out var remaining, out _), Is.True,
                 "the server must track the warning");
             Assert.That(remaining, Is.GreaterThan(100f));
             Assert.That(strike.ActiveWarningCount, Is.EqualTo(1));
+            Assert.That(strike.GetWarningSoundCount(shuttle), Is.GreaterThanOrEqualTo(2),
+                "the countdown must play a start sound and periodic beeps");
         });
         await client.WaitAssertion(() =>
         {
@@ -401,6 +405,7 @@ public sealed class SectorStrikeTest
         {
             strike.WarningDuration = TimeSpan.FromSeconds(120);
             strike.SoundLeadTime = TimeSpan.FromSeconds(5);
+            strike.WarningBeepInterval = TimeSpan.FromSeconds(10);
             strike.ScanInterval = TimeSpan.FromSeconds(0.5);
         });
         await SetSectorActive(pair, false);
