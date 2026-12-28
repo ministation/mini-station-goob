@@ -66,6 +66,8 @@ public sealed class PirateCoveOutpostSpawnTest
             }
 
             station = entMan.SpawnEntity("StandardNanotrasenStation", MapCoordinates.Nullspace);
+            // Maps give NFPirate unlimited slots; the outpost borrows them instead of a JobCounts cap.
+            stationJobs.MakeJobUnlimited(station, Crew);
             var data = entMan.GetComponent<StationDataComponent>(station);
             entMan.RemoveComponent<StationCargoShuttleComponent>(station);
             entMan.RemoveComponent<StationEmergencyShuttleComponent>(station);
@@ -106,8 +108,9 @@ public sealed class PirateCoveOutpostSpawnTest
                 Assert.That(lateJoin.Jobs, Is.EquivalentTo(new[] { Captain, FirstMate, Crew }),
                     "Pirate Cove must advertise the three pirate jobs");
                 Assert.That(lateJoin.JobCounts[Captain], Is.EqualTo(1));
-                Assert.That(lateJoin.JobCounts[FirstMate], Is.EqualTo(1));
-                Assert.That(lateJoin.JobCounts[Crew], Is.EqualTo(3));
+                Assert.That(lateJoin.JobCounts[FirstMate], Is.EqualTo(3));
+                Assert.That(lateJoin.JobCounts.ContainsKey(Crew), Is.False,
+                    "Regular pirates have no outpost cap and use the station's unlimited slots");
             });
 
             var shield = entMan.GetComponent<SectorDeflectorComponent>(cove);
@@ -139,9 +142,9 @@ public sealed class PirateCoveOutpostSpawnTest
                 Assert.That(stationJobs.TryGetJobSlot(station, Captain, out var captainSlots), Is.True);
                 Assert.That(captainSlots, Is.EqualTo(1));
                 Assert.That(stationJobs.TryGetJobSlot(station, FirstMate, out var firstMateSlots), Is.True);
-                Assert.That(firstMateSlots, Is.EqualTo(1));
+                Assert.That(firstMateSlots, Is.EqualTo(3));
                 Assert.That(stationJobs.TryGetJobSlot(station, Crew, out var crewSlots), Is.True);
-                Assert.That(crewSlots, Is.EqualTo(3));
+                Assert.That(crewSlots, Is.Null, "Regular pirates must have unlimited station slots");
             });
         });
 
