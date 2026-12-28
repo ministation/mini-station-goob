@@ -220,3 +220,37 @@
   - type: ConditionalSpawner
     prototypes:
     - WeaponTurretSyndicate
+
+# Asteroid rocks: old Frontier asteroid events filled their interiors with this spawner.
+- type: entity
+  name: Mining Rock Spawner
+  id: RandomRockSpawner
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Structures/Walls/rock.rsi
+      state: rock_asteroid
+  - type: RandomSpawner
+    prototypes:
+    - WallRock
+    - WallRock
+    - WallRock
+    - WallRock
+    - WallRock
+    - WallRock
+    - WallRock
+    - WallRockTin
+    - WallRockTin
+    - WallRockQuartz
+    - WallRockQuartz
+    - WallRockSilver
+    chance: .85
+    rarePrototypes:
+    - RandomArtifactSpawner20
+    - Barricade
+    - WallRockGold
+    - WallRockPlasma
+    - WallRockUranium
+    rareChance: 0.1

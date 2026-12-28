@@ -7,6 +7,9 @@
     - id: BluespaceCacheError
     - id: BluespaceVaultError
     - id: BluespaceVaultSmallError
+    - id: BluespaceAsteroid
+    - id: BluespaceAsteroidBunker
+    - id: BluespaceSyndicateFTLInterception
     - !type:NestedSelector
       tableId: NFBluespaceDungeonEventsTable
 
@@ -130,3 +133,114 @@
           reward: 10000
         paths:
         - /Maps/_NF/Bluespace/vaultsmall.yml
+
+- type: entity
+  id: BluespaceAsteroid
+  parent: BaseStationEventShortDelay
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-bluespace-asteroid-start-announcement
+    startAudio:
+      path: /Audio/Announcements/attention.ogg
+    endAnnouncement: station-event-bluespace-asteroid-end-announcement
+    earliestStart: 50
+    minimumPlayers: 15
+    weight: 3
+    duration: 1500
+    maxDuration: 1800
+    reoccurrenceDelay: 360
+    eventType: Chaotic
+  - type: GameRule
+    chaosScore: 40
+  - type: BluespaceErrorRule
+    groups:
+      grid:
+        nameLoc:
+        - station-event-bluespace-name-UnusualAsteroid
+        minimumDistance: 1500
+        maximumDistance: 2500
+        addComponents:
+        - type: Gravity
+          enabled: true
+          inherent: true
+        - type: IFF
+          color: "#E10F9B"
+        - type: LinkedLifecycleGridParent
+        - type: ProtectedGrid
+        - type: PreventPilot
+        paths:
+        - /Maps/_NF/Bluespace/asteroidvault.yml
+
+- type: entity
+  id: BluespaceAsteroidBunker
+  parent: BaseStationEventShortDelay
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-bluespace-asteroid-start-announcement
+    startAudio:
+      path: /Audio/Announcements/attention.ogg
+    endAnnouncement: station-event-bluespace-asteroid-end-announcement
+    earliestStart: 50
+    minimumPlayers: 15
+    weight: 2
+    duration: 2100
+    maxDuration: 2400
+    reoccurrenceDelay: 360
+    eventType: Chaotic
+  - type: GameRule
+    chaosScore: 50
+  - type: BluespaceErrorRule
+    groups:
+      grid:
+        nameLoc:
+        - station-event-bluespace-name-UnusualAsteroid
+        minimumDistance: 1500
+        maximumDistance: 2500
+        addComponents:
+        - type: Gravity
+          enabled: true
+          inherent: true
+        - type: IFF
+          color: "#E10F9B"
+        - type: LinkedLifecycleGridParent
+        - type: ProtectedGrid
+        - type: PreventPilot
+        paths:
+        - /Maps/_NF/Bluespace/asteroidbunker.yml
+
+- type: entity
+  id: BluespaceSyndicateFTLInterception
+  parent: BaseStationEventShortDelay
+  components:
+  - type: StationEvent
+    startAnnouncement: station-event-bluespace-syndicate-ftl-interception-start-announcement
+    startAudio:
+      path: /Audio/Misc/notice1.ogg
+    endAnnouncement: station-event-bluespace-syndicate-ftl-interception-end-announcement
+    earliestStart: 50
+    minimumPlayers: 15
+    weight: 2
+    duration: 1800
+    maxDuration: 2400
+    reoccurrenceDelay: 360
+    eventType: Chaotic
+  - type: GameRule
+    chaosScore: 50
+  - type: BluespaceErrorRule
+    groups:
+      grid:
+        nameLoc:
+        - station-event-bluespace-name-InterceptedSyndicateVessel
+        minimumDistance: 1500
+        maximumDistance: 2500
+        addComponents:
+        - type: Gravity
+          enabled: true
+          inherent: true
+        - type: IFF
+          color: "#E10F9B"
+        - type: LinkedLifecycleGridParent
+        - type: ProtectedGrid
+        - type: PreventPilot
+        paths:
+        - /Maps/_NF/Bluespace/syndieftlintercept.yml
