@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: vessel
+  id: Nightingale
+  parent: BaseVessel
+  name: shipyard-vessel-nightingale-name
+  description: shipyard-vessel-nightingale-desc
+  price: 18000
+  category: Small
+  group: Shipyard
+  shuttlePath: /Maps/_NF/Shuttles/nightingale.yml
+  class: [Medical, Civilian]
+  engine: [Plasma]

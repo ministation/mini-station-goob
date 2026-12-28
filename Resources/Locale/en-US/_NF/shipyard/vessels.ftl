@@ -24,6 +24,12 @@ shipyard-vessel-loader-desc = A compact cargo ship designed for hauling shipment
 shipyard-vessel-tyne-name = BB Tyne
 shipyard-vessel-tyne-desc = A small, agile lifeboat with an exterior deck and survivor cabin for search and rescue operations.
 
+shipyard-vessel-nightingale-name = NT Nightingale
+shipyard-vessel-nightingale-desc = A flying clinic with three docking ports. Roll a stretcher into the central ward, equipped with a stasis bed, a defibrillator and medical supplies.
+
+shipyard-vessel-rivet-name = NT Rivet
+shipyard-vessel-rivet-desc = A mobile workshop with two through-loading lanes. Feed scrap into the reclaimer and print tools on the autolathe.
+
 shipyard-vessel-pathfinder-name = KC Pathfinder
 shipyard-vessel-pathfinder-desc = Once a scout ship serving with the Nanotrasen Marine Expeditionary Forces, this now decommissioned expedition capable ship can be yours!
 
@@ -98,6 +104,8 @@ shipyard-vessel-bocakillo-name = Bocakillo
 shipyard-vessel-bocakillo-desc = A tiny plastitanium vessel suited to a crew of 2 to 3 pirates. Has a broadside autocannon, a grenade launcher and a rear-facing disposals launcher. Runs on plasma.
 shipyard-vessel-falcon-name = Falcon
 shipyard-vessel-falcon-desc = Rebuilt mining vessel made into a pirate ship with hangar bay to store vehicles, fits between 3-4 crew.
+shipyard-vessel-moray-name = Moray
+shipyard-vessel-moray-desc = A boarding craft for three. Carries a bow autocannon with two spare belts, a docking port on each flank and a stern exit for loading loot.
 shipyard-vessel-menace-name = Menace
 shipyard-vessel-menace-desc = Mail is no longer an option: you either receive it or you die.
 shipyard-vessel-schooner-name = Schooner

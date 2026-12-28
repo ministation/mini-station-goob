@@ -37,6 +37,7 @@ public sealed class BlackMarketShipyardTest
         ("Bocakillo", 35000, VesselSize.Small, VesselEngine.Plasma),
         ("Falcon", 70000, VesselSize.Medium, VesselEngine.Plasma),
         ("Menace", 21000, VesselSize.Small, VesselEngine.Plasma),
+        ("Moray", 23000, VesselSize.Small, VesselEngine.Plasma),
         ("Schooner", 60000, VesselSize.Medium, VesselEngine.Uranium),
         ("Turncoat", 85000, VesselSize.Medium, VesselEngine.Uranium),
     };
@@ -100,7 +101,7 @@ public sealed class BlackMarketShipyardTest
                 .OrderBy(id => id)
                 .ToArray();
             Assert.That(blackMarket, Is.EquivalentTo(BlackMarketVessels.Select(v => v.Id).OrderBy(id => id)),
-                "BlackMarket group must contain exactly the six pirate shuttle prototypes");
+                "BlackMarket group must contain exactly the listed pirate shuttle prototypes");
         });
 
         await pair.CleanReturnAsync();
@@ -128,7 +129,7 @@ public sealed class BlackMarketShipyardTest
             var state = yard.BuildState(comp, Guid.NewGuid(), 50000, true, false);
             var offered = state.Vessels.Select(v => v.Id).ToArray();
             Assert.That(offered, Is.EquivalentTo(BlackMarketVessels.Select(v => v.Id)),
-                "Black market console must offer exactly the six pirate vessels");
+                "Black market console must offer exactly the listed pirate vessels");
             Assert.That(offered, Does.Not.Contain("Prospector"),
                 "Black market console must not offer civilian vessels");
         });

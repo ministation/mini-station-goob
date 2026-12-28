@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: vessel
+  id: Rivet
+  parent: BaseVessel
+  name: shipyard-vessel-rivet-name
+  description: shipyard-vessel-rivet-desc
+  price: 22000
+  category: Medium
+  group: Shipyard
+  shuttlePath: /Maps/_NF/Shuttles/rivet.yml
+  class: [Engineering, Salvage, Cargo]
+  engine: [Plasma]
