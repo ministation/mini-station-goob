@@ -299,6 +299,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
     /// <summary>
     ///     Queue an explosion, with a specified epicenter and set of starting tiles.
+    ///     If <paramref name="allowedGrids"/> is not null, only those grids are damaged and space is ignored.
     /// </summary>
     public void QueueExplosion(MapCoordinates epicenter,
         string typeId,
@@ -309,7 +310,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        bool addLog = true,
+        HashSet<EntityUid>? allowedGrids = null)
     {
         if (totalIntensity <= 0 || slope <= 0)
             return;
@@ -328,6 +330,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         {
             // ignore different types or those on different maps
             if (queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
+                continue;
+
+            // restricted explosions never combine with other queued explosions
+            if (allowedGrids != null || queued.AllowedGrids != null)
                 continue;
 
             var dst2 = queued.Proto.MaxCombineDistance * queued.Proto.MaxCombineDistance;
@@ -349,7 +355,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             TileBreakScale = tileBreakScale,
             MaxTileBreak = maxTileBreak,
             CanCreateVacuum = canCreateVacuum,
-            Cause = cause
+            Cause = cause,
+            AllowedGrids = allowedGrids != null ? new HashSet<EntityUid>(allowedGrids) : null
         };
         _explosionQueue.Enqueue(boom);
         _queuedExplosions.Add(boom);
@@ -424,7 +431,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             visualEnt,
             queued.Cause,
             _map,
-            _damageableSystem);
+            _damageableSystem,
+            queued.AllowedGrids);
     }
 
     private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity)

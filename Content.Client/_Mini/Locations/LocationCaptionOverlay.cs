@@ -13,6 +13,7 @@ namespace Content.Client._Mini.Locations;
 /// <summary>
 ///     Draws the location title in the upper part of the screen: types the text out, holds it, then fades it away.
 ///     Zone captions add a smaller description line under the title.
+///     The sector strike countdown is drawn below the caption area while active.
 /// </summary>
 public sealed class LocationCaptionOverlay : Overlay
 {
@@ -20,6 +21,10 @@ public sealed class LocationCaptionOverlay : Overlay
     private const int DescriptionFontSize = 18;
     private const float FadeInDuration = 0.2f;
     private const float RiseDuration = 0.35f;
+    private const int WarningTitleFontSize = 26;
+    private const int WarningCountdownFontSize = 22;
+    private const float WarningOffset = 92f;
+    private static readonly Color WarningColor = Color.FromHex("#FF5A5A");
 
     private readonly LocationCaptionSystem _system;
     private readonly IGameTiming _timing;
@@ -27,6 +32,8 @@ public sealed class LocationCaptionOverlay : Overlay
 
     private Font? _font;
     private Font? _descriptionFont;
+    private Font? _warningTitleFont;
+    private Font? _warningCountdownFont;
 
     public override OverlaySpace Space => OverlaySpace.ScreenSpace;
 
@@ -40,18 +47,31 @@ public sealed class LocationCaptionOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        return IsActive();
+        return IsActive() || _system.WarningActive;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (!IsActive() || _system.ActiveText is not { Length: > 0 } text)
-            return;
-
         var bounds = args.ViewportBounds;
         if (bounds.Width <= 0 || bounds.Height <= 0)
             return;
 
+        var handle = args.ScreenHandle;
+        var uiScale = MathF.Max(0.1f, (args.ViewportControl as Control)?.UIScale ?? 1f);
+        var maxWidth = bounds.Width * 0.8f;
+        var centerX = bounds.Left + bounds.Width * 0.5f;
+        var top = bounds.Top + MathF.Max(72f * uiScale, bounds.Height * 0.12f);
+
+        if (IsActive() && _system.ActiveText is { Length: > 0 } text)
+            DrawCaption(handle, text, uiScale, maxWidth, centerX, top);
+
+        if (_system.WarningActive)
+            DrawStrikeWarning(handle, uiScale, maxWidth, centerX, top + WarningOffset * uiScale);
+    }
+
+    private void DrawCaption(DrawingHandleScreen handle, string text, float uiScale, float maxWidth, float centerX,
+        float top)
+    {
         var elapsed = (float)(_timing.RealTime - _system.ActiveStart).TotalSeconds;
         var typed = Math.Clamp(elapsed / LocationCaptionSystem.TypeDuration, 0f, 1f);
         var eased = 1f - MathF.Pow(1f - typed, 3f);
@@ -63,11 +83,6 @@ public sealed class LocationCaptionOverlay : Overlay
             return;
 
         _font ??= _cache.GetStack("Bold", size: FontSize);
-        var handle = args.ScreenHandle;
-        var uiScale = MathF.Max(0.1f, (args.ViewportControl as Control)?.UIScale ?? 1f);
-        var maxWidth = bounds.Width * 0.8f;
-        var centerX = bounds.Left + bounds.Width * 0.5f;
-        var top = bounds.Top + MathF.Max(72f * uiScale, bounds.Height * 0.12f);
         var rise = 1f - MathF.Min(1f, elapsed / RiseDuration);
         top -= rise * rise * 10f * uiScale;
 
@@ -135,6 +150,42 @@ public sealed class LocationCaptionOverlay : Overlay
                     scale, alpha, uiScale, titleColor);
             }
         }
+    }
+
+    private void DrawStrikeWarning(DrawingHandleScreen handle, float uiScale, float maxWidth, float centerX,
+        float top)
+    {
+        if (!_system.WarningActive)
+            return;
+
+        _warningTitleFont ??= _cache.GetStack("Bold", size: WarningTitleFontSize);
+        _warningCountdownFont ??= _cache.GetStack("Regular", size: WarningCountdownFontSize);
+
+        var remaining = _system.WarningRemaining;
+        var seconds = remaining > 0f ? Math.Max(1, (int) MathF.Ceiling(remaining)) : 0;
+        var title = Loc.GetString("sector-strike-warning-title");
+        var countdown = Loc.GetString("sector-strike-warning-countdown", ("seconds", seconds));
+
+        var titleScale = FitScale(handle, _warningTitleFont, title, uiScale, maxWidth);
+        var titleWidth = handle.GetDimensions(_warningTitleFont, title, titleScale).X;
+        DrawLine(handle, _warningTitleFont, title, new Vector2(centerX - titleWidth * 0.5f, top),
+            titleScale, 1f, uiScale, WarningColor);
+
+        var titleHeight = handle.GetDimensions(_warningTitleFont, "Ag", titleScale).Y;
+        if (titleHeight <= 0f)
+            titleHeight = WarningTitleFontSize * titleScale * 1.2f;
+
+        var countdownScale = FitScale(handle, _warningCountdownFont, countdown, uiScale, maxWidth);
+        var countdownWidth = handle.GetDimensions(_warningCountdownFont, countdown, countdownScale).X;
+        DrawLine(handle, _warningCountdownFont, countdown,
+            new Vector2(centerX - countdownWidth * 0.5f, top + titleHeight + 4f * uiScale),
+            countdownScale, 1f, uiScale, WarningColor, outlineThickness: 1.3f);
+    }
+
+    private static float FitScale(DrawingHandleScreen handle, Font font, string text, float uiScale, float maxWidth)
+    {
+        var width = handle.GetDimensions(font, text, uiScale).X;
+        return width > maxWidth && width > 0f ? uiScale * maxWidth / width : uiScale;
     }
 
     /// <summary>

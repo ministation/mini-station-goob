@@ -715,6 +715,11 @@ sealed class Explosion
     public readonly EntityUid? Cause;
 
     /// <summary>
+    ///     Grids this explosion may damage. If null, all grids and space are affected.
+    /// </summary>
+    public readonly HashSet<EntityUid>? AllowedGrids;
+
+    /// <summary>
     ///     Initialize a new instance for processing
     /// </summary>
     public Explosion(ExplosionSystem system,
@@ -732,10 +737,12 @@ sealed class Explosion
         EntityUid visualEnt,
         EntityUid? cause,
         SharedMapSystem mapSystem,
-        DamageableSystem damageable)
+        DamageableSystem damageable,
+        HashSet<EntityUid>? allowedGrids)
     {
         VisualEnt = visualEnt;
         Cause = cause;
+        AllowedGrids = allowedGrids;
         _system = system;
         _mapSystem = mapSystem;
         ExplosionType = explosionType;
@@ -882,6 +889,18 @@ sealed class Explosion
                 break;
             }
 
+            // restricted explosions only damage allowed grids and never space
+            if (AllowedGrids != null &&
+                (_currentGrid == null ||
+                 !_entMan.EntityExists(_currentGrid.Owner) ||
+                 !AllowedGrids.Contains(_currentGrid.Owner)))
+            {
+                if (!MoveNext())
+                    break;
+
+                continue;
+            }
+
             // Is the current tile on a grid (instead of in space)?
             if (_currentGrid != null &&
                 _mapSystem.TryGetTileRef(_currentGrid.Owner, _currentGrid, _currentEnumerator.Current, out var tileRef) &&
@@ -912,7 +931,7 @@ sealed class Explosion
                 if (canDamageFloor)
                     _system.DamageFloorTile(tileRef, _currentIntensity * _tileBreakScale, _maxTileBreak, _canCreateVacuum, tileUpdateList, ExplosionType);
             }
-            else
+            else if (AllowedGrids == null)
             {
                 // The current "tile" is in space. Damage any entities in that region
                 _system.ExplodeSpace(_currentLookup,
@@ -967,4 +986,5 @@ public sealed class QueuedExplosion(ExplosionPrototype proto)
     public int MaxTileBreak;
     public bool CanCreateVacuum;
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public HashSet<EntityUid>? AllowedGrids; // If set, only these grids are damaged; space is ignored.
 }

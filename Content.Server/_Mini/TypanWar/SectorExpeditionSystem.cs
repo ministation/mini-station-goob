@@ -55,6 +55,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     private const float SectorOuterRadiusJitter = MathF.PI / 4f;
     private const int SectorPlacementAttempts = 32;
     private const string PirateFactionId = "NFPirate";
+    private const string TypanFactionId = "Typan";
     private const float FreighterAlongMin = 0.42f;
     private const float FreighterAlongMax = 0.58f;
     private const float FreighterLateralMax = 420f;
@@ -965,6 +966,50 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
 
                 if (_jobs.MindTryGetJobId(mindId, out var jobId) && jobId != null &&
                     jobId.Value.Id.StartsWith("NFPirate", StringComparison.Ordinal))
+                    return true;
+
+                return false;
+            }
+
+            if (!TryComp<TransformComponent>(current, out var xform) ||
+                xform.ParentUid == current ||
+                !xform.ParentUid.IsValid())
+                break;
+
+            current = xform.ParentUid;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// True for Taipan crew: the Typan war faction, a Typan mind job or the Typan NPC faction.
+    /// </summary>
+    public bool IsTypan(EntityUid entity)
+    {
+        if (!Exists(entity))
+            return false;
+
+        var current = entity;
+        for (var i = 0; i < 16; i++)
+        {
+            if (!current.IsValid())
+                break;
+
+            if (TryComp<TypanWarFactionComponent>(current, out var faction) &&
+                faction.Side == TypanWarSide.Typan)
+                return true;
+
+            if (_factions.IsMember(current, TypanFactionId))
+                return true;
+
+            if (_mind.TryGetMind(current, out var mindId, out _))
+            {
+                if (_stationJobs.MindHasTypanFactionJob(mindId))
+                    return true;
+
+                if (_jobs.MindTryGetJobId(mindId, out var jobId) && jobId != null &&
+                    TypanWarJobs.IsTypan(jobId.Value))
                     return true;
 
                 return false;
