@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using System.Numerics;
 using Content.Server._NF.Vehicle.EntitySystems;
 using Content.Shared._NF.Vehicle.Components;
+using Content.Shared.Buckle;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
 
 namespace Content.IntegrationTests.Tests._NF;
 
@@ -26,6 +30,9 @@ public sealed class HoverbikeUpgradeTest
         var maps = server.System<SharedMapSystem>();
         var container = server.System<SharedContainerSystem>();
         var upgradeSystem = server.System<VehicleUpgradeSystem>();
+        var mover = server.System<SharedMoverController>();
+        Entity<InputMoverComponent> input = default;
+        PhysicsComponent body = default!;
 
         await server.WaitAssertion(() =>
         {
@@ -64,7 +71,41 @@ public sealed class HoverbikeUpgradeTest
                 Assert.That(upgrade.CurrentSpeedModifier, Is.EqualTo(1.35f).Within(0.001f));
                 Assert.That(move.SprintSpeedModifier, Is.EqualTo(1.35f).Within(0.001f));
             });
+
+            var rider = entMan.SpawnEntity("MobHuman", coords);
+            Assert.That(server.System<SharedBuckleSystem>().TryBuckle(rider, rider, bike), Is.True);
+            Assert.That(entMan.GetComponent<RelayInputMoverComponent>(rider).RelayEntity, Is.EqualTo(bike));
+            input = (bike, entMan.GetComponent<InputMoverComponent>(bike));
+            body = entMan.GetComponent<PhysicsComponent>(bike);
+            mover.SetVelocityDirection(input, Direction.East, 0, true);
         });
+
+        await pair.RunTicksSync(1);
+        await server.WaitAssertion(() => Assert.That(body.LinearVelocity.X, Is.InRange(0.1f, 5f)));
+        await pair.RunTicksSync(60);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<TransformComponent>(input.Owner).GridUid, Is.Null);
+            Assert.That(body.LinearVelocity.X, Is.EqualTo(8f * 1.35f).Within(0.15f));
+            mover.SetVelocityDirection(input, Direction.East, 0, false);
+            mover.SetVelocityDirection(input, Direction.North, 0, true);
+        });
+
+        await pair.RunTicksSync(12);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(body.LinearVelocity.Y, Is.GreaterThan(body.LinearVelocity.X));
+            Assert.That(body.LinearVelocity.Length(), Is.LessThanOrEqualTo(8f * 1.35f));
+            mover.SetSprinting(input, 0, true);
+        });
+        await pair.RunTicksSync(24);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(body.LinearVelocity.Y, Is.EqualTo(2.5f * 1.35f).Within(0.1f));
+            mover.SetVelocityDirection(input, Direction.North, 0, false);
+        });
+        await pair.RunTicksSync(24);
+        await server.WaitAssertion(() => Assert.That(body.LinearVelocity, Is.EqualTo(Vector2.Zero)));
 
         await pair.CleanReturnAsync();
     }

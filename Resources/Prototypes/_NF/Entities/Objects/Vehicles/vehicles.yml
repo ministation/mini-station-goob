@@ -11,32 +11,37 @@
   description: A turbine with bike handles. Very safe.
   components:
   - type: Vehicle
-    renderOver: North, East, South, West
+    renderOver: North, NorthEast, East, SouthEast, South, SouthWest, West, NorthWest
     hornSound:
       collection: BikeHorn
       params:
         variation: 0.125
+  - type: Hoverbike
   - type: MovementIgnoreGravity
-  - type: MovementAlwaysTouching
+    weightless: true
   - type: CanMoveInAir
   - type: AmbientSound
     sound: /Audio/Effects/shuttle_thruster.ogg
-    range: 8
-    volume: 5
+    range: 6
+    volume: -8
     enabled: false
   - type: MovementSpeedModifier
-    baseAcceleration: 1.7
-    baseFriction: 0.6
-    baseWalkSpeed: 4.3
+    baseAcceleration: 5
+    baseWalkSpeed: 2.5
     baseSprintSpeed: 8
   - type: Sprite
     sprite: _NF/Objects/Vehicles/hoverbike.rsi
     layers:
+    - state: frame
     - state: hull
       map: [ "enum.DamageStateVisualLayers.Base" ]
     - state: engine
       map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
     - state: lights
+      map: [ "HoverLights" ]
+      visible: false
       shader: unshaded
     noRot: true
   - type: ItemSlots
@@ -143,12 +148,17 @@
   - type: Sprite
     sprite: _NF/Objects/Vehicles/hoverbike.rsi
     layers:
+    - state: frame
     - state: hull
-      color: "#8fd3ff"
+      color: "#56baff"
     - state: engine
       map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
     - state: mailtrim
     - state: lights
+      map: [ "HoverLights" ]
+      visible: false
       shader: unshaded
     noRot: true
   - type: Storage
@@ -237,20 +247,23 @@
       collection: PoliceSiren
       params:
         variation: 0.125
-  - type: MovementSpeedModifier # Very petty on my end
-    baseAcceleration: 1.6
-    baseFriction: 0.6
-    baseWalkSpeed: 4.2
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.4
     baseSprintSpeed: 7.8
   - type: Sprite
     sprite: _NF/Objects/Vehicles/hoverbike.rsi
     layers:
+    - state: frame
     - state: hull
-      color: "#49633d"
+      color: "#df4747"
     - state: engine
       map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
     - state: nfsdstar
     - state: lights
+      map: [ "HoverLights" ]
+      visible: false
       shader: unshaded
     noRot: true
   - type: ItemSlots
@@ -335,12 +348,17 @@
   - type: Sprite
     sprite: _NF/Objects/Vehicles/hoverbike.rsi
     layers:
+    - state: frame-yellow
     - state: hull
-      color: "#3d2712"
-    - state: engine
+      color: "#bb7043"
+    - state: engine-yellow
       map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
     - state: pirate
-    - state: lights
+    - state: lights-yellow
+      map: [ "HoverLights" ]
+      visible: false
       shader: unshaded
     noRot: true
   - type: ItemSlots
@@ -413,12 +431,17 @@
   - type: Sprite
     sprite: _NF/Objects/Vehicles/hoverbike.rsi
     layers:
+    - state: frame-green
     - state: hull
-      color: "#b51e0e"
-    - state: engine
+      color: "#e43c4b"
+    - state: engine-green
       map: [ "AutoAnimate" ]
+      shader: unshaded
+      visible: false
     - state: syndicatebags
     - state: syndicatelights
+      map: [ "HoverLights" ]
+      visible: false
       shader: unshaded
     noRot: true
   - type: ItemSlots

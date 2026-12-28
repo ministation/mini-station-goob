@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Numerics;
 using Content.Goobstation.Shared.Vehicles;
+using Content.Shared._NF.Vehicle.Components;
+using Content.Shared.Buckle.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Timing;
 
 namespace Content.Goobstation.Client.Vehicles;
 
@@ -11,10 +16,12 @@ public sealed partial class VehicleSystem : SharedVehicleSystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
         base.Initialize();
+        InitializeHoverbikeRider();
         SubscribeLocalEvent<VehicleComponent, AppearanceChangeEvent>(OnAppearanceChange);
         SubscribeLocalEvent<VehicleComponent, MoveEvent>(OnMove);
     }
@@ -28,12 +35,39 @@ public sealed partial class VehicleSystem : SharedVehicleSystem
 
         SpritePos(ent);
 
-        // Frontier vehicles map their animated layer, other vehicles animate layer 0.
-        if (!_sprite.TryGetLayer((ent, spriteComp), "AutoAnimate", out var layer, false)
-            && !_sprite.TryGetLayer((ent, spriteComp), 0, out layer, false))
+        if (HasComp<HoverbikeComponent>(ent))
+        {
+            _sprite.LayerSetVisible((ent, spriteComp), "AutoAnimate", animated);
+            _sprite.LayerSetVisible((ent, spriteComp), "HoverLights", animated);
+            if (!animated)
+                _sprite.SetOffset((ent, spriteComp), Vector2.Zero);
             return;
+        }
 
-        _sprite.LayerSetAutoAnimated(layer, animated);
+        if (_sprite.TryGetLayer((ent, spriteComp), 0, out var layer, false))
+            _sprite.LayerSetAutoAnimated(layer, animated);
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        var bikes = EntityQueryEnumerator<HoverbikeComponent, SpriteComponent, PhysicsComponent>();
+        while (bikes.MoveNext(out var uid, out _, out var sprite, out var body))
+        {
+            if (!_sprite.TryGetLayer((uid, sprite), "AutoAnimate", out var jet, false) || !jet.Visible)
+                continue;
+
+            // LinearVelocity is relative to the deck, so a parked bike on a shuttle stays idle.
+            var speed = Math.Clamp(body.LinearVelocity.Length() / 8f, 0f, 1f);
+            var thrust = 0.35f + 0.65f * speed;
+            _sprite.LayerSetColor(jet, jet.Color.WithAlpha(thrust));
+            var occupied = TryComp<StrapComponent>(uid, out var strap) && strap.BuckledEntities.Count > 0;
+            var bob = occupied ? 0f : (0.5f + MathF.Sin((float) _timing.CurTime.TotalSeconds * 3f) * 0.5f) * (1f - speed);
+            _sprite.SetOffset((uid, sprite), new Vector2(0f, bob / 32f));
+        }
+
+        UpdateHoverbikeRiders();
     }
 
     private void OnMove(Entity<VehicleComponent> ent, ref MoveEvent args)
