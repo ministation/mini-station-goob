@@ -57,6 +57,7 @@ public sealed partial class ShipyardShopSystem : EntitySystem
     {
         base.Initialize();
         _sawmill = Logger.GetSawmill("shipyard-shop");
+        InitializeMarket();
         SubscribeNetworkEvent<ShipyardShopOpenRequestEvent>(OnOpen);
         SubscribeNetworkEvent<ShipyardShopRepairRequestEvent>(OnRepair);
         SubscribeNetworkEvent<ShipyardUpgradeRequestEvent>(OnUpgrade);
@@ -77,7 +78,7 @@ public sealed partial class ShipyardShopSystem : EntitySystem
     private async void OnRepair(ShipyardShopRepairRequestEvent msg, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
-        if (!_modifying.Add(session.UserId))
+        if (_shipyard.Trading.Contains(session.UserId.UserId) || !_modifying.Add(session.UserId))
         {
             await SendState(session, Loc.GetString("shipyard-shop-busy"));
             return;
@@ -87,6 +88,12 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         var charged = 0;
         try
         {
+            if (_listings.ContainsKey((session.UserId, msg.Vessel, msg.Slot)))
+            {
+                await SendState(session, Loc.GetString("ship-market-listed-lock"));
+                return;
+            }
+
             if (FindStored(owner, msg.Vessel, msg.Slot) is not { } file)
             {
                 await SendState(session, Loc.GetString("shipyard-shop-not-found"));
@@ -163,7 +170,7 @@ public sealed partial class ShipyardShopSystem : EntitySystem
     {
         foreach (var file in _shipyard.GetStoredShipFiles(owner))
         {
-            if (file.Vessel == vessel && file.Slot == slot)
+            if (file.Vessel == vessel && file.Slot == slot && !_shipyard.ListedShips.Contains(file.Path))
                 return file;
         }
 

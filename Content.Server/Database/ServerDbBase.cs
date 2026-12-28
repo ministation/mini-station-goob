@@ -1366,6 +1366,64 @@ ON CONFLICT (player_id, token_id) DO UPDATE SET amount = EXCLUDED.amount
                 : (next, telecrystalsBalance);
         }
 
+        private static string ShipTradeMarkerTokenId(Guid tradeId) => $"ship-trade:{tradeId:N}";
+
+        public async Task<bool> TransferShipCredits(Guid buyer, Guid seller, int amount, Guid tradeId)
+        {
+            if (amount <= 0 || buyer == seller || tradeId == Guid.Empty)
+                return false;
+
+            var markerTokenId = ShipTradeMarkerTokenId(tradeId);
+
+            await using var db = await GetDb();
+            await using var tx = await db.DbContext.Database.BeginTransactionAsync();
+
+            // Lock in a consistent order, including when both wallets are new.
+            var (first, second) = buyer.CompareTo(seller) < 0 ? (buyer, seller) : (seller, buyer);
+            await db.DbContext.Database.ExecuteSqlAsync($"""
+INSERT INTO player_antag_token (player_id, token_id, amount)
+VALUES ({first}, 'payroll:credits', {PayrollInitialCredits}),
+       ({second}, 'payroll:credits', {PayrollInitialCredits})
+ON CONFLICT (player_id, token_id) DO UPDATE SET amount = player_antag_token.amount
+""");
+
+            // Zero keeps the receipt out of the player inventory.
+            var marked = await db.DbContext.Database.ExecuteSqlAsync($"""
+INSERT INTO player_antag_token (player_id, token_id, amount)
+VALUES ({buyer}, {markerTokenId}, 0)
+ON CONFLICT (player_id, token_id) DO NOTHING
+""");
+            if (marked != 1)
+                return false;
+
+            var debited = await db.DbContext.Database.ExecuteSqlAsync($"""
+UPDATE player_antag_token SET amount = amount - {amount}
+WHERE player_id = {buyer} AND token_id = 'payroll:credits' AND amount >= {amount}
+""");
+            if (debited != 1)
+                return false;
+
+            var credited = await db.DbContext.Database.ExecuteSqlAsync($"""
+UPDATE player_antag_token SET amount = amount + {amount}
+WHERE player_id = {seller} AND token_id = 'payroll:credits' AND amount BETWEEN 0 AND {int.MaxValue - amount}
+""");
+            if (credited != 1)
+                return false;
+
+            await tx.CommitAsync();
+            return true;
+        }
+
+        public async Task<bool> IsShipTradePaid(Guid buyer, Guid tradeId)
+        {
+            await using var db = await GetDb();
+
+            var markerTokenId = ShipTradeMarkerTokenId(tradeId);
+            return await db.DbContext.PlayerAntagTokens
+                .AsNoTracking()
+                .AnyAsync(p => p.PlayerId == buyer && p.TokenId == markerTokenId);
+        }
+
         #endregion
 
         #region Player Records

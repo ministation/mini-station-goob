@@ -115,6 +115,22 @@ public sealed class ShipyardSystem : EntitySystem
     private bool _ended;
     private EntityUid? _saving;
     private int _nextShuttleNumber = 100;
+    internal readonly HashSet<ResPath> ListedShips = new();
+    internal readonly HashSet<Guid> Trading = new();
+
+    internal bool IsBusy(Guid owner) => _modifying.Contains(owner) || Trading.Contains(owner);
+
+    internal ResPath? TradeDestination(Guid buyer, string vesselId)
+    {
+        if (!_proto.TryIndex<VesselPrototype>(vesselId, out var vessel) || vessel.Abstract)
+            return null;
+
+        var owned = GetOwnedSlots(buyer);
+        if (owned.ContainsKey(vesselId) || CountOwnedInFaction(owned, GetFaction(vessel.Group)) >= GetSlotLimit(buyer))
+            return null;
+
+        return Slot(buyer, vesselId);
+    }
 
     private readonly record struct ShuttleNumberInfo(int Number, string BaseName, string NumberedName);
 
@@ -123,7 +139,7 @@ public sealed class ShipyardSystem : EntitySystem
 
     private static ResPath OwnerDirectory(Guid owner) => new($"/Shipyard/{owner:N}");
 
-    private static ResPath Slot(Guid owner, string vessel, int slot = 0) =>
+    internal static ResPath Slot(Guid owner, string vessel, int slot = 0) =>
         slot == 0
             ? new($"/Shipyard/{owner:N}/{vessel}.yml")
             : new($"/Shipyard/{owner:N}/{vessel}.{slot}.yml");
@@ -233,7 +249,7 @@ public sealed class ShipyardSystem : EntitySystem
         return result;
     }
 
-    private static bool TryParseFileName(string fileName, out string vessel, out int slot)
+    internal static bool TryParseFileName(string fileName, out string vessel, out int slot)
     {
         vessel = string.Empty;
         slot = 0;
@@ -347,7 +363,7 @@ public sealed class ShipyardSystem : EntitySystem
     {
         _deployed.Clear();
         _shuttleNumbers.Clear();
-        _modifying.Clear();
+        // Pending wallet operations release their own locks, even across a round restart.
         _round++;
         _ended = false;
         if (_shipyardMap is { } map && _map.MapExists(map))
@@ -501,7 +517,7 @@ public sealed class ShipyardSystem : EntitySystem
         var console = ent.Owner;
         var round = _round;
         var telecrystals = ent.Comp.Telecrystals;
-        if (_modifying.Contains(owner))
+        if (IsBusy(owner))
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-busy"));
             return;
@@ -630,6 +646,11 @@ public sealed class ShipyardSystem : EntitySystem
         }
 
         var path = Slot(owner, vessel.ID, selectedSlot.Value);
+        if (ListedShips.Contains(path))
+        {
+            Deny(ent, actor, Loc.GetString("ship-market-listed-lock"));
+            return;
+        }
         if (_deployed.ContainsKey(path) || recall != _resources.UserData.Exists(path))
         {
             UpdateUi(console, actor);
@@ -638,7 +659,9 @@ public sealed class ShipyardSystem : EntitySystem
 
         bool Deliver()
         {
-            if (!canDeliver() || _deployed.ContainsKey(path) || recall != _resources.UserData.Exists(path) ||
+            if (!canDeliver() || Trading.Contains(owner) || ListedShips.Contains(path) ||
+                (!recall && TradeDestination(owner, vessel.ID) == null) ||
+                _deployed.ContainsKey(path) || recall != _resources.UserData.Exists(path) ||
                 !TryComp<ShipyardConsoleComponent>(console, out var current) ||
                 !(recall ? CanRecallStored(current, vessel) : IsOffered(current, vessel)) ||
                 TryComp<AccessReaderComponent>(console, out var reader) && !_access.IsAllowed(actor, console, reader))
@@ -693,11 +716,17 @@ public sealed class ShipyardSystem : EntitySystem
         return root != null && IsRepairBlocked(root, owned.Proto);
     }
 
-    private bool TryGetActionContext(Entity<ShipyardConsoleComponent> ent, EntityUid actor, out Guid owner)
+    private bool TryGetActionContext(Entity<ShipyardConsoleComponent> ent, EntityUid actor, ProtoId<VesselPrototype> vessel, int slot, out Guid owner)
     {
         owner = default;
         if (_ended || actor is not { Valid: true } || !_payroll.CanUseShipyard(actor, ent.Owner, out owner))
             return false;
+
+        if (ListedShips.Contains(Slot(owner, vessel.Id, slot)))
+        {
+            Deny(ent.Owner, actor, Loc.GetString("ship-market-listed-lock"));
+            return false;
+        }
 
         if (TryComp<AccessReaderComponent>(ent.Owner, out var reader) && !_access.IsAllowed(actor, ent.Owner, reader))
         {
@@ -733,12 +762,12 @@ public sealed class ShipyardSystem : EntitySystem
     private async Task SellAsync(Entity<ShipyardConsoleComponent> ent, EntityUid actor,
         ProtoId<VesselPrototype> vessel, int slot, int quotedPrice)
     {
-        if (!TryGetActionContext(ent, actor, out var owner))
+        if (!TryGetActionContext(ent, actor, vessel, slot, out var owner))
             return;
 
         var console = ent.Owner;
         var telecrystals = ent.Comp.Telecrystals;
-        if (!_modifying.Add(owner))
+        if (Trading.Contains(owner) || !_modifying.Add(owner))
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-busy"));
             return;
@@ -819,12 +848,12 @@ public sealed class ShipyardSystem : EntitySystem
     private async Task RepairAsync(Entity<ShipyardConsoleComponent> ent, EntityUid actor,
         ProtoId<VesselPrototype> vessel, int slot, int quotedCost)
     {
-        if (!TryGetActionContext(ent, actor, out var owner))
+        if (!TryGetActionContext(ent, actor, vessel, slot, out var owner))
             return;
 
         var console = ent.Owner;
         var telecrystals = ent.Comp.Telecrystals;
-        if (!_modifying.Add(owner))
+        if (Trading.Contains(owner) || !_modifying.Add(owner))
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-busy"));
             return;
@@ -939,12 +968,12 @@ public sealed class ShipyardSystem : EntitySystem
     private async Task UpgradeAsync(Entity<ShipyardConsoleComponent> ent, EntityUid actor,
         ProtoId<VesselPrototype> vessel, int slot, ShipyardUpgrade kind, int targetTier, int quotedCost)
     {
-        if (!TryGetActionContext(ent, actor, out var owner))
+        if (!TryGetActionContext(ent, actor, vessel, slot, out var owner))
             return;
 
         var console = ent.Owner;
         var telecrystals = ent.Comp.Telecrystals;
-        if (!_modifying.Add(owner))
+        if (Trading.Contains(owner) || !_modifying.Add(owner))
         {
             Deny(ent, actor, Loc.GetString("shipyard-console-busy"));
             return;

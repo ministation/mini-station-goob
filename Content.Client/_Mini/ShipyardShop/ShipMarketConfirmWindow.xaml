@@ -1,0 +1,19 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc 'ship-market-ui-confirm-title'}"
+                      Resizable="False">
+    <BoxContainer Orientation="Vertical" VerticalExpand="True" SetWidth="440">
+        <RichTextLabel Name="PromptLabel" Margin="20 10 20 10" />
+        <BoxContainer HorizontalExpand="True">
+            <Button Name="CancelButton"
+                    Text="{Loc 'ship-market-ui-confirm-cancel'}"
+                    SetWidth="150"
+                    Margin="20 10 0 10" />
+            <Control HorizontalExpand="True" />
+            <Button Name="ConfirmButton"
+                    Text="{Loc 'ship-market-ui-confirm-buy'}"
+                    SetWidth="170"
+                    Margin="0 10 20 10" />
+        </BoxContainer>
+    </BoxContainer>
+</controls:FancyWindow>

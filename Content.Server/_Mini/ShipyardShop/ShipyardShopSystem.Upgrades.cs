@@ -321,7 +321,7 @@ public sealed partial class ShipyardShopSystem
     private async void OnUpgrade(ShipyardUpgradeRequestEvent msg, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
-        if (!_modifying.Add(session.UserId))
+        if (_shipyard.Trading.Contains(session.UserId.UserId) || !_modifying.Add(session.UserId))
         {
             await SendState(session, Loc.GetString("shipyard-shop-busy"));
             return;
@@ -332,7 +332,9 @@ public sealed partial class ShipyardShopSystem
         var result = "shipyard-upgrade-failed";
         try
         {
-            if (FindStored(owner, msg.Vessel, msg.Slot) is not { } file ||
+            if (_listings.ContainsKey((session.UserId, msg.Vessel, msg.Slot)))
+                result = "ship-market-listed-lock";
+            else if (FindStored(owner, msg.Vessel, msg.Slot) is not { } file ||
                 ReadSnapshot(file.Path) is not { } root ||
                 !ApplyUpgrade(root, GetOffer(file.Vessel, root), msg, out var cost))
             {

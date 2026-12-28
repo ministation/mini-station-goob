@@ -273,6 +273,15 @@ namespace Content.Server.Database
         /// balance change records the requested round. Returns null on refusal.
         /// </summary>
         Task<(int Credits, int Telecrystals)?> ChangePayrollBalance(Guid playerId, bool telecrystals, int delta, int? payrollRound = null);
+        /// <summary>
+        /// Atomically transfers personal credits from buyer to seller and records a durable ship-trade
+        /// marker for the buyer. Fails when the amount is not positive, buyer and seller are the same
+        /// player, tradeId is empty, the buyer lacks credits, the seller would overflow int, or the
+        /// marker already exists; a duplicate never debits again. Any refusal rolls back the marker too.
+        /// </summary>
+        Task<bool> TransferShipCredits(Guid buyer, Guid seller, int amount, Guid tradeId);
+        /// <summary>Returns whether the buyer already has the zero-amount ship-trade marker for tradeId.</summary>
+        Task<bool> IsShipTradePaid(Guid buyer, Guid tradeId);
         Task<bool> HasAdminHelpRatingSince(Guid playerUserId, DateTime sinceUtc, CancellationToken cancel = default);
         Task<int> GetAdminHelpRatingCountSince(Guid playerUserId, DateTime sinceUtc, CancellationToken cancel = default);
         Task<bool> HasPlayerRatedAdminToday(Guid playerUserId, Guid adminUserId, DateTime sinceUtc, CancellationToken cancel = default);
@@ -816,6 +825,18 @@ namespace Content.Server.Database
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.ChangePayrollBalance(playerId, telecrystals, delta, payrollRound));
+        }
+
+        public Task<bool> TransferShipCredits(Guid buyer, Guid seller, int amount, Guid tradeId)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.TransferShipCredits(buyer, seller, amount, tradeId));
+        }
+
+        public Task<bool> IsShipTradePaid(Guid buyer, Guid tradeId)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.IsShipTradePaid(buyer, tradeId));
         }
 
         public Task<bool> HasAdminHelpRatingSince(Guid playerUserId, DateTime sinceUtc, CancellationToken cancel = default)
