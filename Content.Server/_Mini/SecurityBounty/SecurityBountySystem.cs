@@ -94,6 +94,8 @@ public sealed partial class SecurityBountySystem : EntitySystem
         _paidMinds.Clear();
         _selectedPairs.Clear();
         _profileTasks.Clear();
+        _wantedUntil.Clear();
+        _wantedNotified.Clear();
     }
 
     public override void Update(float frameTime)
@@ -105,6 +107,11 @@ public sealed partial class SecurityBountySystem : EntitySystem
             return;
 
         _updateTimer = 0f;
+
+        // Zone entry has to be tracked even when no board is open, so the 15 minute
+        // wanted timer starts as soon as a suspect enters the gray or green zone.
+        GetSecurityBountyTargets();
+
         if (_refreshInProgress)
             return;
 

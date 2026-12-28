@@ -301,8 +301,11 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             var center = Vector2.Transform(circle.Center, viewMatrix);
             DrawDashedCircle(handle, center, circle.InnerRadius * MinimapScale,
                 SectorZoneStyles.GetColor(circle.Kind).WithAlpha(0.8f));
-            DrawDashedCircle(handle, center, circle.OuterRadius * MinimapScale,
-                SectorZoneStyles.GetColor(SectorZoneKind.Gray).WithAlpha(0.55f));
+            if (circle.OuterRadius > circle.InnerRadius)
+            {
+                DrawDashedCircle(handle, center, circle.OuterRadius * MinimapScale,
+                    SectorZoneStyles.GetColor(SectorZoneKind.Gray).WithAlpha(0.55f));
+            }
         }
     }
 

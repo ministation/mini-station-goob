@@ -70,6 +70,10 @@ security-bounty-redeem-no-access = Only security personnel can use the wanted bo
 security-bounty-redeem-denied = You do not have access to the wanted board
 security-bounty-board-access-denied = Only security personnel can use the wanted board
 
+# Wanted warning
+security-wanted-warning-title = You are wanted!
+security-wanted-warning-desc = Your location is revealed to security for 15 minutes: { $time }
+
 # Pinpointer issue
 security-bounty-select-success = Pinpointer locked onto target: { $target }
 security-bounty-select-already = A pinpointer for this target has already been issued

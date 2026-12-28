@@ -37,9 +37,6 @@ uplink-pirate-revolver-desc = An odd, illegal, old-looking revolver, favoured by
 uplink-pirate-cannon-name = Pirate Cannon
 uplink-pirate-cannon-desc = Kaboom! Fires cannonballs loaded into it.
 
-uplink-pirate-rifle-name = Lecter Rifle
-uplink-pirate-rifle-desc = A military-grade automatic rifle chambered in .20. Reliable and accurate in a firefight.
-
 uplink-pirate-shotgun-name = Kammerer Shotgun
 uplink-pirate-shotgun-desc = A cheap, dependable pump-action shotgun. Loads 7 rounds of 12 gauge.
 
@@ -61,11 +58,11 @@ uplink-pirate-greengrenade-desc = A foul-smelling grenade that makes you feel fu
 uplink-pirate-graygrenade-name = Gray Pirate Grenade
 uplink-pirate-graygrenade-desc = A solid grenade that feels like a cannonball.
 
-uplink-pirate-shotgunammo-name = Blunderbuss Shell Box
-uplink-pirate-shotgunammo-desc = A box of 12 gauge pellet shotgun shells, used in the blunderbuss.
+uplink-pirate-shotgunammo-name = Kammerer Shell Box
+uplink-pirate-shotgunammo-desc = A box of 12 gauge pellet shotgun shells for the Kammerer and blunderbuss.
 
-uplink-pirate-shotgunammobeanbag-name = Blunderbuss Beanbag Shell Box
-uplink-pirate-shotgunammobeanbag-desc = A box of 12 gauge beanbag shells, used in the blunderbuss.
+uplink-pirate-shotgunammobeanbag-name = Kammerer Beanbag Shell Box
+uplink-pirate-shotgunammobeanbag-desc = A box of 12 gauge beanbag shells for the Kammerer and blunderbuss.
 
 uplink-pirate-revolverammo-name = Pirate Revolver Ammo Box
 uplink-pirate-revolverammo-desc = A box of .45 magnum rounds, used in the pirate revolver and flintlock pistol.

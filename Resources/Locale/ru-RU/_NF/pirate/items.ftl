@@ -63,11 +63,11 @@ ent-BasePirateUplinkRadioDebug = { ent-BasePirateUplink }
 
 ent-BasePirateUplinkRadioPirateCaptain = { ent-BasePirateUplink }
     .desc = { ent-BasePirateUplink.desc }
-    .suffix = 20 ДБ, Капитан пиратов
+    .suffix = 30 ДБ, Капитан пиратов
 
 ent-BasePirateUplinkPirateCrew = { ent-BasePirateUplink }
     .desc = { ent-BasePirateUplink.desc }
-    .suffix = 15 ДБ, Команда
+    .suffix = 25 ДБ, Команда
 
 # Пиратские сундуки, хранилища и стойки
 ent-SuitStorageWallmountEVAPirate = настенное хранилище пиратского скафандра ВКД

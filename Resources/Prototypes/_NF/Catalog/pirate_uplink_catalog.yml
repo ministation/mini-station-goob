@@ -122,22 +122,6 @@
           - PirateUplink
 
 - type: listing
-  id: UplinkPirateRifle
-  name: uplink-pirate-rifle-name
-  description: uplink-pirate-rifle-desc
-  productEntity: WeaponRifleLecter
-  icon: { sprite: Objects/Weapons/Guns/Rifles/lecter.rsi, state: icon }
-  cost:
-    Doubloon: 7
-  categories:
-    - UplinkPirateWeapons
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - PirateUplink
-
-- type: listing
   id: UplinkPirateShotgun
   name: uplink-pirate-shotgun-name
   description: uplink-pirate-shotgun-desc
@@ -262,7 +246,7 @@
   productEntity: NFAmmunitionBoxShellShotgunBuckshot
   icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/shotgun.rsi, state: base }
   cost:
-    Doubloon: 2
+    Doubloon: 1
   categories:
     - UplinkPirateAmmo
   conditions:
@@ -278,7 +262,7 @@
   productEntity: NFAmmunitionBoxShellShotgunBeanbag
   icon: { sprite: Objects/Weapons/Guns/Ammunition/Boxes/shotgun.rsi, state: base }
   cost:
-    Doubloon: 2
+    Doubloon: 1
   categories:
     - UplinkPirateAmmo
   conditions:

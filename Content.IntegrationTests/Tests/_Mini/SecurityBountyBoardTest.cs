@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using System.Reflection;
 using System.Threading.Tasks;
+using Content.Client._Mini.Locations;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mini.SecurityBounty;
+using Content.Server._Mini.TypanWar;
 using Content.Server.Cuffs;
 using Content.Server.Database;
 using Content.Server.Mind;
@@ -25,6 +31,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._Mini;
 
@@ -64,6 +71,9 @@ public sealed class SecurityBountyBoardTest
         async Task CheckAsync()
         {
             entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var deflector = server.System<SectorDeflectorSystem>();
+            var stationShield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid.Owner);
+            deflector.RefreshBounds(map.Grid.Owner, stationShield);
             Assert.That(await db.ChangePayrollBalance(user.UserId, telecrystals, deposit), Is.Not.Null);
             var suspect = entMan.SpawnEntity("MobHuman", map.GridCoords);
             var minds = server.System<MindSystem>();
@@ -82,9 +92,15 @@ public sealed class SecurityBountyBoardTest
             Assert.That(reward, Is.InRange(4, 18));
 
             Assert.That(await db.ChangePayrollBalance(user.UserId, telecrystals, -deposit), Is.Not.Null);
-            entMan.RemoveComponent<SectorStationSideComponent>(map.Grid.Owner);
-            Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out _), Is.False);
-            entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var timing = server.ResolveDependency<IGameTiming>();
+            var transform = server.System<SharedTransformSystem>();
+            transform.SetWorldPosition(suspect, new Vector2(SectorStationSideComponent.ShuttleDetectionRange + 100f, 0f));
+            Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out _), Is.True,
+                "a suspect who left the wanted zone stays wanted for 15 minutes");
+            ExpireSecurityBountyWarrant(timing, bounties, mind.Owner);
+            Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out _), Is.False,
+                "the warrant expires after the wanted duration");
+            transform.SetCoordinates(suspect, map.GridCoords);
             Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out var returned), Is.True);
             Assert.That(await bounties.GetSecurityBountyProfileAsync(returned), Is.EqualTo(profile));
 
@@ -150,6 +166,9 @@ public sealed class SecurityBountyBoardTest
         async Task CheckAsync()
         {
             entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var deflector = server.System<SectorDeflectorSystem>();
+            var stationShield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid.Owner);
+            deflector.RefreshBounds(map.Grid.Owner, stationShield);
             var suspect = entMan.SpawnEntity("MobHuman", map.GridCoords);
             var minds = server.System<MindSystem>();
             var suspectMind = minds.CreateMind(null);
@@ -217,11 +236,15 @@ public sealed class SecurityBountyBoardTest
         var map = await pair.CreateTestMap();
         var maps = server.System<SharedMapSystem>();
         var xform = server.System<SharedTransformSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var zones = server.System<SectorZoneSystem>();
         var minds = server.System<MindSystem>();
         var roles = server.System<RoleSystem>();
         var bounties = server.System<SecurityBountySystem>();
         EntityUid pirateMind = default;
         EntityUid typanMind = default;
+        EntityUid pirate = default;
+        EntityUid typan = default;
 
         await server.WaitPost(() =>
         {
@@ -237,13 +260,22 @@ public sealed class SecurityBountyBoardTest
             side.Side = TypanWarSide.Typan;
             side.HideOnRadar = true;
 
-            var pirate = entMan.SpawnEntity("MobHuman", new EntityCoordinates(cove, 0.5f, 0.5f));
+            var coveShield = entMan.AddComponent<SectorDeflectorComponent>(cove);
+            coveShield.Outpost = true;
+            coveShield.Pirate = true;
+            deflector.RefreshBounds(cove, coveShield);
+            var typanShield = entMan.AddComponent<SectorDeflectorComponent>(typanGrid);
+            typanShield.Outpost = true;
+            typanShield.Typan = true;
+            deflector.RefreshBounds(typanGrid, typanShield);
+
+            pirate = entMan.SpawnEntity("MobHuman", new EntityCoordinates(cove, 0.5f, 0.5f));
             var pirateMindEnt = minds.CreateMind(null);
             pirateMind = pirateMindEnt.Owner;
             minds.TransferTo(pirateMind, pirate, mind: pirateMindEnt);
             roles.MindAddJobRole(pirateMind, jobPrototype: "NFPirate");
 
-            var typan = entMan.SpawnEntity("MobHuman", new EntityCoordinates(typanGrid, 0.5f, 0.5f));
+            typan = entMan.SpawnEntity("MobHuman", new EntityCoordinates(typanGrid, 0.5f, 0.5f));
             var typanMindEnt = minds.CreateMind(null);
             typanMind = typanMindEnt.Owner;
             minds.TransferTo(typanMind, typan, mind: typanMindEnt);
@@ -254,11 +286,217 @@ public sealed class SecurityBountyBoardTest
 
         await server.WaitAssertion(() =>
         {
+            Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Special),
+                "a pirate at the pirate cove is in the special zone");
+            Assert.That(zones.GetZone(typan), Is.EqualTo(SectorZoneKind.Special),
+                "a Taipan at the Taipan station is in the special zone");
+
             var targets = bounties.GetSecurityBountyTargets();
             Assert.That(targets.Any(t => t.MindId == pirateMind), Is.False, "pirate at home must not be wanted");
             Assert.That(targets.Any(t => t.MindId == typanMind), Is.False, "taipan at home must not be wanted");
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SectorGrayAndGreenZonesGateSecurityBounties()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var xform = server.System<SharedTransformSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var zones = server.System<SectorZoneSystem>();
+        var minds = server.System<MindSystem>();
+        var roles = server.System<RoleSystem>();
+        var bounties = server.System<SecurityBountySystem>();
+        var captions = client.System<LocationCaptionSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        EntityUid pirateMind = default;
+        EntityUid typanMind = default;
+        EntityUid pirate = default;
+        EntityUid typan = default;
+        var stationCenter = Vector2.Zero;
+        var grayOffset = new Vector2(SectorStationSideComponent.ShuttleDetectionRange - 100f, 0f);
+        var redOffset = new Vector2(SectorStationSideComponent.ShuttleDetectionRange + 100f, 0f);
+
+        await server.WaitPost(() =>
+        {
+            entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid.Owner);
+            deflector.RefreshBounds(map.Grid.Owner, shield);
+            stationCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid.Owner));
+
+            // Both start in red space, so neither has ever been in a wanted zone.
+            pirate = entMan.SpawnEntity("MobHuman", new MapCoordinates(stationCenter + redOffset, map.MapId));
+            var pirateMindEnt = minds.CreateMind(pair.Player!.UserId);
+            pirateMind = pirateMindEnt.Owner;
+            minds.TransferTo(pirateMind, pirate, mind: pirateMindEnt);
+            roles.MindAddJobRole(pirateMind, jobPrototype: "NFPirate");
+
+            typan = entMan.SpawnEntity("MobHuman", new MapCoordinates(stationCenter - redOffset, map.MapId));
+            var typanMindEnt = minds.CreateMind(null);
+            typanMind = typanMindEnt.Owner;
+            minds.TransferTo(typanMind, typan, mind: typanMindEnt);
+            roles.MindAddJobRole(typanMind, jobPrototype: "TypanPatrol");
+        });
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, pirate, true));
+
+        await server.WaitRunTicks(5);
+        await pair.RunTicksSync(10);
+
+        await server.WaitAssertion(() =>
+        {
+            bool Wanted(EntityUid mind) => bounties.GetSecurityBountyTargets().Any(t => t.MindId == mind);
+
+            Assert.That(SecurityBountySystem.WantedDuration, Is.EqualTo(TimeSpan.FromMinutes(15)),
+                "the wanted timer must last 15 minutes");
+            Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Red));
+            Assert.That(zones.GetZone(typan), Is.EqualTo(SectorZoneKind.Red));
+            Assert.That(Wanted(pirateMind), Is.False, "a pirate who never entered a wanted zone must not be wanted");
+            Assert.That(Wanted(typanMind), Is.False, "a Taipan who never entered a wanted zone must not be wanted");
+            Assert.That(bounties.WantedWarningSoundCount, Is.Zero, "no warning sound before entering a wanted zone");
+
+            // Move the pirate into the gray zone; the periodic scan records the visit without an open board.
+            xform.SetWorldPosition(pirate, stationCenter + grayOffset);
+            Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Gray));
+        });
+
+        // Let the 1 second periodic scan notice the pirate in the gray zone.
+        await server.WaitRunTicks(90);
+        await pair.RunTicksSync(10);
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(captions.WantedWarningActive, Is.True,
+                "entering the gray zone must show the wanted warning to the suspect");
+            Assert.That(captions.WantedWarningPaused, Is.True,
+                "the countdown must be frozen while the suspect is inside the gray zone");
+            Assert.That(captions.WantedWarningRemaining, Is.InRange(895f, 900f),
+                "the countdown must start near 15 minutes");
+        });
+
+        var firstDeadline = TimeSpan.Zero;
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(bounties.WantedWarningSoundCount, Is.EqualTo(1),
+                "the wanted warning must be sent and played once when the warrant starts");
+            firstDeadline = GetWantedDeadline(bounties, pirateMind);
+            Assert.That(firstDeadline - timing.CurTime, Is.InRange(TimeSpan.FromMinutes(14), TimeSpan.FromMinutes(15)),
+                "the warrant deadline must be 15 minutes away");
+        });
+
+        // Staying in the gray zone extends the timer instead of letting it count down.
+        await server.WaitRunTicks(45);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(GetWantedDeadline(bounties, pirateMind), Is.GreaterThan(firstDeadline),
+                "the timer must be extended while the pirate stays in the gray zone");
+            Assert.That(bounties.WantedWarningSoundCount, Is.EqualTo(1),
+                "staying in the gray zone must not replay the warning sound");
+
+            // Leaving the gray zone starts the countdown.
+            xform.SetWorldPosition(pirate, stationCenter + redOffset);
+            Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Red));
+        });
+        await server.WaitRunTicks(45);
+        await pair.RunTicksSync(10);
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(captions.WantedWarningActive, Is.True,
+                "the warning must stay while the suspect is still wanted");
+            Assert.That(captions.WantedWarningPaused, Is.False,
+                "the countdown must run after leaving the gray zone");
+            Assert.That(captions.WantedWarningRemaining, Is.InRange(880f, 900f),
+                "the countdown must still be near 15 minutes after leaving");
+        });
+
+        var leftDeadline = TimeSpan.Zero;
+        await server.WaitAssertion(() =>
+        {
+            leftDeadline = GetWantedDeadline(bounties, pirateMind);
+            Assert.That(bounties.GetSecurityBountyTargets().Any(t => t.MindId == pirateMind), Is.True,
+                "a suspect who entered the gray zone stays wanted after leaving it");
+            Assert.That(bounties.WantedWarningSoundCount, Is.EqualTo(1),
+                "leaving the wanted zone must not replay the warning sound");
+        });
+
+        // Re-entering the gray zone before the timer expires extends it back to 15 minutes.
+        await server.WaitPost(() => xform.SetWorldPosition(pirate, stationCenter + grayOffset));
+        await server.WaitRunTicks(45);
+        await pair.RunTicksSync(10);
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(captions.WantedWarningPaused, Is.True,
+                "re-entering the gray zone must pause the countdown again");
+            Assert.That(captions.WantedWarningRemaining, Is.InRange(895f, 900f),
+                "re-entering the gray zone must extend the countdown to 15 minutes");
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(GetWantedDeadline(bounties, pirateMind), Is.GreaterThan(leftDeadline),
+                "re-entering the gray zone must extend the timer");
+            Assert.That(bounties.WantedWarningSoundCount, Is.EqualTo(1),
+                "re-entering while already wanted must not replay the warning sound");
+
+            bool Wanted(EntityUid mind) => bounties.GetSecurityBountyTargets().Any(t => t.MindId == mind);
+
+            // The green zone inside the station shield also starts the timer.
+            xform.SetWorldPosition(pirate, stationCenter + redOffset);
+            xform.SetWorldPosition(typan, stationCenter);
+            Assert.That(zones.GetZone(typan), Is.EqualTo(SectorZoneKind.Green));
+            Assert.That(Wanted(typanMind), Is.True, "a Taipan in the station green zone must be wanted");
+            xform.SetWorldPosition(typan, stationCenter - redOffset);
+            Assert.That(zones.GetZone(typan), Is.EqualTo(SectorZoneKind.Red));
+            Assert.That(Wanted(typanMind), Is.True, "a Taipan who left the wanted zone stays wanted for 15 minutes");
+
+            // Once the timer runs out, red space clears the warrant.
+            ExpireSecurityBountyWarrant(timing, bounties, pirateMind);
+            ExpireSecurityBountyWarrant(timing, bounties, typanMind);
+            Assert.That(Wanted(pirateMind), Is.False, "the pirate is off the board after the timer expires");
+            Assert.That(Wanted(typanMind), Is.False, "the Taipan is off the board after the timer expires");
+        });
+        await pair.RunTicksSync(10);
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(captions.WantedWarningActive, Is.False,
+                "the wanted warning must disappear when the timer expires");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            bool Wanted(EntityUid mind) => bounties.GetSecurityBountyTargets().Any(t => t.MindId == mind);
+
+            // Re-entering after expiry starts a new warrant and warns the suspect again.
+            xform.SetWorldPosition(pirate, stationCenter + grayOffset);
+            xform.SetWorldPosition(typan, stationCenter - grayOffset);
+            Assert.That(Wanted(pirateMind), Is.True, "re-entering the gray zone puts the pirate back on the board");
+            Assert.That(Wanted(typanMind), Is.True, "re-entering the gray zone puts the Taipan back on the board");
+            Assert.That(bounties.WantedWarningSoundCount, Is.EqualTo(2),
+                "re-entering the gray zone after the timer expires must warn the suspect again");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static Dictionary<EntityUid, TimeSpan> GetWantedDeadlines(SecurityBountySystem bounties)
+    {
+        var field = typeof(SecurityBountySystem).GetField("_wantedUntil", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        return (Dictionary<EntityUid, TimeSpan>) field.GetValue(bounties)!;
+    }
+
+    private static void ExpireSecurityBountyWarrant(IGameTiming timing, SecurityBountySystem bounties, EntityUid mindId)
+    {
+        GetWantedDeadlines(bounties)[mindId] = timing.CurTime - TimeSpan.FromSeconds(1);
+    }
+
+    private static TimeSpan GetWantedDeadline(SecurityBountySystem bounties, EntityUid mindId)
+    {
+        return GetWantedDeadlines(bounties)[mindId];
     }
 }

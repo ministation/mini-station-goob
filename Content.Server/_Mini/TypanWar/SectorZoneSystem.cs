@@ -14,7 +14,8 @@ namespace Content.Server._Mini.TypanWar;
 /// <summary>
 /// Classifies a point or an entity into a sector zone. Purely geometric: callers decide
 /// whether the zone is relevant for the current round. Pirate outposts only count for pirates
-/// and trade centers are gray zones rather than green ones.
+/// and trade centers are gray zones rather than green ones. Taipan and pirate outposts only
+/// produce their special zone and have no gray ring around them.
 /// </summary>
 public sealed class SectorZoneSystem : EntitySystem
 {
@@ -67,7 +68,9 @@ public sealed class SectorZoneSystem : EntitySystem
     /// <summary>
     /// Zone of a world position on the given map. Returns null when the map has no station
     /// or outpost shields; shuttle shields are ignored entirely. Trade center shields are gray
-    /// inside their buffer, while green station shields take priority over them.
+    /// inside their buffer, while green station shields take priority over them. Taipan and
+    /// pirate anchors never contribute gray: outside their special buffer the zone is red or
+    /// comes from a regular station or outpost anchor.
     /// </summary>
     public SectorZoneKind? GetZone(MapId mapId, Vector2 worldPosition, bool includePirate = true)
     {
@@ -91,16 +94,17 @@ public sealed class SectorZoneSystem : EntitySystem
             hasAnchor = true;
             var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(shieldXform));
             var distance = Vector2.Distance(worldPosition, center);
+            var anchorKind = GetAnchorZoneKind(grid, shield);
             if (distance <= shield.Radius + GreenBuffer)
             {
-                var anchorKind = GetAnchorZoneKind(grid, shield);
                 if (anchorKind == SectorZoneKind.Gray)
                     tradeAnchor = true;
                 else
                     return anchorKind;
             }
 
-            if (distance < nearest)
+            // Taipan and the pirate outpost have no gray ring around their special zone.
+            if (anchorKind != SectorZoneKind.Special && distance < nearest)
                 nearest = distance;
         }
 
@@ -117,7 +121,8 @@ public sealed class SectorZoneSystem : EntitySystem
 
     /// <summary>
     /// Dashed zone boundaries for the observer: one zone circle and one gray circle per visible
-    /// station or outpost anchor. Trade centers use gray for the inner circle too.
+    /// station or outpost anchor. Trade centers use gray for the inner circle too, while special
+    /// anchors repeat the inner radius so no gray circle is drawn around Taipan or the pirate outpost.
     /// Pirate outposts are included for pirates only.
     /// </summary>
     public List<SectorZoneCircle> GetZoneCircles(EntityUid observer, EntityUid? actor = null)
@@ -142,11 +147,15 @@ public sealed class SectorZoneSystem : EntitySystem
 
             var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(shieldXform));
             var kind = GetAnchorZoneKind(grid, shield);
+            var innerRadius = shield.Radius + GreenBuffer;
+            var outerRadius = kind == SectorZoneKind.Special
+                ? innerRadius
+                : SectorStationSideComponent.ShuttleDetectionRange;
             result.Add(new SectorZoneCircle(
                 mapId,
                 center,
-                shield.Radius + GreenBuffer,
-                SectorStationSideComponent.ShuttleDetectionRange,
+                innerRadius,
+                outerRadius,
                 kind));
         }
 

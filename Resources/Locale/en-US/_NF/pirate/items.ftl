@@ -63,11 +63,11 @@ ent-BasePirateUplinkRadioDebug = { ent-BasePirateUplink }
 
 ent-BasePirateUplinkRadioPirateCaptain = { ent-BasePirateUplink }
     .desc = { ent-BasePirateUplink.desc }
-    .suffix = 20 DB, P. Captain
+    .suffix = 30 DB, P. Captain
 
 ent-BasePirateUplinkPirateCrew = { ent-BasePirateUplink }
     .desc = { ent-BasePirateUplink.desc }
-    .suffix = 15 DB, Crew
+    .suffix = 25 DB, Crew
 
 # Pirate chests, storage units and racks
 ent-SuitStorageWallmountEVAPirate = pirate EVA suit wallstorage unit

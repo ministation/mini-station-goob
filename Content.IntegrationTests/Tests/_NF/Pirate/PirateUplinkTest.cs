@@ -79,10 +79,10 @@ public sealed class PirateUplinkTest
             {
                 Assert.That(captainStore.CurrencyWhitelist, Does.Contain(Doubloon),
                     "Pirate uplink must accept Doubloons.");
-                Assert.That(captainStore.Balance[Doubloon].Float(), Is.EqualTo(20f),
-                    "Pirate captain uplink must start with 20 DB.");
-                Assert.That(crewStore.Balance[Doubloon].Float(), Is.EqualTo(15f),
-                    "Pirate crew uplink must start with 15 DB.");
+                Assert.That(captainStore.Balance[Doubloon].Float(), Is.EqualTo(30f),
+                    "Pirate captain uplink must start with 30 DB.");
+                Assert.That(crewStore.Balance[Doubloon].Float(), Is.EqualTo(25f),
+                    "Pirate crew uplink must start with 25 DB.");
                 Assert.That(emptyStore.Balance[Doubloon].Float(), Is.EqualTo(0f),
                     "Empty pirate uplink must start with 0 DB.");
                 Assert.That(debugStore.Balance[Doubloon].Float(), Is.EqualTo(99999f),
@@ -105,7 +105,7 @@ public sealed class PirateUplinkTest
                 "Catalogue must contain pirate medical listings.");
             foreach (var id in new[]
                      {
-                         "UplinkPirateRifle", "UplinkPirateShotgun",
+                         "UplinkPirateShotgun",
                          "UplinkPirateBrutepack", "UplinkPirateOintment", "UplinkPirateGauze", "UplinkPirateBloodpack",
                          "UplinkPirateEmergencyMedipen", "UplinkPirateMedkitFilled", "UplinkPirateCombatMedipen",
                          "UplinkPirateMedkitCombatFilled",
@@ -113,6 +113,14 @@ public sealed class PirateUplinkTest
             {
                 Assert.That(pirateListings.Any(p => p.ID == id), Is.True,
                     $"Catalogue must contain {id}.");
+            }
+            Assert.That(pirateListings.Any(p => p.ID == "UplinkPirateRifle" || p.ProductEntity == "WeaponRifleLecter"),
+                Is.False, "Pirate uplink must not sell the Lecter.");
+            foreach (var id in new[] { "UplinkPirateShotgunAmmo", "UplinkPirateShotgunAmmoBeanbag" })
+            {
+                var ammo = pirateListings.Single(p => p.ID == id);
+                Assert.That(ammo.Cost[Doubloon].Float(), Is.EqualTo(1f),
+                    $"{id} must cost 1 Doubloon.");
             }
             foreach (var listing in pirateListings)
             {
@@ -133,8 +141,6 @@ public sealed class PirateUplinkTest
             var available = storeSystem.GetAvailableListings(buyer, captainUplink, captainStore).ToList();
             Assert.That(available.Any(x => x.ID == "UplinkPirateRevolver"), Is.True,
                 "Jobless buyer must see unrestricted pirate weapons.");
-            Assert.That(available.Any(x => x.ID == "UplinkPirateRifle"), Is.True,
-                "Jobless buyer must see unrestricted pirate rifles.");
             Assert.That(available.Any(x => x.ID == "UplinkPirateHardsuitCaptain"), Is.False,
                 "Captain-only listing must be hidden from a jobless buyer.");
             Assert.That(available.Any(x => x.ID == "UplinkEnergyCutlass"), Is.False,
