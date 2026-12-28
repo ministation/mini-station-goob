@@ -10,7 +10,8 @@ namespace Content.Shared._Mini.TypanWar;
 /// <summary>
 /// A zone boundary pair around one station or outpost anchor: the inner circle is the
 /// anchor zone edge (green or special, gray for trade centers), the outer circle is the
-/// gray zone edge.
+/// gray zone edge. Anchors without a gray ring (Taipan and the pirate outpost) repeat the
+/// inner radius as the outer one.
 /// </summary>
 [Serializable, NetSerializable]
 public readonly record struct SectorZoneCircle(

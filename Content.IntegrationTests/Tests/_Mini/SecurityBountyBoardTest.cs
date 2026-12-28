@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mini.SecurityBounty;
+using Content.Server._Mini.TypanWar;
 using Content.Server.Cuffs;
 using Content.Server.Database;
 using Content.Server.Mind;
@@ -64,6 +66,9 @@ public sealed class SecurityBountyBoardTest
         async Task CheckAsync()
         {
             entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var deflector = server.System<SectorDeflectorSystem>();
+            var stationShield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid.Owner);
+            deflector.RefreshBounds(map.Grid.Owner, stationShield);
             Assert.That(await db.ChangePayrollBalance(user.UserId, telecrystals, deposit), Is.Not.Null);
             var suspect = entMan.SpawnEntity("MobHuman", map.GridCoords);
             var minds = server.System<MindSystem>();
@@ -82,9 +87,11 @@ public sealed class SecurityBountyBoardTest
             Assert.That(reward, Is.InRange(4, 18));
 
             Assert.That(await db.ChangePayrollBalance(user.UserId, telecrystals, -deposit), Is.Not.Null);
-            entMan.RemoveComponent<SectorStationSideComponent>(map.Grid.Owner);
-            Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out _), Is.False);
-            entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var transform = server.System<SharedTransformSystem>();
+            transform.SetWorldPosition(suspect, new Vector2(SectorStationSideComponent.ShuttleDetectionRange + 100f, 0f));
+            Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out _), Is.False,
+                "a suspect in red space is off the board");
+            transform.SetCoordinates(suspect, map.GridCoords);
             Assert.That(bounties.TryResolveSecurityBountyTarget(warrant.Id, out var returned), Is.True);
             Assert.That(await bounties.GetSecurityBountyProfileAsync(returned), Is.EqualTo(profile));
 
@@ -150,6 +157,9 @@ public sealed class SecurityBountyBoardTest
         async Task CheckAsync()
         {
             entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var deflector = server.System<SectorDeflectorSystem>();
+            var stationShield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid.Owner);
+            deflector.RefreshBounds(map.Grid.Owner, stationShield);
             var suspect = entMan.SpawnEntity("MobHuman", map.GridCoords);
             var minds = server.System<MindSystem>();
             var suspectMind = minds.CreateMind(null);
@@ -217,11 +227,15 @@ public sealed class SecurityBountyBoardTest
         var map = await pair.CreateTestMap();
         var maps = server.System<SharedMapSystem>();
         var xform = server.System<SharedTransformSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var zones = server.System<SectorZoneSystem>();
         var minds = server.System<MindSystem>();
         var roles = server.System<RoleSystem>();
         var bounties = server.System<SecurityBountySystem>();
         EntityUid pirateMind = default;
         EntityUid typanMind = default;
+        EntityUid pirate = default;
+        EntityUid typan = default;
 
         await server.WaitPost(() =>
         {
@@ -237,13 +251,22 @@ public sealed class SecurityBountyBoardTest
             side.Side = TypanWarSide.Typan;
             side.HideOnRadar = true;
 
-            var pirate = entMan.SpawnEntity("MobHuman", new EntityCoordinates(cove, 0.5f, 0.5f));
+            var coveShield = entMan.AddComponent<SectorDeflectorComponent>(cove);
+            coveShield.Outpost = true;
+            coveShield.Pirate = true;
+            deflector.RefreshBounds(cove, coveShield);
+            var typanShield = entMan.AddComponent<SectorDeflectorComponent>(typanGrid);
+            typanShield.Outpost = true;
+            typanShield.Typan = true;
+            deflector.RefreshBounds(typanGrid, typanShield);
+
+            pirate = entMan.SpawnEntity("MobHuman", new EntityCoordinates(cove, 0.5f, 0.5f));
             var pirateMindEnt = minds.CreateMind(null);
             pirateMind = pirateMindEnt.Owner;
             minds.TransferTo(pirateMind, pirate, mind: pirateMindEnt);
             roles.MindAddJobRole(pirateMind, jobPrototype: "NFPirate");
 
-            var typan = entMan.SpawnEntity("MobHuman", new EntityCoordinates(typanGrid, 0.5f, 0.5f));
+            typan = entMan.SpawnEntity("MobHuman", new EntityCoordinates(typanGrid, 0.5f, 0.5f));
             var typanMindEnt = minds.CreateMind(null);
             typanMind = typanMindEnt.Owner;
             minds.TransferTo(typanMind, typan, mind: typanMindEnt);
@@ -254,9 +277,87 @@ public sealed class SecurityBountyBoardTest
 
         await server.WaitAssertion(() =>
         {
+            Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Special),
+                "a pirate at the pirate cove is in the special zone");
+            Assert.That(zones.GetZone(typan), Is.EqualTo(SectorZoneKind.Special),
+                "a Taipan at the Taipan station is in the special zone");
+
             var targets = bounties.GetSecurityBountyTargets();
             Assert.That(targets.Any(t => t.MindId == pirateMind), Is.False, "pirate at home must not be wanted");
             Assert.That(targets.Any(t => t.MindId == typanMind), Is.False, "taipan at home must not be wanted");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SectorGrayAndGreenZonesGateSecurityBounties()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var xform = server.System<SharedTransformSystem>();
+        var deflector = server.System<SectorDeflectorSystem>();
+        var zones = server.System<SectorZoneSystem>();
+        var minds = server.System<MindSystem>();
+        var roles = server.System<RoleSystem>();
+        var bounties = server.System<SecurityBountySystem>();
+        EntityUid pirateMind = default;
+        EntityUid typanMind = default;
+        EntityUid pirate = default;
+        EntityUid typan = default;
+        var stationCenter = Vector2.Zero;
+
+        await server.WaitPost(() =>
+        {
+            entMan.EnsureComponent<SectorStationSideComponent>(map.Grid.Owner).Side = TypanWarSide.Nanotrasen;
+            var shield = entMan.AddComponent<SectorDeflectorComponent>(map.Grid.Owner);
+            deflector.RefreshBounds(map.Grid.Owner, shield);
+            stationCenter = Vector2.Transform(shield.Center, xform.GetWorldMatrix(map.Grid.Owner));
+
+            pirate = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var pirateMindEnt = minds.CreateMind(null);
+            pirateMind = pirateMindEnt.Owner;
+            minds.TransferTo(pirateMind, pirate, mind: pirateMindEnt);
+            roles.MindAddJobRole(pirateMind, jobPrototype: "NFPirate");
+
+            typan = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var typanMindEnt = minds.CreateMind(null);
+            typanMind = typanMindEnt.Owner;
+            minds.TransferTo(typanMind, typan, mind: typanMindEnt);
+            roles.MindAddJobRole(typanMind, jobPrototype: "TypanPatrol");
+        });
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            bool Wanted(EntityUid mind) => bounties.GetSecurityBountyTargets().Any(t => t.MindId == mind);
+
+            // Green zone: wanted, so a suspect caught and brought to the outpost board still resolves.
+            Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Green));
+            Assert.That(zones.GetZone(typan), Is.EqualTo(SectorZoneKind.Green));
+            Assert.That(Wanted(pirateMind), Is.True, "a pirate in the station green zone must be wanted");
+            Assert.That(Wanted(typanMind), Is.True, "a Taipan in the station green zone must be wanted");
+
+            // Gray zone around the station: wanted.
+            var grayOffset = new Vector2(SectorStationSideComponent.ShuttleDetectionRange - 100f, 0f);
+            xform.SetWorldPosition(pirate, stationCenter + grayOffset);
+            xform.SetWorldPosition(typan, stationCenter - grayOffset);
+            Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Gray));
+            Assert.That(zones.GetZone(typan), Is.EqualTo(SectorZoneKind.Gray));
+            Assert.That(Wanted(pirateMind), Is.True, "a pirate in the station gray zone must be wanted");
+            Assert.That(Wanted(typanMind), Is.True, "a Taipan in the station gray zone must be wanted");
+
+            // Red space: not wanted.
+            var redOffset = new Vector2(SectorStationSideComponent.ShuttleDetectionRange + 100f, 0f);
+            xform.SetWorldPosition(pirate, stationCenter + redOffset);
+            xform.SetWorldPosition(typan, stationCenter - redOffset);
+            Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Red));
+            Assert.That(zones.GetZone(typan), Is.EqualTo(SectorZoneKind.Red));
+            Assert.That(Wanted(pirateMind), Is.False, "a pirate in red space must not be wanted");
+            Assert.That(Wanted(typanMind), Is.False, "a Taipan in red space must not be wanted");
         });
 
         await pair.CleanReturnAsync();

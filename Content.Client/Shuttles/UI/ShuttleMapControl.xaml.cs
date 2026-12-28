@@ -254,8 +254,11 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             var localPos = ScalePosition(relativePos with { Y = -relativePos.Y });
             DrawDashedCircle(handle, localPos, circle.InnerRadius * MinimapScale,
                 SectorZoneStyles.GetColor(circle.Kind).WithAlpha(0.8f));
-            DrawDashedCircle(handle, localPos, circle.OuterRadius * MinimapScale,
-                SectorZoneStyles.GetColor(SectorZoneKind.Gray).WithAlpha(0.55f));
+            if (circle.OuterRadius > circle.InnerRadius)
+            {
+                DrawDashedCircle(handle, localPos, circle.OuterRadius * MinimapScale,
+                    SectorZoneStyles.GetColor(SectorZoneKind.Gray).WithAlpha(0.55f));
+            }
         }
     }
 

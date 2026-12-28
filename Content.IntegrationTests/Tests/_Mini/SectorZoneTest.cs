@@ -335,6 +335,8 @@ public sealed class SectorZoneTest
 
                 var typanCircle = circles.Single(c => Vector2.Distance(c.Center, typanCenter) < 1f);
                 Assert.That(typanCircle.Kind, Is.EqualTo(SectorZoneKind.Special), "the Taipan trade post circle stays special");
+                Assert.That(typanCircle.OuterRadius, Is.EqualTo(typanCircle.InnerRadius).Within(0.01f),
+                    "the Taipan trade post has no gray ring");
 
                 var stationCircle = circles.Single(c => Vector2.Distance(c.Center, stationCenter) < 1f);
                 Assert.That(stationCircle.Kind, Is.EqualTo(SectorZoneKind.Green), "a regular station circle stays green");
@@ -501,6 +503,7 @@ public sealed class SectorZoneTest
         var typanCenter = Vector2.Zero;
         var coveCenter = Vector2.Zero;
         var coveRadius = 0f;
+        var typanRadius = 0f;
 
         await server.WaitPost(() =>
         {
@@ -524,6 +527,7 @@ public sealed class SectorZoneTest
             typanShield.Typan = true;
             deflector.RefreshBounds(typanGrid, typanShield);
             typanCenter = Vector2.Transform(typanShield.Center, xform.GetWorldMatrix(typanGrid));
+            typanRadius = typanShield.Radius;
 
             // Pirate cove: a protected outpost grid with a pirate shield.
             var coveEntity = maps.CreateGridEntity(map.MapId);
@@ -590,6 +594,15 @@ public sealed class SectorZoneTest
                     "a mob with a pirate job is special near the cove");
                 Assert.That(zones.GetZone(nonPirateCoveMob), Is.EqualTo(SectorZoneKind.Red),
                     "a non-pirate on the pirate cove must not see a green or special zone");
+                Assert.That(zones.GetZone(map.MapId, typanCenter + new Vector2(SectorStationSideComponent.ShuttleDetectionRange - 100f, 0f)),
+                    Is.EqualTo(SectorZoneKind.Red),
+                    "Taipan has no gray ring: the space inside the old detection range stays red");
+                Assert.That(zones.GetZone(map.MapId, typanCenter + new Vector2(typanRadius + SectorZoneSystem.GreenBuffer + 50f, 0f)),
+                    Is.EqualTo(SectorZoneKind.Red),
+                    "just outside the Taipan special buffer is red, not gray");
+                Assert.That(zones.GetZone(map.MapId, coveCenter + new Vector2(0f, coveRadius + SectorZoneSystem.GreenBuffer + 50f)),
+                    Is.EqualTo(SectorZoneKind.Red),
+                    "just outside the pirate cove special buffer is red, not gray");
             });
 
             var nonPirateCircles = zones.GetZoneCircles(nonPirateMob);
@@ -613,7 +626,13 @@ public sealed class SectorZoneTest
                 Assert.That(coveCircle.Kind, Is.EqualTo(SectorZoneKind.Special));
                 Assert.That(coveCircle.Map, Is.EqualTo(map.MapId));
                 Assert.That(coveCircle.InnerRadius, Is.EqualTo(coveRadius + SectorZoneSystem.GreenBuffer).Within(0.01f));
-                Assert.That(coveCircle.OuterRadius, Is.EqualTo(SectorStationSideComponent.ShuttleDetectionRange).Within(0.01f));
+                Assert.That(coveCircle.OuterRadius, Is.EqualTo(coveCircle.InnerRadius).Within(0.01f),
+                    "the pirate cove has no gray ring");
+
+                var typanCircle = pirateCircles.Single(c => Vector2.Distance(c.Center, typanCenter) < 1f);
+                Assert.That(typanCircle.Kind, Is.EqualTo(SectorZoneKind.Special));
+                Assert.That(typanCircle.OuterRadius, Is.EqualTo(typanCircle.InnerRadius).Within(0.01f),
+                    "Taipan has no gray ring");
             });
 
             Assert.That(zones.GetZoneCircles(console), Has.Count.EqualTo(2),
