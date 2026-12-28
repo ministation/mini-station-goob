@@ -14,4 +14,15 @@ public sealed partial class ShipyardDriveComponent : Component
         3 => 60,
         _ => 20,
     };
+
+    /// <summary>
+    ///     Handling multiplier: higher tiers accelerate, turn and brake faster.
+    ///     Tier 2 adds 25%, tier 3 adds 50% on top of the baseline shuttle handling.
+    /// </summary>
+    public float Maneuverability => Tier switch
+    {
+        2 => 1.25f,
+        3 => 1.5f,
+        _ => 1f,
+    };
 }

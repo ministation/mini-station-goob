@@ -15,17 +15,47 @@ namespace Content.Server.Shuttles.Components
         public Vector2[] CenterOfThrust = new Vector2[4];
 
         /// <summary>
-        /// Thrust gets multiplied by this value if it's for braking.
+        /// Thrust gets multiplied by this value if it's for braking. Engine tier also boosts
+        /// braking because braking uses the effective thrust below.
         /// </summary>
-        public const float BrakeCoefficient = 1.5f;
+        public const float BrakeCoefficient = 2f;
+
+        /// <summary>
+        /// Baseline handling bonus applied to every shuttle, on top of the engine tier.
+        /// </summary>
+        public const float BaseManeuverability = 1.25f;
+
+        /// <summary>
+        /// Maximum velocity for a stock shuttle without engine upgrades.
+        /// </summary>
+        public const float DefaultMaxLinearVelocity = 20f;
 
         /// <summary>
         /// Maximum velocity.
         /// </summary>
         [ViewVariables(VVAccess.ReadWrite)]
-        public float BaseMaxLinearVelocity = 20f;
+        public float BaseMaxLinearVelocity = DefaultMaxLinearVelocity;
 
-        public const float MaxAngularVelocity = 4f;
+        /// <summary>
+        /// Base angular velocity cap before the engine tier multiplier.
+        /// </summary>
+        public const float BaseMaxAngularVelocity = 4f;
+
+        /// <summary>
+        /// Engine tier handling multiplier, synced from the grid's ShipyardDriveComponent.
+        /// </summary>
+        [ViewVariables]
+        public float DriveManeuverability = 1f;
+
+        /// <summary>
+        /// Total handling multiplier: baseline bonus times engine tier bonus.
+        /// </summary>
+        public float Maneuverability => BaseManeuverability * DriveManeuverability;
+
+        /// <summary>
+        /// Maximum angular velocity, raised by the engine tier.
+        /// </summary>
+        public float MaxAngularVelocity => BaseMaxAngularVelocity * DriveManeuverability;
 
         /// <summary>
         /// The cached thrust available for each cardinal direction
@@ -54,6 +84,16 @@ namespace Content.Server.Shuttles.Components
         public float AngularThrust = 0f;
 
         /// <summary>
+        /// Linear thrust with the current handling multiplier applied.
+        /// </summary>
+        public float GetLinearThrust(int index) => LinearThrust[index] * Maneuverability;
+
+        /// <summary>
+        /// Angular thrust with the current handling multiplier applied.
+        /// </summary>
+        public float GetAngularThrust() => AngularThrust * Maneuverability;
+
+        /// <summary>
         /// A bitmask of all the directions we are considered thrusting.
         /// </summary>
         [ViewVariables]
@@ -63,7 +103,7 @@ namespace Content.Server.Shuttles.Components
         /// Base damping modifier applied to the shuttle's physics component when not in FTL.
         /// </summary>
         [DataField]
-        public float BodyModifier = 0.25f;
+        public float BodyModifier = 0.5f;
 
         /// <summary>
         /// Final Damping Modifier for a shuttle.
@@ -87,9 +127,9 @@ namespace Content.Server.Shuttles.Components
         public Dictionary<InertiaDampeningMode, float> DampingModifiers = new()
         {
             [InertiaDampeningMode.Cruise] = 0.0075f,
-            [InertiaDampeningMode.Dampen] = 0.25f,
+            [InertiaDampeningMode.Dampen] = 0.5f,
             [InertiaDampeningMode.Anchor] = 2f,
-            [InertiaDampeningMode.None] = 0.25f, // Normally unobtainable
+            [InertiaDampeningMode.None] = 0.5f, // Normally unobtainable
         };
     }
 }

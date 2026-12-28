@@ -1112,8 +1112,7 @@ public sealed class ShipyardSystem : EntitySystem
             case ShipyardUpgrade.Engines:
                 var drive = EnsureComp<ShipyardDriveComponent>(ship);
                 drive.Tier = targetTier;
-                if (TryComp<ShuttleComponent>(ship, out var shuttle))
-                    shuttle.BaseMaxLinearVelocity = drive.Speed;
+                _thrusters.ApplyDriveStats(ship, drive);
                 _thrusters.RefreshEngineTier(ship);
                 return true;
             case ShipyardUpgrade.Armament:
@@ -2200,8 +2199,7 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var shuttle = EnsureComp<ShuttleComponent>(ship);
-            if (TryComp<ShipyardDriveComponent>(ship, out var drive))
-                shuttle.BaseMaxLinearVelocity = drive.Speed;
+            _thrusters.ApplyDriveStats(ship);
 
             if (TryComp<SectorDeflectorComponent>(ship, out var shield) && shield.ShuttleTier > 0)
             {

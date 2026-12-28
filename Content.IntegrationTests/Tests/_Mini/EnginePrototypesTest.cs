@@ -57,6 +57,9 @@ public sealed class EnginePrototypesTest
 
             var shuttle = entMan.EnsureComponent<ShuttleComponent>(grid);
             shuttle.BaseMaxLinearVelocity = 20f;
+            // Known raw thrust makes the tier handling multiplier easy to verify.
+            shuttle.LinearThrust[0] = 100f;
+            shuttle.AngularThrust = 100f;
 
             var thruster = entMan.SpawnEntity("Thruster", new EntityCoordinates(grid, 0.5f, 0.5f));
             var tier2 = entMan.SpawnEntity("ThrusterTier2", new EntityCoordinates(grid, 1.5f, 0.5f));
@@ -73,6 +76,19 @@ public sealed class EnginePrototypesTest
                 Assert.That(improved.Thrust, Is.GreaterThan(standard.Thrust));
                 Assert.That(drive.Tier, Is.EqualTo(2), "Anchoring a tier 2 engine must raise the grid engine tier");
                 Assert.That(shuttle.BaseMaxLinearVelocity, Is.EqualTo(drive.Speed));
+                Assert.That(drive.Maneuverability, Is.EqualTo(1.25f));
+                Assert.That(shuttle.DriveManeuverability, Is.EqualTo(drive.Maneuverability));
+                Assert.That(shuttle.Maneuverability,
+                    Is.EqualTo(ShuttleComponent.BaseManeuverability * drive.Maneuverability).Within(0.0001f),
+                    "tier 2 must raise shuttle handling");
+                Assert.That(shuttle.MaxAngularVelocity,
+                    Is.EqualTo(ShuttleComponent.BaseMaxAngularVelocity * drive.Maneuverability).Within(0.0001f));
+                Assert.That(shuttle.AngularThrust, Is.GreaterThan(0f));
+                Assert.That(shuttle.GetAngularThrust(),
+                    Is.EqualTo(shuttle.AngularThrust * shuttle.Maneuverability).Within(0.0001f));
+                Assert.That(shuttle.LinearThrust.Sum(), Is.GreaterThan(0f));
+                Assert.That(Enumerable.Range(0, shuttle.LinearThrust.Length).Sum(i => shuttle.GetLinearThrust(i)),
+                    Is.EqualTo(shuttle.LinearThrust.Sum() * shuttle.Maneuverability).Within(0.0001f));
                 Assert.That(entMan.GetComponent<FlatpackComponent>(tier2Flatpack).Entity,
                     Is.EqualTo(new EntProtoId("ThrusterTier2")));
                 Assert.That(entMan.GetComponent<FlatpackComponent>(tier3Flatpack).Entity,
@@ -89,6 +105,15 @@ public sealed class EnginePrototypesTest
                 Assert.That(entMan.GetComponent<ThrusterComponent>(tier3).Thrust, Is.GreaterThan(improved.Thrust));
                 Assert.That(drive.Tier, Is.EqualTo(3), "A tier 3 engine must raise the grid tier");
                 Assert.That(shuttle.BaseMaxLinearVelocity, Is.EqualTo(drive.Speed));
+                Assert.That(drive.Maneuverability, Is.EqualTo(1.5f));
+                Assert.That(shuttle.DriveManeuverability, Is.EqualTo(drive.Maneuverability));
+                Assert.That(shuttle.MaxAngularVelocity,
+                    Is.EqualTo(ShuttleComponent.BaseMaxAngularVelocity * drive.Maneuverability).Within(0.0001f),
+                    "tier 3 must raise the angular velocity cap");
+                Assert.That(shuttle.GetAngularThrust(),
+                    Is.EqualTo(shuttle.AngularThrust * shuttle.Maneuverability).Within(0.0001f));
+                Assert.That(Enumerable.Range(0, shuttle.LinearThrust.Length).Sum(i => shuttle.GetLinearThrust(i)),
+                    Is.EqualTo(shuttle.LinearThrust.Sum() * shuttle.Maneuverability).Within(0.0001f));
             });
             AssertTierAppearance(appearance, tier2, 3);
             AssertTierAppearance(appearance, tier3, 3);
