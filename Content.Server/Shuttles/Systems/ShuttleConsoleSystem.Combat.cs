@@ -8,6 +8,7 @@ using Content.Server.Shuttles.Components;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Database;
+using Content.Shared.Physics;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Events;
 using Content.Shared.Shuttles.Systems;
@@ -29,6 +30,7 @@ public sealed partial class ShuttleConsoleSystem
 
     private const float TrackingInterval = 0.05f;
     private const double TurnStep = Math.PI * TrackingInterval;
+    private const int OwnFireLineMask = (int) (CollisionGroup.Impassable | CollisionGroup.BulletImpassable);
     private TimeSpan _nextTracking;
 
     private void OnTargetMessage(EntityUid console, ShuttleConsoleComponent helm, ShuttleTargetMessage msg)
@@ -202,8 +204,58 @@ public sealed partial class ShuttleConsoleSystem
         _appearance.SetData(uid, ShuttleTurretVisuals.Bearing, (float)(bearing + step));
 
         if (fire && Math.Abs(delta.Theta) <= 0.02 && gun.NextFire <= _timing.CurTime &&
-            _guns.GetAmmoCount(uid) > 0 && xform.MapUid is { } map)
+            _guns.GetAmmoCount(uid) > 0 && xform.MapUid is { } map &&
+            HasClearOwnFireLine(uid, xform, origin, aim))
             _guns.AttemptShoot(uid, (uid, gun), new EntityCoordinates(map, origin + aim));
+    }
+
+    /// <summary>
+    /// Turrets fire over their own hull, but must not fire through people, consoles, machines or other
+    /// turrets on their own grid: those fixtures stop shells and would damage the firing ship.
+    /// </summary>
+    private bool HasClearOwnFireLine(EntityUid weapon, TransformComponent xform, Vector2 origin, Vector2 aim)
+    {
+        if (xform.GridUid is not { } grid || aim.LengthSquared() <= 0.01f)
+            return false;
+
+        var ray = new CollisionRay(origin, aim.Normalized(), OwnFireLineMask);
+
+        bool Ignores(EntityUid entity, EntityUid stateWeapon)
+        {
+            if (entity == stateWeapon || entity == grid)
+                return true;
+
+            if (Transform(entity).GridUid != grid)
+                return true;
+
+            if (!TryComp<FixturesComponent>(entity, out var fixtures))
+                return false;
+
+            foreach (var fixture in fixtures.Fixtures.Values)
+            {
+                if (fixture.Hard &&
+                    (fixture.CollisionLayer & OwnFireLineMask) != 0 &&
+                    !PassesOwnHull(fixture.CollisionLayer))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        foreach (var _ in _physics.IntersectRayWithPredicate(
+                     xform.MapID,
+                     ray,
+                     weapon,
+                     Ignores,
+                     aim.Length(),
+                     returnOnFirstHit: true))
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private void ClearTarget(EntityUid grid, ShuttleTargetComponent? order, ShuttleTargetStatus status)

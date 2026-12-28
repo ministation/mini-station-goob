@@ -37,6 +37,19 @@ namespace Content.Shared.Shuttles.Systems
             }
         }
 
+        /// <summary>
+        /// Deck guns fire above their own hull: walls, windows, grilles, airlocks and flimsy barriers
+        /// on the launch grid do not stop shells. People, consoles, machines and furniture do.
+        /// </summary>
+        public static bool PassesOwnHull(int collisionLayer)
+        {
+            return collisionLayer == (int) CollisionGroup.WallLayer ||
+                   collisionLayer == (int) CollisionGroup.GlassLayer ||
+                   collisionLayer == (int) CollisionGroup.AirlockLayer ||
+                   collisionLayer == (int) CollisionGroup.GlassAirlockLayer ||
+                   collisionLayer == (int) CollisionGroup.FlimsyLayer;
+        }
+
         // Deck guns fire above their own hull, not through other ships or stations.
         // People, consoles, machines and furniture on the same grid still block shells.
         private void OnShellCollision(EntityUid uid, ShipWeaponProjectileComponent shell, ref PreventCollideEvent args)
@@ -47,16 +60,8 @@ namespace Content.Shared.Shuttles.Systems
                 return;
             }
 
-            var layer = args.OtherFixture.CollisionLayer;
-            // Only hull fixtures keep the old pass-through: walls, windows, grilles, airlocks and flimsy barriers.
-            if (layer == (int) CollisionGroup.WallLayer ||
-                layer == (int) CollisionGroup.GlassLayer ||
-                layer == (int) CollisionGroup.AirlockLayer ||
-                layer == (int) CollisionGroup.GlassAirlockLayer ||
-                layer == (int) CollisionGroup.FlimsyLayer)
-            {
+            if (PassesOwnHull(args.OtherFixture.CollisionLayer))
                 args.Cancelled = true;
-            }
         }
 
         [Serializable, NetSerializable]

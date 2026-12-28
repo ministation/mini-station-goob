@@ -9,6 +9,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared.Damage.Components;
 using Content.Shared.Materials;
 using Content.Shared.Movement.Components;
 using Content.Shared.Power.Components;
@@ -87,7 +88,8 @@ public sealed class ShuttleConsoleArmamentTest
             var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
             receiver.NeedsPower = false;
             receiver.Powered = true;
-            machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, 0.5f));
+            // Keep the guns off each other's line of fire: own guns on the line stop shells.
+            machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, -0.5f));
             laser = entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(attacker, -0.5f, 0.5f));
             // A helm on the target grid keeps this scenario close to real shuttles.
             entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, 0.5f, 0.5f));
@@ -188,6 +190,96 @@ public sealed class ShuttleConsoleArmamentTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.HasComponent<ShuttleTargetComponent>(attacker), Is.False, "release must clear the target lock");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CombatDoesNotFireThroughOwnShip()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var consoleSys = server.System<ShuttleConsoleSystem>();
+        var shuttleSys = server.System<ShuttleSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var tags = server.System<TagSystem>();
+
+        EntityUid attacker = default;
+        EntityUid target = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+        EntityUid blockedGun = default;
+        EntityUid clearGun = default;
+        EntityUid ownThruster = default;
+        EntityUid ownWall = default;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.CreateMap(out var mapId);
+            var gridA = mapSys.CreateGridEntity(mapId);
+            var gridB = mapSys.CreateGridEntity(mapId);
+            attacker = gridA.Owner;
+            target = gridB.Owner;
+            for (var x = -3; x <= 3; x++)
+            {
+                for (var y = -3; y <= 3; y++)
+                {
+                    mapSys.SetTile(attacker, gridA.Comp, new Vector2i(x, y), new Tile(1));
+                    mapSys.SetTile(target, gridB.Comp, new Vector2i(x, y), new Tile(1));
+                }
+            }
+
+            entMan.EnsureComponent<ShuttleComponent>(attacker);
+            entMan.EnsureComponent<ShuttleComponent>(target);
+            shuttleSys.Enable(attacker);
+            shuttleSys.Enable(target);
+            xform.SetWorldPosition(target, new Vector2(150f, 0f));
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, -2.5f, 2.5f));
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+
+            // A thruster in front of the turret would be hit by its shell, so the turret must hold fire.
+            ownThruster = entMan.SpawnEntity("Thruster", new EntityCoordinates(attacker, 2.5f, 0.5f));
+            blockedGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, 0.5f));
+
+            // Deck guns fire over their own hull, so a wall in front must not stop the turret.
+            ownWall = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(attacker, 2.5f, -1.5f));
+            clearGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, -1.5f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, -1.5f, 2.5f));
+            tags.AddTag(actor, CanPilotTag);
+            entMan.EnsureComponent<PilotComponent>(actor);
+            ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            if (!entMan.TryGetComponent<PilotComponent>(actor, out var pilot) || pilot.Console != console)
+                consoleSys.AddPilot(console, actor, entMan.GetComponent<ShuttleConsoleComponent>(console));
+        });
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(entMan.GetNetEntity(target), true) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(35);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.GetComponent<GunComponent>(clearGun).NextFire, Is.GreaterThan(TimeSpan.Zero),
+                    "a turret with only its own hull in the way must fire");
+                Assert.That(entMan.GetComponent<GunComponent>(blockedGun).NextFire, Is.EqualTo(TimeSpan.Zero),
+                    "a turret whose shell would hit its own ship must hold fire");
+                Assert.That(entMan.GetComponent<DamageableComponent>(ownThruster).TotalDamage.Float(), Is.EqualTo(0f),
+                    "an own thruster in the firing line must not be damaged by the ship's own gun");
+                Assert.That(entMan.GetComponent<DamageableComponent>(ownWall).TotalDamage.Float(), Is.EqualTo(0f),
+                    "the ship's own hull wall must not be damaged");
+            });
         });
 
         await pair.CleanReturnAsync();
