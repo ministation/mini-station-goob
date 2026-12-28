@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: cargoBounty
+  id: BountyPolarRelief
+  reward: 450
+  description: bounty-description-polar-relief
+  entries:
+  - name: bounty-item-medkit-box
+    amount: 2
+    whitelist:
+      tags: [Medkit]
+  - name: bounty-item-bedsheet
+    amount: 2
+    whitelist:
+      tags: [Bedsheet]
+  - name: bounty-item-soup
+    amount: 2
+    whitelist:
+      tags: [Soup]
+
+- type: cargoBounty
+  id: BountyDockCrew
+  reward: 500
+  description: bounty-description-dock-crew
+  entries:
+  - name: bounty-item-toolbox
+    amount: 2
+    whitelist:
+      tags: [Toolbox]
+  - name: bounty-item-hi-viz-vest
+    amount: 2
+    whitelist:
+      tags: [HiViz]
+  - name: bounty-item-radio
+    amount: 2
+    whitelist:
+      tags: [Radio]
+      components: [Headset, RadioMicrophone]
+
+- type: cargoBounty
+  id: BountyWelcomeAboard
+  reward: 450
+  description: bounty-description-welcome-aboard
+  entries:
+  - name: bounty-item-pie
+    amount: 1
+    whitelist:
+      tags: [Pie]
+    blacklist:
+      tags: [Slice]
+  - name: bounty-item-flower
+    amount: 3
+    whitelist:
+      tags: [Flower]
+  - name: bounty-item-instrument
+    amount: 1
+    whitelist:
+      components: [Instrument]
