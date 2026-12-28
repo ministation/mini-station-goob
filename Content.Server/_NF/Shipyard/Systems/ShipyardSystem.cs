@@ -1061,6 +1061,8 @@ public sealed class ShipyardSystem : EntitySystem
         if (TerminatingOrDeleted(ship))
             return false;
 
+        TagHostileHull(ship, vessel);
+
         switch (kind)
         {
             case ShipyardUpgrade.Shield:
@@ -1094,6 +1096,22 @@ public sealed class ShipyardSystem : EntitySystem
             default:
                 return false;
         }
+    }
+
+    // Marks BlackMarket and Syndicate vessels as hostile for the green-zone BSA system.
+    private void TagHostileHull(EntityUid ship, VesselPrototype vessel)
+    {
+        var pirate = vessel.Group == VesselGroup.BlackMarket;
+        var typan = vessel.Group == VesselGroup.Syndicate;
+        if (!pirate && !typan)
+        {
+            RemComp<SectorHostileShuttleComponent>(ship);
+            return;
+        }
+
+        var hostile = EnsureComp<SectorHostileShuttleComponent>(ship);
+        hostile.Pirate = pirate;
+        hostile.Typan = typan;
     }
 
     internal bool TryRepairDeployed(EntityUid ship, VesselPrototype vessel)
@@ -2128,6 +2146,9 @@ public sealed class ShipyardSystem : EntitySystem
 
             var ship = loaded.Owner;
             EnableShipApcs(ship);
+            // Remember hostile hull ownership across saves and recalls; pre-placed hostile
+            // shuttles are tagged by map components and console markers in SectorStrikeSystem.
+            TagHostileHull(ship, vessel);
             var baseName = recall ? MetaData(ship).EntityName : LocalizedVesselName(vessel);
             if (string.IsNullOrWhiteSpace(baseName))
                 baseName = LocalizedVesselName(vessel);

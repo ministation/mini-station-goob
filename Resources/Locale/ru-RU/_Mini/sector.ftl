@@ -30,3 +30,5 @@ sector-zone-desc-green = пиратство запрещено
 sector-zone-desc-special = действуют правила владельцев территории
 sector-zone-desc-gray = грабёж разрешён
 sector-zone-desc-red = всё в рамках IC
+sector-strike-warning-title = БСА: покиньте зелёную зону!
+sector-strike-warning-countdown = Удар через { $seconds } с

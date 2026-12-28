@@ -5838,6 +5838,8 @@ entities:
     components:
     - type: MetaData
       name: СТ - Блокада-812
+    - type: SectorHostileShuttle
+      typan: true
     - type: Transform
       parent: 1
       rot: 5.830920414128576 rad
@@ -6092,6 +6094,8 @@ entities:
     components:
     - type: MetaData
       name: 'CT - Собиратель '
+    - type: SectorHostileShuttle
+      typan: true
     - type: Transform
       parent: 1
       rot: 2.6893277605387826 rad

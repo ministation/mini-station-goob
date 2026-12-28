@@ -5030,6 +5030,8 @@ entities:
     components:
     - type: MetaData
       name: 'SD | Ксенон '
+    - type: SectorHostileShuttle
+      typan: true
     - type: Transform
       parent: 1
       pos: 16.984375,21.933594

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Shared._Mini.Locations;
+using Content.Shared._Mini.TypanWar;
 using Content.Shared.GameTicking;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -40,6 +41,28 @@ public sealed class LocationCaptionSystem : EntitySystem
     /// <summary>Real time at which the current caption started.</summary>
     public TimeSpan ActiveStart { get; private set; }
 
+    /// <summary>Whether a sector strike countdown is currently shown.</summary>
+    public bool WarningActive { get; private set; }
+
+    /// <summary>Total duration of the current strike countdown in seconds.</summary>
+    public float WarningSeconds { get; private set; }
+
+    /// <summary>Real time at which the current strike countdown started.</summary>
+    public TimeSpan WarningStart { get; private set; }
+
+    /// <summary>Seconds left before the strike lands, clamped to zero when inactive.</summary>
+    public float WarningRemaining
+    {
+        get
+        {
+            if (!WarningActive)
+                return 0f;
+
+            var remaining = WarningSeconds - (float)(_timing.RealTime - WarningStart).TotalSeconds;
+            return MathF.Max(0f, remaining);
+        }
+    }
+
     public override void Initialize()
     {
         base.Initialize();
@@ -47,9 +70,10 @@ public sealed class LocationCaptionSystem : EntitySystem
         _overlay = new LocationCaptionOverlay(this, _timing, _cache);
         _overlays.AddOverlay(_overlay);
 
-        SubscribeLocalEvent<LocalPlayerDetachedEvent>(_ => Reset());
-        SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => Reset());
+        SubscribeLocalEvent<LocalPlayerDetachedEvent>(_ => ResetAll());
+        SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => ResetAll());
         SubscribeNetworkEvent<LocationCaptionEvent>(OnLocationCaption);
+        SubscribeNetworkEvent<SectorStrikeWarningEvent>(OnSectorStrikeWarning);
     }
 
     public override void Shutdown()
@@ -71,11 +95,37 @@ public sealed class LocationCaptionSystem : EntitySystem
         ActiveStart = _timing.RealTime;
     }
 
+    private void OnSectorStrikeWarning(SectorStrikeWarningEvent ev)
+    {
+        if (ev.RemainingSeconds <= 0f)
+        {
+            ResetWarning();
+            return;
+        }
+
+        WarningActive = true;
+        WarningSeconds = ev.RemainingSeconds;
+        WarningStart = _timing.RealTime;
+    }
+
     private void Reset()
     {
         ActiveText = null;
         ActiveDescription = null;
         ActiveColor = LocationCaptionEvent.DefaultColor;
+    }
+
+    private void ResetWarning()
+    {
+        WarningActive = false;
+        WarningSeconds = 0f;
+        WarningStart = TimeSpan.Zero;
+    }
+
+    private void ResetAll()
+    {
+        Reset();
+        ResetWarning();
     }
 
     public override void Update(float frameTime)
@@ -85,7 +135,10 @@ public sealed class LocationCaptionSystem : EntitySystem
         if (ActiveText != null && _timing.RealTime - ActiveStart >= TotalDurationSpan)
             Reset();
 
+        if (WarningActive && WarningRemaining <= 0f)
+            ResetWarning();
+
         if (_player.LocalEntity is not { Valid: true })
-            Reset();
+            ResetAll();
     }
 }
