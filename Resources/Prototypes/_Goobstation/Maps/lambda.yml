@@ -68,7 +68,7 @@
             # pirates
             NFPirateCaptain: [ 1, 1 ]
             NFPirateFirstMate: [ 1, 1 ]
-            NFPirate: [ 3, 3 ]
+            NFPirate: [ -1, -1 ]
             Passenger: [ -1, -1 ]
             Clown: [ 2, 2 ]
             Mime: [ 1, 1 ]

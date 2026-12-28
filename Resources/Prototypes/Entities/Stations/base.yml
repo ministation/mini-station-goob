@@ -208,7 +208,6 @@
               jobCounts:
                 NFPirateCaptain: 1
                 NFPirateFirstMate: 1
-                NFPirate: 3
           paths:
             - /Maps/_NF/POI/cove.yml # Pirate Cove
         # Spawn last
