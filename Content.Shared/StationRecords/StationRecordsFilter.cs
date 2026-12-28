@@ -4,10 +4,13 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.StationRecords;
 
-[Serializable, NetSerializable]
-public sealed class StationRecordsFilter
+[Serializable, NetSerializable, DataDefinition]
+public sealed partial class StationRecordsFilter
 {
+    [DataField]
     public StationRecordFilterType Type = StationRecordFilterType.Name;
+
+    [DataField]
     public string Value  = "";
 
     public StationRecordsFilter(StationRecordFilterType filterType, string newValue = "")
