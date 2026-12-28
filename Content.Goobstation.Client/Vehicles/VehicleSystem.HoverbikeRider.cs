@@ -23,6 +23,7 @@ public sealed partial class VehicleSystem
     private void InitializeHoverbikeRider()
     {
         SubscribeLocalEvent<BuckleComponent, BeforePostShaderRenderEvent>(OnRiderRender);
+        SubscribeLocalEvent<BuckleComponent, ComponentShutdown>(OnRiderBuckleShutdown);
     }
 
     private void UpdateHoverbikeRiders()
@@ -34,7 +35,7 @@ public sealed partial class VehicleSystem
                 && TryComp<HoverbikeComponent>(strap, out _)
                 && TryComp<SpriteComponent>(strap, out var bikeSprite);
 
-            SetRiderShader(uid, riderSprite, onHoverbike);
+            SetRiderShader(riderSprite, onHoverbike);
             if (!onHoverbike || !TryComp<SpriteComponent>(buckle.BuckledTo!.Value, out var bike))
                 continue;
 
@@ -45,23 +46,34 @@ public sealed partial class VehicleSystem
         }
     }
 
-    private void SetRiderShader(EntityUid rider, SpriteComponent sprite, bool active)
+    private void SetRiderShader(SpriteComponent sprite, bool active)
     {
-        if (_sprite.HasPostShader((rider, sprite), RiderShaderId) == active)
+        var hasShader = _sprite.TryGetPostShader(sprite, RiderShaderId, out var entry);
+        if (hasShader == active)
             return;
 
-        if (!active)
+        if (hasShader)
         {
-            _sprite.RemovePostShader((rider, sprite), RiderShaderId);
-            return;
+            entry.Shader.Dispose();
+            _sprite.RemovePostShader(sprite, RiderShaderId);
         }
 
-        var shader = _prototype.Index(RiderShader).Instance();
-        _sprite.SetPostShader((rider, sprite), new SpriteComponent.PostShaderArgs(RiderShaderId, shader)
+        if (!active)
+            return;
+
+        // Instance() is immutable, and shader parameters are set per rider on render.
+        var shader = _prototype.Index(RiderShader).InstanceUnique();
+        _sprite.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(RiderShaderId, shader)
         {
             RaiseShaderEvent = true,
             Before = ContentPostShaderIds.BeforeOutlines,
         });
+    }
+
+    private void OnRiderBuckleShutdown(Entity<BuckleComponent> ent, ref ComponentShutdown args)
+    {
+        if (TryComp<SpriteComponent>(ent, out var sprite))
+            SetRiderShader(sprite, false);
     }
 
     private void OnRiderRender(Entity<BuckleComponent> ent, ref BeforePostShaderRenderEvent args)
