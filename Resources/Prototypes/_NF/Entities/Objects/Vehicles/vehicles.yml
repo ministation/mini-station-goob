@@ -11,6 +11,7 @@
   description: A turbine with bike handles. Very safe.
   components:
   - type: Vehicle
+    requiredHands: 0
     renderOver: North, NorthEast, East, SouthEast, South, SouthWest, West, NorthWest
     hornSound:
       collection: BikeHorn

@@ -6,6 +6,8 @@ using Content.Server._NF.Vehicle.EntitySystems;
 using Content.Shared._NF.Vehicle.Components;
 using Content.Shared.Buckle;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Robust.Shared.Containers;
@@ -31,6 +33,7 @@ public sealed class HoverbikeUpgradeTest
         var container = server.System<SharedContainerSystem>();
         var upgradeSystem = server.System<VehicleUpgradeSystem>();
         var mover = server.System<SharedMoverController>();
+        var hands = server.System<SharedHandsSystem>();
         Entity<InputMoverComponent> input = default;
         PhysicsComponent body = default!;
 
@@ -75,6 +78,9 @@ public sealed class HoverbikeUpgradeTest
             var rider = entMan.SpawnEntity("MobHuman", coords);
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(rider, rider, bike), Is.True);
             Assert.That(entMan.GetComponent<RelayInputMoverComponent>(rider).RelayEntity, Is.EqualTo(bike));
+            var riderHands = entMan.GetComponent<HandsComponent>(rider);
+            Assert.That(hands.GetEmptyHandCount(rider), Is.EqualTo(riderHands.Hands.Count),
+                "riding a hoverbike must not occupy the riders hands");
             input = (bike, entMan.GetComponent<InputMoverComponent>(bike));
             body = entMan.GetComponent<PhysicsComponent>(bike);
             mover.SetVelocityDirection(input, Direction.East, 0, true);

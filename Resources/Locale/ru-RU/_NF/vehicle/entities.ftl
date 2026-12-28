@@ -50,8 +50,8 @@ ent-HoverbikeNfsdFlatpack = упаковка ховербайка СБ
 ent-HoverbikeSyndicateFlatpack = упаковка ховербайка Синдиката
     .desc = Упаковка для сборки ховербайка. Ключи уже вставлены в замок зажигания.
 
-ent-CrateFunHoverbikeNF = ящик с ховербайком
-    .desc = Сильнее, лучше, быстрее, крепче? Нет, просто быстрее, быстрее, быстрее.
+ent-CrateFunHoverbikeNF = ящик с почтовым ховербайком
+    .desc = Ни дождь, ни снег, ни вакуум космоса не собьют этого курьера с маршрута.
 
 ent-NFSpawnVehicleHoverbike = спавнер ховербайка
     .desc = { ent-MarkerBase.desc }

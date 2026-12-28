@@ -913,6 +913,17 @@
   - TypanUplinkWearables
 
 - type: listing
+  id: TypanUplinkHoverbikeSyndicate
+  name: uplink-typan-hoverbike-name
+  description: uplink-typan-hoverbike-desc
+  icon: { sprite: _NF/Objects/Vehicles/hoverbike.rsi, state: vehicle }
+  productEntity: HoverbikeSyndicateFlatpack
+  cost:
+    Telecrystal: 8
+  categories:
+  - TypanUplinkWearables
+
+- type: listing
   id: TypanUplinkVoiceMask
   name: uplink-voice-mask-name
   description: uplink-voice-mask-desc

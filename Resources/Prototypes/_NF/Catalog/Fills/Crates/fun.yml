@@ -3,10 +3,10 @@
 - type: entity
   id: CrateFunHoverbikeNF
   parent: CrateLivestock
-  name: hoverbike crate
-  description: Harder, better, faster, stronger? No, just faster, faster, faster.
+  name: mail carrier hoverbike crate
+  description: Neither rain nor snow nor the vacuum of space keeps this courier from their rounds.
   components:
   - type: StorageFill
     contents:
-      - id: NFVehicleHoverbike
+      - id: VehicleHoverbikeMailcarrier
       - id: VehicleKeyHoverbikeNF

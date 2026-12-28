@@ -50,8 +50,8 @@ ent-HoverbikeNfsdFlatpack = NFSD hoverbike flatpack
 ent-HoverbikeSyndicateFlatpack = syndicate hoverbike flatpack
     .desc = A flatpack used for constructing a hoverbike. Keys already slotted in the ignition.
 
-ent-CrateFunHoverbikeNF = hoverbike crate
-    .desc = Harder, better, faster, stronger? No, just faster, faster, faster.
+ent-CrateFunHoverbikeNF = mail carrier hoverbike crate
+    .desc = Neither rain nor snow nor the vacuum of space keeps this courier from their rounds.
 
 ent-NFSpawnVehicleHoverbike = hoverbike spawner
     .desc = { ent-MarkerBase.desc }

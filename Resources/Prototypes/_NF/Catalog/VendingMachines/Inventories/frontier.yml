@@ -100,7 +100,6 @@
     FaxMachineFlatpack: 2
     GyroscopeFlatpack: 4294967295
     HydroponicsTrayFlatpack: 2
-    HoverbikeFlatpack: 2
     MaterialSiloFlatpack: 4294967295
     MedicalBiofabricatorFlatpack: 2
     MedicalScannerFlatpack: 2
@@ -134,6 +133,7 @@
     CrewMonitoringServerFlatpack: 2
     FaxMachineFlatpack: 2
     GyroscopeFlatpack: 2
+    HoverbikeFlatpack: 2
     MaterialSiloFlatpack: 2
     MedicalBiofabricatorFlatpack: 2
     MedicalScannerFlatpack: 2

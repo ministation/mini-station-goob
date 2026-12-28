@@ -80,3 +80,6 @@ uplink-typan-ak-bundle-desc = A classic weapon of every war. Uses .30 rifle roun
 
 ent-ClothingBackpackDuffelSyndicateFilledAK = AKMS bundle
     .desc = A bundle containing an AKMS and three magazines.
+
+uplink-typan-hoverbike-name = Syndicate Hoverbike
+uplink-typan-hoverbike-desc = A flatpack with a turbine and bike handles. Keys already slotted in the ignition. This thing screams style. And war crimes.
