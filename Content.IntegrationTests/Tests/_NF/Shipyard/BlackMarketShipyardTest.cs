@@ -37,7 +37,7 @@ public sealed class BlackMarketShipyardTest
         ("Bocakillo", 35000, VesselSize.Small, VesselEngine.Plasma),
         ("Falcon", 70000, VesselSize.Medium, VesselEngine.Plasma),
         ("Menace", 21000, VesselSize.Small, VesselEngine.Plasma),
-        ("Moray", 40000, VesselSize.Small, VesselEngine.Plasma),
+        ("Moray", 30000, VesselSize.Small, VesselEngine.Plasma),
         ("Schooner", 60000, VesselSize.Medium, VesselEngine.Uranium),
         ("Turncoat", 85000, VesselSize.Medium, VesselEngine.Uranium),
     };
