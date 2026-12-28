@@ -20,6 +20,12 @@ namespace Content.Server.Atmos.Components
         [ViewVariables(VVAccess.ReadWrite)]
         public bool Simulated { get; set; } = true;
 
+        /// <summary>
+        /// Whether a deflector shield currently stops this grid from exchanging gas with space.
+        /// </summary>
+        [ViewVariables]
+        public bool SpaceSealed { get; set; }
+
         [ViewVariables]
         public bool ProcessingPaused { get; set; } = false;
 

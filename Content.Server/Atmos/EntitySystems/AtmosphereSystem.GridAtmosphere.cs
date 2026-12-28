@@ -169,6 +169,7 @@ public sealed partial class AtmosphereSystem
         var uid = ent.Owner;
         var atmos = ent.Comp1;
         var blockedDirs = tile.AirtightData.BlockedDirections;
+        var spaceSealed = atmos.SpaceSealed;
         if (activate)
             AddActiveTile(atmos, tile);
 
@@ -197,9 +198,10 @@ public sealed partial class AtmosphereSystem
             var oppositeIndex = i.ToOppositeIndex();
             var oppositeDirection = (AtmosDirection)(1 << oppositeIndex);
 
-            if (adjBlockDirs.IsFlagSet(oppositeDirection) || blockedDirs.IsFlagSet(direction))
+            if (adjBlockDirs.IsFlagSet(oppositeDirection) || blockedDirs.IsFlagSet(direction) ||
+                (spaceSealed && (tile.Space || adjacent.Space)))
             {
-                // Adjacency is blocked by some airtight entity.
+                // Adjacency is blocked by some airtight entity or by an active deflector shield.
                 tile.AdjacentBits &= ~direction;
                 adjacent.AdjacentBits &= ~oppositeDirection;
                 tile.AdjacentTiles[i] = null;
@@ -338,5 +340,107 @@ public sealed partial class AtmosphereSystem
             return default;
         _map.TryGetTileRef(tile.GridIndex, grid, tile.GridIndices, out var tileRef);
         return tileRef;
+    }
+
+    /// <summary>
+    /// Blocks or restores gas exchange between a grid and space tiles while its deflector shield changes state.
+    /// </summary>
+    /// <returns>True if the grid has a grid atmosphere component; false otherwise.</returns>
+    public bool SetGridSpaceSealed(EntityUid grid, bool sealedFromSpace)
+    {
+        if (!TryComp<GridAtmosphereComponent>(grid, out var atmos))
+            return false;
+
+        if (atmos.SpaceSealed == sealedFromSpace)
+            return true;
+
+        atmos.SpaceSealed = sealedFromSpace;
+
+        // Excited groups were built with the old adjacency, and a group holding a space tile
+        // would equalize the room down to vacuum on its next breakdown.
+        var groups = new List<ExcitedGroup>(atmos.ExcitedGroups);
+        foreach (var group in groups)
+            ExcitedGroupDispose(atmos, group);
+        atmos.CurrentRunExcitedGroups.Clear();
+
+        // Cut existing space edges right away instead of waiting for the next revalidation pass.
+        var boundary = new List<Vector2i>();
+        foreach (var spaceTile in atmos.MapTiles)
+        {
+            if (!spaceTile.Space || !atmos.Tiles.TryGetValue(spaceTile.GridIndices, out var current) || current != spaceTile)
+                continue;
+
+            boundary.Add(spaceTile.GridIndices);
+            for (var i = 0; i < Atmospherics.Directions; i++)
+            {
+                if (sealedFromSpace && spaceTile.AdjacentTiles[i] != null)
+                    ClearAdjacency(spaceTile, i);
+                boundary.Add(spaceTile.GridIndices.Offset((AtmosDirection)(1 << i)));
+            }
+        }
+
+        foreach (var indices in boundary)
+            atmos.InvalidatedCoords.Add(indices);
+
+        return true;
+    }
+
+    private static void ClearAdjacency(TileAtmosphere tile, int directionIndex)
+    {
+        var adjacent = tile.AdjacentTiles[directionIndex];
+        if (adjacent == null)
+            return;
+
+        var direction = (AtmosDirection)(1 << directionIndex);
+        var oppositeIndex = directionIndex.ToOppositeIndex();
+        var oppositeDirection = (AtmosDirection)(1 << oppositeIndex);
+
+        tile.AdjacentBits &= ~direction;
+        tile.AdjacentTiles[directionIndex] = null;
+        adjacent.AdjacentBits &= ~oppositeDirection;
+        adjacent.AdjacentTiles[oppositeIndex] = null;
+
+        if (!tile.AdjacentBits.IsFlagSet(tile.MonstermosInfo.CurrentTransferDirection))
+            tile.MonstermosInfo.CurrentTransferDirection = AtmosDirection.Invalid;
+        if (!adjacent.AdjacentBits.IsFlagSet(adjacent.MonstermosInfo.CurrentTransferDirection))
+            adjacent.MonstermosInfo.CurrentTransferDirection = AtmosDirection.Invalid;
+    }
+
+    /// <summary>
+    /// Gives a grid the standard breathable atmosphere if it has none. Existing breathable air is left untouched.
+    /// </summary>
+    /// <returns>True if the grid was filled, false if it already had breathable air or cannot hold atmosphere.</returns>
+    public bool EnsureBreathableAtmosphere(EntityUid grid)
+    {
+        if (!TryComp<MapGridComponent>(grid, out var mapGrid) ||
+            !TryComp<TransformComponent>(grid, out var xform) ||
+            xform.MapUid == null)
+        {
+            return false;
+        }
+
+        if (TryComp<GridAtmosphereComponent>(grid, out var atmos) && HasBreathableAir(atmos))
+            return false;
+
+        var gridAtmos = EnsureComp<GridAtmosphereComponent>(grid);
+        EnsureComp<GasTileOverlayComponent>(grid);
+        RebuildGridAtmosphere((grid, gridAtmos, mapGrid));
+        return true;
+    }
+
+    private static bool HasBreathableAir(GridAtmosphereComponent atmos)
+    {
+        var minOxygen = Atmospherics.OxygenMolesStandard * 0.5f;
+        var minPressure = Atmospherics.OneAtmosphere * 0.5f;
+        foreach (var tile in atmos.Tiles.Values)
+        {
+            if (tile.Space || tile.MapAtmosphere || tile.NoGridTile || tile.Air is not { } air)
+                continue;
+
+            if (air.GetMoles(Gas.Oxygen) >= minOxygen && air.Pressure >= minPressure)
+                return true;
+        }
+
+        return false;
     }
 }

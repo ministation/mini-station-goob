@@ -7,10 +7,14 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mono.Radar;
 using Content.Server._Mini.TypanWar;
+using Content.Server.Atmos.Components;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared._Mono.Radar;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -85,6 +89,64 @@ public sealed class SectorDeflectorTest
         shield.ShuttleTier = 1;
         deflector.RefreshBounds(shuttle, shield);
         return shield;
+    }
+
+
+    private static GasMixture? TileAir(TestPair pair, EntityUid room, EntityUid mapUid, Vector2i tile, bool excite = false)
+    {
+        var atmos = pair.Server.System<AtmosphereSystem>();
+        var grid = new Entity<GridAtmosphereComponent?, GasTileOverlayComponent?>(room, null, null);
+        var map = new Entity<MapAtmosphereComponent?>(mapUid, null);
+        return atmos.GetTileMixture(grid, map, tile, excite);
+    }
+
+    private static float RoomOxygen(TestPair pair, EntityUid room, EntityUid mapUid, int width)
+    {
+        var total = 0f;
+        for (var x = 0; x < width; x++)
+            total += TileAir(pair, room, mapUid, new Vector2i(x, 0), excite: true)?.GetMoles(Gas.Oxygen) ?? 0f;
+        return total;
+    }
+
+    private static void FillRoomAir(TestPair pair, EntityUid room, EntityUid mapUid, int width)
+    {
+        for (var x = 0; x < width; x++)
+        {
+            var air = TileAir(pair, room, mapUid, new Vector2i(x, 0), excite: true);
+            if (air == null)
+                continue;
+            air.Clear();
+            air.Temperature = Atmospherics.T20C;
+            air.AdjustMoles(Gas.Oxygen, Atmospherics.OxygenMolesStandard);
+            air.AdjustMoles(Gas.Nitrogen, Atmospherics.NitrogenMolesStandard);
+        }
+    }
+
+    private static void RunAtmosCycles(TestPair pair, EntityUid room, EntityUid mapUid, int cycles)
+    {
+        var entMan = pair.Server.EntMan;
+        var atmos = pair.Server.System<AtmosphereSystem>();
+        var processEnt = new Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent>(
+            room,
+            entMan.GetComponent<GridAtmosphereComponent>(room),
+            entMan.GetComponent<GasTileOverlayComponent>(room),
+            entMan.GetComponent<MapGridComponent>(room),
+            entMan.GetComponent<TransformComponent>(room));
+        var mapEnt = new Entity<MapAtmosphereComponent?>(mapUid, null);
+        for (var i = 0; i < cycles; i++)
+            atmos.RunProcessingFull(processEnt, mapEnt, atmos.AtmosTickRate);
+    }
+
+    private static void SetupPoweredShield(TestPair pair, TestMapData map, out SectorDeflectorComponent shield, out EntityUid smes)
+    {
+        var entMan = pair.Server.EntMan;
+        var deflector = pair.Server.System<SectorDeflectorSystem>();
+        var power = pair.Server.System<SectorDeflectorPowerSystem>();
+        var room = map.Grid.Owner;
+        shield = entMan.AddComponent<SectorDeflectorComponent>(room);
+        deflector.RefreshBounds(room, shield);
+        smes = SpawnSmes(pair, map, 1_000_000f);
+        Assert.That(power.TryPower(room, shield), Is.True);
     }
 
     private static EntityUid SpawnBullet(TestPair pair, TestMapData map, SectorDeflectorComponent shield, float yOffset = 0f)
@@ -895,6 +957,199 @@ public sealed class SectorDeflectorTest
             Assert.That(power.TryIntercept(shuttle, shield, 1f), Is.True, "recovered shield must spend HP again");
             Assert.That(SectorDeflectorPowerSystem.GetRecoveryRemaining(shield, timing.CurTime), Is.GreaterThan(0f),
                 "a damaged shield must report remaining recovery time");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShieldHoldsAtmosphereInBreachedRoom()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var power = server.System<SectorDeflectorPowerSystem>();
+        var battery = server.System<SharedBatterySystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid smes = default;
+        var room = map.Grid.Owner;
+
+        await server.WaitAssertion(() => SetupPoweredShield(pair, map, out shield, out smes));
+        await server.WaitRunTicks(5);
+
+        await server.WaitPost(() =>
+        {
+            FillRoomAir(pair, room, map.MapUid, 1);
+            RunAtmosCycles(pair, room, map.MapUid, 40);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.IsActive, Is.True);
+            Assert.That(RoomOxygen(pair, room, map.MapUid, 1), Is.GreaterThan(Atmospherics.OxygenMolesStandard * 0.9f),
+                "active shield must keep oxygen inside a breached grid");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), 0f);
+            Assert.That(power.TryPower(room, shield), Is.False, "shield must turn off without power");
+            Assert.That(shield.IsActive, Is.False);
+        });
+        await server.WaitRunTicks(3);
+        await server.WaitPost(() =>
+        {
+            FillRoomAir(pair, room, map.MapUid, 1);
+            RunAtmosCycles(pair, room, map.MapUid, 60);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(RoomOxygen(pair, room, map.MapUid, 1), Is.LessThan(Atmospherics.OxygenMolesStandard * 0.1f),
+                "unpowered shield must let the breached room vent into space");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            battery.SetCharge((smes, entMan.GetComponent<BatteryComponent>(smes)), 1_000_000f);
+            Assert.That(power.TryPower(room, shield), Is.True);
+        });
+        await server.WaitRunTicks(3);
+        await server.WaitPost(() =>
+        {
+            FillRoomAir(pair, room, map.MapUid, 1);
+            RunAtmosCycles(pair, room, map.MapUid, 40);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.IsActive, Is.True);
+            Assert.That(RoomOxygen(pair, room, map.MapUid, 1), Is.GreaterThan(Atmospherics.OxygenMolesStandard * 0.9f),
+                "restored shield must seal the grid again");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task OverloadedShieldReleasesAtmosphereAndReseals()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var power = server.System<SectorDeflectorPowerSystem>();
+        SectorDeflectorComponent shield = default!;
+        EntityUid smes = default;
+        var room = map.Grid.Owner;
+
+        await server.WaitAssertion(() =>
+        {
+            SetupPoweredShield(pair, map, out shield, out smes);
+            shield.RecoveryTime = 0.1f;
+        });
+        await server.WaitRunTicks(5);
+        await server.WaitPost(() =>
+        {
+            FillRoomAir(pair, room, map.MapUid, 1);
+            RunAtmosCycles(pair, room, map.MapUid, 40);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(RoomOxygen(pair, room, map.MapUid, 1), Is.GreaterThan(Atmospherics.OxygenMolesStandard * 0.9f));
+            Assert.That(power.TryIntercept(room, shield, shield.MaxHealth), Is.True);
+            Assert.That(shield.Broken, Is.True);
+            Assert.That(shield.IsActive, Is.False);
+        });
+        await server.WaitRunTicks(3);
+        await server.WaitPost(() =>
+        {
+            FillRoomAir(pair, room, map.MapUid, 1);
+            RunAtmosCycles(pair, room, map.MapUid, 60);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(RoomOxygen(pair, room, map.MapUid, 1), Is.LessThan(Atmospherics.OxygenMolesStandard * 0.1f),
+                "overloaded shield must let the breached room vent into space");
+        });
+
+        await server.WaitRunTicks(75);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shield.IsActive, Is.True, "shield must recover after its recovery time");
+        });
+        await server.WaitRunTicks(3);
+        await server.WaitPost(() =>
+        {
+            FillRoomAir(pair, room, map.MapUid, 1);
+            RunAtmosCycles(pair, room, map.MapUid, 40);
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(RoomOxygen(pair, room, map.MapUid, 1), Is.GreaterThan(Atmospherics.OxygenMolesStandard * 0.9f),
+                "recovered shield must seal the grid again");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShieldSpawnFillsBreathableAtmosphere()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var atmos = server.System<AtmosphereSystem>();
+        var maps = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            // A grid with no atmosphere component at all gets the standard breathable mix from the shield.
+            var filledGrid = map.Grid.Owner;
+            entMan.AddComponent<SectorDeflectorComponent>(filledGrid);
+            Assert.That(entMan.HasComponent<GridAtmosphereComponent>(filledGrid), Is.True);
+            Assert.That(entMan.HasComponent<GasTileOverlayComponent>(filledGrid), Is.True);
+            var air = TileAir(pair, filledGrid, map.MapUid, new Vector2i(0, 0));
+            Assert.That(air, Is.Not.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(air!.GetMoles(Gas.Oxygen), Is.GreaterThan(Atmospherics.OxygenMolesStandard * 0.5f));
+                Assert.That(air.Pressure, Is.GreaterThan(Atmospherics.OneAtmosphere * 0.5f));
+            });
+            Assert.That(atmos.EnsureBreathableAtmosphere(filledGrid), Is.False, "filled grid must not be refilled");
+
+            // Existing breathable air must be preserved as is.
+            var preserved = maps.CreateGridEntity(map.MapId);
+            xform.SetWorldPosition(preserved.Owner, new Vector2(50f, 50f));
+            maps.SetTile(preserved, new Vector2i(0, 0), map.Tile.Tile);
+            var preservedAtmos = entMan.AddComponent<GridAtmosphereComponent>(preserved.Owner);
+            var preservedMapGrid = entMan.GetComponent<MapGridComponent>(preserved.Owner);
+            atmos.RebuildGridAtmosphere((preserved.Owner, preservedAtmos, preservedMapGrid));
+            var mix = TileAir(pair, preserved.Owner, map.MapUid, new Vector2i(0, 0))!;
+            mix.Clear();
+            mix.AdjustMoles(Gas.Oxygen, 15f);
+            mix.AdjustMoles(Gas.Nitrogen, 70f);
+            entMan.AddComponent<SectorDeflectorComponent>(preserved.Owner);
+            var kept = TileAir(pair, preserved.Owner, map.MapUid, new Vector2i(0, 0))!;
+            Assert.Multiple(() =>
+            {
+                Assert.That(kept.GetMoles(Gas.Oxygen), Is.EqualTo(15f).Within(0.01f), "existing oxygen must not be overwritten");
+                Assert.That(kept.GetMoles(Gas.Nitrogen), Is.EqualTo(70f).Within(0.01f), "existing nitrogen must not be overwritten");
+            });
+            Assert.That(atmos.EnsureBreathableAtmosphere(preserved.Owner), Is.False);
+
+            // A grid with an atmosphere component but vacuum tiles gets filled.
+            var vacuum = maps.CreateGridEntity(map.MapId);
+            xform.SetWorldPosition(vacuum.Owner, new Vector2(100f, 100f));
+            maps.SetTile(vacuum, new Vector2i(0, 0), map.Tile.Tile);
+            var vacuumAtmos = entMan.AddComponent<GridAtmosphereComponent>(vacuum.Owner);
+            var vacuumMapGrid = entMan.GetComponent<MapGridComponent>(vacuum.Owner);
+            atmos.RebuildGridAtmosphere((vacuum.Owner, vacuumAtmos, vacuumMapGrid));
+            var vacuumMix = TileAir(pair, vacuum.Owner, map.MapUid, new Vector2i(0, 0))!;
+            vacuumMix.Clear();
+            Assert.That(atmos.EnsureBreathableAtmosphere(vacuum.Owner), Is.True, "vacuum grid must be filled");
+            Assert.That(TileAir(pair, vacuum.Owner, map.MapUid, new Vector2i(0, 0))!.GetMoles(Gas.Oxygen),
+                Is.GreaterThan(Atmospherics.OxygenMolesStandard * 0.5f));
+            entMan.AddComponent<SectorDeflectorComponent>(vacuum.Owner);
+            Assert.That(TileAir(pair, vacuum.Owner, map.MapUid, new Vector2i(0, 0))!.GetMoles(Gas.Oxygen),
+                Is.EqualTo(Atmospherics.OxygenMolesStandard).Within(0.01f));
         });
         await pair.CleanReturnAsync();
     }
