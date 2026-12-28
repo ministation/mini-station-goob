@@ -203,6 +203,7 @@ public sealed partial class VendingMachineSystem
         ["CrewMonitoringServerFlatpack"] = 4000,
         ["FaxMachineFlatpack"] = 1500,
         ["GyroscopeFlatpack"] = 5000,
+        ["HoverbikeFlatpack"] = 15000,
         ["HydroponicsTrayFlatpack"] = 2500,
         ["MaterialSiloFlatpack"] = 6000,
         ["MedicalBiofabricatorFlatpack"] = 8000,

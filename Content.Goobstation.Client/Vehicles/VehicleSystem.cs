@@ -28,7 +28,9 @@ public sealed partial class VehicleSystem : SharedVehicleSystem
 
         SpritePos(ent);
 
-        if(!_sprite.TryGetLayer((ent,spriteComp),0,out var layer, false))
+        // Frontier vehicles map their animated layer, other vehicles animate layer 0.
+        if (!_sprite.TryGetLayer((ent, spriteComp), "AutoAnimate", out var layer, false)
+            && !_sprite.TryGetLayer((ent, spriteComp), 0, out layer, false))
             return;
 
         _sprite.LayerSetAutoAnimated(layer, animated);
