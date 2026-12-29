@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-using System.Linq;
 using Content.Server._Mini.TypanWar;
 using Content.Server.Cargo.Components;
 using Content.Server.GameTicking;
-using Content.Server.Shuttles.Components;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
-using Content.Server.Shuttles.Systems;
-using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._Mini.MiniCCVars;
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Station.Components;
@@ -20,24 +17,23 @@ namespace Content.IntegrationTests.Tests._Mini;
 public sealed class LowPopSectorTest
 {
     [Test]
-    public void ProgressionThresholdsAreGradualAndMonotonic()
+    public void PreRoundThresholdsMatchSpecification()
     {
         foreach (var group in new[] { "adventurer_trade", "trade", "mining", "expedition_lodge", "ruins", "security_outpost" })
         {
-            var unlocked = false;
-            for (var online = 0; online <= 60; online++)
-            {
-                var now = LowPopSectorSystem.IsGroupUnlocked(group, online);
-                Assert.That(!unlocked || now, Is.True, $"{group} re-locked at {online}");
-                unlocked |= now;
-            }
             Assert.That(LowPopSectorSystem.IsGroupUnlocked(group, 25), Is.False, group);
             Assert.That(LowPopSectorSystem.IsGroupUnlocked(group, LowPopSectorSystem.TypanMinOnline), Is.True, group);
         }
 
-        Assert.That(LowPopSectorSystem.GetJobUnlockOnline("Passenger"), Is.EqualTo(26));
+        Assert.That(LowPopSectorSystem.TypanMinOnline, Is.EqualTo(30));
+        Assert.That(LowPopSectorSystem.IsGroupUnlocked("adventurer_trade", 26), Is.True);
+        Assert.That(LowPopSectorSystem.IsGroupUnlocked("trade", 26), Is.False);
+        Assert.That(LowPopSectorSystem.IsGroupUnlocked("trade", 27), Is.True);
         Assert.That(LowPopSectorSystem.GetJobUnlockOnline("AdventurerGuildMaster"), Is.EqualTo(26));
+        Assert.That(LowPopSectorSystem.GetJobUnlockOnline("Passenger"), Is.EqualTo(26));
         Assert.That(LowPopSectorSystem.GetJobUnlockOnline("CivilianPilot"), Is.EqualTo(28));
+        Assert.That(LowPopSectorSystem.IsGroupUnlocked("security_outpost", 28), Is.False);
+        Assert.That(LowPopSectorSystem.IsGroupUnlocked("security_outpost", 29), Is.True);
         Assert.That(LowPopSectorSystem.GetWrecksScale(25), Is.LessThan(LowPopSectorSystem.GetWrecksScale(26)));
         Assert.That(LowPopSectorSystem.GetWrecksScale(29), Is.EqualTo(1f));
     }
@@ -67,45 +63,48 @@ public sealed class LowPopSectorTest
         });
 
         await PoolManager.WaitUntil(server, () => ticker.RunLevel == GameRunLevel.InRound, maxTicks: 600);
-        var ntStation = Robust.Shared.GameObjects.EntityUid.Invalid;
         await server.WaitAssertion(() =>
         {
-            var sector = server.System<SectorExpeditionSystem>();
-            var stations = server.System<StationSystem>();
-            var jobs = server.System<StationJobsSystem>();
-            Assert.That(sector.IsSectorActive, Is.True, "NT sector layout must still apply without Typan");
-            Assert.That(sector.HasTypanStation(), Is.False, "Typan must not spawn at low online");
-            Assert.That(sector.TryGetNtStation(out var foundStation), Is.True);
-            ntStation = foundStation;
-            var ntGrid = stations.GetLargestGrid((ntStation, server.EntMan.GetComponent<StationDataComponent>(ntStation)));
-            Assert.That(ntGrid, Is.Not.Null);
-            var shield = server.EntMan.GetComponent<SectorDeflectorComponent>(ntGrid!.Value);
-            Assert.That(shield.Radius, Is.GreaterThan(0f), "NT deflector shield must have bounds");
-
-            Assert.That(jobs.GetJobs(ntStation)["Passenger"], Is.EqualTo(0));
-            Assert.That(jobs.GetJobs(ntStation)["CivilianPilot"], Is.EqualTo(0));
-            Assert.That(jobs.GetJobs(ntStation)["AdventurerGuildMaster"], Is.EqualTo(0));
-
-            Assert.That(Count<PirateOutpostComponent>(server.EntMan), Is.EqualTo(1));
-            Assert.That(Count<TradeStationComponent>(server.EntMan), Is.Zero);
-            Assert.That(Count<AdventurerOutpostComponent>(server.EntMan), Is.Zero);
-            Assert.That(Count<SecurityOutpostComponent>(server.EntMan), Is.Zero);
-
-            var lowPop = server.System<LowPopSectorSystem>();
-            var console = new ShipyardConsoleComponent();
-            Assert.That(lowPop.IsShipyardRestricted(console, "SecurityOfficer"), Is.True);
-            Assert.That(lowPop.IsShipyardRestricted(console, "SalvageSpecialist"), Is.False);
+            AssertLowOnlineLayout(server.EntMan);
         });
 
-        await server.WaitPost(() =>
-        {
-            Assert.That(server.System<ShuttleSystem>().SpawnNamedGridSpawnGroup(ntStation, "trade"), Is.EqualTo(1));
-            server.System<SectorExpeditionSystem>().RefreshNtSectorGrids(ntStation);
-        });
-        await server.WaitAssertion(() => Assert.That(Count<TradeStationComponent>(server.EntMan), Is.EqualTo(1)));
+        await pair.RunTicksSync(20);
+        await server.WaitAssertion(() => AssertLowOnlineLayout(server.EntMan));
 
         await server.WaitPost(() => ticker.RestartRound());
         await pair.CleanReturnAsync();
+    }
+
+    private static void AssertLowOnlineLayout(Robust.Shared.GameObjects.IEntityManager entMan)
+    {
+        var sector = entMan.EntitySysManager.GetEntitySystem<SectorExpeditionSystem>();
+        var stations = entMan.EntitySysManager.GetEntitySystem<StationSystem>();
+        var jobs = entMan.EntitySysManager.GetEntitySystem<StationJobsSystem>();
+        var lowPop = entMan.EntitySysManager.GetEntitySystem<LowPopSectorSystem>();
+        var console = new ShipyardConsoleComponent();
+        Assert.That(lowPop.RoundOnline, Is.LessThanOrEqualTo(25));
+        Assert.That(lowPop.IsShipyardRestricted(console, "SecurityOfficer"), Is.True);
+        Assert.That(lowPop.IsShipyardRestricted(console, "SalvageSpecialist"), Is.False);
+        var ntStation = Robust.Shared.GameObjects.EntityUid.Invalid;
+        var query = entMan.EntityQueryEnumerator<StationDataComponent>();
+        while (query.MoveNext(out var uid, out _))
+        {
+            if (!jobs.GetJobs(uid).ContainsKey("Passenger")) continue;
+            ntStation = uid;
+        }
+
+        Assert.That(ntStation, Is.Not.EqualTo(Robust.Shared.GameObjects.EntityUid.Invalid));
+        Assert.That(sector.IsSectorActive, Is.True, "NT sector layout must still apply without Typan");
+        var ntGrid = stations.GetLargestGrid((ntStation, entMan.GetComponent<StationDataComponent>(ntStation)));
+        Assert.That(ntGrid, Is.Not.Null);
+        Assert.That(entMan.GetComponent<SectorDeflectorComponent>(ntGrid!.Value).Radius, Is.GreaterThan(0f));
+        Assert.That(jobs.GetJobs(ntStation)["Passenger"], Is.EqualTo(0));
+        Assert.That(jobs.GetJobs(ntStation)["CivilianPilot"], Is.EqualTo(0));
+        Assert.That(jobs.GetJobs(ntStation)["AdventurerGuildMaster"], Is.EqualTo(0));
+        Assert.That(Count<PirateOutpostComponent>(entMan), Is.EqualTo(1));
+        Assert.That(Count<TradeStationComponent>(entMan), Is.Zero);
+        Assert.That(Count<AdventurerOutpostComponent>(entMan), Is.Zero);
+        Assert.That(Count<SecurityOutpostComponent>(entMan), Is.Zero);
     }
 
     private static int Count<T>(Robust.Shared.GameObjects.IEntityManager entMan) where T : Robust.Shared.GameObjects.IComponent

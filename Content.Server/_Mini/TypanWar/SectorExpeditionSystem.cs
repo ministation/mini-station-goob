@@ -18,7 +18,6 @@ using Content.Server.Station.Systems;
 using Content.Server.StationEvents.Events;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Cargo.Components;
-using Content.Shared.Maps;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.NPC.Systems;
@@ -69,7 +68,6 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     [Dependency] private readonly GameTicker _ticker = default!;
     [Dependency] private readonly MapLoaderSystem _loader = default!;
     [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly StationSystem _station = default!;
@@ -83,7 +81,6 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
     private EntityUid? _ntGrid;
-    private EntityUid? _ntStation;
     private EntityUid? _typanGrid;
     private EntityUid? _freighterGrid;
     private Vector2 _freighterPosition;
@@ -141,7 +138,6 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         var ntMap = ntXform.MapID;
         CenterStationAtOrigin(ntGrid.Value, ntMap);
         _ntGrid = ntGrid;
-        _ntStation = ntStation;
         TagStationSide(ntStation, ntData, TypanWarSide.Nanotrasen);
 
         Angle coveAngle;
@@ -414,123 +410,6 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
 
         foreach (var pirateGrid in pirateGrids)
             _shuttle.SpawnDungeonGroupAround(pirateGrid, wrecks, wrecksScale);
-    }
-
-    public bool TryGetNtStation(out EntityUid ntStation)
-    {
-        if (_ntStation is { } cached && Exists(cached))
-        {
-            ntStation = cached;
-            return true;
-        }
-
-        var query = EntityQueryEnumerator<StationDataComponent>();
-        while (query.MoveNext(out var uid, out _))
-        {
-            if (!_stationJobs.IsTypanFactionStation(uid) &&
-                !_stationJobs.IsCentCommFactionStation(uid) &&
-                _stationJobs.IsWarNanotrasenStation(uid))
-            {
-                _ntStation = uid;
-                ntStation = uid;
-                return true;
-            }
-        }
-
-        ntStation = EntityUid.Invalid;
-        return false;
-    }
-
-    public bool HasTypanStation()
-    {
-        var query = EntityQueryEnumerator<StationDataComponent>();
-        while (query.MoveNext(out var uid, out _))
-        {
-            if (_stationJobs.IsTypanFactionStation(uid))
-                return true;
-        }
-
-        return false;
-    }
-
-    public void RefreshNtSectorGrids(EntityUid ntStation)
-    {
-        if (!TryComp<StationDataComponent>(ntStation, out var ntData))
-            return;
-
-        TagStationSide(ntStation, ntData, TypanWarSide.Nanotrasen);
-        RaiseLocalEvent(new SectorRadarUpdatedEvent());
-    }
-
-    /// <summary>
-    /// Loads Typan/Aspid mid-round when online exceeds the Typan threshold and attaches it
-    /// to the already running NT-centered sector layout without moving the NT station.
-    /// </summary>
-    public bool TrySpawnTypanMidround()
-    {
-        if (!_layoutApplied || !TryGetNtStation(out var ntStation) || HasTypanStation() ||
-            _ntGrid is not { } ntGrid || !Exists(ntGrid))
-            return false;
-
-        var mapProtoId = new ProtoId<GameMapPrototype>(_random.Prob(0.5f) ? "Typan" : "Aspid");
-        if (!_prototypes.TryIndex(mapProtoId, out var mapProto))
-        {
-            Log.Error($"Sector: Typan map prototype '{mapProtoId}' not found for mid-round spawn.");
-            return false;
-        }
-
-        _ticker.LoadGameMap(mapProto, out var loadedMapId, options: new DeserializationOptions { InitializeMaps = true });
-
-        EntityUid typanStation = EntityUid.Invalid;
-        StationDataComponent? typanData = null;
-        var stations = EntityQueryEnumerator<StationDataComponent>();
-        while (stations.MoveNext(out var uid, out var data))
-        {
-            if (!_stationJobs.IsTypanFactionStation(uid))
-                continue;
-
-            typanStation = uid;
-            typanData = data;
-            break;
-        }
-
-        if (typanData == null || _station.GetLargestGrid((typanStation, typanData)) is not { } typanGrid)
-        {
-            Log.Error("Sector: Typan map loaded mid-round without a Typan station.");
-            return false;
-        }
-
-        var ntMap = Transform(ntGrid).MapID;
-        var typanMap = Transform(typanGrid).MapID;
-        var aabb = GetGridWorldAabb(typanGrid);
-        var halfExtents = new Vector2(aabb.Width, aabb.Height) * 0.5f;
-        var target = PickOuterPosition(ntMap, halfExtents, Angle.Zero, MathF.PI,
-            SectorOuterRadiusMin, SectorOuterRadiusMax);
-        MoveTypanStation(typanData, typanGrid, target, typanMap, ntMap);
-
-        _typanGrid = typanGrid;
-        TagStationSide(typanStation, typanData, TypanWarSide.Typan);
-
-        var shield = EnsureComp<SectorDeflectorComponent>(typanGrid);
-        shield.Typan = true;
-        _deflector.RefreshBounds(typanGrid, shield);
-        _deflectorPlacement.Place(typanGrid);
-
-        if (typanMap != ntMap && _map.MapExists(typanMap) && !_map.GetAllGrids(typanMap).Any())
-            _map.DeleteMap(typanMap);
-        else if (loadedMapId != typanMap && _map.MapExists(loadedMapId) && !_map.GetAllGrids(loadedMapId).Any())
-            _map.DeleteMap(loadedMapId);
-
-        if (TryComp<GridSpawnComponent>(ntStation, out var spawn) &&
-            spawn.Groups.TryGetValue("wrecks", out var raw) &&
-            raw is DungeonSpawnGroup wrecks)
-        {
-            _shuttle.SpawnDungeonGroupAround(typanGrid, wrecks);
-        }
-
-        Log.Info($"Sector: spawned and merged Typan station mid-round on map {ntMap}.");
-        RaiseLocalEvent(new SectorRadarUpdatedEvent());
-        return true;
     }
 
     protected override void Started(EntityUid uid, SectorFreightRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
@@ -1287,7 +1166,6 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     {
         _layoutApplied = false;
         _ntGrid = null;
-        _ntStation = null;
         _typanGrid = null;
         _freighterGrid = null;
         _freighterPosition = Vector2.Zero;

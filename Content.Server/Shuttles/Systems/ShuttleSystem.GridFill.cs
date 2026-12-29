@@ -376,37 +376,14 @@ public sealed partial class ShuttleSystem
             if (!lowPop.IsGridSpawnGroupAllowed(key, out var countScale))
                 continue;
 
-            if (SpawnGroup(targetGrid.Value, uid, mapId, group, countScale) > 0)
-                lowPop.NotifyGridSpawnGroupSpawned(uid, key);
+            SpawnGroup(targetGrid.Value, uid, mapId, group, countScale);
         }
 
         _mapSystem.DeleteMap(mapId);
     }
 
-    /// <summary>
-    /// Spawns one named GridSpawn group around an already initialized station. Used when
-    /// low-pop outposts unlock mid-round as online grows.
-    /// </summary>
-    public int SpawnNamedGridSpawnGroup(EntityUid stationUid, string groupKey)
+    private void SpawnGroup(EntityUid targetGrid, EntityUid stationUid, MapId mapId, IGridSpawnGroup group, float countScale)
     {
-        if (!_cfg.GetCVar(CCVars.GridFill) ||
-            !TryComp<GridSpawnComponent>(stationUid, out var component) ||
-            !component.Groups.TryGetValue(groupKey, out var group))
-            return 0;
-
-        var targetGrid = _station.GetLargestGrid(stationUid);
-        if (targetGrid == null)
-            return 0;
-
-        _mapSystem.CreateMap(out var mapId);
-        var spawned = SpawnGroup(targetGrid.Value, stationUid, mapId, group, 1f);
-        _mapSystem.DeleteMap(mapId);
-        return spawned;
-    }
-
-    private int SpawnGroup(EntityUid targetGrid, EntityUid stationUid, MapId mapId, IGridSpawnGroup group, float countScale)
-    {
-        var spawnedCount = 0;
         var count = _random.Next(group.MinCount, group.MaxCount + 1);
         if (countScale < 1f)
             count = Math.Max(group.MinCount > 0 ? 1 : 0, (int)MathF.Round(count * countScale));
@@ -432,10 +409,7 @@ public sealed partial class ShuttleSystem
             }
 
             FinalizeGridSpawn(spawned, stationUid, group);
-            spawnedCount++;
         }
-
-        return spawnedCount;
     }
 
     private void FinalizeGridSpawn(EntityUid spawned, EntityUid? stationUid, IGridSpawnGroup group)

@@ -27,40 +27,18 @@ public sealed partial class StationJobsSystem
     }
 
     /// <summary>
-    /// Returns a copy of the configured [roundStart, midRound] slots for a job, or null if absent.
+    /// Closes a job for both round start and late join, and removes it from overflow assignment.
     /// </summary>
-    public int[]? GetJobSlotConfig(EntityUid station, string jobId)
-    {
-        if (!TryComp<StationJobsComponent>(station, out var jobs) ||
-            !jobs.SetupAvailableJobs.TryGetValue(jobId, out var slots))
-            return null;
-
-        return new[] { slots[0], slots[1] };
-    }
-
-    /// <summary>
-    /// Restores or overrides both configured and current job slots, keeping overflow flags consistent.
-    /// Negative values mean unlimited slots.
-    /// </summary>
-    public bool SetJobSlotConfig(EntityUid station, string jobId, int roundStart, int midRound)
+    public bool LockJobSlots(EntityUid station, string jobId)
     {
         if (!TryComp<StationJobsComponent>(station, out var jobs) ||
             !jobs.SetupAvailableJobs.ContainsKey(jobId))
             return false;
 
-        jobs.SetupAvailableJobs[jobId] = new[] { roundStart, midRound };
-        if (midRound < 0)
-            MakeJobUnlimited(station, jobId, jobs);
-        else
-            TrySetJobSlot(station, jobId, midRound, createSlot: true, jobs);
-
+        jobs.SetupAvailableJobs[jobId] = new[] { 0, 0 };
+        TrySetJobSlot(station, jobId, 0, createSlot: true, jobs);
         if (jobs.OverflowJobs is HashSet<ProtoId<JobPrototype>> overflow)
-        {
-            if (roundStart < 0 && !IsOutpostOnlyJob(jobId))
-                overflow.Add(jobId);
-            else
-                overflow.Remove(jobId);
-        }
+            overflow.Remove(jobId);
 
         return true;
     }
