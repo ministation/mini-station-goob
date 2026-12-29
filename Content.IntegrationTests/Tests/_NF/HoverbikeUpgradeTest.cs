@@ -164,10 +164,21 @@ public sealed class HoverbikeUpgradeTest
                 xforms.GetMapId(coords), rider);
             Assert.That(arc.Contains(bike), Is.False, "melee arc must skip hoverbikes");
 
-            var meleeComp = entMan.GetComponent<MeleeWeaponComponent>(rider);
+            var crowbar = entMan.SpawnEntity("Crowbar", coords);
+            var meleeComp = entMan.GetComponent<MeleeWeaponComponent>(crowbar);
+            var bikeDamage = entMan.GetComponent<DamageableComponent>(bike).TotalDamage;
             melee.DoLightAttack(rider,
-                new LightAttackEvent(entMan.GetNetEntity(bike), entMan.GetNetEntity(rider), entMan.GetNetCoordinates(coords)),
-                rider, meleeComp, null);
+                new LightAttackEvent(entMan.GetNetEntity(bike), entMan.GetNetEntity(crowbar), entMan.GetNetCoordinates(coords)),
+                crowbar, meleeComp, null);
+            Assert.That(entMan.GetComponent<DamageableComponent>(bike).TotalDamage, Is.EqualTo(bikeDamage),
+                "pilot melee must not damage their own hoverbike");
+
+            var bystander = entMan.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 1.0f)));
+            melee.DoLightAttack(bystander,
+                new LightAttackEvent(entMan.GetNetEntity(bike), entMan.GetNetEntity(crowbar), entMan.GetNetCoordinates(coords)),
+                crowbar, meleeComp, null);
+            Assert.That(entMan.GetComponent<DamageableComponent>(bike).TotalDamage, Is.GreaterThan(bikeDamage),
+                "other players must still be able to melee damage the hoverbike");
         });
         await pair.RunTicksSync(15);
 
