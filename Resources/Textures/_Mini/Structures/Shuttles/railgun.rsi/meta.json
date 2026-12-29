@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original sprites by DeepSeek for Mini Station, 2026",
+  "copyright": "Original sprites by DeepSeek for Mini Station, 2026. Railgun barrels revised by Astra, 2026.",
   "size": { "x": 64, "y": 32 },
   "states": [
     { "name": "base" },
