@@ -13,6 +13,7 @@ public static class PayrollJobGrades
     public const int CentralCommandMinHourlyRate = 4000;
     public const int CentralCommandMaxHourlyRate = 5000;
     public const int TaipanTcPerHour = 2;
+    public const int TaipanTcMaxPerShift = 2;
 
     private static readonly Dictionary<string, int> HourlyRates = new()
     {
