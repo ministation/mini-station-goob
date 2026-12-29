@@ -95,7 +95,6 @@ public sealed partial class SecurityBountySystem : EntitySystem
         _selectedPairs.Clear();
         _profileTasks.Clear();
         _wantedUntil.Clear();
-        _wantedNotified.Clear();
     }
 
     public override void Update(float frameTime)
