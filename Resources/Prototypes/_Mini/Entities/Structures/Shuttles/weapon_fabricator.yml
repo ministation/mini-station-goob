@@ -12,17 +12,11 @@
     snapCardinals: true
     layers:
     - state: base
-    - state: base-on
+    - state: screen
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       shader: unshaded
-    - state: panel
-      map: ["enum.WiresVisualLayers.MaintenancePanel"]
-    - state: inserting
-      map: ["enum.MaterialStorageVisualLayers.Inserting"]
-      visible: false
-    - state: working
+    - state: packing
       map: ["anim"]
-      shader: unshaded
       visible: false
   - type: GenericVisualizer
     visuals:
