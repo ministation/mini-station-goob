@@ -27,7 +27,6 @@ public sealed class ShipHarpoonMapTest
         "/Maps/_NF/Shuttles/BlackMarket/schooner.yml",
         "/Maps/_NF/Shuttles/BlackMarket/turncoat.yml",
         "/Maps/_CorvaxGoob/Base/Shuttles/corvax_mining.yml",
-        "/Maps/_CorvaxGoob/Lavaland/mining.yml",
         "/Maps/_NF/Shuttles/prospector.yml",
         "/Maps/Shuttles/mining.yml",
     };
