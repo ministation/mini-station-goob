@@ -293,7 +293,6 @@ public sealed class SecurityUplinkTest
 
             foreach (var (listingId, product, fucCost) in new[]
                      {
-                         ("UplinkSecurityLaserSwordDouble", "EnergySwordDouble", 10f),
                          ("UplinkSecurityLaserSwordBlue", "LightsaberBlue", 6f),
                          ("UplinkSecurityLaserSwordGreen", "LightsaberGreen", 6f),
                          ("UplinkSecurityLaserSwordPurple", "LightsaberPurple", 6f),
@@ -582,31 +581,31 @@ public sealed class SecurityUplinkTest
             Assert.That(store.Balance[FrontierUplinkCoin].Float(), Is.EqualTo(20f),
                 "Warden helper uplink must start with 20 Frontier Uplink Coins.");
             var available = storeSystem.GetAvailableListings(helperBuyer, helperUplink, store).ToList();
-            Assert.That(available.Any(l => l.ID == "UplinkSecurityLaserSwordDouble"), Is.True,
+            Assert.That(available.Any(l => l.ID == "UplinkSecurityLaserSwordBlue"), Is.True,
                 "Warden helper must see laser swords in the uplink.");
             Assert.That(storeSystem.GetAvailableListings(buyer, helperUplink, store)
-                .Any(l => l.ID == "UplinkSecurityLaserSwordDouble"), Is.False,
+                .Any(l => l.ID == "UplinkSecurityLaserSwordBlue"), Is.False,
                 "Jobless buyer must not see WardenHelper-gated laser swords.");
         });
         await server.WaitPost(() =>
         {
             entMan.EventBus.RaiseLocalEvent(helperUplink,
-                new StoreBuyListingMessage("UplinkSecurityLaserSwordDouble") { Actor = helperBuyer });
+                new StoreBuyListingMessage("UplinkSecurityLaserSwordBlue") { Actor = helperBuyer });
         });
         await server.WaitIdleAsync();
         await server.WaitAssertion(() =>
         {
             var store = entMan.GetComponent<StoreComponent>(helperUplink);
-            Assert.That(store.Balance[FrontierUplinkCoin].Float(), Is.EqualTo(10f),
-                "Buying a 10 FUC double laser sword from 20 FUC must leave 10 FUC.");
+            Assert.That(store.Balance[FrontierUplinkCoin].Float(), Is.EqualTo(14f),
+                "Buying a 6 FUC laser sword from 20 FUC must leave 14 FUC.");
             var swords = 0;
             var query = entMan.EntityQueryEnumerator<MetaDataComponent>();
             while (query.MoveNext(out _, out var meta))
             {
-                if (meta.EntityPrototype?.ID == "EnergySwordDouble")
+                if (meta.EntityPrototype?.ID == "LightsaberBlue")
                     swords++;
             }
-            Assert.That(swords, Is.EqualTo(1), "Buying the laser sword must spawn EnergySwordDouble.");
+            Assert.That(swords, Is.EqualTo(1), "Buying the laser sword must spawn LightsaberBlue.");
         });
 
         await pair.CleanReturnAsync();

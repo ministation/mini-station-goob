@@ -323,9 +323,6 @@ uplink-security-webbing-desc = Заполненная разгрузка слу�
 uplink-security-hoverbike-name = Упаковка ховербайка СБ
 uplink-security-hoverbike-desc = Упаковка с выданной СБ турбиной и рулём от мотоцикла. Ключи уже вставлены в замок зажигания. Очень безопасно.
 
-uplink-security-laser-sword-double-name = Двухклинковый лазерный меч
-uplink-security-laser-sword-double-desc = Двухклинковый энергетический меч для ближнего боя. Можно складывать и носить в кармане.
-
 uplink-security-lightsaber-blue-name = Лазерный меч (синий)
 uplink-security-lightsaber-blue-desc = Лазерный клинок синего цвета, способный отражать часть энергетических снарядов.
 
