@@ -172709,4 +172709,19 @@ entities:
       pos: 74.5,72.5
     - type: Fixtures
       fixtures: {}
+- proto: ContrabandPallet
+  entities:
+  - uid: 21426
+    components:
+    - type: Transform
+      pos: -8.5,-26.5
+      parent: 2
+- proto: ComputerContrabandPalletConsole
+  entities:
+  - uid: 21427
+    components:
+    - type: Transform
+      pos: -9.5,-26.5
+      anchored: true
+      parent: 2
 ...

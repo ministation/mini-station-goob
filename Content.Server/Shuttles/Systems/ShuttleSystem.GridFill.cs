@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Numerics;
+using Content.Server._Mini.TypanWar;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Station.Events;
@@ -157,12 +158,15 @@ public sealed partial class ShuttleSystem
     /// <summary>
     /// Spawns dungeon debris from <paramref name="group"/> around <paramref name="targetGrid"/> on its current map.
     /// </summary>
-    public int SpawnDungeonGroupAround(EntityUid targetGrid, DungeonSpawnGroup group)
+    public int SpawnDungeonGroupAround(EntityUid targetGrid, DungeonSpawnGroup group, float countScale = 1f)
     {
         if (!_cfg.GetCVar(CCVars.GridFill))
             return 0;
 
         var count = _random.Next(group.MinCount, group.MaxCount + 1);
+        if (countScale < 1f)
+            count = Math.Max(group.MinCount > 0 ? 1 : 0, (int)MathF.Round(count * countScale));
+
         var spawnedCount = 0;
         for (var i = 0; i < count; i++)
         {
@@ -366,35 +370,72 @@ public sealed partial class ShuttleSystem
         // Spawn on a dummy map and try to FTL if possible, otherwise dump it.
         _mapSystem.CreateMap(out var mapId);
 
-        foreach (var group in component.Groups.Values)
+        var lowPop = EntityManager.System<LowPopSectorSystem>();
+        foreach (var (key, group) in component.Groups)
         {
-            var count = _random.Next(group.MinCount, group.MaxCount + 1);
+            if (!lowPop.IsGridSpawnGroupAllowed(key, out var countScale))
+                continue;
 
-            for (var i = 0; i < count; i++)
-            {
-                EntityUid spawned;
-
-                switch (group)
-                {
-                    case DungeonSpawnGroup dungeon:
-                        if (!TryDungeonSpawn(targetGrid.Value, dungeon, out spawned))
-                            continue;
-
-                        break;
-                    case GridSpawnGroup grid:
-                        if (!TryGridSpawn(targetGrid.Value, uid, mapId, grid, out spawned))
-                            continue;
-
-                        break;
-                    default:
-                        throw new NotImplementedException();
-                }
-
-                FinalizeGridSpawn(spawned, uid, group);
-            }
+            if (SpawnGroup(targetGrid.Value, uid, mapId, group, countScale) > 0)
+                lowPop.NotifyGridSpawnGroupSpawned(uid, key);
         }
 
         _mapSystem.DeleteMap(mapId);
+    }
+
+    /// <summary>
+    /// Spawns one named GridSpawn group around an already initialized station. Used when
+    /// low-pop outposts unlock mid-round as online grows.
+    /// </summary>
+    public int SpawnNamedGridSpawnGroup(EntityUid stationUid, string groupKey)
+    {
+        if (!_cfg.GetCVar(CCVars.GridFill) ||
+            !TryComp<GridSpawnComponent>(stationUid, out var component) ||
+            !component.Groups.TryGetValue(groupKey, out var group))
+            return 0;
+
+        var targetGrid = _station.GetLargestGrid(stationUid);
+        if (targetGrid == null)
+            return 0;
+
+        _mapSystem.CreateMap(out var mapId);
+        var spawned = SpawnGroup(targetGrid.Value, stationUid, mapId, group, 1f);
+        _mapSystem.DeleteMap(mapId);
+        return spawned;
+    }
+
+    private int SpawnGroup(EntityUid targetGrid, EntityUid stationUid, MapId mapId, IGridSpawnGroup group, float countScale)
+    {
+        var spawnedCount = 0;
+        var count = _random.Next(group.MinCount, group.MaxCount + 1);
+        if (countScale < 1f)
+            count = Math.Max(group.MinCount > 0 ? 1 : 0, (int)MathF.Round(count * countScale));
+
+        for (var i = 0; i < count; i++)
+        {
+            EntityUid spawned;
+
+            switch (group)
+            {
+                case DungeonSpawnGroup dungeon:
+                    if (!TryDungeonSpawn(targetGrid, dungeon, out spawned))
+                        continue;
+
+                    break;
+                case GridSpawnGroup grid:
+                    if (!TryGridSpawn(targetGrid, stationUid, mapId, grid, out spawned))
+                        continue;
+
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
+
+            FinalizeGridSpawn(spawned, stationUid, group);
+            spawnedCount++;
+        }
+
+        return spawnedCount;
     }
 
     private void FinalizeGridSpawn(EntityUid spawned, EntityUid? stationUid, IGridSpawnGroup group)

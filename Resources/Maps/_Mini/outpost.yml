@@ -147588,4 +147588,19 @@ entities:
           - Trigger
     - type: Fixtures
       fixtures: {}
+- proto: ContrabandPallet
+  entities:
+  - uid: 21325
+    components:
+    - type: Transform
+      pos: -39.5,-12.5
+      parent: 2
+- proto: ComputerContrabandPalletConsole
+  entities:
+  - uid: 21326
+    components:
+    - type: Transform
+      pos: -40.5,-12.5
+      anchored: true
+      parent: 2
 ...

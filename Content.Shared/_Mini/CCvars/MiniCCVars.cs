@@ -634,6 +634,14 @@ public sealed class MiniCCVars
     public static readonly CVarDef<bool> AdditionalMapsEnabled =
         CVarDef.Create("ministation.additional_maps", true, CVar.SERVER | CVar.ARCHIVE);
 
+    /// <summary>
+    /// Low-population sector rules: up to 25 online only the NT station and the pirate cove spawn,
+    /// with fewer wrecks, closed guild/pilot jobs and salvage-only shipyards. Above 25 online outposts
+    /// and roles unlock gradually, and Typan/Aspid arrives only above 30 online.
+    /// </summary>
+    public static readonly CVarDef<bool> LowPopSectorEnabled =
+        CVarDef.Create("ministation.lowpop_sector", true, CVar.SERVER | CVar.ARCHIVE);
+
 
     /*
      * Map preload
