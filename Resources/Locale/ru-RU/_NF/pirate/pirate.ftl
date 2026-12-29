@@ -43,6 +43,12 @@ uplink-pirate-shotgun-desc = Дешёвый и надёжный помповый
 uplink-pirate-flintlock-name = Кремнёвый пистолет
 uplink-pirate-flintlock-desc = Спутник пиратского капитана. Йаррр! Использует патроны .45 магнум.
 
+uplink-pirate-duplet-name = Пистолет «Дуплет»
+uplink-pirate-duplet-desc = { ent-NFWeaponPistolDuplet.desc }
+
+uplink-pirate-breeze-name = Карабин «Бриз»
+uplink-pirate-breeze-desc = { ent-NFWeaponCarbineBreeze.desc }
+
 uplink-pirate-ecutlass-name = Энергетическая абордажная сабля
 uplink-pirate-ecutlass-desc = Энергетическая абордажная сабля!
 

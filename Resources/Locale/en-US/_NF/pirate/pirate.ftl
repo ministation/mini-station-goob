@@ -43,6 +43,12 @@ uplink-pirate-shotgun-desc = A cheap, dependable pump-action shotgun. Loads 7 ro
 uplink-pirate-flintlock-name = Flintlock Pistol
 uplink-pirate-flintlock-desc = A pirate captain's companion. Yarrr! Uses .45 magnum ammo.
 
+uplink-pirate-duplet-name = Duplet pistol
+uplink-pirate-duplet-desc = { ent-NFWeaponPistolDuplet.desc }
+
+uplink-pirate-breeze-name = Breeze carbine
+uplink-pirate-breeze-desc = { ent-NFWeaponCarbineBreeze.desc }
+
 uplink-pirate-ecutlass-name = Energy Cutlass
 uplink-pirate-ecutlass-desc = An energy cutlass!
 

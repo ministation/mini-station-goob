@@ -157,6 +157,38 @@
         - NFPirateCaptain
 
 - type: listing
+  id: UplinkPirateDuplet
+  name: uplink-pirate-duplet-name
+  description: uplink-pirate-duplet-desc
+  productEntity: NFWeaponPistolDuplet
+  icon: { sprite: _Mini/Objects/Weapons/Guns/Pirates/duplet.rsi, state: base }
+  cost:
+    Doubloon: 3
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateBreeze
+  name: uplink-pirate-breeze-name
+  description: uplink-pirate-breeze-desc
+  productEntity: NFWeaponCarbineBreeze
+  icon: { sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi, state: base }
+  cost:
+    Doubloon: 4
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
   id: UplinkEnergyCutlass
   name: uplink-pirate-ecutlass-name
   description: uplink-pirate-ecutlass-desc
