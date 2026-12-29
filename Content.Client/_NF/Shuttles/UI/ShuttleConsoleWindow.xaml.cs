@@ -12,9 +12,9 @@ public sealed partial class ShuttleConsoleWindow
 {
     public event Action<NetEntity?, InertiaDampeningMode>? OnInertiaDampeningModeChanged;
 
-    public event Action<string>? OnNetworkPortButtonPressed;
 
     public event Action<ShuttleTargetMessage>? RequestTarget;
+    public event Action<ShuttleHarpoonMessage>? RequestHarpoon;
 
     public void UpdateTarget(ShuttleTargetState state)
     {
@@ -24,14 +24,11 @@ public sealed partial class ShuttleConsoleWindow
     private void NfInitialize()
     {
         NavContainer.RequestTarget += message => RequestTarget?.Invoke(message);
+        NavContainer.RequestHarpoon += message => RequestHarpoon?.Invoke(message);
         NavContainer.OnInertiaDampeningModeChanged += (entity, mode) =>
         {
             OnInertiaDampeningModeChanged?.Invoke(entity, mode);
         };
 
-        NavContainer.OnNetworkPortButtonPressed += (sourcePort) =>
-        {
-            OnNetworkPortButtonPressed?.Invoke(sourcePort);
-        };
     }
 }

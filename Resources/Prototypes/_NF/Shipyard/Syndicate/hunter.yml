@@ -4,8 +4,8 @@
   parent: BaseVesselAntag
   name: shipyard-vessel-hunter-name
   description: shipyard-vessel-hunter-desc
-  price: 47000
-  telecrystalPrice: 47
+  price: 50000
+  telecrystalPrice: 50
   category: Small
   group: Syndicate
   shuttlePath: /Maps/_NF/Shuttles/Syndicate/hunter.yml

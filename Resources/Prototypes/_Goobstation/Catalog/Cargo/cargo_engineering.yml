@@ -16,6 +16,6 @@
     sprite: Structures/Power/Generation/teg.rsi
     state: teg
   product: CrateEngineeringTEG
-  cost: 21600
+  cost: 20000
   category: cargoproduct-category-name-engineering
   group: market

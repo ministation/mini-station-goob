@@ -28,7 +28,6 @@
     - Belt
   - type: AmmoCounter
   - type: Gun
-    cameraRecoilScalar: 1.22
     fireOnDropChance: 0.5 # CorvaxGoob-FireOnDrop
     selectedMode: SemiAuto
     fireRate: 2 # Goobstation
@@ -55,7 +54,7 @@
     soundInsert:
       path: /Audio/Weapons/Guns/MagIn/revolver_magin.ogg
   - type: StaticPrice
-    price: 450
+    price: 500
   - type: Multishot # Goobstation V
     missChance: 0.4
     spreadMultiplier: 3
@@ -93,7 +92,7 @@
       map: ["enum.GunVisualLayers.MagUnshaded"]
       shader: unshaded
   - type: Gun
-    fireRate: 2.3 # Goobstation
+    fireRate: 2.5 # Goobstation
   - type: RevolverAmmoProvider
     capacity: 5
     chambers: [ True, True, True, True, True ]
@@ -104,7 +103,7 @@
     zeroVisible: true
   - type: Appearance
   - type: StaticPrice
-    price: 1050
+    price: 1500
 
 - type: entity
   name: Inspector
@@ -138,7 +137,7 @@
   - type: Item
     storedOffset: 0,-3
   - type: Gun
-    fireRate: 3 # Goob edit
+    fireRate: 4 # Goob edit
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mateba.ogg
   - type: RevolverAmmoProvider
@@ -177,7 +176,7 @@
     storedOffset: 0,-2
   - type: Gun
     selectedMode: SemiAuto
-    fireRate: 2.4 # Goobstation
+    fireRate: 2.5 # Goobstation
     availableModes:
     - SemiAuto
     soundGunshot:
@@ -185,7 +184,7 @@
       params:
         volume: 2.25
   - type: StaticPrice
-    price: 1350 # Appraisal only: cargo must not buy it, botany can grow these from gatfruit.
+    price: 1500 # Appraisal only: cargo must not buy it, botany can grow these from gatfruit.
   - type: CargoSellBlacklist
 
 - type: entity

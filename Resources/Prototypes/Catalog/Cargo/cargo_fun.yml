@@ -6,7 +6,7 @@
     sprite: Objects/Fun/Instruments/accordion.rsi
     state: icon
   product: CrateFunInstrumentsVariety
-  cost: 2300
+  cost: 2000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -16,7 +16,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: tuba
   product: CrateFunInstrumentsBrass
-  cost: 2300
+  cost: 2000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -26,7 +26,7 @@
     sprite: Objects/Fun/Instruments/bassguitar.rsi
     state: icon
   product: CrateFunInstrumentsString
-  cost: 2900
+  cost: 2500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -36,7 +36,7 @@
     sprite: Objects/Fun/Instruments/harmonica.rsi
     state: icon
   product: CrateFunInstrumentsWoodwind
-  cost: 3450
+  cost: 3000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -46,7 +46,7 @@
     sprite: Objects/Fun/Instruments/h_synthesizer.rsi
     state: icon
   product: CrateFunInstrumentsKeyedPercussion
-  cost: 2900
+  cost: 2500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -56,7 +56,7 @@
     sprite: Objects/Fun/Instruments/gunpet.rsi
     state: icon
   product: CrateFunInstrumentsSpecial
-  cost: 11500
+  cost: 10000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -66,7 +66,7 @@
     sprite: Objects/Fun/Instruments/h_synthesizer.rsi
     state: supersynth
   product: CrateFunInstrumentsRandom
-  cost: 2900
+  cost: 2500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -76,7 +76,7 @@
     sprite: Objects/Fun/crayons.rsi
     state: box
   product: CrateFunArtSupplies
-  cost: 575
+  cost: 500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -86,7 +86,7 @@
     sprite: Objects/Consumable/Food/Baked/cake.rsi
     state: birthday
   product: CrateFunParty
-  cost: 1150
+  cost: 1000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -96,7 +96,7 @@
     sprite: Objects/Weapons/Guns/Pistols/water_pistol.rsi
     state: display
   product: CrateFunWaterGuns
-  cost: 850
+  cost: 750
   category: cargoproduct-category-name-fun
   group: market
 
@@ -106,7 +106,7 @@
     sprite: Objects/Weapons/Guns/Rifles/foam_rifle.rsi
     state: icon
   product: CrateFunFoamGuns
-  cost: 3450
+  cost: 3000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -116,7 +116,7 @@
     sprite: Objects/Fun/Plushies/bee.rsi
     state: icon
   product: CrateFunPlushie
-  cost: 1150
+  cost: 1000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -126,7 +126,7 @@
     sprite: Objects/Fun/Plushies/lizard.rsi
     state: icon
   product: CrateFunLizardPlushieBulk
-  cost: 575
+  cost: 500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -136,7 +136,7 @@
     sprite: Objects/Fun/Plushies/shark.rsi
     state: blue
   product: CrateFunSharkPlushieBulk
-  cost: 575
+  cost: 500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -146,7 +146,7 @@
     sprite: Objects/Fun/dice.rsi
     state: d6_6
   product: CrateFunBoardGames
-  cost: 2300 # CorvaxGoob Inflation
+  cost: 2000 # CorvaxGoob Inflation
   category: cargoproduct-category-name-fun
   group: market
 
@@ -156,7 +156,7 @@
     sprite: Objects/Specific/Medical/implanter.rsi
     state: implanter0
   product: CrateFunSadTromboneImplants
-  cost: 1150
+  cost: 1000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -166,7 +166,7 @@
     sprite: Objects/Specific/Medical/implanter.rsi
     state: implanter0
   product: CrateFunLightImplants
-  cost: 1150
+  cost: 1000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -176,7 +176,7 @@
     sprite: Clothing/Hands/Gloves/Boxing/boxingred.rsi
     state: icon
   product: CrateFunBoxing
-  cost: 575
+  cost: 500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -186,7 +186,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CrateFunPirate
-  cost: 450
+  cost: 400
   category: cargoproduct-category-name-fun
   group: market
 
@@ -196,7 +196,7 @@
     sprite: Structures/Storage/Crates/toybox.rsi
     state: crate_icon
   product: CrateFunToyBox
-  cost: 1025
+  cost: 900
   category: cargoproduct-category-name-fun
   group: market
 
@@ -206,7 +206,7 @@
     sprite: Objects/Specific/Medical/implanter.rsi
     state: implanter0
   product: CrateFunBikeHornImplants
-  cost: 1150
+  cost: 1000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -216,7 +216,7 @@
     sprite: Objects/Fun/figurines.rsi
     state: fig_box
   product: CrateFunMysteryFigurines
-  cost: 4600
+  cost: 4000
   category: cargoproduct-category-name-fun
   group: market
 
@@ -226,7 +226,7 @@
     sprite: Objects/Fun/Darts/dart_red.rsi
     state: icon
   product: CrateFunDartsSet
-  cost: 1025
+  cost: 900
   category: cargoproduct-category-name-fun
   group: market
 
@@ -236,7 +236,7 @@
     sprite: Structures/Wallmounts/posters.rsi
     state: poster55_legit
   product: CrateFunScurret
-  cost: 28750 # You will surely not regret buying this
+  cost: 25000 # You will surely not regret buying this
   category: cargoproduct-category-name-fun
   group: market
 
@@ -257,7 +257,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: daw-base
   product: DawInstrument
-  cost: 2900
+  cost: 2500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -267,7 +267,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: church-organ
   product: ChurchOrganInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -277,7 +277,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: piano
   product: PianoInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -287,7 +287,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: piano-upright
   product: UprightPianoInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -297,7 +297,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: vibraphone
   product: VibraphoneInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -307,7 +307,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: marimba
   product: MarimbaInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -317,7 +317,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: tuba
   product: TubaInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -327,7 +327,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: harp
   product: HarpInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -337,7 +337,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: timpani
   product: TimpaniInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -347,7 +347,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: taiko
   product: TaikoInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -357,7 +357,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: contrabass
   product: ContrabassInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -367,7 +367,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: minimoog
   product: MinimoogInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -377,7 +377,7 @@
     sprite: Objects/Fun/Instruments/structureinstruments.rsi
     state: toms
   product: TomDrumsInstrument
-  cost: 1700
+  cost: 1500
   category: cargoproduct-category-name-fun
   group: market
 
@@ -387,7 +387,7 @@
     sprite: Structures/Furniture/potted_plants.rsi
     state: random
   product: CratePlants
-  cost: 1150
+  cost: 1000
   category: cargoproduct-category-name-fun
   group: market
 

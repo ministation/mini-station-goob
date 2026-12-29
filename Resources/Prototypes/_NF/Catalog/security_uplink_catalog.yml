@@ -393,7 +393,7 @@
   id: UplinkSecurityMagazinePistol
   name: uplink-security-ammo-magazine-pistol-name
   description: uplink-security-ammo-magazine-pistol-desc
-  productEntity: MagazinePistol
+  productEntity: BoxMagazinePistol
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -408,7 +408,7 @@
   id: UplinkSecurityMagazinePistolRubber
   name: uplink-security-ammo-magazine-pistol-rubber-name
   description: uplink-security-ammo-magazine-pistol-rubber-desc
-  productEntity: MagazinePistolRubber
+  productEntity: MiniBoxMagazinePistolRubber
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -423,7 +423,7 @@
   id: UplinkSecurityMagazineRifle
   name: uplink-security-ammo-magazine-rifle-name
   description: uplink-security-ammo-magazine-rifle-desc
-  productEntity: MagazineRifle
+  productEntity: BoxMagazineRifle
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -444,7 +444,7 @@
   id: UplinkSecurityMagazineRifleRubber
   name: uplink-security-ammo-magazine-rifle-rubber-name
   description: uplink-security-ammo-magazine-rifle-rubber-desc
-  productEntity: MagazineRifleRubber
+  productEntity: MiniBoxMagazineRifleRubber
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -465,7 +465,7 @@
   id: UplinkSecurityMagazineShotgun
   name: uplink-security-ammo-magazine-shotgun-name
   description: uplink-security-ammo-magazine-shotgun-desc
-  productEntity: MagazineShotgun
+  productEntity: BoxMagazineShotgun
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -486,7 +486,7 @@
   id: UplinkSecurityMagazineShotgunBeanbag
   name: uplink-security-ammo-magazine-shotgun-beanbag-name
   description: uplink-security-ammo-magazine-shotgun-beanbag-desc
-  productEntity: MagazineShotgunBeanbag
+  productEntity: BoxMagazineShotgunBeanbag
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -1328,7 +1328,7 @@
   id: UplinkSecurityMagazineMagnum
   name: uplink-security-magazine-magnum-name
   description: uplink-security-magazine-magnum-desc
-  productEntity: MagazineMagnum
+  productEntity: MiniBoxMagazineMagnum
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -1374,7 +1374,7 @@
   id: UplinkSecurityMagazineLightRifle
   name: uplink-security-magazine-light-rifle-name
   description: uplink-security-magazine-light-rifle-desc
-  productEntity: MagazineLightRifle
+  productEntity: BoxMagazineLightRifle
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -1395,7 +1395,7 @@
   id: UplinkSecurityMagazineSMG
   name: uplink-security-magazine-smg-name
   description: uplink-security-magazine-smg-desc
-  productEntity: MagazinePistolSubMachineGun
+  productEntity: MiniBoxMagazinePistolSubMachineGun
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -1417,7 +1417,7 @@
   id: UplinkSecurityMagazineSMGTopMounted
   name: uplink-security-magazine-smg-topmounted-name
   description: uplink-security-magazine-smg-topmounted-desc
-  productEntity: MagazinePistolSubMachineGunTopMounted
+  productEntity: MiniBoxMagazinePistolSubMachineGunTopMounted
   cost:
     FrontierUplinkCoin: 1
   categories:
@@ -1617,9 +1617,9 @@
   id: UplinkSecurityMedkit
   name: uplink-security-medkit-name
   description: uplink-security-medkit-desc
-  productEntity: MedkitCombatFilled
+  productEntity: MiniBoxMedkitCombatFilled4
   cost:
-    FrontierUplinkCoin: 4
+    FrontierUplinkCoin: 1
   categories:
     - UplinkSecurityMedical
   conditions:
@@ -1632,85 +1632,6 @@
         - HeadOfSecurity
         - Warden
         - Brigmedic
-
-- type: listing
-  id: UplinkSecurityAmbuzol
-  name: uplink-security-ambuzol-name
-  description: uplink-security-ambuzol-desc
-  productEntity: SyringeAmbuzol
-  cost:
-    FrontierUplinkCoin: 1
-  categories:
-    - UplinkSecurityMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-    - !type:BuyerJobCondition
-      whitelist:
-        - HeadOfSecurity
-        - Brigmedic
-
-- type: listing
-  id: UplinkSecurityBrutepack
-  name: uplink-security-brutepack-name
-  description: uplink-security-brutepack-desc
-  productEntity: Brutepack
-  cost:
-    FrontierUplinkCoin: 1
-  categories:
-    - UplinkSecurityMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-
-- type: listing
-  id: UplinkSecurityOintment
-  name: uplink-security-ointment-name
-  description: uplink-security-ointment-desc
-  productEntity: Ointment
-  cost:
-    FrontierUplinkCoin: 1
-  categories:
-    - UplinkSecurityMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-
-- type: listing
-  id: UplinkSecurityGauze
-  name: uplink-security-gauze-name
-  description: uplink-security-gauze-desc
-  productEntity: Gauze
-  cost:
-    FrontierUplinkCoin: 1
-  categories:
-    - UplinkSecurityMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-
-- type: listing
-  id: UplinkSecurityBloodpack
-  name: uplink-security-bloodpack-name
-  description: uplink-security-bloodpack-desc
-  productEntity: Bloodpack
-  cost:
-    FrontierUplinkCoin: 1
-  categories:
-    - UplinkSecurityMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
 
 - type: listing
   id: UplinkSecurityEmergencyMedipen
@@ -1731,9 +1652,9 @@
   id: UplinkSecurityMedkitFilled
   name: uplink-security-medkit-filled-name
   description: uplink-security-medkit-filled-desc
-  productEntity: MedkitFilled
+  productEntity: MiniBoxMedkitFilled4
   cost:
-    FrontierUplinkCoin: 2
+    FrontierUplinkCoin: 1
   categories:
     - UplinkSecurityMedical
   conditions:

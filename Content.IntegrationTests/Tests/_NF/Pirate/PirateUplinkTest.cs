@@ -6,10 +6,12 @@ using Content.IntegrationTests.Pair;
 using Content.Server.Store.Components;
 using Content.Server.Store.Systems;
 using Content.Shared.Mind;
+using Content.Shared.Storage;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;
 using Content.Shared.Tag;
 using Content.Shared.UserInterface;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -106,9 +108,8 @@ public sealed class PirateUplinkTest
             foreach (var id in new[]
                      {
                          "UplinkPirateShotgun",
-                         "UplinkPirateBrutepack", "UplinkPirateOintment", "UplinkPirateGauze", "UplinkPirateBloodpack",
                          "UplinkPirateEmergencyMedipen", "UplinkPirateMedkitFilled", "UplinkPirateCombatMedipen",
-                         "UplinkPirateMedkitCombatFilled",
+                         "UplinkPirateMedkitCombatFilled", "UplinkPirateMagazineBoxHighCaliberExplosive",
                      })
             {
                 Assert.That(pirateListings.Any(p => p.ID == id), Is.True,
@@ -116,6 +117,34 @@ public sealed class PirateUplinkTest
             }
             Assert.That(pirateListings.Any(p => p.ID == "UplinkPirateRifle" || p.ProductEntity == "WeaponRifleLecter"),
                 Is.False, "Pirate uplink must not sell the Lecter.");
+            foreach (var product in new[] { "Brutepack", "Ointment", "Gauze", "Bloodpack", "MedkitFilled", "MedkitCombatFilled" })
+            {
+                Assert.That(pirateListings.Any(p => p.ProductEntity == product && p.Categories.Contains("UplinkPirateMedical")),
+                    Is.False, $"Pirate uplink must not sell loose medical item or single medkit {product}.");
+            }
+            foreach (var id in new[] { "UplinkPirateMedkitFilled", "UplinkPirateMedkitCombatFilled", "UplinkPirateMagazineBoxHighCaliberExplosive" })
+            {
+                var listing = pirateListings.Single(p => p.ID == id);
+                Assert.That(listing.Cost[Doubloon].Float(), Is.EqualTo(1f), $"{id} must cost 1 Doubloon.");
+            }
+            Assert.That(protoMan.Index<EntityPrototype>("NFWeaponCarbineBreeze")
+                .TryGetComponent<BallisticAmmoProviderComponent>(out var breezeAmmo, server.ResolveDependency<IComponentFactory>()), Is.True);
+            Assert.That(breezeAmmo!.Capacity, Is.EqualTo(15), "Breeze must hold 15 explosive .50 rounds.");
+            var compFact = server.ResolveDependency<IComponentFactory>();
+            Assert.That(protoMan.Index<EntityPrototype>("MagazineHighCaliberExplosive")
+                .TryGetComponent<BallisticAmmoProviderComponent>(out var expMagAmmo, compFact), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(expMagAmmo!.MayTransfer, Is.True,
+                    "Explosive .50 magazine must transfer rounds into Breeze.");
+                Assert.That(expMagAmmo.Proto?.Id, Is.EqualTo("CartridgeHighCaliberExplosive"),
+                    "Box magazine must be loaded with explosive .50 rounds.");
+                Assert.That(expMagAmmo.Capacity, Is.EqualTo(15), "Each magazine must hold 15 rounds.");
+            });
+            Assert.That(protoMan.Index<EntityPrototype>("CartridgeHighCaliberExplosive")
+                .TryGetComponent<TagComponent>(out var cartTags, compFact), Is.True);
+            Assert.That(cartTags!.Tags.Any(t => t.Id == "CartridgeHighCaliber"), Is.True,
+                "Explosive .50 cartridge must match Breeze's CartridgeHighCaliber whitelist.");
             foreach (var id in new[] { "UplinkPirateShotgunAmmo", "UplinkPirateShotgunAmmoBeanbag" })
             {
                 var ammo = pirateListings.Single(p => p.ID == id);
@@ -217,6 +246,31 @@ public sealed class PirateUplinkTest
                 "Inserting Doubloon5 must add 5 DB to the pirate uplink.");
             Assert.That(entMan.Deleted(stack) || entMan.IsQueuedForDeletion(stack), Is.True,
                 "Inserted doubloon stack must be consumed.");
+        });
+
+        var expectedBoxes = new (string Box, string Item)[]
+        {
+            ("MiniBoxMedkitFilled4", "MedkitFilled"),
+            ("MiniBoxMedkitCombatFilled4", "MedkitCombatFilled"),
+            ("MiniBoxMagazineHighCaliberExplosive", "MagazineHighCaliberExplosive"),
+        };
+        var spawnedBoxes = new List<(string Item, EntityUid Uid)>();
+        await server.WaitPost(() =>
+        {
+            foreach (var (box, item) in expectedBoxes)
+                spawnedBoxes.Add((item, entMan.SpawnEntity(box, coords)));
+        });
+        await server.WaitIdleAsync();
+        await server.WaitAssertion(() =>
+        {
+            foreach (var (item, uid) in spawnedBoxes)
+            {
+                var storage = entMan.GetComponent<StorageComponent>(uid);
+                var contents = storage.Container.ContainedEntities;
+                Assert.That(contents, Has.Count.EqualTo(4), $"Box containing {item} must hold all 4 items inside storage.");
+                Assert.That(contents.All(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == item), Is.True,
+                    $"Box must contain only {item}.");
+            }
         });
 
         await pair.CleanReturnAsync();

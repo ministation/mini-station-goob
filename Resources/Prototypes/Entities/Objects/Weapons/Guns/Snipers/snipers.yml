@@ -41,7 +41,7 @@
       ballistic-ammo: !type:Container
         ents: []
   - type: StaticPrice
-    price: 850
+    price: 500
   # Goobstation edit start
   - type: EmitSoundOnPickup
     sound:
@@ -114,7 +114,7 @@
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: StaticPrice
-    price: 850
+    price: 500
 # Goobstation - End
 
 - type: entity
@@ -139,7 +139,7 @@
     equippedFillBaseName: -fill-
     equippedMaxFillLevels: 1
   - type: Gun
-    fireRate: 1.05
+    fireRate: 1.2
     requiresSkill: false # CorvaxGoob-Skills
   - type: MeleeWeapon
     wideAnimationRotation: -135
@@ -170,7 +170,7 @@
     butcherDelayModifier: 2 #It's a bayonet
   - type: GunRequiresWield
   - type: StaticPrice
-    price: 600
+    price: 500
   - type: Item  # Goob edit
     size: Large
     storedRotation: 45
@@ -193,8 +193,7 @@
     sprite: Objects/Weapons/Guns/Snipers/heavy_sniper.rsi
   - type: GunRequiresWield
   - type: Gun
-    cameraRecoilScalar: 1.5
-    fireRate: 0.65 # Goobstation
+    fireRate: 0.6 # Goobstation
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
@@ -215,7 +214,7 @@
     maxOffset: 8 # Goobstation - Sniper rifles buff
     pvsIncrease: 0.8 # Goobstation - Sniper rifles buff
   - type: StaticPrice
-    price: 3000
+    price: 3500
 
 - type: entity
   name: musket

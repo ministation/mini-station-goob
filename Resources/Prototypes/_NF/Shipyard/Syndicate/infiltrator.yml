@@ -4,8 +4,8 @@
   parent: BaseVesselAntag
   name: shipyard-vessel-infiltrator-name
   description: shipyard-vessel-infiltrator-desc
-  price: 80000
-  telecrystalPrice: 80
+  price: 85000
+  telecrystalPrice: 85
   category: Medium
   group: Syndicate
   shuttlePath: /Maps/_NF/Shuttles/Syndicate/infiltrator.yml

@@ -24,12 +24,11 @@
     minAngle: -20
     maxAngle: -20
   - type: Gun
-    cameraRecoilScalar: 1.16
     minAngle: 24
     maxAngle: 45
     angleIncrease: 4
     angleDecay: 16
-    fireRate: 7
+    fireRate: 8
     selectedMode: FullAuto
     availableModes:
       - FullAuto
@@ -64,7 +63,7 @@
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: StaticPrice
-    price: 950
+    price: 500
   - type: UseDelay
     delay: 1
   - type: Multishot # Goobstation V
@@ -114,7 +113,7 @@
     - oni-cannot-shoot-guns-3
   - type: Appearance
   - type: StaticPrice
-    price: 6500
+    price: 10000
 
 - type: entity
   name: L6C ROW
@@ -124,10 +123,10 @@
   components:
     - type: Gun
       minAngle: 4
-      maxAngle: 28
-      angleIncrease: 5
+      maxAngle: 25
+      angleIncrease: 4
       angleDecay: 16
-      fireRate: 7.5
+      fireRate: 8
       selectedMode: FullAuto
       availableModes:
         - FullAuto

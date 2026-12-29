@@ -9,8 +9,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 18
-      armorPenetration: 0.20 # Goobstation
+        Piercing: 17
+      armorPenetration: 0.15 # Goobstation
 
 - type: entity
   parent: BaseBulletPractice
@@ -45,4 +45,4 @@
     damage:
       types:
         Radiation: 9 # Goobstation
-        Piercing: 11 # Goobstation
+        Piercing: 10 # Goobstation

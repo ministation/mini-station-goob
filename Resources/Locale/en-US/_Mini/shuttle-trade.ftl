@@ -2,6 +2,8 @@
 
 ent-MiniShuttleMachineGunFlatpack = shuttle machine gun flatpack
     .desc = A flatpack used for constructing a shuttle machine gun.
+ent-MiniShuttleHarpoonFlatpack = shuttle harpoon cannon flatpack
+    .desc = A flatpack used for constructing a shuttle harpoon cannon.
 ent-MiniShuttleLaserFlatpack = shuttle laser machine gun flatpack
     .desc = A flatpack used for constructing a shuttle laser machine gun.
 

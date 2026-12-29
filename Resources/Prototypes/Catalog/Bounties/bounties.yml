@@ -2,7 +2,7 @@
 
 - type: cargoBounty
   id: BountyArtifact
-  reward: 3000
+  reward: 1000
   description: bounty-description-artifact
   entries:
   - name: bounty-item-artifact
@@ -73,7 +73,7 @@
 
 - type: cargoBounty
   id: BountyCarp
-  reward: 1800
+  reward: 400
   description: bounty-description-carp
   idPrefix: CC
   entries:
@@ -442,7 +442,7 @@
 
 - type: cargoBounty
   id: BountyAnomalyCore
-  reward: 6000
+  reward: 2000
   description: bounty-description-anomaly-core
   entries:
   - name: bounty-item-anomaly-core
@@ -467,7 +467,7 @@
 
 - type: cargoBounty
   id: BountyArtifactFragment
-  reward: 1200
+  reward: 700
   description: bounty-description-artifact-fragment
   entries:
   - name: bounty-item-artifact-fragment

@@ -21,7 +21,7 @@
     - type: Gun
       minAngle: 30
       maxAngle: 30
-      fireRate: 7.5
+      fireRate: 8
       burstFireRate: 7
       soundGunshot:
         path: /Audio/_Mini/SMGs/FMG.ogg

@@ -12,7 +12,7 @@ namespace Content.Server._Mini.ShipyardShop;
 
 public sealed partial class ShipyardShopSystem
 {
-    public const int SellRefundPercent = 75;
+    public const int SellRefundPercent = 80;
     private const string TurretSnapshotComponent = "ShuttleTurret";
     private const string TurretTierSnapshotComponent = "ShuttleTurretTier";
     private const string ArmamentTierSnapshotComponent = "ShipyardArmamentTier";

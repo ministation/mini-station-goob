@@ -31,8 +31,7 @@
     - suitStorage
     - Belt
   - type: Gun
-    cameraRecoilScalar: 0.75
-    fireRate: 5
+    fireRate: 6
     fireOnDropChance: 0.3 # CorvaxGoob-FireOnDrop
     selectedMode: SemiAuto
     availableModes:
@@ -73,7 +72,7 @@
     zeroVisible: true
   - type: Appearance
   - type: StaticPrice
-    price: 350
+    price: 500
   - type: Multishot # Goobstation V
     missChance: 0.4
     spreadMultiplier: 2
@@ -138,7 +137,7 @@
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: StaticPrice
-    price: 850
+    price: 1000
 
 - type: entity
   name: Echis
@@ -194,7 +193,7 @@
   - type: ChamberMagazineAmmoProvider
     boltClosed: null
   - type: Gun
-    fireRate: 4.5
+    fireRate: 4
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/silenced.ogg
       params:
@@ -225,7 +224,7 @@
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: StaticPrice
-    price: 1250
+    price: 1500
 
 - type: entity
   name: MK58
@@ -245,7 +244,7 @@
   - type: Item
     storedOffset: 0,-2
   - type: Gun
-    fireRate: 5.5
+    fireRate: 5
     availableModes:
     - SemiAuto
     soundGunshot:
@@ -317,7 +316,7 @@
     maxAngle: 8
     angleIncrease: 3
     angleDecay: 4
-    fireRate: 2.6
+    fireRate: 3
     # Goob edit end
     availableModes:
     - SemiAuto

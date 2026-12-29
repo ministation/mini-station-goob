@@ -386,7 +386,6 @@
     proto: RedLaser
     fireCost: 50 # Goobstation
   - type: Gun # Goobstation
-    cameraRecoilScalar: 0.55
     fireRate: 4.5 # <- its for this
     selectedMode: SemiAuto
     availableModes:
@@ -399,7 +398,7 @@
   description: This modified laser carbine fires nearly harmless beams in the 40-watt range, for target practice.
   components:
   - type: StaticPrice
-    price: 150
+    price: 300
   - type: BatteryAmmoProvider
     proto: RedLaserPractice
     fireCost: 62.5
@@ -472,7 +471,7 @@
     sprite: Objects/Weapons/Guns/Battery/pulse_carbine.rsi
   - type: Gun
     selectedMode: SemiAuto
-    fireRate: 2.8
+    fireRate: 3
     availableModes:
       - SemiAuto
       - FullAuto
@@ -533,7 +532,7 @@
   - type: Clothing
     sprite: Objects/Weapons/Guns/Battery/pulse_rifle.rsi
   - type: Gun
-    fireRate: 1.8
+    fireRate: 1.5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
     requiresSkill: true # CorvaxGoob-Skills
@@ -588,8 +587,7 @@
   - type: Clothing
     sprite: Objects/Weapons/Guns/Battery/laser_cannon.rsi
   - type: Gun
-    cameraRecoilScalar: 0.85
-    fireRate: 2.15 # Goobstation
+    fireRate: 2 # Goobstation
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
   - type: BatteryAmmoProvider
@@ -711,7 +709,7 @@
     steps: 5
     zeroVisible: true
   - type: StaticPrice
-    price: 80
+    price: 100
   - type: Gun
     fireRate: 2
     #projectileSpeed: 35 # Goobstation - nuh uh
@@ -787,7 +785,7 @@
         shader: unshaded
   - type: Gun
     selectedMode: FullAuto
-    fireRate: 4
+    fireRate: 4.5
     requiresSkill: true # CorvaxGoob-Skills
     availableModes:
       - SemiAuto
@@ -803,7 +801,7 @@
     zeroVisible: true
   - type: Appearance
   - type: StaticPrice
-    price: 450
+    price: 260
   - type: PacifismAllowedGun
   - type: GunExecutionBlacklist # Goobstation
 

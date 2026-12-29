@@ -9,7 +9,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 13
+        Piercing: 16
 
 - type: entity
   parent: BaseBulletPractice
@@ -44,4 +44,4 @@
     damage:
       types:
         Radiation: 6
-        Piercing: 9
+        Piercing: 10

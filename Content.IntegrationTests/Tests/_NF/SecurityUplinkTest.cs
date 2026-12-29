@@ -16,6 +16,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Mind;
 using Content.Shared.Roles;
 using Content.Shared.Stacks;
+using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;
@@ -190,14 +191,43 @@ public sealed class SecurityUplinkTest
                 Assert.That(listings.Any(p => p.ProductEntity == product), Is.True,
                     $"Security uplink must include {product}.");
             }
+            var medicalListings = listings.Where(p => p.Categories.Contains("UplinkSecurityMedical")).ToList();
             foreach (var product in new[]
                      {
-                         "Brutepack", "Ointment", "Gauze", "Bloodpack", "EmergencyMedipen",
-                         "MedkitFilled", "CombatMedipen",
+                         "Brutepack", "Ointment", "Gauze", "Bloodpack", "SyringeAmbuzol",
+                         "MedkitFilled", "MedkitCombatFilled",
                      })
             {
-                Assert.That(listings.Any(p => p.ProductEntity == product && p.Categories.Contains("UplinkSecurityMedical")), Is.True,
-                    $"Security uplink must include medical product {product}.");
+                Assert.That(medicalListings.Any(p => p.ProductEntity == product), Is.False,
+                    $"Security uplink must not sell loose medical item or single medkit {product}.");
+            }
+            foreach (var product in new[] { "EmergencyMedipen", "CombatMedipen" })
+            {
+                Assert.That(medicalListings.Any(p => p.ProductEntity == product), Is.True,
+                    $"Security uplink must still sell medipen {product} separately.");
+            }
+            foreach (var (box, _) in SecurityMagazineBoxes)
+            {
+                var listing = listings.SingleOrDefault(p => p.ProductEntity == box && p.Categories.Contains("UplinkSecurityAmmo"));
+                Assert.That(listing, Is.Not.Null, $"Security uplink must sell magazine box {box}.");
+                Assert.That(listing!.Cost[FrontierUplinkCoin].Float(), Is.EqualTo(1f),
+                    $"Magazine box {box} must cost 1 FrontierUplinkCoin.");
+            }
+            foreach (var singleMag in new[]
+                     {
+                         "MagazinePistol", "MagazinePistolRubber", "MagazineRifle", "MagazineRifleRubber",
+                         "MagazineShotgun", "MagazineShotgunBeanbag", "MagazineMagnum", "MagazineLightRifle",
+                         "MagazinePistolSubMachineGun", "MagazinePistolSubMachineGunTopMounted",
+                     })
+            {
+                Assert.That(listings.Any(p => p.ProductEntity == singleMag && p.Categories.Contains("UplinkSecurityAmmo")), Is.False,
+                    $"Security uplink must not sell standalone magazine {singleMag}.");
+            }
+            foreach (var (box, _) in MedkitBoxes)
+            {
+                var listing = listings.Single(p => p.ProductEntity == box && p.Categories.Contains("UplinkSecurityMedical"));
+                Assert.That(listing.Cost[FrontierUplinkCoin].Float(), Is.EqualTo(1f),
+                    $"Medkit box {box} must cost 1 FrontierUplinkCoin.");
             }
             var yellowWarden = listings.Single(p => p.ProductEntity == "ClothingOuterHardsuitSecWarden");
             var yellowWardenJobs = yellowWarden.Conditions!
@@ -255,8 +285,48 @@ public sealed class SecurityUplinkTest
             }
         });
 
+        var map = await pair.CreateTestMap();
+        var spawnedBoxes = new List<(string Item, EntityUid Uid)>();
+        await server.WaitPost(() =>
+        {
+            foreach (var (box, item) in SecurityMagazineBoxes.Concat(MedkitBoxes))
+                spawnedBoxes.Add((item, entMan.SpawnEntity(box, map.GridCoords)));
+        });
+        await server.WaitIdleAsync();
+        await server.WaitAssertion(() =>
+        {
+            foreach (var (item, uid) in spawnedBoxes)
+            {
+                var storage = entMan.GetComponent<StorageComponent>(uid);
+                var contents = storage.Container.ContainedEntities;
+                Assert.That(contents, Has.Count.EqualTo(4), $"Box containing {item} must hold all 4 items inside storage.");
+                Assert.That(contents.All(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == item), Is.True,
+                    $"Box must contain only {item}.");
+            }
+        });
+
         await pair.CleanReturnAsync();
     }
+
+    private static readonly (string Box, string Item)[] MedkitBoxes =
+    {
+        ("MiniBoxMedkitFilled4", "MedkitFilled"),
+        ("MiniBoxMedkitCombatFilled4", "MedkitCombatFilled"),
+    };
+
+    private static readonly (string Box, string Item)[] SecurityMagazineBoxes =
+    {
+        ("BoxMagazinePistol", "MagazinePistol"),
+        ("MiniBoxMagazinePistolRubber", "MagazinePistolRubber"),
+        ("BoxMagazineRifle", "MagazineRifle"),
+        ("MiniBoxMagazineRifleRubber", "MagazineRifleRubber"),
+        ("BoxMagazineShotgun", "MagazineShotgun"),
+        ("BoxMagazineShotgunBeanbag", "MagazineShotgunBeanbag"),
+        ("MiniBoxMagazineMagnum", "MagazineMagnum"),
+        ("BoxMagazineLightRifle", "MagazineLightRifle"),
+        ("MiniBoxMagazinePistolSubMachineGun", "MagazinePistolSubMachineGun"),
+        ("MiniBoxMagazinePistolSubMachineGunTopMounted", "MagazinePistolSubMachineGunTopMounted"),
+    };
 
     [Test]
     public async Task SecurityBeltAcceptsExpandedGear()

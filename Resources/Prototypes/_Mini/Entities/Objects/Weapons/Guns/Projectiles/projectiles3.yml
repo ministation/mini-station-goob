@@ -11,7 +11,7 @@
     damage:
       types:
         Holy: 20
-        Piercing: 26
+        Piercing: 30
   - type: SolutionContainerManager
     solutions:
       ammo:

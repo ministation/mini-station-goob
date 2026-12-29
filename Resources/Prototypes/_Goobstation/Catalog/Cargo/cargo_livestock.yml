@@ -6,6 +6,6 @@
     sprite: _Goobstation/Mobs/Animals/lootbug.rsi
     state: icon
   product: CrateNPCLootbug
-  cost: 5500
+  cost: 5000
   category: cargoproduct-category-name-livestock
   group: market

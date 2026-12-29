@@ -13,7 +13,7 @@
     size: Small
   - type: BallisticAmmoProvider
     mayTransfer: true
-    capacity: 90
+    capacity: 100
   - type: ContainerContainer
     containers:
       ballistic-ammo: !type:Container

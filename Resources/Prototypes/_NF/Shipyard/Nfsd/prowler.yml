@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-prowler-name
   description: shipyard-vessel-prowler-desc
-  price: 50000
+  price: 45000
   category: Medium
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/prowler.yml

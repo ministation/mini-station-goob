@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-broadhead-name
   description: shipyard-vessel-broadhead-desc
-  price: 66000
+  price: 60000
   category: Medium
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/broadhead.yml

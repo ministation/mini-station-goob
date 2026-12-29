@@ -47,7 +47,7 @@
     whitelist:
       tags:
         - CartridgePistol
-    capacity: 18
+    capacity: 15
   - type: Item
     size: Small
   - type: ContainerContainer
@@ -80,7 +80,7 @@
     whitelist:
       tags:
         - CartridgePistol
-    capacity: 27
+    capacity: 30
   - type: Item
     size: Small
   - type: ContainerContainer

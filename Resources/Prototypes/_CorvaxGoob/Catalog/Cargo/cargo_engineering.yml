@@ -4,7 +4,7 @@
     sprite: _CorvaxGoob/Structures/Power/Generation/FissionGenerator/cargo_icons.rsi
     state: reactor
   product: CrateEngineeringNuclearReactor
-  cost: 16200
+  cost: 15000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -14,7 +14,7 @@
     sprite: _CorvaxGoob/Structures/Power/Generation/FissionGenerator/cargo_icons.rsi
     state: turbine
   product: CrateEngineeringGasTurbine
-  cost: 10800
+  cost: 10000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -24,7 +24,7 @@
     sprite: _CorvaxGoob/Structures/Power/Generation/FissionGenerator/reactor_parts.rsi
     state: default_rod
   product: CrateCerenkiteFuelRod
-  cost: 4300
+  cost: 4000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -34,7 +34,7 @@
     sprite: _CorvaxGoob/Structures/Power/Generation/FissionGenerator/reactor_parts.rsi
     state: default_rod
   product: CrateBohrumControlRod
-  cost: 2150
+  cost: 2000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -44,7 +44,7 @@
     sprite: _CorvaxGoob/Structures/Power/Generation/FissionGenerator/reactor_parts.rsi
     state: default_rod
   product: CrateSteelGasChannel
-  cost: 1100
+  cost: 1000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -54,7 +54,7 @@
     sprite: _CorvaxGoob/Structures/Power/Generation/FissionGenerator/reactor_parts.rsi
     state: default_rod
   product: CrateSteelHeatExhanger
-  cost: 1100
+  cost: 1000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -64,7 +64,7 @@
     sprite: _CorvaxGoob/Structures/Power/Generation/FissionGenerator/cargo_icons.rsi
     state: reactor
   product: CrateEngineeringSmallNuclearReactor
-  cost: 8650
+  cost: 8000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -74,6 +74,6 @@
     sprite: _CorvaxGoob/Structures/Power/Generation/FissionGenerator/cargo_icons.rsi
     state: turbine
   product: CrateEngineeringGasTurbineSmall
-  cost: 5400
+  cost: 5000
   category: cargoproduct-category-name-engineering
   group: market

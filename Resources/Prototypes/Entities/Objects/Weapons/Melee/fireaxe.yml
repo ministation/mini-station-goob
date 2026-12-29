@@ -20,12 +20,12 @@
     heavyStaminaCost: 15 # goob edit
     wideAnimationRotation: 135
     swingLeft: true
-    attackRate: 0.8
+    attackRate: 0.75
     damage:
       types:
         # axes are kinda like sharp hammers, you know?
         Blunt: 5
-        Slash: 12
+        Slash: 10
         Structural: 10
       woundSeverityMultipliers:
         Blunt: 2

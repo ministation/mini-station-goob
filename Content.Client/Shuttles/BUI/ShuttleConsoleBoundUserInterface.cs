@@ -29,6 +29,7 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
         _window.DockRequest += OnDockRequest;
         _window.UndockRequest += OnUndockRequest;
         _window.RequestTarget += message => SendMessage(message);
+        _window.RequestHarpoon += message => SendMessage(message);
         NfOpen(); // Frontier
     }
 

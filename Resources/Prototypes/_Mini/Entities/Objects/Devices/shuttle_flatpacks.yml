@@ -135,3 +135,20 @@
     - state: icon-default
   - type: StaticPrice
     price: 18000
+
+- type: entity
+  parent: BaseFlatpack
+  id: MiniShuttleHarpoonFlatpack
+  name: shuttle harpoon cannon flatpack
+  description: A flatpack used for constructing a shuttle harpoon cannon.
+  components:
+  - type: Flatpack
+    entity: MiniShuttleHarpoon
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#cec8ac"
+    - state: icon-default
+  - type: StaticPrice
+    price: 12000

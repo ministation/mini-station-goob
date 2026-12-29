@@ -18,3 +18,73 @@
 - type: entity
   parent: [ WeaponLauncherPirateCannon, BaseMajorContraband ]
   id: NFWeaponLauncherPirateCannon
+
+# Mini Station
+
+- type: entity
+  parent: [ BaseWeaponSniper, BaseMajorContraband ]
+  id: NFWeaponPistolDuplet
+  name: Duplet pistol
+  description: Eight .45 Magnum rounds, four two-shot bursts.
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Weapons/Guns/Pirates/duplet.rsi
+  - type: Clothing
+    sprite: _Mini/Objects/Weapons/Guns/Pirates/duplet.rsi
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,1,0
+    - 0,1,0,1
+    storedOffset: 0,-5
+  - type: Gun
+    requiresSkill: false
+    minAngle: 0
+    maxAngle: 15
+    fireRate: 2
+    burstFireRate: 20
+    shotsPerBurst: 2
+    burstCooldown: 0.25
+    lockOnTargetBurst: true
+    selectedMode: Burst
+    availableModes:
+    - Burst
+  - type: BallisticAmmoProvider
+    capacity: 8
+    autoCycle: true
+    proto: CartridgeMagnum
+    whitelist:
+      tags:
+      - CartridgeMagnum
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: [ BaseWeaponSniper, BaseGunWieldable, BaseMajorContraband ]
+  id: NFWeaponCarbineBreeze
+  name: Breeze carbine
+  description: A two-handed automatic boarding carbine loaded with 15 high-explosive incendiary .50 rounds.
+  components:
+  - type: Sprite
+    sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi
+  - type: Clothing
+    sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi
+  - type: Item
+    storedRotation: 45
+  - type: GunRequiresWield
+  - type: Gun
+    requiresSkill: false
+    fireRate: 3
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    - SemiAuto
+  - type: BallisticAmmoProvider
+    capacity: 15
+    autoCycle: true
+    proto: CartridgeHighCaliberExplosive
+    whitelist:
+      tags:
+      - CartridgeHighCaliber
+  - type: StaticPrice
+    price: 0

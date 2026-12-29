@@ -5,7 +5,7 @@
   parent: BaseVessel
   name: shipyard-vessel-pts-name
   description: shipyard-vessel-pts-desc
-  price: 20000
+  price: 25500
   category: Small
   group: Shipyard
   shuttlePath: /Maps/_NF/Shuttles/pts.yml

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Grid
@@ -829,5 +833,12 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -0.5,-2.5
+      parent: 1
+- proto: MiniShuttleHarpoon
+  entities:
+  - uid: 100
+    components:
+    - type: Transform
+      pos: -2.5,-1.5
       parent: 1
 ...

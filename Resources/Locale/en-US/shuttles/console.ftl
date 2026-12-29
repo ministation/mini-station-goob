@@ -40,6 +40,14 @@ shuttle-combat-unavailable = Target unavailable
 shuttle-combat-noguns = No operational guns aboard
 shuttle-combat-busy = Another pilot is already engaging
 shuttle-combat-range = 200 m · weapon range
+shuttle-combat-harpoon-fire = Harpoon
+shuttle-combat-harpoon-release = Release harpoon
+shuttle-combat-harpoon-help = Lock a target on the scanner and press to fire a harpoon. A hit pulls the enemy ship toward yours.
+shuttle-combat-harpoon-release-help = Release all harpoons fired from your ship.
+shuttle-combat-harpoon-reloading = Harpoon is reloading
+shuttle-combat-harpoon-out-of-range = Target too far for harpoon (max 120 m)
+shuttle-combat-harpoon-blocked = Your own hull blocks the harpoon line of fire
+shuttle-combat-harpoon-already-latched = Harpoon is already latched
 
 # MAP
 

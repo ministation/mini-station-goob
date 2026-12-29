@@ -20,14 +20,13 @@
     - suitStorage
   - type: AmmoCounter
   - type: Gun
-    cameraRecoilScalar: 0.82
     fireOnDropChance: 0.3 # CorvaxGoob-FireOnDrop
-    minAngle: 3
-    maxAngle: 19
-    fireRate: 7
-    burstFireRate: 7
-    angleIncrease: 4
-    angleDecay: 14
+    minAngle: 2
+    maxAngle: 16
+    fireRate: 8
+    burstFireRate: 8
+    angleIncrease: 3
+    angleDecay: 16
     selectedMode: FullAuto
     availableModes:
     - SemiAuto
@@ -62,7 +61,7 @@
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: StaticPrice
-    price: 550
+    price: 500
   # Goobstation edit start
   - type: EmitSoundOnPickup
     sound:
@@ -111,7 +110,7 @@
     - state: mag-0
       map: ["enum.GunVisualLayers.Mag"]
   - type: Gun
-    fireRate: 8.5
+    fireRate: 9
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/atreides.ogg
   - type: MagazineVisuals
@@ -161,7 +160,7 @@
     shape:
     - 0,0,2,1
   - type: StaticPrice
-    price: 3200
+    price: 5000
 
 - type: entity
   name: C-20r ROW #I think ROW stands for Recharging Onboard Weapon so i'm following the L6C's example
@@ -174,7 +173,7 @@
     maxAngle: 16
     angleIncrease: 4
     angleDecay: 16
-    fireRate: 7
+    fireRate: 8
     burstFireRate: 8
     selectedMode: Burst
     availableModes:
@@ -228,7 +227,7 @@
     - type: Gun
       minAngle: 21
       maxAngle: 32
-      fireRate: 6.5
+      fireRate: 6
       burstFireRate: 18
       soundGunshot:
         path: /Audio/Weapons/Guns/Gunshots/atreides.ogg
@@ -287,9 +286,9 @@
   - type: ChamberMagazineAmmoProvider
     boltClosed: null
   - type: Gun # Goobstation - I am the one who nerfs the WT.
-    minAngle: 1
+    minAngle: 2
     maxAngle: 12
-    fireRate: 5.5
+    fireRate: 5
     burstFireRate: 8
     angleIncrease: 2
     angleDecay: 16
@@ -353,7 +352,7 @@
     - state: icon-muzzle
       map: ["enum.GunVisualLayers.Base"]
   - type: Gun
-    fireRate: 7.5
+    fireRate: 9
     minAngle: 25
     maxAngle: 32
     availableModes:
@@ -364,4 +363,4 @@
     autoEject: false
   - type: Appearance
   - type: StaticPrice
-    price: 3500
+    price: 5000

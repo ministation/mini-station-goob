@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-dragonfly-name
   description: shipyard-vessel-dragonfly-desc
-  price: 62000
+  price: 68500
   category: Medium
   group: Expedition
   shuttlePath: /Maps/_NF/Shuttles/Expedition/dragonfly.yml

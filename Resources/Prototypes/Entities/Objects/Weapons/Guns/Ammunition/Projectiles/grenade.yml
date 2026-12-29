@@ -26,7 +26,7 @@
     deleteOnCollide: false
     damage:
       types:
-        Piercing: 38
+        Piercing: 45
   - type: TimedDespawn
     lifetime: 0.25
 

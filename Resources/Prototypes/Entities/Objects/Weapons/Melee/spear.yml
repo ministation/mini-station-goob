@@ -39,12 +39,12 @@
       visible: false
   - type: MeleeWeapon
     range: 2.2 # Goob
-    attackRate: 0.95 # Goob
+    attackRate: 0.8 # Goob
     animationRotation: -135 # WWDP
     wideAnimationRotation: -135
     damage:
       types:
-        Piercing: 14
+        Piercing: 12
     angle: 0
     animation: WeaponArcThrust
     soundHit:
@@ -147,7 +147,7 @@
     wideAnimationRotation: -135
     damage:
       types:
-        Piercing: 17
+        Piercing: 15
   - type: DamageOtherOnHit
     damage:
       types:
@@ -168,7 +168,7 @@
     wideAnimationRotation: -135
     damage:
       types:
-        Piercing: 20
+        Piercing: 18
   - type: DamageOtherOnHit
     damage:
       types:
@@ -189,7 +189,7 @@
     wideAnimationRotation: -135
     damage:
       types:
-        Piercing: 12
+        Piercing: 10
         Radiation: 8
   - type: DamageOtherOnHit
     damage:

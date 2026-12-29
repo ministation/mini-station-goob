@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-empress-name
   description: shipyard-vessel-empress-desc
-  price: 182000
+  price: 165000
   category: Large
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/empress.yml

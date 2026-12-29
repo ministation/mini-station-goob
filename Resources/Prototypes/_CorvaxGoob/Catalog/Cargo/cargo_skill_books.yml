@@ -4,7 +4,7 @@
     sprite: Objects/Misc/books.rsi
     state: book_icon
   product: CrateServiceSkillBooks
-  cost: 2300
+  cost: 2200
   category: cargoproduct-category-name-service
   group: market
 
@@ -14,6 +14,6 @@
     sprite: Objects/Misc/books.rsi
     state: book_icon
   product: CrateServiceSkillBooksBulk
-  cost: 5800
+  cost: 5500
   category: cargoproduct-category-name-service
   group: market

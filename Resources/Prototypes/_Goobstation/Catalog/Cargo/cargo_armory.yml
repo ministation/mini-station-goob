@@ -6,7 +6,7 @@
     sprite: _DV/Clothing/Head/Hardsuits/Combat/officer.rsi
     state: icon
   product: CrateArmoryCombatHardsuit
-  cost: 21000
+  cost: 20000
   category: cargoproduct-category-name-armory
   group: market
 
@@ -16,7 +16,7 @@
     sprite: _DV/Clothing/Head/Hardsuits/Combat/medical.rsi
     state: icon
   product: CrateArmoryCombatMedicalHardsuit
-  cost: 26250
+  cost: 25000
   category: cargoproduct-category-name-armory
   group: market
 
@@ -26,7 +26,7 @@
     sprite: _DV/Clothing/Head/Hardsuits/Combat/riot.rsi
     state: icon
   product: CrateArmoryCombatRiotHardsuit
-  cost: 31500
+  cost: 30000
   category: cargoproduct-category-name-armory
   group: market
 
@@ -36,7 +36,6 @@
     sprite: _Goobstation/Objects/Weapons/Guns/Shotguns/antelope.rsi
     state: icon
   product: CrateArmoryCombatShotgunAntelope
-  cost: 9600
-  personalCost: 62000
+  cost: 8000
   category: cargoproduct-category-name-armory
   group: market

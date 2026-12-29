@@ -80,9 +80,9 @@
   - type: ExplosionEffect # Goob
   - type: Explosive # Powerful explosion in a very small radius. Doesn't break underplating.
     explosionType: DemolitionCharge
-    totalIntensity: 76
-    intensitySlope: 6
-    maxIntensity: 36
+    totalIntensity: 60
+    intensitySlope: 5
+    maxIntensity: 30
     canCreateVacuum: false
   - type: ExplodeOnTrigger
     keysIn:
@@ -165,9 +165,9 @@
   - type: ExplosionEffect # Goob
   - type: Explosive
     explosionType: Cryo
-    totalIntensity: 100
-    intensitySlope: 2.5
-    maxIntensity: 26
+    totalIntensity: 120
+    intensitySlope: 2
+    maxIntensity: 30
     canCreateVacuum: false
   - type: ExplodeOnTrigger
     keysIn:

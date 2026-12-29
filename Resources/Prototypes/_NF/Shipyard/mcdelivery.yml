@@ -5,7 +5,7 @@
   parent: BaseVessel
   name: shipyard-vessel-mcdelivery-name
   description: shipyard-vessel-mcdelivery-desc
-  price: 13000
+  price: 16000
   category: Micro
   group: Shipyard
   shuttlePath: /Maps/_NF/Shuttles/mcdelivery.yml

@@ -4,8 +4,8 @@
   parent: BaseVesselAntag
   name: shipyard-vessel-swordfish-name
   description: shipyard-vessel-swordfish-desc
-  price: 42000
-  telecrystalPrice: 42
+  price: 45000
+  telecrystalPrice: 45
   category: Medium
   group: Syndicate
   shuttlePath: /Maps/_NF/Shuttles/Syndicate/swordfish.yml

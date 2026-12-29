@@ -20,7 +20,7 @@
   - type: GunRequiresWield
   - type: AmmoCounter
   - type: Gun
-    fireRate: 0.9
+    fireRate: 1
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto

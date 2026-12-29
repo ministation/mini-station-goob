@@ -6,7 +6,7 @@
     sprite: Objects/Tools/cable-coils.rsi
     state: coillv-30
   product: CrateEngineeringCableLV
-  cost: 325
+  cost: 300
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -16,7 +16,7 @@
     sprite: Objects/Tools/cable-coils.rsi
     state: coilmv-30
   product: CrateEngineeringCableMV
-  cost: 325
+  cost: 300
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -26,7 +26,7 @@
     sprite: Objects/Tools/cable-coils.rsi
     state: coilhv-30
   product: CrateEngineeringCableHV
-  cost: 325
+  cost: 300
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -36,7 +36,7 @@
     sprite: Objects/Weapons/Grenades/metalfoam.rsi
     state: icon
   product: CrateEngineeringFoamGrenade
-  cost: 2700
+  cost: 2500
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -46,7 +46,7 @@
     sprite: Objects/Tools/cable-coils.rsi
     state: coilall-30
   product: CrateEngineeringCableBulk
-  cost: 650
+  cost: 600
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -56,7 +56,7 @@
     sprite: Objects/Tools/Toolboxes/toolbox_yellow.rsi
     state: icon
   product: CrateEngineeringElectricalSupplies
-  cost: 4850
+  cost: 4500
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -66,7 +66,7 @@
     sprite: Objects/Devices/station_beacon.rsi
     state: icon
   product: CrateEngineeringStationBeaconBundle
-  cost: 550
+  cost: 500
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -76,7 +76,7 @@
     sprite: Objects/Tanks/Jetpacks/blue.rsi
     state: icon
   product: CrateEngineeringJetpack
-  cost: 1100
+  cost: 1000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -86,7 +86,7 @@
     sprite: Objects/Tanks/Jetpacks/mini.rsi
     state: icon
   product: CrateEngineeringMiniJetpack
-  cost: 800
+  cost: 750
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -96,7 +96,7 @@
     sprite: Objects/Tools/Toolboxes/toolbox_yellow.rsi
     state: icon
   product: CrateAirlockKit
-  cost: 1300 # Goob
+  cost: 1200 # Goob
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -106,7 +106,7 @@
     sprite: Clothing/Head/Helmets/eva.rsi
     state: icon
   product: CrateEvaKit
-  cost: 5400
+  cost: 5000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -116,7 +116,7 @@
     sprite: Objects/Tools/rcd.rsi
     state: ammo
   product: CrateRCDAmmo
-  cost: 2700
+  cost: 2500
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -126,7 +126,7 @@
     sprite: Objects/Tools/rcd.rsi
     state: icon
   product: CrateRCD
-  cost: 875
+  cost: 800
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -136,7 +136,7 @@
     sprite: Objects/Weapons/Guns/Battery/particle_decelerator.rsi
     state: base
   product: CrateParticleDecelerators
-  cost: 16200
+  cost: 15000
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -146,7 +146,7 @@
     sprite: Structures/Piping/Atmospherics/Portable/portable_sheater.rsi
     state: sheaterOff
   product: CrateEngineeringSpaceHeater
-  cost: 375
+  cost: 350
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -157,7 +157,7 @@
     sprite: Objects/Tools/rpd.rsi
     state: icon
   product: CrateRPD
-  cost: 875
+  cost: 800
   category: cargoproduct-category-name-engineering
   group: market
 
@@ -168,6 +168,6 @@
     sprite: Clothing/Back/Backpacks/atmosbackpacktank.rsi
     state: icon
   product: CrateEngineeringFirefighterBackpackTank
-  cost: 1100
+  cost: 1000
   category: cargoproduct-category-name-engineering
   group: market

@@ -816,14 +816,16 @@ public sealed class ShuttleConsoleArmamentTest
             var panel = nav.FindControl<PanelContainer>("CombatPanel");
             Assert.That(panel, Is.Not.Null, "combat panel must exist");
             Assert.That(panel!.Visible, Is.False, "combat panel starts closed");
-            Assert.That(nav.FindControl<Button>("FireButton"), Is.Not.Null, "auto-fire button must exist");
+            var fireButton = nav.FindControl<Button>("FireButton");
+            Assert.That(fireButton, Is.Not.Null, "auto-fire button must exist");
             Assert.That(nav.FindNameScope()?.Find("SignalButton"), Is.Null, "old device activation button must be gone");
+
+            // Extra nav toggles and docking toggles were removed from the helm tab.
+            foreach (var removed in new[] { "IFFToggle", "IFFShuttleToggle", "DockToggle", "DeviceButton1", "IffSearchCriteria" })
+                Assert.That(nav.FindNameScope()?.Find(removed), Is.Null, $"{removed} must be removed from nav screen");
 
             var settingsControls = new Control?[]
             {
-                nav.FindControl<Button>("IFFToggle"),
-                nav.FindControl<Button>("IFFShuttleToggle"),
-                nav.FindControl<Button>("DockToggle"),
                 nav.FindControl<Button>("DampenerOff"),
                 nav.FindControl<Button>("DampenerOn"),
                 nav.FindControl<Button>("AnchorOn"),
@@ -843,17 +845,151 @@ public sealed class ShuttleConsoleArmamentTest
 
             var battery = nav.FindControl<Label>("BatteryLabel");
             Assert.That(battery, Is.Not.Null, "salvo counter label must exist");
-            var iffToggle = nav.FindControl<Button>("IFFToggle")!;
-            var iffShuttleToggle = nav.FindControl<Button>("IFFShuttleToggle")!;
-            Assert.That(iffShuttleToggle.GlobalRect.Top, Is.GreaterThanOrEqualTo(iffToggle.GlobalRect.Bottom),
-                "long IFF toggle labels must be on separate rows");
+            var harpoon = nav.FindControl<Button>("HarpoonButton");
+            Assert.That(harpoon, Is.Not.Null, "harpoon button must exist");
+            Assert.That(harpoon!.Visible, Is.False, "harpoon button is hidden when the ship has no harpoon");
 
             nav.UpdateTarget(new ShuttleTargetState(ShuttleTargetStatus.Tracking, new NetEntity(1), 0));
             Assert.That(battery!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-battery", ("count", 0))));
+            Assert.That(harpoon.Visible, Is.False, "harpoon button stays hidden without harpoons");
+
+            nav.UpdateTarget(new ShuttleTargetState(ShuttleTargetStatus.Tracking, new NetEntity(1), 0, harpoons: 1));
+            Assert.That(harpoon.Visible, Is.True, "harpoon button appears in combat panel when ship has a harpoon");
+            Assert.That(fireButton!.Disabled, Is.True, "salvo button is disabled on a harpoon-only ship");
+
+            nav.UpdateTarget(new ShuttleTargetState(ShuttleTargetStatus.Tracking, new NetEntity(1), 2, harpoons: 1, harpoonTethered: true));
+            Assert.That(harpoon.Visible, Is.True);
+            Assert.That(harpoon.Disabled, Is.False, "tethered harpoon can always be released");
+            Assert.That(harpoon.Text, Is.EqualTo(Loc.GetString("shuttle-combat-harpoon-release")));
+
             nav.UpdateTarget(new ShuttleTargetState(ShuttleTargetStatus.Firing, new NetEntity(1), 4));
             Assert.That(battery.Text, Is.EqualTo(Loc.GetString("shuttle-combat-battery", ("count", 4))),
                 "client counter must follow the target state");
+            Assert.That(harpoon.Visible, Is.False, "harpoon button hides again once no harpoons remain");
         });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HarpoonFiresLatchesAndPullsTargetShip()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var consoleSys = server.System<ShuttleConsoleSystem>();
+        var shuttleSys = server.System<ShuttleSystem>();
+        var guns = server.System<GunSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var tags = server.System<TagSystem>();
+
+        EntityUid attacker = default;
+        EntityUid target = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+        EntityUid harpoon = default;
+        float initialDistance = 0f;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.CreateMap(out var mapId);
+            var gridA = mapSys.CreateGridEntity(mapId);
+            var gridB = mapSys.CreateGridEntity(mapId);
+            attacker = gridA.Owner;
+            target = gridB.Owner;
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    mapSys.SetTile(attacker, gridA.Comp, new Vector2i(x, y), new Tile(1));
+                    mapSys.SetTile(target, gridB.Comp, new Vector2i(x, y), new Tile(1));
+                }
+            }
+
+            entMan.EnsureComponent<ShuttleComponent>(attacker);
+            entMan.EnsureComponent<ShuttleComponent>(target);
+            shuttleSys.Enable(attacker);
+            shuttleSys.Enable(target);
+            xform.SetWorldPosition(target, new Vector2(60f, 0f));
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, -1.5f, -1.5f));
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            // Harpoon-only battery: no regular turrets on purpose.
+            harpoon = entMan.SpawnEntity("MiniShuttleHarpoon", new EntityCoordinates(attacker, 1.5f, -1.5f));
+            // Solid collider at target center for the homing harpoon to strike.
+            entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, 0f, 0f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, -1.5f, -0.5f));
+            tags.AddTag(actor, CanPilotTag);
+            entMan.EnsureComponent<PilotComponent>(actor);
+            ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            if (!entMan.TryGetComponent<PilotComponent>(actor, out var pilot) || pilot.Console != console)
+                consoleSys.AddPilot(console, actor, entMan.GetComponent<ShuttleConsoleComponent>(console));
+
+            initialDistance = Vector2.Distance(xform.GetWorldPosition(attacker), xform.GetWorldPosition(target));
+        });
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(entMan.GetNetEntity(target), false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(25);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True,
+                "harpoon-only ship must keep its target lock despite having zero regular turrets");
+            Assert.That(order!.Target, Is.EqualTo(target));
+            Assert.That(order.Guns, Is.EqualTo(0));
+            Assert.That(guns.GetAmmoCount(harpoon), Is.EqualTo(1), "auto-salvo must never spend harpoon ammo");
+
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleHarpoonMessage(entMan.GetNetEntity(target), false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+
+        await server.WaitRunTicks(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(guns.GetAmmoCount(harpoon), Is.EqualTo(0), "harpoon button message must fire the loaded harpoon");
+        });
+
+        // Homing harpoon should fly ~60 m and hook the target ship.
+        var latched = false;
+        for (var i = 0; i < 12 && !latched; i++)
+        {
+            await server.WaitRunTicks(10);
+            await server.WaitAssertion(() =>
+            {
+                latched = entMan.HasComponent<ShipHarpoonTetherComponent>(target);
+            });
+        }
+
+        Assert.That(latched, Is.True, "harpoon projectile must latch onto the ship it hits");
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<ShipHarpoonTetherComponent>(target).SourceGrid, Is.EqualTo(attacker));
+            Assert.That(guns.GetAmmoCount(harpoon), Is.EqualTo(0), "firing spends the loaded harpoon");
+        });
+
+        // Let it reel the target ship in.
+        await server.WaitRunTicks(60);
+        await server.WaitAssertion(() =>
+        {
+            var now = Vector2.Distance(xform.GetWorldPosition(attacker), xform.GetWorldPosition(target));
+            Assert.That(now, Is.LessThan(initialDistance - 3f),
+                $"latched harpoon must pull the target ship toward the firing ship (was {initialDistance:0.0}, now {now:0.0})");
+
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleHarpoonMessage(null, true) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<ShipHarpoonTetherComponent>(target), Is.False, "release button message drops the cable");
+        });
+
         await pair.CleanReturnAsync();
     }
 }

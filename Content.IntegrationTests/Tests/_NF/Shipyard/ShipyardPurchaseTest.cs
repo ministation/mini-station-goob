@@ -245,9 +245,9 @@ public sealed class ShipyardPurchaseTest
             // All NFSD/DSBF shuttles are sold through the security group.
             var securityVessels = new (string Id, int Price)[]
             {
-                ("Paladin", 38000), ("Hypnos", 39000), ("Templar", 27000), ("Prowler", 50000),
-                ("Empress", 182000), ("Heimdall", 30000), ("Broadhead", 66000), ("Hospitaller", 31000),
-                ("Cleric", 13000), ("Fighter", 10000), ("Rogue", 14000),
+                ("Paladin", 34220), ("Hypnos", 35500), ("Templar", 24220), ("Prowler", 45000),
+                ("Empress", 165000), ("Heimdall", 27000), ("Broadhead", 60000), ("Hospitaller", 28220),
+                ("Cleric", 11800), ("Fighter", 9000), ("Rogue", 12200),
             };
             foreach (var (id, price) in securityVessels)
             {
@@ -287,7 +287,7 @@ public sealed class ShipyardPurchaseTest
 
             var syndicateVessels = new (string Id, int Price, int TcPrice)[]
             {
-                ("Infiltrator", 80000, 80), ("Hunter", 47000, 47), ("Swordfish", 42000, 42), ("Voltage", 52000, 52),
+                ("Infiltrator", 85000, 85), ("Hunter", 50000, 50), ("Swordfish", 45000, 45), ("Voltage", 55000, 55),
             };
             foreach (var (id, price, tcPrice) in syndicateVessels)
             {
@@ -729,9 +729,9 @@ public sealed class ShipyardPurchaseTest
             // Standing security console sells every NFSD/DSBF security vessel.
             var securityVessels = new (string Id, int Price)[]
             {
-                ("Paladin", 38000), ("Hypnos", 39000), ("Templar", 27000), ("Prowler", 50000),
-                ("Empress", 182000), ("Heimdall", 30000), ("Broadhead", 66000), ("Hospitaller", 31000),
-                ("Cleric", 13000), ("Fighter", 10000), ("Rogue", 14000),
+                ("Paladin", 34220), ("Hypnos", 35500), ("Templar", 24220), ("Prowler", 45000),
+                ("Empress", 165000), ("Heimdall", 27000), ("Broadhead", 60000), ("Hospitaller", 28220),
+                ("Cleric", 11800), ("Fighter", 9000), ("Rogue", 12200),
             };
             foreach (var (vesselId, price) in securityVessels)
             {
@@ -814,7 +814,7 @@ public sealed class ShipyardPurchaseTest
                     Assert.That(deliver(), Is.True, "Infiltrator purchase must deliver the shuttle");
                 });
 
-            Assert.That(paid, Is.EqualTo(80), "Taipan console must charge the telecrystal price");
+            Assert.That(paid, Is.EqualTo(85), "Taipan console must charge the telecrystal price");
             Assert.That(mapSystem.GetAllGrids(map.MapId).Count(), Is.EqualTo(gridsBefore + 1),
                 "Syndicate purchase must spawn one shuttle grid");
             var shuttle = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Single(g => g != map.Grid.Owner);
@@ -882,7 +882,7 @@ public sealed class ShipyardPurchaseTest
 
         await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() > grids, maxTicks: 600);
         var after = await db.ChangePayrollBalance(user, true, 0);
-        Assert.That(after?.Telecrystals, Is.EqualTo(20), "Taipan shipyard must debit the telecrystal wallet");
+        Assert.That(after?.Telecrystals, Is.EqualTo(15), "Taipan shipyard must debit the telecrystal wallet");
         var credits = await db.ChangePayrollBalance(user, false, 0);
         Assert.That(credits?.Credits, Is.EqualTo(4000), "Taipan shipyard must not touch the credit wallet");
         await pair.CleanReturnAsync();
@@ -1430,15 +1430,15 @@ public sealed class ShipyardPurchaseTest
         var afterUpgrade = (await db.ChangePayrollBalance(user, false, 0))!.Value.Credits;
         Assert.That(afterUpgrade, Is.EqualTo(afterBuy - 45 - 50_000));
 
-        // Sell the deployed shuttle: (1000 + 50000 upgrades) * 75% = 38250 credits; the grid must disappear.
+        // Sell the deployed shuttle: (1000 + 50000 upgrades) * 80% = 40800 credits; the grid must disappear.
         await server.WaitAssertion(() =>
         {
             entities.EventBus.RaiseLocalEvent(console,
-                new ShipyardConsoleSellMessage("TestShipyardVessel", 0, 38_250) { Actor = mob });
+                new ShipyardConsoleSellMessage("TestShipyardVessel", 0, 40_800) { Actor = mob });
         });
         await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() == 1, maxTicks: 600);
         Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits,
-            Is.EqualTo(afterUpgrade + 38_250));
+            Is.EqualTo(afterUpgrade + 40_800));
         await server.WaitAssertion(() =>
         {
             Assert.That(entities.Deleted(ship), Is.True, "A sold deployed shuttle must be removed from the map");
@@ -2041,19 +2041,19 @@ public sealed class ShipyardPurchaseTest
                 Assert.That(shielded.ShieldTier, Is.EqualTo(1));
                 Assert.That(shielded.ShieldCost, Is.Zero, "Installed shield must not be offered again");
                 Assert.That(shielded.EngineCost, Is.Zero);
-                // (30000 base + 50000 shield + 4 * 15000 engines) * 75% = 105000 credits.
-                Assert.That(shielded.SellPrice, Is.EqualTo(105_000));
+                // (38000 base + 50000 shield + 4 * 15000 engines) * 80% = 118400 credits.
+                Assert.That(shielded.SellPrice, Is.EqualTo(118_400));
             });
         });
 
         await server.WaitAssertion(() =>
         {
             entities.EventBus.RaiseLocalEvent(console,
-                new ShipyardConsoleSellMessage("Garden", 0, 105_000) { Actor = mob });
+                new ShipyardConsoleSellMessage("Garden", 0, 118_400) { Actor = mob });
         });
         await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() == 1, maxTicks: 600);
         Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits,
-            Is.EqualTo(beforeShield - 50_000 + 105_000));
+            Is.EqualTo(beforeShield - 50_000 + 118_400));
 
         await pair.CleanReturnAsync();
     }
@@ -2136,8 +2136,8 @@ public sealed class ShipyardPurchaseTest
                 Assert.That(initial.ArmamentTier, Is.EqualTo(1));
                 Assert.That(initial.ArmamentCount, Is.EqualTo(2));
                 Assert.That(initial.ArmamentCost, Is.EqualTo(20_000));
-                // 30000 base * 75% = 22500 with no upgrades yet.
-                Assert.That(initial.SellPrice, Is.EqualTo(22_500));
+                // 38000 base * 80% = 30400 with no upgrades yet.
+                Assert.That(initial.SellPrice, Is.EqualTo(30_400));
             });
         });
 
@@ -2168,8 +2168,8 @@ public sealed class ShipyardPurchaseTest
             {
                 Assert.That(afterTier2.ArmamentTier, Is.EqualTo(2));
                 Assert.That(afterTier2.ArmamentCost, Is.EqualTo(40_000));
-                // (30000 base + 20000 armament) * 75% = 37500.
-                Assert.That(afterTier2.SellPrice, Is.EqualTo(37_500));
+                // (38000 base + 20000 armament) * 80% = 46400.
+                Assert.That(afterTier2.SellPrice, Is.EqualTo(46_400));
             });
         });
 
@@ -2205,20 +2205,20 @@ public sealed class ShipyardPurchaseTest
             {
                 Assert.That(maxed.ArmamentTier, Is.EqualTo(3));
                 Assert.That(maxed.ArmamentCost, Is.Zero, "maxed armament must not offer another tier");
-                // (30000 base + 60000 armament) * 75% = 67500.
-                Assert.That(maxed.SellPrice, Is.EqualTo(67_500));
+                // (38000 base + 60000 armament) * 80% = 78400.
+                Assert.That(maxed.SellPrice, Is.EqualTo(78_400));
             });
         });
 
-        // Selling refunds the invested armament value at 75%.
+        // Selling refunds the invested armament value at 80%.
         var beforeSell = (await db.ChangePayrollBalance(user, false, 0))!.Value.Credits;
         await server.WaitAssertion(() =>
         {
             entities.EventBus.RaiseLocalEvent(console,
-                new ShipyardConsoleSellMessage("Garden", 0, 67_500) { Actor = mob });
+                new ShipyardConsoleSellMessage("Garden", 0, 78_400) { Actor = mob });
         });
         await PoolManager.WaitUntil(server, () => maps.GetAllGrids(mapId).Count() == 1, maxTicks: 600);
-        Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(beforeSell + 67_500));
+        Assert.That((await db.ChangePayrollBalance(user, false, 0))!.Value.Credits, Is.EqualTo(beforeSell + 78_400));
 
         await pair.CleanReturnAsync();
     }

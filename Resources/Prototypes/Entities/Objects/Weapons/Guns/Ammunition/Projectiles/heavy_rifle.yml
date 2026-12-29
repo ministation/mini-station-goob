@@ -9,7 +9,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 21
+        Piercing: 19
 
 - type: entity
   parent: BulletHeavyRifle
@@ -20,4 +20,4 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 6
+        Piercing: 6.5

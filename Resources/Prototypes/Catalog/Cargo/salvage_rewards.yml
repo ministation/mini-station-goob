@@ -5,7 +5,7 @@
     sprite: Objects/Tanks/emergency_double.rsi
     state: icon
   product: CrateDoubleEmergencyTank
-  cost: 2500
+  cost: 2400
   category: cargoproduct-category-name-cargo
   group: SalvageJobReward2
 
@@ -15,7 +15,7 @@
     sprite: Objects/Weapons/Bombs/seismic.rsi
     state: icon
   product: CrateSeismicCharge
-  cost: 1900
+  cost: 1800
   category: cargoproduct-category-name-cargo
   group: SalvageJobReward2
 
@@ -25,7 +25,7 @@
     sprite: Objects/Weapons/Melee/crusher.rsi
     state: icon
   product: CrateCrusher
-  cost: 5250
+  cost: 5000
   category: cargoproduct-category-name-cargo
   group: SalvageJobReward2
 
@@ -35,7 +35,7 @@
     sprite: Clothing/OuterClothing/Hardsuits/salvage.rsi
     state: icon
   product: CrateSalvageHardsuit
-  cost: 7900
+  cost: 7500
   category: cargoproduct-category-name-cargo
   group: SalvageJobReward2
 
@@ -46,7 +46,7 @@
     sprite: /Textures/Objects/Tools/fulton.rsi
     state: extraction_pack
   product: CrateFulton
-  cost: 3150
+  cost: 3000
   category: cargoproduct-category-name-cargo
   group: SalvageJobReward3
 
@@ -56,7 +56,7 @@
     sprite: Objects/Tanks/Jetpacks/void.rsi
     state: icon
   product: CrateVoidJetpack
-  cost: 4200
+  cost: 4000
   category: cargoproduct-category-name-cargo
   group: SalvageJobReward3
 
@@ -66,7 +66,7 @@
     sprite: Objects/Weapons/Melee/crusher_glaive.rsi
     state: icon
   product: CrateCrusherGlaive
-  cost: 8400
+  cost: 8000
   category: cargoproduct-category-name-cargo
   group: SalvageJobReward3
 
@@ -78,6 +78,6 @@
     sprite: Clothing/Neck/Cloaks/miner.rsi
     state: icon
   product: CrateSupremeSalvagerCloak
-  cost: 26250
+  cost: 25000
   category: cargoproduct-category-name-cargo
   group: SalvageJobRewardMAX

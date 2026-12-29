@@ -168,11 +168,8 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
     private void RegenShuttle(EntityUid grid, SectorDeflectorComponent shield, float elapsed)
     {
         EnsureShuttleBuffer(shield);
-        var regen = shield.ShuttleTier >= 2
-            ? SectorDeflectorComponent.HeavyShieldRegen
-            : SectorDeflectorComponent.ShuttleShieldRegen;
         shield.BufferCharge = MathF.Min(shield.BufferCapacity,
-            shield.BufferCharge + regen * elapsed);
+            shield.BufferCharge + SectorDeflectorComponent.ShuttleShieldRegen * elapsed);
         Refresh(grid, shield, 0f);
     }
 
@@ -202,9 +199,7 @@ public sealed class SectorDeflectorPowerSystem : EntitySystem
     {
         if (shield.BufferCapacity > 0f)
             return;
-        shield.BufferCapacity = shield.ShuttleTier >= 2
-            ? SectorDeflectorComponent.HeavyShieldCapacity
-            : SectorDeflectorComponent.ShuttleShieldCapacity;
+        shield.BufferCapacity = SectorDeflectorComponent.ShuttleShieldCapacity;
         shield.BufferCharge = shield.BufferCapacity;
     }
 

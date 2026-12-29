@@ -213,6 +213,12 @@ ent-NFWeaponShotgunBlunderbuss = { ent-WeaponShotgunBlunderbuss }
 ent-NFWeaponLauncherPirateCannon = { ent-WeaponLauncherPirateCannon }
     .desc = { ent-WeaponLauncherPirateCannon.desc }
 
+ent-NFWeaponPistolDuplet = пистолет «Дуплет»
+    .desc = Восемь патронов .45 магнум. Одно нажатие спуска даёт очередь из двух выстрелов, полной зарядки хватает на четыре очереди.
+
+ent-NFWeaponCarbineBreeze = карабин «Бриз»
+    .desc = Двуручный автоматический карабин для абордажа. Заряжен 15 разрывными зажигательными патронами .50.
+
 # Базовые сущности подземелий
 ent-WindowMurkyDungeon = окно
     .desc = Мутное стеклянное окно: сквозь него плохо видно, что происходит по ту сторону.

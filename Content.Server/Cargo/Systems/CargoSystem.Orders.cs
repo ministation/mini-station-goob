@@ -587,7 +587,7 @@ namespace Content.Server.Cargo.Systems
                 PlayDenySound(uid, component);
             }
 
-            var data = GetOrderData(args, product, GenerateOrderId(orderDatabase), component.Account, requester, args.SecuredDelivery ? component.SecureOrderCost : default, personalAccount: true);
+            var data = GetOrderData(args, product, GenerateOrderId(orderDatabase), component.Account, requester, args.SecuredDelivery ? component.SecureOrderCost : default);
 
             if (GetOrderCooldownError(orderDatabase, data) is { } cooldownError)
             {
@@ -671,7 +671,7 @@ namespace Content.Server.Cargo.Systems
 
             if (!_protoMan.HasIndex<EntityPrototype>(order.ProductId) ||
                 product.Product != order.ProductId ||
-                product.GetCost(true) + (order.SecuredDelivery ? component.SecureOrderCost : 0) != order.Price ||
+                product.Cost + (order.SecuredDelivery ? component.SecureOrderCost : 0) != order.Price ||
                 order.Price * order.OrderQuantity != cost)
             {
                 error = Loc.GetString("cargo-console-invalid-product");
@@ -785,10 +785,10 @@ namespace Content.Server.Cargo.Systems
         }
 
         // CorvaxGoob-CargoFeatures-Start : Добавлены новые аргументы и параметры к данным
-        private static CargoOrderData GetOrderData(CargoConsoleAddOrderMessage args, CargoProductPrototype cargoProduct, int id, ProtoId<CargoAccountPrototype> account, string requester, int extraPrice = 0, bool personalAccount = false)
+        private static CargoOrderData GetOrderData(CargoConsoleAddOrderMessage args, CargoProductPrototype cargoProduct, int id, ProtoId<CargoAccountPrototype> account, string requester, int extraPrice = 0)
         {
             // GoobStation - cooldown on Cargo Orders (specifically gamba)
-            return new CargoOrderData(id, cargoProduct.Product, cargoProduct.Name, cargoProduct.GetCost(personalAccount) + extraPrice, args.Amount, requester, args.DeliveryDestination, args.Note, account, cargoProduct.Cooldown, args.SecuredDelivery);
+            return new CargoOrderData(id, cargoProduct.Product, cargoProduct.Name, cargoProduct.Cost + extraPrice, args.Amount, requester, args.DeliveryDestination, args.Note, account, cargoProduct.Cooldown, args.SecuredDelivery);
         }
         // CorvaxGoob-CargoFeatures-End
 

@@ -23,7 +23,8 @@ public sealed partial class VehicleSystem
     private void InitializeHoverbikeRider()
     {
         SubscribeLocalEvent<BuckleComponent, BeforePostShaderRenderEvent>(OnRiderRender);
-        SubscribeLocalEvent<BuckleComponent, ComponentShutdown>(OnRiderBuckleShutdown);
+        // ComponentShutdown is already handled by SharedBuckleSystem, and Robust allows one handler per component event.
+        SubscribeLocalEvent<BuckleComponent, EntityTerminatingEvent>(OnRiderBuckleTerminating);
     }
 
     private void UpdateHoverbikeRiders()
@@ -70,7 +71,7 @@ public sealed partial class VehicleSystem
         });
     }
 
-    private void OnRiderBuckleShutdown(Entity<BuckleComponent> ent, ref ComponentShutdown args)
+    private void OnRiderBuckleTerminating(Entity<BuckleComponent> ent, ref EntityTerminatingEvent args)
     {
         if (TryComp<SpriteComponent>(ent, out var sprite))
             SetRiderShader(sprite, false);

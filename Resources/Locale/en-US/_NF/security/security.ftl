@@ -79,23 +79,23 @@ uplink-security-weapon-wt550-desc = A submachine gun with a top-mounted magazine
 uplink-security-weapon-disablersmg-name = Disabler SMG
 uplink-security-weapon-disablersmg-desc = An automatic disabler for crowd control. Shocks without killing.
 
-uplink-security-ammo-magazine-pistol-name = Pistol Magazine
-uplink-security-ammo-magazine-pistol-desc = A standard magazine for the service pistol.
+uplink-security-ammo-magazine-pistol-name = Box of Pistol Magazines (4 pcs)
+uplink-security-ammo-magazine-pistol-desc = Four standard service pistol magazines.
 
-uplink-security-ammo-magazine-pistol-rubber-name = Pistol Magazine (Rubber)
-uplink-security-ammo-magazine-pistol-rubber-desc = Less-lethal ammunition for the pistol.
+uplink-security-ammo-magazine-pistol-rubber-name = Box of Rubber Pistol Magazines (4 pcs)
+uplink-security-ammo-magazine-pistol-rubber-desc = Four pistol magazines with less-lethal rounds.
 
-uplink-security-ammo-magazine-rifle-name = Rifle Magazine
-uplink-security-ammo-magazine-rifle-desc = A standard magazine for the rifle.
+uplink-security-ammo-magazine-rifle-name = Box of Rifle Magazines (4 pcs)
+uplink-security-ammo-magazine-rifle-desc = Four standard rifle magazines.
 
-uplink-security-ammo-magazine-rifle-rubber-name = Rifle Magazine (Rubber)
-uplink-security-ammo-magazine-rifle-rubber-desc = Less-lethal ammunition for the rifle.
+uplink-security-ammo-magazine-rifle-rubber-name = Box of Rubber Rifle Magazines (4 pcs)
+uplink-security-ammo-magazine-rifle-rubber-desc = Four rifle magazines with less-lethal rounds.
 
-uplink-security-ammo-magazine-shotgun-name = Shotgun Drum
-uplink-security-ammo-magazine-shotgun-desc = A drum magazine loaded with buckshot.
+uplink-security-ammo-magazine-shotgun-name = Box of Shotgun Drums (4 pcs)
+uplink-security-ammo-magazine-shotgun-desc = Four drum magazines loaded with buckshot.
 
-uplink-security-ammo-magazine-shotgun-beanbag-name = Shotgun Drum (Beanbag)
-uplink-security-ammo-magazine-shotgun-beanbag-desc = A drum magazine loaded with beanbag rounds.
+uplink-security-ammo-magazine-shotgun-beanbag-name = Box of Beanbag Shotgun Drums (4 pcs)
+uplink-security-ammo-magazine-shotgun-beanbag-desc = Four drum magazines loaded with beanbag rounds.
 
 uplink-security-ammo-box-lethalshot-name = Box of Buckshot
 uplink-security-ammo-box-lethalshot-desc = Buckshot shells for security shotguns.
@@ -239,20 +239,20 @@ uplink-security-mk32-desc = A next-generation .35 service pistol. Handy, accurat
 uplink-security-lake-name = NGP-40 "Lake" Grenade Launcher
 uplink-security-lake-desc = A compact single-shot 40mm grenade launcher.
 
-uplink-security-magazine-magnum-name = .45 Magazine
-uplink-security-magazine-magnum-desc = A .45 magazine for the N1984 and other magnum pistols.
+uplink-security-magazine-magnum-name = Box of .45 Magazines (4 pcs)
+uplink-security-magazine-magnum-desc = Four .45 magazines for the N1984 and other magnum pistols.
 
 uplink-security-speedloader-magnum-name = .45 Speedloader
 uplink-security-speedloader-magnum-desc = A quick reload for the Inspector revolver.
 
-uplink-security-magazine-light-rifle-name = .30 Rifle Magazine
-uplink-security-magazine-light-rifle-desc = A .30 magazine for the Vulcan and other rifles.
+uplink-security-magazine-light-rifle-name = Box of .30 Magazines (4 pcs)
+uplink-security-magazine-light-rifle-desc = Four .30 magazines for the Vulcan and other rifles.
 
-uplink-security-magazine-smg-name = SMG Magazine
-uplink-security-magazine-smg-desc = A magazine for the Drozd and Atreides submachine guns.
+uplink-security-magazine-smg-name = Box of SMG Magazines (4 pcs)
+uplink-security-magazine-smg-desc = Four magazines for the Drozd and Atreides submachine guns.
 
-uplink-security-magazine-smg-topmounted-name = WT-550 Magazine
-uplink-security-magazine-smg-topmounted-desc = A top-mounted magazine for the WT-550 submachine gun.
+uplink-security-magazine-smg-topmounted-name = Box of WT-550 Magazines (4 pcs)
+uplink-security-magazine-smg-topmounted-desc = Four top-mounted magazines for the WT-550 submachine gun.
 
 uplink-security-energy-mag-rifle-name = Energy Rifle Magazine
 uplink-security-energy-mag-rifle-desc = A charged energy rifle magazine with lethal rounds for the energy rifle.
@@ -278,8 +278,8 @@ uplink-security-telescopic-shield-desc = A compact shield that unfolds into full
 uplink-security-energy-shield-name = Energy Shield
 uplink-security-energy-shield-desc = A folding energy shield that reflects incoming shots. Expensive.
 
-uplink-security-medkit-name = Combat Medkit
-uplink-security-medkit-desc = A stocked medkit for emergency care under fire.
+uplink-security-medkit-name = Box of Combat Medkits (4 pcs)
+uplink-security-medkit-desc = Four stocked combat medkits for emergency care under fire.
 
 uplink-security-ambuzol-name = Ambuzol Syringe
 uplink-security-ambuzol-desc = An antidote to the zombie virus. Better safe than sorry.
@@ -299,8 +299,8 @@ uplink-security-bloodpack-desc = Universal blood replacement for treating blood 
 uplink-security-emergency-medipen-name = Emergency Medipen
 uplink-security-emergency-medipen-desc = A quick injector that stabilizes the wounded and stops bleeding.
 
-uplink-security-medkit-filled-name = First Aid Kit
-uplink-security-medkit-filled-desc = A stocked first aid kit for treating wounds away from the brig.
+uplink-security-medkit-filled-name = Box of First Aid Kits (4 pcs)
+uplink-security-medkit-filled-desc = Four stocked first aid kits.
 
 uplink-security-combat-medipen-name = Combat Medipen
 uplink-security-combat-medipen-desc = A single-dose cocktail that treats most kinds of damage under fire.

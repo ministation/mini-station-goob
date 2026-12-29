@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-templar-name
   description: shipyard-vessel-templar-desc
-  price: 27000
+  price: 24220
   category: Small
   group: Security
   shuttlePath: /Maps/_NF/Shuttles/Nfsd/templar.yml

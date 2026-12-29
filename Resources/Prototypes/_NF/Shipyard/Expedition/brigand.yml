@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: shipyard-vessel-brigand-name
   description: shipyard-vessel-brigand-desc
-  price: 61000
+  price: 67600
   category: Medium
   group: Expedition
   shuttlePath: /Maps/_NF/Shuttles/Expedition/brigand.yml

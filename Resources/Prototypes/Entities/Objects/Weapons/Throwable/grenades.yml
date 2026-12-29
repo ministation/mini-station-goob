@@ -11,9 +11,9 @@
     - timer
   - type: Explosive
     explosionType: Transparent # Goob
-    maxIntensity: 11
-    intensitySlope: 3.5
-    totalIntensity: 105
+    maxIntensity: 10
+    intensitySlope: 3
+    totalIntensity: 120 # about a ~4 tile radius
     canCreateVacuum: false
   - type: TimerTrigger
     beepSound:
@@ -97,9 +97,9 @@
   - type: ExplosionEffect # Goob
   - type: Explosive
     explosionType: TransparentMinibomb # Goob
-    totalIntensity: 180
-    intensitySlope: 24
-    maxIntensity: 52
+    totalIntensity: 200
+    intensitySlope: 30 #Will destroy the tile under it reliably, space 1-2 more to rods. Only does any significant damage in a 5-tile cross.
+    maxIntensity: 60
   - type: Appearance
   - type: TimerTriggerVisuals
     primingSound:
@@ -386,9 +386,9 @@
     - timer
   - type: Explosive
     explosionType: Holy # Shitchap
-    totalIntensity: 2850
-    intensitySlope: 17
-    maxIntensity: 65
+    totalIntensity: 3500
+    intensitySlope: 15
+    maxIntensity: 70
     canCreateVacuum: true
   - type: TimerTrigger
     delay: 3 # by canon

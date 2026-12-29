@@ -105,6 +105,7 @@
     MedicalScannerFlatpack: 2
     MiniShuttleAutocannonAmmo: 4294967295
     MiniShuttleGrenadeAmmo: 4294967295
+    MiniShuttleHarpoonFlatpack: 4294967295
     MiniShuttleIonAmmo: 4294967295
     MiniShuttleLaserAmmo: 4294967295
     MiniShuttleLaserFlatpack: 4294967295
@@ -139,6 +140,7 @@
     MedicalScannerFlatpack: 2
     MiniShuttleAutocannonAmmo: 4294967295
     MiniShuttleGrenadeAmmo: 4294967295
+    MiniShuttleHarpoonFlatpack: 4294967295
     MiniShuttleIonAmmo: 4294967295
     MiniShuttleLaserAmmo: 4294967295
     MiniShuttleLaserFlatpack: 4294967295

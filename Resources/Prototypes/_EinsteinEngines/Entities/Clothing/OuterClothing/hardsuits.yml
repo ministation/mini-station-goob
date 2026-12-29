@@ -6,8 +6,6 @@
   name: combat hardsuit
   description: A purpose-built combat hardsuit designed to protect its user against all manner of enemy combatants in low pressure environments.
   components:
-  - type: StaticPrice
-    price: 1450
   - type: Sprite
     sprite: _DV/Clothing/OuterClothing/Hardsuits/Combat/standard.rsi
   - type: Clothing
@@ -32,10 +30,10 @@
         Piercing: 0.45
         Radiation: 0.65
         Caustic: 0.65
-        Heat: 0.58
+        Heat: 0.65
   - type: ClothingSpeedModifier
-    walkModifier: 0.82
-    sprintModifier: 0.82
+    walkModifier: 0.8
+    sprintModifier: 0.8
   - type: ToggleableClothing
     clothingPrototypes: #goobstation change
       head: ClothingHeadHelmetHardsuitCombatStandard
@@ -67,8 +65,6 @@
   name: medical combat hardsuit
   description: A purpose-built combat hardsuit designed to allow its user greater mobility for superior support of friendly units in active combat zones.
   components:
-  - type: StaticPrice
-    price: 1600
   - type: Sprite
     sprite: _DV/Clothing/OuterClothing/Hardsuits/Combat/medical.rsi
   - type: Clothing
@@ -90,13 +86,13 @@
       coefficients:
         Blunt: 0.55
         Slash: 0.55
-        Piercing: 0.56
+        Piercing: 0.55
         Radiation: 0.7
         Caustic: 0.7
-        Heat: 0.64
+        Heat: 0.7
   - type: ClothingSpeedModifier
-    walkModifier: 0.92
-    sprintModifier: 0.92
+    walkModifier: 0.95
+    sprintModifier: 0.95
   - type: ToggleableClothing
     clothingPrototypes: #goobstation change
       head: ClothingHeadHelmetHardsuitCombatMedical
@@ -114,8 +110,6 @@
   name: riot combat hardsuit
   description: A purpose-built combat hardsuit designed for crowd control against armed combatants in low pressure environments.
   components:
-  - type: StaticPrice
-    price: 1900
   - type: Sprite
     sprite: _DV/Clothing/OuterClothing/Hardsuits/Combat/riot.rsi
   - type: Clothing
@@ -135,15 +129,15 @@
     - Foot
     modifiers:
       coefficients:
-        Blunt: 0.29
-        Slash: 0.29
-        Piercing: 0.38
+        Blunt: 0.3
+        Slash: 0.3
+        Piercing: 0.3
         Radiation: 0.6
         Caustic: 0.6
-        Heat: 0.49
+        Heat: 0.3
   - type: ClothingSpeedModifier
-    walkModifier: 0.72
-    sprintModifier: 0.72
+    walkModifier: 0.65
+    sprintModifier: 0.65
   - type: ToggleableClothing
     clothingPrototypes: #goobstation change
       head: ClothingHeadHelmetHardsuitCombatRiot
