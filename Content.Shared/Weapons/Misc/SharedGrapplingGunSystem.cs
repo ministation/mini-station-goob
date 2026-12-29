@@ -31,6 +31,7 @@ public abstract class SharedGrapplingGunSystem : EntitySystem
     [Dependency] private readonly SharedJointSystem _joints = default!;
     [Dependency] private readonly SharedGunSystem _gun = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     public const string GrapplingJoint = "grappling";
 
@@ -46,6 +47,9 @@ public abstract class SharedGrapplingGunSystem : EntitySystem
         SubscribeLocalEvent<GrapplingGunComponent, GunShotEvent>(OnGrapplingShot);
         SubscribeLocalEvent<GrapplingGunComponent, ActivateInWorldEvent>(OnGunActivate);
         SubscribeLocalEvent<GrapplingGunComponent, HandDeselectedEvent>(OnGrapplingDeselected);
+
+        // Check for overstretched ropes before the joint solver runs.
+        UpdatesBefore.Add(typeof(SharedJointSystem));
     }
 
     private void OnGrappleJointRemoved(EntityUid uid, GrapplingProjectileComponent component, JointRemovedEvent args)
@@ -119,20 +123,33 @@ public abstract class SharedGrapplingGunSystem : EntitySystem
 
     private void OnGunActivate(EntityUid uid, GrapplingGunComponent component, ActivateInWorldEvent args)
     {
-        if (!Timing.IsFirstTimePredicted || args.Handled || !args.Complex || component.Projectile is not { } projectile)
+        if (!Timing.IsFirstTimePredicted || args.Handled || !args.Complex || component.Projectile is not { })
             return;
 
-        _audio.PlayPredicted(component.CycleSound, uid, args.User);
+        Ungrapple((uid, component), false, args.User);
+        args.Handled = true;
+    }
+
+    /// <summary>
+    /// Detaches the grappling hook and restores the gun's ammo.
+    /// </summary>
+    public void Ungrapple(Entity<GrapplingGunComponent> grapple, bool isBreak, EntityUid? user = null)
+    {
+        var (uid, component) = grapple;
+
+        if (!Timing.IsFirstTimePredicted || component.Projectile is not { } projectile)
+            return;
+
+        _audio.PlayPredicted(isBreak ? component.BreakSound : component.CycleSound, uid, user);
         _appearance.SetData(uid, SharedTetherGunSystem.TetherVisualsStatus.Key, true);
 
         if (_netManager.IsServer)
             QueueDel(projectile);
 
         component.Projectile = null;
-        SetReeling(uid, component, false, args.User);
+        SetReeling(uid, component, false, user);
         _gun.ChangeBasicEntityAmmoCount(uid, 1);
-
-        args.Handled = true;
+        Dirty(uid, component);
     }
 
     private void SetReeling(EntityUid uid, GrapplingGunComponent component, bool value, EntityUid? user)
@@ -165,8 +182,11 @@ public abstract class SharedGrapplingGunSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var grappling))
         {
-            if (!grappling.Reeling)
+            if (grappling.Projectile == null)
             {
+                if (grappling.Reeling)
+                    SetReeling(uid, grappling, false, null);
+
                 if (Timing.IsFirstTimePredicted)
                 {
                     // Just in case.
@@ -180,7 +200,38 @@ public abstract class SharedGrapplingGunSystem : EntitySystem
                 !jointComp.GetJoints.TryGetValue(GrapplingJoint, out var joint) ||
                 joint is not DistanceJoint distance)
             {
-                SetReeling(uid, grappling, false, null);
+                if (grappling.Reeling)
+                    SetReeling(uid, grappling, false, null);
+
+                if (Timing.IsFirstTimePredicted)
+                    grappling.Stream = _audio.Stop(grappling.Stream);
+
+                continue;
+            }
+
+            var physicalGrapple = jointComp.Relay ?? uid;
+            if (!EntityManager.EntityExists(joint.BodyAUid) || !EntityManager.EntityExists(physicalGrapple))
+                continue;
+
+            var hookPosition = _transform.GetWorldPosition(joint.BodyAUid);
+            var grapplePosition = _transform.GetWorldPosition(physicalGrapple);
+
+            // Break the rope if it gets stretched too far, e.g. when its holder is moved by a vehicle or teleported.
+            // Otherwise the overstretched joint would yank the holder back to the hook as soon as they become free.
+            if (Vector2.Distance(hookPosition, grapplePosition) >= distance.MaxLength + grappling.RopeMargin)
+            {
+                Ungrapple((uid, grappling), true);
+                continue;
+            }
+
+            if (!grappling.Reeling)
+            {
+                if (Timing.IsFirstTimePredicted)
+                {
+                    // Just in case.
+                    grappling.Stream = _audio.Stop(grappling.Stream);
+                }
+
                 continue;
             }
 
@@ -226,12 +277,13 @@ public abstract class SharedGrapplingGunSystem : EntitySystem
 
     private void OnGrappleCollide(EntityUid uid, GrapplingProjectileComponent component, ref ProjectileEmbedEvent args)
     {
-        if (!Timing.IsFirstTimePredicted || !args.Weapon.HasValue)
+        if (!Timing.IsFirstTimePredicted || !args.Weapon.HasValue ||
+            !TryComp<GrapplingGunComponent>(args.Weapon.Value, out var grappling))
             return;
 
         var jointComp = EnsureComp<JointComponent>(uid);
         var joint = _joints.CreateDistanceJoint(uid, args.Weapon.Value, id: GrapplingJoint);
-        joint.MaxLength = joint.Length + 0.2f;
+        joint.MaxLength = joint.Length + grappling.RopeMargin;
         joint.Stiffness = 1f;
         joint.MinLength = 1f; // Length of a tile to prevent pulling yourself into / through walls
         // Setting velocity directly for mob movement fucks this so need to make them aware of it.

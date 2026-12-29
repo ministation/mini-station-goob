@@ -16,6 +16,13 @@ public sealed partial class GrapplingGunComponent : Component
     [DataField, AutoNetworkedField]
     public float ReelRate = 2.5f;
 
+    /// <summary>
+    /// Slack between the grappling hook and the gun, and the margin by which the rope can be stretched past its
+    /// maximum length before it snaps.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float RopeMargin = 0.2f;
+
     [DataField("jointId"), AutoNetworkedField]
     public string Joint = string.Empty;
 
@@ -33,6 +40,12 @@ public sealed partial class GrapplingGunComponent : Component
 
     [ViewVariables(VVAccess.ReadWrite), DataField("cycleSound"), AutoNetworkedField]
     public SoundSpecifier? CycleSound = new SoundPathSpecifier("/Audio/Weapons/Guns/MagIn/kinetic_reload.ogg");
+
+    /// <summary>
+    /// Sound played when the rope snaps because it was stretched beyond its maximum length.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite), DataField("breakSound"), AutoNetworkedField]
+    public SoundSpecifier? BreakSound = new SoundPathSpecifier("/Audio/Items/snap.ogg");
 
     [DataField, ViewVariables]
     public SpriteSpecifier RopeSprite =
