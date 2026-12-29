@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # Base categories
 
 - type: latheRecipe
@@ -144,7 +148,7 @@
 - type: latheRecipe
   parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
   id: MiniShuttleWeaponFabricatorCircuitboard
-  icon: { sprite: _Mini/Structures/Shuttles/ship_weapon_fabricator.rsi, state: icon }
+  icon: { sprite: _Mini/Structures/Shuttles/ship_weapon_fabricator.rsi, state: base_machine }
   result: MiniShuttleWeaponFabricatorCircuitboard
   completetime: 12
 
