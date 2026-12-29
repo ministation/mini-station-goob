@@ -63,7 +63,7 @@
   parent: [ BaseWeaponSniper, BaseGunWieldable, BaseMajorContraband ]
   id: NFWeaponCarbineBreeze
   name: Breeze carbine
-  description: A two-handed automatic boarding carbine loaded with 20 high-explosive incendiary .50 rounds.
+  description: A two-handed automatic boarding carbine loaded with 15 high-explosive incendiary .50 rounds.
   components:
   - type: Sprite
     sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi
@@ -80,7 +80,7 @@
     - FullAuto
     - SemiAuto
   - type: BallisticAmmoProvider
-    capacity: 20
+    capacity: 15
     autoCycle: true
     proto: CartridgeHighCaliberExplosive
     whitelist:

@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Коробки по 4 шт. для аплинков СБ и пиратов.
+
+- type: entity
+  abstract: true
+  parent: BoxMagazine
+  id: MiniUplinkMagazineBoxBase
+  components:
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,3,3
+
+- type: entity
+  parent: MiniUplinkMagazineBoxBase
+  id: MiniBoxMagazinePistolRubber
+  name: box of 4 rubber pistol magazines
+  description: Contains four .35 auto magazines with rubber rounds.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MagazinePistolRubber
+      amount: 4
+
+- type: entity
+  parent: MiniUplinkMagazineBoxBase
+  id: MiniBoxMagazineRifleRubber
+  name: box of 4 rubber rifle magazines
+  description: Contains four .20 rifle magazines with rubber rounds.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MagazineRifleRubber
+      amount: 4
+
+- type: entity
+  parent: MiniUplinkMagazineBoxBase
+  id: MiniBoxMagazineMagnum
+  name: box of 4 magnum magazines
+  description: Contains four .45 magnum pistol magazines.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MagazineMagnum
+      amount: 4
+
+- type: entity
+  parent: MiniUplinkMagazineBoxBase
+  id: MiniBoxMagazinePistolSubMachineGun
+  name: box of 4 SMG magazines
+  description: Contains four .35 auto submachine gun magazines.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MagazinePistolSubMachineGun
+      amount: 4
+
+- type: entity
+  parent: MiniUplinkMagazineBoxBase
+  id: MiniBoxMagazinePistolSubMachineGunTopMounted
+  name: box of 4 top-mounted SMG magazines
+  description: Contains four top-mounted .35 auto magazines for WT-550.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MagazinePistolSubMachineGunTopMounted
+      amount: 4
+
+- type: entity
+  parent: MiniUplinkMagazineBoxBase
+  id: MiniBoxMagazineHighCaliberExplosive
+  name: box of 4 explosive .50 magazines
+  description: Contains four 15-round .50 magazines with high-explosive incendiary rounds.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MagazineHighCaliberExplosive
+      amount: 4
+
+- type: entity
+  abstract: true
+  parent: BoxCardboard
+  id: MiniUplinkMedkitBoxBase
+  components:
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,8,4
+  - type: Sprite
+    layers:
+    - state: box_medical
+
+- type: entity
+  parent: MiniUplinkMedkitBoxBase
+  id: MiniBoxMedkitFilled4
+  name: box of 4 first aid kits
+  description: Contains four stocked first aid kits.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MedkitFilled
+      amount: 4
+
+- type: entity
+  parent: MiniUplinkMedkitBoxBase
+  id: MiniBoxMedkitCombatFilled4
+  name: box of 4 combat medkits
+  description: Contains four stocked combat medkits.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MedkitCombatFilled
+      amount: 4

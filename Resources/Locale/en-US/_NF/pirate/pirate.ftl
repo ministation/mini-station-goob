@@ -109,6 +109,9 @@ uplink-pirate-machinegunammo-desc = A belt of ammunition for reloading a shuttle
 uplink-pirate-autocannonammo-name = Shuttle Autocannon Ammo
 uplink-pirate-autocannonammo-desc = A belt of rounds for reloading a shuttle autocannon. Use it on the cannon to refill its belt.
 
+uplink-pirate-magbox50expl-name = Box of Explosive .50 Magazines (4 pcs)
+uplink-pirate-magbox50expl-desc = Four 15-round magazines with high-explosive incendiary .50 rounds for the Breeze and Burner.
+
 uplink-pirate-crate-captain-name = Pirate Captain's Chest
 uplink-pirate-crate-captain-desc = A chest filled with the necessary goodies for a pirate captain.
 
@@ -145,14 +148,14 @@ uplink-pirate-bloodpack-desc = Universal blood replacement, no questions asked.
 uplink-pirate-emergency-medipen-name = Emergency Medipen
 uplink-pirate-emergency-medipen-desc = A quick shot to stop bleeding and stabilize a wounded mate.
 
-uplink-pirate-medkit-filled-name = First Aid Kit
-uplink-pirate-medkit-filled-desc = A stocked kit to patch up the crew between raids.
+uplink-pirate-medkit-filled-name = Box of First Aid Kits (4 pcs)
+uplink-pirate-medkit-filled-desc = Four stocked first aid kits to patch up the crew between raids.
 
 uplink-pirate-combat-medipen-name = Combat Medipen
 uplink-pirate-combat-medipen-desc = A single-dose cocktail that treats most damage. Stolen from the Syndicate.
 
-uplink-pirate-combat-medkit-name = Combat Medkit
-uplink-pirate-combat-medkit-desc = A black combat medkit full of emergency supplies.
+uplink-pirate-combat-medkit-name = Box of Combat Medkits (4 pcs)
+uplink-pirate-combat-medkit-desc = Four black combat medkits packed with emergency supplies.
 
 uplink-pirate-hoverbike-name = Pirate Hoverbike
 uplink-pirate-hoverbike-desc = Yarr! Dis be me sovereign space shuttle. Now, whaur me rum?
