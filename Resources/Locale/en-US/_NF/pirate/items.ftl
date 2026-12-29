@@ -211,6 +211,12 @@ ent-NFWeaponShotgunBlunderbuss = { ent-WeaponShotgunBlunderbuss }
 ent-NFWeaponLauncherPirateCannon = { ent-WeaponLauncherPirateCannon }
     .desc = { ent-WeaponLauncherPirateCannon.desc }
 
+ent-NFWeaponPistolDuplet = Duplet pistol
+    .desc = Eight .45 Magnum rounds, four two-shot bursts.
+
+ent-NFWeaponCarbineBreeze = Breeze carbine
+    .desc = A two-handed automatic boarding carbine loaded with 15 high-explosive incendiary .50 rounds.
+
 # Base dungeon entities
 ent-WindowMurkyDungeon = window
     .desc = A murky glass window, it's hard to see what's on the other side.

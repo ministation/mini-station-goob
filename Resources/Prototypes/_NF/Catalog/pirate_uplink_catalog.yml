@@ -157,6 +157,38 @@
         - NFPirateCaptain
 
 - type: listing
+  id: UplinkPirateDuplet
+  name: uplink-pirate-duplet-name
+  description: uplink-pirate-duplet-desc
+  productEntity: NFWeaponPistolDuplet
+  icon: { sprite: _Mini/Objects/Weapons/Guns/Pirates/duplet.rsi, state: base }
+  cost:
+    Doubloon: 3
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
+  id: UplinkPirateBreeze
+  name: uplink-pirate-breeze-name
+  description: uplink-pirate-breeze-desc
+  productEntity: NFWeaponCarbineBreeze
+  icon: { sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi, state: base }
+  cost:
+    Doubloon: 5
+  categories:
+    - UplinkPirateWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
   id: UplinkEnergyCutlass
   name: uplink-pirate-ecutlass-name
   description: uplink-pirate-ecutlass-desc
@@ -384,6 +416,22 @@
           - PirateUplink
 
 - type: listing
+  id: UplinkPirateMagazineBoxHighCaliberExplosive
+  name: uplink-pirate-magbox50expl-name
+  description: uplink-pirate-magbox50expl-desc
+  productEntity: MiniBoxMagazineHighCaliberExplosive
+  icon: { sprite: Objects/Storage/boxes.rsi, state: box_security }
+  cost:
+    Doubloon: 1
+  categories:
+    - UplinkPirateAmmo
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - PirateUplink
+
+- type: listing
   id: UplinkPirateCannonball
   name: uplink-pirate-cannonball-name
   description: uplink-pirate-cannonball-desc
@@ -598,70 +646,6 @@
           - PirateUplink
 
 - type: listing
-  id: UplinkPirateBrutepack
-  name: uplink-pirate-brutepack-name
-  description: uplink-pirate-brutepack-desc
-  productEntity: Brutepack
-  icon: { sprite: Objects/Specific/Medical/medical.rsi, state: brutepack }
-  cost:
-    Doubloon: 1
-  categories:
-    - UplinkPirateMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - PirateUplink
-
-- type: listing
-  id: UplinkPirateOintment
-  name: uplink-pirate-ointment-name
-  description: uplink-pirate-ointment-desc
-  productEntity: Ointment
-  icon: { sprite: Objects/Specific/Medical/medical.rsi, state: ointment }
-  cost:
-    Doubloon: 1
-  categories:
-    - UplinkPirateMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - PirateUplink
-
-- type: listing
-  id: UplinkPirateGauze
-  name: uplink-pirate-gauze-name
-  description: uplink-pirate-gauze-desc
-  productEntity: Gauze
-  icon: { sprite: Objects/Specific/Medical/medical.rsi, state: gauze }
-  cost:
-    Doubloon: 1
-  categories:
-    - UplinkPirateMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - PirateUplink
-
-- type: listing
-  id: UplinkPirateBloodpack
-  name: uplink-pirate-bloodpack-name
-  description: uplink-pirate-bloodpack-desc
-  productEntity: Bloodpack
-  icon: { sprite: Objects/Specific/Medical/medical.rsi, state: bloodpack }
-  cost:
-    Doubloon: 1
-  categories:
-    - UplinkPirateMedical
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - PirateUplink
-
-- type: listing
   id: UplinkPirateEmergencyMedipen
   name: uplink-pirate-emergency-medipen-name
   description: uplink-pirate-emergency-medipen-desc
@@ -681,10 +665,10 @@
   id: UplinkPirateMedkitFilled
   name: uplink-pirate-medkit-filled-name
   description: uplink-pirate-medkit-filled-desc
-  productEntity: MedkitFilled
-  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: firstaid }
+  productEntity: MiniBoxMedkitFilled4
+  icon: { sprite: Objects/Storage/boxes.rsi, state: box_medical }
   cost:
-    Doubloon: 2
+    Doubloon: 1
   categories:
     - UplinkPirateMedical
   conditions:
@@ -713,10 +697,10 @@
   id: UplinkPirateMedkitCombatFilled
   name: uplink-pirate-combat-medkit-name
   description: uplink-pirate-combat-medkit-desc
-  productEntity: MedkitCombatFilled
-  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: blackkit }
+  productEntity: MiniBoxMedkitCombatFilled4
+  icon: { sprite: Objects/Storage/boxes.rsi, state: box_medical }
   cost:
-    Doubloon: 4
+    Doubloon: 1
   categories:
     - UplinkPirateMedical
   conditions:

@@ -79,23 +79,23 @@ uplink-security-weapon-wt550-desc = Пистолет-пулемёт с верх�
 uplink-security-weapon-disablersmg-name = ПП-дизейблер
 uplink-security-weapon-disablersmg-desc = Автоматический дизейблер для толпы. Бьёт током, но не убивает.
 
-uplink-security-ammo-magazine-pistol-name = Магазин к пистолету
-uplink-security-ammo-magazine-pistol-desc = Стандартный магазин к служебному пистолету.
+uplink-security-ammo-magazine-pistol-name = Коробка магазинов к пистолету (4 шт.)
+uplink-security-ammo-magazine-pistol-desc = 4 стандартных магазина к служебному пистолету.
 
-uplink-security-ammo-magazine-pistol-rubber-name = Магазин к пистолету (резиновые пули)
-uplink-security-ammo-magazine-pistol-rubber-desc = Менее летальные патроны для пистолета.
+uplink-security-ammo-magazine-pistol-rubber-name = Коробка магазинов к пистолету, резиновые (4 шт.)
+uplink-security-ammo-magazine-pistol-rubber-desc = 4 пистолетных магазина с менее летальными патронами.
 
-uplink-security-ammo-magazine-rifle-name = Магазин к винтовке
-uplink-security-ammo-magazine-rifle-desc = Стандартный магазин к винтовке.
+uplink-security-ammo-magazine-rifle-name = Коробка магазинов к винтовке (4 шт.)
+uplink-security-ammo-magazine-rifle-desc = 4 стандартных магазина к винтовке.
 
-uplink-security-ammo-magazine-rifle-rubber-name = Магазин к винтовке (резиновые пули)
-uplink-security-ammo-magazine-rifle-rubber-desc = Менее летальные патроны для винтовки.
+uplink-security-ammo-magazine-rifle-rubber-name = Коробка магазинов к винтовке, резиновые (4 шт.)
+uplink-security-ammo-magazine-rifle-rubber-desc = 4 магазина к винтовке с менее летальными патронами.
 
-uplink-security-ammo-magazine-shotgun-name = Барабан к дробовику
-uplink-security-ammo-magazine-shotgun-desc = Барабанный магазин с картечью для дробовика.
+uplink-security-ammo-magazine-shotgun-name = Коробка барабанов к дробовику (4 шт.)
+uplink-security-ammo-magazine-shotgun-desc = 4 барабанных магазина с картечью для дробовика.
 
-uplink-security-ammo-magazine-shotgun-beanbag-name = Барабан к дробовику (травматические)
-uplink-security-ammo-magazine-shotgun-beanbag-desc = Барабанный магазин с травматическими патронами.
+uplink-security-ammo-magazine-shotgun-beanbag-name = Коробка барабанов к дробовику, травматические (4 шт.)
+uplink-security-ammo-magazine-shotgun-beanbag-desc = 4 барабанных магазина с травматическими патронами.
 
 uplink-security-ammo-box-lethalshot-name = Коробка дробовых патронов
 uplink-security-ammo-box-lethalshot-desc = Дробовые патроны для дробовиков службы безопасности.
@@ -239,20 +239,20 @@ uplink-security-mk32-desc = Служебный пистолет нового п�
 uplink-security-lake-name = Гранатомёт NGP-40 «Озеро»
 uplink-security-lake-desc = Однозарядный гранатомёт под 40-мм гранаты. Компактный и точный.
 
-uplink-security-magazine-magnum-name = Магазин .45
-uplink-security-magazine-magnum-desc = Магазин к пистолету N1984 и другому оружию под .45.
+uplink-security-magazine-magnum-name = Коробка магазинов .45 (4 шт.)
+uplink-security-magazine-magnum-desc = 4 магазина к пистолету N1984 и другому оружию под .45.
 
 uplink-security-speedloader-magnum-name = Спидлоадер .45
 uplink-security-speedloader-magnum-desc = Быстрая зарядка к револьверу «Инспектор».
 
-uplink-security-magazine-light-rifle-name = Магазин .30
-uplink-security-magazine-light-rifle-desc = Магазин к винтовке «Вулкан» и другому оружию под .30.
+uplink-security-magazine-light-rifle-name = Коробка магазинов .30 (4 шт.)
+uplink-security-magazine-light-rifle-desc = 4 магазина к винтовке «Вулкан» и другому оружию под .30.
 
-uplink-security-magazine-smg-name = Магазин к ПП
-uplink-security-magazine-smg-desc = Магазин к пистолетам-пулемётам «Дрозд» и «Атрейдес».
+uplink-security-magazine-smg-name = Коробка магазинов к ПП (4 шт.)
+uplink-security-magazine-smg-desc = 4 магазина к пистолетам-пулемётам «Дрозд» и «Атрейдес».
 
-uplink-security-magazine-smg-topmounted-name = Магазин к WT-550
-uplink-security-magazine-smg-topmounted-desc = Верхний магазин к пистолету-пулемёту WT-550.
+uplink-security-magazine-smg-topmounted-name = Коробка магазинов к WT-550 (4 шт.)
+uplink-security-magazine-smg-topmounted-desc = 4 верхних магазина к пистолету-пулемёту WT-550.
 
 uplink-security-energy-mag-rifle-name = Магазин к энергетической винтовке
 uplink-security-energy-mag-rifle-desc = Заряженный энергетический магазин с летальными зарядами для энергетической винтовки.
@@ -278,8 +278,8 @@ uplink-security-telescopic-shield-desc = Компактный щит, раскл
 uplink-security-energy-shield-name = Энергетический щит
 uplink-security-energy-shield-desc = Складной энергетический щит, способный отражать выстрелы. Дорогое удовольствие.
 
-uplink-security-medkit-name = Боевая аптечка
-uplink-security-medkit-desc = Укомплектованная аптечка для экстренной помощи под огнём.
+uplink-security-medkit-name = Коробка боевых аптечек (4 шт.)
+uplink-security-medkit-desc = 4 укомплектованные боевые аптечки для экстренной помощи под огнём.
 
 uplink-security-ambuzol-name = Шприц с амбузолом
 uplink-security-ambuzol-desc = Антидот против зомби-вируса. Лучше иметь под рукой, чем жалеть.
@@ -299,8 +299,8 @@ uplink-security-bloodpack-desc = Универсальный кровезамен
 uplink-security-emergency-medipen-name = Экстренный медипен
 uplink-security-emergency-medipen-desc = Быстрый инъектор: стабилизирует раненого и останавливает кровотечение.
 
-uplink-security-medkit-filled-name = Аптечка первой помощи
-uplink-security-medkit-filled-desc = Укомплектованная аптечка для обработки ран вдали от брига.
+uplink-security-medkit-filled-name = Коробка аптечек первой помощи (4 шт.)
+uplink-security-medkit-filled-desc = 4 укомплектованные аптечки первой помощи.
 
 uplink-security-combat-medipen-name = Боевой медипен
 uplink-security-combat-medipen-desc = Одноразовый коктейль, лечащий почти все виды повреждений под огнём.

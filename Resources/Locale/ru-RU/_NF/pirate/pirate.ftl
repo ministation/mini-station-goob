@@ -43,6 +43,12 @@ uplink-pirate-shotgun-desc = Дешёвый и надёжный помповый
 uplink-pirate-flintlock-name = Кремнёвый пистолет
 uplink-pirate-flintlock-desc = Спутник пиратского капитана. Йаррр! Использует патроны .45 магнум.
 
+uplink-pirate-duplet-name = Пистолет «Дуплет»
+uplink-pirate-duplet-desc = { ent-NFWeaponPistolDuplet.desc }
+
+uplink-pirate-breeze-name = Карабин «Бриз»
+uplink-pirate-breeze-desc = { ent-NFWeaponCarbineBreeze.desc }
+
 uplink-pirate-ecutlass-name = Энергетическая абордажная сабля
 uplink-pirate-ecutlass-desc = Энергетическая абордажная сабля!
 
@@ -103,6 +109,9 @@ uplink-pirate-machinegunammo-desc = Лента боеприпасов для п�
 uplink-pirate-autocannonammo-name = Боеприпасы для корабельной автопушки
 uplink-pirate-autocannonammo-desc = Лента снарядов для пополнения боезапаса корабельной автопушки. Используйте на автопушке, чтобы пополнить ленту.
 
+uplink-pirate-magbox50expl-name = Коробка магазинов .50 взрывные (4 шт.)
+uplink-pirate-magbox50expl-desc = 4 магазина по 15 разрывных зажигательных патронов .50 для карабина «Бриз» и «Горелки».
+
 uplink-pirate-crate-captain-name = Сундук пиратского капитана
 uplink-pirate-crate-captain-desc = Сундук с нужными капитану пиратов вещами.
 
@@ -139,14 +148,14 @@ uplink-pirate-bloodpack-desc = Универсальный кровезамени
 uplink-pirate-emergency-medipen-name = Экстренный медипен
 uplink-pirate-emergency-medipen-desc = Быстрый укол, чтобы остановить кровь и стабилизировать раненого товарища.
 
-uplink-pirate-medkit-filled-name = Аптечка первой помощи
-uplink-pirate-medkit-filled-desc = Укомплектованная аптечка, чтобы подлатать команду между налётами.
+uplink-pirate-medkit-filled-name = Коробка аптечек первой помощи (4 шт.)
+uplink-pirate-medkit-filled-desc = 4 укомплектованные аптечки первой помощи, чтобы подлатать команду между налётами.
 
 uplink-pirate-combat-medipen-name = Боевой медипен
 uplink-pirate-combat-medipen-desc = Одноразовый коктейль, лечащий почти все повреждения. Украден у Синдиката.
 
-uplink-pirate-combat-medkit-name = Боевая аптечка
-uplink-pirate-combat-medkit-desc = Чёрная боевая аптечка с запасом экстренной помощи.
+uplink-pirate-combat-medkit-name = Коробка боевых аптечек (4 шт.)
+uplink-pirate-combat-medkit-desc = 4 чёрные боевые аптечки с запасом экстренной помощи.
 
 uplink-pirate-hoverbike-name = Пиратский ховербайк
 uplink-pirate-hoverbike-desc = Йарр! Это мой суверенный космический шаттл. А где мой ром?
