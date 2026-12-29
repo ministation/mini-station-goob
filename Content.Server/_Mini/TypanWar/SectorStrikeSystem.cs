@@ -43,13 +43,14 @@ public sealed class SectorStrikeSystem : EntitySystem
     private const string ArtillerySoundPath = "/Audio/_CorvaxGoob/Adminbuse/artillery.ogg";
     private const string WarningStartSoundPath = "/Audio/_CorvaxGoob/Machines/alarm_beep.ogg";
     private const string WarningBeepSoundPath = "/Audio/Machines/vessel_warning.ogg";
-    private const string StrikeExplosionType = "Default";
-    private const float StrikeIntensity = 200f;
-    private const float StrikeSlope = 5f;
-    private const float StrikeMaxTileIntensity = 100f;
-    private const float StrikePointSpacing = 6f;
-    private const float StrikeSpan = 0.9f;
-    private const int MaxStrikePoints = 8;
+    // DemolitionCharge deals Structural damage that breaks hull walls, unlike Default.
+    private const string StrikeExplosionType = "DemolitionCharge";
+    private const float StrikeIntensity = 900f;
+    private const float StrikeSlope = 8f;
+    private const float StrikeMaxTileIntensity = 60f;
+    private const float StrikePointSpacing = 5f;
+    private const float StrikeSpan = 0.8f;
+    private const int MaxStrikePoints = 32;
     private static readonly ProtoId<DepartmentPrototype> SecurityDepartment = "Security";
     private static readonly SoundPathSpecifier ArtillerySound = new(ArtillerySoundPath);
     private static readonly SoundPathSpecifier WarningStartSound = new(WarningStartSoundPath);
@@ -571,18 +572,30 @@ public sealed class SectorStrikeSystem : EntitySystem
             return new List<MapCoordinates>();
 
         var matrix = _transform.GetWorldMatrix(xform);
-        var alongX = aabb.Width >= aabb.Height;
-        var length = alongX ? aabb.Width : aabb.Height;
-        var count = Math.Clamp((int) MathF.Ceiling(length / StrikePointSpacing), 1, MaxStrikePoints);
-        var result = new List<MapCoordinates>(count);
-        for (var i = 0; i < count; i++)
+        var cols = Math.Clamp((int) MathF.Ceiling(aabb.Width / StrikePointSpacing), 1, MaxStrikePoints);
+        var rows = Math.Clamp((int) MathF.Ceiling(aabb.Height / StrikePointSpacing), 1, MaxStrikePoints);
+        while (cols * rows > MaxStrikePoints)
         {
-            var t = count == 1 ? 0f : -0.5f + i / (float)(count - 1);
-            var offset = t * length * StrikeSpan;
-            var local = alongX
-                ? new Vector2(aabb.Center.X + offset, aabb.Center.Y)
-                : new Vector2(aabb.Center.X, aabb.Center.Y + offset);
-            result.Add(new MapCoordinates(Vector2.Transform(local, matrix), xform.MapID));
+            if (cols >= rows && cols > 1)
+                cols--;
+            else if (rows > 1)
+                rows--;
+            else
+                break;
+        }
+
+        var result = new List<MapCoordinates>(cols * rows);
+        for (var y = 0; y < rows; y++)
+        {
+            var ty = rows == 1 ? 0f : -0.5f + y / (float)(rows - 1);
+            for (var x = 0; x < cols; x++)
+            {
+                var tx = cols == 1 ? 0f : -0.5f + x / (float)(cols - 1);
+                var local = new Vector2(
+                    aabb.Center.X + tx * aabb.Width * StrikeSpan,
+                    aabb.Center.Y + ty * aabb.Height * StrikeSpan);
+                result.Add(new MapCoordinates(Vector2.Transform(local, matrix), xform.MapID));
+            }
         }
 
         return result;

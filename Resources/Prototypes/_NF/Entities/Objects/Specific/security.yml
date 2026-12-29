@@ -119,3 +119,12 @@
   - type: Store
     balance:
       FrontierUplinkCoin: 10
+
+- type: entity
+  parent: BaseSecurityUplinkRadio
+  id: BaseSecurityUplinkRadioWardenHelper
+  suffix: 20 FUC, Warden Helper
+  components:
+  - type: Store
+    balance:
+      FrontierUplinkCoin: 20
