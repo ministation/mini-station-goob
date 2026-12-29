@@ -36,6 +36,14 @@ shuttle-combat-unavailable = Цель недоступна
 shuttle-combat-noguns = На корабле нет исправных орудий
 shuttle-combat-busy = Цель уже ведёт другой пилот
 shuttle-combat-range = 200 м · дальность огня
+shuttle-combat-harpoon-fire = Гарпун
+shuttle-combat-harpoon-release = Отпустить гарпун
+shuttle-combat-harpoon-help = Выберите цель на сканере и нажмите, чтобы выстрелить гарпуном. Попавший гарпун притягивает чужой корабль к вашему.
+shuttle-combat-harpoon-release-help = Отцепить все гарпуны, выпущенные с вашего корабля.
+shuttle-combat-harpoon-reloading = Гарпун перезаряжается
+shuttle-combat-harpoon-out-of-range = Цель слишком далеко для гарпуна (макс. 120 м)
+shuttle-combat-harpoon-blocked = Стрельбе гарпуна мешает собственный корпус
+shuttle-combat-harpoon-already-latched = Гарпун уже зацеплен
 
 # MAP
 

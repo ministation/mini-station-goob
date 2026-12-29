@@ -5000,4 +5000,11 @@ entities:
       rot: 3.141592653589793 rad
       pos: 1.5,13.5
       parent: 1
+- proto: MiniShuttleHarpoon
+  entities:
+  - uid: 777
+    components:
+    - type: Transform
+      pos: -11.5,9.5
+      parent: 1
 ...

@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Shipboard harpoon launcher. Fired only via the separate Harpoon button in the shuttle console
+# combat panel (it deliberately has ShipHarpoon instead of ShuttleTurret so the auto-salvo ignores it).
+# Its harpoon projectile hooks a movable ship grid and reels that ship toward the firing ship.
+
+- type: entity
+  id: MiniShuttleHarpoon
+  parent: [ BaseStructure, ConstructibleMachine ]
+  components:
+  - type: Anchorable
+  - type: InteractionOutline
+  - type: Appearance
+  - type: ShipHarpoon
+    range: 120
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/turrets.rsi
+    noRot: false
+    snapCardinals: false
+    layers:
+    - state: base
+    - state: harpoon
+      map: ["barrel"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 800
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Gun
+    fireRate: 0.25
+    projectileSpeed: 120
+    useKey: false
+    muzzleDistance: 0
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    minAngle: 0
+    maxAngle: 0
+    angleDecay: 0
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/harpoon.ogg
+      params:
+        variation: 0.06
+  - type: BasicEntityAmmoProvider
+    proto: BulletShipHarpoon
+    capacity: 1
+    count: 1
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 8
+    rechargeSound: null
+  - type: StaticPrice
+    price: 4000
+
+# Flying harpoon bolt. Latches onto a movable target ship on hit instead of exploding; shields intercept it.
+- type: entity
+  id: BulletShipHarpoon
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mini/Structures/Shuttles/projectiles.rsi
+    layers:
+    - state: harpoon
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 1
+  - type: Ammo
+    muzzleFlash: null
+  - type: ShipWeaponProjectile
+  - type: ShipHarpoonProjectile
+  - type: HomingProjectile
+  - type: TimedDespawn
+    lifetime: 2.2
+  - type: PointLight
+    color: "#FFB84D"
+    radius: 2
+    energy: 0.6
+  - type: RadarBlip
+    radarColor: "#FFB84D"
+    scale: 0.8
+    shape: Triangle
+    requireNoGrid: true

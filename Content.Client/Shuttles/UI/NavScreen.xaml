@@ -45,28 +45,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                     <Label Name="TargetLabel" ClipText="True" StyleClasses="LabelKeyText"/>
                     <Label Name="BatteryLabel" ClipText="True" FontColorOverride="#FFB5AF"/>
                     <Button Name="FireButton" StyleClasses="ButtonColorRed" MinHeight="34" ClipText="True" Disabled="True"/>
+                    <Button Name="HarpoonButton" MinHeight="34" ClipText="True" Visible="False" Disabled="True"/>
                     <Button Name="ReleaseButton" Text="{Loc 'shuttle-combat-release'}" ClipText="True" Disabled="True"/>
                 </BoxContainer>
             </PanelContainer>
-            <Label Text="{Loc 'shuttle-console-nav-settings'}" StyleClasses="LabelHeading" Margin="0 6 0 0"/>
-            <Button Name="IFFToggle" Text="{Loc 'shuttle-console-iff-toggle'}" HorizontalExpand="True"
-                    ClipText="True" ToggleMode="True"/>
-            <Button Name="IFFShuttleToggle" Text="{Loc 'shuttle-console-iffshuttles-toggle'}" HorizontalExpand="True"
-                    ClipText="True" ToggleMode="True"/>
-            <Button Name="DockToggle" Text="{Loc 'shuttle-console-dock-toggle'}" HorizontalExpand="True"
-                    ClipText="True" ToggleMode="True"/>
-            <Label Text="{Loc 'shuttle-console-iff-search'}"/>
-            <LineEdit Name="IffSearchCriteria" Access="Public"/>
-            <Label Text="{Loc 'shuttle-console-maximum-iff-distance'}"/>
-            <SliderIntInput Name="MaximumIFFDistanceValue" Access="Public" MinValue="0" MaxValue="3000" Value="3000"/>
-            <Label Text="{Loc 'shuttle-console-network-ports'}" StyleClasses="LabelHeading" Margin="0 6 0 0"/>
-            <GridContainer Columns="2" HSeparationOverride="4" VSeparationOverride="4">
-                <Button Name="DeviceButton1" HorizontalExpand="True" ClipText="True"/>
-                <Button Name="DeviceButton2" HorizontalExpand="True" ClipText="True"/>
-                <Button Name="DeviceButton3" HorizontalExpand="True" ClipText="True"/>
-                <Button Name="DeviceButton4" HorizontalExpand="True" ClipText="True"
-                        ToolTip="{Loc 'shuttle-console-network-connect-tooltip'}"/>
-            </GridContainer>
         </BoxContainer>
     </ScrollContainer>
 </BoxContainer>

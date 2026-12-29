@@ -17,8 +17,13 @@ ent-MiniShuttlePlasma = shuttle plasma cannon
 ent-MiniShuttleRocket = shuttle rocket launcher
     .desc = A rocket launcher. Its explosive rockets detonate on impact but are intercepted by deflector shields.
 
-ent-BulletShuttleMachineGun = shuttle machine gun round
-    .desc = A heavy machine gun round.
+ent-MiniShuttleHarpoon = ship harpoon cannon
+    .desc = A shipboard harpoon launcher. Fired manually with the Harpoon button in shuttle console combat mode: on hitting another ship it pulls that ship toward yours. Automatic turret fire ignores it.
+
+ent-BulletShipHarpoon = harpoon
+    .desc = A heavy harpoon on a sturdy cable. Hooks onto a ship's hull.
+
+ent-BulletShuttleMachineGun = shuttle machine gun round    .desc = A heavy machine gun round.
 ent-BulletShuttleLaser = shuttle laser bolt
     .desc = A compressed laser bolt.
 ent-BulletShuttleIon = shuttle ion shell
