@@ -1,0 +1,55 @@
+{
+  "copyright": "Doner#4037 (Discord), Chimera port / Mini Station rework",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ],
+      "name": "pda"
+    },
+    {
+      "name": "light_overlay"
+    },
+    {
+      "name": "id_overlay"
+    },
+    {
+      "name": "insert_overlay"
+    },
+    {
+      "directions": 4,
+      "name": "equipped-IDCARD"
+    },
+    {
+      "directions": 4,
+      "name": "inhand-left"
+    },
+    {
+      "directions": 4,
+      "name": "inhand-right"
+    },
+    {
+      "directions": 4,
+      "name": "equipped-BELT"
+    }
+  ],
+  "version": 1
+}

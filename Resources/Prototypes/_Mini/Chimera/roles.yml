@@ -1,0 +1,245 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Роли, экипировка и спавнеры Химических оперативников.
+
+- type: antag
+  id: ChimeraVocalist
+  name: roles-antag-chimera-vocalist-name
+  antagonist: true
+  setPreference: true
+  objective: roles-antag-chimera-vocalist-objective
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 40h
+  - !type:DepartmentTimeRequirement
+    department: Security
+    time: 20h
+  - !type:DepartmentTimeRequirement
+    department: Command
+    time: 10h
+  - !type:SpeciesRequirement
+    inverted: true
+    species:
+    - Plasmaman
+    - Abductor
+
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleChimeraVocalist
+  name: Роль Химеры (vocalist)
+  components:
+  - type: MindRole
+    roleType: TeamAntagonist
+    subtype: role-subtype-chimera
+    exclusiveAntag: true
+    antagPrototype: ChimeraVocalist
+  - type: NukeopsRole
+
+- type: entity
+  categories: [ HideSpawnMenu, Spawner ]
+  parent: SpawnPointLoneNukeOperative
+  id: SpawnPointChimeraVocalist
+  components:
+  - type: GhostRole
+    name: roles-antag-chimera-vocalist-name
+    description: ghost-role-chimera-vocalist-description
+    rules: ghost-role-information-rules-team-antagonist
+    mindRoles:
+    - MindRoleChimeraVocalist
+
+- type: antag
+  id: ChimeraChemist
+  name: roles-antag-chimera-chemist-name
+  antagonist: true
+  setPreference: true
+  objective: roles-antag-chimera-chemist-objective
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 25h
+  - !type:DepartmentTimeRequirement
+    department: Security
+    time: 10h
+  - !type:RoleTimeRequirement
+    role: JobChemist
+    time: 5h
+  - !type:SpeciesRequirement
+    inverted: true
+    species:
+    - Plasmaman
+    - Abductor
+
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleChimeraChemist
+  name: Роль Химеры (chemist)
+  components:
+  - type: MindRole
+    roleType: TeamAntagonist
+    subtype: role-subtype-chimera
+    exclusiveAntag: true
+    antagPrototype: ChimeraChemist
+  - type: NukeopsRole
+
+- type: entity
+  categories: [ HideSpawnMenu, Spawner ]
+  parent: SpawnPointLoneNukeOperative
+  id: SpawnPointChimeraChemist
+  components:
+  - type: GhostRole
+    name: roles-antag-chimera-chemist-name
+    description: ghost-role-chimera-chemist-description
+    rules: ghost-role-information-rules-team-antagonist
+    mindRoles:
+    - MindRoleChimeraChemist
+
+- type: antag
+  id: ChimeraAtmos
+  name: roles-antag-chimera-atmos-name
+  antagonist: true
+  setPreference: true
+  objective: roles-antag-chimera-atmos-objective
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 15h
+  - !type:DepartmentTimeRequirement
+    department: Security
+    time: 10h
+  - !type:SpeciesRequirement
+    inverted: true
+    species:
+    - Plasmaman
+    - Abductor
+
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleChimeraAtmos
+  name: Роль Химеры (atmos)
+  components:
+  - type: MindRole
+    roleType: TeamAntagonist
+    subtype: role-subtype-chimera
+    exclusiveAntag: true
+    antagPrototype: ChimeraAtmos
+  - type: NukeopsRole
+
+- type: entity
+  categories: [ HideSpawnMenu, Spawner ]
+  parent: SpawnPointLoneNukeOperative
+  id: SpawnPointChimeraAtmos
+  components:
+  - type: GhostRole
+    name: roles-antag-chimera-atmos-name
+    description: ghost-role-chimera-atmos-description
+    rules: ghost-role-information-rules-team-antagonist
+    mindRoles:
+    - MindRoleChimeraAtmos
+
+- type: antag
+  id: ChimeraOperative
+  name: roles-antag-chimera-operative-name
+  antagonist: true
+  setPreference: true
+  objective: roles-antag-chimera-operative-objective
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 10h
+  - !type:DepartmentTimeRequirement
+    department: Security
+    time: 10h
+  - !type:SpeciesRequirement
+    inverted: true
+    species:
+    - Plasmaman
+    - Abductor
+
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleChimeraOperative
+  name: Роль Химеры (operative)
+  components:
+  - type: MindRole
+    roleType: TeamAntagonist
+    subtype: role-subtype-chimera
+    exclusiveAntag: true
+    antagPrototype: ChimeraOperative
+  - type: NukeopsRole
+
+- type: entity
+  categories: [ HideSpawnMenu, Spawner ]
+  parent: SpawnPointLoneNukeOperative
+  id: SpawnPointChimeraOperative
+  components:
+  - type: GhostRole
+    name: roles-antag-chimera-operative-name
+    description: ghost-role-chimera-operative-description
+    rules: ghost-role-information-rules-team-antagonist
+    mindRoles:
+    - MindRoleChimeraOperative
+
+- type: startingGear
+  id: ChimeraBaseGear
+  equipment:
+    jumpsuit: ChimeraClothingJumpsuit_vol1
+    back: ChimeraClothingBackpack_vol1
+    mask: ChimeraClothingMaskGas_vol1
+    eyes: ChimeraEyesHud_vol1
+    ears: ChimeraClothingHeadsetAlt_vol1
+    gloves: ChimeraClothingHandsGlovesCombat_vol1
+    shoes: ChimeraClothingShoesBootsMagBaseFilled_vol1
+    neck: ChimeraMantle_vol1
+    belt: ChimeraClothingBeltWebbingFilled_vol1
+
+- type: startingGear
+  id: ChimeraVocalistGear
+  parent: ChimeraBaseGear
+  equipment:
+    id: ChimeraMultiPDA_vol1
+    pocket2: ChimeraUplinkCommander
+    outerClothing: ChimeraLeaderClothingOuterHardsuit_vol1
+  storage:
+    back:
+    - ChimeraWeaponLaimerCool_vol1
+    - PinpointerSyndicateNuclear
+    - MedkitCombatFilled
+  inhand:
+  - NukeOpsDeclarationOfWar
+
+- type: startingGear
+  id: ChimeraChemistGear
+  parent: ChimeraBaseGear
+  equipment:
+    id: ChimeraMedPDA_vol1
+    pocket2: ChimeraUplinkMedic
+    outerClothing: ChimeraMedicClothingOuterHardsuit_vol1
+  storage:
+    back:
+    - SyndiHypo
+    - CombatMedipen
+    - MedkitCombatFilled
+    - PinpointerSyndicateNuclear
+
+- type: startingGear
+  id: ChimeraAtmosGear
+  parent: ChimeraBaseGear
+  equipment:
+    id: ChimeraPDA_vol1
+    pocket2: ChimeraUplinkAtmos
+    outerClothing: ChimeraAtmosClothingOuterHardsuit_vol1
+  storage:
+    back:
+    - ChimeraWeaponLaimer_vol1
+    - GasAnalyzer
+    - PinpointerSyndicateNuclear
+    - ChimeraFoodSnackEnergy_vol1
+
+- type: startingGear
+  id: ChimeraOperativeGear
+  parent: ChimeraBaseGear
+  equipment:
+    id: ChimeraPDA_vol1
+    pocket2: ChimeraUplinkOperative
+    outerClothing: ChimeraClothingOuterHardsuitBase_vol1
+  storage:
+    back:
+    - ChimeraWeaponLaimer_vol1
+    - PinpointerSyndicateNuclear
+    - ChimeraFoodSnackEnergy_vol1

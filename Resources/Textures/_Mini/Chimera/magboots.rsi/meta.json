@@ -1,0 +1,41 @@
+{
+  "copyright": "Doner#4037 (Discord), Chimera magboots port / Mini Station rework",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "directions": 4,
+      "name": "equipped-FEET"
+    },
+    {
+      "directions": 4,
+      "name": "on-equipped-FEET"
+    },
+    {
+      "name": "icon"
+    },
+    {
+      "directions": 4,
+      "name": "inhand-left"
+    },
+    {
+      "directions": 4,
+      "name": "inhand-right"
+    },
+    {
+      "name": "icon-on"
+    },
+    {
+      "directions": 4,
+      "name": "on-inhand-left"
+    },
+    {
+      "directions": 4,
+      "name": "on-inhand-right"
+    }
+  ],
+  "version": 1
+}

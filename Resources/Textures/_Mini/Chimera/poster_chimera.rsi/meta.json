@@ -1,0 +1,14 @@
+{
+  "copyright": "Doner#4037 (Discord), Chimera port / Mini Station rework",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "poster_chimera"
+    }
+  ],
+  "version": 1
+}

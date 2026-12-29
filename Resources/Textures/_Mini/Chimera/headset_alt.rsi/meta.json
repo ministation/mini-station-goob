@@ -1,0 +1,18 @@
+{
+  "copyright": "Chimera over-ear headset port for Mini Station, original 0_TEST Chimera art",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "directions": 4,
+      "name": "alt-equipped-EARS"
+    },
+    {
+      "name": "icon_alt"
+    }
+  ],
+  "version": 1
+}
