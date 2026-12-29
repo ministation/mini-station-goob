@@ -424,7 +424,7 @@
     damage:
       types:
         Piercing: 16
-        Structural: 70
+        Structural: 55
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
@@ -503,7 +503,7 @@
       types:
         Shock: 50
         Structural: 120
-        Ion: 30
+        Ion: 40
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
@@ -539,7 +539,7 @@
       types:
         Piercing: 40
         Blunt: 25
-        Structural: 100
+        Structural: 135
   - type: Ammo
     muzzleFlash: null
   - type: ShipWeaponProjectile
@@ -570,7 +570,7 @@
   - type: Projectile
     damage:
       types:
-        Structural: 160
+        Structural: 240
         Piercing: 90
         Blunt: 70
       armorPenetration: 0.5

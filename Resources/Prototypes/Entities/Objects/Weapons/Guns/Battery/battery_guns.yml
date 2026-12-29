@@ -386,7 +386,7 @@
     proto: RedLaser
     fireCost: 50 # Goobstation
   - type: Gun # Goobstation
-    fireRate: 4 # <- its for this
+    fireRate: 4.5 # <- its for this
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto

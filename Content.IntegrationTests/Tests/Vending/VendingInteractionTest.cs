@@ -4,6 +4,7 @@
 
 using System.Linq;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Server._Mini.Payroll;
 using Content.Server.Cargo.Components;
 using Content.Server.Spawners.Components;
 using Content.Server.VendingMachines;
@@ -328,7 +329,7 @@ public sealed class VendingInteractionTest : InteractionTest
     }
 
     [Test]
-    public async Task OutpostWeaponPricesAreHighAndPerItemTest()
+    public async Task OutpostWeaponLoadoutsMatchHourlyPayTest()
     {
         await SpawnTarget(WeaponVendingMachineProtoId);
         var vendorEnt = SEntMan.GetEntity(Target.Value);
@@ -340,6 +341,11 @@ public sealed class VendingInteractionTest : InteractionTest
             SEntMan.EnsureComponent<LateJoinOutpostComponent>(MapData.Grid.Owner);
         });
 
+        const int wage = PayrollJobGrades.DefaultHourlyRate;
+        var pistolMagazine = vendingSystem.GetVendPrice("PickNPackPOIInventory", "MagazinePistol", vendorEnt);
+        var vest = vendingSystem.GetVendPrice("NfsdDrobeInventory", "ClothingOuterArmorBasic", vendorEnt);
+        var spatio = vendingSystem.GetVendPrice("SalvageEquipmentInventory", "ClothingOuterHardsuitSpatio", vendorEnt);
+        var security = vendingSystem.GetVendPrice("NfsdDrobeInventory", "ClothingOuterHardsuitSecurity", vendorEnt);
         var pistol = vendingSystem.GetVendPrice("WeaponryWorksVendPOIInventory", "WeaponPistolMk58", vendorEnt);
         var revolver = vendingSystem.GetVendPrice("PickNPackPOIInventory", "WeaponRevolverInspector", vendorEnt);
         var rifle = vendingSystem.GetVendPrice("WeaponryWorksVendPOIInventory", "WeaponRifleLecter", vendorEnt);
@@ -354,12 +360,17 @@ public sealed class VendingInteractionTest : InteractionTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(pistol, Is.InRange(5000, 15000), "Pistols must cost 5-15k credits.");
-            Assert.That(revolver, Is.InRange(5000, 15000), "Revolvers must cost 5-15k credits.");
-            Assert.That(laser, Is.InRange(20000, 80000), "Laser carbines must cost 20-80k credits.");
-            Assert.That(rifle, Is.InRange(20000, 80000), "Rifles must cost 20-80k credits.");
-            Assert.That(sniper, Is.InRange(20000, 80000), "Sniper rifles must cost 20-80k credits.");
-            Assert.That(shotgun, Is.InRange(20000, 80000), "Shotguns must cost 20-80k credits.");
+            Assert.That(pistol, Is.InRange(wage / 2, wage));
+            Assert.That(pistolMagazine, Is.Positive);
+            Assert.That(vest, Is.Positive);
+            Assert.That(pistol + pistolMagazine + vest, Is.LessThanOrEqualTo(wage));
+            Assert.That(revolver, Is.InRange(pistol + 1, 2 * wage));
+            Assert.That(rifle + magazine, Is.InRange(wage + 1, 2 * wage));
+            Assert.That(laser, Is.InRange(rifle, 2 * wage));
+            Assert.That(shotgun, Is.InRange(rifle, 3 * wage));
+            Assert.That(sniper, Is.InRange(shotgun + 1, 3 * wage));
+            Assert.That(spatio, Is.InRange(1, wage / 2));
+            Assert.That(security, Is.InRange(spatio + 1, wage));
             Assert.That(ammoBox, Is.GreaterThanOrEqualTo(500), "Ammunition boxes must be expensive.");
             Assert.That(magazine, Is.GreaterThanOrEqualTo(500), "Magazines must be expensive.");
             Assert.That(rifle, Is.GreaterThan(pistol), "Long guns must cost more than pistols.");

@@ -65,7 +65,7 @@
   - type: MeleeWeapon
     damage:
       types:
-        Slash: 15
+        Slash: 17
       woundSeverityMultipliers:
         Slash: 2
     soundHit:
