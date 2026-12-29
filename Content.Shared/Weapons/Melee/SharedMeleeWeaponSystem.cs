@@ -19,6 +19,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Database;
 using Content.Shared.FixedPoint;
 using Content.Shared._Lavaland.Weapons;
+using Content.Shared._NF.Vehicle.Components;
 using Content.Shared._Shitcode.Heretic.Components;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Coordinates;
@@ -652,6 +653,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
             return;
         var weapon = GetEntity(ev.Weapon); // Goobstation - Edit
         var target = GetEntity(ev.Target);
+        if (target != null && HasComp<HoverbikeComponent>(target))
+            target = null;
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
 
         // Goobstation start
@@ -864,6 +867,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         foreach (var entity in entities)
         {
             if (entity == user ||
+                HasComp<HoverbikeComponent>(entity) ||
                 !damageQuery.HasComponent(entity))
                 continue;
 
@@ -1017,7 +1021,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
                 range,
                 ignore,
                 false)
-                .Where(x => !_tag.HasTag(x.HitEntity, "WideSwingIgnore")) // Goobstation
+                .Where(x => !_tag.HasTag(x.HitEntity, "WideSwingIgnore") && !HasComp<HoverbikeComponent>(x.HitEntity)) // Goobstation
                 .ToList();
 
             if (res.Count != 0)
@@ -1119,6 +1123,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem // Goob - p
         var target = GetEntity(ev.Target.Value);
 
         if (Deleted(target))
+            return false;
+
+        if (HasComp<HoverbikeComponent>(target))
             return false;
 
         if (user == target) // Goobstation

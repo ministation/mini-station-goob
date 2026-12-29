@@ -6,6 +6,7 @@ using Content.Server._Mini.TypanWar;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared.Damage.Components;
 using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.Database;
@@ -20,6 +21,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Random;
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -29,14 +31,16 @@ public sealed partial class ShuttleConsoleSystem
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly IAdminLogManager _adminLog = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
-    private const float TrackingInterval = 0.05f;
-    private const double TurnStep = Math.PI * TrackingInterval;
+    private const double TurnRate = Math.PI; // radians per second
+    private const float AimCheckInterval = 1.5f;
     private const int OwnFireLineMask = (int) (CollisionGroup.Impassable | CollisionGroup.BulletImpassable);
-    private TimeSpan _nextTracking;
+    private TimeSpan _lastTracking;
 
     private void InitializeCombat()
     {
+        _lastTracking = _timing.CurTime;
         SubscribeLocalEvent<ShuttleTurretComponent, AmmoShotEvent>(OnTurretAmmoShot);
         InitializeHarpoon();
     }
@@ -165,10 +169,9 @@ public sealed partial class ShuttleConsoleSystem
 
     private void UpdateTargets()
     {
-        if (_timing.CurTime < _nextTracking)
-            return;
-
-        _nextTracking = _timing.CurTime + TimeSpan.FromSeconds(TrackingInterval);
+        // Run every tick so NextFire is not quantized to a 50 ms grid (uneven bursts at 30 Hz).
+        var dt = Math.Clamp((float) (_timing.CurTime - _lastTracking).TotalSeconds, 0.001f, 0.25f);
+        _lastTracking = _timing.CurTime;
         var lost = new List<(EntityUid Grid, ShuttleTargetComponent Order)>();
         var orders = EntityQueryEnumerator<ShuttleTargetComponent>();
         while (orders.MoveNext(out var grid, out var order))
@@ -182,6 +185,7 @@ public sealed partial class ShuttleConsoleSystem
             var velocity = TryComp<PhysicsComponent>(order.Target, out var targetBody)
                 ? _physics.GetMapLinearVelocity(new EntityCoordinates(order.Target, targetBody.LocalCenter))
                 : Vector2.Zero;
+            var aimPosition = GetAimPosition(order, position);
             var count = 0;
             var turrets = EntityQueryEnumerator<ShuttleTurretComponent, GunComponent, TransformComponent>();
             while (turrets.MoveNext(out var uid, out _, out var gun, out var xform))
@@ -190,7 +194,7 @@ public sealed partial class ShuttleConsoleSystem
                     continue;
 
                 count++;
-                TrackTarget(uid, gun, xform, position, velocity, order.Fire);
+                TrackTarget(uid, gun, xform, aimPosition, velocity, order.Fire, dt);
             }
 
             if (count == 0 && CountHarpoons(grid) == 0)
@@ -227,7 +231,101 @@ public sealed partial class ShuttleConsoleSystem
         }
     }
 
-    private void TrackTarget(EntityUid uid, GunComponent gun, TransformComponent xform, Vector2 target, Vector2 velocity, bool fire)
+    private Vector2 GetAimPosition(ShuttleTargetComponent order, Vector2 center)
+    {
+        if (!order.Fire || TerminatingOrDeleted(order.Target) ||
+            !TryComp<TransformComponent>(order.Target, out var targetXform) ||
+            !TryComp<TransformComponent>(order.Console, out var consoleXform))
+        {
+            order.AimLocal = null;
+            return center;
+        }
+
+        var matrix = _transform.GetWorldMatrix(targetXform);
+        if (_timing.CurTime >= order.NextAimCheck)
+        {
+            order.NextAimCheck = _timing.CurTime + TimeSpan.FromSeconds(AimCheckInterval);
+            var origin = _transform.GetWorldPosition(consoleXform);
+            var current = order.AimLocal is { } local ? Vector2.Transform(local, matrix) : center;
+
+            // Keep the current point while shells still meet hull or structures there. Once a line is punched
+            // clean through (ray reaches the aim point and flies on), move to intact structures elsewhere.
+            if (!HitsTargetStructure(targetXform.MapID, origin, current, order.Target))
+                order.AimLocal = FindTargetStructureAim(targetXform.MapID, origin, current, order.Target, matrix);
+        }
+
+        return order.AimLocal is { } aimLocal ? Vector2.Transform(aimLocal, matrix) : center;
+    }
+
+    private bool IsTargetStructure(EntityUid uid, EntityUid targetGrid)
+    {
+        return uid != targetGrid &&
+               HasComp<DamageableComponent>(uid) &&
+               TryComp<TransformComponent>(uid, out var tx) &&
+               tx.GridUid == targetGrid &&
+               tx.Anchored;
+    }
+
+    private bool HitsTargetStructure(MapId mapId, Vector2 origin, Vector2 point, EntityUid targetGrid)
+    {
+        var offset = point - origin;
+        var distance = offset.Length();
+        if (distance < 0.01f)
+            return true;
+
+        var ray = new CollisionRay(origin, offset / distance, OwnFireLineMask);
+        foreach (var _ in _physics.IntersectRayWithPredicate(
+                     mapId,
+                     ray,
+                     maxLength: distance + 0.5f,
+                     predicate: uid => !IsTargetStructure(uid, targetGrid),
+                     returnOnFirstHit: true))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private Vector2? FindTargetStructureAim(MapId mapId, Vector2 origin, Vector2 avoidPoint,
+        EntityUid targetGrid, Matrix3x2 worldMatrix)
+    {
+        if (!TryComp<MapGridComponent>(targetGrid, out var mapGrid))
+            return null;
+
+        var found = new HashSet<EntityUid>();
+        _lookup.GetEntitiesIntersecting(targetGrid, worldMatrix.TransformBox(mapGrid.LocalAABB), found, LookupFlags.Uncontained);
+        var candidates = new List<EntityUid>(found.Count);
+        foreach (var uid in found)
+        {
+            if (IsTargetStructure(uid, targetGrid))
+                candidates.Add(uid);
+        }
+
+        if (candidates.Count == 0)
+            return null;
+
+        Vector2? fallback = null;
+        var tries = Math.Min(candidates.Count, 32);
+        for (var i = 0; i < tries; i++)
+        {
+            var candidate = candidates[_random.Next(candidates.Count)];
+            var pos = _transform.GetWorldPosition(Transform(candidate));
+            fallback ??= pos;
+            // Prefer another spot rather than the edge of the hole just shot through.
+            if (Vector2.DistanceSquared(pos, avoidPoint) < 4f)
+                continue;
+            if (HitsTargetStructure(mapId, origin, pos, targetGrid))
+                return Matrix3x2.Invert(worldMatrix, out var inv) ? Vector2.Transform(pos, inv) : null;
+        }
+
+        // Structures remain but none passed the console ray cleanly (or all sit near the hole):
+        // still aim at an actual structure rather than shooting through the empty corridor.
+        var chosen = fallback ?? _transform.GetWorldPosition(Transform(candidates[0]));
+        return Matrix3x2.Invert(worldMatrix, out var inverse) ? Vector2.Transform(chosen, inverse) : null;
+    }
+
+    private void TrackTarget(EntityUid uid, GunComponent gun, TransformComponent xform, Vector2 target, Vector2 velocity, bool fire, float dt)
     {
         var (origin, rotation) = _transform.GetWorldPositionRotation(xform);
         var offset = target - origin;
@@ -247,7 +345,8 @@ public sealed partial class ShuttleConsoleSystem
         var aim = offset + relative * time;
         _appearance.TryGetData<float>(uid, ShuttleTurretVisuals.Bearing, out var bearing);
         var delta = Angle.ShortestDistance(new Angle(bearing), aim.ToWorldAngle() - rotation);
-        var step = Math.Clamp(delta.Theta, -TurnStep, TurnStep);
+        var maxTurn = (float) (TurnRate * dt);
+        var step = Math.Clamp(delta.Theta, -maxTurn, maxTurn);
         _appearance.SetData(uid, ShuttleTurretVisuals.Bearing, (float)(bearing + step));
 
         if (fire && Math.Abs(delta.Theta) <= 0.02 && gun.NextFire <= _timing.CurTime &&

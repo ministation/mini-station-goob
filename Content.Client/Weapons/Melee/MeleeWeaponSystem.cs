@@ -7,8 +7,10 @@ using Content.Goobstation.Common.Weapons;
 using Content.Goobstation.Common.Weapons.MeleeDash;
 using Content.Shared._Goobstation.Heretic.Components;
 using Content.Shared._White.Blink;
+using Content.Shared._NF.Vehicle.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CombatMode;
+using Content.Shared.Damage.Components;
 using Content.Shared.Effects;
 using Content.Shared.Hands.Components;
 using Content.Shared.Mobs.Components;
@@ -252,7 +254,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         EntityUid? target = null;
 
         if (_stateManager.CurrentState is GameplayStateBase screen)
-            target = screen.GetDamageableClickedEntity(mousePos); // Goob edit
+            target = GetMeleeClickedEntity(screen, mousePos);
 
         RaisePredictiveEvent(new DisarmAttackEvent(GetNetEntity(target), GetNetCoordinates(coordinates)));
     }
@@ -268,7 +270,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         EntityUid? target = null;
 
         if (_stateManager.CurrentState is GameplayStateBase screen)
-            target = screen.GetDamageableClickedEntity(mousePos);
+            target = GetMeleeClickedEntity(screen, mousePos);
 
         var ev = new GetLightAttackRangeEvent(target, attacker, meleeComponent.Range);
         RaiseLocalEvent(weaponUid, ref ev);
@@ -282,6 +284,14 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
 
         RaisePredictiveEvent(new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(coordinates)));
+    }
+
+    private EntityUid? GetMeleeClickedEntity(GameplayStateBase screen, MapCoordinates mousePos)
+    {
+        // The bike sits on a higher draw depth than its rider, so skip it or clicks on the rider hit the hull.
+        var target = screen.GetClickableEntities(mousePos, _eyeManager.CurrentEye)
+            .FirstOrDefault(e => HasComp<DamageableComponent>(e) && !HasComp<HoverbikeComponent>(e));
+        return target.IsValid() ? target : null;
     }
 
     private void OnMeleeLunge(MeleeLungeEvent ev)

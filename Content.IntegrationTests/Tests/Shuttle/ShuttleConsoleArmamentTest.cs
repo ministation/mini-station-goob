@@ -992,4 +992,111 @@ public sealed class ShuttleConsoleArmamentTest
 
         await pair.CleanReturnAsync();
     }
+
+    [Test]
+    public async Task CombatMovesFireFromPunchedThroughHole()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var shuttleSys = server.System<ShuttleSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var tags = server.System<TagSystem>();
+
+        EntityUid attacker = default;
+        EntityUid target = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+        EntityUid turret = default;
+        EntityUid blockWall = default;
+        Vector2 center = default;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.CreateMap(out var mapId);
+            var gridA = mapSys.CreateGridEntity(mapId);
+            var gridB = mapSys.CreateGridEntity(mapId);
+            attacker = gridA.Owner;
+            target = gridB.Owner;
+            for (var x = -4; x <= 4; x++)
+            {
+                for (var y = -4; y <= 4; y++)
+                    mapSys.SetTile(attacker, gridA.Comp, new Vector2i(x, y), new Tile(1));
+            }
+            for (var x = -7; x <= 7; x++)
+            {
+                for (var y = -7; y <= 7; y++)
+                    mapSys.SetTile(target, gridB.Comp, new Vector2i(x, y), new Tile(1));
+            }
+
+            entMan.EnsureComponent<ShuttleComponent>(attacker);
+            entMan.EnsureComponent<ShuttleComponent>(target);
+            shuttleSys.Enable(attacker);
+            shuttleSys.Enable(target);
+            xform.SetWorldPosition(target, new Vector2(80f, 0f));
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, 0.5f, 1.5f));
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            turret = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, -0.5f, -0.5f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            tags.AddTag(actor, CanPilotTag);
+            entMan.EnsureComponent<PilotComponent>(actor);
+            ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            if (!entMan.TryGetComponent<PilotComponent>(actor, out var pilot) || pilot.Console != console)
+                server.System<ShuttleConsoleSystem>().AddPilot(console, actor, entMan.GetComponent<ShuttleConsoleComponent>(console));
+
+            var origin = xform.GetWorldPosition(console);
+            var body = entMan.GetComponent<PhysicsComponent>(target);
+            center = Vector2.Transform(body.LocalCenter, xform.GetWorldMatrix(entMan.GetComponent<TransformComponent>(target)));
+            var dir = (center - origin).Normalized();
+
+            blockWall = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(target, Vector2.Zero));
+            xform.SetWorldPosition(blockWall, center - dir * 5f);
+            xform.AnchorEntity(blockWall);
+
+            // Intact structures well away from the punched line.
+            foreach (var off in new[] { new Vector2(0f, 6f), new Vector2(0f, -6f), new Vector2(3f, 6f), new Vector2(-3f, -6f) })
+            {
+                var wall = entMan.SpawnEntity("WallShuttle", new EntityCoordinates(target, Vector2.Zero));
+                xform.SetWorldPosition(wall, center + off);
+                xform.AnchorEntity(wall);
+            }
+
+            Assert.That(entMan.GetComponent<TransformComponent>(blockWall).Anchored, Is.True);
+        });
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(entMan.GetNetEntity(target), true) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(40);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True);
+            Assert.That(order!.AimLocal, Is.Null, "center line hits an intact wall, so guns keep aiming there");
+            Assert.That(entMan.GetComponent<GunComponent>(turret).NextFire, Is.GreaterThan(TimeSpan.Zero), "turret is firing");
+        });
+
+        // Simulate punching the corridor straight through the target: delete the blocking wall.
+        await server.WaitPost(() => entMan.DeleteEntity(blockWall));
+        await server.WaitRunTicks(60);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True);
+            Assert.That(order!.AimLocal, Is.Not.Null, "after punching a tunnel the battery must pick another point");
+            var aimWorld = Vector2.Transform(order.AimLocal!.Value,
+                xform.GetWorldMatrix(entMan.GetComponent<TransformComponent>(target)));
+            Assert.That(Vector2.Distance(aimWorld, center), Is.GreaterThan(2f), "aim point moved away from the tunnel");
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }

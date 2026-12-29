@@ -21,7 +21,6 @@ public sealed partial class VehicleSystem : SharedVehicleSystem
     public override void Initialize()
     {
         base.Initialize();
-        InitializeHoverbikeRider();
         SubscribeLocalEvent<VehicleComponent, AppearanceChangeEvent>(OnAppearanceChange);
         SubscribeLocalEvent<VehicleComponent, MoveEvent>(OnMove);
     }
@@ -55,20 +54,32 @@ public sealed partial class VehicleSystem : SharedVehicleSystem
         var bikes = EntityQueryEnumerator<HoverbikeComponent, SpriteComponent, PhysicsComponent>();
         while (bikes.MoveNext(out var uid, out _, out var sprite, out var body))
         {
-            if (!_sprite.TryGetLayer((uid, sprite), "AutoAnimate", out var jet, false) || !jet.Visible)
-                continue;
-
-            // LinearVelocity is relative to the deck, so a parked bike on a shuttle stays idle.
             var speed = Math.Clamp(body.LinearVelocity.Length() / 8f, 0f, 1f);
-            var thrust = 0.35f + 0.65f * speed;
-            _sprite.LayerSetColor(jet, jet.Color.WithAlpha(thrust));
             var occupied = TryComp<StrapComponent>(uid, out var strap) && strap.BuckledEntities.Count > 0;
             var bob = occupied ? 0f : (0.5f + MathF.Sin((float) _timing.CurTime.TotalSeconds * 3f) * 0.5f) * (1f - speed);
-            _sprite.SetOffset((uid, sprite), new Vector2(0f, bob / 32f));
+            var dir = (Transform(uid).LocalRotation + _eye.CurrentEye.Rotation).GetCardinalDir();
+            var offset = occupied ? HoverbikeSeatOffset(dir) : Vector2.Zero;
+            offset.Y += bob / 32f;
+            if (sprite.Offset != offset)
+                _sprite.SetOffset((uid, sprite), offset);
+
+            if (_sprite.TryGetLayer((uid, sprite), "AutoAnimate", out var jet, false) && jet.Visible)
+            {
+                var thrust = 0.35f + 0.65f * speed;
+                _sprite.LayerSetColor(jet, jet.Color.WithAlpha(thrust));
+            }
         }
 
         UpdateHoverbikeRiders();
     }
+
+    private static Vector2 HoverbikeSeatOffset(Direction dir) => dir switch
+    {
+        // Move the hull under the rider like Frontier's directional offsets instead of lifting and cutting the rider.
+        Direction.East => new Vector2(-0.06f, -0.1f),
+        Direction.West => new Vector2(0.06f, -0.1f),
+        _ => new Vector2(0f, -0.1f),
+    };
 
     private void OnMove(Entity<VehicleComponent> ent, ref MoveEvent args)
     {
