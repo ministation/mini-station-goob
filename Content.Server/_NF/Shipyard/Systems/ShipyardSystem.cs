@@ -109,6 +109,7 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly ApcSystem _apc = default!;
 
     private readonly Dictionary<ResPath, EntityUid> _deployed = new();
+    private readonly Dictionary<EntityUid, List<EntityUid>> _evacuatedCrew = new();
     private readonly Dictionary<EntityUid, ShuttleNumberInfo> _shuttleNumbers = new();
     private readonly HashSet<Guid> _modifying = new();
     private int _round;
@@ -350,6 +351,7 @@ public sealed class ShipyardSystem : EntitySystem
         SubscribeLocalEvent<RoundEndedEvent>(_ => SaveShips());
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<MapGridComponent, EntityTerminatingEvent>(OnGridTerminatingRestoreCrew);
     }
 
     private void OnRunLevelChanged(GameRunLevelChangedEvent ev)
@@ -359,8 +361,27 @@ public sealed class ShipyardSystem : EntitySystem
             SaveShips();
     }
 
+    private void OnGridTerminatingRestoreCrew(EntityUid uid, MapGridComponent comp, ref EntityTerminatingEvent args)
+    {
+        RestoreEvacuatedCrew(uid);
+    }
+
+    private void RestoreEvacuatedCrew(EntityUid ship)
+    {
+        if (!_evacuatedCrew.Remove(ship, out var list))
+            return;
+
+        foreach (var member in list)
+        {
+            if (!TerminatingOrDeleted(member) && TryComp<TransformComponent>(member, out var xform))
+                xform.GridTraversal = true;
+        }
+    }
+
     internal void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
+        foreach (var ship in _evacuatedCrew.Keys.ToList())
+            RestoreEvacuatedCrew(ship);
         _deployed.Clear();
         _shuttleNumbers.Clear();
         // Pending wallet operations release their own locks, even across a round restart.
@@ -1726,6 +1747,7 @@ public sealed class ShipyardSystem : EntitySystem
         }
         catch (Exception e)
         {
+            RestoreEvacuatedCrew(ship);
             _sawmill.Error($"Failed to sell deployed ship {ship} at {path}: {e}");
             return false;
         }
@@ -1747,6 +1769,7 @@ public sealed class ShipyardSystem : EntitySystem
         var consoleXform = Transform(console);
         var consoleCoords = consoleXform.Coordinates;
         var targetGrid = consoleXform.GridUid;
+        var moved = new List<EntityUid>(crew.Count);
         foreach (var uid in crew)
         {
             if (TerminatingOrDeleted(uid))
@@ -1758,6 +1781,17 @@ public sealed class ShipyardSystem : EntitySystem
             else
                 _transform.AttachToGridOrMap(uid);
             _transform.SetCoordinates(uid, consoleCoords);
+            // Keep grid traversal from reattaching crew to this grid before its queued deletion flushes.
+            Transform(uid).GridTraversal = false;
+            moved.Add(uid);
+        }
+
+        if (moved.Count > 0)
+        {
+            if (_evacuatedCrew.TryGetValue(ship, out var existing))
+                existing.AddRange(moved);
+            else
+                _evacuatedCrew[ship] = moved;
         }
     }
 
@@ -2118,6 +2152,7 @@ public sealed class ShipyardSystem : EntitySystem
         }
         catch (Exception e)
         {
+            RestoreEvacuatedCrew(ship);
             _sawmill.Error($"Failed to evacuate crew from {ship} at {path}: {e}");
             error = Loc.GetString("shipyard-console-store-failed");
             return false;
