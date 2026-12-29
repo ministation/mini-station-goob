@@ -13,17 +13,9 @@ public sealed partial class NavScreen
     private readonly ButtonGroup _buttonGroup = new();
     public event Action<NetEntity?, InertiaDampeningMode>? OnInertiaDampeningModeChanged;
 
-    public event Action<string>? OnNetworkPortButtonPressed;
 
     private void NfInitialize()
     {
-        // Frontier - IFF search
-        IffSearchCriteria.OnTextChanged += args => OnIffSearchChanged(args.Text);
-
-        // Frontier - Maximum IFF Distance
-        MaximumIFFDistanceValue.GetChild(0).GetChild(1).Margin = new Thickness(8, 0, 0, 0);
-        MaximumIFFDistanceValue.OnValueChanged += args => OnRangeFilterChanged(args);
-
         DampenerOff.OnPressed += _ => SetDampenerMode(InertiaDampeningMode.Cruise);
         DampenerOn.OnPressed += _ => SetDampenerMode(InertiaDampeningMode.Dampen);
         AnchorOn.OnPressed += _ => SetDampenerMode(InertiaDampeningMode.Anchor);
@@ -32,20 +24,9 @@ public sealed partial class NavScreen
         DampenerOn.Group = _buttonGroup;
         AnchorOn.Group = _buttonGroup;
 
-        // Network Port Buttons
-        DeviceButton1.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole1");
-        DeviceButton2.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole2");
-        DeviceButton3.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole3");
-        DeviceButton4.OnPressed += _ => OnPortButtonPressed("SignalShuttleConsole4");
-
         // Send off a request to get the current dampening mode.
         _entManager.TryGetNetEntity(_shuttleEntity, out var shuttle);
         OnInertiaDampeningModeChanged?.Invoke(shuttle, InertiaDampeningMode.None);
-    }
-
-    private void OnPortButtonPressed(string sourcePort)
-    {
-        OnNetworkPortButtonPressed?.Invoke(sourcePort);
     }
 
     private void SetDampenerMode(InertiaDampeningMode mode)
@@ -74,11 +55,5 @@ public sealed partial class NavScreen
         }
         else
             AnchorOn.Disabled = false;
-    }
-
-    // Frontier - Maximum IFF Distance
-    private void OnRangeFilterChanged(int value)
-    {
-        NavRadar.MaximumIFFDistance = value;
     }
 }

@@ -14,7 +14,6 @@ public sealed partial class ShuttleConsoleBoundUserInterface
     {
         _window ??= new ShuttleConsoleWindow();
         _window.OnInertiaDampeningModeChanged += OnInertiaDampeningModeChanged;
-        _window.OnNetworkPortButtonPressed += OnNetworkPortButtonPressed;
     }
     private void OnInertiaDampeningModeChanged(NetEntity? entityUid, InertiaDampeningMode mode)
     {
@@ -25,11 +24,4 @@ public sealed partial class ShuttleConsoleBoundUserInterface
         });
     }
 
-    private void OnNetworkPortButtonPressed(string sourcePort)
-    {
-        SendMessage(new ShuttlePortButtonPressedMessage
-        {
-            SourcePort = sourcePort,
-        });
-    }
 }

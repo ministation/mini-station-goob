@@ -4612,4 +4612,11 @@ entities:
     - type: Transform
       pos: -0.5,5.5
       parent: 1
+- proto: MiniShuttleHarpoon
+  entities:
+  - uid: 590
+    components:
+    - type: Transform
+      pos: 0.5,14.5
+      parent: 1
 ...

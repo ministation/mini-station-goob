@@ -38,6 +38,7 @@ public sealed partial class ShuttleConsoleSystem
     private void InitializeCombat()
     {
         SubscribeLocalEvent<ShuttleTurretComponent, AmmoShotEvent>(OnTurretAmmoShot);
+        InitializeHarpoon();
     }
 
     private void OnTurretAmmoShot(EntityUid uid, ShuttleTurretComponent turret, AmmoShotEvent args)
@@ -192,7 +193,7 @@ public sealed partial class ShuttleConsoleSystem
                 TrackTarget(uid, gun, xform, position, velocity, order.Fire);
             }
 
-            if (count == 0)
+            if (count == 0 && CountHarpoons(grid) == 0)
             {
                 lost.Add((grid, order));
                 continue;
@@ -222,7 +223,7 @@ public sealed partial class ShuttleConsoleSystem
                 }
             }
 
-            ClearTarget(grid, order, hasGuns ? ShuttleTargetStatus.Lost : ShuttleTargetStatus.NoGuns);
+            ClearTarget(grid, order, hasGuns || CountHarpoons(grid) > 0 ? ShuttleTargetStatus.Lost : ShuttleTargetStatus.NoGuns);
         }
     }
 
@@ -330,8 +331,11 @@ public sealed partial class ShuttleConsoleSystem
             !_ui.IsUiOpen(console, ShuttleConsoleUiKey.Key, pilot))
             return;
 
-        var guns = Transform(console).GridUid is { } grid ? CountTurrets(grid) : 0;
+        var grid = Transform(console).GridUid;
+        var guns = grid is { } gunGrid ? CountTurrets(gunGrid) : 0;
+        var harpoons = grid is { } harpoonGrid ? CountHarpoons(harpoonGrid) : 0;
+        var harpoonTethered = grid is { } tetherGrid && HasTetherFromGrid(tetherGrid);
         _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key,
-            new ShuttleTargetState(status, GetNetEntity(order?.Target), guns), pilot);
+            new ShuttleTargetState(status, GetNetEntity(order?.Target), guns, harpoons, harpoonTethered), pilot);
     }
 }

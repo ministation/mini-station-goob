@@ -24,10 +24,17 @@ public enum ShuttleTargetStatus : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class ShuttleTargetState(ShuttleTargetStatus status, NetEntity? target = null, int guns = 0)
+public sealed class ShuttleTargetState(
+    ShuttleTargetStatus status,
+    NetEntity? target = null,
+    int guns = 0,
+    int harpoons = 0,
+    bool harpoonTethered = false)
     : BoundUserInterfaceMessage
 {
     public readonly ShuttleTargetStatus Status = status;
     public readonly NetEntity? Target = target;
     public readonly int Guns = guns;
+    public readonly int Harpoons = harpoons;
+    public readonly bool HarpoonTethered = harpoonTethered;
 }

@@ -77,6 +77,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             subs.Event<ShuttleConsoleFTLBeaconMessage>(OnBeaconFTLMessage);
             subs.Event<ShuttleConsoleFTLPositionMessage>(OnPositionFTLMessage);
             subs.Event<ShuttleTargetMessage>(OnTargetMessage);
+            subs.Event<ShuttleHarpoonMessage>(OnHarpoonMessage);
             subs.Event<BoundUIClosedEvent>(OnConsoleUIClose);
         });
 
@@ -350,6 +351,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         }
 
         UpdateTargets();
+        UpdateHarpoons(frameTime);
     }
 
     protected override void HandlePilotShutdown(EntityUid uid, PilotComponent component, ref ComponentShutdown args)

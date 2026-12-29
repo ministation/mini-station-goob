@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original sprites by DeepSeek for Mini Station, 2026",
+  "copyright": "Original sprites by DeepSeek for Mini Station, 2026; harpoon sprites by GPT-6.3-Astra for Mini Station, 2026",
   "size": { "x": 32, "y": 32 },
   "states": [
     { "name": "machinegun" },
@@ -27,6 +27,7 @@
     { "name": "autocannon-3" },
     { "name": "railgun-3" },
     { "name": "plasma-3" },
-    { "name": "rocket-3" }
+    { "name": "rocket-3" },
+    { "name": "harpoon" }
   ]
 }

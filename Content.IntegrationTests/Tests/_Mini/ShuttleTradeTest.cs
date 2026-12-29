@@ -37,12 +37,14 @@ public sealed class ShuttleTradeTest
     {
         ["MiniShuttleMachineGunFlatpack"] = 10_000,
         ["MiniShuttleLaserFlatpack"] = 12_000,
+        ["MiniShuttleHarpoonFlatpack"] = 12_000,
     };
 
     private static readonly Dictionary<string, string> FlatpackTargets = new()
     {
         ["MiniShuttleMachineGunFlatpack"] = "MiniShuttleMachineGun",
         ["MiniShuttleLaserFlatpack"] = "MiniShuttleLaser",
+        ["MiniShuttleHarpoonFlatpack"] = "MiniShuttleHarpoon",
     };
 
     private static readonly (string Item, string Turret, int Price)[] AmmoItems =
