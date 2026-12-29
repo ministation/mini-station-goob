@@ -1224,6 +1224,82 @@
         - WardenHelper
 
 - type: listing
+  id: UplinkSecurityLaserSwordDouble
+  name: uplink-security-laser-sword-double-name
+  description: uplink-security-laser-sword-double-desc
+  icon: { sprite: /Textures/Objects/Weapons/Melee/e_sword_double.rsi, state: icon }
+  productEntity: EnergySwordDouble
+  cost:
+    Telecrystal: 10
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - WardenHelper
+
+- type: listing
+  id: UplinkSecurityLaserSwordBlue
+  name: uplink-security-lightsaber-blue-name
+  description: uplink-security-lightsaber-blue-desc
+  icon: { sprite: /Textures/Objects/Weapons/Melee/e_sword.rsi, state: icon }
+  productEntity: LightsaberBlue
+  cost:
+    Telecrystal: 6
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - WardenHelper
+
+- type: listing
+  id: UplinkSecurityLaserSwordGreen
+  name: uplink-security-lightsaber-green-name
+  description: uplink-security-lightsaber-green-desc
+  icon: { sprite: /Textures/Objects/Weapons/Melee/e_sword.rsi, state: icon }
+  productEntity: LightsaberGreen
+  cost:
+    Telecrystal: 6
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - WardenHelper
+
+- type: listing
+  id: UplinkSecurityLaserSwordPurple
+  name: uplink-security-lightsaber-purple-name
+  description: uplink-security-lightsaber-purple-desc
+  icon: { sprite: /Textures/Objects/Weapons/Melee/e_sword.rsi, state: icon }
+  productEntity: LightsaberPurple
+  cost:
+    Telecrystal: 6
+  categories:
+    - UplinkSecurityWeapons
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+    - !type:BuyerJobCondition
+      whitelist:
+        - WardenHelper
+
+- type: listing
   id: UplinkSecurityArmingSword
   name: uplink-security-arming-sword-name
   description: uplink-security-arming-sword-desc

@@ -35,7 +35,7 @@ public sealed class VendingInteractionTest : InteractionTest
 
     private const string RestockBoxOtherProtoId = "InteractionTestRestockBoxOther";
     private const string WeaponVendingMachineProtoId = "InteractionTestWeaponVendingMachine";
-    private const int ChocolateSnackPrice = 150;
+    private const int ChocolateSnackPrice = 80;
     private static readonly ProtoId<DamageTypePrototype> TestDamageType = "Blunt";
 
     [TestPrototypes]
@@ -281,6 +281,10 @@ public sealed class VendingInteractionTest : InteractionTest
             Assert.That(state?.Inventory[VendedItemProtoId].Price,
                 Is.EqualTo(VendingMachineSystem.DefaultVendPrice),
                 "Client state must expose the trade post price.");
+            Assert.That(vendingSystem.GetVendPrice("AstroVendPOIInventory", "HandHeldMassScanner", vendorEnt),
+                Is.EqualTo(250), "Handheld mass scanner must cost 250 credits.");
+            Assert.That(vendingSystem.GetVendPrice("AstroVendInventory", "HandHeldMassScanner", vendorEnt),
+                Is.EqualTo(250), "Station AstroVend must sell the mass scanner for 250 credits too.");
         });
 
         await Server.WaitPost(() =>
