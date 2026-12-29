@@ -179,7 +179,7 @@
   productEntity: NFWeaponCarbineBreeze
   icon: { sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi, state: base }
   cost:
-    Doubloon: 4
+    Doubloon: 5
   categories:
     - UplinkPirateWeapons
   conditions:
