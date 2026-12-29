@@ -12,12 +12,19 @@
     snapCardinals: true
     layers:
     - state: base_machine
-    - state: buttons_on
-      map: ["enum.PowerDeviceVisualLayers.Powered"]
-      shader: unshaded
     - state: base_machine_processing
       map: ["anim"]
       visible: false
+    - state: workpiece
+      map: ["workpiece"]
+      visible: false
+    - state: progress
+      map: ["progress"]
+      shader: unshaded
+      visible: false
+    - state: buttons_on
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+      shader: unshaded
   - type: GenericVisualizer
     visuals:
       enum.PowerDeviceVisuals.Powered:
@@ -27,6 +34,12 @@
       enum.ShipWeaponFabricatorVisuals.Fabricating:
         anim:
           True: { visible: true }
+          False: { visible: false }
+        workpiece:
+          True: { visible: true, loop: false }
+          False: { visible: false }
+        progress:
+          True: { visible: true, loop: false }
           False: { visible: false }
   - type: ShipWeaponFabricator
   - type: Machine
