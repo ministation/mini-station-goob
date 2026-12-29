@@ -23,10 +23,10 @@ public sealed class ShuttleTurretDamageTest
 
         var families = new (string Base, string Mk2, string Mk3, float WallDamage)[]
         {
-            ("BulletShuttleMachineGun", "BulletShuttleMachineGunMk2", "BulletShuttleMachineGunMk3", 18f),
+            ("BulletShuttleMachineGun", "BulletShuttleMachineGunMk2", "BulletShuttleMachineGunMk3", 14.25f),
             ("BulletShuttleLaser", "BulletShuttleLaserMk2", "BulletShuttleLaserMk3", 21.25f),
             ("BulletShuttleIon", "BulletShuttleIonMk2", "BulletShuttleIonMk3", 87.5f),
-            ("BulletShuttleAutocannon", "BulletShuttleAutocannonMk2", "BulletShuttleAutocannonMk3", 45f),
+            ("BulletShuttleAutocannon", "BulletShuttleAutocannonMk2", "BulletShuttleAutocannonMk3", 53.75f),
         };
 
         var lane = 0;

@@ -878,7 +878,7 @@ public sealed class SectorDeflectorTest
         {
             Assert.That(entMan.EntityExists(projectile), Is.False, "ship projectile must be destroyed by the shield");
             Assert.That(shield.Hits, Is.EqualTo(1), "active shield must intercept the ship projectile");
-            Assert.That(shield.Health, Is.EqualTo(maxHp - 86f).Within(0.1f), "HP cost must match the projectile damage");
+            Assert.That(shield.Health, Is.EqualTo(maxHp - 71f).Within(0.1f), "HP cost must match the projectile damage");
 
             // An overloaded shield stops intercepting until it recovers.
             Assert.That(power.TryIntercept(map.Grid, shield, shield.Health), Is.True);

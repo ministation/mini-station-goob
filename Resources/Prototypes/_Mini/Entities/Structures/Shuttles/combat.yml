@@ -409,7 +409,7 @@
 # TimedDespawn lifetime is speed * seconds, chosen so each round covers at least 200 m
 # (the ShuttleTurret range).
 
-# 160 m/s * 1.5 s = 240 m. Piercing 16 + Structural 70: 18 wall damage per shot.
+# 160 m/s * 1.5 s = 240 m. Piercing 16 + Structural 55: 14.25 wall damage per shot.
 - type: entity
   id: BulletShuttleMachineGun
   parent: BaseBullet
@@ -482,7 +482,7 @@
     shape: Triangle
     requireNoGrid: true
 
-# 110 m/s * 2.1 s = 231 m. Shock 50 + Structural 120 + Ion 30: 87.5 wall damage plus EMP pulse.
+# 110 m/s * 2.1 s = 231 m. Shock 50 + Structural 120 + Ion 40: 87.5 wall damage plus EMP pulse.
 # StructuralInorganic hulls ignore Ion.
 - type: entity
   id: BulletShuttleIon
@@ -523,7 +523,7 @@
     energyConsumption: 1000000
     disableDuration: 6
 
-# 140 m/s * 1.9 s = 266 m. Piercing 40 + Blunt 25 + Structural 100: 45 wall damage per round.
+# 140 m/s * 1.9 s = 266 m. Piercing 40 + Blunt 25 + Structural 135: 53.75 wall damage per round.
 - type: entity
   id: BulletShuttleAutocannon
   parent: BaseBullet
@@ -555,8 +555,8 @@
     shape: Triangle
     requireNoGrid: true
 
-# 160 m/s * 1.5 s = 240 m. Armor-piercing slug: Structural 160 + Piercing 90 + Blunt 70
-# with 50% armor penetration (183 direct wall damage), then a HardBomb blast (~672 bypassing resistances).
+# 160 m/s * 1.5 s = 240 m. Armor-piercing slug: Structural 240 + Piercing 90 + Blunt 70
+# with 50% armor penetration (~224 direct wall damage), then a HardBomb blast (~672 bypassing resistances).
 - type: entity
   id: BulletShuttleRailgun
   parent: BaseBulletTrigger
