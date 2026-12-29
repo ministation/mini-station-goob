@@ -366,17 +366,14 @@ public sealed class SecurityBountyBoardTest
         });
 
         // Let the 1 second periodic scan notice the pirate in the gray zone.
-        await server.WaitRunTicks(90);
-        await pair.RunTicksSync(10);
+        await WaitWantedCaption(pair, captions, true);
 
         await client.WaitAssertion(() =>
         {
             Assert.That(captions.WantedWarningActive, Is.True,
                 "entering the gray zone must show the wanted warning to the suspect");
-            Assert.That(captions.WantedWarningPaused, Is.True,
-                "the countdown must be frozen while the suspect is inside the gray zone");
-            Assert.That(captions.WantedWarningRemaining, Is.InRange(895f, 900f),
-                "the countdown must start near 15 minutes");
+            Assert.That(captions.WantedWarningSeconds, Is.InRange(895f, 900f),
+                "the caption must show the 15 minute wanted duration");
         });
 
         var firstDeadline = TimeSpan.Zero;
@@ -389,8 +386,18 @@ public sealed class SecurityBountyBoardTest
                 "the warrant deadline must be 15 minutes away");
         });
 
-        // Staying in the gray zone extends the timer instead of letting it count down.
+        // Like other captions, the warning fades out by itself even while still in the gray zone.
+        await WaitWantedCaption(pair, captions, false);
+
+        // Staying in the gray zone extends the warrant timer without keeping the caption on screen.
         await server.WaitRunTicks(45);
+        await pair.RunTicksSync(10);
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(captions.WantedWarningActive, Is.False,
+                "staying in the gray zone must not keep the wanted caption on screen");
+        });
         await server.WaitAssertion(() =>
         {
             Assert.That(GetWantedDeadline(bounties, pirateMind), Is.GreaterThan(firstDeadline),
@@ -398,7 +405,7 @@ public sealed class SecurityBountyBoardTest
             Assert.That(bounties.WantedWarningSoundCount, Is.EqualTo(1),
                 "staying in the gray zone must not replay the warning sound");
 
-            // Leaving the gray zone starts the countdown.
+            // Leaving the gray zone keeps the suspect wanted without a persistent HUD timer.
             xform.SetWorldPosition(pirate, stationCenter + redOffset);
             Assert.That(zones.GetZone(pirate), Is.EqualTo(SectorZoneKind.Red));
         });
@@ -407,12 +414,8 @@ public sealed class SecurityBountyBoardTest
 
         await client.WaitAssertion(() =>
         {
-            Assert.That(captions.WantedWarningActive, Is.True,
-                "the warning must stay while the suspect is still wanted");
-            Assert.That(captions.WantedWarningPaused, Is.False,
-                "the countdown must run after leaving the gray zone");
-            Assert.That(captions.WantedWarningRemaining, Is.InRange(880f, 900f),
-                "the countdown must still be near 15 minutes after leaving");
+            Assert.That(captions.WantedWarningActive, Is.False,
+                "leaving the gray zone must not pop up the wanted caption again");
         });
 
         var leftDeadline = TimeSpan.Zero;
@@ -432,10 +435,8 @@ public sealed class SecurityBountyBoardTest
 
         await client.WaitAssertion(() =>
         {
-            Assert.That(captions.WantedWarningPaused, Is.True,
-                "re-entering the gray zone must pause the countdown again");
-            Assert.That(captions.WantedWarningRemaining, Is.InRange(895f, 900f),
-                "re-entering the gray zone must extend the countdown to 15 minutes");
+            Assert.That(captions.WantedWarningActive, Is.False,
+                "re-entering while already wanted must not show the warning caption again");
         });
         await server.WaitAssertion(() =>
         {
@@ -465,7 +466,7 @@ public sealed class SecurityBountyBoardTest
         await client.WaitAssertion(() =>
         {
             Assert.That(captions.WantedWarningActive, Is.False,
-                "the wanted warning must disappear when the timer expires");
+                "the wanted caption must stay hidden once it faded out");
         });
 
         await server.WaitAssertion(() =>
@@ -477,11 +478,28 @@ public sealed class SecurityBountyBoardTest
             xform.SetWorldPosition(typan, stationCenter - grayOffset);
             Assert.That(Wanted(pirateMind), Is.True, "re-entering the gray zone puts the pirate back on the board");
             Assert.That(Wanted(typanMind), Is.True, "re-entering the gray zone puts the Taipan back on the board");
+        });
+        await WaitWantedCaption(pair, captions, true);
+        await server.WaitAssertion(() =>
+        {
             Assert.That(bounties.WantedWarningSoundCount, Is.EqualTo(2),
                 "re-entering the gray zone after the timer expires must warn the suspect again");
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    private static async Task WaitWantedCaption(TestPair pair, LocationCaptionSystem captions, bool expected)
+    {
+        // Captions use wall-clock RealTime while manual ticks run faster than real time.
+        for (var i = 0; i < 50 && captions.WantedWarningActive != expected; i++)
+        {
+            await pair.RunTicksSync(2);
+            await Task.Delay(100);
+        }
+
+        Assert.That(captions.WantedWarningActive, Is.EqualTo(expected),
+            "wanted caption did not reach the expected visibility state in time");
     }
 
     private static Dictionary<EntityUid, TimeSpan> GetWantedDeadlines(SecurityBountySystem bounties)

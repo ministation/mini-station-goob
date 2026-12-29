@@ -13,7 +13,7 @@ namespace Content.Client._Mini.Locations;
 /// <summary>
 ///     Draws the location title in the upper part of the screen: types the text out, holds it, then fades it away.
 ///     Zone captions add a smaller description line under the title.
-///     The sector strike countdown is drawn below the caption area while active.
+///     The sector strike countdown and the transient wanted warning are drawn below the caption area.
 /// </summary>
 public sealed class LocationCaptionOverlay : Overlay
 {
@@ -195,12 +195,18 @@ public sealed class LocationCaptionOverlay : Overlay
         if (!_system.WantedWarningActive)
             return;
 
+        var elapsed = (float)(_timing.RealTime - _system.WantedWarningStart).TotalSeconds;
+        var alpha = MathF.Min(
+            Math.Clamp(elapsed / FadeInDuration, 0f, 1f),
+            Math.Clamp((LocationCaptionSystem.TotalDuration - elapsed) / LocationCaptionSystem.FadeOutDuration, 0f, 1f));
+        if (alpha <= 0f)
+            return;
+
         EnsureWarningFonts();
         var titleFont = _warningTitleFont!;
         var detailFont = _warningCountdownFont!;
 
-        var remaining = _system.WantedWarningRemaining;
-        var totalSeconds = Math.Max(0, (int) MathF.Ceiling(remaining));
+        var totalSeconds = Math.Max(0, (int) MathF.Ceiling(_system.WantedWarningSeconds));
         var time = $"{totalSeconds / 60}:{totalSeconds % 60:00}";
         var title = Loc.GetString("security-wanted-warning-title");
         var description = Loc.GetString("security-wanted-warning-desc", ("time", time));
@@ -208,7 +214,7 @@ public sealed class LocationCaptionOverlay : Overlay
         var titleScale = FitScale(handle, titleFont, title, uiScale, maxWidth);
         var titleWidth = handle.GetDimensions(titleFont, title, titleScale).X;
         DrawLine(handle, titleFont, title, new Vector2(centerX - titleWidth * 0.5f, top),
-            titleScale, 1f, uiScale, WarningColor);
+            titleScale, alpha, uiScale, WarningColor);
 
         var titleHeight = handle.GetDimensions(titleFont, "Ag", titleScale).Y;
         if (titleHeight <= 0f)
@@ -218,7 +224,7 @@ public sealed class LocationCaptionOverlay : Overlay
         var descriptionWidth = handle.GetDimensions(detailFont, description, descriptionScale).X;
         DrawLine(handle, detailFont, description,
             new Vector2(centerX - descriptionWidth * 0.5f, top + titleHeight + 4f * uiScale),
-            descriptionScale, 1f, uiScale, WarningColor, outlineThickness: 1.3f);
+            descriptionScale, alpha, uiScale, WarningColor, outlineThickness: 1.3f);
     }
 
     private void EnsureWarningFonts()
