@@ -1230,7 +1230,7 @@
   icon: { sprite: /Textures/Objects/Weapons/Melee/e_sword_double.rsi, state: icon }
   productEntity: EnergySwordDouble
   cost:
-    Telecrystal: 10
+    FrontierUplinkCoin: 10
   categories:
     - UplinkSecurityWeapons
   conditions:
@@ -1249,7 +1249,7 @@
   icon: { sprite: /Textures/Objects/Weapons/Melee/e_sword.rsi, state: icon }
   productEntity: LightsaberBlue
   cost:
-    Telecrystal: 6
+    FrontierUplinkCoin: 6
   categories:
     - UplinkSecurityWeapons
   conditions:
@@ -1268,7 +1268,7 @@
   icon: { sprite: /Textures/Objects/Weapons/Melee/e_sword.rsi, state: icon }
   productEntity: LightsaberGreen
   cost:
-    Telecrystal: 6
+    FrontierUplinkCoin: 6
   categories:
     - UplinkSecurityWeapons
   conditions:
@@ -1287,7 +1287,7 @@
   icon: { sprite: /Textures/Objects/Weapons/Melee/e_sword.rsi, state: icon }
   productEntity: LightsaberPurple
   cost:
-    Telecrystal: 6
+    FrontierUplinkCoin: 6
   categories:
     - UplinkSecurityWeapons
   conditions:

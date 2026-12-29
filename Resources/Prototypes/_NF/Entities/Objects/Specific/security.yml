@@ -121,14 +121,10 @@
       FrontierUplinkCoin: 10
 
 - type: entity
-  parent: BaseSecurityUplinkRadioOfficer
+  parent: BaseSecurityUplinkRadio
   id: BaseSecurityUplinkRadioWardenHelper
-  suffix: 15 FUC, 20 TC, Warden Helper
+  suffix: 20 FUC, Warden Helper
   components:
   - type: Store
-    currencyWhitelist:
-    - FrontierUplinkCoin
-    - Telecrystal
     balance:
-      FrontierUplinkCoin: 15
-      Telecrystal: 20
+      FrontierUplinkCoin: 20

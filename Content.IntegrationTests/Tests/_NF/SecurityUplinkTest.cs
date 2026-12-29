@@ -38,7 +38,6 @@ namespace Content.IntegrationTests.Tests._NF;
 public sealed class SecurityUplinkTest
 {
     private static readonly ProtoId<CurrencyPrototype> FrontierUplinkCoin = "FrontierUplinkCoin";
-    private static readonly ProtoId<CurrencyPrototype> Telecrystal = "Telecrystal";
     private const string PatrolHardsuit = "ClothingOuterHardsuitSecPatrol";
     private const string ExperimentalHardsuit = "ClothingOuterHardsuitSecExperimental";
 
@@ -102,7 +101,7 @@ public sealed class SecurityUplinkTest
                 ("BaseSecurityUplinkRadioOfficer", 15f),
                 ("BaseSecurityUplinkRadioSheriff", 20f),
                 ("BaseSecurityUplinkRadioDebug", 99999f),
-                ("BaseSecurityUplinkRadioWardenHelper", 15f),
+                ("BaseSecurityUplinkRadioWardenHelper", 20f),
             };
             foreach (var (id, balance) in radios)
             {
@@ -124,10 +123,8 @@ public sealed class SecurityUplinkTest
 
             Assert.That(protoMan.Index<EntityPrototype>("BaseSecurityUplinkRadioWardenHelper")
                 .TryGetComponent<StoreComponent>(out var helperStore, compFact), Is.True);
-            Assert.That(helperStore.CurrencyWhitelist, Does.Contain(Telecrystal),
-                "Warden helper uplink must accept telecrystals.");
-            Assert.That(helperStore.Balance[Telecrystal].Float(), Is.EqualTo(20f),
-                "Warden helper uplink must start with 20 telecrystals.");
+            Assert.That(helperStore.CurrencyWhitelist, Is.EquivalentTo(new[] { FrontierUplinkCoin }),
+                "Warden helper uplink must accept only Frontier Uplink Coins.");
 
             // Every security job that can use the uplink receives one in its starting gear.
             foreach (var (jobId, uplink, inBack) in SecurityJobs)
@@ -276,8 +273,8 @@ public sealed class SecurityUplinkTest
                 Assert.Multiple(() =>
                 {
                     Assert.That(listing.Cost, Is.Not.Empty, $"Listing {listing.ID} must have a cost.");
-                    Assert.That(listing.Cost.Keys.All(k => k == FrontierUplinkCoin || k == Telecrystal), Is.True,
-                        $"Listing {listing.ID} must cost Frontier Uplink Coins or telecrystals.");
+                    Assert.That(listing.Cost.Keys.All(k => k == FrontierUplinkCoin), Is.True,
+                        $"Listing {listing.ID} must cost Frontier Uplink Coins only.");
                     Assert.That(listing.ProductEntity, Is.Not.Null, $"Listing {listing.ID} has no productEntity.");
                     Assert.That(protoMan.HasIndex<EntityPrototype>(listing.ProductEntity!.Value), Is.True,
                         $"Listing {listing.ID} points to a missing product prototype.");
@@ -294,7 +291,7 @@ public sealed class SecurityUplinkTest
                 }
             }
 
-            foreach (var (listingId, product, tcCost) in new[]
+            foreach (var (listingId, product, fucCost) in new[]
                      {
                          ("UplinkSecurityLaserSwordDouble", "EnergySwordDouble", 10f),
                          ("UplinkSecurityLaserSwordBlue", "LightsaberBlue", 6f),
@@ -306,9 +303,9 @@ public sealed class SecurityUplinkTest
                 Assert.Multiple(() =>
                 {
                     Assert.That(swordListing.ProductEntity, Is.EqualTo(new EntProtoId(product)));
-                    Assert.That(swordListing.Cost.Keys, Is.EquivalentTo(new[] { Telecrystal }),
-                        $"{listingId} must cost telecrystals only.");
-                    Assert.That(swordListing.Cost[Telecrystal].Float(), Is.EqualTo(tcCost));
+                    Assert.That(swordListing.Cost.Keys, Is.EquivalentTo(new[] { FrontierUplinkCoin }),
+                        $"{listingId} must cost Frontier Uplink Coins only.");
+                    Assert.That(swordListing.Cost[FrontierUplinkCoin].Float(), Is.EqualTo(fucCost));
                     var jobs = swordListing.Conditions!
                         .OfType<Content.Server.Store.Conditions.BuyerJobCondition>()
                         .SelectMany(c => c.Whitelist!)
@@ -582,24 +579,11 @@ public sealed class SecurityUplinkTest
         await server.WaitAssertion(() =>
         {
             var store = entMan.GetComponent<StoreComponent>(helperUplink);
-            Assert.That(store.Balance[Telecrystal].Float(), Is.EqualTo(20f));
-
-            var tcStack = entMan.SpawnEntity("Telecrystal5", new EntityCoordinates(gridUid, 8.5f, 0.5f));
-            var tcCurrency = entMan.GetComponent<CurrencyComponent>(tcStack);
-            Assert.That(storeSystem.TryAddCurrency(
-                new Entity<CurrencyComponent?>(tcStack, tcCurrency),
-                new Entity<StoreComponent?>(helperUplink, store)), Is.True,
-                "Warden helper uplink must accept a telecrystal stack.");
-        });
-        await server.WaitIdleAsync();
-        await server.WaitAssertion(() =>
-        {
-            var store = entMan.GetComponent<StoreComponent>(helperUplink);
-            Assert.That(store.Balance[Telecrystal].Float(), Is.EqualTo(25f),
-                "Inserting Telecrystal5 must add 5 telecrystals.");
+            Assert.That(store.Balance[FrontierUplinkCoin].Float(), Is.EqualTo(20f),
+                "Warden helper uplink must start with 20 Frontier Uplink Coins.");
             var available = storeSystem.GetAvailableListings(helperBuyer, helperUplink, store).ToList();
             Assert.That(available.Any(l => l.ID == "UplinkSecurityLaserSwordDouble"), Is.True,
-                "Warden helper must see TC laser swords in the uplink.");
+                "Warden helper must see laser swords in the uplink.");
             Assert.That(storeSystem.GetAvailableListings(buyer, helperUplink, store)
                 .Any(l => l.ID == "UplinkSecurityLaserSwordDouble"), Is.False,
                 "Jobless buyer must not see WardenHelper-gated laser swords.");
@@ -613,10 +597,8 @@ public sealed class SecurityUplinkTest
         await server.WaitAssertion(() =>
         {
             var store = entMan.GetComponent<StoreComponent>(helperUplink);
-            Assert.That(store.Balance[Telecrystal].Float(), Is.EqualTo(15f),
-                "Buying the double laser sword must debit 10 telecrystals.");
-            Assert.That(store.Balance[FrontierUplinkCoin].Float(), Is.EqualTo(15f),
-                "Buying a TC sword must not spend Frontier Uplink Coins.");
+            Assert.That(store.Balance[FrontierUplinkCoin].Float(), Is.EqualTo(10f),
+                "Buying a 10 FUC double laser sword from 20 FUC must leave 10 FUC.");
             var swords = 0;
             var query = entMan.EntityQueryEnumerator<MetaDataComponent>();
             while (query.MoveNext(out _, out var meta))
