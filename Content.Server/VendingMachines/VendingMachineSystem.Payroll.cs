@@ -210,6 +210,7 @@ public sealed partial class VendingMachineSystem
         ["MedicalScannerFlatpack"] = 7000,
         ["MiniShuttleMachineGunFlatpack"] = 10000,
         ["MiniShuttleLaserFlatpack"] = 12000,
+        ["MiniShuttleHarpoonFlatpack"] = 12000,
         ["NFHolopadShipFlatpack"] = 6000,
         ["PrinterDocFlatpack"] = 1500,
         ["ResearchComputerFlatpack"] = 3000,
