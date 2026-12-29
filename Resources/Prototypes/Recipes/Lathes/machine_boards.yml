@@ -148,7 +148,7 @@
 - type: latheRecipe
   parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
   id: MiniShuttleWeaponFabricatorCircuitboard
-  icon: { sprite: _Mini/Structures/Shuttles/ship_weapon_fabricator.rsi, state: base }
+  icon: { sprite: _Mini/Structures/Shuttles/ship_weapon_fabricator.rsi, state: base_machine }
   result: MiniShuttleWeaponFabricatorCircuitboard
   completetime: 12
 

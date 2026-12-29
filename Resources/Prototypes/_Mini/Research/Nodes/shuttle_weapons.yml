@@ -6,7 +6,7 @@
   description: research-technology-shuttle-weapon-fabrication-desc
   icon:
     sprite: _Mini/Structures/Shuttles/ship_weapon_fabricator.rsi
-    state: base
+    state: base_machine
   discipline: Engineering
   tier: 1
   announceChannels:

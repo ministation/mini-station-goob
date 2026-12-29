@@ -11,11 +11,11 @@
     noRot: true
     snapCardinals: true
     layers:
-    - state: base
-    - state: screen
+    - state: base_machine
+    - state: buttons_on
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       shader: unshaded
-    - state: packing
+    - state: base_machine_processing
       map: ["anim"]
       visible: false
   - type: GenericVisualizer
