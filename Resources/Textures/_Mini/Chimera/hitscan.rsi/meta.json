@@ -1,5 +1,5 @@
 {
-  "copyright": "Recolored from tgstation projectiles.rsi (CC-BY-SA-3.0), Chimera acid beam for Mini Station",
+  "copyright": "Taken from paradise at https://github.com/ParadiseSS13/Paradise, modified by mally0352",
   "license": "CC-BY-SA-3.0",
   "size": {
     "x": 32,
@@ -9,15 +9,14 @@
     {
       "delays": [
         [
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.5
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002
         ]
       ],
       "name": "beam_yellow"
@@ -25,34 +24,32 @@
     {
       "delays": [
         [
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.5
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002
         ]
       ],
-      "name": "muzzle_beam_yellow"
+      "name": "impact_beam_yellow"
     },
     {
       "delays": [
         [
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.1,
-          0.5
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002,
+          0.060000002
         ]
       ],
-      "name": "impact_beam_yellow"
+      "name": "muzzle_beam_yellow"
     }
   ],
   "version": 1
