@@ -37,6 +37,10 @@ public sealed class LowPopSectorTest
         Assert.That(LowPopSectorSystem.IsGroupUnlocked("security_outpost", 29), Is.True);
         Assert.That(LowPopSectorSystem.GetWrecksScale(25), Is.LessThan(LowPopSectorSystem.GetWrecksScale(26)));
         Assert.That(LowPopSectorSystem.GetWrecksScale(29), Is.EqualTo(1f));
+        Assert.That(LowPopSectorSystem.IsLowPopOnline(25), Is.True);
+        Assert.That(LowPopSectorSystem.IsLowPopOnline(26), Is.False);
+        Assert.That(CCVars.EmergencyShuttleLowPopAutoCallTime.DefaultValue, Is.EqualTo(120));
+        Assert.That(CCVars.EmergencyShuttleAutoCallTime.DefaultValue, Is.EqualTo(240));
     }
 
     [Test]
@@ -95,7 +99,35 @@ public sealed class LowPopSectorTest
                     .Balance["FrontierUplinkCoin"].Float(), Is.EqualTo(5f), $"Low-pop uplink balance on {uid}");
         });
 
-        await server.WaitPost(() => ticker.RestartRound());
+        // Low-pop rounds auto-call evacuation at 2 hours; other rounds keep the normal 4-hour timer.
+        var roundEnd = server.System<Content.Server.RoundEnd.RoundEndSystem>();
+        var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(CCVars.EmergencyShuttleAutoCallTime, 240);
+            server.CfgMan.SetCVar(CCVars.EmergencyShuttleLowPopAutoCallTime, 120);
+            server.CfgMan.SetCVar(MiniCCVars.LowPopSectorEnabled, false);
+            roundEnd.AutoCallStartTime = timing.CurTime - TimeSpan.FromMinutes(121);
+        });
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+            Assert.That(roundEnd.ExpectedCountdownEnd, Is.Null, "121 minutes must not auto-call evac outside low-pop rules"));
+
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(MiniCCVars.LowPopSectorEnabled, true);
+            roundEnd.AutoCallStartTime = timing.CurTime - TimeSpan.FromMinutes(121);
+        });
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+            Assert.That(roundEnd.ExpectedCountdownEnd, Is.Not.Null, "121 minutes must auto-call evac in a low-pop round"));
+
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(CCVars.EmergencyShuttleAutoCallTime, CCVars.EmergencyShuttleAutoCallTime.DefaultValue);
+            server.CfgMan.SetCVar(CCVars.EmergencyShuttleLowPopAutoCallTime, CCVars.EmergencyShuttleLowPopAutoCallTime.DefaultValue);
+            ticker.RestartRound();
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -107,6 +139,7 @@ public sealed class LowPopSectorTest
         var lowPop = entMan.EntitySysManager.GetEntitySystem<LowPopSectorSystem>();
         var console = new ShipyardConsoleComponent();
         Assert.That(lowPop.RoundOnline, Is.LessThanOrEqualTo(25));
+        Assert.That(lowPop.IsLowPopRound, Is.True);
         Assert.That(lowPop.IsShipyardRestricted(console, "SecurityOfficer"), Is.True);
         Assert.That(lowPop.IsShipyardRestricted(console, "SalvageSpecialist"), Is.False);
         var ntStation = Robust.Shared.GameObjects.EntityUid.Invalid;

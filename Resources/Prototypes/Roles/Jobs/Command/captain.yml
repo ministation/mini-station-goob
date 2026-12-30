@@ -5,7 +5,6 @@
   name: job-name-captain
   description: job-description-captain
   playTimeTracker: JobCaptain
-  whitelisted: true
   requirements:
     - !type:DepartmentTimeRequirement
       department: Engineering
