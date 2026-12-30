@@ -180,7 +180,7 @@ public sealed class SectorZoneTest
     }
 
     [Test]
-    public async Task ClassifiesTradeCentersAsGrayZone()
+    public async Task ClassifiesTradeCentersAsGreenZone()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -286,30 +286,30 @@ public sealed class SectorZoneTest
 
             Assert.Multiple(() =>
             {
-                Assert.That(zones.GetZone(map.MapId, tradeCenter), Is.EqualTo(SectorZoneKind.Gray),
-                    "the trade station shield is gray");
-                Assert.That(zones.GetZone(map.MapId, tradeInside), Is.EqualTo(SectorZoneKind.Gray),
-                    "inside the trade station shield is gray");
-                Assert.That(zones.GetZone(map.MapId, tradeBuffer), Is.EqualTo(SectorZoneKind.Gray),
-                    "the trade station buffer is gray");
+                Assert.That(zones.GetZone(map.MapId, tradeCenter), Is.EqualTo(SectorZoneKind.Green),
+                    "the trade station shield is green");
+                Assert.That(zones.GetZone(map.MapId, tradeInside), Is.EqualTo(SectorZoneKind.Green),
+                    "inside the trade station shield is green");
+                Assert.That(zones.GetZone(map.MapId, tradeBuffer), Is.EqualTo(SectorZoneKind.Green),
+                    "the trade station buffer is green");
                 Assert.That(zones.GetZone(map.MapId, tradeRange), Is.EqualTo(SectorZoneKind.Gray),
-                    "within 1000 m of the trade station is gray");
+                    "within 1000 m of the trade station outside its green buffer is gray");
                 Assert.That(zones.GetZone(map.MapId, tradeRed), Is.EqualTo(SectorZoneKind.Red),
                     "beyond 1000 m from the trade station is red");
-                Assert.That(zones.GetZone(tradeMob), Is.EqualTo(SectorZoneKind.Gray),
-                    "an entity on the trade station is gray");
-                Assert.That(zones.GetZone(tradeGrid), Is.EqualTo(SectorZoneKind.Gray),
-                    "the trade station grid itself is gray");
-                Assert.That(zones.GetZone(map.MapId, mallCenter), Is.EqualTo(SectorZoneKind.Gray),
-                    "the trade mall shield is gray");
-                Assert.That(zones.GetZone(mallMob), Is.EqualTo(SectorZoneKind.Gray),
-                    "an entity on the trade mall is gray");
-                Assert.That(zones.GetZone(mallGrid), Is.EqualTo(SectorZoneKind.Gray),
-                    "the trade mall grid itself is gray");
+                Assert.That(zones.GetZone(tradeMob), Is.EqualTo(SectorZoneKind.Green),
+                    "an entity on the trade station is green");
+                Assert.That(zones.GetZone(tradeGrid), Is.EqualTo(SectorZoneKind.Green),
+                    "the trade station grid itself is green");
+                Assert.That(zones.GetZone(map.MapId, mallCenter), Is.EqualTo(SectorZoneKind.Green),
+                    "the trade mall shield is green");
+                Assert.That(zones.GetZone(mallMob), Is.EqualTo(SectorZoneKind.Green),
+                    "an entity on the trade mall is green");
+                Assert.That(zones.GetZone(mallGrid), Is.EqualTo(SectorZoneKind.Green),
+                    "the trade mall grid itself is green");
                 Assert.That(zones.GetZone(map.MapId, mallRed), Is.EqualTo(SectorZoneKind.Red),
                     "beyond 1000 m from the trade mall is red");
                 Assert.That(zones.GetZone(map.MapId, stationGreenOverlap), Is.EqualTo(SectorZoneKind.Green),
-                    "a green station buffer takes priority over the trade center buffer");
+                    "overlapping station and trade center buffers are green");
                 Assert.That(zones.GetZone(map.MapId, typanCenter), Is.EqualTo(SectorZoneKind.Special),
                     "the Taipan trade post stays special");
                 Assert.That(zones.GetZone(typanTradeGrid), Is.EqualTo(SectorZoneKind.Special),
@@ -324,13 +324,13 @@ public sealed class SectorZoneTest
                 Assert.That(circles, Has.Count.EqualTo(4), "every anchor on the map has a circle");
 
                 var tradeCircle = circles.Single(c => Vector2.Distance(c.Center, tradeCenter) < 1f);
-                Assert.That(tradeCircle.Kind, Is.EqualTo(SectorZoneKind.Gray), "the trade station circle is gray");
+                Assert.That(tradeCircle.Kind, Is.EqualTo(SectorZoneKind.Green), "the trade station circle is green");
                 Assert.That(tradeCircle.Map, Is.EqualTo(map.MapId));
                 Assert.That(tradeCircle.InnerRadius, Is.EqualTo(tradeRadius + SectorZoneSystem.GreenBuffer).Within(0.01f));
                 Assert.That(tradeCircle.OuterRadius, Is.EqualTo(SectorStationSideComponent.ShuttleDetectionRange).Within(0.01f));
 
                 var mallCircle = circles.Single(c => Vector2.Distance(c.Center, mallCenter) < 1f);
-                Assert.That(mallCircle.Kind, Is.EqualTo(SectorZoneKind.Gray), "the trade mall circle is gray");
+                Assert.That(mallCircle.Kind, Is.EqualTo(SectorZoneKind.Green), "the trade mall circle is green");
                 Assert.That(mallCircle.InnerRadius, Is.EqualTo(mallRadius + SectorZoneSystem.GreenBuffer).Within(0.01f));
 
                 var typanCircle = circles.Single(c => Vector2.Distance(c.Center, typanCenter) < 1f);

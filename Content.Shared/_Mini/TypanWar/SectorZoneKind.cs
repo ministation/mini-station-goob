@@ -6,9 +6,9 @@ using Robust.Shared.Utility;
 namespace Content.Shared._Mini.TypanWar;
 
 /// <summary>
-/// Sector rules zone: green around station and outpost shields or on protected grids except
-/// trade centers, special around Taipan and the pirate outpost, gray around trade centers
-/// and within shuttle detection range of any other station or outpost shield, red farther away.
+/// Sector rules zone: green around station and outpost shields (including trade centers) or on
+/// protected grids, special around Taipan and the pirate outpost, gray outside green buffers
+/// and within shuttle detection range of a station or outpost shield, red farther away.
 /// Taipan and the pirate outpost only have their special zone and no gray around them.
 /// </summary>
 public enum SectorZoneKind : byte

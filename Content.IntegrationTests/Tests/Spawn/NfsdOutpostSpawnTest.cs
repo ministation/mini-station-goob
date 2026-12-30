@@ -326,13 +326,13 @@ public sealed class NfsdOutpostSpawnTest
             var prototypes = server.ProtoMan;
             Assert.Multiple(() =>
             {
-                Assert.That(prototypes.Index<JobPrototype>(HeadOfSecurity).Whitelisted, Is.True, "Head of Security must require a whitelist.");
-                Assert.That(prototypes.Index<JobPrototype>(Captain).Whitelisted, Is.True, "Captain must require a whitelist.");
+                Assert.That(prototypes.Index<JobPrototype>(HeadOfSecurity).Whitelisted, Is.False, "Head of Security must not require a whitelist.");
+                Assert.That(prototypes.Index<JobPrototype>(Captain).Whitelisted, Is.False, "Captain must not require a whitelist.");
                 Assert.That(prototypes.Index<JobPrototype>(AdventurerGuildMaster).Whitelisted, Is.True, "Adventurer guild master must require a whitelist.");
-                Assert.That(whitelists.IsAllowed(session, HeadOfSecurity), Is.False,
-                    "A player without the whitelist must not be allowed to take Head of Security.");
-                Assert.That(whitelists.IsAllowed(session, Captain), Is.False,
-                    "A player without the whitelist must not be allowed to take Captain.");
+                Assert.That(whitelists.IsAllowed(session, HeadOfSecurity), Is.True,
+                    "A player without the whitelist must be allowed to take Head of Security.");
+                Assert.That(whitelists.IsAllowed(session, Captain), Is.True,
+                    "A player without the whitelist must be allowed to take Captain.");
                 Assert.That(whitelists.IsAllowed(session, AdventurerGuildMaster), Is.False,
                     "A player without the whitelist must not be allowed to take AdventurerGuildMaster.");
                 Assert.That(whitelists.IsAllowed(session, SecurityOfficer), Is.True,

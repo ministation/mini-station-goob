@@ -29,6 +29,7 @@ namespace Content.Server._Mini.TypanWar;
 public sealed class LowPopSectorSystem : EntitySystem
 {
     public const int TypanMinOnline = 30;
+    public const int LowPopMaxOnline = 25;
     private const string WarPresetId = "TypanStationWar";
     private const string SalvageJobId = "SalvageSpecialist";
     private const int LowPopUplinkBalance = 5;
@@ -58,6 +59,13 @@ public sealed class LowPopSectorSystem : EntitySystem
     private int _roundOnline;
 
     public bool IsEnabledNow => _lowPopRound && _cfg.GetCVar(MiniCCVars.LowPopSectorEnabled);
+
+    /// <summary>
+    /// Round started at low online (up to LowPopMaxOnline) on a sector map outside the war preset.
+    /// Fixed for the whole round by the pre-start online snapshot.
+    /// </summary>
+    public bool IsLowPopRound => IsEnabledNow && IsLowPopOnline(_roundOnline);
+
     public int RoundOnline => _roundOnline;
 
     public bool ShouldLoadTypan =>
@@ -83,7 +91,7 @@ public sealed class LowPopSectorSystem : EntitySystem
     /// </summary>
     public void ApplyLowPopUplinkBalances()
     {
-        if (!IsEnabledNow)
+        if (!IsLowPopRound)
             return;
 
         var query = EntityQueryEnumerator<StoreComponent>();
@@ -122,6 +130,8 @@ public sealed class LowPopSectorSystem : EntitySystem
         _ => 0,
     };
 
+    public static bool IsLowPopOnline(int online) => online <= LowPopMaxOnline;
+
     public static bool IsGroupUnlocked(string groupKey, int online) => groupKey switch
     {
         "adventurer_trade" => online >= 26,
@@ -150,7 +160,7 @@ public sealed class LowPopSectorSystem : EntitySystem
 
     public bool IsShipyardRestricted(ShipyardConsoleComponent console, string? jobId)
     {
-        return IsEnabledNow &&
+        return IsLowPopRound &&
                !console.Telecrystals &&
                !console.Groups.Contains(VesselGroup.BlackMarket) &&
                jobId != SalvageJobId;
