@@ -97,13 +97,16 @@ public sealed class CryoSpawnTest
         HumanoidCharacterProfile profile = default!;
         await pair.Server.WaitPost(() => profile = HumanoidCharacterProfile.Random());
 
+        var cryoPodsBefore = 0;
+        await pair.Server.WaitPost(() => cryoPodsBefore = pair.Server.EntMan.Count<CryostorageComponent>());
+
         const int playerCount = 3;
         var mobs = await SpawnPlayers(pair, station, profile, playerCount);
 
         await pair.Server.WaitAssertion(() =>
         {
             var entMan = pair.Server.EntMan;
-            Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(1),
+            Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(cryoPodsBefore),
                 "Spawning players must not create additional cryo pods.");
 
             foreach (var mob in mobs)
@@ -141,13 +144,16 @@ public sealed class CryoSpawnTest
         HumanoidCharacterProfile profile = default!;
         await server.WaitPost(() => profile = HumanoidCharacterProfile.Random());
 
+        var cryoPodsBefore = 0;
+        await server.WaitPost(() => cryoPodsBefore = server.EntMan.Count<CryostorageComponent>());
+
         const int playerCount = 4;
         var mobs = await SpawnPlayers(pair, station, profile, playerCount);
 
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(1),
+            Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(cryoPodsBefore),
                 "Spawning players must not create additional cryo pods.");
 
             foreach (var mob in mobs)
@@ -213,6 +219,9 @@ public sealed class CryoSpawnTest
         HumanoidCharacterProfile profile = default!;
         await pair.Server.WaitPost(() => profile = HumanoidCharacterProfile.Random());
 
+        var cryoPodsBefore = 0;
+        await pair.Server.WaitPost(() => cryoPodsBefore = pair.Server.EntMan.Count<CryostorageComponent>());
+
         const int playerCount = 3;
         var mobs = await SpawnPlayers(pair, station, profile, playerCount);
 
@@ -235,7 +244,7 @@ public sealed class CryoSpawnTest
             Assert.Multiple(() =>
             {
                 Assert.That(entMan.EntityExists(pod), Is.True, "Shared cryo pod must stay after one occupant enters cryostorage.");
-                Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(1));
+                Assert.That(entMan.Count<CryostorageComponent>(), Is.EqualTo(cryoPodsBefore));
                 Assert.That(container.ContainedEntities.Count, Is.EqualTo(playerCount - 1),
                     "Entering cryostorage must not eject the other occupants.");
                 Assert.That(cryo.StoredPlayers, Does.Contain(mobs[1]));
