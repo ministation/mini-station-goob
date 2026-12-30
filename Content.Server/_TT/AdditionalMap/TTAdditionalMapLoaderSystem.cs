@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.GameTicking;
-using Content.Server._Mini.TypanWar;
 using Content.Shared._Mini.MiniCCVars;
 using Content.Shared.Maps;
 using Robust.Server.Player;
@@ -20,7 +19,6 @@ public sealed class AdditionalMapLoaderSystem : EntitySystem
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly LowPopSectorSystem _lowPop = default!;
 
     private bool _enabled;
 
@@ -50,12 +48,6 @@ public sealed class AdditionalMapLoaderSystem : EntitySystem
         var firstMap = args.Maps[0];
         if (!_prototype.TryIndex<AdditionalMapPrototype>(firstMap.ID, out var proto))
             return;
-
-        if (!_lowPop.ShouldLoadTypan)
-        {
-            Log.Info($"Low-pop sector: skipping additional station map at {_playerManager.PlayerCount} online (limit > {LowPopSectorSystem.TypanMinOnline}).");
-            return;
-        }
 
         var playerCount = _playerManager.PlayerCount;
         var eligible = new List<GameMapPrototype>();

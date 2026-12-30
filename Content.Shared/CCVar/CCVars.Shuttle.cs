@@ -196,13 +196,6 @@ public sealed partial class CCVars
         CVarDef.Create("shuttle.auto_call_time", 240, CVar.SERVERONLY); // Mini: автозапрос на 240-й минуте (4 часа), системный конец раунда около 255-й (240 + 10 на прилёт + ~5 на стоянку и транзит).
 
     /// <summary>
-    ///     Time in minutes after round start to auto-call the shuttle in low-pop rounds. Set to zero to disable.
-    /// </summary>
-    [CVarControl(AdminFlags.Server | AdminFlags.Mapping, min: 0, max: int.MaxValue)]
-    public static readonly CVarDef<int> EmergencyShuttleLowPopAutoCallTime =
-        CVarDef.Create("shuttle.auto_call_time_lowpop", 120, CVar.SERVERONLY); // Mini: в лоупоп-раундах автозапрос эвака на 120-й минуте (2 часа).
-
-    /// <summary>
     ///     Time in minutes after the round was extended (by recalling the shuttle) to call
     ///     the shuttle again.
     /// </summary>
