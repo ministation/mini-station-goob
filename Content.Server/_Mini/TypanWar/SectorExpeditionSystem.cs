@@ -108,7 +108,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
 
         if (!TryApplyRoundLayout())
         {
-            Log.Info("Sector: Typan station is not present, skipping one-map layout.");
+            Log.Info("Sector: main station layout could not be applied, skipping sector layout.");
             return;
         }
 
@@ -122,58 +122,72 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         if (!TryResolveStations(out var ntStation, out var typanStation))
             return false;
 
-        if (!TryComp<StationDataComponent>(ntStation, out var ntData) ||
-            !TryComp<StationDataComponent>(typanStation, out var typanData))
+        if (!TryComp<StationDataComponent>(ntStation, out var ntData))
             return false;
 
         var ntGrid = _station.GetLargestGrid((ntStation, ntData));
-        var typanGrid = _station.GetLargestGrid((typanStation, typanData));
-        if (ntGrid == null || typanGrid == null)
+        if (ntGrid == null)
             return false;
 
         var ntXform = Transform(ntGrid.Value);
-        var typanXform = Transform(typanGrid.Value);
-        if (ntXform.MapID == MapId.Nullspace || typanXform.MapID == MapId.Nullspace)
+        if (ntXform.MapID == MapId.Nullspace)
             return false;
 
         UndockStationGrids(ntData);
-        UndockStationGrids(typanData);
 
         var ntMap = ntXform.MapID;
         CenterStationAtOrigin(ntGrid.Value, ntMap);
-
-        var ignoredByTaipan = new HashSet<EntityUid>(typanData.Grids);
-        CollectPirateOutpostGrids(ntStation, ntMap, ignoredByTaipan);
-        var typanAabb = GetGridWorldAabb(typanGrid.Value);
-        var typanHalfExtents = new Vector2(typanAabb.Width, typanAabb.Height) * 0.5f;
-        var typanTarget = PickOuterPosition(ntMap, typanHalfExtents, Angle.Zero, MathF.PI,
-            SectorOuterRadiusMin, SectorOuterRadiusMax, ignoredByTaipan);
-        MoveTypanStation(typanData, typanGrid.Value, typanTarget, typanXform.MapID, ntMap);
-
         _ntGrid = ntGrid;
-        _typanGrid = typanGrid;
         TagStationSide(ntStation, ntData, TypanWarSide.Nanotrasen);
-        TagStationSide(typanStation, typanData, TypanWarSide.Typan);
+
+        Angle coveAngle;
+        _typanGrid = null;
+        if (typanStation.IsValid() &&
+            TryComp<StationDataComponent>(typanStation, out var typanData) &&
+            _station.GetLargestGrid((typanStation, typanData)) is { } typanGrid &&
+            Transform(typanGrid).MapID != MapId.Nullspace)
+        {
+            UndockStationGrids(typanData);
+            var typanMap = Transform(typanGrid).MapID;
+            var ignoredByTaipan = new HashSet<EntityUid>(typanData.Grids);
+            CollectPirateOutpostGrids(ntStation, ntMap, ignoredByTaipan);
+            var typanAabb = GetGridWorldAabb(typanGrid);
+            var typanHalfExtents = new Vector2(typanAabb.Width, typanAabb.Height) * 0.5f;
+            var typanTarget = PickOuterPosition(ntMap, typanHalfExtents, Angle.Zero, MathF.PI,
+                SectorOuterRadiusMin, SectorOuterRadiusMax, ignoredByTaipan);
+            MoveTypanStation(typanData, typanGrid, typanTarget, typanMap, ntMap);
+
+            _typanGrid = typanGrid;
+            TagStationSide(typanStation, typanData, TypanWarSide.Typan);
+
+            var typanShield = EnsureComp<SectorDeflectorComponent>(typanGrid);
+            typanShield.Typan = true;
+            _deflector.RefreshBounds(typanGrid, typanShield);
+            _deflectorPlacement.Place(typanGrid);
+            coveAngle = new Angle(MathF.Atan2(-typanTarget.Y, -typanTarget.X));
+        }
+        else
+        {
+            if (!EntityManager.System<LowPopSectorSystem>().IsEnabledNow)
+                return false;
+
+            // Low-pop rounds run without Typan: station and pirate cove still get placed and shielded.
+            coveAngle = _random.NextAngle();
+        }
 
         if (TryGetPirateOutpostHalfExtents(ntStation, ntMap, out var coveHalfExtents))
         {
-            // Keep the pirate cove on the far side from Taipan, with a random angle jitter.
-            var opposite = new Angle(MathF.Atan2(-typanTarget.Y, -typanTarget.X));
             var ignoredByCove = new HashSet<EntityUid>();
             CollectPirateOutpostGrids(ntStation, ntMap, ignoredByCove);
-            var coveTarget = PickOuterPosition(ntMap, coveHalfExtents, opposite, SectorOuterRadiusJitter,
+            var coveTarget = PickOuterPosition(ntMap, coveHalfExtents, coveAngle, SectorOuterRadiusJitter,
                 PirateCoveRadiusMin, PirateCoveRadiusMax, ignoredByCove);
             RepositionPirateOutpost(ntStation, coveTarget, ntMap);
         }
 
         var ntShield = EnsureComp<SectorDeflectorComponent>(ntGrid.Value);
-        var typanShield = EnsureComp<SectorDeflectorComponent>(typanGrid.Value);
-        typanShield.Typan = true;
         _deflector.RefreshBounds(ntGrid.Value, ntShield);
-        _deflector.RefreshBounds(typanGrid.Value, typanShield);
         _deflectorPlacement.Place(ntGrid.Value);
-        _deflectorPlacement.Place(typanGrid.Value);
-        SpawnOuterDebris(ntStation, typanGrid.Value, ntMap);
+        SpawnOuterDebris(ntStation, _typanGrid, ntMap, EntityManager.System<LowPopSectorSystem>().GetCurrentWrecksScale());
         return true;
     }
 
@@ -199,7 +213,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
                 ntStation = uid;
         }
 
-        return ntStation.IsValid() && typanStation.IsValid();
+        return ntStation.IsValid();
     }
 
     private void TagStationSide(EntityUid station, StationDataComponent data, TypanWarSide side)
@@ -371,14 +385,15 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
     /// <summary>
     /// Spawns the station debris group around secondary stations that were moved away from the NT station.
     /// </summary>
-    private void SpawnOuterDebris(EntityUid ntStation, EntityUid typanGrid, MapId mapId)
+    private void SpawnOuterDebris(EntityUid ntStation, EntityUid? typanGrid, MapId mapId, float wrecksScale)
     {
         if (!TryComp<GridSpawnComponent>(ntStation, out var spawn) ||
             !spawn.Groups.TryGetValue("wrecks", out var raw) ||
             raw is not DungeonSpawnGroup wrecks)
             return;
 
-        _shuttle.SpawnDungeonGroupAround(typanGrid, wrecks);
+        if (typanGrid is { } taipan && Exists(taipan))
+            _shuttle.SpawnDungeonGroupAround(taipan, wrecks, wrecksScale);
 
         var pirateGrids = new List<EntityUid>();
         var pirates = EntityQueryEnumerator<PirateOutpostComponent, TransformComponent>();
@@ -394,7 +409,7 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
         }
 
         foreach (var pirateGrid in pirateGrids)
-            _shuttle.SpawnDungeonGroupAround(pirateGrid, wrecks);
+            _shuttle.SpawnDungeonGroupAround(pirateGrid, wrecks, wrecksScale);
     }
 
     protected override void Started(EntityUid uid, SectorFreightRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
@@ -445,10 +460,15 @@ public sealed class SectorExpeditionSystem : StationEventSystem<SectorFreightRul
 
     private void TrySpawnFreighter()
     {
-        if (_ntGrid is not { } ntGrid || _typanGrid is not { } typanGrid ||
-            !Exists(ntGrid) || !Exists(typanGrid))
+        if (_typanGrid is not { } typanGrid || !Exists(typanGrid))
         {
-            Log.Error("Sector expedition: cannot spawn freighter, station grids are missing.");
+            Log.Info("Sector expedition: Typan is not in the sector, skipping freighter spawn.");
+            return;
+        }
+
+        if (_ntGrid is not { } ntGrid || !Exists(ntGrid))
+        {
+            Log.Error("Sector expedition: cannot spawn freighter, main station grid is missing.");
             return;
         }
 

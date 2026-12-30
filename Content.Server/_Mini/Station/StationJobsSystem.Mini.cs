@@ -25,4 +25,21 @@ public sealed partial class StationJobsSystem
 
         return TrySetJobSlot(station, job.Id, amount, true, stationJobs);
     }
+
+    /// <summary>
+    /// Closes a job for both round start and late join, and removes it from overflow assignment.
+    /// </summary>
+    public bool LockJobSlots(EntityUid station, string jobId)
+    {
+        if (!TryComp<StationJobsComponent>(station, out var jobs) ||
+            !jobs.SetupAvailableJobs.ContainsKey(jobId))
+            return false;
+
+        jobs.SetupAvailableJobs[jobId] = new[] { 0, 0 };
+        TrySetJobSlot(station, jobId, 0, createSlot: true, jobs);
+        if (jobs.OverflowJobs is HashSet<ProtoId<JobPrototype>> overflow)
+            overflow.Remove(jobId);
+
+        return true;
+    }
 }

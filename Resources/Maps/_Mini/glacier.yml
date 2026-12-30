@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 meta:
   format: 7
   category: Map
@@ -400884,4 +400888,19 @@ entities:
       pos: 5.5,12.5
     - type: Fixtures
       fixtures: {}
+- proto: ContrabandPallet
+  entities:
+  - uid: 58689
+    components:
+    - type: Transform
+      pos: -21.5,-13.5
+      parent: 2
+- proto: ComputerContrabandPalletConsole
+  entities:
+  - uid: 58690
+    components:
+    - type: Transform
+      pos: -20.5,-13.5
+      anchored: true
+      parent: 2
 ...
