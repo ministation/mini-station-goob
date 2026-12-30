@@ -5,6 +5,7 @@ using Robust.Shared.Timing;
 // </Trauma>
 using System.Numerics;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Buckle.Components;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Database;
@@ -46,6 +47,7 @@ public sealed class HitscanBasicRaycastSystem : EntitySystem
     private void OnHitscanFired(Entity<HitscanBasicRaycastComponent> ent, ref HitscanTraceEvent args)
     {
         var shooter = args.Shooter ?? args.Gun;
+        EntityUid? ignoredStrap = TryComp<BuckleComponent>(shooter, out var buckle) ? buckle.BuckledTo : null;
         var mapCords = _transform.ToMapCoordinates(args.FromCoordinates);
         var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
         var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
@@ -58,12 +60,13 @@ public sealed class HitscanBasicRaycastSystem : EntitySystem
         //  2.) Hit the first entity that doesn't require you to aim at it specifically to be hit.
         //  3.) Hit a prone entity when aiming directly at / near them (crawl hitzone).
         var result = _container.IsEntityOrParentInContainer(shooter)
-            ? rayCastResults.FirstOrNull()
+            ? rayCastResults.FirstOrNull(hit => !ignoredStrap.HasValue || hit.HitEntity != ignoredStrap.Value)
             : rayCastResults.FirstOrNull(hit =>
-                hit.HitEntity == target
-                || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true
-                || (aimMapPosition is { } aim
-                    && _requireProjectileTarget.IsWithinCrawlHitzone(hit.HitEntity, aim)));
+                (!ignoredStrap.HasValue || hit.HitEntity != ignoredStrap.Value)
+                && (hit.HitEntity == target
+                    || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true
+                    || (aimMapPosition is { } aim
+                        && _requireProjectileTarget.IsWithinCrawlHitzone(hit.HitEntity, aim))));
 
         var distanceTried = result?.Distance ?? ent.Comp.MaxDistance;
 

@@ -12,6 +12,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Damage.Components;
+using Content.Shared.FixedPoint;
+using Content.Shared.Weapons.Hitscan.Events;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Melee.Events;
@@ -187,6 +189,67 @@ public sealed class HoverbikeUpgradeTest
             var buckle = entMan.GetComponent<BuckleComponent>(rider);
             Assert.That(buckle.BuckledTo, Is.EqualTo(bike), "recoil in zero-g must not unbuckle the rider from the hoverbike");
             Assert.That(gunComp.NextFire, Is.GreaterThan(TimeSpan.Zero));
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            var gridComp = entMan.GetComponent<MapGridComponent>(map.Grid.Owner);
+            for (var x = -2; x <= 2; x++)
+            for (var y = -12; y <= 2; y++)
+                maps.SetTile(map.Grid.Owner, gridComp, new Vector2i(x, y), map.Tile.Tile);
+
+            // Shoot south (-Y): the earlier turret gun and bystander are east and north of the bike.
+            var hsTarget = entMan.SpawnEntity("TargetHuman", coords.Offset(new Vector2(0f, -5f)));
+            var hsTargetDamage = entMan.GetComponent<DamageableComponent>(hsTarget).TotalDamage;
+            var bikeDamage = entMan.GetComponent<DamageableComponent>(bike).TotalDamage;
+            var riderDamage = entMan.GetComponent<DamageableComponent>(rider).TotalDamage;
+
+            var laser = entMan.SpawnEntity("RedLaser", coords);
+            var trace = new HitscanTraceEvent
+            {
+                FromCoordinates = coords,
+                ShotDirection = new Vector2(0f, -1f),
+                Gun = gun,
+                Shooter = rider,
+            };
+            entMan.EventBus.RaiseLocalEvent(laser, ref trace);
+
+            Assert.That(entMan.GetComponent<DamageableComponent>(bike).TotalDamage, Is.EqualTo(bikeDamage),
+                "hitscan from rider must not hit their own hoverbike");
+            Assert.That(entMan.GetComponent<DamageableComponent>(rider).TotalDamage, Is.EqualTo(riderDamage),
+                "hitscan from rider must not hit the rider");
+            Assert.That(entMan.GetComponent<DamageableComponent>(hsTarget).TotalDamage, Is.GreaterThan(hsTargetDamage),
+                "hitscan from rider must reach target behind the hoverbike");
+
+            entMan.QueueDeleteEntity(hsTarget);
+        });
+        await pair.RunTicksSync(2);
+
+        var bikeHpBefore = FixedPoint2.Zero;
+        var targetHpBefore = FixedPoint2.Zero;
+        EntityUid bulletTarget = default;
+
+        await server.WaitAssertion(() =>
+        {
+            bikeHpBefore = entMan.GetComponent<DamageableComponent>(bike).TotalDamage;
+            var revolver = entMan.SpawnEntity("WeaponRevolverInspector", coords);
+            var revolverComp = entMan.GetComponent<GunComponent>(revolver);
+            bulletTarget = entMan.SpawnEntity("TargetHuman", coords.Offset(new Vector2(0f, -6f)));
+            targetHpBefore = entMan.GetComponent<DamageableComponent>(bulletTarget).TotalDamage;
+
+            Assert.That(guns.AttemptShoot(rider, (revolver, revolverComp), coords.Offset(new Vector2(0f, -20f))),
+                Is.True, "revolver shot from hoverbike must succeed");
+        });
+        await pair.RunTicksSync(20);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<DamageableComponent>(bike).TotalDamage, Is.EqualTo(bikeHpBefore),
+                "projectiles from rider must not damage their own hoverbike");
+            Assert.That(entMan.GetComponent<DamageableComponent>(bulletTarget).TotalDamage, Is.GreaterThan(targetHpBefore),
+                "projectiles from rider must pass through the bike and hit targets behind it");
+            Assert.That(entMan.GetComponent<BuckleComponent>(rider).BuckledTo, Is.EqualTo(bike));
         });
 
         await pair.CleanReturnAsync();

@@ -51,7 +51,7 @@ public sealed partial class MegafaunaSystem : EntitySystem
         var query = EntityQueryEnumerator<MegafaunaAiComponent>();
         while (query.MoveNext(out var uid, out var ai))
         {
-            if (!ai.Active)
+            if (!ai.Active || _mobState.IsDead(uid))
                 continue;
 
             // A player (or ghost takeover) controls this boss: AI steps aside.

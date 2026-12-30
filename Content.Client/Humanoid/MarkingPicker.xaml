@@ -35,6 +35,8 @@ SPDX-License-Identifier: MIT
             </BoxContainer>
         </BoxContainer>
 
+        <Label Text="{Loc 'markings-quick-hint'}" StyleClasses="LabelSubText" HorizontalAlignment="Center" />
+
         <!-- Colors -->
         <BoxContainer Name="CMarkingColors" Orientation="Vertical" Visible="False" />
     </BoxContainer>

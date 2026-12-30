@@ -3,18 +3,25 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Content.Goobstation.Common.Gibbing;
 using Content.Server._Lavaland.BossMechanics;
 using Content.Shared._Lavaland.Megafauna;
 using Content.Shared._Lavaland.Megafauna.Components;
 using Content.Shared._Lavaland.Megafauna.Conditions;
+using Content.Shared._Lavaland.Megafauna.Events;
 using Content.Shared._Lavaland.Megafauna.Selectors;
 using Content.Shared._Lavaland.MobPhases;
 using Content.Shared.Actions.Components;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._Lavaland.Megafauna;
 
@@ -27,6 +34,75 @@ namespace Content.IntegrationTests.Tests._Lavaland.Megafauna;
 public sealed class WendigoBossTest
 {
     private const string WendigoProto = "LavalandBossWendigo";
+
+    [Test]
+    public async Task DeadWendigoDoesNotFinishShockwaveOrResumeAi()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var mobState = entMan.System<MobStateSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+
+        var testMap = await pair.CreateTestMap();
+        EntityUid wendigo = default;
+
+        await server.WaitPost(() =>
+        {
+            wendigo = entMan.SpawnAtPosition(WendigoProto, testMap.GridCoords);
+            entMan.EnsureComponent<DamageGibImmuneComponent>(wendigo);
+            var xforms = entMan.System<SharedTransformSystem>();
+
+            // Simulate an attack that paused the AI while keeping its schedule queued.
+            var ai = entMan.GetComponent<MegafaunaAiComponent>(wendigo);
+            ai.Schedule.Clear();
+            ai.Schedule[timing.CurTime + TimeSpan.FromSeconds(0.5)] = ai.Selector;
+            ai.Active = false;
+
+            var volley = entMan.EnsureComponent<MegafaunaVolleyComponent>(wendigo);
+            volley.Projectile = "BulletPistol";
+            volley.Volleys = 10;
+            volley.Interval = TimeSpan.FromSeconds(0.3);
+            volley.NextVolley = timing.CurTime;
+            volley.PauseAi = true;
+            volley.AiWasActive = true;
+
+            var wave = entMan.EnsureComponent<WendigoShockwaveComponent>(wendigo);
+            wave.Projectile = "BulletPistol";
+            wave.Pattern = WendigoShockwavePattern.Spiral;
+            wave.Count = 8;
+            wave.Repeats = 20;
+            wave.Interval = 0.2f;
+            wave.Speed = 10f;
+            wave.Next = timing.CurTime + TimeSpan.FromSeconds(0.1);
+            wave.End = timing.CurTime + TimeSpan.FromSeconds(10);
+            xforms.AnchorEntity(wendigo);
+
+            // Kill through real damage so MobThresholds puts and keeps the boss in Dead.
+            entMan.System<DamageableSystem>().SetDamage(wendigo,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = 1000000f } });
+            Assert.That(mobState.IsDead(wendigo), Is.True, "wendigo must be dead after lethal damage");
+        });
+
+        // Well past the volley and shockwave intervals.
+        await server.WaitRunTicks(90);
+
+        await server.WaitAssertion(() =>
+        {
+            var ai = entMan.GetComponent<MegafaunaAiComponent>(wendigo);
+            Assert.That(mobState.IsDead(wendigo), Is.True, "wendigo corpse must stay dead");
+            Assert.That(ai.Active, Is.False, "dead boss AI must not be re-enabled after its attack ends");
+            Assert.That(ai.Schedule, Is.Empty, "dead boss attack schedule must be cleared even when AI was paused");
+            Assert.That(entMan.HasComponent<MegafaunaVolleyComponent>(wendigo), Is.False,
+                "volley must stop on boss death");
+            Assert.That(entMan.HasComponent<WendigoShockwaveComponent>(wendigo), Is.False,
+                "shockwave must stop and be removed on wendigo death");
+            Assert.That(entMan.GetComponent<TransformComponent>(wendigo).Anchored, Is.False,
+                "dead wendigo must not stay anchored by its shockwave");
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     // Every attack plan the wendigo AI can roll, with the phase it belongs to.
     private static readonly string[] PhaseOnePlans =

@@ -3,6 +3,7 @@
 using Content.Shared._Lavaland.Megafauna.Components;
 using Content.Shared._Lavaland.Megafauna.Events;
 using Content.Shared.Coordinates.Helpers;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -18,6 +19,7 @@ public sealed class MegafaunaBlinkSystem : EntitySystem
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
 
     private EntityQuery<MegafaunaBlinkComponent> _blinkQuery;
 
@@ -44,6 +46,12 @@ public sealed class MegafaunaBlinkSystem : EntitySystem
             if (blink.BlinkTime == null
                 || _timing.CurTime < blink.BlinkTime)
                 continue;
+
+            if (_mobState.IsDead(uid))
+            {
+                RemComp(uid, blink);
+                continue;
+            }
 
             if (!blink.Coordinates.IsValid(EntityManager))
             {
