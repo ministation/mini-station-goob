@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Robust.Shared.Containers;
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -10,7 +11,7 @@ namespace Content.Shared.Shuttles.Components;
 /// <summary>
 /// A machine that turns ship weapon blueprint boards and stored materials into flatpacks.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ShipWeaponFabricatorComponent : Component
 {
     public const string BoardContainerId = "weapon_board";
@@ -21,8 +22,11 @@ public sealed partial class ShipWeaponFabricatorComponent : Component
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public bool Fabricating;
 
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), ViewVariables(VVAccess.ReadWrite)]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public TimeSpan FabricationEndTime;
+
+    [DataField, AutoNetworkedField]
+    public float FabricationDuration;
 }
 
 [Serializable, NetSerializable]

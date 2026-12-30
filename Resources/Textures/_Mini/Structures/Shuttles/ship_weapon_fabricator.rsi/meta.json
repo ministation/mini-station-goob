@@ -1,14 +1,51 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original sprite by DeepSeek for Mini Station, 2026",
-  "size": { "x": 32, "y": 32 },
+  "copyright": "Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/4b2a8aebe52199bcc60ee11d80482dcd61bf605c via Lua Frontier (armorylathe). Casing, indicators, conveyor and workpiece animation modified for Mini Station.",
+  "size": {
+    "x": 64,
+    "y": 32
+  },
   "states": [
-    { "name": "base" },
-    { "name": "base-on" },
-    { "name": "working" },
-    { "name": "panel" },
-    { "name": "inserting" },
-    { "name": "icon" }
+    {
+      "name": "base_machine"
+    },
+    {
+      "name": "base_machine_processing",
+      "delays": [
+        [
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1
+        ]
+      ]
+    },
+    {
+      "name": "workpiece",
+      "delays": [[
+        0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1,
+        0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1,
+        0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1
+      ]]
+    },
+    {
+      "name": "progress",
+      "delays": [[0.05, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]]
+    },
+    {
+      "name": "buttons_on"
+    }
   ]
 }

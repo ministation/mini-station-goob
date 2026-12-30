@@ -135,6 +135,7 @@ public sealed class ShipWeaponFabricatorTest
         {
             var comp = entMan.GetComponent<ShipWeaponFabricatorComponent>(fabricator);
             Assert.That(comp.Fabricating, Is.True, "fabrication must start automatically");
+            Assert.That(comp.FabricationDuration, Is.EqualTo(entMan.GetComponent<ShipWeaponBlueprintComponent>(board).FabricationTime));
             Assert.That(materialStorage.GetMaterialAmount(fabricator, "Steel"), Is.EqualTo(500),
                 "materials must not be consumed before completion");
             Assert.That(materialStorage.GetMaterialAmount(fabricator, "Plastic"), Is.EqualTo(200),
@@ -149,6 +150,7 @@ public sealed class ShipWeaponFabricatorTest
             Assert.Multiple(() =>
             {
                 Assert.That(comp.Fabricating, Is.False, "fabrication must finish");
+                Assert.That(comp.FabricationDuration, Is.Zero);
                 Assert.That(comp.BoardContainer.ContainedEntities, Is.Empty, "blueprint must be consumed");
                 Assert.That(entMan.Deleted(board) || entMan.IsQueuedForDeletion(board), Is.True,
                     "consumed blueprint must be deleted");
@@ -257,6 +259,7 @@ public sealed class ShipWeaponFabricatorTest
             Assert.Multiple(() =>
             {
                 Assert.That(comp.Fabricating, Is.False, "power loss must cancel fabrication");
+                Assert.That(comp.FabricationDuration, Is.Zero);
                 Assert.That(comp.BoardContainer.ContainedEntities, Does.Contain(board),
                     "blueprint must remain after cancellation");
                 Assert.That(materialStorage.GetMaterialAmount(fabricator, "Steel"), Is.EqualTo(500),

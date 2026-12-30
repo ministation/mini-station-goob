@@ -9,6 +9,7 @@ using Content.Shared._Goobstation.Heretic.Components;
 using Content.Shared._White.Blink;
 using Content.Shared.CCVar;
 using Content.Shared.CombatMode;
+using Content.Shared.Damage.Components;
 using Content.Shared.Effects;
 using Content.Shared.Hands.Components;
 using Content.Shared.Mobs.Components;
@@ -252,7 +253,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         EntityUid? target = null;
 
         if (_stateManager.CurrentState is GameplayStateBase screen)
-            target = screen.GetDamageableClickedEntity(mousePos); // Goob edit
+            target = GetMeleeClickedEntity(attacker, screen, mousePos);
 
         RaisePredictiveEvent(new DisarmAttackEvent(GetNetEntity(target), GetNetCoordinates(coordinates)));
     }
@@ -268,7 +269,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         EntityUid? target = null;
 
         if (_stateManager.CurrentState is GameplayStateBase screen)
-            target = screen.GetDamageableClickedEntity(mousePos);
+            target = GetMeleeClickedEntity(attacker, screen, mousePos);
 
         var ev = new GetLightAttackRangeEvent(target, attacker, meleeComponent.Range);
         RaiseLocalEvent(weaponUid, ref ev);
@@ -282,6 +283,14 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
 
         RaisePredictiveEvent(new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(coordinates)));
+    }
+
+    private EntityUid? GetMeleeClickedEntity(EntityUid attacker, GameplayStateBase screen, MapCoordinates mousePos)
+    {
+        // The rider's own bike sits on a higher draw depth than the pilot, so skip it for the pilot's swings.
+        var target = screen.GetClickableEntities(mousePos, _eyeManager.CurrentEye)
+            .FirstOrDefault(e => HasComp<DamageableComponent>(e) && !IsRiddenHoverbike(attacker, e));
+        return target.IsValid() ? target : null;
     }
 
     private void OnMeleeLunge(MeleeLungeEvent ev)

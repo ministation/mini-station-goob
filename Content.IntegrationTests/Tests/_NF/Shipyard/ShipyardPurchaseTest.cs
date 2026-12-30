@@ -829,6 +829,119 @@ public sealed class ShipyardPurchaseTest
     }
 
     [Test]
+    public async Task SyndicateShipyardShuttlesHaveNoFullStealth()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var stationSystem = server.System<StationSystem>();
+        var mapSystem = server.System<SharedMapSystem>();
+        var shuttles = entMan.System<Content.Shared.Shuttles.Systems.SharedShuttleSystem>();
+        var resources = server.ResolveDependency<Robust.Shared.ContentPack.IResourceManager>();
+
+        EntityUid station = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+
+        await server.WaitPost(() =>
+        {
+            station = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            entMan.EnsureComponent<StationDataComponent>(station);
+            stationSystem.AddGridToStation(station, map.Grid.Owner);
+            console = entMan.SpawnEntity("ComputerShipyardSyndicate", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            entMan.EnsureComponent<AccessComponent>(actor).Tags.Add("TypanCommand");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var yard = server.System<ShipyardSystem>();
+            var loader = server.System<Robust.Shared.EntitySerialization.Systems.MapLoaderSystem>();
+
+            // The NukeOps shuttle keeps its full IFF stealth.
+            mapSystem.CreateMap(out var yaoMapId);
+            try
+            {
+                Assert.That(loader.TryLoadGrid(yaoMapId, new ResPath("/Maps/Shuttles/infiltrator.yml"), out var yaoGrid), Is.True);
+                var yaoShip = yaoGrid!.Value.Owner;
+                Assert.That(entMan.TryGetComponent<IFFComponent>(yaoShip, out var yaoIff), Is.True);
+                Assert.That((yaoIff!.Flags & IFFFlags.Hide) != 0, Is.True, "NukeOps shuttle must keep full stealth");
+                Assert.That(shuttles.CanDraw(yaoShip, entMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(yaoShip), yaoIff), Is.False);
+            }
+            finally
+            {
+                mapSystem.DeleteMap(yaoMapId);
+            }
+
+            string[] vessels = { "Infiltrator", "Hunter", "Swordfish", "Voltage" };
+            var buyers = new Dictionary<string, Guid>();
+            var paths = new List<ResPath>();
+            var ownerDirs = new List<ResPath>();
+            foreach (var vid in vessels)
+            {
+                var buyer = Guid.NewGuid();
+                buyers[vid] = buyer;
+                var ownerDir = new ResPath($"/Shipyard/{buyer:N}");
+                ownerDirs.Add(ownerDir);
+                var path = new ResPath($"/Shipyard/{buyer:N}/{vid}.yml");
+                paths.Add(path);
+
+                entMan.GetComponent<ShipyardConsoleComponent>(console).NextPurchaseTime = TimeSpan.Zero;
+                yard.Order((console, entMan.GetComponent<ShipyardConsoleComponent>(console)), actor, buyer,
+                    new ShipyardConsolePurchaseMessage(vid) { Actor = actor }, () => true, (_, deliver) => deliver());
+            }
+
+            var deployedShips = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Where(g => g != map.Grid.Owner).ToList();
+            Assert.That(deployedShips, Has.Count.EqualTo(vessels.Length), "All four syndicate shuttles must deploy");
+            foreach (var ship in deployedShips)
+            {
+                entMan.TryGetComponent<IFFComponent>(ship, out var iff);
+                Assert.That(iff, Is.Not.Null);
+                Assert.That((iff!.Flags & IFFFlags.Hide) != 0, Is.False, $"Fresh purchase {ship} must not have IFF Hide");
+                Assert.That(shuttles.CanDraw(ship, entMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(ship), iff), Is.True);
+                // Simulate ships saved with full stealth enabled before returning to the hangar.
+                shuttles.AddIFFFlag(ship, IFFFlags.Hide, iff);
+            }
+
+            yard.SaveShips();
+            foreach (var ship in deployedShips)
+                entMan.DeleteEntity(ship);
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+
+            foreach (var vid in vessels)
+            {
+                entMan.GetComponent<ShipyardConsoleComponent>(console).NextPurchaseTime = TimeSpan.Zero;
+                var msg = new ShipyardConsolePurchaseMessage(vid, recall: true, slot: 0) { Actor = actor };
+                yard.Order((console, entMan.GetComponent<ShipyardConsoleComponent>(console)), actor, buyers[vid], msg,
+                    () => true, (_, deliver) => deliver());
+            }
+
+            var recalledShips = mapSystem.GetAllGrids(map.MapId).Select(g => g.Owner).Where(g => g != map.Grid.Owner).ToList();
+            Assert.That(recalledShips, Has.Count.EqualTo(vessels.Length), "All four syndicate shuttles must recall");
+            foreach (var ship in recalledShips)
+            {
+                entMan.TryGetComponent<IFFComponent>(ship, out var iff);
+                Assert.That(iff, Is.Not.Null);
+                Assert.That((iff!.Flags & IFFFlags.Hide) != 0, Is.False, $"Recalled purchase {ship} must not have IFF Hide");
+                Assert.That(shuttles.CanDraw(ship, entMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(ship), iff), Is.True);
+                entMan.DeleteEntity(ship);
+            }
+
+            yard.OnRoundRestart(new RoundRestartCleanupEvent());
+            foreach (var file in paths)
+                if (resources.UserData.Exists(file))
+                    resources.UserData.Delete(file);
+            foreach (var dir in ownerDirs)
+                if (resources.UserData.Exists(dir))
+                    resources.UserData.Delete(dir);
+        });
+
+        await server.WaitPost(() => entMan.DeleteEntity(station));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task SyndicateConsoleDebitsTelecrystalWallet()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings

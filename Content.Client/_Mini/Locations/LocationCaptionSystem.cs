@@ -51,33 +51,14 @@ public sealed class LocationCaptionSystem : EntitySystem
     /// <summary>Real time at which the current strike countdown started.</summary>
     public TimeSpan WarningStart { get; private set; }
 
-    /// <summary>Whether the wanted warning is currently shown.</summary>
+    /// <summary>Whether the wanted caption is currently shown.</summary>
     public bool WantedWarningActive { get; private set; }
 
-    /// <summary>Whether the wanted countdown is frozen because the suspect is inside the wanted zone.</summary>
-    public bool WantedWarningPaused { get; private set; }
-
-    /// <summary>Seconds left at the moment the last wanted warning update arrived.</summary>
+    /// <summary>Wanted duration in seconds shown in the wanted caption text.</summary>
     public float WantedWarningSeconds { get; private set; }
 
-    /// <summary>Real time at which the current wanted warning started.</summary>
+    /// <summary>Real time at which the current wanted caption started.</summary>
     public TimeSpan WantedWarningStart { get; private set; }
-
-    /// <summary>Seconds left before the wanted warning ends, clamped to zero when inactive.</summary>
-    public float WantedWarningRemaining
-    {
-        get
-        {
-            if (!WantedWarningActive)
-                return 0f;
-
-            if (WantedWarningPaused)
-                return WantedWarningSeconds;
-
-            var remaining = WantedWarningSeconds - (float)(_timing.RealTime - WantedWarningStart).TotalSeconds;
-            return MathF.Max(0f, remaining);
-        }
-    }
 
     /// <summary>Seconds left before the strike lands, clamped to zero when inactive.</summary>
     public float WarningRemaining
@@ -140,14 +121,7 @@ public sealed class LocationCaptionSystem : EntitySystem
 
     private void OnWantedWarning(SecurityWantedWarningEvent ev)
     {
-        if (ev.RemainingSeconds <= 0f)
-        {
-            ResetWantedWarning();
-            return;
-        }
-
         WantedWarningActive = true;
-        WantedWarningPaused = ev.Paused;
         WantedWarningSeconds = ev.RemainingSeconds;
         WantedWarningStart = _timing.RealTime;
     }
@@ -169,7 +143,6 @@ public sealed class LocationCaptionSystem : EntitySystem
     private void ResetWantedWarning()
     {
         WantedWarningActive = false;
-        WantedWarningPaused = false;
         WantedWarningSeconds = 0f;
         WantedWarningStart = TimeSpan.Zero;
     }
@@ -191,7 +164,7 @@ public sealed class LocationCaptionSystem : EntitySystem
         if (WarningActive && WarningRemaining <= 0f)
             ResetWarning();
 
-        if (WantedWarningActive && !WantedWarningPaused && WantedWarningRemaining <= 0f)
+        if (WantedWarningActive && _timing.RealTime - WantedWarningStart >= TotalDurationSpan)
             ResetWantedWarning();
 
         if (_player.LocalEntity is not { Valid: true })

@@ -322,3 +322,12 @@ uplink-security-webbing-desc = A filled security carrier for gear and ammunition
 
 uplink-security-hoverbike-name = NFSD Hoverbike Flatpack
 uplink-security-hoverbike-desc = Flatpack containing NFSD issued turbine with bike handles. Keys already slotted in the ignition. Very safe.
+
+uplink-security-lightsaber-blue-name = Laser Sword (Blue)
+uplink-security-lightsaber-blue-desc = A blue laser blade that can reflect some energy projectiles.
+
+uplink-security-lightsaber-green-name = Laser Sword (Green)
+uplink-security-lightsaber-green-desc = A green laser blade that can reflect some energy projectiles.
+
+uplink-security-lightsaber-purple-name = Laser Sword (Purple)
+uplink-security-lightsaber-purple-desc = A purple laser blade that can reflect some energy projectiles.

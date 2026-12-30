@@ -77,6 +77,11 @@
     - state: base
     - state: machinegun
       map: ["barrel"]
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_bullet
+      map: ["muzzle"]
+      shader: unshaded
+      visible: false
   - type: Gun
     fireRate: 8
     projectileSpeed: 160
@@ -109,9 +114,14 @@
   components:
   - type: Sprite
     layers:
-    - state: base
+    - state: base-aligned
     - state: laser
       map: ["barrel"]
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: heavylaser_flash
+      map: ["muzzle"]
+      shader: unshaded
+      visible: false
   - type: Gun
     fireRate: 6
     projectileSpeed: 150
@@ -155,6 +165,11 @@
     - state: base
     - state: ion
       map: ["barrel"]
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_flash
+      map: ["muzzle"]
+      shader: unshaded
+      visible: false
   - type: Fixtures
     fixtures:
       fix1:
@@ -211,6 +226,11 @@
     - state: base
     - state: grenade
       map: ["barrel"]
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_bullet
+      map: ["muzzle"]
+      shader: unshaded
+      visible: false
   - type: ContainerContainer
     containers:
       machine_board: !type:Container
@@ -259,6 +279,11 @@
     - state: base
     - state: autocannon
       map: ["barrel"]
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_bullet
+      map: ["muzzle"]
+      shader: unshaded
+      visible: false
   - type: Gun
     fireRate: 3
     projectileSpeed: 140
@@ -297,6 +322,11 @@
     - state: base
     - state: railgun
       map: ["barrel"]
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_flash
+      map: ["muzzle"]
+      shader: unshaded
+      visible: false
   - type: Gun
     fireRate: 0.2
     projectileSpeed: 160
@@ -335,9 +365,14 @@
   components:
   - type: Sprite
     layers:
-    - state: base
+    - state: base-aligned
     - state: plasma
       map: ["barrel"]
+    - sprite: _Omu/Objects/Weapons/Guns/Projectiles/dislippler_laser.rsi
+      state: dislipplerlaser_flash
+      map: ["muzzle"]
+      shader: unshaded
+      visible: false
   - type: Gun
     fireRate: 0.8
     projectileSpeed: 95
@@ -375,9 +410,14 @@
   components:
   - type: Sprite
     layers:
-    - state: base
+    - state: base-aligned
     - state: rocket
       map: ["barrel"]
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_bullet
+      map: ["muzzle"]
+      shader: unshaded
+      visible: false
   - type: Gun
     fireRate: 0.5
     projectileSpeed: 85
@@ -660,6 +700,7 @@
     muzzleFlash: null
   - type: ShipWeaponProjectile
   - type: HomingProjectile
+    homingTime: 0
   - type: TimedDespawn
     lifetime: 2.7
   - type: PointLight

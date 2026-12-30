@@ -18,9 +18,12 @@
     noRot: false
     snapCardinals: false
     layers:
-    - state: base
+    - state: base-aligned
     - state: harpoon
       map: ["barrel"]
+    - state: harpoon-bolt
+      map: ["harpoon-bolt"]
+      visible: false
   - type: Fixtures
     fixtures:
       fix1:

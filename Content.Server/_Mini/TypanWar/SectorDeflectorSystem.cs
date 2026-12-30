@@ -34,7 +34,7 @@ namespace Content.Server._Mini.TypanWar;
 /// </summary>
 public sealed class SectorDeflectorSystem : EntitySystem
 {
-    private const float BulletArcLength = 10f;
+    private const float BulletArcLength = 3f;
     private const float MeteorArcScale = 0.4f;
     private const float GrenadeArcScale = 0.25f;
     private const float ShuttleArcScale = 1.8f;
@@ -517,23 +517,16 @@ public sealed class SectorDeflectorSystem : EntitySystem
         }
 
         args.Cancelled = true;
-        var gridXform = Transform(grid);
-        var info = new ShieldInfo(grid, shield, gridXform, null,
-            Vector2.Transform(shield.Center, _transform.GetWorldMatrix(gridXform)));
-        Intercept(info, _transform.GetWorldPosition(xform), GrenadeArcScale);
+        // Generic hull damage absorption (including internal hits, fire and explosions) must not
+        // flash the projectile hit effect on the outer field. Only real field interceptions do.
+        shield.Hits++;
+        shield.LastHit = _timing.CurTime;
     }
 
     public bool TryAbsorbImpact(EntityUid grid, float energy, Vector2 worldPoint)
     {
-        if (!_power.TryAbsorbImpact(grid, energy))
-            return false;
-
-        var shield = Comp<SectorDeflectorComponent>(grid);
-        var xform = Transform(grid);
-        var center = Vector2.Transform(shield.Center, _transform.GetWorldMatrix(xform));
-        // Hull contact gets the visual hit effect, but it is not a deflected threat.
-        Intercept(new ShieldInfo(grid, shield, xform, null, center), worldPoint, ShuttleArcScale, shuttle: true, countHit: false);
-        return true;
+        // Hull collision absorption is not an interception on the field: no projectile hit effect.
+        return _power.TryAbsorbImpact(grid, energy);
     }
 
     private bool IsHullStructure(EntityUid uid)
@@ -607,10 +600,9 @@ public sealed class SectorDeflectorSystem : EntitySystem
         return total;
     }
 
-    private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale, bool shuttle = false, bool countHit = true)
+    private void Intercept(ShieldInfo info, Vector2 worldPoint, float arcScale, bool shuttle = false)
     {
-        if (countHit)
-            info.Comp.Hits++;
+        info.Comp.Hits++;
         info.Comp.LastHit = _timing.CurTime;
         var local = Vector2.Transform(worldPoint, _transform.GetInvWorldMatrix(info.Xform));
         var angle = MathF.Atan2(local.Y - info.Comp.Center.Y, local.X - info.Comp.Center.X);

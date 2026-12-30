@@ -87,9 +87,6 @@ public sealed partial class SecurityBountySystem : EntitySystem
     // Mind -> deadline until which the character stays wanted after leaving the wanted zone.
     private readonly Dictionary<EntityUid, TimeSpan> _wantedUntil = new();
 
-    // Minds whose client currently shows an active wanted warning.
-    private readonly HashSet<EntityUid> _wantedNotified = new();
-
     /// <summary>
     /// Current named warrants: pirate and Taipan characters with a faction role
     /// seen in the gray or green zone of a sector station or outpost. Once seen there,
@@ -99,7 +96,6 @@ public sealed partial class SecurityBountySystem : EntitySystem
     {
         var now = _timing.CurTime;
         var targets = new List<SecurityBountyTarget>();
-        var listed = new HashSet<EntityUid>();
 
         var minds = EntityQueryEnumerator<MindComponent>();
         while (minds.MoveNext(out var mindId, out var mind))
@@ -129,7 +125,10 @@ public sealed partial class SecurityBountySystem : EntitySystem
             {
                 _wantedUntil[mindId] = now + WantedDuration;
                 if (!wasWanted)
+                {
                     PlayWantedWarningSound(mind);
+                    SendWantedWarning(mind);
+                }
             }
 
             if (!_wantedUntil.TryGetValue(mindId, out var wantedUntil) || wantedUntil <= now)
@@ -144,29 +143,6 @@ public sealed partial class SecurityBountySystem : EntitySystem
 
             var id = $"{mindId.Id}:{(int) role}";
             targets.Add(new SecurityBountyTarget(id, mindId, mob, name, GetRoleLoc(role), role));
-            listed.Add(mindId);
-            SendWantedWarningState(mindId, mind, (float)(wantedUntil - now).TotalSeconds, paused: inZone);
-        }
-
-        // Hide the warning for characters that stopped being wanted or eligible.
-        if (_wantedNotified.Count > 0)
-        {
-            List<EntityUid>? stale = null;
-            foreach (var mindId in _wantedNotified)
-            {
-                if (!listed.Contains(mindId))
-                    (stale ??= new List<EntityUid>()).Add(mindId);
-            }
-
-            if (stale != null)
-            {
-                foreach (var mindId in stale)
-                {
-                    if (TryComp<MindComponent>(mindId, out var staleMind))
-                        SendWantedWarningState(mindId, staleMind, 0f, paused: false);
-                    _wantedNotified.Remove(mindId);
-                }
-            }
         }
 
         // Ordered by name for a stable board; the role does not affect the order.
@@ -301,20 +277,12 @@ public sealed partial class SecurityBountySystem : EntitySystem
         WantedWarningSoundCount++;
     }
 
-    private void SendWantedWarningState(EntityUid mindId, MindComponent mind, float remainingSeconds, bool paused)
+    private void SendWantedWarning(MindComponent mind)
     {
         if (mind.UserId is not { } userId || !_player.TryGetSessionById(userId, out var session))
             return;
 
-        if (remainingSeconds <= 0f)
-        {
-            RaiseNetworkEvent(new SecurityWantedWarningEvent(0f, false), session);
-            _wantedNotified.Remove(mindId);
-            return;
-        }
-
-        RaiseNetworkEvent(new SecurityWantedWarningEvent(remainingSeconds, paused), session);
-        _wantedNotified.Add(mindId);
+        RaiseNetworkEvent(new SecurityWantedWarningEvent((float) WantedDuration.TotalSeconds), session);
     }
 
     private bool IsOnSectorMap(EntityUid mob)

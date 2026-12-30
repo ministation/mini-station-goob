@@ -13,7 +13,8 @@ namespace Content.Shared.Shuttles.Components;
 /// <summary>
 /// Added to a component when it is queued or is travelling via FTL.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+// Runtime-only: State and StateTime are not persisted, so a loaded FTL would come back in Available with no timer.
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, UnsavedComponent]
 public sealed partial class FTLComponent : Component
 {
     // TODO Full game save / add datafields

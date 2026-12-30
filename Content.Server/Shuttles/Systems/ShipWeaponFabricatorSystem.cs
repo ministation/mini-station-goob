@@ -202,7 +202,9 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
             return;
 
         ent.Comp.Fabricating = true;
+        ent.Comp.FabricationDuration = blueprint.FabricationTime;
         ent.Comp.FabricationEndTime = _timing.CurTime + TimeSpan.FromSeconds(blueprint.FabricationTime);
+        Dirty(ent);
         _appearance.SetData(ent.Owner, ShipWeaponFabricatorVisuals.Fabricating, true);
         UpdateUiState(ent.Owner, ent.Comp);
     }
@@ -225,9 +227,7 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
             return;
         }
 
-        ent.Comp.Fabricating = false;
-        ent.Comp.FabricationEndTime = default;
-        _appearance.SetData(ent.Owner, ShipWeaponFabricatorVisuals.Fabricating, false);
+        ResetFabrication(ent);
 
         _container.Remove(board.Value, ent.Comp.BoardContainer, reparent: false, force: true);
         QueueDel(board.Value);
@@ -240,10 +240,17 @@ public sealed class ShipWeaponFabricatorSystem : EntitySystem
         if (!ent.Comp.Fabricating)
             return;
 
+        ResetFabrication(ent);
+        UpdateUiState(ent.Owner, ent.Comp);
+    }
+
+    private void ResetFabrication(Entity<ShipWeaponFabricatorComponent> ent)
+    {
         ent.Comp.Fabricating = false;
         ent.Comp.FabricationEndTime = default;
+        ent.Comp.FabricationDuration = 0f;
+        Dirty(ent);
         _appearance.SetData(ent.Owner, ShipWeaponFabricatorVisuals.Fabricating, false);
-        UpdateUiState(ent.Owner, ent.Comp);
     }
 
     private void TryEjectBlueprint(EntityUid uid, EntityUid user)
