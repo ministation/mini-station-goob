@@ -6,6 +6,7 @@ using Content.Shared.Damage;
 using Content.Shared.Ghost;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -49,6 +50,7 @@ public sealed class AggressorsSystem : EntitySystem
         var query = EntityQueryEnumerator<AggressiveComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var aggressive, out var xform))
         {
+            PruneInvalidAggressors(uid, aggressive);
             TryAggroOnProximity(uid, aggressive, xform, curTime);
 
             if (aggressive.ForgiveRange == null
@@ -80,6 +82,55 @@ public sealed class AggressorsSystem : EntitySystem
     }
 
     /// <summary>
+    /// Drops aggressors that stopped being valid targets, for example a player who polymorphed
+    /// into a jaunt or a ghost that somehow entered the set. They must not keep the boss busy
+    /// or hide the living players standing next to it.
+    /// </summary>
+    private void PruneInvalidAggressors(EntityUid uid, AggressiveComponent aggressive)
+    {
+        if (aggressive.Aggressors.Count == 0)
+            return;
+
+        List<EntityUid>? invalid = null;
+        foreach (var aggressor in aggressive.Aggressors)
+        {
+            if (IsValidAggressor(aggressor))
+                continue;
+
+            invalid ??= new List<EntityUid>();
+            invalid.Add(aggressor);
+        }
+
+        if (invalid == null)
+            return;
+
+        foreach (var aggressor in invalid)
+        {
+            RemoveAggressor((uid, aggressive), aggressor);
+        }
+    }
+
+    /// <summary>
+    /// Whether an entity is a physical living target that aggressive mobs may fight.
+    /// Ghosts and jaunt/spectral forms are not valid targets, and neither are non-mob
+    /// entities that lack <see cref="MobStateComponent"/>.
+    /// </summary>
+    public bool IsValidAggressor(EntityUid uid)
+    {
+        if (TerminatingOrDeleted(uid)
+            || HasComp<GhostComponent>(uid)
+            || HasComp<SpectralComponent>(uid))
+        {
+            return false;
+        }
+
+        if (!TryComp<MobStateComponent>(uid, out var mobState))
+            return false;
+
+        return !_mobState.IsDead(uid, mobState);
+    }
+
+    /// <summary>
     /// TG hostile mobs look around and chase a player they notice, so nobody stands inert until hit.
     /// Runs for every <see cref="AggressiveComponent"/> mob once per half second; setting
     /// <see cref="AggressiveComponent.ProximityAggroRange"/> to zero turns it off.
@@ -103,10 +154,9 @@ public sealed class AggressorsSystem : EntitySystem
         var actors = EntityQueryEnumerator<ActorComponent, TransformComponent>();
         while (actors.MoveNext(out var actor, out _, out var actorXform))
         {
-            // Ghosts are actors too, and a corpse stops being a threat.
+            // Ghosts and jaunts are actors too, and a corpse stops being a threat.
             if (actorXform.MapID != xform.MapID
-                || HasComp<GhostComponent>(actor)
-                || _mobState.IsDead(actor))
+                || !IsValidAggressor(actor))
                 continue;
 
             var distance = (_xform.GetWorldPosition(actorXform) - selfPos).Length();
@@ -136,7 +186,8 @@ public sealed class AggressorsSystem : EntitySystem
         var aggro = args.Origin;
 
         if (aggro == null
-            || !HasComp<ActorComponent>(aggro))
+            || !HasComp<ActorComponent>(aggro)
+            || !IsValidAggressor(aggro.Value))
             return;
 
         AddAggressor(ent, aggro.Value);
@@ -154,6 +205,7 @@ public sealed class AggressorsSystem : EntitySystem
 
         if (args.Origin is not { } aggro
             || !HasComp<ActorComponent>(aggro)
+            || !IsValidAggressor(aggro)
             || ent.Comp.Aggressors.Contains(aggro))
             return;
 
@@ -195,8 +247,12 @@ public sealed class AggressorsSystem : EntitySystem
 
     public void AddAggressor(Entity<AggressiveComponent> ent, EntityUid aggressor)
     {
+        if (aggressor == ent.Owner || !IsValidAggressor(aggressor))
+            return;
+
         var (uid, comp) = ent;
-        ent.Comp.Aggressors.Add(aggressor);
+        if (!ent.Comp.Aggressors.Add(aggressor))
+            return;
 
         var aggComp = EnsureComp<AggressorComponent>(aggressor);
         aggComp.Aggressives.Add(uid);
@@ -210,23 +266,27 @@ public sealed class AggressorsSystem : EntitySystem
 
     public void RemoveAggressor(Entity<AggressiveComponent> ent, Entity<AggressorComponent?> aggressor)
     {
-        if (!Resolve(aggressor, ref aggressor.Comp))
+        // Remove from the boss even if the aggressor entity is already gone or has no component,
+        // otherwise a stale entry would stay in the set forever.
+        if (!ent.Comp.Aggressors.Remove(aggressor.Owner))
             return;
 
-        ent.Comp.Aggressors.Remove(aggressor);
-        aggressor.Comp.Aggressives.Remove(ent);
-
         RaiseLocalEvent(ent.Owner, new AggressorRemovedEvent(aggressor.Owner));
-
         Dirty(ent.Owner, ent.Comp);
 
-        if (aggressor.Comp.Aggressives.Count == 0)
+        var aggComp = aggressor.Comp;
+        if (aggComp == null && !TryComp(aggressor.Owner, out aggComp))
+            return;
+
+        aggComp.Aggressives.Remove(ent.Owner);
+
+        if (aggComp.Aggressives.Count == 0)
         {
             RaiseLocalEvent(aggressor.Owner, new AggressiveRemovedEvent(ent.Owner));
-            RemComp(aggressor, aggressor.Comp);
+            RemComp(aggressor.Owner, aggComp);
         }
         else
-            Dirty(aggressor.Owner, aggressor.Comp);
+            Dirty(aggressor.Owner, aggComp);
     }
 
     public void RemoveAllAggressors(Entity<AggressiveComponent> ent)

@@ -53,7 +53,7 @@ public sealed class ColossusAiTest
         await server.WaitPost(() =>
         {
             colossus = entMan.SpawnAtPosition("LavalandBossColossus", testMap.GridCoords);
-            attacker = entMan.SpawnAtPosition("Wrench", testMap.GridCoords);
+            attacker = entMan.SpawnAtPosition("MobCow", testMap.GridCoords);
             entMan.EnsureComponent<ActorComponent>(attacker);
         });
 
@@ -111,7 +111,7 @@ public sealed class ColossusAiTest
         await server.WaitPost(() =>
         {
             colossus = entMan.SpawnAtPosition("LavalandBossColossus", testMap.GridCoords);
-            player = entMan.SpawnAtPosition("Wrench", testMap.GridCoords.Offset(new Vector2(12f, 0f)));
+            player = entMan.SpawnAtPosition("MobCow", testMap.GridCoords.Offset(new Vector2(12f, 0f)));
             entMan.EnsureComponent<ActorComponent>(player);
         });
 
@@ -330,7 +330,7 @@ public sealed class ColossusAiTest
         // Resistances are off, so all 2300 lands: past the 2250 phase 3 gate, below the 2500 death one.
         await server.WaitPost(() =>
         {
-            attacker = entMan.SpawnAtPosition("Wrench", testMap.GridCoords);
+            attacker = entMan.SpawnAtPosition("MobCow", testMap.GridCoords);
             entMan.EnsureComponent<ActorComponent>(attacker);
             damageable.TryChangeDamage(colossus,
                 new DamageSpecifier { DamageDict = { { "Blunt", 2300f } } }, true, origin: attacker);
@@ -482,7 +482,7 @@ public sealed class ColossusAiTest
         await server.WaitPost(() =>
         {
             colossus = entMan.SpawnAtPosition("LavalandBossColossus", testMap.GridCoords);
-            attacker = entMan.SpawnAtPosition("Wrench", testMap.GridCoords);
+            attacker = entMan.SpawnAtPosition("MobCow", testMap.GridCoords);
             entMan.EnsureComponent<ActorComponent>(attacker);
         });
 

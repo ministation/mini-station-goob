@@ -49,9 +49,13 @@ public sealed partial class AggressivePickTargetSelector : MegafaunaSelector
         }
 
         // Check all conditions on all possible targets
+        var aggressors = entMan.System<AggressorsSystem>();
         var results = new Dictionary<EntityUid, float>();
         foreach (var target in aggressiveComp.Aggressors)
         {
+            if (!aggressors.IsValidAggressor(target))
+                continue;
+
             var weight = 0f;
             foreach (var condition in TargetConditions)
             {
@@ -60,6 +64,9 @@ public sealed partial class AggressivePickTargetSelector : MegafaunaSelector
 
             results.Add(target, weight);
         }
+
+        if (results.Count == 0)
+            return FailDelay;
 
         EntityUid? picked = null;
         if (WeightedRandom)

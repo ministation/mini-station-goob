@@ -28,8 +28,8 @@ public sealed class EliteBossHudTest
         await server.WaitPost(() =>
         {
             elite = entMan.SpawnEntity(protoId, testMap.GridCoords);
-            // Any entity works as an aggressor; an item cannot die or wander off mid test.
-            attacker = entMan.SpawnEntity("Wrench", testMap.GridCoords);
+            // Aggressors must be living mobs; a cow is harmless enough for the short check.
+            attacker = entMan.SpawnEntity("MobCow", testMap.GridCoords);
         });
 
         await server.WaitRunTicks(5);

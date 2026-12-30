@@ -4,7 +4,6 @@ using System.Numerics;
 using Content.Shared._Lavaland.Aggression;
 using Content.Shared.CombatMode;
 using Content.Shared._Lavaland.Megafauna.Components;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Weapons.Melee;
@@ -20,7 +19,7 @@ namespace Content.Server._Lavaland.Megafauna;
 /// </summary>
 public sealed class MegafaunaChaseSystem : EntitySystem
 {
-    [Dependency] private readonly IEntityManager _entMan = default!;
+    [Dependency] private readonly AggressorsSystem _aggressors = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private readonly SharedCombatModeSystem _combatMode = default!;
@@ -30,17 +29,6 @@ public sealed class MegafaunaChaseSystem : EntitySystem
     private const float ChaseRange = 30f;
     private const float MeleeRange = 2.2f;
     private const float CircleRange = 3.5f;
-
-    private EntityQuery<AggressorComponent> _aggressorQuery;
-    private EntityQuery<MobStateComponent> _mobStateQuery;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        _aggressorQuery = GetEntityQuery<AggressorComponent>();
-        _mobStateQuery = GetEntityQuery<MobStateComponent>();
-    }
 
     public override void Update(float frameTime)
     {
@@ -101,13 +89,13 @@ public sealed class MegafaunaChaseSystem : EntitySystem
 
         foreach (var aggressor in aggressive.Aggressors)
         {
-            if (_entMan.Deleted(aggressor) || !TryComp(aggressor, out TransformComponent? xform))
+            if (!_aggressors.IsValidAggressor(aggressor)
+                || !TryComp(aggressor, out TransformComponent? xform))
+            {
                 continue;
+            }
 
             if (xform.MapID != selfXform.MapID)
-                continue;
-
-            if (_mobStateQuery.TryComp(aggressor, out var mobState) && _mobState.IsDead(aggressor, mobState))
                 continue;
 
             var distance = (_xform.GetWorldPosition(xform) - selfPos).Length();
