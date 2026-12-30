@@ -153,7 +153,7 @@ public sealed partial class VendingMachineSystem
         ["EncryptionKeyEngineering"] = 800,
         ["EncryptionKeyMedical"] = 800,
         ["EncryptionKeyScience"] = 800,
-        ["HandHeldMassScanner"] = 1000,
+        ["HandHeldMassScanner"] = 250,
         ["JetpackMiniFilled"] = 3500,
         ["RadioHandheld"] = 400,
         ["Crowbar"] = 500,
