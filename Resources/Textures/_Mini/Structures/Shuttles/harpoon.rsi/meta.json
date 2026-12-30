@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Harpoon chain links code-drawn, no image model, for Mini Station, 2026",
+  "size": { "x": 10, "y": 12 },
+  "states": [
+    { "name": "link" },
+    { "name": "link-side" }
+  ]
+}

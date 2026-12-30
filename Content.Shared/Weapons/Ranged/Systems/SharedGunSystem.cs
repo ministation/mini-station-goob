@@ -17,6 +17,7 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Mech.Components; // Goobstation
 using Content.Shared._Goobstation.Weapons.Ranged; // Goob
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Buckle.Components;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Tag;
@@ -503,7 +504,8 @@ public abstract partial class SharedGunSystem : EntitySystem
         var shooterEv = new ShooterImpulseEvent();
         RaiseLocalEvent(user, ref shooterEv);
 
-        if (shooterEv.Push)
+        // A recoil impulse on a buckled rider shifts them off the strap and triggers BuckleTransformCheck unbuckle.
+        if (shooterEv.Push && (!TryComp<BuckleComponent>(user, out var buckle) || !buckle.Buckled))
             CauseImpulse(fromCoordinates, toCoordinates.Value, (user, userPhysics));
 
         UpdateAmmoCount(gun); //GoobStation - Multishot

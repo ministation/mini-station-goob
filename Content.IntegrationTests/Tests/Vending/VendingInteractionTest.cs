@@ -35,7 +35,7 @@ public sealed class VendingInteractionTest : InteractionTest
 
     private const string RestockBoxOtherProtoId = "InteractionTestRestockBoxOther";
     private const string WeaponVendingMachineProtoId = "InteractionTestWeaponVendingMachine";
-    private const int ChocolateSnackPrice = 150;
+    private const int ChocolateSnackPrice = 80;
     private static readonly ProtoId<DamageTypePrototype> TestDamageType = "Blunt";
 
     [TestPrototypes]
@@ -281,6 +281,10 @@ public sealed class VendingInteractionTest : InteractionTest
             Assert.That(state?.Inventory[VendedItemProtoId].Price,
                 Is.EqualTo(VendingMachineSystem.DefaultVendPrice),
                 "Client state must expose the trade post price.");
+            Assert.That(vendingSystem.GetVendPrice("AstroVendPOIInventory", "HandHeldMassScanner", vendorEnt),
+                Is.EqualTo(250), "Handheld mass scanner must cost 250 credits.");
+            Assert.That(vendingSystem.GetVendPrice("AstroVendInventory", "HandHeldMassScanner", vendorEnt),
+                Is.EqualTo(250), "Station AstroVend must sell the mass scanner for 250 credits too.");
         });
 
         await Server.WaitPost(() =>
@@ -328,7 +332,7 @@ public sealed class VendingInteractionTest : InteractionTest
     }
 
     [Test]
-    public async Task OutpostWeaponPricesAreHighAndPerItemTest()
+    public async Task OutpostWeaponPricesAreTieredAndPerItemTest()
     {
         await SpawnTarget(WeaponVendingMachineProtoId);
         var vendorEnt = SEntMan.GetEntity(Target.Value);
@@ -354,14 +358,14 @@ public sealed class VendingInteractionTest : InteractionTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(pistol, Is.InRange(5000, 15000), "Pistols must cost 5-15k credits.");
-            Assert.That(revolver, Is.InRange(5000, 15000), "Revolvers must cost 5-15k credits.");
-            Assert.That(laser, Is.InRange(20000, 80000), "Laser carbines must cost 20-80k credits.");
-            Assert.That(rifle, Is.InRange(20000, 80000), "Rifles must cost 20-80k credits.");
-            Assert.That(sniper, Is.InRange(20000, 80000), "Sniper rifles must cost 20-80k credits.");
-            Assert.That(shotgun, Is.InRange(20000, 80000), "Shotguns must cost 20-80k credits.");
-            Assert.That(ammoBox, Is.GreaterThanOrEqualTo(500), "Ammunition boxes must be expensive.");
-            Assert.That(magazine, Is.GreaterThanOrEqualTo(500), "Magazines must be expensive.");
+            Assert.That(pistol, Is.InRange(1000, 3000), "Pistols must cost 1-3k credits.");
+            Assert.That(revolver, Is.InRange(1000, 4000), "Revolvers must cost 1-4k credits.");
+            Assert.That(laser, Is.InRange(3000, 10000), "Laser carbines must cost 3-10k credits.");
+            Assert.That(rifle, Is.InRange(3000, 10000), "Rifles must cost 3-10k credits.");
+            Assert.That(sniper, Is.InRange(3000, 10000), "Sniper rifles must cost 3-10k credits.");
+            Assert.That(shotgun, Is.InRange(3000, 10000), "Shotguns must cost 3-10k credits.");
+            Assert.That(ammoBox, Is.InRange(200, 2000), "Ammunition boxes must be affordable but paid.");
+            Assert.That(magazine, Is.InRange(100, 1000), "Magazines must be affordable but paid.");
             Assert.That(rifle, Is.GreaterThan(pistol), "Long guns must cost more than pistols.");
             Assert.That(state, Is.Not.Null, "Client state must be available.");
             Assert.That(state!.Inventory["WeaponPistolMk58"].Price, Is.EqualTo(pistol),

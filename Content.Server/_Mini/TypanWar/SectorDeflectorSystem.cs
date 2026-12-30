@@ -34,7 +34,7 @@ namespace Content.Server._Mini.TypanWar;
 /// </summary>
 public sealed class SectorDeflectorSystem : EntitySystem
 {
-    private const float BulletArcLength = 10f;
+    private const float BulletArcLength = 3f;
     private const float MeteorArcScale = 0.4f;
     private const float GrenadeArcScale = 0.25f;
     private const float ShuttleArcScale = 1.8f;
