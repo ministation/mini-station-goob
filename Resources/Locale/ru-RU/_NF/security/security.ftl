@@ -322,3 +322,12 @@ uplink-security-webbing-desc = Заполненная разгрузка слу�
 
 uplink-security-hoverbike-name = Упаковка ховербайка СБ
 uplink-security-hoverbike-desc = Упаковка с выданной СБ турбиной и рулём от мотоцикла. Ключи уже вставлены в замок зажигания. Очень безопасно.
+
+uplink-security-lightsaber-blue-name = Лазерный меч (синий)
+uplink-security-lightsaber-blue-desc = Лазерный клинок синего цвета, способный отражать часть энергетических снарядов.
+
+uplink-security-lightsaber-green-name = Лазерный меч (зелёный)
+uplink-security-lightsaber-green-desc = Лазерный клинок зелёного цвета, способный отражать часть энергетических снарядов.
+
+uplink-security-lightsaber-purple-name = Лазерный меч (фиолетовый)
+uplink-security-lightsaber-purple-desc = Лазерный клинок фиолетового цвета, способный отражать часть энергетических снарядов.

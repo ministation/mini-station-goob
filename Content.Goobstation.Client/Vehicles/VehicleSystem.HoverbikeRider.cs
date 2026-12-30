@@ -17,6 +17,8 @@ public sealed partial class VehicleSystem
     private const float RiderCut = -2f;
     private const float RiderLift = 3f;
 
+    private readonly Dictionary<EntityUid, Vector2> _riderBaseOffsets = new();
+
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -33,17 +35,35 @@ public sealed partial class VehicleSystem
         while (query.MoveNext(out var uid, out var buckle, out var riderSprite))
         {
             var onHoverbike = buckle.BuckledTo is { } strap
-                && TryComp<HoverbikeComponent>(strap, out _)
-                && TryComp<SpriteComponent>(strap, out var bikeSprite);
+                && HasComp<HoverbikeComponent>(strap);
 
             SetRiderShader(riderSprite, onHoverbike);
-            if (!onHoverbike || !TryComp<SpriteComponent>(buckle.BuckledTo!.Value, out var bike))
-                continue;
+            if (onHoverbike && TryComp<SpriteComponent>(buckle.BuckledTo!.Value, out var bike))
+            {
+                // The vehicle itself must cover the rider, including when turning diagonally.
+                var depth = bike.DrawDepth - 1;
+                if (riderSprite.DrawDepth != depth)
+                    _sprite.SetDrawDepth((uid, riderSprite), depth);
 
-            // The vehicle itself must cover the rider, including when turning diagonally.
-            var depth = bike.DrawDepth - 1;
-            if (riderSprite.DrawDepth != depth)
-                _sprite.SetDrawDepth((uid, riderSprite), depth);
+                // The rider sits 1 px to the left of the hull center on a buckled strap; nudge screen-right by 1 px.
+                if (!_riderBaseOffsets.TryGetValue(uid, out var baseOffset))
+                    _riderBaseOffsets[uid] = baseOffset = riderSprite.Offset;
+
+                var eyeRotation = _eye.CurrentEye.Rotation;
+                var worldRotation = _transform.GetWorldRotation(uid);
+                var screenDelta = new Vector2(1f / 32f, 0f);
+                var localDelta = riderSprite.NoRotation
+                    ? screenDelta
+                    : (-worldRotation).RotateVec((-eyeRotation).RotateVec(screenDelta));
+                var offset = baseOffset + localDelta;
+                if (riderSprite.Offset != offset)
+                    _sprite.SetOffset((uid, riderSprite), offset);
+            }
+            else if (_riderBaseOffsets.Remove(uid, out var savedOffset))
+            {
+                if (riderSprite.Offset != savedOffset)
+                    _sprite.SetOffset((uid, riderSprite), savedOffset);
+            }
         }
     }
 
@@ -73,6 +93,7 @@ public sealed partial class VehicleSystem
 
     private void OnRiderBuckleTerminating(Entity<BuckleComponent> ent, ref EntityTerminatingEvent args)
     {
+        _riderBaseOffsets.Remove(ent.Owner);
         if (TryComp<SpriteComponent>(ent, out var sprite))
             SetRiderShader(sprite, false);
     }

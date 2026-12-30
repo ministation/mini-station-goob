@@ -55,6 +55,11 @@
     - Typan
     - Aspid
 - type: additionalMap
+  id: MiniLotos
+  maps:
+    - Typan
+    - Aspid
+- type: additionalMap
   id: MiniMarathon
   maps:
     - Typan

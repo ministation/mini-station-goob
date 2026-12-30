@@ -13,6 +13,9 @@
   setPreference: true
   whitelisted: false
   canBeAntag: true
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 10h
   access:
   - Pirate
   special:

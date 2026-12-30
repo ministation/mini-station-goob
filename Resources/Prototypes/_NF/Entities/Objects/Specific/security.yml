@@ -96,26 +96,35 @@
 - type: entity
   parent: BaseSecurityUplinkRadio
   id: BaseSecurityUplinkRadioSheriff
-  suffix: 5 FUC, Head of Security
+  suffix: 20 FUC, Head of Security
   components:
   - type: Store
     balance:
-      FrontierUplinkCoin: 5
+      FrontierUplinkCoin: 20
 
 - type: entity
   parent: BaseSecurityUplinkRadio
   id: BaseSecurityUplinkRadioOfficer
-  suffix: 5 FUC, Officer
+  suffix: 15 FUC, Officer
   components:
   - type: Store
     balance:
-      FrontierUplinkCoin: 5
+      FrontierUplinkCoin: 15
 
 - type: entity
   parent: BaseSecurityUplinkRadio
   id: BaseSecurityUplinkRadioCadet
-  suffix: 5 FUC, Junior
+  suffix: 10 FUC, Junior
   components:
   - type: Store
     balance:
-      FrontierUplinkCoin: 5
+      FrontierUplinkCoin: 10
+
+- type: entity
+  parent: BaseSecurityUplinkRadio
+  id: BaseSecurityUplinkRadioWardenHelper
+  suffix: 20 FUC, Warden Helper
+  components:
+  - type: Store
+    balance:
+      FrontierUplinkCoin: 20

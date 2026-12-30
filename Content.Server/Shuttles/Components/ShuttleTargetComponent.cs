@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Numerics;
+
 namespace Content.Server.Shuttles.Components;
 
 /// <summary>One pilot owns the battery of a grid. Never persist a live fire order.</summary>
@@ -11,4 +13,7 @@ public sealed partial class ShuttleTargetComponent : Component
     public EntityUid Target;
     public bool Fire;
     public int Guns;
+    /// <summary>Local position on the target grid being aimed at, if retargeted onto intact structures.</summary>
+    public Vector2? AimLocal;
+    public TimeSpan NextAimCheck;
 }

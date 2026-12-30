@@ -253,12 +253,14 @@ public sealed class SectorStrikeTest
             {
                 Assert.That(strike.TryGetWarning(target, out _, out _), Is.False, "the strike must clear the warning");
                 Assert.That(strike.ActiveWarningCount, Is.Zero);
-                Assert.That(entMan.EntityExists(targetWall) &&
-                            entMan.GetComponent<DamageableComponent>(targetWall).TotalDamage <= 0,
-                    Is.False, "the strike must damage the target hull through its deflector shield");
-                Assert.That(entMan.EntityExists(securityWall), Is.True,
+                Assert.That(!entMan.EntityExists(targetWall) ||
+                            entMan.GetComponent<DamageableComponent>(targetWall).TotalDamage >= 300,
+                    Is.True, "the strike must severely damage or destroy reinforced target hull through its deflector shield");
+                Assert.That(entMan.EntityExists(securityWall) &&
+                            entMan.GetComponent<DamageableComponent>(securityWall).TotalDamage <= 0,
                     "a security shuttle in the blast radius must not be damaged");
-                Assert.That(entMan.EntityExists(stationWall), Is.True,
+                Assert.That(entMan.EntityExists(stationWall) &&
+                            entMan.GetComponent<DamageableComponent>(stationWall).TotalDamage <= 0,
                     "the station in the blast radius must not be damaged");
                 Assert.That(maps.GetTileRef(security, entMan.GetComponent<MapGridComponent>(security), Vector2i.Zero)
                     .Tile.TypeId, Is.EqualTo(securityTileType), "the security shuttle tiles must stay intact");

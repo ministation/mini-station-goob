@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: gameMap
+  id: MiniLotos
+  mapName: 'NTLT Лотос'
+  mapPath: /Maps/_Mini/lotos.yml
+  maxRandomOffset: 0
+  randomRotation: false
+  minPlayers: 25
+  maxPlayers: 40
+  stations:
+    MiniLotos:
+      stationProto: StandardNanotrasenStation
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: '{0} Лотос {1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: 'LT'
+        - type: StationEmergencyShuttle
+          emergencyShuttlePath: /Maps/_CorvaxGoob/Stations/Bagel/Shuttles/corvax_emergency_bagel.yml
+        - type: StationJobs
+          availableJobs:
+            # command
+            Captain: [ 1, 1 ]
+            BlueshieldOfficer: [ 1, 1 ]
+            NanotrasenRepresentative: [ 1, 1 ]
+            # cargo
+            Quartermaster: [ 1, 1 ]
+            SalvageSpecialist: [ 1, 2 ]
+            CargoTechnician: [ 1, 2 ]
+            ShaftMiner: [ 1, 2 ]
+            # engineering
+            ChiefEngineer: [ 1, 1 ]
+            AtmosphericTechnician: [ 1, 2 ]
+            StationEngineer: [ 2, 3 ]
+            TechnicalAssistant: [ 1, 2 ]
+            # medical
+            ChiefMedicalOfficer: [ 1, 1 ]
+            MedicalDoctor: [ 2, 2 ]
+            Geneticist: [ 0, 1 ]
+            MedicalIntern: [ 1, 2 ]
+            Psychologist: [ 0, 1 ]
+            Paramedic: [ 1, 1 ]
+            Chemist: [ 1, 1 ]
+            Surgeon: [ 1, 1 ]
+            Virologist: [ 0, 1 ]
+            # science
+            ResearchDirector: [ 1, 1 ]
+            Scientist: [ 2, 3 ]
+            ResearchAssistant: [ 1, 2 ]
+            Roboticist: [ 1, 1 ]
+            # security
+            HeadOfSecurity: [ 1, 1 ]
+            Warden: [ 1, 1 ]
+            WardenHelper: [ 0, 1 ]
+            SecurityOfficer: [ 2, 3 ]
+            SecurityCadet: [ 1, 2 ]
+            Detective: [ 1, 1 ]
+            Pilot: [ 1, 2 ]
+            Brigmedic: [ 0, 1 ]
+            # court
+            Lawyer: [ 1, 1 ]
+            Magistrate: [ 0, 1 ]
+            # service
+            HeadOfPersonnel: [ 1, 1 ]
+            Bartender: [ 1, 1 ]
+            Botanist: [ 1, 2 ]
+            Chaplain: [ 0, 1 ]
+            Chef: [ 1, 1 ]
+            Clown: [ 0, 1 ]
+            Janitor: [ 1, 2 ]
+            Librarian: [ 0, 1 ]
+            Mime: [ 0, 1 ]
+            Musician: [ 0, 1 ]
+            Reporter: [ 0, 1 ]
+            ServiceWorker: [ 0, 2 ]
+            Rancher: [ 1, 2 ]
+            AdventurerGuildMaster: [ 1, 1 ]
+            CivilianPilot: [ 5, 5 ]
+            # pirates
+            NFPirateCaptain: [ 1, 1 ]
+            NFPirateFirstMate: [ 3, 3 ]
+            NFPirate: [ -1, -1 ]
+            Passenger: [ -1, -1 ]
+            RadioHost: [ 0, 1 ]
+            #silicon
+            StationAi: [ 1, 1 ]
+            Borg: [ 1, 2 ]
+        - type: StationBlobConfig
+          stageBegin: 40
+          stageCritical: 450
+          stageTheEnd: 1000

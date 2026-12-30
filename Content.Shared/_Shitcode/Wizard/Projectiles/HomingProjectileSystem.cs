@@ -41,12 +41,13 @@ public sealed class HomingProjectileSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var homing, out var physics, out var xform, out var fix))
         {
-            homing.HomingAccumulator -= frameTime;
+            homing.HomingAccumulator += frameTime;
 
-            if (homing.HomingAccumulator >= 0)
+            if (homing.HomingAccumulator < homing.HomingTime)
                 continue;
 
-            homing.HomingAccumulator = homing.HomingTime;
+            var elapsed = homing.HomingAccumulator;
+            homing.HomingAccumulator = homing.HomingTime > 0f ? homing.HomingAccumulator - homing.HomingTime : 0f;
 
             if (_frozenQuery.HasComp(uid))
                 continue;
@@ -69,7 +70,7 @@ public sealed class HomingProjectileSystem : EntitySystem
             if (homing.HomingSpeed != null)
                 speed = MathHelper.DegreesToRadians(homing.HomingSpeed.Value);
 
-            _rotate.TryRotateTo(uid, goalAngle, frameTime, homing.Tolerance, speed, xform);
+            _rotate.TryRotateTo(uid, goalAngle, elapsed, homing.Tolerance, speed, xform);
 
             var projectileSpeed = physics.LinearVelocity.Length();
             var velocity = _transform.GetWorldRotation(xform).ToWorldVec() * projectileSpeed;

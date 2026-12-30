@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Robust.Shared.GameStates;
+
 namespace Content.Shared.Shuttles.Components;
 
 /// <summary>
 /// Shipboard harpoon launcher. Fired manually from the shuttle console combat panel,
 /// never by the automatic turret salvo. Pulls the ship its projectile latches onto toward the firing ship.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class ShipHarpoonComponent : Component
 {
     /// <summary>Maximum distance from the harpoon to a target to fire it.</summary>
