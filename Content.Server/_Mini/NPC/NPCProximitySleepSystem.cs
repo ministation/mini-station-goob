@@ -6,6 +6,7 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Server.GameTicking.Events;
+using Content.Shared.Mobs.Systems;
 using Content.Shared._Mini.MiniCCVars;
 using Content.Shared.Mind.Components;
 using Robust.Server.Player;
@@ -26,6 +27,7 @@ public sealed class NPCProximitySleepSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPlayerManager _players = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
 
     private bool _enabled = true;
     private float _distanceSq = 20f * 20f;
@@ -94,6 +96,10 @@ public sealed class NPCProximitySleepSystem : EntitySystem
                 continue;
 
             if (HasComp<ActorComponent>(uid))
+                continue;
+
+            // Dead or critical mobs must stay asleep even when players stand next to their bodies.
+            if (_mobState.IsIncapacitated(uid))
                 continue;
 
             if (TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind)

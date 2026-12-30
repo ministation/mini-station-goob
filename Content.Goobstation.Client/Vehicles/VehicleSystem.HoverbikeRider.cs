@@ -6,6 +6,7 @@ using Content.Shared._NF.Vehicle.Components;
 using Content.Shared.Buckle.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Prototypes;
 
 namespace Content.Goobstation.Client.Vehicles;
@@ -51,7 +52,11 @@ public sealed partial class VehicleSystem
 
                 var eyeRotation = _eye.CurrentEye.Rotation;
                 var worldRotation = _transform.GetWorldRotation(uid);
-                var screenDelta = new Vector2(1f / 32f, 0f);
+                // Front (South) and back (North) views sit 1 sprite pixel further left than side views.
+                var spriteAngle = (worldRotation + eyeRotation).Reduced().FlipPositive();
+                var spriteDir = SpriteComponent.Layer.GetDirection(RsiDirectionType.Dir4, spriteAngle);
+                var shiftPixels = spriteDir is RsiDirection.South or RsiDirection.North ? 0f : 1f;
+                var screenDelta = new Vector2(shiftPixels / 32f, 0f);
                 var localDelta = riderSprite.NoRotation
                     ? screenDelta
                     : (-worldRotation).RotateVec((-eyeRotation).RotateVec(screenDelta));

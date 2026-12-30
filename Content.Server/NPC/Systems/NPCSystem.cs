@@ -106,6 +106,9 @@ namespace Content.Server.NPC.Systems
         /// </summary>
         public void WakeNPC(EntityUid uid, HTNComponent? component = null)
         {
+            if (_mobState.IsIncapacitated(uid))
+                return;
+
             if (!Resolve(uid, ref component, false))
             {
                 return;
@@ -121,6 +124,11 @@ namespace Content.Server.NPC.Systems
             {
                 return;
             }
+
+            // Cancel any in-flight planning so a finished job is never applied after waking/sleeping later.
+            component.PlanningToken?.Cancel();
+            component.PlanningToken = null;
+            component.PlanningJob = null;
 
             // Don't bother with an event
             if (TryComp<HTNComponent>(uid, out var htn))
