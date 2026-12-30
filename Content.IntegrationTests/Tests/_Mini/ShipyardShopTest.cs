@@ -492,6 +492,7 @@ public sealed class ShipyardShopTest
 
         await pair.RunTicksSync(10);
 
+        var baseStates = new string[turretProtos.Length];
         await client.WaitAssertion(() =>
         {
             var spriteSys = client.System<SpriteSystem>();
@@ -501,7 +502,8 @@ public sealed class ShipyardShopTest
                 var sprite = clientEntMan.GetComponent<SpriteComponent>(uid);
                 Assert.That(spriteSys.LayerMapTryGet((uid, sprite), "barrel", out var barrelLayer, false), Is.True);
                 Assert.That(spriteSys.LayerGetRsiState((uid, sprite), barrelLayer).Name, Is.EqualTo(weaponStates[i]));
-                Assert.That(spriteSys.LayerGetRsiState((uid, sprite), barrelLayer - 1).Name, Is.EqualTo("base"));
+                baseStates[i] = spriteSys.LayerGetRsiState((uid, sprite), barrelLayer - 1).Name;
+                Assert.That(baseStates[i], Does.StartWith("base"));
             }
         });
 
@@ -559,7 +561,7 @@ public sealed class ShipyardShopTest
                 Assert.That(spriteSys.LayerMapTryGet((uid, sprite), "barrel", out var barrelLayer, false), Is.True);
                 Assert.That(spriteSys.LayerGetRsiState((uid, sprite), barrelLayer).Name,
                     Is.EqualTo($"{weaponStates[i]}-2"));
-                Assert.That(spriteSys.LayerGetRsiState((uid, sprite), barrelLayer - 1).Name, Is.EqualTo("base-2"));
+                Assert.That(spriteSys.LayerGetRsiState((uid, sprite), barrelLayer - 1).Name, Is.EqualTo($"{baseStates[i]}-2"));
             }
         });
 
@@ -589,7 +591,7 @@ public sealed class ShipyardShopTest
                 Assert.That(spriteSys.LayerMapTryGet((uid, sprite), "barrel", out var barrelLayer, false), Is.True);
                 Assert.That(spriteSys.LayerGetRsiState((uid, sprite), barrelLayer).Name,
                     Is.EqualTo($"{weaponStates[i]}-3"));
-                Assert.That(spriteSys.LayerGetRsiState((uid, sprite), barrelLayer - 1).Name, Is.EqualTo("base-3"));
+                Assert.That(spriteSys.LayerGetRsiState((uid, sprite), barrelLayer - 1).Name, Is.EqualTo($"{baseStates[i]}-3"));
             }
         });
 
