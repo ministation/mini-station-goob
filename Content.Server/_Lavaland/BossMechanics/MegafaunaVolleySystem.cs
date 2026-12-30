@@ -7,6 +7,7 @@ using Content.Shared._Lavaland.Megafauna.Events;
 using Content.Shared._Lavaland.Megafauna.Systems;
 using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared.Chat;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Projectiles;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
@@ -31,6 +32,7 @@ public sealed class MegafaunaVolleySystem : EntitySystem
     [Dependency] private readonly MegafaunaBlinkSystem _blink = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
 
     public override void Initialize()
     {
@@ -48,7 +50,7 @@ public sealed class MegafaunaVolleySystem : EntitySystem
         var query = EntityQueryEnumerator<MegafaunaVolleyComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (TerminatingOrDeleted(uid))
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid))
             {
                 RemCompDeferred(uid, comp);
                 continue;
@@ -112,7 +114,7 @@ public sealed class MegafaunaVolleySystem : EntitySystem
 
     private void OnVolleyShutdown(Entity<MegafaunaVolleyComponent> ent, ref ComponentShutdown args)
     {
-        if (!ent.Comp.PauseAi || !ent.Comp.AiWasActive || TerminatingOrDeleted(ent.Owner))
+        if (!ent.Comp.PauseAi || !ent.Comp.AiWasActive || TerminatingOrDeleted(ent.Owner) || _mobState.IsDead(ent.Owner))
             return;
 
         if (!TryComp<MegafaunaAiComponent>(ent.Owner, out var ai) || ai.Active || ai.Schedule.Count == 0)
@@ -125,7 +127,7 @@ public sealed class MegafaunaVolleySystem : EntitySystem
     {
         // A world target that failed validation is still performed with the event's unset
         // (invalid) coordinates, so guard them like the other boss systems do.
-        if (args.Handled || TerminatingOrDeleted(args.Performer) || !args.Target.IsValid(EntityManager))
+        if (args.Handled || TerminatingOrDeleted(args.Performer) || _mobState.IsDead(args.Performer) || !args.Target.IsValid(EntityManager))
             return;
 
         // One volley at a time: a boss in the middle of a long barrage (the colossus finale) must not

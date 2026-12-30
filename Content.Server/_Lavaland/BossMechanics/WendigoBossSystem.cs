@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.Shared._Lavaland.Megafauna.Events;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Maps;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Projectiles;
@@ -31,6 +32,7 @@ public sealed class WendigoBossSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _xform = default!;
     [Dependency] private readonly StatusEffectsSystem _status = default!;
     [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
 
     private static readonly EntProtoId DizzyEffect = "StatusEffectWoozy";
 
@@ -66,6 +68,7 @@ public sealed class WendigoBossSystem : EntitySystem
     {
         if (args.Handled
             || TerminatingOrDeleted(args.Performer)
+            || _mobState.IsDead(args.Performer)
             || !TryComp<WendigoBossComponent>(args.Performer, out var boss))
             return;
 
@@ -127,6 +130,7 @@ public sealed class WendigoBossSystem : EntitySystem
     {
         if (args.Handled
             || TerminatingOrDeleted(args.Performer)
+            || _mobState.IsDead(args.Performer)
             || !TryComp<WendigoBossComponent>(args.Performer, out var boss)
             || HasComp<WendigoShockwaveComponent>(args.Performer))
             return;
@@ -171,7 +175,7 @@ public sealed class WendigoBossSystem : EntitySystem
         var query = EntityQueryEnumerator<WendigoBossComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var boss, out var xform))
         {
-            if (xform.Anchored)
+            if (xform.Anchored || _mobState.IsDead(uid))
                 continue;
 
             var position = _xform.GetWorldPosition(xform);
@@ -198,6 +202,12 @@ public sealed class WendigoBossSystem : EntitySystem
         var query = EntityQueryEnumerator<WendigoShockwaveComponent>();
         while (query.MoveNext(out var uid, out var wave))
         {
+            if (_mobState.IsDead(uid))
+            {
+                FinishShockwave(uid);
+                continue;
+            }
+
             if (wave.Repeat < wave.Repeats)
             {
                 if (now < wave.Next)

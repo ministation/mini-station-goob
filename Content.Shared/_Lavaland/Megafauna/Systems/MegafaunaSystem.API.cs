@@ -17,6 +17,9 @@ public sealed partial class MegafaunaSystem
 {
     public void StartupMegafauna(Entity<MegafaunaAiComponent> ent)
     {
+        if (_mobState.IsDead(ent))
+            return;
+
         RaiseLocalEvent(ent, new MegafaunaStartupEvent());
         ent.Comp.Active = true;
     }
@@ -29,6 +32,8 @@ public sealed partial class MegafaunaSystem
 
     public void KillMegafauna(Entity<MegafaunaAiComponent> ent)
     {
+        // Clear the schedule even if the AI was already paused (e.g. mid-volley/swoop) on death.
+        ent.Comp.Schedule.Clear();
         RaiseLocalEvent(ent, new MegafaunaKilledEvent());
         ent.Comp.Active = false;
     }

@@ -110,6 +110,12 @@ public sealed class MegafaunaSwoopSystem : EntitySystem
             if (swoop.LandAt is not { } landAt)
                 continue;
 
+            if (_mobState.IsDead(uid))
+            {
+                Finish((uid, swoop));
+                continue;
+            }
+
             var landing = GetLandingCoords(uid, swoop);
             var target = _xform.ToMapCoordinates(landing);
             if (swoop.FlightSeconds <= 0f || target.MapId != swoop.Origin.MapId)
@@ -243,7 +249,7 @@ public sealed class MegafaunaSwoopSystem : EntitySystem
             {
                 // The last aggressor can leave during the flight and shut the AI down: its schedule
                 // is cleared, so do not wake it back up (the volley pause already guards this way).
-                ai.Active = comp.AiWasActive && ai.Schedule.Count > 0;
+                ai.Active = comp.AiWasActive && ai.Schedule.Count > 0 && !_mobState.IsDead(ent.Owner);
                 Dirty(ent.Owner, ai);
             }
         }

@@ -2,6 +2,7 @@ markings-used = Used Markings
 markings-unused = Unused Markings
 markings-add = Add Marking
 markings-remove = Remove Marking
+markings-quick-hint = Right-click or double-click: add or remove
 markings-rank-up = Up
 markings-rank-down = Down
 markings-search = Search

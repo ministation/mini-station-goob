@@ -12,6 +12,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Client.Utility;
+using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
@@ -34,6 +35,12 @@ public sealed partial class MarkingPicker : Control
     public Action<MarkingSet>? OnMarkingRankChange;
 
     private List<Color> _currentMarkingColors = new();
+
+    private const long DoubleClickMs = 400;
+    private ItemList.Item? _lastUnusedClickItem;
+    private long _lastUnusedClickTime;
+    private ItemList.Item? _lastUsedClickItem;
+    private long _lastUsedClickTime;
 
     private ItemList.Item? _selectedMarking;
     private ItemList.Item? _selectedUnusedMarking;
@@ -140,10 +147,15 @@ public sealed partial class MarkingPicker : Control
         CMarkingsUnused.OnItemSelected += item =>
             _selectedUnusedMarking = CMarkingsUnused[item.ItemIndex];
 
+        CMarkingsUnused.OnKeyBindDown += args => OnMarkingListRightClick(args, unused: true);
+        CMarkingsUnused.OnKeyBindUp += args => OnMarkingListClickUp(args, unused: true);
+
         CMarkingAdd.OnPressed += _ =>
             MarkingAdd();
 
         CMarkingsUsed.OnItemSelected += OnUsedMarkingSelected;
+        CMarkingsUsed.OnKeyBindDown += args => OnMarkingListRightClick(args, unused: false);
+        CMarkingsUsed.OnKeyBindUp += args => OnMarkingListClickUp(args, unused: false);
 
         CMarkingRemove.OnPressed += _ =>
             MarkingRemove();
@@ -506,16 +518,87 @@ public sealed partial class MarkingPicker : Control
         OnMarkingColorChange?.Invoke(_currentMarkings);
     }
 
-    private void MarkingAdd()
+    private static ItemList.Item? ItemAt(ItemList list, GUIBoundKeyEventArgs args)
     {
-        if (_selectedUnusedMarking is null) return;
+        for (var i = 0; i < list.Count; i++)
+        {
+            var item = list[i];
+            if (item.Region is { } region && region.Contains(args.RelativePixelPosition))
+                return item;
+        }
+
+        return null;
+    }
+
+    private void OnMarkingListRightClick(GUIBoundKeyEventArgs args, bool unused)
+    {
+        if (args.Function != EngineKeyFunctions.UIRightClick)
+            return;
+
+        var item = ItemAt(unused ? CMarkingsUnused : CMarkingsUsed, args);
+        if (item == null || item.Disabled)
+            return;
+
+        args.Handle();
+        if (unused)
+            MarkingAdd(item);
+        else
+            MarkingRemove(item);
+    }
+
+    private void OnMarkingListClickUp(GUIBoundKeyEventArgs args, bool unused)
+    {
+        if (args.Function != EngineKeyFunctions.UIClick)
+            return;
+
+        var item = ItemAt(unused ? CMarkingsUnused : CMarkingsUsed, args);
+        if (item == null || item.Disabled)
+            return;
+
+        var now = Environment.TickCount64;
+        var lastItem = unused ? _lastUnusedClickItem : _lastUsedClickItem;
+        var lastTime = unused ? _lastUnusedClickTime : _lastUsedClickTime;
+
+        if (!ReferenceEquals(lastItem, item) || now - lastTime >= DoubleClickMs)
+        {
+            if (unused)
+            {
+                _lastUnusedClickItem = item;
+                _lastUnusedClickTime = now;
+            }
+            else
+            {
+                _lastUsedClickItem = item;
+                _lastUsedClickTime = now;
+            }
+
+            return;
+        }
+
+        if (unused)
+            _lastUnusedClickItem = null;
+        else
+            _lastUsedClickItem = null;
+
+        args.Handle();
+        if (unused)
+            MarkingAdd(item);
+        else
+            MarkingRemove(item);
+    }
+
+    private void MarkingAdd(ItemList.Item? unusedItem = null)
+    {
+        unusedItem ??= _selectedUnusedMarking;
+        if (unusedItem == null || unusedItem.Disabled || !CMarkingsUnused.Contains(unusedItem))
+            return;
 
         if (_currentMarkings.PointsLeft(_selectedMarkingCategory) == 0 && !Forced)
         {
             return;
         }
 
-        var marking = (MarkingPrototype) _selectedUnusedMarking.Metadata!;
+        var marking = (MarkingPrototype) unusedItem.Metadata!;
         var markingObject = marking.AsMarking();
 
         // We need add hair markings in cloned set manually because _currentMarkings doesn't have it
@@ -556,41 +639,25 @@ public sealed partial class MarkingPicker : Control
 
         _currentMarkings.AddBack(_selectedMarkingCategory, markingObject);
 
-        UpdatePoints();
+        Populate(CMarkingSearch.Text);
+        PopulateUsed();
 
-        CMarkingsUnused.Remove(_selectedUnusedMarking);
-        var item = new ItemList.Item(CMarkingsUsed)
-        {
-            Text = Loc.GetString("marking-used", ("marking-name", $"{GetMarkingName(marking)}"), ("marking-category", Loc.GetString($"markings-category-{marking.MarkingCategory}"))),
-            Icon = _sprite.Frame0(marking.Sprites[0]),
-            Selectable = true,
-            Metadata = marking,
-        };
-        CMarkingsUsed.Insert(0, item);
-
-        _selectedUnusedMarking = null;
         OnMarkingAdded?.Invoke(_currentMarkings);
     }
 
-    private void MarkingRemove()
+    private void MarkingRemove(ItemList.Item? usedItem = null)
     {
-        if (_selectedMarking is null) return;
+        usedItem ??= _selectedMarking;
+        if (usedItem == null || !CMarkingsUsed.Contains(usedItem))
+            return;
 
-        var marking = (MarkingPrototype) _selectedMarking.Metadata!;
+        var marking = (MarkingPrototype) usedItem.Metadata!;
 
         _currentMarkings.Remove(_selectedMarkingCategory, marking.ID);
 
-        UpdatePoints();
+        Populate(CMarkingSearch.Text);
+        PopulateUsed();
 
-        CMarkingsUsed.Remove(_selectedMarking);
-
-        if (marking.MarkingCategory == _selectedMarkingCategory)
-        {
-            var item = CMarkingsUnused.AddItem($"{GetMarkingName(marking)}", _sprite.Frame0(marking.Sprites[0]));
-            item.Metadata = marking;
-        }
-        _selectedMarking = null;
-        CMarkingColors.Visible = false;
         OnMarkingRemoved?.Invoke(_currentMarkings);
     }
 }

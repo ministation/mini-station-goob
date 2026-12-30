@@ -37,7 +37,7 @@ public sealed partial class MegafaunaSystem
 
     private void OnAggressorAdded(Entity<MegafaunaAiComponent> ent, ref AggressorAddedEvent args)
     {
-        if (ent.Comp.Active)
+        if (ent.Comp.Active || _mobState.IsDead(ent))
             return;
 
         StartupMegafauna(ent);
@@ -60,8 +60,7 @@ public sealed partial class MegafaunaSystem
 
     private void OnStateChanged(Entity<MegafaunaAiComponent> ent, ref MobStateChangedEvent args)
     {
-        if (!ent.Comp.Active
-            || !_mobState.IsDead(ent))
+        if (!_mobState.IsDead(ent))
             return;
 
         KillMegafauna(ent);

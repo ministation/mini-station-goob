@@ -45,6 +45,13 @@ public sealed class MookLeapSystem : EntitySystem
         var query = EntityQueryEnumerator<MookLeapComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var leap, out var xform))
         {
+            if (_mobState.IsDead(uid))
+            {
+                if (leap.WindupUntil != TimeSpan.Zero || leap.Leaping)
+                    EndLeap((uid, leap));
+                continue;
+            }
+
             // Finish the wind-up and leap at the marked victim.
             if (leap.WindupUntil != TimeSpan.Zero)
             {
@@ -110,12 +117,14 @@ public sealed class MookLeapSystem : EntitySystem
 
     private void OnThrowHit(Entity<MookLeapComponent> ent, ref ThrowDoHitEvent args)
     {
-        if (!ent.Comp.Leaping)
+        if (!ent.Comp.Leaping || _mobState.IsDead(ent.Owner))
             return;
 
         var melee = CompOrNull<MeleeWeaponComponent>(ent);
         var damage = melee?.Damage ??
             new DamageSpecifier(_prototypes.Index<DamageTypePrototype>("Slash"), 15f);
+
+        var mook = ent.Owner;
 
         // TG: a successful leap is followed by a rapid melee combo.
         for (var i = 1; i <= ent.Comp.ComboHits; i++)
@@ -123,7 +132,7 @@ public sealed class MookLeapSystem : EntitySystem
             var victim = args.Target;
             Timer.Spawn(TimeSpan.FromSeconds(ent.Comp.ComboInterval * i), () =>
             {
-                if (Deleted(victim) || !_mobState.IsAlive(victim))
+                if (!Exists(mook) || _mobState.IsDead(mook) || Deleted(victim) || !_mobState.IsAlive(victim))
                     return;
 
                 _damageable.TryChangeDamage(victim, damage, origin: ent);
@@ -141,6 +150,7 @@ public sealed class MookLeapSystem : EntitySystem
 
     private void EndLeap(Entity<MookLeapComponent> ent)
     {
+        ent.Comp.WindupUntil = TimeSpan.Zero;
         ent.Comp.Leaping = false;
         ent.Comp.LeapTarget = null;
         ent.Comp.NextLeap = _timing.CurTime + ent.Comp.Cooldown;

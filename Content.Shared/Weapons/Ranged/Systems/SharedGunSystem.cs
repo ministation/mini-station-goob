@@ -557,8 +557,13 @@ public abstract partial class SharedGunSystem : EntitySystem
             if (!TryComp<TargetedProjectileComponent>(uid, out var targeted) || targeted.Target != userUid)
             {
                 projectile.IgnoredEntities.Add(GetNetEntity(userUid));
-                Dirty(uid, projectile);
             }
+
+            // Projectiles spawn at the rider's position, inside the vehicle/mount they are buckled to.
+            if (TryComp<BuckleComponent>(userUid, out var buckle) && buckle.BuckledTo is { } strap)
+                projectile.IgnoredEntities.Add(GetNetEntity(strap));
+
+            Dirty(uid, projectile);
 
             var ev = new PlayerShotProjectileEvent(uid, userUid);
             RaiseLocalEvent(ref ev);

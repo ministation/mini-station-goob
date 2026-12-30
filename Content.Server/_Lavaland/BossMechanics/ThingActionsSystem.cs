@@ -11,6 +11,7 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
@@ -51,6 +52,7 @@ public sealed class ThingActionsSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _xform = default!;
     [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
 
     public override void Initialize()
     {
@@ -61,7 +63,7 @@ public sealed class ThingActionsSystem : EntitySystem
 
     private void OnAttack(Entity<ThingBossComponent> ent, ref ThingAttackActionEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || _mobState.IsDead(ent.Owner))
             return;
 
         args.Handled = true;
@@ -99,7 +101,7 @@ public sealed class ThingActionsSystem : EntitySystem
 
         Timer.Spawn(TimeSpan.FromSeconds(1.5f), () =>
         {
-            if (TerminatingOrDeleted(uid))
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid))
                 return;
 
             _audio.PlayPvs(SpikeSound, coords);
@@ -120,7 +122,7 @@ public sealed class ThingActionsSystem : EntitySystem
 
         Timer.Spawn(TimeSpan.FromSeconds(0.5f), () =>
         {
-            if (TerminatingOrDeleted(boss))
+            if (TerminatingOrDeleted(boss) || _mobState.IsDead(boss))
                 return;
 
             PerformCharge(boss, target);
@@ -162,7 +164,7 @@ public sealed class ThingActionsSystem : EntitySystem
 
         Timer.Spawn(TimeSpan.FromSeconds(1.2f), () =>
         {
-            if (TerminatingOrDeleted(uid))
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid))
                 return;
 
             _audio.PlayPvs(ShriekSound, uid);
@@ -209,7 +211,7 @@ public sealed class ThingActionsSystem : EntitySystem
         var uid = ent.Owner;
         Timer.Spawn(TimeSpan.FromSeconds(1.5f), () =>
         {
-            if (TerminatingOrDeleted(uid))
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid))
                 return;
 
             _audio.PlayPvs(SpikeSound, Transform(uid).Coordinates);
@@ -242,7 +244,7 @@ public sealed class ThingActionsSystem : EntitySystem
 
         Timer.Spawn(TimeSpan.FromSeconds(delay), () =>
         {
-            if (TerminatingOrDeleted(uid))
+            if (TerminatingOrDeleted(uid) || _mobState.IsDead(uid))
                 return;
 
             _audio.PlayPvs(SpikeSound, target);

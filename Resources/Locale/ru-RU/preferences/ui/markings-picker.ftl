@@ -2,6 +2,7 @@ markings-used = Используемые черты
 markings-unused = Неиспользуемые черты
 markings-add = Добавить черту
 markings-remove = Убрать черту
+markings-quick-hint = ПКМ или двойной клик: добавить или убрать
 markings-rank-up = Вверх
 markings-rank-down = Вниз
 markings-search = Поиск
