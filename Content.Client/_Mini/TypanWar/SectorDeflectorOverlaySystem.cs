@@ -34,6 +34,7 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
     private float _buzzUntil;
     private MapId _buzzMap;
     private float _buzzGain;
+    private float _nextImpactSound;
 
     private static float Proximity(float distance)
     {
@@ -95,19 +96,33 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
     private void PlayImpact(SectorDeflectorHitEvent hit)
     {
         var eye = _eyes.CurrentEye.Position;
-        if (!hit.Shuttle || hit.Map != eye.MapId || _clock < _buzzUntil)
+        if (hit.Broken || hit.Map != eye.MapId)
             return;
 
-        var contact = hit.WorldCenter + new Vector2(MathF.Cos(hit.WorldAngle), MathF.Sin(hit.WorldAngle)) * hit.Radius;
+        var contact = WorldCenter(hit) + new Vector2(MathF.Cos(hit.WorldAngle), MathF.Sin(hit.WorldAngle)) * hit.Radius;
         var distance = Vector2.Distance(eye.Position, contact);
-        if (distance >= 32f)
+
+        if (hit.Shuttle)
+        {
+            if (distance >= 32f || _clock < _buzzUntil)
+                return;
+
+            _buzzUntil = _clock + 0.7f;
+            _buzzMap = hit.Map;
+            _buzzGain = 0.75f * (1f - distance / 32f);
+            _audio.PlayGlobal(_parry, Filter.Local(), true,
+                AudioParams.Default.WithPitchScale(0.78f).WithVolume(3f - distance));
+            return;
+        }
+
+        // Projectile interceptions had no impact sound at all; keep bursts dense but rate-limited.
+        if (distance >= 40f || _clock < _nextImpactSound)
             return;
 
-        _buzzUntil = _clock + 0.7f;
-        _buzzMap = hit.Map;
-        _buzzGain = 0.75f * (1f - distance / 32f);
+        _nextImpactSound = _clock + 0.08f;
+        var volume = Math.Clamp(1f - distance * 0.45f, -16f, 1f);
         _audio.PlayGlobal(_parry, Filter.Local(), true,
-            AudioParams.Default.WithPitchScale(0.78f).WithVolume(3f - distance));
+            AudioParams.Default.WithPitchScale(1.15f).WithVariation(0.15f).WithVolume(volume));
     }
 
     public override void Initialize()
@@ -301,7 +316,9 @@ public sealed class SectorDeflectorOverlaySystem : EntitySystem
                 return;
             var wave = impact ? 1f - fade * fade : 0f;
             var rows = impact ? (field.Shuttle || field.Broken ? MaxRows : 3) : 2;
-            var pitch = MathF.Min(0.85f, radius / (MaxRows + 1));
+            var pitch = impact && !field.Shuttle && !field.Broken
+                ? 0.35f
+                : MathF.Min(0.85f, radius / (MaxRows + 1));
             var depth = pitch * rows;
             var halfLength = radius * extent;
             var segments = Math.Clamp((int) MathF.Ceiling(halfLength * 3f), 24, Segments);

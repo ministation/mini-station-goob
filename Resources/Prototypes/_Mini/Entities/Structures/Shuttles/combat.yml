@@ -660,6 +660,7 @@
     muzzleFlash: null
   - type: ShipWeaponProjectile
   - type: HomingProjectile
+    homingTime: 0
   - type: TimedDespawn
     lifetime: 2.7
   - type: PointLight
