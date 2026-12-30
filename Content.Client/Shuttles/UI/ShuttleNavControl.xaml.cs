@@ -233,8 +233,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         DrawingHandleScreen handle,
         MapCoordinates mapPos,
         Matrix3x2 worldToShuttle,
-        Matrix3x2 shuttleToView,
-        HashSet<EntityUid> drawnGrids)
+        Matrix3x2 shuttleToView)
     {
         if (!SectorRadarActive || SectorMarkers.Count == 0)
             return;
@@ -244,14 +243,6 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         var viewMatrix = worldToShuttle * shuttleToView;
         foreach (var marker in SectorMarkers)
         {
-            if (marker.Kind != SectorNavMarkerKind.Distress &&
-                marker.Grid is { } markerGrid &&
-                EntManager.TryGetEntity(markerGrid, out var gridEntity) &&
-                drawnGrids.Contains(gridEntity.Value))
-            {
-                continue;
-            }
-
             var viewPos = Vector2.Transform(marker.Position, viewMatrix);
             var delta = viewPos - centre;
             var length = delta.Length();
@@ -379,9 +370,15 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
 
         _grids.Clear();
         Maps.FindGridsIntersecting(xform.MapID, new Box2(mapPos.Position - MaxRadarRangeVector, mapPos.Position + MaxRadarRangeVector), ref _grids, approx: true, includeMap: false);
-        var drawnGrids = new HashSet<EntityUid>();
-        if (ourGridId is { } ownGrid)
-            drawnGrids.Add(ownGrid);
+        var sectorMarkedNets = new HashSet<NetEntity>();
+        if (SectorRadarActive)
+        {
+            foreach (var marker in SectorMarkers)
+            {
+                if (marker.Grid is { } markerNet)
+                    sectorMarkedNets.Add(markerNet);
+            }
+        }
 
         // Frontier - collect blip location data outside foreach - more changes ahead
         var blipDataList = new List<BlipData>();
@@ -435,8 +432,9 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             // Hostile default: Color.Firebrick
             var labelName = _shuttles.GetIFFLabel(grid, self: false, iff);
 
-            var shouldDrawIFF = !hideMarker && ShowIFF && labelName != null;
-            if (!hideMarker && IFFFilter != null)
+            var hasSectorMarker = sectorMarkedNets.Contains(EntManager.GetNetEntity(gUid));
+            var shouldDrawIFF = SectorMapLabelRules.ShouldDrawIffLabel(hideMarker, ShowIFF, labelName, hasSectorMarker);
+            if (!hideMarker && !hasSectorMarker && IFFFilter != null)
             {
                 var gridBounds = grid.Comp.LocalAABB;
 
@@ -590,7 +588,6 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             if (!gridAABB.Intersects(viewAABB))
                 continue;
 
-            drawnGrids.Add(gUid);
             DrawGrid(handle, curGridToView, grid, labelColor, 0.055f);
             DrawDocks(handle, gUid, curGridToView);
         }
@@ -610,7 +607,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             }
         }
 
-        DrawSectorMarkers(handle, mapPos, worldToShuttle, shuttleToView, drawnGrids);
+        DrawSectorMarkers(handle, mapPos, worldToShuttle, shuttleToView);
         DrawSectorZone(handle);
 
         #region Radar blips
