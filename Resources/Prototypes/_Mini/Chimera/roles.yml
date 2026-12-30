@@ -192,6 +192,7 @@
   id: ChimeraVocalistGear
   parent: ChimeraBaseGear
   equipment:
+    neck: ChimeraVocalistMantle
     id: ChimeraMultiPDA_vol1
     pocket2: ChimeraUplinkCommander
     outerClothing: ChimeraLeaderClothingOuterHardsuit_vol1

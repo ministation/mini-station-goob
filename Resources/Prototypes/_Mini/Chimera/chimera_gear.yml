@@ -135,6 +135,20 @@
         Caustic: 0.75
 
 - type: entity
+  parent: ChimeraMantle_vol1
+  id: ChimeraVocalistMantle
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/mantle_leader.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/mantle_leader.rsi
+  - type: Item
+    sprite: _Mini/Chimera/mantle_leader.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/mantle_leader.rsi
+    state: icon
+
+- type: entity
   parent: [ClothingMaskGasSyndicate, BaseSyndicateContraband]
   id: ChimeraClothingMaskGas_vol1
   name: противогаз «Химера»
