@@ -21,6 +21,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
 using Robust.Shared.Random;
 
 namespace Content.Server.Shuttles.Systems;
@@ -41,8 +42,17 @@ public sealed partial class ShuttleConsoleSystem
     private void InitializeCombat()
     {
         _lastTracking = _timing.CurTime;
+        SubscribeLocalEvent<ShuttleTurretComponent, GunMuzzleFlashAttemptEvent>(OnShipWeaponFlash);
+        SubscribeLocalEvent<ShipHarpoonComponent, GunMuzzleFlashAttemptEvent>(OnShipWeaponFlash);
         SubscribeLocalEvent<ShuttleTurretComponent, AmmoShotEvent>(OnTurretAmmoShot);
         InitializeHarpoon();
+    }
+
+    private void OnShipWeaponFlash(EntityUid uid, Component component, ref GunMuzzleFlashAttemptEvent args)
+    {
+        // Replace the handheld flash with one attached to the rotating barrel.
+        args.Cancelled = true;
+        RaiseNetworkEvent(new ShuttleWeaponFiredEvent(GetNetEntity(uid)), Filter.Pvs(uid, entityManager: EntityManager));
     }
 
     private void OnTurretAmmoShot(EntityUid uid, ShuttleTurretComponent turret, AmmoShotEvent args)
