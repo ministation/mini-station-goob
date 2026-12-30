@@ -91,7 +91,7 @@ public sealed partial class MegafaunaSystem
 
         foreach (var aggressor in aggressive.Aggressors)
         {
-            if (TerminatingOrDeleted(aggressor)
+            if (!_aggressors.IsValidAggressor(aggressor)
                 || !TryComp(aggressor, out TransformComponent? xform)
                 || xform.MapID != bossXform.MapID)
                 continue;

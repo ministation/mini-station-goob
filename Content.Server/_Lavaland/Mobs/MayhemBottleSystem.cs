@@ -17,6 +17,7 @@ namespace Content.Server._Lavaland.Mobs;
 /// </summary>
 public sealed class MayhemBottleSystem : EntitySystem
 {
+    [Dependency] private readonly AggressorsSystem _aggressors = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
@@ -56,7 +57,7 @@ public sealed class MayhemBottleSystem : EntitySystem
             {
                 if (other == mob)
                     continue;
-                aggressive.Aggressors.Add(other);
+                _aggressors.AddAggressor((mob, aggressive), other);
             }
         }
 

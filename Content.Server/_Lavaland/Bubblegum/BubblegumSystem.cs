@@ -167,7 +167,7 @@ public sealed class BubblegumSystem : EntitySystem
             return;
         }
 
-        if (IsDead(origin) || ent.Comp.Slaughterlings.Contains(origin))
+        if (!_aggressors.IsValidAggressor(origin) || ent.Comp.Slaughterlings.Contains(origin))
             return;
 
         _aggressors.AddAggressor((ent.Owner, aggressive), origin);
@@ -201,7 +201,7 @@ public sealed class BubblegumSystem : EntitySystem
 
     private void OnBloodPuddleStepped(Entity<PuddleComponent> ent, ref StepTriggeredOnEvent args)
     {
-        if (!IsBloodPuddle(ent.Owner) || IsDead(args.Tripper))
+        if (!IsBloodPuddle(ent.Owner) || !_aggressors.IsValidAggressor(args.Tripper))
             return;
 
         var tripper = args.Tripper;
@@ -356,7 +356,7 @@ public sealed class BubblegumSystem : EntitySystem
     private void OnEnrageCloudStepped(Entity<BubblegumEnrageCloudComponent> ent, ref StepTriggeredOnEvent args)
     {
         var tripper = args.Tripper;
-        if (!HasComp<MobStateComponent>(tripper) || IsDead(tripper) || HasComp<BubblegumComponent>(tripper))
+        if (!_aggressors.IsValidAggressor(tripper) || HasComp<BubblegumComponent>(tripper))
             return;
 
         var cloudXform = Transform(ent.Owner);
@@ -1617,8 +1617,7 @@ public sealed class BubblegumSystem : EntitySystem
 
         foreach (var aggressor in aggressive.Aggressors)
         {
-            if (!Exists(aggressor) ||
-                IsDead(aggressor) ||
+            if (!_aggressors.IsValidAggressor(aggressor) ||
                 !TryComp(aggressor, out TransformComponent? xform) ||
                 xform.GridUid != gridUid)
             {
