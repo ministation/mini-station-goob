@@ -11,6 +11,8 @@ using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.GameTicking;
 using Content.Shared.Roles;
 using Content.Shared.Station.Components;
+using Content.Shared.Store;
+using Content.Shared.Store.Components;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
@@ -29,6 +31,15 @@ public sealed class LowPopSectorSystem : EntitySystem
     public const int TypanMinOnline = 30;
     private const string WarPresetId = "TypanStationWar";
     private const string SalvageJobId = "SalvageSpecialist";
+    private const int LowPopUplinkBalance = 5;
+    private static readonly ProtoId<CurrencyPrototype> UplinkCurrency = "FrontierUplinkCoin";
+    private static readonly HashSet<string> LowPopUplinkIds = new()
+    {
+        "BaseSecurityUplinkRadioSheriff",
+        "BaseSecurityUplinkRadioOfficer",
+        "BaseSecurityUplinkRadioCadet",
+        "BaseSecurityUplinkRadioWardenHelper",
+    };
 
     private static readonly ProtoId<JobPrototype>[] GatedJobs =
     {
@@ -58,6 +69,33 @@ public sealed class LowPopSectorSystem : EntitySystem
         SubscribeLocalEvent<LoadingMapsEvent>(OnLoadingMaps);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundCleanup);
         SubscribeLocalEvent<StationDataComponent, StationPostInitEvent>(OnStationPostInit);
+        SubscribeLocalEvent<RoundStartedEvent>(OnRoundStarted);
+    }
+
+    private void OnRoundStarted(RoundStartedEvent ev)
+    {
+        ApplyLowPopUplinkBalances();
+    }
+
+    /// <summary>
+    /// Sets all combat security uplinks spawned for this round to 5 FUC in low-pop rounds.
+    /// Runs on RoundStartedEvent, after starting gear is spawned. Normal rounds are untouched.
+    /// </summary>
+    public void ApplyLowPopUplinkBalances()
+    {
+        if (!IsEnabledNow)
+            return;
+
+        var query = EntityQueryEnumerator<StoreComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            var protoId = MetaData(uid).EntityPrototype?.ID;
+            if (protoId == null || !LowPopUplinkIds.Contains(protoId) || !comp.Balance.ContainsKey(UplinkCurrency))
+                continue;
+
+            comp.Balance[UplinkCurrency] = LowPopUplinkBalance;
+            Dirty(uid, comp);
+        }
     }
 
     private bool IsWarPreset() =>

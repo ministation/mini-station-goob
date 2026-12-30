@@ -97,9 +97,9 @@ public sealed class SecurityUplinkTest
             var radios = new (string Id, float Balance)[]
             {
                 ("BaseSecurityUplinkRadio", 0f),
-                ("BaseSecurityUplinkRadioCadet", 5f),
-                ("BaseSecurityUplinkRadioOfficer", 5f),
-                ("BaseSecurityUplinkRadioSheriff", 5f),
+                ("BaseSecurityUplinkRadioCadet", 10f),
+                ("BaseSecurityUplinkRadioOfficer", 15f),
+                ("BaseSecurityUplinkRadioSheriff", 20f),
                 ("BaseSecurityUplinkRadioDebug", 99999f),
                 ("BaseSecurityUplinkRadioWardenHelper", 20f),
             };

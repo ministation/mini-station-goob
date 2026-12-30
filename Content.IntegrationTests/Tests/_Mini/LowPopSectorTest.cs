@@ -10,6 +10,7 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Station.Components;
+using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._Mini;
 
@@ -70,6 +71,29 @@ public sealed class LowPopSectorTest
 
         await pair.RunTicksSync(20);
         await server.WaitAssertion(() => AssertLowOnlineLayout(server.EntMan));
+
+        var uplinks = new System.Collections.Generic.List<Robust.Shared.GameObjects.EntityUid>();
+        await server.WaitPost(() =>
+        {
+            EntityUid gridUid = EntityUid.Invalid;
+            var grids = server.EntMan.EntityQueryEnumerator<Robust.Shared.Map.Components.MapGridComponent, StationMemberComponent>();
+            while (grids.MoveNext(out var g, out _, out _))
+            {
+                if (!server.EntMan.HasComponent<PirateOutpostComponent>(g)) { gridUid = g; break; }
+            }
+            Assert.That(gridUid, Is.Not.EqualTo(EntityUid.Invalid));
+            var coords = new Robust.Shared.Map.EntityCoordinates(gridUid, 1.5f, 1.5f);
+            foreach (var proto in new[] { "BaseSecurityUplinkRadioSheriff", "BaseSecurityUplinkRadioOfficer", "BaseSecurityUplinkRadioCadet", "BaseSecurityUplinkRadioWardenHelper" })
+                uplinks.Add(server.EntMan.SpawnEntity(proto, coords));
+        });
+        await server.WaitPost(() => server.System<LowPopSectorSystem>().ApplyLowPopUplinkBalances());
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(uplinks, Has.Count.EqualTo(4));
+            foreach (var uid in uplinks)
+                Assert.That(server.EntMan.GetComponent<Content.Shared.Store.Components.StoreComponent>(uid)
+                    .Balance["FrontierUplinkCoin"].Float(), Is.EqualTo(5f), $"Low-pop uplink balance on {uid}");
+        });
 
         await server.WaitPost(() => ticker.RestartRound());
         await pair.CleanReturnAsync();
