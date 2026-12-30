@@ -427,7 +427,10 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             if (string.IsNullOrEmpty(iffText))
                 continue;
 
-            var existingStrings = _strings.GetOrNew(gridColor);
+            var labelColor = SectorMapLabelRules.GetMapGridLabelColor(gridColor,
+                EntManager.TryGetComponent<SectorStationSideComponent>(grid.Owner, out var labelSide) ? labelSide : null,
+                SectorRadarActive);
+            var existingStrings = _strings.GetOrNew(labelColor);
             existingStrings.Add((gridUiPos, iffText));
         }
 
