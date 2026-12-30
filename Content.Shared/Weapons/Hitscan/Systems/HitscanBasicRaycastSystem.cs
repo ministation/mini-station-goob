@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // <Trauma>
 using Content.Shared._Trauma.Projectiles;
 using Robust.Shared.Network;
