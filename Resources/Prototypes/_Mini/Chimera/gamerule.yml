@@ -4,8 +4,6 @@
 - type: entity
   parent: BaseObjective
   id: ChimeraDetonateObjective
-  name: chimera-objective-nuke-name
-  description: chimera-objective-nuke-description
   components:
   - type: Objective
     issuer: objective-issuer-syndicate

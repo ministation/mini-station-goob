@@ -224,6 +224,9 @@
         Slash: 0.95
         Radiation: 0.5
         Caustic: 0.5
+  - type: ContainerContainer
+    containers:
+      item: !type:ContainerSlot
   - type: ItemSlots
     slots:
       item:
@@ -315,6 +318,8 @@
     slots:
       - Back
       - suitStorage
+  - type: StaticPrice
+    price: 1000
 
 - type: entity
   parent: ChimeraClothingJetback_vol1
