@@ -72,6 +72,41 @@ namespace Content.Client.Ame.UI
             // format power statistics to pretty numbers
             CurrentPowerSupply.Text = $"{castState.CurrentPowerSupply:N1}";
             TargetedPowerSupply.Text = $"{castState.TargetedPowerSupply:N1}";
+
+            SetAlertStatus(castState);
+        }
+
+        private void SetAlertStatus(AmeControllerBoundUserInterfaceState state)
+        {
+            var safeInjection = state.CoreCount * 2;
+
+            if (state.CoreCount <= 0 || state.InjectionAmount == safeInjection)
+            {
+                AlertStatus.Visible = false;
+                return;
+            }
+
+            if (state.InjectionAmount > safeInjection)
+            {
+                AlertStatus.Text = Loc.GetString(
+                    "ame-window-engine-injection-status-overloaded-label",
+                    ("safe", safeInjection));
+                AlertStatus.FontColorOverride = Color.Red;
+                AlertStatus.Visible = true;
+                return;
+            }
+
+            if (!state.Injecting)
+            {
+                AlertStatus.Visible = false;
+                return;
+            }
+
+            AlertStatus.Text = Loc.GetString(
+                "ame-window-engine-injection-status-underloaded-label",
+                ("safe", safeInjection));
+            AlertStatus.FontColorOverride = Color.Yellow;
+            AlertStatus.Visible = true;
         }
     }
 }
