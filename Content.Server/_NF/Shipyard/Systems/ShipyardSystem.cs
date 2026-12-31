@@ -1571,7 +1571,7 @@ public sealed class ShipyardSystem : EntitySystem
                 restored = true;
             }
 
-            var liveByKey = new Dictionary<(Vector2i Tile, string Prototype), Queue<EntityUid>>();
+            var liveByKey = new Dictionary<(Vector2i Tile, string Prototype, Direction Rotation), Queue<EntityUid>>();
             var liveChildren = Transform(target).ChildEnumerator;
             while (liveChildren.MoveNext(out var liveChild))
             {
@@ -1584,7 +1584,7 @@ public sealed class ShipyardSystem : EntitySystem
                 if (string.IsNullOrEmpty(livePrototype))
                     continue;
 
-                var liveKey = (TileIndex(liveXform.LocalPosition), livePrototype);
+                var liveKey = (TileIndex(liveXform.LocalPosition), livePrototype, liveXform.LocalRotation.GetDir());
                 if (!liveByKey.TryGetValue(liveKey, out var liveQueue))
                     liveByKey[liveKey] = liveQueue = new Queue<EntityUid>();
                 liveQueue.Enqueue(liveChild);
@@ -1605,7 +1605,7 @@ public sealed class ShipyardSystem : EntitySystem
                 if (string.IsNullOrEmpty(prototype) || IsRepairDebris(prototype))
                     continue;
 
-                var key = (TileIndex(xform.LocalPosition), prototype);
+                var key = (TileIndex(xform.LocalPosition), prototype, xform.LocalRotation.GetDir());
                 blueprintChildren.Add((child, xform));
                 if (liveByKey.TryGetValue(key, out var liveQueue) && liveQueue.TryDequeue(out var liveChild))
                 {

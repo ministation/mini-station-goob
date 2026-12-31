@@ -425,6 +425,7 @@ public sealed class RealShipyardRepairTest
                               entMan.HasComponent<AtmosPipeColorComponent>(uid));
             var pipeProto = entMan.GetComponent<MetaDataComponent>(pipe).EntityPrototype!.ID;
             var pipePosition = entMan.GetComponent<TransformComponent>(pipe).LocalPosition;
+            var pipeRotation = entMan.GetComponent<TransformComponent>(pipe).LocalRotation.GetDir();
             var pipeColor = entMan.GetComponent<AtmosPipeColorComponent>(pipe).Color;
 
             var grinder = entMan.EntityQuery<MetaDataComponent>(true)
@@ -435,12 +436,14 @@ public sealed class RealShipyardRepairTest
             var grinderProto = entMan.GetComponent<MetaDataComponent>(grinder).EntityPrototype!.ID;
             var grinderPosition = entMan.GetComponent<TransformComponent>(grinder).LocalPosition;
 
-            EntityUid FindOnGrid(EntityUid grid, string prototype, Vector2 localPosition) =>
+            EntityUid FindOnGrid(EntityUid grid, string prototype, Vector2 localPosition, Direction? rotation = null) =>
                 entMan.EntityQuery<MetaDataComponent>(true)
                     .Select(m => m.Owner)
                     .FirstOrDefault(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == prototype &&
                                            entMan.GetComponent<TransformComponent>(uid).GridUid == grid &&
-                                           entMan.GetComponent<TransformComponent>(uid).LocalPosition == localPosition);
+                                           entMan.GetComponent<TransformComponent>(uid).LocalPosition == localPosition &&
+                                           (rotation == null ||
+                                            entMan.GetComponent<TransformComponent>(uid).LocalRotation.GetDir() == rotation.Value));
 
             void DestroyParts()
             {
@@ -460,7 +463,7 @@ public sealed class RealShipyardRepairTest
                 var targetAlarm = FindOnGrid(ship, airAlarmProto, airAlarmPosition);
                 if (targetAlarm != EntityUid.Invalid)
                     entMan.DeleteEntity(targetAlarm);
-                var targetPipe = FindOnGrid(ship, pipeProto, pipePosition);
+                var targetPipe = FindOnGrid(ship, pipeProto, pipePosition, pipeRotation);
                 if (targetPipe != EntityUid.Invalid)
                     entMan.DeleteEntity(targetPipe);
                 mapSystem.SetTile(ship, shipGrid, floorTile, new Tile(plating.TileId));
@@ -506,7 +509,7 @@ public sealed class RealShipyardRepairTest
                         network.DeviceLists.Contains(restoredAlarm)), Is.True,
                     "restored air alarm device list must be wired both ways");
 
-                var restoredPipe = FindOnGrid(grid, pipeProto, pipePosition);
+                var restoredPipe = FindOnGrid(grid, pipeProto, pipePosition, pipeRotation);
                 Assert.That(restoredPipe, Is.Not.EqualTo(EntityUid.Invalid), "destroyed pipe must be restored");
                 Assert.That(entMan.GetComponent<AtmosPipeColorComponent>(restoredPipe).Color, Is.EqualTo(pipeColor),
                     "restored pipe must keep its blueprint color");
