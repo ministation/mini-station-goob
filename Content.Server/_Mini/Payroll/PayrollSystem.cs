@@ -7,6 +7,7 @@ using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Chat;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
@@ -25,6 +26,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Server._Mini.Payroll;
 
@@ -309,8 +311,12 @@ public sealed partial class PayrollSystem : EntitySystem
         if (!_players.TryGetSessionById(user, out var session))
             return;
 
-        _chat.DispatchServerMessage(session, Loc.GetString("payroll-vault-protected",
-            ("asset", assetName), ("amount", amount)), suppressLog: true);
+        // The chat message contains the inline [credit/] icon, so send trusted markup instead of escaped text.
+        var message = Loc.GetString("payroll-vault-protected", ("asset", assetName), ("amount", amount));
+        var escaped = Loc.GetString("payroll-vault-protected",
+            ("asset", FormattedMessage.EscapeText(assetName)), ("amount", amount));
+        var wrapped = Loc.GetString("chat-manager-server-wrap-message", ("message", escaped));
+        _chat.ChatMessageToOne(ChatChannel.Server, message, wrapped, EntityUid.Invalid, false, session.Channel);
         _popup.PopupCursor(Loc.GetString("payroll-vault-protected-popup",
             ("asset", assetName), ("amount", amount)), session, PopupType.Large);
         _audio.PlayGlobal(PayrollPaidSound, session, AudioParams.Default.WithVolume(-4f));

@@ -133,7 +133,7 @@ public sealed class OwnedVesselRow : PanelContainer
 
         actions.AddChild(CreateButton(
             Loc.GetString("shipyard-console-sell", ("price", FormatPrice(owned.SellPrice, telecrystals))),
-            accessGranted, null, () => OnSell?.Invoke()));
+            accessGranted, null, () => OnSell?.Invoke(), creditIcon: !telecrystals));
 
         if (owned.Damage > 0)
         {
@@ -190,7 +190,8 @@ public sealed class OwnedVesselRow : PanelContainer
                     Loc.GetString("shipyard-console-install", ("price", FormatPrice(owned.ShieldCost, telecrystals))),
                     accessGranted && affordable,
                     accessGranted ? "shipyard-console-poor" : "shipyard-console-no-access",
-                    () => OnUpgrade?.Invoke(ShipyardUpgrade.Shield, owned.ShieldTier, owned.ShieldCost)));
+                    () => OnUpgrade?.Invoke(ShipyardUpgrade.Shield, owned.ShieldTier, owned.ShieldCost),
+                    creditIcon: !telecrystals));
             }
         }
 
@@ -225,7 +226,8 @@ public sealed class OwnedVesselRow : PanelContainer
                             ("price", FormatPrice(owned.EngineCost, telecrystals))),
                         accessGranted && affordable,
                         accessGranted ? "shipyard-console-poor" : "shipyard-console-no-access",
-                        () => OnUpgrade?.Invoke(ShipyardUpgrade.Engines, owned.EngineTier + 1, owned.EngineCost)));
+                        () => OnUpgrade?.Invoke(ShipyardUpgrade.Engines, owned.EngineTier + 1, owned.EngineCost),
+                        creditIcon: !telecrystals));
                 }
                 else
                 {
@@ -262,7 +264,8 @@ public sealed class OwnedVesselRow : PanelContainer
                         ("price", FormatPrice(owned.ArmamentCost, telecrystals))),
                     accessGranted && affordable,
                     accessGranted ? "shipyard-console-poor" : "shipyard-console-no-access",
-                    () => OnUpgrade?.Invoke(ShipyardUpgrade.Armament, owned.ArmamentTier + 1, owned.ArmamentCost)));
+                    () => OnUpgrade?.Invoke(ShipyardUpgrade.Armament, owned.ArmamentTier + 1, owned.ArmamentCost),
+                    creditIcon: !telecrystals));
             }
             else
             {

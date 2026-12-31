@@ -665,8 +665,8 @@
   id: UplinkPirateMedkitFilled
   name: uplink-pirate-medkit-filled-name
   description: uplink-pirate-medkit-filled-desc
-  productEntity: MiniBoxMedkitFilled4
-  icon: { sprite: Objects/Storage/boxes.rsi, state: box_medical }
+  productEntity: MedkitFilled
+  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: firstaid }
   cost:
     Doubloon: 1
   categories:
@@ -697,10 +697,10 @@
   id: UplinkPirateMedkitCombatFilled
   name: uplink-pirate-combat-medkit-name
   description: uplink-pirate-combat-medkit-desc
-  productEntity: MiniBoxMedkitCombatFilled4
-  icon: { sprite: Objects/Storage/boxes.rsi, state: box_medical }
+  productEntity: MedkitCombatFilled
+  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: blackkit }
   cost:
-    Doubloon: 1
+    Doubloon: 2
   categories:
     - UplinkPirateMedical
   conditions:

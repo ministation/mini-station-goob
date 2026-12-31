@@ -792,9 +792,11 @@ public sealed class ShipyardShopTest
 
             var buttons = Descendants(widget!).OfType<Button>().ToArray();
             Assert.That(buttons, Has.Length.EqualTo(3), "refresh, shield and armament upgrades");
-            Assert.That(buttons.Any(b => b.Text.Contains("20000")), Is.True,
+            Assert.That(buttons.Any(b => Descendants(b).OfType<Label>().Any(l => l.Text?.Contains("20000") == true)),
+                Is.True,
                 "armament upgrade button must show the total cost");
-            Assert.That(buttons.Any(b => b.Text.Contains("50000")), Is.True,
+            Assert.That(buttons.Any(b => Descendants(b).OfType<Label>().Any(l => l.Text?.Contains("50000") == true)),
+                Is.True,
                 "shield upgrade button must still be offered");
 
             widget.Dispose();

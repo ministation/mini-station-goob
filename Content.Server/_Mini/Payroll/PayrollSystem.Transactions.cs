@@ -5,6 +5,7 @@ using Content.Server.Administration.Managers;
 using Content.Server._Mini.AntagTokens;
 using Content.Server._Mini.TypanWar;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Chat;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared._Mini.Payroll;
@@ -358,8 +359,10 @@ public sealed partial class PayrollSystem
         if (!_players.TryGetSessionById(user, out var session))
             return;
 
-        _chat.DispatchServerMessage(session, Loc.GetString(taipan ? "payroll-paid-tc" : "payroll-paid",
-            ("amount", amount)), suppressLog: true);
+        // The chat message contains the inline [credit/] icon, so send trusted markup instead of escaped text.
+        var message = Loc.GetString(taipan ? "payroll-paid-tc" : "payroll-paid", ("amount", amount));
+        var wrapped = Loc.GetString("chat-manager-server-wrap-message", ("message", message));
+        _chat.ChatMessageToOne(ChatChannel.Server, message, wrapped, EntityUid.Invalid, false, session.Channel);
         _popup.PopupCursor(Loc.GetString(taipan ? "payroll-paid-tc-popup" : "payroll-paid-popup",
             ("amount", amount)), session, PopupType.Large);
         _audio.PlayGlobal(PayrollPaidSound, session, AudioParams.Default.WithVolume(-4f));

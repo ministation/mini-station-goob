@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-payroll-paid = Зарплата за смену зачислена: { $amount } кр. Баланс доступен в магазине.
+payroll-paid = Зарплата за смену зачислена: { $amount } [credit/]. Баланс доступен в магазине.
 payroll-paid-tc = Зарплата в ТК зачислена: { $amount } ТК. Баланс доступен в магазине.
-payroll-paid-popup = Зарплата: +{ $amount } кр
+payroll-paid-popup = Зарплата: +{ $amount } [credit/]
 payroll-paid-tc-popup = Зарплата: +{ $amount } ТК
-payroll-vault-protected = Вы защитили актив НаноТрейзен: { $asset }. Начислено: { $amount } кр.
-payroll-vault-protected-popup = Актив НТ защищён: { $asset }. Начислено: { $amount } кр.
+payroll-vault-protected = Вы защитили актив НаноТрейзен: { $asset }. Начислено: { $amount } [credit/].
+payroll-vault-protected-popup = Актив НТ защищён: { $asset }. Начислено: { $amount } [credit/].
 payroll-unavailable = Банк временно недоступен. Проверьте баланс перед повторной попыткой.
 payroll-denied = Нет доступа. Используйте КПК в слоте ID или в руке.
 payroll-wrong-bank = Ваша должность не имеет доступа к этому банку.
@@ -15,9 +15,9 @@ payroll-withdrawn = Деньги выданы в руку.
 payroll-busy = Предыдущая оплата ещё обрабатывается.
 payroll-insufficient = На личном счёте недостаточно средств.
 payroll-cancelled = Выдача отменена. Деньги возвращены на счёт.
-payroll-deposited = На счёт зачислено { $amount } кр.
+payroll-deposited = На счёт зачислено { $amount } [credit/].
 payroll-no-cash = В руке нет наличных для зачисления.
-payroll-bought-credits = Куплено { $amount } кр. Списано монеток: { $coins }.
+payroll-bought-credits = Куплено { $amount } [credit/]. Списано монеток: { $coins }.
 payroll-bought-tc = Куплено { $amount } ТК. Списано монеток: { $coins }.
 payroll-exchange-invalid = Неверная сумма обмена.
 payroll-not-enough-coins = Недостаточно монеток для обмена.

@@ -278,8 +278,8 @@ uplink-security-telescopic-shield-desc = Компактный щит, раскл
 uplink-security-energy-shield-name = Энергетический щит
 uplink-security-energy-shield-desc = Складной энергетический щит, способный отражать выстрелы. Дорогое удовольствие.
 
-uplink-security-medkit-name = Коробка боевых аптечек (4 шт.)
-uplink-security-medkit-desc = 4 укомплектованные боевые аптечки для экстренной помощи под огнём.
+uplink-security-medkit-name = Боевая аптечка
+uplink-security-medkit-desc = Укомплектованная боевая аптечка для экстренной помощи под огнём.
 
 uplink-security-ambuzol-name = Шприц с амбузолом
 uplink-security-ambuzol-desc = Антидот против зомби-вируса. Лучше иметь под рукой, чем жалеть.
@@ -299,8 +299,8 @@ uplink-security-bloodpack-desc = Универсальный кровезамен
 uplink-security-emergency-medipen-name = Экстренный медипен
 uplink-security-emergency-medipen-desc = Быстрый инъектор: стабилизирует раненого и останавливает кровотечение.
 
-uplink-security-medkit-filled-name = Коробка аптечек первой помощи (4 шт.)
-uplink-security-medkit-filled-desc = 4 укомплектованные аптечки первой помощи.
+uplink-security-medkit-filled-name = Аптечка первой помощи
+uplink-security-medkit-filled-desc = Укомплектованная аптечка первой помощи.
 
 uplink-security-combat-medipen-name = Боевой медипен
 uplink-security-combat-medipen-desc = Одноразовый коктейль, лечащий почти все виды повреждений под огнём.
