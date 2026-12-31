@@ -143,6 +143,16 @@ public sealed class PirateUplinkTest
             var magazineBox = pirateListings.Single(p => p.ID == "UplinkPirateMagazineBoxHighCaliberExplosive");
             Assert.That(magazineBox.Cost[Doubloon].Float(), Is.EqualTo(1f),
                 "UplinkPirateMagazineBoxHighCaliberExplosive must cost 1 Doubloon.");
+            var hoverbike = pirateListings.Single(p => p.ID == "UplinkPirateHoverbike");
+            Assert.Multiple(() =>
+            {
+                Assert.That(hoverbike.ProductEntity, Is.EqualTo(new EntProtoId("VehicleHoverbikePirateKey")),
+                    "UplinkPirateHoverbike must sell the pirate hoverbike key.");
+                Assert.That(hoverbike.Cost[Doubloon].Float(), Is.EqualTo(5f),
+                    "UplinkPirateHoverbike must cost 5 Doubloon.");
+                Assert.That(hoverbike.Conditions!.OfType<Content.Server.Store.Conditions.BuyerJobCondition>(),
+                    Is.Empty, "Hoverbike must be available to every pirate, not only the captain.");
+            });
             foreach (var boxId in new[] { "MiniUplinkMedkitBoxBase", "MiniBoxMedkitFilled4", "MiniBoxMedkitCombatFilled4" })
             {
                 Assert.That(protoMan.HasIndex<EntityPrototype>(boxId), Is.False,
@@ -220,6 +230,8 @@ public sealed class PirateUplinkTest
                 "Captain-only listing must be hidden from a jobless buyer.");
             Assert.That(available.Any(x => x.ID == "UplinkEnergyCutlass"), Is.False,
                 "Captain-only listing must be hidden from a jobless buyer.");
+            Assert.That(available.Any(x => x.ID == "UplinkPirateHoverbike"), Is.True,
+                "Hoverbike must be available to a jobless pirate buyer.");
             Assert.That(available.All(x => x.Cost.Keys.All(k => k.Id == Doubloon.Id)), Is.True,
                 "All available pirate listings must be priced in Doubloons.");
         });

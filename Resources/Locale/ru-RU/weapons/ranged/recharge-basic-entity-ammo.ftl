@@ -4,4 +4,5 @@ recharge-basic-entity-ammo-can-recharge =
         [few] секунды
        *[other] секунд
     }[/color].
+recharge-basic-entity-ammo-count = Боезапас: { $count } / { $capacity }.
 recharge-basic-entity-ammo-full = Перезарядка боезапаса пока не требуется.

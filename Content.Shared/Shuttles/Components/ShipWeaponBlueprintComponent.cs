@@ -6,7 +6,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.Shuttles.Components;
 
 /// <summary>
-/// A blueprint circuit board consumed by a ship weapon fabricator to produce a flatpack.
+/// A blueprint circuit board consumed by a ship weapon fabricator to produce a flatpack or a direct ammo item.
 /// </summary>
 [RegisterComponent]
 public sealed partial class ShipWeaponBlueprintComponent : Component

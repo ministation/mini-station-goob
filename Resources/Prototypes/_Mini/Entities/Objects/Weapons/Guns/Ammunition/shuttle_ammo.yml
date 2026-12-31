@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Consumable ship turret ammunition sold at trade posts. Using an item on its matching
-# turret refills that turret's ammunition, battery or plasma supply.
+# turret refills that turret's ammunition supply. Electric turrets recharge from the ship's power grid.
 
 - type: entity
   parent: BaseItem
@@ -15,54 +15,9 @@
     - state: machinegun
   - type: ShuttleTurretAmmo
     turret: MiniShuttleMachineGun
+    ammoCount: 500
   - type: StaticPrice
     price: 1200
-
-- type: entity
-  parent: BaseItem
-  id: MiniShuttleLaserAmmo
-  name: shuttle laser machine gun ammo
-  description: A charged battery pack for a shuttle laser machine gun. Use it on the gun to refill its battery.
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/ammunition.rsi
-    layers:
-    - state: laser
-  - type: ShuttleTurretAmmo
-    turret: MiniShuttleLaser
-  - type: StaticPrice
-    price: 1500
-
-- type: entity
-  parent: BaseItem
-  id: MiniShuttleIonAmmo
-  name: shuttle ion cannon ammo
-  description: An ion battery pack for a shuttle ion cannon. Use it on the cannon to refill its battery.
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/ammunition.rsi
-    layers:
-    - state: ion
-  - type: ShuttleTurretAmmo
-    turret: MiniShuttleIon
-  - type: StaticPrice
-    price: 2000
-
-- type: entity
-  parent: BaseItem
-  id: MiniShuttleGrenadeAmmo
-  name: shuttle grenade launcher ammo
-  description: A rack of standard grenade cartridges for a shuttle grenade launcher. Use it on the launcher to reload its magazine.
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/ammunition.rsi
-    layers:
-    - state: grenade
-  - type: ShuttleTurretAmmo
-    turret: MiniShuttleGrenade
-    magazine: MagazineGrenadeFrag
-  - type: StaticPrice
-    price: 2500
 
 - type: entity
   parent: BaseItem
@@ -76,6 +31,7 @@
     - state: autocannon
   - type: ShuttleTurretAmmo
     turret: MiniShuttleAutocannon
+    ammoCount: 100
   - type: StaticPrice
     price: 2000
 
@@ -91,6 +47,7 @@
     - state: railgun
   - type: ShuttleTurretAmmo
     turret: MiniShuttleRailgun
+    ammoCount: 25
   - type: StaticPrice
     price: 5000
 
@@ -107,5 +64,6 @@
     - state: rocket
   - type: ShuttleTurretAmmo
     turret: MiniShuttleRocket
+    ammoCount: 10
   - type: StaticPrice
     price: 3000

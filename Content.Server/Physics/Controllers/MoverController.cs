@@ -200,6 +200,12 @@ public sealed class MoverController : SharedMoverController
             HandleMobMovement(ent, frameTime);
         }
 
+        var relayTargetQuery = AllEntityQuery<MovementRelayTargetComponent, InputMoverComponent>();
+        while (relayTargetQuery.MoveNext(out var relayUid, out var relayTarget, out var relayMover))
+        {
+            HandleRelayMovement((relayUid, relayTarget, relayMover));
+        }
+
         HandleShuttleMovement(frameTime);
         return;
 
@@ -420,7 +426,7 @@ public sealed class MoverController : SharedMoverController
         var horizComp = vel.X != 0 ? MathF.Pow(Vector2.Dot(vel, new (shuttle.LinearThrust[horizIndex] / shuttle.LinearThrust[horizIndex], 0f)), 2) : 0;
         var vertComp = vel.Y != 0 ? MathF.Pow(Vector2.Dot(vel, new (0f, shuttle.LinearThrust[vertIndex] / shuttle.LinearThrust[vertIndex])), 2) : 0;
 
-        return shuttle.BaseMaxLinearVelocity * vel * MathF.ReciprocalSqrtEstimate(horizComp + vertComp);
+        return shuttle.GetMaxLinearVelocity() * vel * MathF.ReciprocalSqrtEstimate(horizComp + vertComp);
     }
 
     private void HandleShuttleMovement(float frameTime)

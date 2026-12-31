@@ -686,7 +686,7 @@ entities:
     - type: Transform
       pos: 1.352911,4.131369
       parent: 1
-- proto: MiniShuttleGrenadeAmmo
+- proto: MagazineGrenadeFrag
   entities:
   - uid: 244
     components:

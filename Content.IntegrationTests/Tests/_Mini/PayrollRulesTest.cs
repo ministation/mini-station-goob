@@ -139,9 +139,7 @@ public sealed class PayrollRulesTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.EqualTo(1000));
             Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.EqualTo(20));
-            Assert.That(PayrollExchange.MaxCreditsWithdraw, Is.InRange(1, PayrollExchange.MaxCredits));
             Assert.That(PayrollExchange.MaxTelecrystalsPerShift, Is.InRange(1, PayrollExchange.MaxTelecrystals));
 
             // Pay multipliers cannot turn a passenger into a salaried employee.

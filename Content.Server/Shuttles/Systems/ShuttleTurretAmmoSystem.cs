@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-using Content.Server.Popups;
 using Content.Server.Weapons.Ranged.Systems;
-using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
-using Content.Shared.Materials;
-using Content.Shared.Power.Components;
-using Content.Shared.Power.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Verbs;
-using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.Shuttles.Systems;
@@ -27,9 +21,6 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly IComponentFactory _components = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedBatterySystem _battery = default!;
-    [Dependency] private readonly SharedMaterialStorageSystem _materialStorage = default!;
-    [Dependency] private readonly ItemSlotsSystem _slots = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     private readonly Dictionary<string, EntProtoId> _ammoByTurret = new();
 
@@ -38,12 +29,28 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<ShuttleTurretComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<ShuttleTurretComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
+        SubscribeLocalEvent<ShuttleTurretAmmoComponent, ExaminedEvent>(OnExamined);
 
         foreach (var proto in _prototypes.EnumeratePrototypes<EntityPrototype>())
         {
             if (proto.TryGetComponent<ShuttleTurretAmmoComponent>(out var ammo, _components))
                 _ammoByTurret.TryAdd(ammo.Turret.Id, proto.ID);
         }
+    }
+
+    private void OnExamined(Entity<ShuttleTurretAmmoComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange)
+            return;
+
+        var key = ent.Comp.Turret.Id switch
+        {
+            "MiniShuttleMachineGun" => "shuttle-turret-ammo-examine-rounds",
+            "MiniShuttleAutocannon" or "MiniShuttleRailgun" => "shuttle-turret-ammo-examine-shells",
+            "MiniShuttleRocket" => "shuttle-turret-ammo-examine-rockets",
+            _ => "shuttle-turret-ammo-examine-ammo",
+        };
+        args.PushMarkup(Loc.GetString(key, ("count", ent.Comp.AmmoCount)));
     }
 
     private void OnGetVerbs(Entity<ShuttleTurretComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -78,7 +85,10 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
 
         var spawned = Spawn(ammoProto, Transform(target).Coordinates);
         if (TryComp<ShuttleTurretAmmoComponent>(spawned, out var spawnedAmmo))
-            spawnedAmmo.AmmoCount = provider.Count;
+        {
+            spawnedAmmo.AmmoCount = provider.Count ?? 0;
+            Dirty(spawned, spawnedAmmo);
+        }
         _hands.PickupOrDrop(user, spawned, checkActionBlocker: false);
 
         _gun.UpdateBasicEntityAmmoCount((target, provider), 0);
@@ -109,20 +119,20 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (!TryRefill(ent, ammo))
+        if (!TryRefill(ent, args.Used, ammo))
         {
             _popup.PopupEntity(Loc.GetString("shuttle-turret-ammo-full", ("turret", Name(ent))), ent, args.User);
             return;
         }
 
-        if (ammo.AmmoCount is not > 0)
+        if (ammo.AmmoCount <= 0)
             QueueDel(args.Used);
         _popup.PopupEntity(Loc.GetString("shuttle-turret-ammo-refilled", ("turret", Name(ent))), ent, args.User);
     }
 
     /// <summary>
     /// Refills one turret from an ammo item. Used by both direct use and the ammo silo.
-    /// A partially extracted item keeps its leftover rounds in AmmoCount (null or 0 means spent).
+    /// A partially used item keeps its leftover units in AmmoCount.
     /// </summary>
     public bool TryRefillFromAmmo(EntityUid target, EntityUid ammoItem)
     {
@@ -132,62 +142,13 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
         if (MetaData(target).EntityPrototype?.ID != ammo.Turret.Id)
             return false;
 
-        return TryRefill(target, ammo);
+        return TryRefill(target, ammoItem, ammo);
     }
 
-    private bool TryRefill(EntityUid target, ShuttleTurretAmmoComponent ammo)
+    private bool TryRefill(EntityUid target, EntityUid ammoItem, ShuttleTurretAmmoComponent ammo)
     {
-        if (TryComp<MagazineAmmoProviderComponent>(target, out _))
-        {
-            if (_gun.GetMagazineEntity(target) is not { } magazine)
-            {
-                if (ammo.Magazine is not { } proto)
-                    return false;
-
-                var spawned = Spawn(proto, Transform(target).Coordinates);
-                if (!_slots.TryInsert(target, SharedGunSystem.MagazineSlot, spawned, null))
-                {
-                    QueueDel(spawned);
-                    return false;
-                }
-
-                if (TryComp<BallisticAmmoProviderComponent>(spawned, out var spawnedBallistic))
-                    _gun.RefillBallisticAmmo((spawned, spawnedBallistic));
-
-                return true;
-            }
-
-            if (TryComp<BallisticAmmoProviderComponent>(magazine, out var ballistic) &&
-                ballistic.Proto is not null && ballistic.Count < ballistic.Capacity)
-            {
-                _gun.RefillBallisticAmmo((magazine, ballistic));
-                return true;
-            }
-
-            // An empty cartridge has no proto: replace it with the supplied cartridge.
-            if (TryComp<BallisticAmmoProviderComponent>(magazine, out var emptyBallistic) &&
-                emptyBallistic.Proto is null && ammo.Magazine is { } replacement)
-            {
-                if (!_slots.TryEject(target, SharedGunSystem.MagazineSlot, null, out var ejected, doAfter: false) ||
-                    ejected is not { } old)
-                    return false;
-
-                QueueDel(old);
-                var spawned = Spawn(replacement, Transform(target).Coordinates);
-                if (!_slots.TryInsert(target, SharedGunSystem.MagazineSlot, spawned, null))
-                {
-                    QueueDel(spawned);
-                    return false;
-                }
-
-                if (TryComp<BallisticAmmoProviderComponent>(spawned, out var spawnedBallistic))
-                    _gun.RefillBallisticAmmo((spawned, spawnedBallistic));
-
-                return true;
-            }
-
+        if (ammo.AmmoCount <= 0)
             return false;
-        }
 
         if (TryComp<BasicEntityAmmoProviderComponent>(target, out var provider))
         {
@@ -195,39 +156,16 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
                 return false;
 
             var current = provider.Count ?? 0;
-            var partial = ammo.AmmoCount is not null;
-            var supplied = ammo.AmmoCount ?? capacity;
-            var amount = Math.Min(supplied, capacity - current);
+            var amount = Math.Min(ammo.AmmoCount, capacity - current);
             if (amount <= 0)
                 return false;
 
             if (!_gun.UpdateBasicEntityAmmoCount((target, provider), current + amount))
                 return false;
 
-            // Extracted belts keep their leftover rounds; fresh trade supplies are used up.
-            ammo.AmmoCount = partial ? supplied - amount : 0;
+            ammo.AmmoCount -= amount;
+            Dirty(ammoItem, ammo);
             return true;
-        }
-
-        if (TryComp<BatteryComponent>(target, out var battery))
-        {
-            if (_battery.IsFull((target, battery)))
-                return false;
-
-            _battery.SetCharge((target, battery), battery.MaxCharge);
-            return true;
-        }
-
-        if (TryComp<MaterialAmmoProviderComponent>(target, out var materialAmmo) &&
-            TryComp<MaterialStorageComponent>(target, out var storage))
-        {
-            var limit = storage.StorageLimit ?? int.MaxValue;
-            var current = _materialStorage.GetMaterialAmount(target, materialAmmo.Material, storage);
-            var amount = Math.Min(ammo.MaterialAmount, limit - current);
-            if (amount <= 0)
-                return false;
-
-            return _materialStorage.TryChangeMaterialAmount(target, materialAmmo.Material, amount, storage);
         }
 
         return false;

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Blueprint boards consumed by the ship weapon fabricator to make turret flatpacks.
+# Blueprint boards consumed by the ship weapon fabricator to make turret flatpacks or direct ammo boxes.
 # They are not MachineBoards and cannot be installed into a machine frame.
 - type: entity
   id: BaseShipWeaponBlueprint
@@ -142,3 +142,57 @@
       Glass: 500
       Plastic: 300
       Gold: 200
+
+# Ammo blueprints spawn the ammo item directly instead of a flatpack.
+- type: entity
+  id: MiniShuttleMachineGunAmmoCircuitboard
+  parent: BaseShipWeaponBlueprint
+  name: shuttle machine gun ammo blueprint
+  description: A fabricator blueprint for a box of shuttle machine gun rounds. Use it in a ship weapon fabricator with materials.
+  components:
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleMachineGunAmmo
+    fabricationTime: 5
+    materials:
+      Steel: 400
+      Plastic: 100
+
+- type: entity
+  id: MiniShuttleAutocannonAmmoCircuitboard
+  parent: BaseShipWeaponBlueprint
+  name: shuttle autocannon ammo blueprint
+  description: A fabricator blueprint for a box of shuttle autocannon shells. Use it in a ship weapon fabricator with materials.
+  components:
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleAutocannonAmmo
+    fabricationTime: 6
+    materials:
+      Steel: 500
+      Plastic: 100
+
+- type: entity
+  id: MiniShuttleRailgunAmmoCircuitboard
+  parent: BaseShipWeaponBlueprint
+  name: shuttle railgun ammo blueprint
+  description: A fabricator blueprint for a rack of shuttle railgun slugs. Use it in a ship weapon fabricator with materials.
+  components:
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleRailgunAmmo
+    fabricationTime: 10
+    materials:
+      Steel: 500
+      Glass: 200
+      Uranium: 100
+
+- type: entity
+  id: MiniShuttleRocketAmmoCircuitboard
+  parent: BaseShipWeaponBlueprint
+  name: shuttle rocket ammo blueprint
+  description: A fabricator blueprint for a rack of shuttle rockets. Use it in a ship weapon fabricator with materials.
+  components:
+  - type: ShipWeaponBlueprint
+    flatpack: MiniShuttleRocketAmmo
+    fabricationTime: 8
+    materials:
+      Steel: 500
+      Plastic: 200

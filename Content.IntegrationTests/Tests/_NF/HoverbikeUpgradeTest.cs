@@ -43,8 +43,10 @@ public sealed class HoverbikeUpgradeTest
         var upgradeSystem = server.System<VehicleUpgradeSystem>();
         var mover = server.System<SharedMoverController>();
         var hands = server.System<SharedHandsSystem>();
+        var xforms = server.System<SharedTransformSystem>();
         Entity<InputMoverComponent> input = default;
         PhysicsComponent body = default!;
+        EntityUid rider = default;
 
         await server.WaitAssertion(() =>
         {
@@ -84,7 +86,7 @@ public sealed class HoverbikeUpgradeTest
                 Assert.That(move.SprintSpeedModifier, Is.EqualTo(1.35f).Within(0.001f));
             });
 
-            var rider = entMan.SpawnEntity("MobHuman", coords);
+            rider = entMan.SpawnEntity("MobHuman", coords);
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(rider, rider, bike), Is.True);
             Assert.That(entMan.GetComponent<RelayInputMoverComponent>(rider).RelayEntity, Is.EqualTo(bike));
             var riderHands = entMan.GetComponent<HandsComponent>(rider);
@@ -100,8 +102,18 @@ public sealed class HoverbikeUpgradeTest
         await pair.RunTicksSync(60);
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.GetComponent<TransformComponent>(input.Owner).GridUid, Is.Null);
-            Assert.That(body.LinearVelocity.X, Is.EqualTo(8f * 1.35f).Within(0.15f));
+            var bikeXform = entMan.GetComponent<TransformComponent>(input.Owner);
+            var riderMover = entMan.GetComponent<InputMoverComponent>(rider);
+            var bikeMover = entMan.GetComponent<InputMoverComponent>(input.Owner);
+            Assert.Multiple(() =>
+            {
+                Assert.That(bikeXform.GridUid, Is.Null);
+                Assert.That(body.LinearVelocity.X, Is.EqualTo(8f * 1.35f).Within(0.15f));
+                Assert.That(riderMover.RelativeEntity, Is.EqualTo(bikeXform.MapUid),
+                    "A rider leaving the grid in space must switch their relative entity to the map.");
+                Assert.That(bikeMover.RelativeEntity, Is.EqualTo(riderMover.RelativeEntity),
+                    "The relay target must inherit the rider's relative entity.");
+            });
             mover.SetVelocityDirection(input, Direction.East, 0, false);
             mover.SetVelocityDirection(input, Direction.North, 0, true);
         });
@@ -121,6 +133,55 @@ public sealed class HoverbikeUpgradeTest
         });
         await pair.RunTicksSync(24);
         await server.WaitAssertion(() => Assert.That(body.LinearVelocity, Is.EqualTo(Vector2.Zero)));
+
+        // Ride onto a rotated grid: relative entity/rotation and movement must follow that grid.
+        await server.WaitAssertion(() =>
+        {
+            var rotatedGrid = maps.CreateGridEntity(map.MapId);
+            maps.SetTile(rotatedGrid.Owner, rotatedGrid.Comp, Vector2i.Zero, map.Tile.Tile);
+            xforms.SetWorldRotation(rotatedGrid.Owner, Angle.FromDegrees(90));
+            xforms.SetCoordinates(input.Owner, new EntityCoordinates(rotatedGrid.Owner, 0.5f, 0.5f));
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            var riderMover = entMan.GetComponent<InputMoverComponent>(rider);
+            var bikeMover = entMan.GetComponent<InputMoverComponent>(input.Owner);
+            var rotatedGrid = entMan.GetComponent<TransformComponent>(input.Owner).GridUid;
+            Assert.Multiple(() =>
+            {
+                Assert.That(rotatedGrid, Is.Not.Null, "bike must be on the rotated grid");
+                Assert.That(riderMover.RelativeEntity, Is.EqualTo(rotatedGrid),
+                    "A rider entering a rotated grid must switch their relative entity to it.");
+                Assert.That(bikeMover.RelativeEntity, Is.EqualTo(rotatedGrid),
+                    "The relay target must follow the rider onto the rotated grid.");
+                Assert.That(mover.GetParentGridAngle(riderMover).Theta, Is.EqualTo(0d).Within(0.01),
+                    "Entering a rotated grid must keep the camera's world angle unchanged.");
+            });
+            // Align the camera to the rotated grid: zero relative rotation means grid-aligned axes.
+            riderMover.RelativeRotation = Angle.Zero;
+            riderMover.TargetRelativeRotation = Angle.Zero;
+        });
+        await pair.RunTicksSync(1);
+        await server.WaitAssertion(() =>
+        {
+            var riderMover = entMan.GetComponent<InputMoverComponent>(rider);
+            Assert.That(mover.GetParentGridAngle(riderMover).Theta, Is.EqualTo(Angle.FromDegrees(90).Theta).Within(0.01),
+                "With zero relative rotation the camera must be aligned to the rotated grid.");
+            mover.SetSprinting(input, 0, false);
+            mover.SetVelocityDirection(input, Direction.East, 0, true);
+        });
+        await pair.RunTicksSync(30);
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(body.LinearVelocity.Y, Is.GreaterThan(5f),
+                    "East on a grid rotated 90 degrees must move the bike north in world coordinates.");
+                Assert.That(Math.Abs(body.LinearVelocity.X), Is.LessThan(0.5f),
+                    "Movement must stay aligned to the rotated grid.");
+            });
+        });
 
         await pair.CleanReturnAsync();
     }

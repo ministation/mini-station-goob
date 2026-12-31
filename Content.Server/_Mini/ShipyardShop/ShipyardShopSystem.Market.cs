@@ -86,8 +86,10 @@ public sealed partial class ShipyardShopSystem
             ReadSnapshot(file.Path) is not { } root)
             return null;
 
+        var damage = GetStoredDamage(root, _prototypes, out var hullDamage);
+        var damagePercent = _shipyard.GetStoredDamagePercent(root, proto, hullDamage, damage);
         var lot = new ShipMarketListing(seller, sellerName, file.Vessel, LocalizedVesselName(file.Vessel),
-            file.Slot, msg.Price, (int) Math.Ceiling(GetStoredDamage(root, _prototypes)), Guid.NewGuid());
+            file.Slot, msg.Price, (int) Math.Ceiling(damage), Guid.NewGuid(), damagePercent);
         _listings.Add((seller, file.Vessel, file.Slot), lot);
         _shipyard.ListedShips.Add(file.Path);
         return lot;

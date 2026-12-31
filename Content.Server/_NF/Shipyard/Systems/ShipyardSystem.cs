@@ -11,6 +11,7 @@ using Content.Server.Atmos.Piping.Components;
 using Content.Server.Atmos.Piping.EntitySystems;
 using Content.Server._Arcane.Cleaning;
 using Content.Server.Database;
+using Content.Server.Destructible;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Light.EntitySystems;
@@ -27,10 +28,12 @@ using Content.Server._Mini.TypanWar;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Buckle;
 using Content.Shared.Construction.Components;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.GameTicking;
+using Content.Shared.FixedPoint;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
@@ -40,6 +43,8 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Doors.Electronics;
 using Content.Shared.Mind.Components;
 using Content.Shared.Station.Components;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 using Content.Shared.Storage;
 using Content.Shared.Tag;
 using Content.Shared.UserInterface;
@@ -60,6 +65,7 @@ using Robust.Shared.Log;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Map.Events;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -86,10 +92,12 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly IServerDbManager _db = default!;
 
     [Dependency] private readonly DamageableSystem _damage = default!;
+    [Dependency] private readonly DestructibleSystem _destructible = default!;
     [Dependency] private readonly ThrusterSystem _thrusters = default!;
     [Dependency] private readonly ShuttleTurretTierSystem _turretTiers = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
+    [Dependency] private readonly SharedBuckleSystem _buckle = default!;
     [Dependency] private readonly MapLoaderSystem _mapLoader = default!;
     [Dependency] private readonly ShuttleSystem _shuttle = default!;
     [Dependency] private readonly StationSystem _station = default!;
@@ -109,13 +117,15 @@ public sealed class ShipyardSystem : EntitySystem
     [Dependency] private readonly ApcSystem _apc = default!;
 
     private readonly Dictionary<ResPath, EntityUid> _deployed = new();
-    private readonly Dictionary<EntityUid, List<EntityUid>> _evacuatedCrew = new();
+    private readonly Dictionary<EntityUid, List<EvacuatedCrewMember>> _evacuatedCrew = new();
     private readonly Dictionary<EntityUid, ShuttleNumberInfo> _shuttleNumbers = new();
     private readonly HashSet<Guid> _modifying = new();
     private int _round;
     private bool _ended;
     private EntityUid? _saving;
     private int _nextShuttleNumber = 100;
+
+    private readonly record struct EvacuatedCrewMember(EntityUid Uid, Vector2 LocalPos, Angle LocalRot);
     internal readonly HashSet<ResPath> ListedShips = new();
     internal readonly HashSet<Guid> Trading = new();
 
@@ -330,6 +340,7 @@ public sealed class ShipyardSystem : EntitySystem
         public Dictionary<Vector2i, Tile> Tiles = new();
         public Dictionary<(Vector2i Tile, string Prototype), int> AnchoredParts = new();
         public int TotalParts;
+        public double HullHp;
     }
 
     private const float SpawnOffsetX = 500f;
@@ -363,25 +374,44 @@ public sealed class ShipyardSystem : EntitySystem
 
     private void OnGridTerminatingRestoreCrew(EntityUid uid, MapGridComponent comp, ref EntityTerminatingEvent args)
     {
-        RestoreEvacuatedCrew(uid);
+        ReleaseEvacuatedCrew(uid);
     }
 
-    private void RestoreEvacuatedCrew(EntityUid ship)
+    /// <summary>Re-enables grid traversal for crew left on the map once their ship is gone.</summary>
+    private void ReleaseEvacuatedCrew(EntityUid ship)
     {
         if (!_evacuatedCrew.Remove(ship, out var list))
             return;
 
         foreach (var member in list)
         {
-            if (!TerminatingOrDeleted(member) && TryComp<TransformComponent>(member, out var xform))
+            if (!TerminatingOrDeleted(member.Uid) && TryComp<TransformComponent>(member.Uid, out var xform))
                 xform.GridTraversal = true;
+        }
+    }
+
+    /// <summary>Returns crew to a still-existing ship after a failed sale or return.</summary>
+    private void RestoreEvacuatedCrew(EntityUid ship)
+    {
+        if (!_evacuatedCrew.Remove(ship, out var list))
+            return;
+
+        var canReturn = Exists(ship) && !TerminatingOrDeleted(ship) && !EntityManager.IsQueuedForDeletion(ship);
+        foreach (var member in list)
+        {
+            if (TerminatingOrDeleted(member.Uid) || !TryComp<TransformComponent>(member.Uid, out var xform))
+                continue;
+
+            if (canReturn)
+                _transform.SetCoordinates(member.Uid, xform, new EntityCoordinates(ship, member.LocalPos), member.LocalRot);
+            xform.GridTraversal = true;
         }
     }
 
     internal void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         foreach (var ship in _evacuatedCrew.Keys.ToList())
-            RestoreEvacuatedCrew(ship);
+            ReleaseEvacuatedCrew(ship);
         _deployed.Clear();
         _shuttleNumbers.Clear();
         // Pending wallet operations release their own locks, even across a round restart.
@@ -482,10 +512,11 @@ public sealed class ShipyardSystem : EntitySystem
                 var path = Slot(owner, vesselId, slot);
                 var deployed = _deployed.TryGetValue(path, out var deployedShip) && Exists(deployedShip);
                 double damage;
+                int damagePercent;
                 ShipyardShopSystem.Offer offer;
                 if (deployed)
                 {
-                    damage = GetLiveDamage(deployedShip, vessel);
+                    damage = GetLiveDamage(deployedShip, vessel, out damagePercent);
                     offer = GetLiveOffer(deployedShip, vessel.Category);
                 }
                 else
@@ -495,7 +526,8 @@ public sealed class ShipyardSystem : EntitySystem
                     var root = ShipyardShopSystem.ReadSnapshot(_resources, path, _sawmill);
                     if (root == null)
                         continue;
-                    damage = ShipyardShopSystem.GetStoredDamage(root, _proto);
+                    damage = ShipyardShopSystem.GetStoredDamage(root, _proto, out var hullDamage);
+                    damagePercent = GetStoredDamagePercent(root, vessel, hullDamage, damage);
                     offer = ShipyardShopSystem.Quote(root, vessel.Category);
                 }
 
@@ -513,7 +545,8 @@ public sealed class ShipyardSystem : EntitySystem
                     ShipyardShopSystem.GetSellPrice(vessel, offer, telecrystals),
                     offer.ArmamentTier,
                     offer.ArmamentCount,
-                    ShipyardShopSystem.ToConsoleCost(offer.ArmamentCost, telecrystals)));
+                    ShipyardShopSystem.ToConsoleCost(offer.ArmamentCost, telecrystals),
+                    damagePercent));
             }
         }
 
@@ -833,7 +866,7 @@ public sealed class ShipyardSystem : EntitySystem
             }
 
             var removed = current.Deployed
-                ? TryRemoveDeployedShip(current.Ship, console, current.Path)
+                ? TryRemoveDeployedShip(current.Ship, current.Path)
                 : TryDeleteStoredShip(current.Path);
             if (!removed)
             {
@@ -1467,7 +1500,24 @@ public sealed class ShipyardSystem : EntitySystem
         }
         info.AnchoredParts = CollectBlueprintParts(gridUid);
         info.TotalParts = info.Tiles.Count + info.AnchoredParts.Values.Sum();
+        info.HullHp = GetBlueprintHullHp(gridUid);
         return info;
+    }
+
+    private double GetBlueprintHullHp(EntityUid gridUid)
+    {
+        var total = 0.0;
+        ForEachSavedDescendant(gridUid, uid => total += GetDestroyedAt(uid));
+        return total;
+    }
+
+    private double GetDestroyedAt(EntityUid uid)
+    {
+        if (!HasComp<DamageableComponent>(uid) || !TryComp<DestructibleComponent>(uid, out var destructible))
+            return 0;
+
+        var destroyedAt = _destructible.DestroyedAt(uid, destructible);
+        return destroyedAt == FixedPoint2.MaxValue ? 0 : destroyedAt.Float();
     }
 
     private int CountMissingParts(EntityUid ship, VesselPrototype vessel)
@@ -1733,11 +1783,11 @@ public sealed class ShipyardSystem : EntitySystem
         }
     }
 
-    private bool TryRemoveDeployedShip(EntityUid ship, EntityUid console, ResPath path)
+    private bool TryRemoveDeployedShip(EntityUid ship, ResPath path)
     {
         try
         {
-            EvacuateCrew(ship, console);
+            EvacuateCrew(ship);
             if (_resources.UserData.Exists(path))
                 _resources.UserData.Delete(path);
             _deployed.Remove(path);
@@ -1753,7 +1803,7 @@ public sealed class ShipyardSystem : EntitySystem
         }
     }
 
-    private void EvacuateCrew(EntityUid ship, EntityUid console)
+    private void EvacuateCrew(EntityUid ship)
     {
         var crew = new List<EntityUid>();
         var query = EntityQueryEnumerator<TransformComponent>();
@@ -1766,50 +1816,90 @@ public sealed class ShipyardSystem : EntitySystem
             crew.Add(uid);
         }
 
-        var consoleXform = Transform(console);
-        var consoleCoords = consoleXform.Coordinates;
-        var targetGrid = consoleXform.GridUid;
-        var moved = new List<EntityUid>(crew.Count);
+        var shipXform = Transform(ship);
+        var shipWorldRot = _transform.GetWorldRotation(shipXform);
+        var shipInvWorldMatrix = _transform.GetInvWorldMatrix(shipXform);
+        var moved = _evacuatedCrew.GetValueOrDefault(ship);
         foreach (var uid in crew)
         {
-            if (TerminatingOrDeleted(uid))
+            if (TerminatingOrDeleted(uid) || !TryComp<TransformComponent>(uid, out var xform))
                 continue;
 
-            _containers.TryRemoveFromContainer(uid, true);
-            if (targetGrid is { } grid)
-                _transform.SetParent(uid, grid);
-            else
-                _transform.AttachToGridOrMap(uid);
-            _transform.SetCoordinates(uid, consoleCoords);
-            // Keep grid traversal from reattaching crew to this grid before its queued deletion flushes.
-            Transform(uid).GridTraversal = false;
-            moved.Add(uid);
-        }
+            // Remember the original pose so the crew keep their world position and a failed sale can put them back.
+            var worldPos = _transform.GetWorldPosition(xform);
+            var localPos = Vector2.Transform(worldPos, shipInvWorldMatrix);
+            var localRot = _transform.GetWorldRotation(xform) - shipWorldRot;
 
-        if (moved.Count > 0)
-        {
-            if (_evacuatedCrew.TryGetValue(ship, out var existing))
-                existing.AddRange(moved);
-            else
-                _evacuatedCrew[ship] = moved;
+            _containers.TryRemoveFromContainer(uid, true);
+            _buckle.Unbuckle(uid, null);
+
+            if (!TryComp<TransformComponent>(uid, out xform))
+                continue;
+
+            var mapUid = xform.MapUid ?? shipXform.MapUid;
+            if (mapUid is not { } map || TerminatingOrDeleted(map))
+                continue;
+
+            // Leave the crew at their current world position and rotation instead of moving them to the console.
+            _transform.SetCoordinates(uid, xform, new EntityCoordinates(map, worldPos));
+            // A moving ship must not leave its crew drifting after the grid disappears.
+            if (TryComp<PhysicsComponent>(uid, out var body))
+            {
+                var physics = EntityManager.System<SharedPhysicsSystem>();
+                physics.SetLinearVelocity(uid, Vector2.Zero, body: body);
+                physics.SetAngularVelocity(uid, 0f, body: body);
+            }
+            // Keep grid traversal from reattaching crew to this grid before its queued deletion flushes.
+            xform.GridTraversal = false;
+            moved ??= _evacuatedCrew[ship] = new List<EvacuatedCrewMember>(crew.Count);
+            moved.Add(new EvacuatedCrewMember(uid, localPos, localRot));
         }
     }
 
-    private double GetLiveDamage(EntityUid ship, VesselPrototype vessel)
+    private double GetLiveDamage(EntityUid ship, VesselPrototype vessel) =>
+        GetLiveDamage(ship, vessel, out _);
+
+    private double GetLiveDamage(EntityUid ship, VesselPrototype vessel, out int damagePercent)
     {
         var total = 0.0;
+        var hullLost = 0.0;
         ForEachSavedDescendant(ship, uid =>
         {
             if (TryComp<DamageableComponent>(uid, out var damageable) && damageable.TotalDamage > 0)
-                total += damageable.TotalDamage.Float();
+            {
+                var amount = damageable.TotalDamage.Float();
+                total += amount;
+                hullLost += amount;
+            }
         });
 
+        var info = GetBlueprintInfo(vessel);
+        var hullMax = info?.HullHp ?? 0;
         var missingParts = CountMissingParts(ship, vessel);
         if (missingParts > 0)
+        {
             total += missingParts * ShipyardShopSystem.StructuralDamagePerPart;
+            if (info is { TotalParts: > 0, HullHp: > 0 })
+                hullLost += missingParts * hullMax / info.TotalParts;
+        }
+
         total += CountLampIssues(ship) * ShipyardShopSystem.LampDamage;
         total += CountLiveMess(ship) * ShipyardShopSystem.CleanupDamagePerItem;
+        damagePercent = ShipyardShopSystem.GetDamagePercent(hullLost, hullMax, total);
         return total;
+    }
+
+    internal int GetStoredDamagePercent(MappingDataNode root, VesselPrototype? vessel, double hullDamage, double rawDamage)
+    {
+        if (rawDamage <= 0)
+            return 0;
+
+        var info = vessel == null ? null : GetBlueprintInfo(vessel);
+        var hullMax = info?.HullHp ?? 0;
+        var hullLost = hullDamage;
+        if (info is { TotalParts: > 0, HullHp: > 0 })
+            hullLost += ShipyardShopSystem.GetStoredMissingParts(root) * hullMax / info.TotalParts;
+        return ShipyardShopSystem.GetDamagePercent(hullLost, hullMax, rawDamage);
     }
 
     private ShipyardShopSystem.Offer GetLiveOffer(EntityUid ship, VesselSize size)
@@ -2131,7 +2221,7 @@ public sealed class ShipyardSystem : EntitySystem
         return null;
     }
 
-    private bool TryStoreDeployedToHangar(EntityUid console, ResPath path, out string? error)
+    private bool TryStoreDeployedToHangar(ResPath path, out string? error)
     {
         error = null;
         if (!_deployed.TryGetValue(path, out var ship) || !Exists(ship) || TerminatingOrDeleted(ship))
@@ -2148,7 +2238,7 @@ public sealed class ShipyardSystem : EntitySystem
 
         try
         {
-            EvacuateCrew(ship, console);
+            EvacuateCrew(ship);
         }
         catch (Exception e)
         {
@@ -2168,7 +2258,7 @@ public sealed class ShipyardSystem : EntitySystem
         ResPath path)
     {
         var console = ent.Owner;
-        if (TryStoreDeployedToHangar(console, path, out var error))
+        if (TryStoreDeployedToHangar(path, out var error))
         {
             _popup.PopupCursor(Loc.GetString("shipyard-console-returned-to-hangar",
                 ("vessel", LocalizedVesselName(vessel))), actor);
@@ -2253,6 +2343,10 @@ public sealed class ShipyardSystem : EntitySystem
 
             var shuttle = EnsureComp<ShuttleComponent>(ship);
             _thrusters.ApplyDriveStats(ship);
+            var vesselSize = EnsureComp<VesselSizeComponent>(ship);
+            vesselSize.Size = vessel.Category;
+            Dirty(ship, vesselSize);
+            EntityManager.System<ShuttleTurretLoadSystem>().RecalculatePenalty(ship);
 
             if (TryComp<SectorDeflectorComponent>(ship, out var shield) && shield.ShuttleTier > 0)
             {

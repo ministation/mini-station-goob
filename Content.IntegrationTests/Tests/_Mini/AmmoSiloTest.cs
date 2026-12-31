@@ -1,18 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Collections.Generic;
 using Content.Server.Power.Components;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Client.Shuttles.UI;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
+using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 
 namespace Content.IntegrationTests.Tests._Mini;
 
@@ -54,7 +61,7 @@ public sealed class AmmoSiloTest
         EntityUid plasma = default;
         EntityUid mgAmmo1 = default;
         EntityUid mgAmmo2 = default;
-        EntityUid ionAmmo = default;
+        EntityUid unrelatedAmmo = default;
         EntityUid extraMgAmmo = default;
 
         await server.WaitPost(() =>
@@ -118,12 +125,12 @@ public sealed class AmmoSiloTest
 
             mgAmmo1 = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", map.GridCoords);
             mgAmmo2 = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", map.GridCoords);
-            ionAmmo = entMan.SpawnEntity("MiniShuttleIonAmmo", map.GridCoords);
+            unrelatedAmmo = entMan.SpawnEntity("MiniShuttleAutocannonAmmo", map.GridCoords);
             Assert.Multiple(() =>
             {
                 Assert.That(storage.Insert(silo, mgAmmo1, out _), Is.True, "machine gun ammo must fit into the silo");
                 Assert.That(storage.Insert(silo, mgAmmo2, out _), Is.True, "second machine gun ammo must fit into the silo");
-                Assert.That(storage.Insert(silo, ionAmmo, out _), Is.True, "ion ammo must fit into the silo");
+                Assert.That(storage.Insert(silo, unrelatedAmmo, out _), Is.True, "unrelated ammo must fit into the silo");
             });
         });
 
@@ -145,17 +152,17 @@ public sealed class AmmoSiloTest
                 Assert.That(mg2Provider.Count, Is.EqualTo(mg2Provider.Capacity), "second machine gun must be refilled");
                 Assert.That(entMan.Deleted(mgAmmo1), Is.True, "first matching ammo item must be consumed");
                 Assert.That(entMan.Deleted(mgAmmo2), Is.True, "second matching ammo item must be consumed");
-                Assert.That(entMan.Deleted(ionAmmo), Is.False, "unrelated ammo must not be consumed");
-                Assert.That(storageComp.Container.Contains(ionAmmo), Is.True, "unrelated ammo must stay in storage");
+                Assert.That(entMan.Deleted(unrelatedAmmo), Is.False, "unrelated ammo must not be consumed");
+                Assert.That(storageComp.Container.Contains(unrelatedAmmo), Is.True, "unrelated ammo must stay in storage");
                 Assert.That(batteries.GetCharge((laser, laserBattery)), Is.EqualTo(500f),
-                    "a laser turret must not take machine gun or ion ammo");
+                    "a laser turret must not take machine gun or autocannon ammo");
                 Assert.That(looseProvider.Count, Is.EqualTo(0), "unanchored turret must not be refilled");
                 Assert.That(otherProvider.Count, Is.EqualTo(0), "turret on another grid must not be refilled");
             });
 
             // Phase 2: a spare matching item (an extracted full belt) must stay in storage while every matching turret is full.
             extraMgAmmo = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", map.GridCoords);
-            entMan.GetComponent<ShuttleTurretAmmoComponent>(extraMgAmmo).AmmoCount = 60;
+            entMan.GetComponent<ShuttleTurretAmmoComponent>(extraMgAmmo).AmmoCount = 500;
             Assert.That(storage.Insert(silo, extraMgAmmo, out _), Is.True, "spare machine gun ammo must fit into the silo");
         });
 
@@ -173,7 +180,7 @@ public sealed class AmmoSiloTest
             {
                 Assert.That(entMan.Deleted(extraMgAmmo), Is.False, "spare matching ammo must not be consumed on full turrets");
                 Assert.That(storageComp.Container.Contains(extraMgAmmo), Is.True, "spare matching ammo must stay in storage");
-                Assert.That(entMan.Deleted(ionAmmo), Is.False, "unrelated ammo must still be in storage");
+                Assert.That(entMan.Deleted(unrelatedAmmo), Is.False, "unrelated ammo must still be in storage");
                 Assert.That(mg1Provider.Count, Is.EqualTo(mg1Provider.Capacity));
                 Assert.That(mg2Provider.Count, Is.EqualTo(mg2Provider.Capacity));
                 Assert.That(looseProvider.Count, Is.EqualTo(0), "spare ammo must not reach an unanchored turret");
@@ -244,6 +251,100 @@ public sealed class AmmoSiloTest
                 Assert.That(plasmaStorage.Storage["Plasma"], Is.EqualTo(3000),
                     "a plasma sheet must top up the plasma cannon by 100 plasma");
                 Assert.That(entMan.Deleted(plasmaSheet), Is.True, "the used plasma sheet must be consumed");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AmmoSiloUsesSiloWindowAndAcceptsAmmoUse()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var hands = server.System<SharedHandsSystem>();
+        EntityUid silo = default;
+        EntityUid actor = default;
+        EntityUid turret = default;
+        EntityUid ammo = default;
+
+        await server.WaitPost(() =>
+        {
+            silo = entMan.SpawnEntity("MiniShuttleAmmoSilo", map.GridCoords);
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(silo);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            turret = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            actor = entMan.SpawnEntity("MobHuman", map.GridCoords);
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<StorageComponent>(silo).OpenOnActivate, Is.False,
+                "the old storage grid must no longer open on activate");
+            entMan.EventBus.RaiseLocalEvent(silo, new ActivateInWorldEvent(actor, silo, true), true);
+            Assert.That(ui.IsUiOpen(silo, ShuttleAmmoSiloUiKey.Key, actor), Is.True,
+                "activating the powered silo must open the silo window");
+            Assert.That(ui.TryGetUiState<ShuttleAmmoSiloBuiState>(silo, ShuttleAmmoSiloUiKey.Key, out var state), Is.True,
+                "the silo window must receive its state");
+            Assert.That(state!.Items, Is.Empty, "a new silo has no stored ammo");
+            Assert.That(state.Turrets, Has.Count.EqualTo(1), "the window must list the turret on the silo grid");
+            Assert.That(state.Turrets[0], Does.Contain("500"), "the turret entry must show its ammo count");
+
+            ammo = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(actor, ammo), Is.True, "test ammo must be picked up");
+            entMan.EventBus.RaiseLocalEvent(silo,
+                new InteractUsingEvent(actor, ammo, silo, entMan.GetComponent<TransformComponent>(silo).Coordinates), true);
+            Assert.That(entMan.GetComponent<StorageComponent>(silo).Container.Contains(ammo), Is.True,
+                "using ammo on the silo must load it");
+            Assert.That(ui.TryGetUiState<ShuttleAmmoSiloBuiState>(silo, ShuttleAmmoSiloUiKey.Key, out state), Is.True);
+            Assert.That(state!.Items, Has.Count.EqualTo(1), "the loaded box must appear in the window");
+            Assert.That(state.Items[0].Proto, Is.EqualTo("MiniShuttleMachineGunAmmo"));
+            Assert.That(state.Items[0].Detail, Does.Contain("500"));
+
+            entMan.EventBus.RaiseLocalEvent(silo,
+                new ShuttleAmmoSiloEjectMessage(entMan.GetNetEntity(ammo)) { Actor = actor }, true);
+            Assert.That(entMan.GetComponent<StorageComponent>(silo).Container.Contains(ammo), Is.False,
+                "the Take button must remove ammo from the silo");
+            Assert.That(hands.IsHolding(actor, ammo), Is.True, "ejected ammo must go to the actor's hand");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AmmoSiloWindowBuildsTurretAndAmmoRows()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        await pair.Client.WaitAssertion(() =>
+        {
+            using var menu = new ShuttleAmmoSiloMenu();
+            menu.Update(new ShuttleAmmoSiloBuiState(
+                new List<ShuttleAmmoSiloItemEntry>
+                {
+                    new(default, "MiniShuttleMachineGunAmmo", "machine gun ammo", "Rounds: 500"),
+                },
+                new List<string> { "machine gun: 500 / 500" }));
+
+            var turrets = menu.FindControl<ItemList>("TurretList");
+            var ammo = menu.FindControl<BoxContainer>("AmmoList");
+            Assert.Multiple(() =>
+            {
+                Assert.That(turrets, Is.Not.Null, "silo window must have a turret list");
+                Assert.That(turrets!.Count, Is.EqualTo(1), "silo window must show the turret row");
+                Assert.That(ammo, Is.Not.Null, "silo window must have an ammo list");
+                Assert.That(ammo!.ChildCount, Is.EqualTo(1), "silo window must show one stored ammo row");
+            });
+
+            menu.Update(new ShuttleAmmoSiloBuiState(new List<ShuttleAmmoSiloItemEntry>(), new List<string>()));
+            Assert.Multiple(() =>
+            {
+                Assert.That(turrets.Count, Is.Zero, "empty turret list must clear its rows");
+                Assert.That(ammo.ChildCount, Is.EqualTo(1), "empty ammo list must show the empty placeholder");
             });
         });
 

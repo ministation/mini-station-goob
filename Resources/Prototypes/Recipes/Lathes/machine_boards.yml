@@ -159,6 +159,34 @@
   result: MiniShuttleAmmoSiloCircuitboard
   completetime: 10
 
+- type: latheRecipe
+  parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleMachineGunAmmoCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: machinegun }
+  result: MiniShuttleMachineGunAmmoCircuitboard
+  completetime: 6
+
+- type: latheRecipe
+  parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleAutocannonAmmoCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: autocannon }
+  result: MiniShuttleAutocannonAmmoCircuitboard
+  completetime: 8
+
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleRailgunAmmoCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: railgun }
+  result: MiniShuttleRailgunAmmoCircuitboard
+  completetime: 10
+
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
+  id: MiniShuttleRocketAmmoCircuitboard
+  icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: rocket }
+  result: MiniShuttleRocketAmmoCircuitboard
+  completetime: 10
+
 ## Circuit imprinter
 
 ## Engineering

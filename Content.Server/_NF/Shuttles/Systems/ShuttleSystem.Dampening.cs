@@ -1,8 +1,14 @@
+// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // New Frontiers - This file is licensed under AGPLv3
 // Copyright (c) 2024 New Frontiers Contributors
 // See AGPLv3.txt for details.
 using Content.Server.Shuttles.Components;
 using Content.Shared._NF.Shuttles.Events;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -23,9 +29,11 @@ public sealed partial class ShuttleSystem
             return false;
         }
 
-        comp.BodyModifier = comp.DampingModifiers[mode];
+        // Old maps still serialize the legacy 0.0075 Cruise value; cruise must mean zero friction everywhere.
+        comp.BodyModifier = mode == InertiaDampeningMode.Cruise ? 0f : comp.DampingModifiers[mode];
 
-        if (comp.DampingModifier != 0)
+        // FTL keeps damping off; outside FTL the selected mode applies immediately.
+        if (!TryComp<FTLComponent>(uid, out var ftl) || ftl.State is FTLState.Available or FTLState.Cooldown)
             comp.DampingModifier = comp.BodyModifier;
 
         _console.RefreshShuttleConsoles(uid);

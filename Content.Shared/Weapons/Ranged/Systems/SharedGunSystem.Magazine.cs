@@ -2,7 +2,9 @@
 
 using Content.Shared.Examine;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.Verbs;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Containers;
 
@@ -33,6 +35,18 @@ public abstract partial class SharedGunSystem
             return;
 
         var (count, _) = GetMagazineCountCapacity(uid, component);
+        if (HasComp<ShuttleTurretComponent>(uid))
+        {
+            var capacity = count;
+            if (GetMagazineEntity(uid) is { } magazine &&
+                TryComp<BallisticAmmoProviderComponent>(magazine, out var ballistic))
+                capacity = ballistic.Capacity;
+
+            args.PushMarkup(Loc.GetString("gun-magazine-turret-examine",
+                ("color", AmmoExamineColor), ("count", count), ("capacity", capacity)));
+            return;
+        }
+
         args.PushMarkup(Loc.GetString("gun-magazine-examine", ("color", AmmoExamineColor), ("count", count)));
     }
 

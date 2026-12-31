@@ -13,6 +13,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Shared.Materials;
 using Content.Shared.Power.Components;
 using Content.Shared._Mini.ShipyardShop;
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Projectiles;
@@ -114,6 +115,21 @@ public sealed class ShipyardShopTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public void DamagePercentFormula()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(ShipyardShopSystem.GetDamagePercent(0, 0, 0), Is.Zero);
+            Assert.That(ShipyardShopSystem.GetDamagePercent(50, 100, 10), Is.EqualTo(50));
+            Assert.That(ShipyardShopSystem.GetDamagePercent(0, 100, 1), Is.EqualTo(1),
+                "lamp or litter damage must still show at least 1%");
+            Assert.That(ShipyardShopSystem.GetDamagePercent(300, 100, 10), Is.EqualTo(100));
+            Assert.That(ShipyardShopSystem.GetDamagePercent(0, 0, 8), Is.EqualTo(8),
+                "without blueprint hull data the raw repair estimate is shown");
+        });
     }
 
     [TestCase(VesselSize.Small, 1, 50000)]
@@ -224,6 +240,8 @@ public sealed class ShipyardShopTest
             Assert.That(state!.Vessels, Has.Count.EqualTo(1));
             Assert.That(state.Vessels[0].Vessel, Is.EqualTo("TestVessel"));
             Assert.That(state.Vessels[0].Damage, Is.EqualTo(8));
+            Assert.That(state.Vessels[0].DamagePercent, Is.EqualTo(8),
+                "a vessel without blueprint data falls back to its raw repair points");
             Assert.That(state.Vessels[0].RepairCost, Is.EqualTo(ShipyardShopSystem.GetRepairCost(8)));
 
             var size = new Vector2(720, 360);
@@ -236,9 +254,129 @@ public sealed class ShipyardShopTest
                 Assert.That(button.Width, Is.GreaterThan(0f));
                 Assert.That(button.GlobalRect.Right, Is.LessThanOrEqualTo(widget.GlobalRect.Right));
             }
+            Assert.That(Descendants(widget!).OfType<Label>().Any(l => l.Text?.Contains("8%") == true), Is.True,
+                "vessel damage must be rendered as a percentage");
 
             widget.Dispose();
             widget = null;
+        });
+
+        await server.WaitPost(() =>
+        {
+            if (resources.UserData.Exists(directory))
+                resources.UserData.Delete(directory);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BuildStateReportsBlueprintDamagePercent()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var resources = server.ResolveDependency<IResourceManager>();
+        var owner = Guid.NewGuid();
+        var directory = new ResPath($"/Shipyard/{owner:N}");
+        var path = new ResPath($"/Shipyard/{owner:N}/Garden.yml");
+        var damaged = string.Join("\n", new[]
+        {
+            "entities:",
+            "- proto: \"\"",
+            "  entities:",
+            "  - uid: 1",
+            "    components:",
+            "    - type: MapGrid",
+            "    - type: StoredShipDamage",
+            "      damage:",
+            "        2:",
+            "          Blunt: 10",
+            "",
+        });
+        var intact = string.Join("\n", new[]
+        {
+            "entities:",
+            "- proto: \"\"",
+            "  entities:",
+            "  - uid: 1",
+            "    components:",
+            "    - type: MapGrid",
+            "",
+        });
+        var missing = string.Join("\n", new[]
+        {
+            "entities:",
+            "- proto: \"\"",
+            "  entities:",
+            "  - uid: 1",
+            "    components:",
+            "    - type: MapGrid",
+            "    - type: StoredShipDamage",
+            "      missingParts: 50",
+            "      structuralDamage: 250",
+            "",
+        });
+
+        await server.WaitPost(() =>
+        {
+            resources.UserData.CreateDir(directory);
+            using (var writer = resources.UserData.OpenWriteText(path))
+                writer.Write(damaged);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var owned = server.System<ShipyardSystem>()
+                .BuildState(new ShipyardConsoleComponent(), owner, 1000, true, false)
+                .Owned.Single(o => o.Vessel == "Garden");
+            Assert.Multiple(() =>
+            {
+                Assert.That(owned.Damage, Is.EqualTo(10), "raw repair damage must stay unchanged");
+                Assert.That(owned.RepairCost, Is.EqualTo(ShipyardShopSystem.GetRepairCost(10)));
+                Assert.That(owned.DamagePercent, Is.InRange(1, 100));
+                Assert.That(owned.DamagePercent, Is.LessThan(10),
+                    "10 hull points on a full blueprint must be a small percentage, not raw repair points");
+            });
+        });
+
+        await server.WaitPost(() =>
+        {
+            using var writer = resources.UserData.OpenWriteText(path);
+            writer.Write(intact);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var owned = server.System<ShipyardSystem>()
+                .BuildState(new ShipyardConsoleComponent(), owner, 1000, true, false)
+                .Owned.Single(o => o.Vessel == "Garden");
+            Assert.Multiple(() =>
+            {
+                Assert.That(owned.Damage, Is.Zero);
+                Assert.That(owned.RepairCost, Is.Zero);
+                Assert.That(owned.DamagePercent, Is.Zero, "an intact vessel shows no hull damage percent");
+            });
+        });
+
+        await server.WaitPost(() =>
+        {
+            using var writer = resources.UserData.OpenWriteText(path);
+            writer.Write(missing);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var owned = server.System<ShipyardSystem>()
+                .BuildState(new ShipyardConsoleComponent(), owner, 1000, true, false)
+                .Owned.Single(o => o.Vessel == "Garden");
+            Assert.Multiple(() =>
+            {
+                Assert.That(owned.Damage, Is.EqualTo(250), "structural repair estimate must stay unchanged");
+                Assert.That(owned.RepairCost, Is.EqualTo(ShipyardShopSystem.GetRepairCost(250)));
+                Assert.That(owned.DamagePercent, Is.InRange(1, 100));
+                Assert.That(owned.DamagePercent, Is.GreaterThan(1),
+                    "missing blueprint parts must contribute to the hull damage percent");
+            });
         });
 
         await server.WaitPost(() =>

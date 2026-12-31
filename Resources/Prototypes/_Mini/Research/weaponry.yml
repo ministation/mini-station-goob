@@ -321,6 +321,10 @@
   - MiniShuttleRailgunCircuitboard
   - MiniShuttlePlasmaCircuitboard
   - MiniShuttleRocketCircuitboard
+  - MiniShuttleMachineGunAmmoCircuitboard
+  - MiniShuttleAutocannonAmmoCircuitboard
+  - MiniShuttleRailgunAmmoCircuitboard
+  - MiniShuttleRocketAmmoCircuitboard
   # Goobstation R&D Console rework start
   position: 8,30
   technologyPrerequisites:

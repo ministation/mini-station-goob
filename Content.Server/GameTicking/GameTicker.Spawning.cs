@@ -2,9 +2,11 @@
 
 using Content.Server._CorvaxGoob.Skills;
 using Content.Server._Mini.TypanWar;
+using Content.Server._NF.Pirate;
 using Content.Server._TT.StationHandleJob;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
+using Content.Server.Cargo.Components;
 using Content.Server.GameTicking.Events;
 using Content.Server.Ghost;
 using Content.Server.Spawners.Components;
@@ -19,10 +21,14 @@ using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Mind;
 using Content.Shared.Players;
 using Content.Shared.Preferences;
+using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
+using Content.Shared._Mini.Typan;
+using Content.Shared._Mini.TypanWar;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -296,7 +302,21 @@ namespace Content.Server.GameTicking
 
             if (lateJoin && !silent)
             {
-                if (jobPrototype.JoinNotifyCrew)
+                if (GetFactionArrivalChannel(station, mob, jobPrototype.ID, out var factionChannel))
+                {
+                    var channel = _prototypeManager.Index<RadioChannelPrototype>(factionChannel);
+                    _chatSystem.DispatchFilteredAnnouncement(
+                        BuildFactionArrivalFilter(factionChannel, player),
+                        Loc.GetString("latejoin-arrival-announcement-faction",
+                            ("character", MetaData(mob).EntityName),
+                            ("entity", mob),
+                            ("job", CultureInfo.CurrentCulture.TextInfo.ToTitleCase(jobName))),
+                        source: mob,
+                        sender: channel.LocalizedName,
+                        playSound: false,
+                        colorOverride: channel.Color);
+                }
+                else if (jobPrototype.JoinNotifyCrew)
                 {
                     _chatSystem.DispatchStationAnnouncement(station,
                         Loc.GetString("latejoin-arrival-announcement-special",
@@ -409,6 +429,120 @@ namespace Content.Server.GameTicking
             _roles.MindAddJobRole(newMind, silent: silent, jobPrototype: jobId);
             jobName = _jobs.MindTryGetJobName(newMind);
             _admin.UpdatePlayerList(player);
+        }
+
+        private static readonly ProtoId<RadioChannelPrototype> ArrivalPirateChannel = "Freelance";
+        private static readonly ProtoId<RadioChannelPrototype> ArrivalTypanChannel = "Typan";
+        private static readonly ProtoId<RadioChannelPrototype> ArrivalSecurityChannel = "Security";
+        private static readonly ProtoId<RadioChannelPrototype> ArrivalCommonChannel = "Common";
+
+        /// <summary>
+        /// Picks the radio channel for a late-join arrival announcement of a faction or outpost role.
+        /// Returns false for regular station jobs, which keep the station-wide announcement.
+        /// </summary>
+        public bool GetFactionArrivalChannel(EntityUid station, EntityUid mob, ProtoId<JobPrototype> job, out ProtoId<RadioChannelPrototype> channel)
+        {
+            channel = default;
+
+            var grid = Transform(mob).GridUid;
+
+            if (PirateCrew.IsPirateJob(job.Id) || (grid != null && HasComp<PirateOutpostComponent>(grid.Value)))
+            {
+                channel = ArrivalPirateChannel;
+                return true;
+            }
+
+            var typanStation = station.IsValid() && HasComp<TypanStationComponent>(station);
+            var typanGrid = grid != null &&
+                            (HasComp<TypanStationComponent>(grid.Value) ||
+                             (TryComp<TypanWarFactionComponent>(grid.Value, out var gridFaction) && gridFaction.Side == TypanWarSide.Typan));
+            var typanMob = TryComp<TypanWarFactionComponent>(mob, out var mobFaction) && mobFaction.Side == TypanWarSide.Typan;
+
+            if (TypanWarJobs.IsTypan(job) || typanStation || typanGrid || typanMob)
+            {
+                channel = ArrivalTypanChannel;
+                return true;
+            }
+
+            if (grid != null && HasComp<SecurityOutpostComponent>(grid.Value))
+            {
+                channel = ArrivalSecurityChannel;
+                return true;
+            }
+
+            // Other outposts (trade mall, expedition lodge, trade posts) use the non-Common channel of the arrival's headset.
+            if (grid != null &&
+                (HasComp<AdventurerOutpostComponent>(grid.Value) ||
+                 HasComp<TradeStationComponent>(grid.Value) ||
+                 HasComp<LateJoinOutpostComponent>(grid.Value)))
+            {
+                return TryGetOutpostHeadsetChannel(mob, out channel);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Builds the audience for a faction arrival announcement: every player who hears the channel
+        /// through a worn headset or an intrinsic radio, plus the arriving player.
+        /// </summary>
+        public Filter BuildFactionArrivalFilter(ProtoId<RadioChannelPrototype> channel, ICommonSession arriving)
+        {
+            var filter = Filter.Empty().AddPlayer(arriving);
+            foreach (var session in _playerManager.NetworkedSessions)
+            {
+                if (session.AttachedEntity is { } mob && HearsFactionChannel(mob, channel))
+                    filter.AddPlayer(session);
+            }
+
+            return filter;
+        }
+
+        private bool HearsFactionChannel(EntityUid mob, ProtoId<RadioChannelPrototype> channel)
+        {
+            if (TryComp<WearingHeadsetComponent>(mob, out var wearing) &&
+                Exists(wearing.Headset) &&
+                TryComp<ActiveRadioComponent>(wearing.Headset, out var radio) &&
+                (radio.ReceiveAllChannels || radio.Channels.Contains(channel)))
+            {
+                return true;
+            }
+
+            // Radio implants and silicons listen through an intrinsic radio receiver on the mob itself.
+            return TryComp<ActiveRadioComponent>(mob, out var intrinsic) &&
+                   HasComp<IntrinsicRadioReceiverComponent>(mob) &&
+                   (intrinsic.ReceiveAllChannels || intrinsic.Channels.Contains(channel));
+        }
+
+        private bool TryGetOutpostHeadsetChannel(EntityUid mob, out ProtoId<RadioChannelPrototype> channel)
+        {
+            channel = default;
+
+            if (!TryComp<WearingHeadsetComponent>(mob, out var wearing) || !Exists(wearing.Headset))
+                return false;
+
+            var headset = wearing.Headset;
+            var channels = new HashSet<ProtoId<RadioChannelPrototype>>();
+            if (TryComp<EncryptionKeyHolderComponent>(headset, out var keys))
+                channels.UnionWith(keys.Channels);
+            if (TryComp<ActiveRadioComponent>(headset, out var radio))
+                channels.UnionWith(radio.Channels);
+
+            channels.Remove(ArrivalCommonChannel);
+            if (channels.Count == 0)
+                return false;
+
+            if (TryComp<EncryptionKeyHolderComponent>(headset, out var keyHolder) &&
+                keyHolder.DefaultChannel is { } defaultChannel &&
+                channels.Contains(defaultChannel))
+            {
+                channel = defaultChannel;
+                return true;
+            }
+
+            // A headset with several non-Common keys and no default channel: pick deterministically.
+            channel = channels.OrderBy(id => id.Id, StringComparer.Ordinal).First();
+            return true;
         }
 
         public void Respawn(ICommonSession player)

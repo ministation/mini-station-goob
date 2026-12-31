@@ -76,6 +76,8 @@ public sealed class ShipyardShopVesselEntry
     public string Name { get; }
     public int Slot { get; }
     public int Damage { get; }
+    /// <summary>Share of hull durability lost: 1..100 when damaged, 0 when intact.</summary>
+    public int DamagePercent { get; }
     public int RepairCost { get; }
     public int ShieldTier { get; }
     public int ShieldCost { get; }
@@ -88,12 +90,13 @@ public sealed class ShipyardShopVesselEntry
 
     public ShipyardShopVesselEntry(string vessel, string name, int slot, int damage, int repairCost,
         int shieldTier = 0, int shieldCost = 0, int engineTier = 0, int engineCount = 0, int engineCost = 0,
-        int armamentTier = 0, int armamentCount = 0, int armamentCost = 0)
+        int armamentTier = 0, int armamentCount = 0, int armamentCost = 0, int damagePercent = 0)
     {
         Vessel = vessel;
         Name = name;
         Slot = slot;
         Damage = damage;
+        DamagePercent = damagePercent;
         RepairCost = repairCost;
         ShieldTier = shieldTier;
         ShieldCost = shieldCost;

@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 03/04/2026 02:01:25
-  entityCount: 2110
+  entityCount: 2123
 maps: []
 grids:
 - 1
@@ -3958,6 +3958,18 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 5.5,-2.5
       parent: 1
+- proto: CargoTelepad
+  entities:
+  - uid: 2122
+    components:
+    - type: Transform
+      pos: 8.5,-3.5
+      parent: 1
+  - uid: 2123
+    components:
+    - type: Transform
+      pos: 8.5,-2.5
+      parent: 1
 - proto: CarpetBlack
   entities:
   - uid: 1845
@@ -4878,6 +4890,22 @@ entities:
     - type: Transform
       pos: -3.5,16.5
       parent: 1
+- proto: ComputerTabletopCargoOrders
+  entities:
+  - uid: 2121
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 9.5,-3.5
+      parent: 1
+    - type: DeviceLinkSource
+      linkedPorts:
+        2122:
+        - - OrderSender
+          - OrderReceiver
+        2123:
+        - - OrderSender
+          - OrderReceiver
 - proto: ComputerTabletopIFFPOI
   entities:
   - uid: 1920
@@ -9993,6 +10021,12 @@ entities:
     - type: Transform
       pos: -5.5,10.5
       parent: 1
+  - uid: 2120
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 9.5,-3.5
+      parent: 1
 - proto: TableWood
   entities:
   - uid: 11
@@ -10193,6 +10227,69 @@ entities:
     components:
     - type: Transform
       pos: 9.5,6.5
+      parent: 1
+- proto: VendingMachineAstroVendPOI
+  entities:
+  - uid: 2117
+    components:
+    - type: Transform
+      pos: 4.5,-1.5
+      parent: 1
+- proto: VendingMachineCiviMedPlus
+  entities:
+  - uid: 2115
+    components:
+    - type: Transform
+      pos: -2.5,1.5
+      parent: 1
+- proto: VendingMachineEngivendPOI
+  entities:
+  - uid: 2111
+    components:
+    - type: Transform
+      pos: -3.5,10.5
+      parent: 1
+- proto: VendingMachineFlatpackVend
+  entities:
+  - uid: 2114
+    components:
+    - type: Transform
+      pos: -0.5,12.5
+      parent: 1
+- proto: VendingMachineFuelVend
+  entities:
+  - uid: 2113
+    components:
+    - type: Transform
+      pos: -3.5,12.5
+      parent: 1
+- proto: VendingMachineSalvagePOI
+  entities:
+  - uid: 2119
+    components:
+    - type: Transform
+      pos: -8.5,-3.5
+      parent: 1
+- proto: VendingMachineTankDispenserEVAPOI
+  entities:
+  - uid: 2118
+    components:
+    - type: Transform
+      pos: 5.5,-4.5
+      parent: 1
+- proto: VendingMachineVendomatPOI
+  entities:
+  - uid: 2116
+    components:
+    - type: Transform
+      pos: 5.5,1.5
+      parent: 1
+- proto: VendingMachineYouToolPOI
+  entities:
+  - uid: 2112
+    components:
+    - type: Transform
+      pos: -1.5,10.5
       parent: 1
 - proto: VendingMachineYarrrDrobe
   entities:

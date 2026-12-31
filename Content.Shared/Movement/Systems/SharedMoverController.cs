@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._NF.Vehicle.Components;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.CCVar;
 using Content.Shared.Friction;
 using Content.Shared.Gravity;
@@ -128,6 +129,48 @@ public abstract partial class SharedMoverController : VirtualController
     }
 
     /// <summary>
+    ///     Copies the relay source's grid-relative state onto the relay target so movement and camera
+    ///     follow the grid the source is actually on. Runs after the mover loop so source and target agree.
+    /// </summary>
+    protected void HandleRelayMovement(Entity<MovementRelayTargetComponent?, InputMoverComponent?> entity)
+    {
+        if (!Resolve(entity, ref entity.Comp1, ref entity.Comp2, logMissing: false))
+            return;
+
+        var relayTarget = entity.Comp1;
+        var mover = entity.Comp2;
+
+        if (_mobState.IsIncapacitated(relayTarget.Source) ||
+            TryComp<SleepingComponent>(relayTarget.Source, out _) ||
+            !MoverQuery.TryGetComponent(relayTarget.Source, out var relayedMover))
+        {
+            return;
+        }
+
+        var dirtied = false;
+        if (mover.RelativeEntity != relayedMover.RelativeEntity)
+        {
+            mover.RelativeEntity = relayedMover.RelativeEntity;
+            dirtied = true;
+        }
+
+        if (mover.RelativeRotation != relayedMover.RelativeRotation)
+        {
+            mover.RelativeRotation = relayedMover.RelativeRotation;
+            dirtied = true;
+        }
+
+        if (mover.TargetRelativeRotation != relayedMover.TargetRelativeRotation)
+        {
+            mover.TargetRelativeRotation = relayedMover.TargetRelativeRotation;
+            dirtied = true;
+        }
+
+        if (dirtied)
+            Dirty(entity.Owner, mover);
+    }
+
+    /// <summary>
     ///     Movement while considering actionblockers, weightlessness, etc.
     /// </summary>
     protected void HandleMobMovement(
@@ -136,42 +179,6 @@ public abstract partial class SharedMoverController : VirtualController
     {
         var uid = entity.Owner;
         var mover = entity.Comp;
-
-        // If we're a relay then apply all of our data to the parent instead and go next.
-        if (RelayQuery.TryComp(uid, out var relay))
-        {
-            if (!MoverQuery.TryComp(relay.RelayEntity, out var relayTargetMover))
-                return;
-
-            // Always lerp rotation so relay entities aren't cooked.
-            LerpRotation(uid, mover, frameTime);
-            var dirtied = false;
-
-            if (relayTargetMover.RelativeEntity != mover.RelativeEntity)
-            {
-                relayTargetMover.RelativeEntity = mover.RelativeEntity;
-                dirtied = true;
-            }
-
-            if (relayTargetMover.RelativeRotation != mover.RelativeRotation)
-            {
-                relayTargetMover.RelativeRotation = mover.RelativeRotation;
-                dirtied = true;
-            }
-
-            if (relayTargetMover.TargetRelativeRotation != mover.TargetRelativeRotation)
-            {
-                relayTargetMover.TargetRelativeRotation = mover.TargetRelativeRotation;
-                dirtied = true;
-            }
-
-            if (dirtied)
-            {
-                Dirty(relay.RelayEntity, relayTargetMover);
-            }
-
-            return;
-        }
 
         if (!XformQuery.TryComp(entity.Owner, out var xform))
             return;
@@ -193,8 +200,22 @@ public abstract partial class SharedMoverController : VirtualController
             LerpRotation(uid, mover, frameTime);
         }
 
+        // Relay sources only update their own relative state; the target gets it in HandleRelayMovement.
+        if (RelayQuery.HasComp(uid))
+            return;
+
+        // An incapacitated or sleeping driver stops the vehicle, but the vehicle keeps its own CanMove blockers.
+        var relayCanMove = true;
+        if (relaySource != null)
+        {
+            relayCanMove = !_mobState.IsIncapacitated(relaySource.Value)
+                && !TryComp<SleepingComponent>(relaySource.Value, out _)
+                && MoverQuery.HasComp(relaySource.Value);
+        }
+
         // If we can't move then just use tile-friction / no movement handling.
         if (!mover.CanMove
+            || !relayCanMove
             || !PhysicsQuery.TryComp(uid, out var physicsComponent)
             || PullableQuery.TryGetComponent(uid, out var pullable) && pullable.BeingPulled)
         {

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Content.Server.VendingMachines;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Construction.Components;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -16,8 +17,10 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.VendingMachines;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
@@ -47,15 +50,23 @@ public sealed class ShuttleTradeTest
         ["MiniShuttleHarpoonFlatpack"] = "MiniShuttleHarpoon",
     };
 
-    private static readonly (string Item, string Turret, int Price)[] AmmoItems =
+    private static string Plain(string markup) => FormattedMessage.FromMarkupOrThrow(markup).ToString();
+
+    private static readonly (string Item, string Turret, int Price, int AmmoCount)[] AmmoItems =
     {
-        ("MiniShuttleMachineGunAmmo", "MiniShuttleMachineGun", 1200),
-        ("MiniShuttleLaserAmmo", "MiniShuttleLaser", 1500),
-        ("MiniShuttleIonAmmo", "MiniShuttleIon", 2000),
-        ("MiniShuttleGrenadeAmmo", "MiniShuttleGrenade", 2500),
-        ("MiniShuttleAutocannonAmmo", "MiniShuttleAutocannon", 2000),
-        ("MiniShuttleRailgunAmmo", "MiniShuttleRailgun", 5000),
-        ("MiniShuttleRocketAmmo", "MiniShuttleRocket", 3000),
+        ("MiniShuttleMachineGunAmmo", "MiniShuttleMachineGun", 1200, 500),
+        ("MiniShuttleAutocannonAmmo", "MiniShuttleAutocannon", 2000, 100),
+        ("MiniShuttleRailgunAmmo", "MiniShuttleRailgun", 5000, 25),
+        ("MiniShuttleRocketAmmo", "MiniShuttleRocket", 3000, 10),
+    };
+
+    private static readonly Dictionary<string, int> GrenadeCartridges = new()
+    {
+        ["MagazineGrenadeFrag"] = 2500,
+        ["MagazineGrenadeBlast"] = 3000,
+        ["MagazineGrenadeEMP"] = 3000,
+        ["MagazineGrenadeFlash"] = 2000,
+        ["MagazineGrenadeBaton"] = 2000,
     };
 
     [Test]
@@ -89,7 +100,15 @@ public sealed class ShuttleTradeTest
                         $"{item} price in {inventoryId}");
                 }
 
-                foreach (var (item, _, price) in AmmoItems)
+                foreach (var (item, _, price, _) in AmmoItems)
+                {
+                    Assert.That(inventory.StartingInventory.ContainsKey(item), Is.True,
+                        $"{inventoryId} must sell {item}");
+                    Assert.That(vending.GetVendPrice(inventoryId, item), Is.EqualTo(price),
+                        $"{item} price in {inventoryId}");
+                }
+
+                foreach (var (item, price) in GrenadeCartridges)
                 {
                     Assert.That(inventory.StartingInventory.ContainsKey(item), Is.True,
                         $"{inventoryId} must sell {item}");
@@ -102,7 +121,15 @@ public sealed class ShuttleTradeTest
         var weaponry = protoMan.Index<VendingMachineInventoryPrototype>("WeaponryWorksVendPOIInventory");
         Assert.Multiple(() =>
         {
-            foreach (var (item, _, price) in AmmoItems)
+            foreach (var (item, _, price, _) in AmmoItems)
+            {
+                Assert.That(weaponry.StartingInventory.ContainsKey(item), Is.True,
+                    $"WeaponryWorks must sell {item}");
+                Assert.That(vending.GetVendPrice("WeaponryWorksVendPOIInventory", item), Is.EqualTo(price),
+                    $"{item} price in WeaponryWorks");
+            }
+
+            foreach (var (item, price) in GrenadeCartridges)
             {
                 Assert.That(weaponry.StartingInventory.ContainsKey(item), Is.True,
                     $"WeaponryWorks must sell {item}");
@@ -123,13 +150,24 @@ public sealed class ShuttleTradeTest
                     $"{flatpackId} must unpack into {target}");
             }
 
-            foreach (var (item, turret, _) in AmmoItems)
+            foreach (var (item, turret, _, ammoCount) in AmmoItems)
             {
                 var proto = protoMan.Index<EntityPrototype>(item);
                 Assert.That(proto.TryGetComponent<ShuttleTurretAmmoComponent>(out var comp, compFact), Is.True,
                     $"{item} must have a ShuttleTurretAmmo component");
                 Assert.That(comp!.Turret.Id, Is.EqualTo(turret),
                     $"{item} must match {turret}");
+                Assert.That(comp.AmmoCount, Is.EqualTo(ammoCount),
+                    $"{item} must carry a fixed ammo count");
+            }
+
+            Assert.That(protoMan.HasIndex<EntityPrototype>("MiniShuttleGrenadeAmmo"), Is.False,
+                "specialized shuttle grenade ammo must be removed; ordinary cartridges are used instead");
+
+            foreach (var proto in protoMan.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (proto.TryGetComponent<ShuttleTurretAmmoComponent>(out var ammoComp, compFact))
+                    Assert.That(ammoComp.AmmoCount, Is.GreaterThan(0), $"{proto.ID} must define ammoCount");
             }
         });
 
@@ -145,24 +183,32 @@ public sealed class ShuttleTradeTest
 
         var map = await pair.CreateTestMap();
         EntityUid actor = default;
+        EntityUid examiner = default;
         EntityUid machineGun = default;
         EntityUid laser = default;
+        EntityUid ion = default;
         EntityUid plasma = default;
         EntityUid grenade = default;
+        EntityUid mgAmmo = default;
         EntityUid unloadedAmmo = default;
         await server.WaitPost(() =>
         {
             var grid = map.Grid.Owner;
             var gridComp = entMan.GetComponent<MapGridComponent>(grid);
             var maps = server.System<SharedMapSystem>();
-            for (var x = 0; x <= 4; x++)
+            for (var x = 0; x <= 5; x++)
+            {
                 maps.SetTile(grid, gridComp, new Vector2i(x, 0), map.Tile.Tile);
+                maps.SetTile(grid, gridComp, new Vector2i(x, 1), map.Tile.Tile);
+            }
 
             actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
+            examiner = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 3.5f, 1.5f));
             machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(grid, 1.5f, 0.5f));
             laser = entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(grid, 2.5f, 0.5f));
             plasma = entMan.SpawnEntity("MiniShuttlePlasma", new EntityCoordinates(grid, 3.5f, 0.5f));
             grenade = entMan.SpawnEntity("MiniShuttleGrenade", new EntityCoordinates(grid, 4.5f, 0.5f));
+            ion = entMan.SpawnEntity("MiniShuttleIon", new EntityCoordinates(grid, 5.5f, 0.5f));
         });
         await server.WaitRunTicks(2);
 
@@ -170,17 +216,19 @@ public sealed class ShuttleTradeTest
         {
             // BasicEntityAmmoProvider: the machine gun belt refills to capacity.
             var basic = entMan.GetComponent<BasicEntityAmmoProviderComponent>(machineGun);
-            Assert.That(basic.Capacity, Is.EqualTo(60), "machine gun belt capacity");
+            Assert.That(basic.Capacity, Is.EqualTo(500), "machine gun belt capacity");
             gun.UpdateBasicEntityAmmoCount((machineGun, basic), 10);
             Assert.That(basic.Count, Is.EqualTo(10), "machine gun belt depletion");
 
             var mgCoords = entMan.GetComponent<TransformComponent>(machineGun).Coordinates;
-            var mgAmmo = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", mgCoords);
+            mgAmmo = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", mgCoords);
             entMan.EventBus.RaiseLocalEvent(machineGun, new InteractUsingEvent(actor, mgAmmo, machineGun, mgCoords), true);
             Assert.Multiple(() =>
             {
                 Assert.That(basic.Count, Is.EqualTo(basic.Capacity), "machine gun belt must refill to capacity");
-                Assert.That(entMan.IsQueuedForDeletion(mgAmmo), Is.True, "applied ammo must be consumed");
+                Assert.That(entMan.GetComponent<ShuttleTurretAmmoComponent>(mgAmmo).AmmoCount, Is.EqualTo(10),
+                    "machine gun ammo box must keep rounds that did not fit");
+                Assert.That(entMan.IsQueuedForDeletion(mgAmmo), Is.False, "partially used ammo must not be consumed");
             });
 
             var fullMgAmmo = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", mgCoords);
@@ -188,6 +236,8 @@ public sealed class ShuttleTradeTest
             Assert.Multiple(() =>
             {
                 Assert.That(basic.Count, Is.EqualTo(basic.Capacity));
+                Assert.That(entMan.GetComponent<ShuttleTurretAmmoComponent>(fullMgAmmo).AmmoCount, Is.EqualTo(500),
+                    "unused ammo box must keep its full count");
                 Assert.That(entMan.IsQueuedForDeletion(fullMgAmmo), Is.False, "ammo must not be consumed when full");
             });
 
@@ -210,14 +260,22 @@ public sealed class ShuttleTradeTest
                 Assert.That(entMan.IsQueuedForDeletion(wrongAmmo), Is.False, "wrong ammo must not be consumed");
             });
 
-            var laserAmmo = entMan.SpawnEntity("MiniShuttleLaserAmmo", laserCoords);
-            entMan.EventBus.RaiseLocalEvent(laser, new InteractUsingEvent(actor, laserAmmo, laser, laserCoords), true);
+            // Electric turrets have no ammo packs: their batteries recharge from the ship grid.
+            batteries.SetCharge((laser, laserBattery), laserBattery.MaxCharge);
+            Assert.That(laserProvider.Shots, Is.EqualTo(45), "laser battery must recharge to 45 shots");
+
+            // Ion cannon batteries are also counted in shots and recharge from the ship grid.
+            var ionBattery = entMan.GetComponent<BatteryComponent>(ion);
+            var ionProvider = entMan.GetComponent<BatteryAmmoProviderComponent>(ion);
+            batteries.SetCharge((ion, ionBattery), 1000f);
             Assert.Multiple(() =>
             {
-                Assert.That(batteries.GetCharge((laser, laserBattery)), Is.EqualTo(laserBattery.MaxCharge), "laser battery must refill");
-                Assert.That(laserProvider.Shots, Is.EqualTo(45), "laser shot counter must refill");
-                Assert.That(entMan.IsQueuedForDeletion(laserAmmo), Is.True, "applied laser ammo must be consumed");
+                Assert.That(ionProvider.Shots, Is.EqualTo(1), "ion cannon must be depleted to one shot");
+                Assert.That(ionProvider.Capacity, Is.EqualTo(4), "ion cannon holds four shots");
             });
+
+            batteries.SetCharge((ion, ionBattery), ionBattery.MaxCharge);
+            Assert.That(ionProvider.Shots, Is.EqualTo(4), "ion battery must recharge to 4 shots");
 
             var plasmaStorage = entMan.GetComponent<MaterialStorageComponent>(plasma);
             Assert.Multiple(() =>
@@ -239,34 +297,52 @@ public sealed class ShuttleTradeTest
                 Assert.That(fragAmmo.Proto?.Id, Is.EqualTo("GrenadeFrag"));
             });
 
-            // Trade ammo refills the loaded cartridge and is not wasted when full.
-            gun.SetBallisticUnspawned((fragMag, fragAmmo), 1);
-            var grenadeAmmo = entMan.SpawnEntity("MiniShuttleGrenadeAmmo", grenadeCoords);
-            entMan.EventBus.RaiseLocalEvent(grenade, new InteractUsingEvent(actor, grenadeAmmo, grenade, grenadeCoords), true);
-            Assert.Multiple(() =>
-            {
-                Assert.That(fragAmmo.Count, Is.EqualTo(fragAmmo.Capacity), "grenade ammo must refill the cartridge");
-                Assert.That(entMan.IsQueuedForDeletion(grenadeAmmo), Is.True, "applied grenade ammo must be consumed");
-            });
-
-            var fullGrenadeAmmo = entMan.SpawnEntity("MiniShuttleGrenadeAmmo", grenadeCoords);
-            entMan.EventBus.RaiseLocalEvent(grenade, new InteractUsingEvent(actor, fullGrenadeAmmo, grenade, grenadeCoords), true);
-            Assert.Multiple(() =>
-            {
-                Assert.That(fragAmmo.Count, Is.EqualTo(fragAmmo.Capacity));
-                Assert.That(entMan.IsQueuedForDeletion(fullGrenadeAmmo), Is.False,
-                    "grenade ammo must not be consumed when the cartridge is full");
-            });
-
             // Standard Duster-style cartridges load into the launcher's magazine slot.
-            var blastMag = entMan.SpawnEntity("MagazineGrenadeBlast", grenadeCoords);
-            entMan.EventBus.RaiseLocalEvent(grenade, new InteractUsingEvent(actor, blastMag, grenade, grenadeCoords), true);
-            Assert.That(gun.GetMagazineEntity(grenade), Is.EqualTo(blastMag), "blast cartridge must replace the loaded cartridge");
-            var blastAmmo = entMan.GetComponent<BallisticAmmoProviderComponent>(blastMag);
+            foreach (var cartridge in new[]
+                     {
+                         "MagazineGrenadeBlast", "MagazineGrenadeEMP", "MagazineGrenadeFlash", "MagazineGrenadeBaton",
+                         "MagazineGrenadeFrag",
+                     })
+            {
+                var loadedMag = entMan.SpawnEntity(cartridge, grenadeCoords);
+                entMan.EventBus.RaiseLocalEvent(grenade, new InteractUsingEvent(actor, loadedMag, grenade, grenadeCoords), true);
+                Assert.That(gun.GetMagazineEntity(grenade), Is.EqualTo(loadedMag),
+                    $"{cartridge} must replace the loaded cartridge");
+                var loadedAmmo = entMan.GetComponent<BallisticAmmoProviderComponent>(loadedMag);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(loadedAmmo.Proto, Is.Not.Null, $"{cartridge} must have a projectile prototype");
+                    Assert.That(loadedAmmo.Count, Is.EqualTo(loadedAmmo.Capacity), $"{cartridge} must start full");
+                });
+
+                // Free the actor's hands so the next swap always has room for the ejected cartridge.
+                foreach (var held in new List<EntityUid>(hands.EnumerateHeld(actor)))
+                    hands.TryDrop(actor, held, checkActionBlocker: false);
+            }
+
+            // An empty cartridge cannot refill itself and must be replaced on turret startup.
+            var slots = server.System<ItemSlotsSystem>();
+            Assert.That(slots.TryEject(grenade, SharedGunSystem.MagazineSlot, null, out _, doAfter: false), Is.True,
+                "loaded cartridge must eject from the launcher");
+            var emptyMag = entMan.SpawnEntity("MagazineGrenadeEmpty", grenadeCoords);
+            Assert.That(slots.TryInsert(grenade, SharedGunSystem.MagazineSlot, emptyMag, null), Is.True,
+                "empty cartridge must fit into the launcher");
+            Assert.That(gun.GetMagazineEntity(grenade), Is.EqualTo(emptyMag), "empty cartridge must be loaded");
+            Assert.That(entMan.GetComponent<BallisticAmmoProviderComponent>(emptyMag).Proto, Is.Null,
+                "empty cartridge must have no projectile prototype");
+
+            entMan.RemoveComponent<ShuttleTurretComponent>(grenade);
+            entMan.AddComponent<ShuttleTurretComponent>(grenade);
+            var replaced = gun.GetMagazineEntity(grenade);
+            Assert.That(replaced, Is.Not.Null, "startup must install a cartridge");
+            Assert.That(replaced, Is.Not.EqualTo(emptyMag), "startup must replace the empty cartridge");
+            var replacedAmmo = entMan.GetComponent<BallisticAmmoProviderComponent>(replaced!.Value);
             Assert.Multiple(() =>
             {
-                Assert.That(blastAmmo.Proto?.Id, Is.EqualTo("GrenadeBlast"));
-                Assert.That(blastAmmo.Count, Is.EqualTo(4), "blast cartridge starts full");
+                Assert.That(entMan.GetComponent<MetaDataComponent>(replaced.Value).EntityPrototype?.ID,
+                    Is.EqualTo("MagazineGrenadeFrag"), "replacement cartridge must be frag");
+                Assert.That(replacedAmmo.Count, Is.EqualTo(4), "replacement cartridge must be full");
+                Assert.That(entMan.IsQueuedForDeletion(emptyMag), Is.True, "empty cartridge must be deleted");
             });
 
             // One consumable item per family works for every MK tier of that turret.
@@ -291,17 +367,10 @@ public sealed class ShuttleTradeTest
                 Assert.Multiple(() =>
                 {
                     Assert.That(basic.Count, Is.EqualTo(basic.Capacity), $"tier {tier} must accept the family ammo item");
-                    Assert.That(entMan.IsQueuedForDeletion(tierMgAmmo), Is.True);
-                });
-
-                batteries.SetCharge((laser, laserBattery), 500f);
-                var tierLaserAmmo = entMan.SpawnEntity("MiniShuttleLaserAmmo", laserCoords);
-                entMan.EventBus.RaiseLocalEvent(laser, new InteractUsingEvent(actor, tierLaserAmmo, laser, laserCoords), true);
-                Assert.Multiple(() =>
-                {
-                    Assert.That(batteries.GetCharge((laser, laserBattery)), Is.EqualTo(laserBattery.MaxCharge));
-                    Assert.That(laserProvider.Shots, Is.EqualTo(45));
-                    Assert.That(entMan.IsQueuedForDeletion(tierLaserAmmo), Is.True);
+                    Assert.That(entMan.GetComponent<ShuttleTurretAmmoComponent>(tierMgAmmo).AmmoCount, Is.EqualTo(10),
+                        $"tier {tier} must keep unused machine gun rounds");
+                    Assert.That(entMan.IsQueuedForDeletion(tierMgAmmo), Is.False,
+                        $"tier {tier} partially used machine gun ammo must not be consumed");
                 });
 
                 // Upgrading must keep the loaded tank untouched; sheets still refuel it.
@@ -348,6 +417,40 @@ public sealed class ShuttleTradeTest
             {
                 Assert.That(basic.Count, Is.EqualTo(10), "unloaded ammo item must restore its remaining rounds");
                 Assert.That(entMan.IsQueuedForDeletion(unloadedAmmo), Is.True, "reloaded ammo item must be consumed");
+            });
+
+            // Examine shows live counts on turrets and on ammo boxes, not just on the combat console.
+            var examine = server.System<Content.Server.Examine.ExamineSystem>();
+            Assert.Multiple(() =>
+            {
+                Assert.That(examine.GetExamineText(machineGun, examiner).ToString(),
+                    Does.Contain(Loc.GetString("recharge-basic-entity-ammo-count", ("count", 10), ("capacity", 500))),
+                    "machine gun examine must show belt rounds");
+                Assert.That(examine.GetExamineText(machineGun, examiner).ToString(),
+                    Does.Contain(Loc.GetString("shuttle-turret-examine-tier", ("tier", "Mk III"))),
+                    "upgraded turret examine must show its tier");
+                Assert.That(examine.GetExamineText(laser, examiner).ToString(),
+                    Does.Contain(Plain(Loc.GetString("gun-battery-charge-examine",
+                        ("color", "yellow"), ("count", 45), ("charge", "4500"), ("maxCharge", "4500")))),
+                    "laser examine must show charge and shots");
+                Assert.That(examine.GetExamineText(ion, examiner).ToString(),
+                    Does.Contain(Plain(Loc.GetString("gun-battery-charge-examine",
+                        ("color", "yellow"), ("count", 4), ("charge", "4000"), ("maxCharge", "4000")))),
+                    "ion examine must show charge and shots");
+
+                var plasmaName = Loc.GetString(protoMan.Index<MaterialPrototype>("Plasma").Name);
+                Assert.That(examine.GetExamineText(plasma, examiner).ToString(),
+                    Does.Contain(Loc.GetString("material-ammo-provider-examine",
+                        ("material", plasmaName), ("amount", 3000), ("limit", 3000), ("count", 150), ("capacity", 150))),
+                    "plasma examine must show plasma units and shots");
+                Assert.That(examine.GetExamineText(grenade, examiner).ToString(),
+                    Does.Contain(Plain(Loc.GetString("gun-magazine-turret-examine",
+                        ("color", "yellow"), ("count", 4), ("capacity", 4)))),
+                    "grenade launcher examine must show loaded grenades");
+
+                Assert.That(examine.GetExamineText(mgAmmo, examiner).ToString(),
+                    Does.Contain(Loc.GetString("shuttle-turret-ammo-examine-rounds", ("count", 10))),
+                    "machine gun ammo box examine must show remaining rounds");
             });
         });
 

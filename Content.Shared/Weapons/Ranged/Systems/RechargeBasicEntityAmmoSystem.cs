@@ -75,9 +75,19 @@ public sealed class RechargeBasicEntityAmmoSystem : EntitySystem
         if (!ent.Comp.ShowExamineText)
             return;
 
-        if (!TryComp<BasicEntityAmmoProviderComponent>(ent, out var ammo)
-            || ammo.Count == ammo.Capacity ||
-            ent.Comp.NextCharge == null)
+        if (!TryComp<BasicEntityAmmoProviderComponent>(ent, out var ammo))
+        {
+            args.PushMarkup(Loc.GetString("recharge-basic-entity-ammo-full"));
+            return;
+        }
+
+        if (ammo.Count is { } count && ammo.Capacity is { } capacity)
+        {
+            args.PushMarkup(Loc.GetString("recharge-basic-entity-ammo-count",
+                ("count", count), ("capacity", capacity)));
+        }
+
+        if (ammo.Count == ammo.Capacity || ent.Comp.NextCharge == null)
         {
             args.PushMarkup(Loc.GetString("recharge-basic-entity-ammo-full"));
             return;

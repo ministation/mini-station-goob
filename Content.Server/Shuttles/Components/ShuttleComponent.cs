@@ -37,6 +37,18 @@ namespace Content.Server.Shuttles.Components
         public float BaseMaxLinearVelocity = DefaultMaxLinearVelocity;
 
         /// <summary>
+        /// Runtime-only total speed reduction from anchored ship guns, in m/s.
+        /// Recalculated by ShuttleTurretLoadSystem.
+        /// </summary>
+        [ViewVariables]
+        public float TurretSpeedPenalty;
+
+        /// <summary>
+        /// Effective maximum linear velocity after the anchored gun penalty.
+        /// </summary>
+        public float GetMaxLinearVelocity() => MathF.Max(1f, BaseMaxLinearVelocity - TurretSpeedPenalty);
+
+        /// <summary>
         /// Base angular velocity cap before the engine tier multiplier.
         /// </summary>
         public const float BaseMaxAngularVelocity = 4f;
@@ -126,7 +138,7 @@ namespace Content.Server.Shuttles.Components
         [DataField]
         public Dictionary<InertiaDampeningMode, float> DampingModifiers = new()
         {
-            [InertiaDampeningMode.Cruise] = 0.0075f,
+            [InertiaDampeningMode.Cruise] = 0f,
             [InertiaDampeningMode.Dampen] = 0.5f,
             [InertiaDampeningMode.Anchor] = 2f,
             [InertiaDampeningMode.None] = 0.5f, // Normally unobtainable

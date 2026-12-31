@@ -297,7 +297,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
             SeparationOverride = 8,
             VerticalAlignment = VAlignment.Center,
         };
-        _creditsInput = CreateAmountInput(1, PayrollExchange.MaxCreditsWithdraw, 100);
+        _creditsInput = CreateAmountInput(1, int.MaxValue, 100);
         _creditsInput.HorizontalExpand = true;
         withdrawRow.AddChild(_creditsInput);
         _withdrawCredits = new Button
@@ -523,9 +523,9 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
         if (!_hasData || _isTaipan)
             return;
 
-        if (!TryReadAmount(_creditsInput, 1, PayrollExchange.MaxCreditsWithdraw, out var amount))
+        if (!TryReadAmount(_creditsInput, 1, int.MaxValue, out var amount))
         {
-            ShowMessage(Loc.GetString("payroll-amount-invalid", ("max", PayrollExchange.MaxCreditsWithdraw)));
+            ShowMessage(Loc.GetString("payroll-amount-invalid"));
             return;
         }
 

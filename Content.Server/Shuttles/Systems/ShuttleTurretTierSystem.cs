@@ -3,6 +3,7 @@
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Components;
+using Content.Shared.Examine;
 using Content.Shared.Materials;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
@@ -121,12 +122,29 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly ItemSlotsSystem _slots = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
+    [Dependency] private readonly ShuttleTurretLoadSystem _turretLoad = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<ShuttleTurretComponent, ComponentStartup>(OnTurretStartup);
+        SubscribeLocalEvent<ShuttleTurretComponent, ExaminedEvent>(OnTurretExamined);
         SubscribeLocalEvent<GunComponent, AmmoShotEvent>(OnTurretShot);
+    }
+
+    private void OnTurretExamined(Entity<ShuttleTurretComponent> ent, ref ExaminedEvent args)
+    {
+        if (ent.Comp.SpeedPenalty > 0f)
+        {
+            args.PushMarkup(Loc.GetString("shuttle-turret-examine-speed-penalty",
+                ("speed", $"{ent.Comp.SpeedPenalty:0.##}")));
+        }
+
+        if (TryComp<ShuttleTurretTierComponent>(ent, out var tier) && tier.Tier > 1)
+        {
+            args.PushMarkup(Loc.GetString("shuttle-turret-examine-tier",
+                ("tier", tier.Tier >= 3 ? "Mk III" : "Mk II")));
+        }
     }
 
     // ComponentStartup also runs for recalled ships saved with mapInit: true, unlike MapInitEvent.
@@ -139,6 +157,7 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
         if (_map.IsInitialized(Transform(ent.Owner).MapID) && TryComp<GunComponent>(ent.Owner, out var gun))
             _gun.RefreshModifiers((ent.Owner, gun));
         EnsureFullAmmo(ent.Owner);
+        _turretLoad.RecalculateForEntity(ent.Owner);
     }
 
     /// <summary>Every turret spawns and recalls fully loaded, regardless of saved counts.</summary>
@@ -177,17 +196,40 @@ public sealed class ShuttleTurretTierSystem : EntitySystem
             if (!_slots.TryGetSlot(uid, SharedGunSystem.MagazineSlot, out var slot) || slot.HasItem)
                 return;
 
-            var spawned = Spawn(DefaultGrenadeMagazine, Transform(uid).Coordinates);
-            if (!_slots.TryInsert(uid, SharedGunSystem.MagazineSlot, spawned, null))
-                QueueDel(spawned);
-            else if (TryComp<BallisticAmmoProviderComponent>(spawned, out var spawnedBallistic))
-                _gun.RefillBallisticAmmo((spawned, spawnedBallistic));
+            InsertFullGrenadeMagazine(uid);
             return;
         }
 
-        if (TryComp<BallisticAmmoProviderComponent>(magazine, out var ballistic) &&
-            ballistic.Proto is not null && ballistic.Count < ballistic.Capacity)
+        if (!TryComp<BallisticAmmoProviderComponent>(magazine, out var ballistic))
+            return;
+
+        // An empty cartridge has no projectile prototype, so it cannot refill itself.
+        if (ballistic.Proto is null)
+        {
+            if (!_slots.TryEject(uid, SharedGunSystem.MagazineSlot, null, out var ejected, doAfter: false) ||
+                ejected is not { } old)
+                return;
+
+            QueueDel(old);
+            InsertFullGrenadeMagazine(uid);
+            return;
+        }
+
+        if (ballistic.Count < ballistic.Capacity)
             _gun.RefillBallisticAmmo((magazine, ballistic));
+    }
+
+    private void InsertFullGrenadeMagazine(EntityUid uid)
+    {
+        var spawned = Spawn(DefaultGrenadeMagazine, Transform(uid).Coordinates);
+        if (!_slots.TryInsert(uid, SharedGunSystem.MagazineSlot, spawned, null))
+        {
+            QueueDel(spawned);
+            return;
+        }
+
+        if (TryComp<BallisticAmmoProviderComponent>(spawned, out var spawnedBallistic))
+            _gun.RefillBallisticAmmo((spawned, spawnedBallistic));
     }
 
     // Grenade tiers scale the fired ordinary grenade, while other families pick a tier projectile proto.

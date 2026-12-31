@@ -100,14 +100,16 @@
     FaxMachineFlatpack: 2
     GyroscopeFlatpack: 4294967295
     HydroponicsTrayFlatpack: 2
+    MagazineGrenadeBaton: 4294967295
+    MagazineGrenadeBlast: 4294967295
+    MagazineGrenadeEMP: 4294967295
+    MagazineGrenadeFlash: 4294967295
+    MagazineGrenadeFrag: 4294967295
     MaterialSiloFlatpack: 4294967295
     MedicalBiofabricatorFlatpack: 2
     MedicalScannerFlatpack: 2
     MiniShuttleAutocannonAmmo: 4294967295
-    MiniShuttleGrenadeAmmo: 4294967295
     MiniShuttleHarpoonFlatpack: 4294967295
-    MiniShuttleIonAmmo: 4294967295
-    MiniShuttleLaserAmmo: 4294967295
     MiniShuttleLaserFlatpack: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
     MiniShuttleMachineGunFlatpack: 4294967295
@@ -135,14 +137,16 @@
     FaxMachineFlatpack: 2
     GyroscopeFlatpack: 2
     HoverbikeFlatpack: 2
+    MagazineGrenadeBaton: 4294967295
+    MagazineGrenadeBlast: 4294967295
+    MagazineGrenadeEMP: 4294967295
+    MagazineGrenadeFlash: 4294967295
+    MagazineGrenadeFrag: 4294967295
     MaterialSiloFlatpack: 2
     MedicalBiofabricatorFlatpack: 2
     MedicalScannerFlatpack: 2
     MiniShuttleAutocannonAmmo: 4294967295
-    MiniShuttleGrenadeAmmo: 4294967295
     MiniShuttleHarpoonFlatpack: 4294967295
-    MiniShuttleIonAmmo: 4294967295
-    MiniShuttleLaserAmmo: 4294967295
     MiniShuttleLaserFlatpack: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
     MiniShuttleMachineGunFlatpack: 4294967295
@@ -508,10 +512,12 @@
     MagazineBoxMagnum: 4294967295
     MagazineBoxPistol: 4294967295
     MagazineBoxRifle: 4294967295
+    MagazineGrenadeBaton: 4294967295
+    MagazineGrenadeBlast: 4294967295
+    MagazineGrenadeEMP: 4294967295
+    MagazineGrenadeFlash: 4294967295
+    MagazineGrenadeFrag: 4294967295
     MiniShuttleAutocannonAmmo: 4294967295
-    MiniShuttleGrenadeAmmo: 4294967295
-    MiniShuttleIonAmmo: 4294967295
-    MiniShuttleLaserAmmo: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
     MiniShuttleRailgunAmmo: 4294967295
     MiniShuttleRocketAmmo: 4294967295

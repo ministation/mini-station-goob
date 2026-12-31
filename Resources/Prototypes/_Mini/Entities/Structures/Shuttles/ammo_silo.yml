@@ -24,7 +24,7 @@
     grid:
     - 0,0,4,4
     maxItemSize: Normal
-    openOnActivate: true
+    openOnActivate: false
     storageOpenSound: /Audio/Effects/closetopen.ogg
     storageCloseSound: /Audio/Effects/closetclose.ogg
     whitelist:
@@ -34,8 +34,11 @@
       - SheetPlasma
   - type: UserInterface
     interfaces:
-      enum.StorageUiKey.Key:
-        type: StorageBoundUserInterface
+      enum.ShuttleAmmoSiloUiKey.Key:
+        type: ShuttleAmmoSiloBoundUserInterface
+  - type: ActivatableUI
+    key: enum.ShuttleAmmoSiloUiKey.Key
+  - type: ActivatableUIRequiresPower
   - type: ContainerContainer
     containers:
       machine_board: !type:Container

@@ -91,6 +91,17 @@ public sealed class PirateCoveMapTest
                 Assert.That(entities, Does.Contain("WallWoodDiagonal"));
                 Assert.That(entities, Does.Contain("CryogenicSleepUnit"));
                 Assert.That(entities, Does.Contain("ComputerPalletConsole"));
+                Assert.That(entities, Does.Contain("ComputerTabletopCargoOrders"));
+                Assert.That(entities, Does.Contain("CargoTelepad"));
+                Assert.That(entities, Does.Contain("VendingMachineTankDispenserEVAPOI"));
+                Assert.That(entities, Does.Contain("VendingMachineEngivendPOI"));
+                Assert.That(entities, Does.Contain("VendingMachineYouToolPOI"));
+                Assert.That(entities, Does.Contain("VendingMachineFuelVend"));
+                Assert.That(entities, Does.Contain("VendingMachineCiviMedPlus"));
+                Assert.That(entities, Does.Contain("VendingMachineAstroVendPOI"));
+                Assert.That(entities, Does.Contain("VendingMachineSalvagePOI"));
+                Assert.That(entities, Does.Contain("VendingMachineFlatpackVend"));
+                Assert.That(entities, Does.Contain("VendingMachineVendomatPOI"));
             });
 
             Assert.Multiple(() =>

@@ -27,6 +27,11 @@ gun-cartridge-unspent = It is [color=lime]not spent[/color].
 
 # BatteryAmmoProvider
 gun-battery-examine = It has enough charge for [color={$color}]{$count}[/color] shots.
+gun-battery-charge-examine =
+    Charge: [color={ $color }]{ $charge } / { $maxCharge }[/color], enough for { $count } { $count ->
+        [one] shot
+       *[other] shots
+    }.
 
 # CartridgeAmmoProvider
 gun-chamber-bolt-ammo = Gun not bolted
@@ -41,6 +46,7 @@ gun-chamber-rack = Rack
 
 # MagazineAmmoProvider
 gun-magazine-examine = It has [color={$color}]{$count}[/color] shots remaining.
+gun-magazine-turret-examine = Grenades: [color={ $color }]{ $count }[/color] / { $capacity }.
 
 # RevolverAmmoProvider
 gun-revolver-empty = Empty revolver

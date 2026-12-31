@@ -37,6 +37,8 @@ public sealed class ShipyardOwnedVessel
     public readonly int Slot;
     public readonly bool Deployed;
     public readonly int Damage;
+    /// <summary>Share of hull durability lost: 1..100 when damaged, 0 when intact.</summary>
+    public readonly int DamagePercent;
     public readonly int RepairCost;
     public readonly int ShieldTier;
     public readonly int ShieldCost;
@@ -50,12 +52,13 @@ public sealed class ShipyardOwnedVessel
 
     public ShipyardOwnedVessel(ProtoId<VesselPrototype> vessel, int slot, bool deployed, int damage, int repairCost,
         int shieldTier, int shieldCost, int engineTier, int engineCount, int engineCost, int sellPrice,
-        int armamentTier = 0, int armamentCount = 0, int armamentCost = 0)
+        int armamentTier = 0, int armamentCount = 0, int armamentCost = 0, int damagePercent = 0)
     {
         Vessel = vessel;
         Slot = slot;
         Deployed = deployed;
         Damage = damage;
+        DamagePercent = damagePercent;
         RepairCost = repairCost;
         ShieldTier = shieldTier;
         ShieldCost = shieldCost;

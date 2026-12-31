@@ -203,7 +203,14 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         foreach (var file in _shipyard.GetStoredShipFiles(owner))
         {
             var root = ReadSnapshot(file.Path);
-            var damage = root == null ? 0 : GetStoredDamage(root, _prototypes);
+            var damage = 0.0;
+            var damagePercent = 0;
+            if (root != null)
+            {
+                damage = GetStoredDamage(root, _prototypes, out var hullDamage);
+                var vessel = _prototypes.TryIndex<VesselPrototype>(file.Vessel, out var proto) ? proto : null;
+                damagePercent = _shipyard.GetStoredDamagePercent(root, vessel, hullDamage, damage);
+            }
             var offer = GetOffer(file.Vessel, root);
             vessels.Add(new ShipyardShopVesselEntry(
                 file.Vessel,
@@ -212,7 +219,7 @@ public sealed partial class ShipyardShopSystem : EntitySystem
                 (int) Math.Ceiling(damage),
                 GetRepairCost(damage),
                 offer.ShieldTier, offer.ShieldCost, offer.EngineTier, offer.EngineCount, offer.EngineCost,
-                offer.ArmamentTier, offer.ArmamentCount, offer.ArmamentCost));
+                offer.ArmamentTier, offer.ArmamentCount, offer.ArmamentCost, damagePercent));
         }
 
         vessels.Sort((a, b) =>
@@ -239,6 +246,22 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         var points = Math.Ceiling(damage);
         var cost = RepairBaseCost + points * RepairCostPerDamage;
         return (int) Math.Min(int.MaxValue, cost);
+    }
+
+    /// <summary>
+    /// Share of hull durability lost, 1..100 when damaged and 0 when intact. Lamp and litter-only
+    /// damage stays at 1% so the UI never calls a damaged vessel intact. Without blueprint hull data
+    /// the raw repair estimate is shown instead.
+    /// </summary>
+    public static int GetDamagePercent(double hullLost, double hullMax, double rawDamage)
+    {
+        if (rawDamage <= 0)
+            return 0;
+
+        if (hullMax > 0)
+            return (int) Math.Clamp(Math.Ceiling(Math.Max(0, hullLost) / hullMax * 100), 1, 100);
+
+        return (int) Math.Clamp(Math.Ceiling(rawDamage), 1, 100);
     }
 
     private string LocalizedVesselName(string vesselId)
@@ -276,9 +299,17 @@ public sealed partial class ShipyardShopSystem : EntitySystem
     /// Sums every damage value stored in StoredShipDamageComponent entries of a saved map, plus repair
     /// estimates for broken lamps and legacy puddles/litter that survived an older snapshot.
     /// </summary>
-    public static double GetStoredDamage(MappingDataNode root, IPrototypeManager? prototypes = null)
+    public static double GetStoredDamage(MappingDataNode root, IPrototypeManager? prototypes = null) =>
+        GetStoredDamage(root, prototypes, out _);
+
+    /// <summary>
+    /// Same as GetStoredDamage, but <paramref name="hullDamage"/> returns only the damage saved on
+    /// entities, without structural, lamp or litter estimates.
+    /// </summary>
+    public static double GetStoredDamage(MappingDataNode root, IPrototypeManager? prototypes, out double hullDamage)
     {
         var total = 0.0;
+        hullDamage = 0.0;
         if (!root.TryGet<SequenceDataNode>("entities", out var groups))
             return 0;
 
@@ -313,7 +344,9 @@ public sealed partial class ShipyardShopSystem : EntitySystem
                         {
                             if (entityKey == "invalid")
                                 continue;
-                            AccumulateDamage(damageNode, ref total);
+                            var amount = GetNodeDamage(damageNode);
+                            total += amount;
+                            hullDamage += amount;
                         }
                     }
 
@@ -497,22 +530,26 @@ public sealed partial class ShipyardShopSystem : EntitySystem
         return (int) Math.Round(structural / StructuralDamagePerPart);
     }
 
-    private static void AccumulateDamage(DataNode node, ref double total)
+    private static double GetNodeDamage(DataNode node)
     {
         switch (node)
         {
             case MappingDataNode mapping:
+                var mappingTotal = 0.0;
                 foreach (var (_, child) in mapping.Children)
-                    AccumulateDamage(child, ref total);
-                break;
+                    mappingTotal += GetNodeDamage(child);
+                return mappingTotal;
             case SequenceDataNode sequence:
+                var sequenceTotal = 0.0;
                 foreach (var child in sequence)
-                    AccumulateDamage(child, ref total);
-                break;
+                    sequenceTotal += GetNodeDamage(child);
+                return sequenceTotal;
             case ValueDataNode value:
-                if (double.TryParse(value.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount))
-                    total += amount;
-                break;
+                return double.TryParse(value.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount)
+                    ? amount
+                    : 0;
+            default:
+                return 0;
         }
     }
 

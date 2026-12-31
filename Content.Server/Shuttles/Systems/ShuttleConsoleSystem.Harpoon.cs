@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Server.Shuttles.Components;
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared.Damage;
 using Content.Shared.Database;
@@ -174,6 +175,10 @@ public sealed partial class ShuttleConsoleSystem
         var outOfRange = false;
         var blocked = false;
         var latched = false;
+        var inactive = false;
+        HashSet<EntityUid>? activeGuns = null;
+        if (ShuttleTurretLimit.TryGetGunLimit(grid, EntityManager, out _))
+            activeGuns = ShuttleTurretLimit.GetActiveGuns(grid, EntityManager);
 
         var query = EntityQueryEnumerator<ShipHarpoonComponent, GunComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var harpoon, out var gun, out var xform))
@@ -182,6 +187,12 @@ public sealed partial class ShuttleConsoleSystem
                 continue;
 
             hasHarpoons = true;
+            if (activeGuns != null && !activeGuns.Contains(uid))
+            {
+                inactive = true;
+                continue;
+            }
+
             if (IsHarpoonLatched(uid))
             {
                 latched = true;
@@ -226,6 +237,13 @@ public sealed partial class ShuttleConsoleSystem
         if (!hasHarpoons)
             return;
 
+        if (inactive && !latched && !reloading && !blocked && !outOfRange)
+        {
+            var limit = ShuttleTurretLimit.TryGetGunLimit(grid, EntityManager, out var gunLimit) ? gunLimit : 0;
+            _popup.PopupEntity(Loc.GetString("shuttle-turret-limit-reached", ("limit", limit)), pilot, pilot);
+            return;
+        }
+
         var reason = latched && !reloading
             ? "shuttle-combat-harpoon-already-latched"
             : reloading
@@ -251,11 +269,16 @@ public sealed partial class ShuttleConsoleSystem
 
     private int CountHarpoons(EntityUid grid)
     {
+        HashSet<EntityUid>? activeGuns = null;
+        if (ShuttleTurretLimit.TryGetGunLimit(grid, EntityManager, out _))
+            activeGuns = ShuttleTurretLimit.GetActiveGuns(grid, EntityManager);
+
         var count = 0;
         var query = EntityQueryEnumerator<ShipHarpoonComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
-            if (!TerminatingOrDeleted(uid) && xform.Anchored && xform.ParentUid == grid)
+            if (!TerminatingOrDeleted(uid) && xform.Anchored && xform.ParentUid == grid &&
+                (activeGuns == null || activeGuns.Contains(uid)))
                 count++;
         }
 

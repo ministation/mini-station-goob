@@ -11,14 +11,14 @@
 # Balance notes (WallShuttle, StructuralMetallicStrong: 400 damage to girder, 600 to destroy):
 # Direct projectile damage is reduced by the wall modifiers; explosions ignore resistances.
 # Explosion wall damage below is at the blast center.
-# machine gun  ~144 wall DPS burst (8/s), ~129 sustained after the 60-round belt, anti-crew
+# machine gun  ~144 wall DPS burst (8/s), ~129 sustained after the 500-round belt, anti-crew
 # laser        ~128 wall DPS burst (6/s), ~106 sustained from the APC (5 shots/s), anti-crew and anti-electronics
 # ion cannon   ~35 wall DPS sustained (0.4/s: 400 APC recharge / 1000 per shot), 4-shell burst at 1/s plus EMP
 # grenade      standard 40mm grenades (frag, blast, EMP, flash, baton), intercepted by deflector shields
-# autocannon   ~135 wall DPS burst (3/s), ~112 sustained (2.5/s after the 20-round belt), medium kinetic
+# autocannon   ~135 wall DPS burst (3/s), ~112 sustained (2.5/s after the 100-round belt), medium kinetic
 # railgun      ~143 raw wall DPS (183 direct + ~672 HardBomb per 6 s shot), one-shots hull
 # plasma       ~176 raw wall DPS (100 direct + ~120 Default blast, ~64 adjacent), energy splash
-# rocket       ~440 burst / ~220 sustained raw wall DPS (55 direct + ~826 DemolitionCharge blast), two heavy rockets per reload, intercepted by deflector shields
+# rocket       ~440 burst / ~220 sustained raw wall DPS (55 direct + ~826 DemolitionCharge blast), ten heavy rockets per reload, intercepted by deflector shields
 
 - type: entity
   id: MiniShuttleTurretBase
@@ -72,6 +72,8 @@
   id: MiniShuttleMachineGun
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 0.5
   - type: Sprite
     layers:
     - state: base
@@ -99,8 +101,8 @@
         variation: 0.08
   - type: BasicEntityAmmoProvider
     proto: BulletShuttleMachineGun
-    capacity: 60
-    count: 60
+    capacity: 500
+    count: 500
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 0.14
     rechargeSound: null
@@ -112,6 +114,8 @@
   id: MiniShuttleLaser
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 0.75
   - type: Sprite
     layers:
     - state: base-aligned
@@ -159,6 +163,8 @@
   id: MiniShuttleIon
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 1.0
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/turrets_heavy.rsi
     layers:
@@ -220,6 +226,8 @@
   id: MiniShuttleGrenade
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 2.0
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/turrets.rsi
     layers:
@@ -274,6 +282,8 @@
   id: MiniShuttleAutocannon
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 1.0
   - type: Sprite
     layers:
     - state: base
@@ -302,19 +312,22 @@
         pitch: 0.8
   - type: BasicEntityAmmoProvider
     proto: BulletShuttleAutocannon
-    capacity: 20
-    count: 20
+    capacity: 100
+    count: 100
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 0.4
     rechargeSound: null
   - type: StaticPrice
     price: 2600
 
-# Heavy armor-piercing slug. One shot per 6 s reload; the impact also detonates a small blast.
+# Heavy armor-piercing slugs. One shot per 6 s reload after the 25-slug belt; the impact also detonates a small blast.
 - type: entity
   id: MiniShuttleRailgun
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    range: 300
+    speedPenalty: 2.0
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/railgun.rsi
     rotation: -90 # The 64x32 railgun is drawn facing east.
@@ -344,8 +357,8 @@
         variation: 0.12
   - type: BasicEntityAmmoProvider
     proto: BulletShuttleRailgun
-    capacity: 1
-    count: 1
+    capacity: 25
+    count: 25
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 6
     rechargeSound:
@@ -363,6 +376,8 @@
   id: MiniShuttlePlasma
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 1.5
   - type: Sprite
     layers:
     - state: base-aligned
@@ -402,12 +417,14 @@
   - type: StaticPrice
     price: 3600
 
-# Heavy rockets. 2 rockets per reload, 1 every 4 s after that; rockets explode on impact.
+# Heavy rockets. 10 rockets per reload, 1 every 4 s after that; rockets explode on impact.
 # Projectile ID starts with BulletGrenade so deflector shields bounce it.
 - type: entity
   id: MiniShuttleRocket
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 1.5
   - type: Sprite
     layers:
     - state: base-aligned
@@ -435,8 +452,8 @@
         variation: 0.08
   - type: BasicEntityAmmoProvider
     proto: BulletGrenadeShuttleRocket
-    capacity: 2
-    count: 2
+    capacity: 10
+    count: 10
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 4
     rechargeSound: null
@@ -446,8 +463,8 @@
 # ---- Projectiles ----
 # Every projectile is a real flying entity fired by GunSystem and carries ShipWeaponProjectile so
 # hull plating does not reflect it and other systems recognize it as a ship weapon round.
-# TimedDespawn lifetime is speed * seconds, chosen so each round covers at least 200 m
-# (the ShuttleTurret range).
+# TimedDespawn lifetime is speed * seconds, chosen so each round covers its turret's range
+# (200 m by default, 300 m for the railgun).
 
 # 160 m/s * 1.5 s = 240 m. Piercing 16 + Structural 70: 18 wall damage per shot.
 - type: entity
@@ -595,8 +612,9 @@
     shape: Triangle
     requireNoGrid: true
 
-# 160 m/s * 1.5 s = 240 m. Armor-piercing slug: Structural 160 + Piercing 90 + Blunt 70
-# with 50% armor penetration (183 direct wall damage), then a HardBomb blast (~672 bypassing resistances).
+# 160 m/s * 1.9 s = 304 m, covers the 300 m railgun range. Armor-piercing slug:
+# Structural 160 + Piercing 90 + Blunt 70 with 50% armor penetration (183 direct wall damage),
+# then a HardBomb blast (~672 bypassing resistances).
 - type: entity
   id: BulletShuttleRailgun
   parent: BaseBulletTrigger
@@ -618,7 +636,7 @@
     muzzleFlash: null
   - type: ShipWeaponProjectile
   - type: TimedDespawn
-    lifetime: 1.5
+    lifetime: 1.9
   - type: PointLight
     color: "#FFE9A8"
     radius: 4

@@ -23,7 +23,8 @@ ent-MiniShuttleHarpoon = корабельная гарпунная пушка
 ent-BulletShipHarpoon = гарпун
     .desc = Тяжёлый гарпун с крепким тросом. Зацепляется за корпус корабля.
 
-ent-BulletShuttleMachineGun = пуля корабельного пулемёта    .desc = Тяжёлая пулемётная пуля.
+ent-BulletShuttleMachineGun = пуля корабельного пулемёта
+    .desc = Тяжёлая пулемётная пуля.
 ent-BulletShuttleLaser = лазерный луч корабельного пулемёта
     .desc = Сжатый лазерный луч.
 ent-BulletShuttleIon = ионный снаряд
@@ -37,4 +38,7 @@ ent-BulletShuttlePlasma = плазменный сгусток
 ent-BulletGrenadeShuttleRocket = корабельная ракета
     .desc = Неуправляемая взрывная ракета.
 
-material-ammo-provider-examine = { $material }: { $count } / { $capacity } выстрелов.
+material-ammo-provider-examine = { $material }: { $amount } / { $limit } ед. ({ $count } / { $capacity } выстрелов).
+shuttle-turret-examine-tier = Модификация: { $tier }.
+shuttle-turret-examine-speed-penalty = Снижение скорости: { $speed } м/с.
+shuttle-turret-limit-reached = На судне этого размера могут стрелять не более { $limit } орудий.

@@ -98,7 +98,13 @@ public sealed class MoverController : SharedMoverController
             return;
 
         if (RelayQuery.TryGetComponent(player, out var relayMover))
+        {
             HandleClientsideMovement(relayMover.RelayEntity, frameTime);
+            HandleClientsideMovement(player, frameTime);
+            // Relay after both movers so the target sees the same relative state as it will on the server next tick.
+            HandleRelayMovement(relayMover.RelayEntity);
+            return;
+        }
 
         HandleClientsideMovement(player, frameTime);
     }
