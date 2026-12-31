@@ -109,16 +109,17 @@ public sealed partial class ShuttleConsoleSystem
         }
 
         var order = existing ?? AddComp<ShuttleTargetComponent>(grid);
-        if (msg.Fire && !order.Fire)
+        order.Guns = CountTurrets(grid);
+        var fire = msg.Fire && order.Guns > 0;
+        if (fire && !order.Fire)
             _adminLog.Add(LogType.Action, LogImpact.High,
                 $"{ToPrettyString(pilot):user} enabled automatic fire from {ToPrettyString(grid)} at {ToPrettyString(target.Value)}");
 
         order.Console = console;
         order.Pilot = pilot;
         order.Target = target.Value;
-        order.Fire = msg.Fire;
-        order.Guns = CountTurrets(grid);
-        SendTargetState(console, pilot, order.Fire ? ShuttleTargetStatus.Firing : ShuttleTargetStatus.Tracking, order);
+        order.Fire = fire;
+        SendTargetState(console, pilot, fire ? ShuttleTargetStatus.Firing : ShuttleTargetStatus.Tracking, order);
     }
 
     private int CountTurrets(EntityUid grid)

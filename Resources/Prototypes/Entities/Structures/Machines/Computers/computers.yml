@@ -304,13 +304,8 @@
   id: ComputerIFFSyndicate
   name: IFF computer
   suffix: Syndicate
-  description: Allows you to control the IFF and stealth characteristics of this vessel.
+  description: Allows you to control the IFF characteristics of this vessel.
   components:
-  - type: IFFConsole
-    allowedFlags:
-      - Hide
-      - HideLabel
-    hideOnInit: true
   - type: ActivatableUI
     key: enum.IFFConsoleUiKey.Key
   - type: UserInterface

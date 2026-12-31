@@ -2550,7 +2550,7 @@ entities:
     - type: Transform
       pos: 1.5,-10.5
       parent: 1
-- proto: SyndicateComputerIFF
+- proto: ComputerIFF
   entities:
   - uid: 129
     components:

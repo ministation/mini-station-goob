@@ -1184,7 +1184,7 @@ public sealed class ShuttleConsoleArmamentTest
 
         await client.WaitAssertion(() => Assert.That(window, Is.Not.Null, "shuttle console window must open for the pilot"));
 
-        // Click a target the way the nav radar does: through the client's BUI.
+        // Send a target order through the client's BUI.
         await client.WaitAssertion(() =>
         {
             var userInterface = client.EntMan.GetComponent<UserInterfaceComponent>(pair.ToClientUid(console));
@@ -1278,6 +1278,19 @@ public sealed class ShuttleConsoleArmamentTest
             Assert.That(battery.Text, Is.EqualTo(Loc.GetString("shuttle-combat-battery", ("count", 4))),
                 "client counter must follow the target state");
             Assert.That(harpoon.Visible, Is.False, "harpoon button hides again once no harpoons remain");
+
+            // Clicking a target on the scanner in combat mode must start firing right away.
+            var radar = nav.FindControl<ShuttleNavControl>("NavRadar");
+            Assert.That(radar, Is.Not.Null, "nav radar must exist");
+            ShuttleTargetMessage? clicked = null;
+            window.RequestTarget += msg => clicked = msg;
+            combat!.Pressed = true;
+            radar!.OnTargetSelected?.Invoke(new NetEntity(2));
+            Assert.That(clicked, Is.Not.Null, "clicking a target must send a target order");
+            Assert.That(clicked!.Fire, Is.True, "clicking a target in combat mode must start firing");
+            Assert.That(clicked.Target, Is.EqualTo(new NetEntity(2)));
+            Assert.That(fireButton!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-cease")),
+                "fire button must offer cease fire once a target click starts firing");
         });
         await pair.CleanReturnAsync();
     }

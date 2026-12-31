@@ -31,6 +31,8 @@ entities:
   entities:
   - uid: 1
     components:
+    - type: SectorHostileShuttle
+      typan: true
     - type: MetaData
       name: RN-KY ERT "Спекулятор"
     - type: Transform
@@ -1673,7 +1675,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 3.5,-2.5
       parent: 1
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 175
     components:

@@ -933,7 +933,7 @@ entities:
     - type: Transform
       pos: 2.5,-1.5
       parent: 1
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 163
     components:

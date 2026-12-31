@@ -2324,8 +2324,8 @@ public sealed class ShipyardSystem : EntitySystem
                 _atmosphere.EnsureBreathableAtmosphere(ship);
             }
 
-            // Taypan syndicate shipyard vessels spawn visible and targetable (full IFF stealth also blocks gun tracking).
-            if (vessel.Group == VesselGroup.Syndicate && TryComp<IFFComponent>(ship, out var iff) &&
+            // Shipyard vessels spawn visible and targetable (full IFF stealth also blocks gun tracking).
+            if (TryComp<IFFComponent>(ship, out var iff) &&
                 (iff.Flags & IFFFlags.Hide) != 0)
             {
                 _shuttle.RemoveIFFFlag(ship, IFFFlags.Hide, iff);

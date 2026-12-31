@@ -1522,7 +1522,7 @@ entities:
     - type: Transform
       parent: 2
       pos: 2.5,-1.5
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 234
     components:

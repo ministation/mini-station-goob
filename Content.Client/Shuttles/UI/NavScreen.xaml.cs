@@ -70,10 +70,10 @@ public sealed partial class NavScreen : BoxContainer
             return;
 
         _target = target;
-        _firing = false;
-        _status = ShuttleTargetStatus.Tracking;
+        _firing = true;
+        _status = ShuttleTargetStatus.Firing;
         _guns = 0;
-        RequestTarget?.Invoke(new ShuttleTargetMessage(target, false));
+        RequestTarget?.Invoke(new ShuttleTargetMessage(target, true));
         RefreshCombatText();
     }
 

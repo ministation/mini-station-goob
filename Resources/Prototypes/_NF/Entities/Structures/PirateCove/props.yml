@@ -141,11 +141,7 @@
   id: ComputerIFFPOI
   name: IFF computer
   suffix: POI
-  description: Allows you to control the IFF and stealth characteristics of this station.
-  components:
-  - type: IFFConsole
-    allowedFlags:
-    - Hide
+  description: Allows you to control the IFF characteristics of this station.
 
 - type: entity
   parent: [ BaseStructureComputerTabletop, ComputerIFFPOI ]

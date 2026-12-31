@@ -23,6 +23,8 @@ entities:
   entities:
   - uid: 1
     components:
+    - type: SectorHostileShuttle
+      typan: true
     - type: MetaData
       name: mothership
     - type: Transform
@@ -1929,7 +1931,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -9.5,0.5
       parent: 1
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 437
     components:

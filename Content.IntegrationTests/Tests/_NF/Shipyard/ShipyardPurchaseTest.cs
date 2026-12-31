@@ -863,15 +863,23 @@ public sealed class ShipyardPurchaseTest
             var yard = server.System<ShipyardSystem>();
             var loader = server.System<Robust.Shared.EntitySerialization.Systems.MapLoaderSystem>();
 
-            // The NukeOps shuttle keeps its full IFF stealth.
+            // No shuttle keeps full IFF stealth: map flags and IFF consoles must not hide the grid.
             mapSystem.CreateMap(out var yaoMapId);
             try
             {
                 Assert.That(loader.TryLoadGrid(yaoMapId, new ResPath("/Maps/Shuttles/infiltrator.yml"), out var yaoGrid), Is.True);
                 var yaoShip = yaoGrid!.Value.Owner;
                 Assert.That(entMan.TryGetComponent<IFFComponent>(yaoShip, out var yaoIff), Is.True);
-                Assert.That((yaoIff!.Flags & IFFFlags.Hide) != 0, Is.True, "NukeOps shuttle must keep full stealth");
-                Assert.That(shuttles.CanDraw(yaoShip, entMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(yaoShip), yaoIff), Is.False);
+                Assert.That((yaoIff!.Flags & IFFFlags.Hide) != 0, Is.False, "NukeOps shuttle must not start hidden");
+                Assert.That(shuttles.CanDraw(yaoShip, entMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(yaoShip), yaoIff), Is.True);
+                var consoleQuery = entMan.AllEntityQueryEnumerator<IFFConsoleComponent, TransformComponent>();
+                while (consoleQuery.MoveNext(out _, out var consoleComp, out var consoleXform))
+                {
+                    if (consoleXform.GridUid != yaoShip)
+                        continue;
+                    Assert.That((consoleComp.AllowedFlags & IFFFlags.Hide) == 0,
+                        "shuttle IFF console must not allow full stealth");
+                }
             }
             finally
             {

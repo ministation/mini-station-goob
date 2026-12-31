@@ -23,6 +23,8 @@ entities:
   entities:
   - uid: 1
     components:
+    - type: SectorHostileShuttle
+      typan: true
     - type: MetaData
     - type: Transform
       pos: 2.2710133,-2.4148211
@@ -2085,7 +2087,7 @@ entities:
     - type: Transform
       pos: -0.305537,7.583114
       parent: 1
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 307
     components:

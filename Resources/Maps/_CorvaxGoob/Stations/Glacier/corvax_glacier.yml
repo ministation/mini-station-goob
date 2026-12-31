@@ -54811,7 +54811,6 @@ entities:
         chunkSize: 4
     - type: FTLDrive
     - type: IFF
-      flags: Hide
   - uid: 50030
     components:
     - type: MetaData
