@@ -9,10 +9,6 @@ ent-MiniShuttleHarpoonFlatpack = упаковка корабельной гар�
 
 ent-MiniShuttleMachineGunAmmo = боеприпасы корабельного пулемёта
     .desc = Короб с 500 патронами для корабельного пулемёта. Используйте на пулемёте, чтобы пополнить боезапас.
-ent-MiniShuttleLaserAmmo = боеприпасы корабельного лазерного пулемёта
-    .desc = Зарядный блок для корабельного лазерного пулемёта. Используйте на пулемёте, чтобы зарядить его батарею. Сама батарея пополняется только от судовой электросети.
-ent-MiniShuttleIonAmmo = боеприпасы корабельной ионной пушки
-    .desc = Ионный зарядный блок для корабельной ионной пушки. Используйте на пушке, чтобы зарядить её батарею. Сама батарея пополняется только от судовой электросети.
 ent-MiniShuttleAutocannonAmmo = боеприпасы корабельной автопушки
     .desc = Короб со 100 снарядами для корабельной автопушки. Используйте на автопушке, чтобы пополнить боезапас.
 ent-MiniShuttleRailgunAmmo = боеприпасы корабельного рельсотрона
@@ -29,9 +25,3 @@ shuttle-turret-ammo-examine-rounds = Патронов: { $count }.
 shuttle-turret-ammo-examine-shells = Снарядов: { $count }.
 shuttle-turret-ammo-examine-rockets = Ракет: { $count }.
 shuttle-turret-ammo-examine-ammo = Боеприпасов: { $count }.
-shuttle-turret-ammo-examine-battery =
-    Заряда хватит на [color={ $color }]{ $count }[/color] { $count ->
-        [one] выстрел
-        [few] выстрела
-       *[other] выстрелов
-    } ({ $charge } ед.).

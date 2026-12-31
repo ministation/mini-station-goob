@@ -168,20 +168,6 @@
 
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
-  id: MiniShuttleLaserAmmoCircuitboard
-  icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: laser }
-  result: MiniShuttleLaserAmmoCircuitboard
-  completetime: 6
-
-- type: latheRecipe
-  parent: [ BaseGoldCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
-  id: MiniShuttleIonAmmoCircuitboard
-  icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: ion }
-  result: MiniShuttleIonAmmoCircuitboard
-  completetime: 8
-
-- type: latheRecipe
-  parent: [ BaseCircuitboardRecipe, BaseSecurityMachineRecipeCategory ]
   id: MiniShuttleAutocannonAmmoCircuitboard
   icon: { sprite: _Mini/Structures/Shuttles/ammunition.rsi, state: autocannon }
   result: MiniShuttleAutocannonAmmoCircuitboard

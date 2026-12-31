@@ -44,8 +44,6 @@
   - MiniShuttleLaserCircuitboard
   - MiniShuttleIonCircuitboard
   - MiniShuttleGrenadeCircuitboard
-  - MiniShuttleLaserAmmoCircuitboard
-  - MiniShuttleIonAmmoCircuitboard
   position: 9,6
 
 - type: technology

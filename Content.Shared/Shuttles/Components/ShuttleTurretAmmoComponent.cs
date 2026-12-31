@@ -7,7 +7,7 @@ namespace Content.Shared.Shuttles.Components;
 
 /// <summary>
 /// A consumable ship turret ammunition item. Using it on the matching turret refills that
-/// turret's ammunition, battery or material supply.
+/// turret's ammunition supply.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ShuttleTurretAmmoComponent : Component
@@ -19,13 +19,7 @@ public sealed partial class ShuttleTurretAmmoComponent : Component
     public EntProtoId Turret;
 
     /// <summary>
-    /// Material units added to material-fed turrets per use.
-    /// </summary>
-    [DataField]
-    public int MaterialAmount = 1000;
-
-    /// <summary>
-    /// Units of ammo left in this item: rounds, shells, rockets or battery shots.
+    /// Units of ammo left in this item: rounds, shells or rockets.
     /// Fixed by the prototype and decreases as the item is used.
     /// </summary>
     [DataField, AutoNetworkedField]

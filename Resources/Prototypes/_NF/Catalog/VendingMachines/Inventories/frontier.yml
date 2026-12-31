@@ -110,8 +110,6 @@
     MedicalScannerFlatpack: 2
     MiniShuttleAutocannonAmmo: 4294967295
     MiniShuttleHarpoonFlatpack: 4294967295
-    MiniShuttleIonAmmo: 4294967295
-    MiniShuttleLaserAmmo: 4294967295
     MiniShuttleLaserFlatpack: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
     MiniShuttleMachineGunFlatpack: 4294967295
@@ -149,8 +147,6 @@
     MedicalScannerFlatpack: 2
     MiniShuttleAutocannonAmmo: 4294967295
     MiniShuttleHarpoonFlatpack: 4294967295
-    MiniShuttleIonAmmo: 4294967295
-    MiniShuttleLaserAmmo: 4294967295
     MiniShuttleLaserFlatpack: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
     MiniShuttleMachineGunFlatpack: 4294967295
@@ -522,8 +518,6 @@
     MagazineGrenadeFlash: 4294967295
     MagazineGrenadeFrag: 4294967295
     MiniShuttleAutocannonAmmo: 4294967295
-    MiniShuttleIonAmmo: 4294967295
-    MiniShuttleLaserAmmo: 4294967295
     MiniShuttleMachineGunAmmo: 4294967295
     MiniShuttleRailgunAmmo: 4294967295
     MiniShuttleRocketAmmo: 4294967295

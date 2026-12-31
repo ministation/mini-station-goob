@@ -37,8 +37,6 @@ public sealed class ShipWeaponFabricatorTest
     private static readonly (string Board, string Output, int AmmoCount)[] AmmoBlueprints =
     {
         ("MiniShuttleMachineGunAmmoCircuitboard", "MiniShuttleMachineGunAmmo", 500),
-        ("MiniShuttleLaserAmmoCircuitboard", "MiniShuttleLaserAmmo", 45),
-        ("MiniShuttleIonAmmoCircuitboard", "MiniShuttleIonAmmo", 4),
         ("MiniShuttleAutocannonAmmoCircuitboard", "MiniShuttleAutocannonAmmo", 100),
         ("MiniShuttleRailgunAmmoCircuitboard", "MiniShuttleRailgunAmmo", 25),
         ("MiniShuttleRocketAmmoCircuitboard", "MiniShuttleRocketAmmo", 10),
@@ -118,7 +116,7 @@ public sealed class ShipWeaponFabricatorTest
         var expectedNodes = new (string Node, string[] Recipes)[]
         {
             ("ShuttleWeaponFabrication", new[] { "MiniShuttleWeaponFabricatorCircuitboard", "MiniShuttleMachineGunCircuitboard", "MiniShuttleAutocannonCircuitboard", "MiniShuttleMachineGunAmmoCircuitboard", "MiniShuttleAutocannonAmmoCircuitboard" }),
-            ("ShuttleEnergyArmament", new[] { "MiniShuttleLaserCircuitboard", "MiniShuttleIonCircuitboard", "MiniShuttleGrenadeCircuitboard", "MiniShuttleLaserAmmoCircuitboard", "MiniShuttleIonAmmoCircuitboard" }),
+            ("ShuttleEnergyArmament", new[] { "MiniShuttleLaserCircuitboard", "MiniShuttleIonCircuitboard", "MiniShuttleGrenadeCircuitboard" }),
             ("ShuttleHeavyArmament", new[] { "MiniShuttleRailgunCircuitboard", "MiniShuttlePlasmaCircuitboard", "MiniShuttleRocketCircuitboard", "MiniShuttleRailgunAmmoCircuitboard", "MiniShuttleRocketAmmoCircuitboard" }),
             ("ShuttleAmmunitionStorage", new[] { "MiniShuttleAmmoSiloCircuitboard" }),
         };

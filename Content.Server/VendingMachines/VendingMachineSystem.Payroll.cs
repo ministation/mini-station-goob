@@ -62,8 +62,6 @@ public sealed partial class VendingMachineSystem
 
         // Ship turret ammunition
         ["MiniShuttleMachineGunAmmo"] = 1200,
-        ["MiniShuttleLaserAmmo"] = 1500,
-        ["MiniShuttleIonAmmo"] = 2000,
         ["MiniShuttleAutocannonAmmo"] = 2000,
         ["MiniShuttleRailgunAmmo"] = 5000,
         ["MiniShuttleRocketAmmo"] = 3000,

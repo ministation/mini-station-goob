@@ -47,7 +47,7 @@ public sealed class ShipWeaponFabricatorWindowTest
 
             var list = window.FindControl<BoxContainer>("BlueprintList");
             Assert.That(list, Is.Not.Null, "fabricator window is missing the blueprint list");
-            Assert.That(list!.ChildCount, Is.EqualTo(14), "blueprint list must show all 8 weapon and 6 ammo blueprints");
+            Assert.That(list!.ChildCount, Is.EqualTo(12), "blueprint list must show all 8 weapon and 4 ammo blueprints");
             Assert.That(FindRow(list, Loc.GetString("ent-MiniShuttleMachineGunAmmoCircuitboard")), Is.Not.Null,
                 "machine gun ammo blueprint row is missing from the catalog");
 

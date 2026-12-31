@@ -55,8 +55,6 @@ public sealed class ShuttleTradeTest
     private static readonly (string Item, string Turret, int Price, int AmmoCount)[] AmmoItems =
     {
         ("MiniShuttleMachineGunAmmo", "MiniShuttleMachineGun", 1200, 500),
-        ("MiniShuttleLaserAmmo", "MiniShuttleLaser", 1500, 45),
-        ("MiniShuttleIonAmmo", "MiniShuttleIon", 2000, 4),
         ("MiniShuttleAutocannonAmmo", "MiniShuttleAutocannon", 2000, 100),
         ("MiniShuttleRailgunAmmo", "MiniShuttleRailgun", 5000, 25),
         ("MiniShuttleRocketAmmo", "MiniShuttleRocket", 3000, 10),
@@ -192,8 +190,6 @@ public sealed class ShuttleTradeTest
         EntityUid plasma = default;
         EntityUid grenade = default;
         EntityUid mgAmmo = default;
-        EntityUid laserAmmo = default;
-        EntityUid ionAmmo = default;
         EntityUid unloadedAmmo = default;
         await server.WaitPost(() =>
         {
@@ -264,18 +260,11 @@ public sealed class ShuttleTradeTest
                 Assert.That(entMan.IsQueuedForDeletion(wrongAmmo), Is.False, "wrong ammo must not be consumed");
             });
 
-            laserAmmo = entMan.SpawnEntity("MiniShuttleLaserAmmo", laserCoords);
-            entMan.EventBus.RaiseLocalEvent(laser, new InteractUsingEvent(actor, laserAmmo, laser, laserCoords), true);
-            Assert.Multiple(() =>
-            {
-                Assert.That(batteries.GetCharge((laser, laserBattery)), Is.EqualTo(laserBattery.MaxCharge), "laser battery must refill");
-                Assert.That(laserProvider.Shots, Is.EqualTo(45), "laser shot counter must refill");
-                Assert.That(entMan.GetComponent<ShuttleTurretAmmoComponent>(laserAmmo).AmmoCount, Is.EqualTo(5),
-                    "laser battery pack must keep shots that did not fit");
-                Assert.That(entMan.IsQueuedForDeletion(laserAmmo), Is.False, "partially used laser ammo must not be consumed");
-            });
+            // Electric turrets have no ammo packs: their batteries recharge from the ship grid.
+            batteries.SetCharge((laser, laserBattery), laserBattery.MaxCharge);
+            Assert.That(laserProvider.Shots, Is.EqualTo(45), "laser battery must recharge to 45 shots");
 
-            // Ion cannon packs are also counted in shots, not fully dumped into the battery.
+            // Ion cannon batteries are also counted in shots and recharge from the ship grid.
             var ionBattery = entMan.GetComponent<BatteryComponent>(ion);
             var ionProvider = entMan.GetComponent<BatteryAmmoProviderComponent>(ion);
             batteries.SetCharge((ion, ionBattery), 1000f);
@@ -285,17 +274,8 @@ public sealed class ShuttleTradeTest
                 Assert.That(ionProvider.Capacity, Is.EqualTo(4), "ion cannon holds four shots");
             });
 
-            var ionCoords = entMan.GetComponent<TransformComponent>(ion).Coordinates;
-            ionAmmo = entMan.SpawnEntity("MiniShuttleIonAmmo", ionCoords);
-            entMan.EventBus.RaiseLocalEvent(ion, new InteractUsingEvent(actor, ionAmmo, ion, ionCoords), true);
-            Assert.Multiple(() =>
-            {
-                Assert.That(batteries.GetCharge((ion, ionBattery)), Is.EqualTo(ionBattery.MaxCharge), "ion battery must refill");
-                Assert.That(ionProvider.Shots, Is.EqualTo(4), "ion shot counter must refill");
-                Assert.That(entMan.GetComponent<ShuttleTurretAmmoComponent>(ionAmmo).AmmoCount, Is.EqualTo(1),
-                    "ion battery pack must keep the shot that did not fit");
-                Assert.That(entMan.IsQueuedForDeletion(ionAmmo), Is.False, "partially used ion ammo must not be consumed");
-            });
+            batteries.SetCharge((ion, ionBattery), ionBattery.MaxCharge);
+            Assert.That(ionProvider.Shots, Is.EqualTo(4), "ion battery must recharge to 4 shots");
 
             var plasmaStorage = entMan.GetComponent<MaterialStorageComponent>(plasma);
             Assert.Multiple(() =>
@@ -393,19 +373,6 @@ public sealed class ShuttleTradeTest
                         $"tier {tier} partially used machine gun ammo must not be consumed");
                 });
 
-                batteries.SetCharge((laser, laserBattery), 500f);
-                var tierLaserAmmo = entMan.SpawnEntity("MiniShuttleLaserAmmo", laserCoords);
-                entMan.EventBus.RaiseLocalEvent(laser, new InteractUsingEvent(actor, tierLaserAmmo, laser, laserCoords), true);
-                Assert.Multiple(() =>
-                {
-                    Assert.That(batteries.GetCharge((laser, laserBattery)), Is.EqualTo(laserBattery.MaxCharge));
-                    Assert.That(laserProvider.Shots, Is.EqualTo(45));
-                    Assert.That(entMan.GetComponent<ShuttleTurretAmmoComponent>(tierLaserAmmo).AmmoCount, Is.EqualTo(5),
-                        $"tier {tier} must keep unused laser shots");
-                    Assert.That(entMan.IsQueuedForDeletion(tierLaserAmmo), Is.False,
-                        $"tier {tier} partially used laser ammo must not be consumed");
-                });
-
                 // Upgrading must keep the loaded tank untouched; sheets still refuel it.
                 Assert.That(materialStorage.GetMaterialAmount(plasma, "Plasma", plasmaStorage), Is.EqualTo(3000));
             }
@@ -484,14 +451,6 @@ public sealed class ShuttleTradeTest
                 Assert.That(examine.GetExamineText(mgAmmo, examiner).ToString(),
                     Does.Contain(Loc.GetString("shuttle-turret-ammo-examine-rounds", ("count", 10))),
                     "machine gun ammo box examine must show remaining rounds");
-                Assert.That(examine.GetExamineText(laserAmmo, examiner).ToString(),
-                    Does.Contain(Plain(Loc.GetString("shuttle-turret-ammo-examine-battery",
-                        ("color", "yellow"), ("count", 5), ("charge", "500")))),
-                    "laser ammo examine must show remaining shots");
-                Assert.That(examine.GetExamineText(ionAmmo, examiner).ToString(),
-                    Does.Contain(Plain(Loc.GetString("shuttle-turret-ammo-examine-battery",
-                        ("color", "yellow"), ("count", 1), ("charge", "1000")))),
-                    "ion ammo examine must show remaining shot");
             });
         });
 

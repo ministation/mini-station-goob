@@ -4,9 +4,6 @@ using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
-using Content.Shared.Materials;
-using Content.Shared.Power.Components;
-using Content.Shared.Power.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Verbs;
@@ -24,8 +21,6 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly IComponentFactory _components = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedBatterySystem _battery = default!;
-    [Dependency] private readonly SharedMaterialStorageSystem _materialStorage = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     private readonly Dictionary<string, EntProtoId> _ammoByTurret = new();
 
@@ -47,17 +42,6 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
     {
         if (!args.IsInDetailsRange)
             return;
-
-        if (_prototypes.TryIndex(ent.Comp.Turret, out var turretProto) &&
-            turretProto.TryGetComponent<BatteryAmmoProviderComponent>(out var battery, _components))
-        {
-            var charge = MathF.Round(ent.Comp.AmmoCount * battery.FireCost);
-            args.PushMarkup(Loc.GetString("shuttle-turret-ammo-examine-battery",
-                ("color", "yellow"),
-                ("count", ent.Comp.AmmoCount),
-                ("charge", $"{charge:0}")));
-            return;
-        }
 
         var key = ent.Comp.Turret.Id switch
         {
@@ -180,45 +164,6 @@ public sealed class ShuttleTurretAmmoSystem : EntitySystem
                 return false;
 
             ammo.AmmoCount -= amount;
-            Dirty(ammoItem, ammo);
-            return true;
-        }
-
-        if (TryComp<BatteryComponent>(target, out var battery) &&
-            TryComp<BatteryAmmoProviderComponent>(target, out var batteryProvider) &&
-            batteryProvider.FireCost > 0f)
-        {
-            var currentCharge = _battery.GetCharge((target, battery));
-            var missingCharge = battery.MaxCharge - currentCharge;
-            if (missingCharge <= 0f)
-                return false;
-
-            var missingShots = (int) MathF.Ceiling(missingCharge / batteryProvider.FireCost);
-            var shots = Math.Min(ammo.AmmoCount, missingShots);
-            if (shots <= 0)
-                return false;
-
-            var charge = MathF.Min(battery.MaxCharge,
-                currentCharge + shots * batteryProvider.FireCost);
-            _battery.SetCharge((target, battery), charge);
-            ammo.AmmoCount -= shots;
-            Dirty(ammoItem, ammo);
-            return true;
-        }
-
-        if (TryComp<MaterialAmmoProviderComponent>(target, out var materialAmmo) &&
-            TryComp<MaterialStorageComponent>(target, out var storage))
-        {
-            var limit = storage.StorageLimit ?? int.MaxValue;
-            var current = _materialStorage.GetMaterialAmount(target, materialAmmo.Material, storage);
-            var amount = Math.Min(ammo.MaterialAmount, limit - current);
-            if (amount <= 0)
-                return false;
-
-            if (!_materialStorage.TryChangeMaterialAmount(target, materialAmmo.Material, amount, storage))
-                return false;
-
-            ammo.AmmoCount--;
             Dirty(ammoItem, ammo);
             return true;
         }

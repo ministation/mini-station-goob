@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Consumable ship turret ammunition sold at trade posts. Using an item on its matching
-# turret refills that turret's ammunition, battery or plasma supply.
+# turret refills that turret's ammunition supply. Electric turrets recharge from the ship's power grid.
 
 - type: entity
   parent: BaseItem
@@ -18,38 +18,6 @@
     ammoCount: 500
   - type: StaticPrice
     price: 1200
-
-- type: entity
-  parent: BaseItem
-  id: MiniShuttleLaserAmmo
-  name: shuttle laser machine gun ammo
-  description: A charged battery pack for a shuttle laser machine gun. Use it on the gun to refill its battery.
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/ammunition.rsi
-    layers:
-    - state: laser
-  - type: ShuttleTurretAmmo
-    turret: MiniShuttleLaser
-    ammoCount: 45
-  - type: StaticPrice
-    price: 1500
-
-- type: entity
-  parent: BaseItem
-  id: MiniShuttleIonAmmo
-  name: shuttle ion cannon ammo
-  description: An ion battery pack for a shuttle ion cannon. Use it on the cannon to refill its battery.
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/ammunition.rsi
-    layers:
-    - state: ion
-  - type: ShuttleTurretAmmo
-    turret: MiniShuttleIon
-    ammoCount: 4
-  - type: StaticPrice
-    price: 2000
 
 - type: entity
   parent: BaseItem

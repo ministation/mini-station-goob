@@ -158,34 +158,6 @@
       Plastic: 100
 
 - type: entity
-  id: MiniShuttleLaserAmmoCircuitboard
-  parent: BaseShipWeaponBlueprint
-  name: shuttle laser ammo blueprint
-  description: A fabricator blueprint for a charged battery pack for a shuttle laser machine gun. Use it in a ship weapon fabricator with materials.
-  components:
-  - type: ShipWeaponBlueprint
-    flatpack: MiniShuttleLaserAmmo
-    fabricationTime: 6
-    materials:
-      Steel: 200
-      Glass: 300
-      Plastic: 100
-
-- type: entity
-  id: MiniShuttleIonAmmoCircuitboard
-  parent: BaseShipWeaponBlueprint
-  name: shuttle ion ammo blueprint
-  description: A fabricator blueprint for an ion battery pack for a shuttle ion cannon. Use it in a ship weapon fabricator with materials.
-  components:
-  - type: ShipWeaponBlueprint
-    flatpack: MiniShuttleIonAmmo
-    fabricationTime: 8
-    materials:
-      Steel: 300
-      Glass: 300
-      Gold: 100
-
-- type: entity
   id: MiniShuttleAutocannonAmmoCircuitboard
   parent: BaseShipWeaponBlueprint
   name: shuttle autocannon ammo blueprint
