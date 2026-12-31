@@ -443,7 +443,9 @@ public sealed partial class ResearchSystem
         if (!Resolve(uid, ref component, false))
             return [uid];
 
-        var mapId = Transform(uid).MapID;
+        var serverXform = Transform(uid);
+        var mapId = serverXform.MapID;
+        var gridUid = serverXform.GridUid;
         var servers = new List<EntityUid>();
         var query = EntityQueryEnumerator<ResearchServerComponent, TransformComponent>();
         while (query.MoveNext(out var serverUid, out var serverComp, out var xform))
@@ -453,6 +455,11 @@ public sealed partial class ResearchSystem
 
             // Never bridge NT <-> Typan (or any other map) just because NetworkId matched a default.
             if (xform.MapID != mapId)
+                continue;
+
+            // Separate grids (e.g. shuttles) must keep their own research network instead of
+            // syncing with the station server.
+            if (xform.GridUid != gridUid)
                 continue;
 
             servers.Add(serverUid);

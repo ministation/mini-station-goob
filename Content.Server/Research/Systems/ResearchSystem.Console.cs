@@ -30,7 +30,6 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Research.Components;
 using Content.Shared._Mini.Research;
 using Content.Shared._Mini.Research.Prototypes;
-using Content.Shared.Access.Components;
 using Content.Shared.Chat;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Research.Components;
@@ -77,12 +76,6 @@ public sealed partial class ResearchSystem
 
         if (!PrototypeManager.TryIndex<TechnologyPrototype>(args.Id, out var technologyPrototype))
             return;
-
-        if (TryComp<AccessReaderComponent>(uid, out var access) && !_accessReader.IsAllowed(act, uid, access))
-        {
-            _popup.PopupEntity(Loc.GetString("research-console-no-access-popup"), act);
-            return;
-        }
 
         if (!UnlockTechnology(uid, args.Id, act))
         {

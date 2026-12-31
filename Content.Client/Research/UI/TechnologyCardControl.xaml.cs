@@ -21,7 +21,7 @@ public sealed partial class TechnologyCardControl : Control
 {
     public Action? OnPressed;
 
-    public TechnologyCardControl(TechnologyPrototype technology, IPrototypeManager prototypeManager, SpriteSystem spriteSys, FormattedMessage description, List<ResearchPointAmount> pointBalances, bool hasAccess) // Orion-Edit
+    public TechnologyCardControl(TechnologyPrototype technology, IPrototypeManager prototypeManager, SpriteSystem spriteSys, FormattedMessage description, List<ResearchPointAmount> pointBalances) // Orion-Edit
     {
         RobustXamlLoader.Load(this);
 
@@ -38,14 +38,11 @@ public sealed partial class TechnologyCardControl : Control
 
         TechnologyTexture.Texture = spriteSys.Frame0(technology.Icon);
 
-        if (!hasAccess)
-            ResearchButton.ToolTip = Loc.GetString("research-console-no-access-popup");
-
         // Orion-Edit-Start
         var hasSufficientPoints = technology.PointCosts.All(cost =>
             pointBalances.Any(balance => balance.Type == cost.Type && balance.Amount >= cost.Amount));
 
-        ResearchButton.Disabled = !hasSufficientPoints || !hasAccess;
+        ResearchButton.Disabled = !hasSufficientPoints;
         // Orion-Edit-End
         ResearchButton.OnPressed += _ => OnPressed?.Invoke();
     }
