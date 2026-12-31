@@ -25,7 +25,6 @@ using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.Station.Components;
 using Timer = Robust.Shared.Timing.Timer;
 using Content.Server._CorvaxGoob.Announcer;
-using Content.Server._Mini.TypanWar;
 using Robust.Shared.Audio;
 
 namespace Content.Server.RoundEnd
@@ -48,7 +47,6 @@ namespace Content.Server.RoundEnd
         [Dependency] private readonly SharedAudioSystem _audio = default!;
         [Dependency] private readonly StationSystem _stationSystem = default!;
         [Dependency] private readonly AnnouncerSystem _announcer = default!;
-        [Dependency] private readonly LowPopSectorSystem _lowPop = default!;
 
         public TimeSpan DefaultCooldownDuration { get; set; } = TimeSpan.FromSeconds(30);
 
@@ -407,7 +405,8 @@ namespace Content.Server.RoundEnd
         public override void Update(float frameTime)
         {
             // Check if we should auto-call.
-            int mins = GetAutoCallMinutes();
+            int mins = _autoCalledBefore ? _cfg.GetCVar(CCVars.EmergencyShuttleAutoCallExtensionTime)
+                                        : _cfg.GetCVar(CCVars.EmergencyShuttleAutoCallTime);
             if (mins != 0 && _gameTiming.CurTime - AutoCallStartTime > TimeSpan.FromMinutes(mins))
             {
                 if (!_shuttle.EmergencyShuttleArrived && ExpectedCountdownEnd is null)
@@ -419,18 +418,6 @@ namespace Content.Server.RoundEnd
                 // Always reset auto-call in case of a recall.
                 SetAutoCallTime();
             }
-        }
-
-        private int GetAutoCallMinutes()
-        {
-            if (_autoCalledBefore)
-                return _cfg.GetCVar(CCVars.EmergencyShuttleAutoCallExtensionTime);
-
-            var normal = _cfg.GetCVar(CCVars.EmergencyShuttleAutoCallTime);
-            if (_lowPop.IsLowPopRound && normal != 0)
-                return _cfg.GetCVar(CCVars.EmergencyShuttleLowPopAutoCallTime);
-
-            return normal;
         }
 
         public EntityUid? GetCentcommGridEntity()
