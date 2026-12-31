@@ -14,6 +14,7 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Client.Utility;
 using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using static Robust.Client.UserInterface.Controls.BoxContainer;
 
@@ -25,6 +26,7 @@ public sealed partial class MarkingPicker : Control
     [Dependency] private readonly MarkingManager _markingManager = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IEntityManager _entityManager = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
     private ISharedSponsorsManager? _sponsorsManager; // CorvaxGoob-Sponsors
 
     private readonly SpriteSystem _sprite;
@@ -36,11 +38,11 @@ public sealed partial class MarkingPicker : Control
 
     private List<Color> _currentMarkingColors = new();
 
-    private const long DoubleClickMs = 400;
+    private static readonly TimeSpan DoubleClickTime = TimeSpan.FromMilliseconds(400);
     private ItemList.Item? _lastUnusedClickItem;
-    private long _lastUnusedClickTime;
+    private TimeSpan _lastUnusedClickTime;
     private ItemList.Item? _lastUsedClickItem;
-    private long _lastUsedClickTime;
+    private TimeSpan _lastUsedClickTime;
 
     private ItemList.Item? _selectedMarking;
     private ItemList.Item? _selectedUnusedMarking;
@@ -555,11 +557,11 @@ public sealed partial class MarkingPicker : Control
         if (item == null || item.Disabled)
             return;
 
-        var now = Environment.TickCount64;
+        var now = _timing.RealTime;
         var lastItem = unused ? _lastUnusedClickItem : _lastUsedClickItem;
         var lastTime = unused ? _lastUnusedClickTime : _lastUsedClickTime;
 
-        if (!ReferenceEquals(lastItem, item) || now - lastTime >= DoubleClickMs)
+        if (!ReferenceEquals(lastItem, item) || now - lastTime >= DoubleClickTime)
         {
             if (unused)
             {
