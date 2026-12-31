@@ -652,5 +652,5 @@ public sealed class ShipyardShopWidget : PanelContainer
 
     private static bool TryParsePrice(string text, out int price) =>
         int.TryParse(text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out price) &&
-        price >= ShipMarketLimits.MinPrice && price <= ShipMarketLimits.MaxPrice;
+        price >= ShipMarketLimits.MinPrice;
 }
