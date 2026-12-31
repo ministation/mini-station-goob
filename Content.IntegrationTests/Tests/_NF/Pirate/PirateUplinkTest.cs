@@ -5,6 +5,7 @@ using System.Linq;
 using Content.IntegrationTests.Pair;
 using Content.Server.Store.Components;
 using Content.Server.Store.Systems;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mind;
 using Content.Shared.Storage;
 using Content.Shared.Store;
@@ -117,26 +118,71 @@ public sealed class PirateUplinkTest
             }
             Assert.That(pirateListings.Any(p => p.ID == "UplinkPirateRifle" || p.ProductEntity == "WeaponRifleLecter"),
                 Is.False, "Pirate uplink must not sell the Lecter.");
-            foreach (var product in new[] { "Brutepack", "Ointment", "Gauze", "Bloodpack", "MedkitFilled", "MedkitCombatFilled" })
+            foreach (var product in new[] { "Brutepack", "Ointment", "Gauze", "Bloodpack" })
             {
                 Assert.That(pirateListings.Any(p => p.ProductEntity == product && p.Categories.Contains("UplinkPirateMedical")),
-                    Is.False, $"Pirate uplink must not sell loose medical item or single medkit {product}.");
+                    Is.False, $"Pirate uplink must not sell loose medical item {product}.");
             }
-            foreach (var id in new[] { "UplinkPirateMedkitFilled", "UplinkPirateMedkitCombatFilled", "UplinkPirateMagazineBoxHighCaliberExplosive" })
+            foreach (var (id, product, cost) in new[]
+                     {
+                         ("UplinkPirateMedkitFilled", "MedkitFilled", 1f),
+                         ("UplinkPirateMedkitCombatFilled", "MedkitCombatFilled", 2f),
+                     })
             {
                 var listing = pirateListings.Single(p => p.ID == id);
-                Assert.That(listing.Cost[Doubloon].Float(), Is.EqualTo(1f), $"{id} must cost 1 Doubloon.");
+                Assert.Multiple(() =>
+                {
+                    Assert.That(listing.Categories.Contains("UplinkPirateMedical"), Is.True,
+                        $"{id} must be in the pirate medical category.");
+                    Assert.That(listing.ProductEntity, Is.EqualTo(new EntProtoId(product)),
+                        $"{id} must sell a single {product}, not a box.");
+                    Assert.That(listing.Cost[Doubloon].Float(), Is.EqualTo(cost),
+                        $"{id} must cost {cost} Doubloon.");
+                });
             }
-            Assert.That(protoMan.Index<EntityPrototype>("NFWeaponCarbineBreeze")
-                .TryGetComponent<BallisticAmmoProviderComponent>(out var breezeAmmo, server.ResolveDependency<IComponentFactory>()), Is.True);
-            Assert.That(breezeAmmo!.Capacity, Is.EqualTo(15), "Breeze must hold 15 explosive .50 rounds.");
+            var magazineBox = pirateListings.Single(p => p.ID == "UplinkPirateMagazineBoxHighCaliberExplosive");
+            Assert.That(magazineBox.Cost[Doubloon].Float(), Is.EqualTo(1f),
+                "UplinkPirateMagazineBoxHighCaliberExplosive must cost 1 Doubloon.");
+            foreach (var boxId in new[] { "MiniUplinkMedkitBoxBase", "MiniBoxMedkitFilled4", "MiniBoxMedkitCombatFilled4" })
+            {
+                Assert.That(protoMan.HasIndex<EntityPrototype>(boxId), Is.False,
+                    $"{boxId} must be removed; medkits are sold one at a time.");
+            }
             var compFact = server.ResolveDependency<IComponentFactory>();
+            var breezeProto = protoMan.Index<EntityPrototype>("NFWeaponCarbineBreeze");
+            Assert.That(breezeProto.TryGetComponent<ChamberMagazineAmmoProviderComponent>(out _, compFact), Is.True,
+                "Breeze must feed from a magazine and a chamber.");
+            Assert.That(breezeProto.TryGetComponent<BallisticAmmoProviderComponent>(out _, compFact), Is.False,
+                "Breeze must no longer use built-in ballistic ammo storage.");
+            Assert.That(breezeProto.TryGetComponent<ItemSlotsComponent>(out var breezeSlots, compFact), Is.True,
+                "Breeze must have item slots for its magazine and chamber.");
+            var breezeMagSlot = breezeSlots!.Slots["gun_magazine"];
+            var breezeChamberSlot = breezeSlots.Slots["gun_chamber"];
+            Assert.Multiple(() =>
+            {
+                Assert.That(breezeMagSlot.StartingItem?.Id, Is.EqualTo("MagazineHighCaliberExplosive"),
+                    "Breeze must start with an explosive .50 magazine.");
+                Assert.That(breezeMagSlot.Whitelist?.Tags?.Any(t => t.Id == "MagazineHighCaliber") ?? false, Is.True,
+                    "Breeze magazine slot must whitelist MagazineHighCaliber.");
+                Assert.That(breezeChamberSlot.StartingItem?.Id, Is.EqualTo("CartridgeHighCaliberExplosive"),
+                    "Breeze must start with an explosive .50 round in the chamber.");
+                Assert.That(breezeChamberSlot.Whitelist?.Tags?.Any(t => t.Id == "CartridgeHighCaliber") ?? false, Is.True,
+                    "Breeze chamber slot must whitelist CartridgeHighCaliber.");
+            });
+            foreach (var magId in new[] { "MagazineHighCaliber", "MagazineHighCaliberExplosive" })
+            {
+                Assert.That(protoMan.Index<EntityPrototype>(magId)
+                    .TryGetComponent<TagComponent>(out var magTags, compFact), Is.True,
+                    $"{magId} must have a Tag component.");
+                Assert.That(magTags!.Tags.Any(t => t.Id == "MagazineHighCaliber"), Is.True,
+                    $"{magId} must carry the MagazineHighCaliber tag to fit Breeze.");
+            }
             Assert.That(protoMan.Index<EntityPrototype>("MagazineHighCaliberExplosive")
                 .TryGetComponent<BallisticAmmoProviderComponent>(out var expMagAmmo, compFact), Is.True);
             Assert.Multiple(() =>
             {
                 Assert.That(expMagAmmo!.MayTransfer, Is.True,
-                    "Explosive .50 magazine must transfer rounds into Breeze.");
+                    "Explosive .50 magazine must be transferable.");
                 Assert.That(expMagAmmo.Proto?.Id, Is.EqualTo("CartridgeHighCaliberExplosive"),
                     "Box magazine must be loaded with explosive .50 rounds.");
                 Assert.That(expMagAmmo.Capacity, Is.EqualTo(15), "Each magazine must hold 15 rounds.");
@@ -250,15 +296,19 @@ public sealed class PirateUplinkTest
 
         var expectedBoxes = new (string Box, string Item)[]
         {
-            ("MiniBoxMedkitFilled4", "MedkitFilled"),
-            ("MiniBoxMedkitCombatFilled4", "MedkitCombatFilled"),
             ("MiniBoxMagazineHighCaliberExplosive", "MagazineHighCaliberExplosive"),
         };
         var spawnedBoxes = new List<(string Item, EntityUid Uid)>();
+        EntityUid breeze = default;
+        EntityUid standardMag = default;
+        EntityUid antiMaterielMag = default;
         await server.WaitPost(() =>
         {
             foreach (var (box, item) in expectedBoxes)
                 spawnedBoxes.Add((item, entMan.SpawnEntity(box, coords)));
+            breeze = entMan.SpawnEntity("NFWeaponCarbineBreeze", coords);
+            standardMag = entMan.SpawnEntity("MagazineHighCaliber", coords);
+            antiMaterielMag = entMan.SpawnEntity("MagazineAntiMateriel", coords);
         });
         await server.WaitIdleAsync();
         await server.WaitAssertion(() =>
@@ -271,6 +321,26 @@ public sealed class PirateUplinkTest
                 Assert.That(contents.All(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == item), Is.True,
                     $"Box must contain only {item}.");
             }
+
+            var itemSlots = server.System<ItemSlotsSystem>();
+            var spawnSlots = entMan.GetComponent<ItemSlotsComponent>(breeze);
+            var spawnMagSlot = spawnSlots.Slots["gun_magazine"];
+            var spawnChamberSlot = spawnSlots.Slots["gun_chamber"];
+            Assert.Multiple(() =>
+            {
+                Assert.That(spawnMagSlot.Item, Is.Not.Null, "Spawned Breeze must come with a loaded magazine.");
+                Assert.That(entMan.GetComponent<MetaDataComponent>(spawnMagSlot.Item!.Value).EntityPrototype?.ID,
+                    Is.EqualTo("MagazineHighCaliberExplosive"),
+                    "Spawned Breeze must start with an explosive .50 magazine.");
+                Assert.That(spawnChamberSlot.Item, Is.Not.Null, "Spawned Breeze must come with a chambered round.");
+                Assert.That(entMan.GetComponent<MetaDataComponent>(spawnChamberSlot.Item!.Value).EntityPrototype?.ID,
+                    Is.EqualTo("CartridgeHighCaliberExplosive"),
+                    "Spawned Breeze must start with an explosive .50 round in the chamber.");
+                Assert.That(itemSlots.CanInsert(breeze, standardMag, null, spawnMagSlot, swap: true), Is.True,
+                    "Breeze must accept a standard MagazineHighCaliber.");
+                Assert.That(itemSlots.CanInsert(breeze, antiMaterielMag, null, spawnMagSlot, swap: true), Is.False,
+                    "Breeze must reject a .60 Anti-Materiel magazine.");
+            });
         });
 
         await pair.CleanReturnAsync();

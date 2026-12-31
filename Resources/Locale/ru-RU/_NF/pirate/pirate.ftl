@@ -148,14 +148,14 @@ uplink-pirate-bloodpack-desc = Универсальный кровезамени
 uplink-pirate-emergency-medipen-name = Экстренный медипен
 uplink-pirate-emergency-medipen-desc = Быстрый укол, чтобы остановить кровь и стабилизировать раненого товарища.
 
-uplink-pirate-medkit-filled-name = Коробка аптечек первой помощи (4 шт.)
-uplink-pirate-medkit-filled-desc = 4 укомплектованные аптечки первой помощи, чтобы подлатать команду между налётами.
+uplink-pirate-medkit-filled-name = Аптечка первой помощи
+uplink-pirate-medkit-filled-desc = Укомплектованная аптечка первой помощи, чтобы подлатать команду между налётами.
 
 uplink-pirate-combat-medipen-name = Боевой медипен
 uplink-pirate-combat-medipen-desc = Одноразовый коктейль, лечащий почти все повреждения. Украден у Синдиката.
 
-uplink-pirate-combat-medkit-name = Коробка боевых аптечек (4 шт.)
-uplink-pirate-combat-medkit-desc = 4 чёрные боевые аптечки с запасом экстренной помощи.
+uplink-pirate-combat-medkit-name = Боевая аптечка
+uplink-pirate-combat-medkit-desc = Чёрная боевая аптечка с запасом экстренной помощи.
 
 uplink-pirate-hoverbike-name = Пиратский ховербайк
 uplink-pirate-hoverbike-desc = Йарр! Это мой суверенный космический шаттл. А где мой ром?

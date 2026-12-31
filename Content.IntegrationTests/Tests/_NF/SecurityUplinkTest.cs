@@ -201,11 +201,42 @@ public sealed class SecurityUplinkTest
             foreach (var product in new[]
                      {
                          "Brutepack", "Ointment", "Gauze", "Bloodpack", "SyringeAmbuzol",
-                         "MedkitFilled", "MedkitCombatFilled",
                      })
             {
                 Assert.That(medicalListings.Any(p => p.ProductEntity == product), Is.False,
-                    $"Security uplink must not sell loose medical item or single medkit {product}.");
+                    $"Security uplink must not sell loose medical item {product}.");
+            }
+            foreach (var (listingId, product, cost) in new[]
+                     {
+                         ("UplinkSecurityMedkitFilled", "MedkitFilled", 1f),
+                         ("UplinkSecurityMedkit", "MedkitCombatFilled", 2f),
+                     })
+            {
+                var medkitListing = listings.Single(p => p.ID == listingId);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(medkitListing.Categories.Contains("UplinkSecurityMedical"), Is.True,
+                        $"{listingId} must be in the security medical category.");
+                    Assert.That(medkitListing.ProductEntity, Is.EqualTo(new EntProtoId(product)),
+                        $"{listingId} must sell a single {product}, not a box.");
+                    Assert.That(medkitListing.Cost[FrontierUplinkCoin].Float(), Is.EqualTo(cost),
+                        $"{listingId} must cost {cost} FrontierUplinkCoin.");
+                });
+            }
+            var combatMedkitJobs = listings.Single(p => p.ID == "UplinkSecurityMedkit").Conditions!
+                .OfType<Content.Server.Store.Conditions.BuyerJobCondition>()
+                .SelectMany(c => c.Whitelist!)
+                .ToList();
+            Assert.That(combatMedkitJobs, Is.EquivalentTo(new[]
+                {
+                    new ProtoId<JobPrototype>("HeadOfSecurity"),
+                    new ProtoId<JobPrototype>("Warden"),
+                    new ProtoId<JobPrototype>("Brigmedic"),
+                }), "Combat medkit listing must keep its job restrictions.");
+            foreach (var boxId in new[] { "MiniUplinkMedkitBoxBase", "MiniBoxMedkitFilled4", "MiniBoxMedkitCombatFilled4" })
+            {
+                Assert.That(protoMan.HasIndex<EntityPrototype>(boxId), Is.False,
+                    $"{boxId} must be removed; medkits are sold one at a time.");
             }
             foreach (var product in new[] { "EmergencyMedipen", "CombatMedipen" })
             {
@@ -228,12 +259,6 @@ public sealed class SecurityUplinkTest
             {
                 Assert.That(listings.Any(p => p.ProductEntity == singleMag && p.Categories.Contains("UplinkSecurityAmmo")), Is.False,
                     $"Security uplink must not sell standalone magazine {singleMag}.");
-            }
-            foreach (var (box, _) in MedkitBoxes)
-            {
-                var listing = listings.Single(p => p.ProductEntity == box && p.Categories.Contains("UplinkSecurityMedical"));
-                Assert.That(listing.Cost[FrontierUplinkCoin].Float(), Is.EqualTo(1f),
-                    $"Medkit box {box} must cost 1 FrontierUplinkCoin.");
             }
             var yellowWarden = listings.Single(p => p.ProductEntity == "ClothingOuterHardsuitSecWarden");
             var yellowWardenJobs = yellowWarden.Conditions!
@@ -319,7 +344,7 @@ public sealed class SecurityUplinkTest
         var spawnedBoxes = new List<(string Item, EntityUid Uid)>();
         await server.WaitPost(() =>
         {
-            foreach (var (box, item) in SecurityMagazineBoxes.Concat(MedkitBoxes))
+            foreach (var (box, item) in SecurityMagazineBoxes)
                 spawnedBoxes.Add((item, entMan.SpawnEntity(box, map.GridCoords)));
         });
         await server.WaitIdleAsync();
@@ -337,12 +362,6 @@ public sealed class SecurityUplinkTest
 
         await pair.CleanReturnAsync();
     }
-
-    private static readonly (string Box, string Item)[] MedkitBoxes =
-    {
-        ("MiniBoxMedkitFilled4", "MedkitFilled"),
-        ("MiniBoxMedkitCombatFilled4", "MedkitCombatFilled"),
-    };
 
     private static readonly (string Box, string Item)[] SecurityMagazineBoxes =
     {

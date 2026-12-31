@@ -3,6 +3,7 @@
 using Content.Client.Resources;
 using System.Numerics;
 using Content.Client.Gameplay;
+using Content.Client._Mini.Payroll;
 using Content.Shared.Popups;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -16,6 +17,8 @@ namespace Content.Client.Popups;
 /// </summary>
 public sealed partial class PopupUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
 {
+    private const string CreditTag = "[credit/]";
+
     [UISystemDependency] private readonly PopupSystem? _popup = default!;
 
     private PopupRootControl? _popupControl;
@@ -63,9 +66,49 @@ public sealed partial class PopupUIController : UIController, IOnStateEntered<Ga
         TextOutline? outline = outlineThickness > 0f ? new TextOutline(outlineThickness, Color.Black.WithAlpha(alpha)) : null;
         var offset = _runechat ? popup.RandomOffset : Vector2.Zero;
 
+        if (popup.Text.Contains(CreditTag, StringComparison.Ordinal))
+        {
+            DrawCreditPopup(handle, popup.Text, updatedPosition + offset, scale, font, color.WithAlpha(alpha), outline);
+            return;
+        }
+
         var dimensions = handle.GetDimensions(font, popup.Text, scale);
         handle.DrawString(font, updatedPosition - dimensions / 2f + offset, popup.Text, scale, color.WithAlpha(alpha), outline);
         // Goob end
+    }
+
+    private static void DrawCreditPopup(DrawingHandleScreen handle, string text, Vector2 center, float scale,
+        Font font, Color color, TextOutline? outline)
+    {
+        var parts = text.Split(CreditTag, StringSplitOptions.None);
+        var banknote = CreditIcon.GetBanknoteTexture();
+        var lineHeight = (float) font.GetLineHeight(scale);
+        var iconHeight = lineHeight * 0.8f;
+        var iconWidth = iconHeight * banknote.Size.X / MathF.Max(1f, banknote.Size.Y);
+
+        var widths = new float[parts.Length];
+        var totalWidth = (parts.Length - 1) * iconWidth;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            widths[i] = handle.GetDimensions(font, parts[i], scale).X;
+            totalWidth += widths[i];
+        }
+
+        var start = center - new Vector2(totalWidth, lineHeight) / 2f;
+        var x = start.X;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (parts[i].Length > 0)
+                handle.DrawString(font, new Vector2(x, start.Y), parts[i], scale, color, outline);
+            x += widths[i];
+            if (i == parts.Length - 1)
+                break;
+
+            var iconRect = UIBox2.FromDimensions(new Vector2(x, start.Y + (lineHeight - iconHeight) / 2f),
+                new Vector2(iconWidth, iconHeight));
+            handle.DrawTextureRect(banknote, iconRect, color);
+            x += iconWidth;
+        }
     }
 
     /// <summary>

@@ -39,19 +39,19 @@ payroll-exchange-buy = Купить
 payroll-exchange-price = Купить за { $cost } мон.
 payroll-exchange-credits-title = Обмен на кредиты
 payroll-exchange-tc-title = Обмен на ТК
-payroll-exchange-credits-rate = 1 монетка = 500 кр
+payroll-exchange-credits-rate = 1 монетка = 500 [credit/]
 payroll-exchange-tc-rate = 1 ТК = 2 монетки
-payroll-exchange-credits-tooltip = 1 монетка = 500 кр
+payroll-exchange-credits-tooltip = 1 монетка = 500 [credit/]
 payroll-exchange-tc-tooltip = 1 ТК = 2 монетки
-payroll-exchange-credits-invalid = Укажите сумму от 500 до 100000 кр, кратно 500.
+payroll-exchange-credits-invalid = Укажите сумму от 500 до 100000 [credit/], кратно 500.
 payroll-exchange-tc-invalid = Укажите количество от 1 до 100 ТК.
 
 payroll-shift-rate = Общая ставка:
 payroll-employees = Сотрудники
 payroll-employees-count = Сотрудники: { $count }
 payroll-no-employees = Нет сотрудников для управления.
-payroll-rate-hourly = { $rate } кр/ч
-payroll-rate-effective = { $base } кр/ч → { $final } кр/ч
+payroll-rate-hourly = { $rate } [credit/]/ч
+payroll-rate-effective = { $base } [credit/]/ч → { $final } [credit/]/ч
 payroll-job-rate = { $job } · { $rate }
 payroll-dismiss = Уволить
 payroll-dismissed = Уволен

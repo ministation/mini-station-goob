@@ -1674,9 +1674,10 @@
   id: UplinkSecurityMedkit
   name: uplink-security-medkit-name
   description: uplink-security-medkit-desc
-  productEntity: MiniBoxMedkitCombatFilled4
+  productEntity: MedkitCombatFilled
+  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: blackkit }
   cost:
-    FrontierUplinkCoin: 1
+    FrontierUplinkCoin: 2
   categories:
     - UplinkSecurityMedical
   conditions:
@@ -1709,7 +1710,8 @@
   id: UplinkSecurityMedkitFilled
   name: uplink-security-medkit-filled-name
   description: uplink-security-medkit-filled-desc
-  productEntity: MiniBoxMedkitFilled4
+  productEntity: MedkitFilled
+  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: firstaid }
   cost:
     FrontierUplinkCoin: 1
   categories:

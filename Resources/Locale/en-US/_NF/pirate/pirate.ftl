@@ -148,14 +148,14 @@ uplink-pirate-bloodpack-desc = Universal blood replacement, no questions asked.
 uplink-pirate-emergency-medipen-name = Emergency Medipen
 uplink-pirate-emergency-medipen-desc = A quick shot to stop bleeding and stabilize a wounded mate.
 
-uplink-pirate-medkit-filled-name = Box of First Aid Kits (4 pcs)
-uplink-pirate-medkit-filled-desc = Four stocked first aid kits to patch up the crew between raids.
+uplink-pirate-medkit-filled-name = First Aid Kit
+uplink-pirate-medkit-filled-desc = A stocked first aid kit to patch up the crew between raids.
 
 uplink-pirate-combat-medipen-name = Combat Medipen
 uplink-pirate-combat-medipen-desc = A single-dose cocktail that treats most damage. Stolen from the Syndicate.
 
-uplink-pirate-combat-medkit-name = Box of Combat Medkits (4 pcs)
-uplink-pirate-combat-medkit-desc = Four black combat medkits packed with emergency supplies.
+uplink-pirate-combat-medkit-name = Combat Medkit
+uplink-pirate-combat-medkit-desc = A black combat medkit packed with emergency supplies.
 
 uplink-pirate-hoverbike-name = Pirate Hoverbike
 uplink-pirate-hoverbike-desc = Yarr! Dis be me sovereign space shuttle. Now, whaur me rum?

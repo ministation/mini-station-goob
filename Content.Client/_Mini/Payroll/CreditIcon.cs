@@ -29,12 +29,7 @@ public sealed class CreditIcon : TextureRect
     public CreditIcon(float size)
     {
         // In-game spesos, not the donor coin shown in the shop.
-        var frame = IoCManager.Resolve<IResourceCache>().GetResource<RSIResource>(CashRsiPath).RSI["cash"].Frame0;
-        Texture = frame is AtlasTexture atlas
-            ? new AtlasTexture(atlas.SourceTexture,
-                new UIBox2(atlas.SubRegion.TopLeft + BanknoteRegion.TopLeft,
-                    atlas.SubRegion.TopLeft + BanknoteRegion.BottomRight))
-            : frame;
+        Texture = GetBanknoteTexture();
         SetWidth = size;
         SetHeight = size;
         MaxSize = new Vector2(size, size);
@@ -42,6 +37,19 @@ public sealed class CreditIcon : TextureRect
         VerticalAlignment = Control.VAlignment.Center;
         MouseFilter = Control.MouseFilterMode.Pass;
         ToolTip = Loc.GetString("stack-credit");
+    }
+
+    /// <summary>
+    /// Cropped banknote texture used by both the inline icon and screen popups.
+    /// </summary>
+    public static Texture GetBanknoteTexture()
+    {
+        var frame = IoCManager.Resolve<IResourceCache>().GetResource<RSIResource>(CashRsiPath).RSI["cash"].Frame0;
+        return frame is AtlasTexture atlas
+            ? new AtlasTexture(atlas.SourceTexture,
+                new UIBox2(atlas.SubRegion.TopLeft + BanknoteRegion.TopLeft,
+                    atlas.SubRegion.TopLeft + BanknoteRegion.BottomRight))
+            : frame;
     }
 
     /// <summary>

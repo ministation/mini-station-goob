@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Content.Client._Mini.Payroll;
+using Content.Client.Message;
 using Content.Shared._Mini.ShipyardShop;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -27,7 +28,7 @@ public sealed class ShipyardShopWidget : PanelContainer
     private static readonly Color ErrorColor = Color.FromHex("#f0883e");
 
     private readonly ShipyardShopUiSystem _system;
-    private readonly Label _creditsLabel;
+    private readonly RichTextLabel _creditsLabel;
     private readonly RichTextLabel _messageLabel;
     private readonly BoxContainer _vesselsBox;
     private readonly BoxContainer _upgradesBox;
@@ -78,12 +79,11 @@ public sealed class ShipyardShopWidget : PanelContainer
             VerticalAlignment = VAlignment.Center,
         });
 
-        _creditsLabel = new Label
+        _creditsLabel = new RichTextLabel
         {
-            Text = Loc.GetString("shipyard-shop-balance", ("amount", 0)),
-            Modulate = SubtitleColor,
             VerticalAlignment = VAlignment.Center,
         };
+        _creditsLabel.SetMarkup(Loc.GetString("shipyard-shop-balance", ("amount", 0)), SubtitleColor);
         header.AddChild(_creditsLabel);
 
         var refresh = new Button
@@ -218,7 +218,7 @@ public sealed class ShipyardShopWidget : PanelContainer
         if (state == null)
         {
             _upgradesBox.AddChild(Description("shipyard-shop-loading"));
-            _creditsLabel.Text = Loc.GetString("shipyard-shop-balance", ("amount", 0));
+            _creditsLabel.SetMarkup(Loc.GetString("shipyard-shop-balance", ("amount", 0)), SubtitleColor);
             _messageLabel.Visible = false;
             _vesselsBox.AddChild(new Label
             {
@@ -229,7 +229,7 @@ public sealed class ShipyardShopWidget : PanelContainer
             return;
         }
 
-        _creditsLabel.Text = Loc.GetString("shipyard-shop-balance", ("amount", state.Credits));
+        _creditsLabel.SetMarkup(Loc.GetString("shipyard-shop-balance", ("amount", state.Credits)), SubtitleColor);
         if (string.IsNullOrEmpty(state.Message))
         {
             _messageLabel.Visible = false;
@@ -238,7 +238,7 @@ public sealed class ShipyardShopWidget : PanelContainer
         else
         {
             _messageLabel.Visible = true;
-            _messageLabel.SetMessage(state.Message, state.Success ? SuccessColor : ErrorColor);
+            _messageLabel.SetMarkupPermissive(state.Message, state.Success ? SuccessColor : ErrorColor);
         }
 
         if (state.Vessels.Count == 0)
@@ -307,11 +307,13 @@ public sealed class ShipyardShopWidget : PanelContainer
 
             var buy = new Button
             {
-                Text = Loc.GetString("shipyard-upgrade-buy", ("cost", cost)),
+                Text = string.Empty,
                 Disabled = credits < cost,
                 VerticalAlignment = VAlignment.Center,
                 MinSize = new Vector2(160, 32),
             };
+            buy.RemoveAllChildren();
+            buy.AddChild(CreditIcon.CreateButtonContent(Loc.GetString("shipyard-upgrade-buy", ("cost", cost))));
             if (buy.Disabled)
                 buy.ToolTip = Loc.GetString("shipyard-upgrade-poor");
             buy.OnPressed += _ =>
@@ -438,7 +440,7 @@ public sealed class ShipyardShopWidget : PanelContainer
         button.AddChild(CreditIcon.CreateButtonContent(
             Loc.GetString("shipyard-shop-vessel-repair", ("amount", vessel.RepairCost))));
         if (credits < vessel.RepairCost)
-            button.ToolTip = Loc.GetString("shipyard-shop-vessel-poor", ("amount", vessel.RepairCost));
+            CreditTooltip.Attach(button, Loc.GetString("shipyard-shop-vessel-poor", ("amount", vessel.RepairCost)));
 
         var vesselId = vessel.Vessel;
         var slot = vessel.Slot;
@@ -455,7 +457,7 @@ public sealed class ShipyardShopWidget : PanelContainer
 
     private void UpdateMarket(ShipMarketStateEvent state)
     {
-        _creditsLabel.Text = Loc.GetString("shipyard-shop-balance", ("amount", state.Credits));
+        _creditsLabel.SetMarkup(Loc.GetString("shipyard-shop-balance", ("amount", state.Credits)), SubtitleColor);
         if (string.IsNullOrEmpty(state.Message))
         {
             _messageLabel.Visible = false;
@@ -464,7 +466,7 @@ public sealed class ShipyardShopWidget : PanelContainer
         else
         {
             _messageLabel.Visible = true;
-            _messageLabel.SetMessage(state.Message, state.Success ? SuccessColor : ErrorColor);
+            _messageLabel.SetMarkupPermissive(state.Message, state.Success ? SuccessColor : ErrorColor);
         }
 
         UpdateMarketView();
@@ -536,12 +538,10 @@ public sealed class ShipyardShopWidget : PanelContainer
                 SeparationOverride = 4,
             };
             row.AddChild(actions);
-            actions.AddChild(new Label
-            {
-                Text = Loc.GetString("ship-market-ui-listed", ("price", FormatPrice(listing.Price))),
-                Modulate = SuccessColor,
-                HorizontalAlignment = HAlignment.Right,
-            });
+            var listed = new RichTextLabel { HorizontalAlignment = HAlignment.Right };
+            listed.SetMarkup(Loc.GetString("ship-market-ui-listed", ("price", FormatPrice(listing.Price))),
+                SuccessColor);
+            actions.AddChild(listed);
             var cancel = CreateMarketButton(Loc.GetString("ship-market-ui-cancel"), true);
             cancel.OnPressed += _ =>
             {
@@ -603,15 +603,12 @@ public sealed class ShipyardShopWidget : PanelContainer
         };
         row.AddChild(actions);
         var canAfford = credits >= listing.Price;
-        actions.AddChild(new Label
-        {
-            Text = FormatPrice(listing.Price),
-            Modulate = canAfford ? SuccessColor : ErrorColor,
-            HorizontalAlignment = HAlignment.Right,
-        });
+        var priceLabel = new RichTextLabel { HorizontalAlignment = HAlignment.Right };
+        priceLabel.SetMarkup(FormatPrice(listing.Price), canAfford ? SuccessColor : ErrorColor);
+        actions.AddChild(priceLabel);
         var buy = CreateMarketButton(Loc.GetString("ship-market-ui-buy"), canAfford);
         if (!canAfford)
-            buy.ToolTip = Loc.GetString("ship-market-ui-poor", ("price", FormatPrice(listing.Price)));
+            CreditTooltip.Attach(buy, Loc.GetString("ship-market-ui-poor", ("price", FormatPrice(listing.Price))));
         buy.OnPressed += _ => ConfirmPurchase(listing);
         actions.AddChild(buy);
 

@@ -3,6 +3,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client._Mini.Payroll;
+using Content.Client.Message;
 using Content.Client.UserInterface.Fragments;
 using Content.Shared.StatusIcon;
 using Content.Shared._Mini.Payroll;
@@ -362,7 +363,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
     {
         ResetData();
         _message.Visible = true;
-        _message.SetMessage(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
+        _message.SetMarkupPermissive(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
     }
 
     private void ResetData()
@@ -432,16 +433,15 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
             HorizontalExpand = true,
         });
         var jobRate = Loc.GetString("payroll-job-rate", ("job", employee.Job), ("rate", FormatRate(employee)));
-        info.AddChild(new Label
+        var rateValue = new RichTextLabel
         {
             Name = "RateValue",
-            Text = jobRate,
-            ToolTip = jobRate,
             MouseFilter = MouseFilterMode.Pass,
-            Modulate = PayrollControls.SubtitleColor,
-            ClipText = true,
             HorizontalExpand = true,
-        });
+        };
+        rateValue.SetMarkupPermissive(jobRate, PayrollControls.SubtitleColor);
+        CreditTooltip.Attach(rateValue, jobRate);
+        info.AddChild(rateValue);
         row.AddChild(info);
 
         var rates = new OptionButton
@@ -525,7 +525,7 @@ public sealed class PayrollManagementView : BoxContainer, IPayrollView
     private void ShowMessage(string text)
     {
         _message.Visible = true;
-        _message.SetMessage(text, PayrollControls.MessageColor);
+        _message.SetMarkupPermissive(text, PayrollControls.MessageColor);
     }
 
     private void HideMessage()
