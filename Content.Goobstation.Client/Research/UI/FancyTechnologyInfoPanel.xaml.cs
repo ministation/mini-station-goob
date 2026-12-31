@@ -36,7 +36,7 @@ public sealed partial class FancyTechnologyInfoPanel : Control
     public TechnologyPrototype Prototype;
     public Action<TechnologyPrototype>? BuyAction;
 
-    public FancyTechnologyInfoPanel(TechnologyPrototype proto, bool hasAccess, ResearchAvailability availability, ResearchTechnologyLockReason lockReason, SpriteSystem sprite, IPrototypeManager prototype, TechnologyDatabaseComponent? database = null) // Orion-Edit
+    public FancyTechnologyInfoPanel(TechnologyPrototype proto, ResearchAvailability availability, ResearchTechnologyLockReason lockReason, SpriteSystem sprite, IPrototypeManager prototype, TechnologyDatabaseComponent? database = null) // Orion-Edit
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
@@ -52,10 +52,6 @@ public sealed partial class FancyTechnologyInfoPanel : Control
         InitializePrerequisites(proto, research, sprite, lockReason, prototype); // Orion-Edit
 
         InitializeRecipeUnlocks(proto, lathe, sprite);
-
-        ResearchButton.ToolTip = !hasAccess
-            ? Loc.GetString("research-console-no-access-popup")
-            : null;
 
         ResearchButton.Text = availability == ResearchAvailability.Researched
             ? Loc.GetString("research-console-menu-server-researched-button")
@@ -97,7 +93,7 @@ public sealed partial class FancyTechnologyInfoPanel : Control
         TechnologyCostLabel.SetMessage(costMessage, defaultColor: color);
         // Orion-Edit-End
 
-        ResearchButton.Disabled = !hasAccess || availability != ResearchAvailability.Available;
+        ResearchButton.Disabled = availability != ResearchAvailability.Available;
         ResearchButton.OnPressed += Bought;
     }
 

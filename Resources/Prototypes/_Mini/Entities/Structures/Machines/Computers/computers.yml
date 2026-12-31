@@ -160,8 +160,6 @@
     powerLoad: 1000
   - type: Computer
     board: ResearchComputerCircuitboardTypan
-  - type: AccessReader
-    access: [["TypanScience"]]
   - type: PointLight
     radius: 1.5
     energy: 1.6
