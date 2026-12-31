@@ -47,7 +47,7 @@
   unit: materials-unit-sheet
   icon: { sprite: /Textures/Objects/Materials/materials.rsi, state: durathread }
   color: "#8291a1"
-  price: 0.35 # 1-1 mix of plastic and cloth.
+  price: 0.25 # 1-1 mix of plastic and cloth.
   properties: # CorvaxGoob - Nuclear Reactor
     electrical: 8
     thermal: 9
@@ -106,7 +106,7 @@
   name: materials-plastic
   icon: { sprite: Objects/Materials/Sheets/other.rsi, state: plastic }
   color: "#d9d9d9"
-  price: 0.20 # $20 for 1 unit
+  price: 0.10 # $10 for 1 unit
   properties: # CorvaxGoob - Nuclear Reactor
     electrical: 2
     thermal: 3
