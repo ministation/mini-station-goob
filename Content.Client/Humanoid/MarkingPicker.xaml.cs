@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+using System.Diagnostics;
 using System.Linq;
 using Content.Corvax.Interfaces.Shared;
 using Content.Shared._CorvaxGoob;
@@ -555,11 +556,11 @@ public sealed partial class MarkingPicker : Control
         if (item == null || item.Disabled)
             return;
 
-        var now = Environment.TickCount64;
+        var now = Stopwatch.GetTimestamp();
         var lastItem = unused ? _lastUnusedClickItem : _lastUsedClickItem;
         var lastTime = unused ? _lastUnusedClickTime : _lastUsedClickTime;
 
-        if (!ReferenceEquals(lastItem, item) || now - lastTime >= DoubleClickMs)
+        if (!ReferenceEquals(lastItem, item) || Stopwatch.GetElapsedTime(lastTime).TotalMilliseconds >= DoubleClickMs)
         {
             if (unused)
             {
