@@ -10,6 +10,7 @@ using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Damage.Components;
+using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Movement.Components;
 using Content.Shared.Power.Components;
@@ -18,6 +19,9 @@ using Content.Shared.Shuttles.Events;
 using Content.Shared.Tag;
 using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared.Construction.Components;
 using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared._Mono.SpaceArtillery;
 using Robust.Client.UserInterface;
@@ -29,6 +33,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Spawners;
 
 namespace Content.IntegrationTests.Tests.Shuttle;
 
@@ -285,6 +290,282 @@ public sealed class ShuttleConsoleArmamentTest
                     "an own thruster in the firing line must not be damaged by the ship's own gun");
                 Assert.That(entMan.GetComponent<DamageableComponent>(ownWall).TotalDamage.Float(), Is.EqualTo(0f),
                     "the ship's own hull wall must not be damaged");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RailgunOutrangesOtherTurretsAt300Meters()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var consoleSys = server.System<ShuttleConsoleSystem>();
+        var shuttleSys = server.System<ShuttleSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var tags = server.System<TagSystem>();
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
+        var compFact = server.ResolveDependency<IComponentFactory>();
+
+        EntityUid attacker = default;
+        EntityUid target = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+        EntityUid railgun = default;
+        EntityUid machineGun = default;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.CreateMap(out var mapId);
+            var gridA = mapSys.CreateGridEntity(mapId);
+            var gridB = mapSys.CreateGridEntity(mapId);
+            attacker = gridA.Owner;
+            target = gridB.Owner;
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    mapSys.SetTile(attacker, gridA.Comp, new Vector2i(x, y), new Tile(1));
+                    mapSys.SetTile(target, gridB.Comp, new Vector2i(x, y), new Tile(1));
+                }
+            }
+
+            entMan.EnsureComponent<ShuttleComponent>(attacker);
+            entMan.EnsureComponent<ShuttleComponent>(target);
+            shuttleSys.Enable(attacker);
+            shuttleSys.Enable(target);
+            xform.SetWorldPosition(target, new Vector2(290f, 0f));
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, -0.5f, 1.5f));
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            railgun = entMan.SpawnEntity("MiniShuttleRailgun", new EntityCoordinates(attacker, 1.5f, 0.5f));
+            machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, -0.5f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 1.5f));
+            tags.AddTag(actor, CanPilotTag);
+            entMan.EnsureComponent<PilotComponent>(actor);
+            ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            if (!entMan.TryGetComponent<PilotComponent>(actor, out var pilot) || pilot.Console != console)
+                consoleSys.AddPilot(console, actor, entMan.GetComponent<ShuttleConsoleComponent>(console));
+        });
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.GetComponent<ShuttleTurretComponent>(railgun).Range, Is.EqualTo(300f),
+                    "railgun range must be 300 m");
+                Assert.That(entMan.GetComponent<ShuttleTurretComponent>(machineGun).Range,
+                    Is.EqualTo(ShuttleTurretComponent.DefaultRange), "other turrets keep the default 200 m range");
+
+                var slug = protoMan.Index<EntityPrototype>("BulletShuttleRailgun");
+                Assert.That(slug.TryGetComponent<TimedDespawnComponent>(out var despawn, compFact), Is.True,
+                    "railgun slug must despawn by lifetime");
+                var speed = entMan.GetComponent<GunComponent>(railgun).ProjectileSpeedModified;
+                Assert.That(speed * despawn!.Lifetime, Is.GreaterThanOrEqualTo(300f),
+                    "railgun slug lifetime must cover the 300 m range");
+            });
+
+            entMan.EventBus.RaiseLocalEvent(console,
+                new ShuttleTargetMessage(entMan.GetNetEntity(target), true) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(35);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True,
+                "railgun must lock a target beyond the default 200 m range");
+            Assert.That(order!.Target, Is.EqualTo(target));
+            Assert.That(order.Fire, Is.True);
+            Assert.That(entMan.GetComponent<GunComponent>(railgun).NextFire, Is.GreaterThan(TimeSpan.Zero),
+                "railgun within 300 m must fire");
+            Assert.That(entMan.GetComponent<GunComponent>(machineGun).NextFire, Is.EqualTo(TimeSpan.Zero),
+                "short-range turret must not fire at a target beyond its own range");
+
+            entMan.EventBus.RaiseLocalEvent(console,
+                new ShuttleTargetMessage(null, false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(2);
+
+        // Beyond 300 m even the railgun cannot lock the target.
+        await server.WaitPost(() => xform.SetWorldPosition(target, new Vector2(310f, 0f)));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<ShuttleTargetComponent>(attacker), Is.False,
+                "released target lock must be cleared");
+            entMan.EventBus.RaiseLocalEvent(console,
+                new ShuttleTargetMessage(entMan.GetNetEntity(target), false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<ShuttleTargetComponent>(attacker), Is.False,
+                "target beyond 300 m must not be lockable");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task VesselSizeLimitsGunsAndAnchoredGunsSlowTheShip()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var maps = server.System<SharedMapSystem>();
+        var xform = server.System<SharedTransformSystem>();
+
+        var grid = map.Grid.Owner;
+        var gridComp = map.Grid.Comp;
+
+        EntityUid actor = default;
+        EntityUid tool = default;
+        EntityUid machineGun = default;
+        EntityUid laser = default;
+        EntityUid fourth = default;
+        await server.WaitPost(() =>
+        {
+            for (var x = 0; x <= 7; x++)
+            {
+                for (var y = 0; y <= 1; y++)
+                    maps.SetTile(grid, gridComp, new Vector2i(x, y), map.Tile.Tile);
+            }
+
+            entMan.EnsureComponent<ShuttleComponent>(grid).BaseMaxLinearVelocity = 20f;
+            var size = entMan.EnsureComponent<VesselSizeComponent>(grid);
+            size.Size = VesselSize.Small;
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
+            tool = entMan.SpawnEntity("Multitool", new EntityCoordinates(grid, 0.5f, 1.5f));
+            machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(grid, 1.5f, 0.5f));
+            laser = entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(grid, 2.5f, 0.5f));
+            entMan.SpawnEntity("MiniShuttleAutocannon", new EntityCoordinates(grid, 3.5f, 0.5f));
+        });
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var shuttle = entMan.GetComponent<ShuttleComponent>(grid);
+            Assert.Multiple(() =>
+            {
+                Assert.That(ShuttleTurretLimit.GetLimit(VesselSize.Micro), Is.EqualTo(2));
+                Assert.That(ShuttleTurretLimit.GetLimit(VesselSize.Small), Is.EqualTo(3));
+                Assert.That(ShuttleTurretLimit.GetLimit(VesselSize.Medium), Is.EqualTo(5));
+                Assert.That(ShuttleTurretLimit.GetLimit(VesselSize.Large), Is.EqualTo(6));
+                Assert.That(shuttle.TurretSpeedPenalty, Is.EqualTo(2.25f).Within(0.0001f),
+                    "three anchored turrets must sum their speed penalties");
+                Assert.That(shuttle.GetMaxLinearVelocity(), Is.EqualTo(17.75f).Within(0.0001f),
+                    "effective speed must subtract anchored turret penalties");
+            });
+        });
+
+        await server.WaitPost(() =>
+        {
+            fourth = entMan.SpawnEntity("MiniShuttleRocket", new EntityCoordinates(grid, 4.5f, 0.5f));
+            xform.Unanchor(fourth);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var attempt = new AnchorAttemptEvent(actor, tool);
+            entMan.EventBus.RaiseLocalEvent(fourth, attempt);
+            Assert.That(attempt.Cancelled, Is.True, "anchoring a fourth gun on a Small vessel must be blocked");
+            Assert.That(entMan.GetComponent<TransformComponent>(fourth).Anchored, Is.False);
+
+            // Direct TryAnchor bypasses AnchorAttemptEvent; the anchor-state fallback must undo it.
+            xform.AnchorEntity(fourth);
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.GetComponent<TransformComponent>(fourth).Anchored, Is.False,
+                    "direct anchoring over the vessel limit must be reverted");
+                Assert.That(entMan.GetComponent<ShuttleComponent>(grid).TurretSpeedPenalty,
+                    Is.EqualTo(2.25f).Within(0.0001f), "blocked fourth gun must not change the penalty");
+            });
+        });
+
+        EntityUid flatpack = default;
+        await server.WaitPost(() =>
+        {
+            flatpack = entMan.SpawnEntity("MiniShuttleMachineGunFlatpack", new EntityCoordinates(grid, 5.75f, 0.75f));
+        });
+        await server.WaitAssertion(() =>
+        {
+            var flatpackCoords = entMan.GetComponent<TransformComponent>(flatpack).Coordinates;
+            entMan.EventBus.RaiseLocalEvent(flatpack, new InteractUsingEvent(actor, tool, flatpack, flatpackCoords), true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.IsQueuedForDeletion(flatpack), Is.False,
+                    "blocked gun flatpack must stay in place");
+                Assert.That(ShuttleTurretLimit.CountAnchored(grid, entMan), Is.EqualTo(3),
+                    "blocked gun flatpack must not spawn a fourth turret");
+            });
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            xform.Unanchor(machineGun);
+            var shuttle = entMan.GetComponent<ShuttleComponent>(grid);
+            Assert.Multiple(() =>
+            {
+                Assert.That(shuttle.TurretSpeedPenalty, Is.EqualTo(1.75f).Within(0.0001f),
+                    "unanchoring a turret must remove its speed penalty");
+                Assert.That(shuttle.GetMaxLinearVelocity(), Is.EqualTo(18.25f).Within(0.0001f));
+            });
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            xform.AnchorEntity(machineGun);
+            Assert.That(entMan.GetComponent<TransformComponent>(machineGun).Anchored, Is.True,
+                "a gun below the vessel limit must anchor normally");
+            Assert.That(entMan.GetComponent<ShuttleComponent>(grid).TurretSpeedPenalty,
+                Is.EqualTo(2.25f).Within(0.0001f), "re-anchoring must restore the speed penalty");
+            entMan.QueueDeleteEntity(laser);
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            var shuttle = entMan.GetComponent<ShuttleComponent>(grid);
+            Assert.Multiple(() =>
+            {
+                Assert.That(shuttle.TurretSpeedPenalty, Is.EqualTo(1.5f).Within(0.0001f),
+                    "removing a turret must reduce the speed penalty");
+                Assert.That(shuttle.GetMaxLinearVelocity(), Is.EqualTo(18.5f).Within(0.0001f));
+            });
+        });
+
+        // A grid without VesselSizeComponent does not apply the gun limit.
+        EntityUid freeGrid = default;
+        await server.WaitPost(() =>
+        {
+            var second = maps.CreateGridEntity(map.MapId);
+            freeGrid = second.Owner;
+            for (var x = 0; x <= 5; x++)
+                maps.SetTile(freeGrid, second.Comp, new Vector2i(x, 0), map.Tile.Tile);
+            entMan.EnsureComponent<ShuttleComponent>(freeGrid).BaseMaxLinearVelocity = 20f;
+            for (var i = 0; i < 4; i++)
+                entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(freeGrid, 0.5f + i, 0.5f));
+            entMan.SpawnEntity("MiniShuttleHarpoon", new EntityCoordinates(freeGrid, 4.5f, 0.5f));
+        });
+        await server.WaitRunTicks(1);
+        await server.WaitAssertion(() =>
+        {
+            var shuttle = entMan.GetComponent<ShuttleComponent>(freeGrid);
+            Assert.Multiple(() =>
+            {
+                Assert.That(ShuttleTurretLimit.CountAnchored(freeGrid, entMan), Is.EqualTo(5),
+                    "grids without a vessel size must not apply the gun limit");
+                Assert.That(shuttle.TurretSpeedPenalty, Is.EqualTo(2.5f).Within(0.0001f),
+                    "four machine guns and a harpoon must sum their speed penalties");
+                Assert.That(shuttle.GetMaxLinearVelocity(), Is.EqualTo(17.5f).Within(0.0001f));
             });
         });
 
@@ -723,6 +1004,7 @@ public sealed class ShuttleConsoleArmamentTest
         EntityUid target = default;
         EntityUid console = default;
         EntityUid actor = default;
+        EntityUid railgun = default;
         NetEntity targetNet = default;
 
         await server.WaitPost(() =>
@@ -753,6 +1035,7 @@ public sealed class ShuttleConsoleArmamentTest
             receiver.Powered = true;
             entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, 1.5f, 0.5f));
             entMan.SpawnEntity("MiniShuttleLaser", new EntityCoordinates(attacker, -0.5f, 0.5f));
+            railgun = entMan.SpawnEntity("MiniShuttleRailgun", new EntityCoordinates(attacker, 1.5f, -0.5f));
             entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, 0.5f, 0.5f));
             targetNet = entMan.GetNetEntity(target);
 
@@ -788,15 +1071,18 @@ public sealed class ShuttleConsoleArmamentTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True, "target lock must be created");
-            Assert.That(order!.Guns, Is.EqualTo(2), "server must count both mounted turrets");
+            Assert.That(order!.Guns, Is.EqualTo(3), "server must count all mounted turrets");
         });
 
         await client.WaitAssertion(() =>
         {
             var battery = window!.NavContainer.FindControl<Label>("BatteryLabel");
             Assert.That(battery, Is.Not.Null, "combat panel must have a salvo counter");
-            Assert.That(battery!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-battery", ("count", 2))),
+            Assert.That(battery!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-battery", ("count", 3))),
                 "client counter must show the server salvo size");
+            var clientRailgun = client.EntMan.GetComponent<ShuttleTurretComponent>(pair.ToClientUid(railgun));
+            Assert.That(clientRailgun.Range, Is.EqualTo(300f),
+                "client must receive turret range for its weapon range indicator");
         });
 
         await pair.CleanReturnAsync();

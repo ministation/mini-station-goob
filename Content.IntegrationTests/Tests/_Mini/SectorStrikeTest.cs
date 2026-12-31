@@ -12,6 +12,8 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Server._Mini.TypanWar;
 using Content.Shared.Damage.Components;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared._Mini.TypanWar;
 using Content.Shared.NPC.Systems;
 using Robust.Shared.GameObjects;
@@ -253,6 +255,11 @@ public sealed class SectorStrikeTest
             {
                 Assert.That(strike.TryGetWarning(target, out _, out _), Is.False, "the strike must clear the warning");
                 Assert.That(strike.ActiveWarningCount, Is.Zero);
+                Assert.That(!entMan.EntityExists(pilot) ||
+                            !entMan.TryGetComponent<MobStateComponent>(pilot, out var pilotState) ||
+                            pilotState.CurrentState == MobState.Dead,
+                    Is.True,
+                    "the strike explosion must kill the hostile crew aboard the target shuttle");
                 Assert.That(!entMan.EntityExists(targetWall) ||
                             entMan.GetComponent<DamageableComponent>(targetWall).TotalDamage >= 300,
                     Is.True, "the strike must severely damage or destroy reinforced target hull through its deflector shield");
@@ -268,6 +275,47 @@ public sealed class SectorStrikeTest
                     Is.EqualTo(stationTileType), "the station tiles must stay intact");
             });
         });
+
+        await ResetState(pair, strike);
+    }
+
+    [Test]
+    public async Task StrikeKillsCrewAwayFromGridImpactPoints()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var strike = server.System<SectorStrikeSystem>();
+        var entMan = server.EntMan;
+        var transform = server.System<SharedTransformSystem>();
+        var (center, _) = await SetupGreenZone(pair, map);
+        await SetSectorActive(pair, true);
+        await server.WaitPost(() =>
+        {
+            strike.WarningDuration = TimeSpan.FromSeconds(1.2);
+            strike.SoundLeadTime = TimeSpan.FromSeconds(0.3);
+            strike.ScanInterval = TimeSpan.Zero;
+        });
+
+        // A large open hull: the geometric grid of blast points leaves gaps, and a crew member in one
+        // of them must still be hit by the strike.
+        var (target, targetConsole) = await CreateShuttle(pair, map, center + new Vector2(60f, 0f),
+            hostile: true, tileRadius: 40);
+        var pilot = await SpawnCrew(pair, target, faction: PirateFaction);
+        await server.WaitPost(() =>
+            transform.SetCoordinates(pilot, new EntityCoordinates(target, new Vector2(0.5f, 8.5f))));
+        await SubscribePilot(pair, targetConsole, pilot);
+
+        await PoolManager.WaitUntil(server, () => strike.TryGetWarning(target, out _, out _), maxTicks: 600);
+        await PoolManager.WaitUntil(server, () => !strike.TryGetWarning(target, out _, out _), maxTicks: 1800);
+        await pair.RunTicksSync(120);
+
+        await server.WaitAssertion(() =>
+            Assert.That(!entMan.EntityExists(pilot) ||
+                        !entMan.TryGetComponent<MobStateComponent>(pilot, out var pilotState) ||
+                        pilotState.CurrentState == MobState.Dead,
+                Is.True,
+                "the strike must kill hostile crew even when they are not next to an area blast point"));
 
         await ResetState(pair, strike);
     }

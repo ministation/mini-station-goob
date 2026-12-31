@@ -5,6 +5,7 @@ using Content.Shared.Damage.Events;
 using Content.Shared.Examine;
 using Content.Shared.Projectiles;
 using Content.Shared.Power;
+using Content.Shared.Power.Components;
 using Content.Shared.PowerCell;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Ranged.Components;
@@ -30,7 +31,19 @@ public abstract partial class SharedGunSystem
 
     private void OnBatteryExamine(Entity<BatteryAmmoProviderComponent> ent, ref ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString("gun-battery-examine", ("color", AmmoExamineColor), ("count", ent.Comp.Shots)));
+        if (!TryComp<BatteryComponent>(ent, out _))
+        {
+            args.PushMarkup(Loc.GetString("gun-battery-examine", ("color", AmmoExamineColor), ("count", ent.Comp.Shots)));
+            return;
+        }
+
+        var charge = new GetChargeEvent();
+        RaiseLocalEvent(ent, ref charge);
+        args.PushMarkup(Loc.GetString("gun-battery-charge-examine",
+            ("color", AmmoExamineColor),
+            ("count", ent.Comp.Shots),
+            ("charge", $"{charge.CurrentCharge:0}"),
+            ("maxCharge", $"{charge.MaxCharge:0}")));
     }
 
     private void OnBatteryDamageExamine(Entity<BatteryAmmoProviderComponent> ent, ref DamageExamineEvent args)

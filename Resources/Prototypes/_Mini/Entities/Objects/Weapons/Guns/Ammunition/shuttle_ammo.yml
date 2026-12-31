@@ -15,6 +15,7 @@
     - state: machinegun
   - type: ShuttleTurretAmmo
     turret: MiniShuttleMachineGun
+    ammoCount: 60
   - type: StaticPrice
     price: 1200
 
@@ -30,6 +31,7 @@
     - state: laser
   - type: ShuttleTurretAmmo
     turret: MiniShuttleLaser
+    ammoCount: 45
   - type: StaticPrice
     price: 1500
 
@@ -45,24 +47,9 @@
     - state: ion
   - type: ShuttleTurretAmmo
     turret: MiniShuttleIon
+    ammoCount: 4
   - type: StaticPrice
     price: 2000
-
-- type: entity
-  parent: BaseItem
-  id: MiniShuttleGrenadeAmmo
-  name: shuttle grenade launcher ammo
-  description: A rack of standard grenade cartridges for a shuttle grenade launcher. Use it on the launcher to reload its magazine.
-  components:
-  - type: Sprite
-    sprite: _Mini/Structures/Shuttles/ammunition.rsi
-    layers:
-    - state: grenade
-  - type: ShuttleTurretAmmo
-    turret: MiniShuttleGrenade
-    magazine: MagazineGrenadeFrag
-  - type: StaticPrice
-    price: 2500
 
 - type: entity
   parent: BaseItem
@@ -76,6 +63,7 @@
     - state: autocannon
   - type: ShuttleTurretAmmo
     turret: MiniShuttleAutocannon
+    ammoCount: 20
   - type: StaticPrice
     price: 2000
 
@@ -91,6 +79,7 @@
     - state: railgun
   - type: ShuttleTurretAmmo
     turret: MiniShuttleRailgun
+    ammoCount: 1
   - type: StaticPrice
     price: 5000
 
@@ -107,5 +96,6 @@
     - state: rocket
   - type: ShuttleTurretAmmo
     turret: MiniShuttleRocket
+    ammoCount: 2
   - type: StaticPrice
     price: 3000

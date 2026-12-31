@@ -98,7 +98,7 @@ public sealed class OwnedVesselRow : PanelContainer
         info.AddChild(new Label
         {
             Text = owned.Damage > 0
-                ? Loc.GetString("shipyard-shop-vessel-damage", ("amount", owned.Damage))
+                ? Loc.GetString("shipyard-shop-vessel-damage", ("percent", owned.DamagePercent))
                 : Loc.GetString("shipyard-shop-vessel-healthy"),
             Modulate = owned.Damage > 0 ? ErrorColor : SuccessColor,
         });

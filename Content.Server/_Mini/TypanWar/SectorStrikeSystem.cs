@@ -43,8 +43,8 @@ public sealed class SectorStrikeSystem : EntitySystem
     private const string ArtillerySoundPath = "/Audio/_CorvaxGoob/Adminbuse/artillery.ogg";
     private const string WarningStartSoundPath = "/Audio/_CorvaxGoob/Machines/alarm_beep.ogg";
     private const string WarningBeepSoundPath = "/Audio/Machines/vessel_warning.ogg";
-    // DemolitionCharge deals Structural damage that breaks hull walls, unlike Default.
-    private const string StrikeExplosionType = "DemolitionCharge";
+    // Same hull breaking as DemolitionCharge, with enough entity damage to kill the crew outright.
+    private const string StrikeExplosionType = "BluespaceArtillery";
     private const float StrikeIntensity = 900f;
     private const float StrikeSlope = 8f;
     private const float StrikeMaxTileIntensity = 60f;
@@ -568,8 +568,21 @@ public sealed class SectorStrikeSystem : EntitySystem
     private List<MapCoordinates> BuildStrikePoints(MapGridComponent mapGrid, TransformComponent xform)
     {
         var aabb = mapGrid.LocalAABB;
+        var result = new List<MapCoordinates>();
+
+        // Impact the crew directly: sealed compartments and the gaps between the grid of blast points
+        // would otherwise leave the very pirates the strike is aimed at untouched.
+        var mobs = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
+        while (mobs.MoveNext(out var mob, out _, out var mobXform))
+        {
+            if (TerminatingOrDeleted(mob) || !TryGetGrid(mob, out var mobGrid) || mobGrid != xform.Owner)
+                continue;
+
+            result.Add(new MapCoordinates(_transform.GetWorldPosition(mobXform), xform.MapID));
+        }
+
         if (aabb.Width <= 0f || aabb.Height <= 0f)
-            return new List<MapCoordinates>();
+            return result;
 
         var matrix = _transform.GetWorldMatrix(xform);
         var cols = Math.Clamp((int) MathF.Ceiling(aabb.Width / StrikePointSpacing), 1, MaxStrikePoints);
@@ -584,7 +597,7 @@ public sealed class SectorStrikeSystem : EntitySystem
                 break;
         }
 
-        var result = new List<MapCoordinates>(cols * rows);
+        result.EnsureCapacity(result.Count + cols * rows);
         for (var y = 0; y < rows; y++)
         {
             var ty = rows == 1 ? 0f : -0.5f + y / (float)(rows - 1);

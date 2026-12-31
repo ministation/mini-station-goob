@@ -1044,7 +1044,7 @@ entities:
     - type: Transform
       pos: 3.25,6.5
       parent: 1
-- proto: MiniShuttleGrenadeAmmo
+- proto: MagazineGrenadeEMP
   entities:
   - uid: 300
     components:

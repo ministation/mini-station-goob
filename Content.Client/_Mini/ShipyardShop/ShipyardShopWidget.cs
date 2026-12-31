@@ -376,8 +376,8 @@ public sealed class ShipyardShopWidget : PanelContainer
 
     }
 
-    private static PanelContainer CreateVesselCard(string vesselId, string name, int damage, string subtitle,
-        out BoxContainer row)
+    private static PanelContainer CreateVesselCard(string vesselId, string name, int damage, int damagePercent,
+        string subtitle, out BoxContainer row)
     {
         var card = CreateCard();
         row = new BoxContainer
@@ -415,7 +415,7 @@ public sealed class ShipyardShopWidget : PanelContainer
         info.AddChild(new Label
         {
             Text = damage > 0
-                ? Loc.GetString("shipyard-shop-vessel-damage", ("amount", damage))
+                ? Loc.GetString("shipyard-shop-vessel-damage", ("percent", damagePercent))
                 : Loc.GetString("shipyard-shop-vessel-healthy"),
             Modulate = damage > 0 ? ErrorColor : SuccessColor,
         });
@@ -424,7 +424,7 @@ public sealed class ShipyardShopWidget : PanelContainer
 
     private Control CreateVesselRow(ShipyardShopVesselEntry vessel, int credits)
     {
-        var card = CreateVesselCard(vessel.Vessel, vessel.Name, vessel.Damage,
+        var card = CreateVesselCard(vessel.Vessel, vessel.Name, vessel.Damage, vessel.DamagePercent,
             Loc.GetString("shipyard-shop-vessel-slot", ("slot", vessel.Slot + 1)), out var row);
 
         if (vessel.Damage <= 0)
@@ -526,7 +526,7 @@ public sealed class ShipyardShopWidget : PanelContainer
 
     private Control CreateMarketOwnRow(ShipyardShopVesselEntry vessel, ShipMarketListing? listing)
     {
-        var card = CreateVesselCard(vessel.Vessel, vessel.Name, vessel.Damage,
+        var card = CreateVesselCard(vessel.Vessel, vessel.Name, vessel.Damage, vessel.DamagePercent,
             Loc.GetString("shipyard-shop-vessel-slot", ("slot", vessel.Slot + 1)), out var row);
 
         if (listing != null)
@@ -592,7 +592,7 @@ public sealed class ShipyardShopWidget : PanelContainer
 
     private Control CreateMarketListingRow(ShipMarketListing listing, int credits)
     {
-        var card = CreateVesselCard(listing.Vessel, listing.Name, listing.Damage,
+        var card = CreateVesselCard(listing.Vessel, listing.Name, listing.Damage, listing.DamagePercent,
             Loc.GetString("ship-market-ui-seller", ("seller", listing.SellerName)), out var row);
 
         var actions = new BoxContainer

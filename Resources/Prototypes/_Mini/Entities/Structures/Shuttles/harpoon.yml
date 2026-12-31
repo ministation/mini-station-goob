@@ -13,6 +13,7 @@
   - type: Appearance
   - type: ShipHarpoon
     range: 120
+    speedPenalty: 0.5
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/turrets.rsi
     noRot: false

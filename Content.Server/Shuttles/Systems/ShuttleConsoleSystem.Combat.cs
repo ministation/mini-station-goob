@@ -133,6 +133,19 @@ public sealed partial class ShuttleConsoleSystem
         return count;
     }
 
+    private float GetGridMaxRange(EntityUid grid)
+    {
+        var max = ShuttleTurretComponent.DefaultRange;
+        var turrets = EntityQueryEnumerator<ShuttleTurretComponent, TransformComponent>();
+        while (turrets.MoveNext(out var uid, out var turret, out var xform))
+        {
+            if (!TerminatingOrDeleted(uid) && xform.Anchored && xform.ParentUid == grid)
+                max = MathF.Max(max, turret.Range);
+        }
+
+        return max;
+    }
+
     private bool CanTrack(EntityUid console, EntityUid pilot, EntityUid grid, EntityUid target,
         out Vector2 position, bool requirePilot = true)
     {
@@ -140,7 +153,7 @@ public sealed partial class ShuttleConsoleSystem
         if (target == grid || TerminatingOrDeleted(target) || TerminatingOrDeleted(console) ||
             !TryComp<ShuttleConsoleComponent>(console, out var helm) ||
             HasComp<DroneConsoleComponent>(console) || !this.IsPowered(console, EntityManager) ||
-            !TryComp<RadarConsoleComponent>(console, out var radar) ||
+            !HasComp<RadarConsoleComponent>(console) ||
             !IsCombatGrid(grid) || !IsCombatGrid(target) ||
             !TryComp<PhysicsComponent>(target, out var body) ||
             !_shuttle.CanDraw(target, body))
@@ -164,7 +177,7 @@ public sealed partial class ShuttleConsoleSystem
             return false;
 
         position = Vector2.Transform(body.LocalCenter, _transform.GetWorldMatrix(destination));
-        var range = Math.Min(ShuttleTurretComponent.Range, radar.MaxRange);
+        var range = GetGridMaxRange(grid);
         return range > 0 && Vector2.DistanceSquared(_transform.GetWorldPosition(source), position) <= range * range;
     }
 
@@ -198,13 +211,13 @@ public sealed partial class ShuttleConsoleSystem
             var aimPosition = GetAimPosition(order, position);
             var count = 0;
             var turrets = EntityQueryEnumerator<ShuttleTurretComponent, GunComponent, TransformComponent>();
-            while (turrets.MoveNext(out var uid, out _, out var gun, out var xform))
+            while (turrets.MoveNext(out var uid, out var turret, out var gun, out var xform))
             {
                 if (!xform.Anchored || xform.ParentUid != grid || TerminatingOrDeleted(uid))
                     continue;
 
                 count++;
-                TrackTarget(uid, gun, xform, aimPosition, velocity, order.Fire, dt);
+                TrackTarget(uid, turret, gun, xform, aimPosition, velocity, order.Fire, dt);
             }
 
             if (count == 0 && CountHarpoons(grid) == 0)
@@ -335,12 +348,14 @@ public sealed partial class ShuttleConsoleSystem
         return Matrix3x2.Invert(worldMatrix, out var inverse) ? Vector2.Transform(chosen, inverse) : null;
     }
 
-    private void TrackTarget(EntityUid uid, GunComponent gun, TransformComponent xform, Vector2 target, Vector2 velocity, bool fire, float dt)
+    private void TrackTarget(EntityUid uid, ShuttleTurretComponent turret, GunComponent gun, TransformComponent xform,
+        Vector2 target, Vector2 velocity, bool fire, float dt)
     {
         var (origin, rotation) = _transform.GetWorldPositionRotation(xform);
         var offset = target - origin;
         var distanceSq = offset.LengthSquared();
-        if (distanceSq < 0.01f || gun.ProjectileSpeedModified <= 0f)
+        var rangeSq = turret.Range * turret.Range;
+        if (distanceSq < 0.01f || distanceSq > rangeSq || gun.ProjectileSpeedModified <= 0f)
             return;
 
         // GunSystem adds the launch grid velocity. Solve |offset + relative * t| = speed * t.
@@ -359,7 +374,7 @@ public sealed partial class ShuttleConsoleSystem
         var step = Math.Clamp(delta.Theta, -maxTurn, maxTurn);
         _appearance.SetData(uid, ShuttleTurretVisuals.Bearing, (float)(bearing + step));
 
-        if (fire && Math.Abs(delta.Theta) <= 0.02 && gun.NextFire <= _timing.CurTime &&
+        if (fire && aim.LengthSquared() <= rangeSq && Math.Abs(delta.Theta) <= 0.02 && gun.NextFire <= _timing.CurTime &&
             _guns.GetAmmoCount(uid) > 0 && xform.MapUid is { } map &&
             HasClearOwnFireLine(uid, xform, origin, aim))
             _guns.AttemptShoot(uid, (uid, gun), new EntityCoordinates(map, origin + aim));

@@ -197,7 +197,12 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     {
         SetMatrix(EntManager.GetCoordinates(state.Coordinates), state.Angle);
 
-        WorldMaxRange = state.MaxRange;
+        var weaponRange = GetWeaponRange();
+        var previousMaxRange = WorldMaxRange;
+        WorldMaxRange = state.MaxRange > 0f ? MathF.Max(state.MaxRange, weaponRange) : state.MaxRange;
+        // Let the radar zoom out far enough to show the weapons' full range.
+        if (WorldMaxRange > previousMaxRange && ActualRadarRange >= previousMaxRange)
+            ActualRadarRange = WorldMaxRange;
 
         if (WorldMaxRange < WorldRange)
         {
@@ -307,7 +312,10 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         _targetHits.Clear();
         DrawBacking(handle);
         DrawCircles(handle);
-        DrawRangeFrame(handle);
+        var weaponRange = GetWeaponRange();
+        if (WorldMaxRange > 0f && weaponRange > WorldMaxRange)
+            WorldMaxRange = weaponRange;
+        DrawRangeFrame(handle, weaponRange);
 
         // No data
         if (_coordinates == null || _rotation == null)
@@ -418,7 +426,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
             var ftlReady = !EntManager.TryGetComponent<FTLComponent>(gUid, out var ftl) ||
                            ftl.State is FTLState.Available or FTLState.Cooldown;
             if (ftlReady &&
-                Vector2.DistanceSquared(gridMapPos, mapPos.Position) <= ShuttleTurretComponent.Range * ShuttleTurretComponent.Range)
+                Vector2.DistanceSquared(gridMapPos, mapPos.Position) <= weaponRange * weaponRange)
             {
                 var viewBox = curGridToView.TransformBox(grid.Comp.LocalAABB);
                 _targetHits.Add((EntManager.GetNetEntity(gUid), viewBox));
@@ -671,9 +679,37 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         #endregion
     }
 
-    private const float WeaponRange = 200f;
+    /// <summary>
+    /// Maximum firing range among the anchored turrets on our grid, or the default turret range when there are none.
+    /// </summary>
+    private float GetWeaponRange()
+    {
+        var max = ShuttleTurretComponent.DefaultRange;
+        if (_coordinates is not { } coordinates ||
+            !EntManager.TryGetComponent(coordinates.EntityId, out TransformComponent? xform))
+            return max;
 
-    private void DrawRangeFrame(DrawingHandleScreen handle)
+        var grid = xform.GridUid;
+        if (grid is null)
+        {
+            if (!EntManager.HasComponent<MapGridComponent>(coordinates.EntityId))
+                return max;
+
+            grid = coordinates.EntityId;
+        }
+
+        var gridUid = grid.Value;
+        var turrets = EntManager.EntityQueryEnumerator<ShuttleTurretComponent, TransformComponent>();
+        while (turrets.MoveNext(out _, out var turret, out var turretXform))
+        {
+            if (turretXform.Anchored && turretXform.ParentUid == gridUid)
+                max = MathF.Max(max, turret.Range);
+        }
+
+        return max;
+    }
+
+    private void DrawRangeFrame(DrawingHandleScreen handle, float weaponRange)
     {
         var p = PixelSize;
         var border = Color.FromHex("#244B5A");
@@ -700,14 +736,14 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         handle.DrawLine(new Vector2(box.Right, box.Bottom - corner), new Vector2(box.Right, box.Bottom), c);
         handle.DrawLine(new Vector2(box.Right, box.Bottom), new Vector2(box.Right - corner, box.Bottom), c);
 
-        if (MinimapScale <= 0f || WorldRange < WeaponRange)
+        if (MinimapScale <= 0f || WorldRange < weaponRange)
             return;
 
-        var radius = WeaponRange * MinimapScale;
+        var radius = weaponRange * MinimapScale;
         var ring = (CombatTargeting || SelectedTarget != null ? Color.FromHex("#FF5864").WithAlpha(0.55f) : Color.FromHex("#4F9EAE").WithAlpha(0.35f));
         handle.DrawCircle(MidPointVector, radius, ring, false);
 
-        var text = Loc.GetString("shuttle-combat-range");
+        var text = Loc.GetString("shuttle-combat-range", ("range", $"{weaponRange:0}"));
         var dims = handle.GetDimensions(Font, text, 0.85f * UIScale);
         var pos = MidPointVector + new Vector2(0f, -radius) - new Vector2(dims.X / 2f, dims.Y + 4f * UIScale);
         handle.DrawString(Font, pos, text, 0.85f * UIScale, ring);

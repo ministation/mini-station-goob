@@ -79,6 +79,7 @@ public sealed class CargoOutpostPaymentTest
         var adventurerOutpost = false;
         var tradeOutpost = false;
         var lateJoinOutpost = false;
+        var pirateOutpost = false;
 
         await server.WaitPost(() =>
         {
@@ -129,6 +130,9 @@ public sealed class CargoOutpostPaymentTest
             entMan.EnsureComponent<LateJoinOutpostComponent>(outpostGrid.Owner);
             lateJoinOutpost = cargo.IsOutpostConsole(outpostConsole);
             entMan.RemoveComponent<LateJoinOutpostComponent>(outpostGrid.Owner);
+            entMan.EnsureComponent<PirateOutpostComponent>(outpostGrid.Owner);
+            pirateOutpost = cargo.IsOutpostConsole(outpostConsole);
+            entMan.RemoveComponent<PirateOutpostComponent>(outpostGrid.Owner);
             entMan.EnsureComponent<AdventurerOutpostComponent>(outpostGrid.Owner);
         });
 
@@ -152,6 +156,7 @@ public sealed class CargoOutpostPaymentTest
                 Assert.That(adventurerOutpost, Is.True, "Adventurer outpost consoles must use the personal account");
                 Assert.That(tradeOutpost, Is.True, "Trade station consoles must use the personal account");
                 Assert.That(lateJoinOutpost, Is.True, "Late join outpost consoles must use the personal account");
+                Assert.That(pirateOutpost, Is.True, "Pirate outpost consoles must use the personal account");
                 Assert.That(entMan.GetComponent<AccessReaderComponent>(outpostConsole).AccessLists, Is.Empty,
                     "The trade mall cargo console must be public");
                 Assert.That(outpostConsoleComp.AllowedGroups, Has.Count.EqualTo(1));

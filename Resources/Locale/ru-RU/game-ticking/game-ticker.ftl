@@ -41,6 +41,13 @@ latejoin-arrival-announcement =
        *[neuter] прибыло
     } на станцию!
 latejoin-arrival-announcement-special = { $job } { $character } на палубе!
+latejoin-arrival-announcement-faction =
+    { $character } ({ $job }) { GENDER($entity) ->
+        [male] прибыл
+        [female] прибыла
+        [epicene] прибыли
+       *[neuter] прибыло
+    }!
 latejoin-arrival-sender = Станции
 latejoin-arrivals-direction = Вскоре прибудет шаттл, который доставит вас на станцию.
 latejoin-arrivals-direction-time = Шаттл, который доставит вас на станцию, прибудет через { $time }.

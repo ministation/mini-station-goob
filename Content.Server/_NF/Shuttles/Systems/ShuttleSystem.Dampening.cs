@@ -3,6 +3,8 @@
 // See AGPLv3.txt for details.
 using Content.Server.Shuttles.Components;
 using Content.Shared._NF.Shuttles.Events;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -23,9 +25,11 @@ public sealed partial class ShuttleSystem
             return false;
         }
 
-        comp.BodyModifier = comp.DampingModifiers[mode];
+        // Old maps still serialize the legacy 0.0075 Cruise value; cruise must mean zero friction everywhere.
+        comp.BodyModifier = mode == InertiaDampeningMode.Cruise ? 0f : comp.DampingModifiers[mode];
 
-        if (comp.DampingModifier != 0)
+        // FTL keeps damping off; outside FTL the selected mode applies immediately.
+        if (!TryComp<FTLComponent>(uid, out var ftl) || ftl.State is FTLState.Available or FTLState.Cooldown)
             comp.DampingModifier = comp.BodyModifier;
 
         _console.RefreshShuttleConsoles(uid);

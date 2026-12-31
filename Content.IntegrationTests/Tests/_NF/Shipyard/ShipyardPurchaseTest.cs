@@ -25,8 +25,12 @@ using Content.Shared._NF.Shipyard.Events;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Construction.Components;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Roles;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
@@ -1500,6 +1504,9 @@ public sealed class ShipyardPurchaseTest
 
         var ship = EntityUid.Invalid;
         EntityUid wall = default;
+        EntityUid crew = default;
+        Vector2 crewStartPos = default;
+        double crewStartRot = 0;
         await server.WaitAssertion(() =>
         {
             ship = maps.GetAllGrids(mapId).Select(g => g.Owner).Single(g => g != map.Grid.Owner);
@@ -1543,9 +1550,32 @@ public sealed class ShipyardPurchaseTest
         var afterUpgrade = (await db.ChangePayrollBalance(user, false, 0))!.Value.Credits;
         Assert.That(afterUpgrade, Is.EqualTo(afterBuy - 45 - 50_000));
 
+        await server.WaitAssertion(() =>
+        {
+            EntityUid seat = default;
+            var straps = entities.EntityQueryEnumerator<StrapComponent, TransformComponent>();
+            while (straps.MoveNext(out var seatUid, out _, out var seatXform))
+            {
+                if (seatXform.GridUid == ship && seatXform.Anchored)
+                {
+                    seat = seatUid;
+                    break;
+                }
+            }
+            Assert.That(seat, Is.Not.EqualTo(EntityUid.Invalid), "Test shuttle must have a seat");
+            crew = entities.SpawnEntity("MobHuman", new EntityCoordinates(seat, Vector2.Zero));
+            Assert.That(server.System<SharedBuckleSystem>().TryBuckle(crew, crew, seat, popup: false), Is.True,
+                "Crew must start buckled to the seat");
+        });
+        await server.WaitIdleAsync();
+
         // Sell the deployed shuttle: (1000 + 50000 upgrades) * 80% = 40800 credits; the grid must disappear.
         await server.WaitAssertion(() =>
         {
+            var xformSystem = server.System<SharedTransformSystem>();
+            crewStartPos = xformSystem.GetWorldPosition(crew);
+            crewStartRot = xformSystem.GetWorldRotation(crew).Theta;
+
             entities.EventBus.RaiseLocalEvent(console,
                 new ShipyardConsoleSellMessage("TestShipyardVessel", 0, 40_800) { Actor = mob });
         });
@@ -1555,6 +1585,25 @@ public sealed class ShipyardPurchaseTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entities.Deleted(ship), Is.True, "A sold deployed shuttle must be removed from the map");
+            Assert.That(entities.Deleted(crew), Is.False, "Crew must survive the sale of their shuttle");
+            var crewXform = entities.GetComponent<TransformComponent>(crew);
+            var xformSystem = server.System<SharedTransformSystem>();
+            var crewNow = xformSystem.GetMapCoordinates(crew, crewXform);
+            var crewNowRot = xformSystem.GetWorldRotation(crewXform).Theta;
+            Assert.Multiple(() =>
+            {
+                Assert.That(crewXform.GridUid, Is.Not.EqualTo(ship),
+                    "Crew must not stay attached to the sold shuttle grid");
+                Assert.That(crewXform.MapID, Is.EqualTo(mapId));
+                Assert.That((crewNow.Position - crewStartPos).Length(), Is.LessThan(0.01f),
+                    "Crew must stay at their previous world position");
+                Assert.That(Math.Abs(Math.IEEERemainder(crewNowRot - crewStartRot, 2 * Math.PI)), Is.LessThan(0.01f),
+                    "Crew must keep their previous world rotation");
+                Assert.That(entities.GetComponent<MobStateComponent>(crew).CurrentState, Is.Not.EqualTo(MobState.Dead),
+                    "Crew must not die when the shuttle is sold");
+                Assert.That(entities.GetComponent<BuckleComponent>(crew).Buckled, Is.False,
+                    "Crew must be unbuckled before the shuttle is removed");
+            });
         });
 
         await pair.CleanReturnAsync();
@@ -1643,6 +1692,8 @@ public sealed class ShipyardPurchaseTest
         var path = new ResPath($"/Shipyard/{buyer:N}/TestShipyardVessel.yml");
         EntityUid ship = default;
         EntityUid crew = default;
+        Vector2 crewPos = default;
+        double crewRot = 0;
 
         void Pay(int price, Func<bool> deliver)
         {
@@ -1673,14 +1724,21 @@ public sealed class ShipyardPurchaseTest
             var metadata = server.System<MetaDataSystem>();
             var cargo = entMan.SpawnEntity("FoodApple", new EntityCoordinates(ship, 0.5f, 0.5f));
             metadata.SetEntityName(cargo, "return-cargo");
-            crew = entMan.SpawnEntity("MobMouse", new EntityCoordinates(ship, 0.5f, 0.5f));
+            // Pick an empty interior tile; (0.5, 0.5) of the relic is occupied by a wall-mounted generator.
+            crew = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ship, 7.5f, -1.5f));
             metadata.SetEntityName(crew, "return-crew");
-            entMan.EnsureComponent<ActorComponent>(crew);
+            var crewStartXform = entMan.GetComponent<TransformComponent>(crew);
+            var crewStart = server.System<SharedTransformSystem>();
+            crewPos = crewStart.GetWorldPosition(crewStartXform);
+            crewRot = crewStart.GetWorldRotation(crewStartXform).Theta;
 
             Order("TestShipyardVessel", recall: true, slot: 0);
+            var immediatePos = crewStart.GetWorldPosition(crewStartXform);
             Assert.Multiple(() =>
             {
                 Assert.That(credits, Is.EqualTo(4000), "Returning a deployed shuttle must not charge credits");
+                Assert.That((immediatePos - crewPos).Length(), Is.LessThan(0.01f),
+                    $"Crew must not move during evacuation (start {crewPos}, immediate {immediatePos})");
                 Assert.That(resources.UserData.Exists(path), Is.True,
                     "Returning must save the shuttle snapshot immediately");
             });
@@ -1702,13 +1760,20 @@ public sealed class ShipyardPurchaseTest
             var yard = server.System<ShipyardSystem>();
             var consoleComp = entMan.GetComponent<ShipyardConsoleComponent>(console);
             var transform = server.System<SharedTransformSystem>();
+            var crewXform = entMan.GetComponent<TransformComponent>(crew);
+            var crewNow = transform.GetMapCoordinates(crew, crewXform);
+            var crewNowRot = transform.GetWorldRotation(crewXform).Theta;
             Assert.Multiple(() =>
             {
                 Assert.That(entMan.Deleted(ship), Is.True, "Returned shuttle grid must be removed from the map");
                 Assert.That(entMan.Deleted(crew), Is.False, "Crew must be evacuated instead of deleted");
-                Assert.That(entMan.GetComponent<TransformComponent>(crew).GridUid, Is.EqualTo(map.Grid.Owner),
-                    "Crew must be moved to the console");
-                Assert.That(entMan.GetComponent<TransformComponent>(crew).MapID, Is.EqualTo(map.MapId));
+                Assert.That(crewXform.GridUid, Is.Not.EqualTo(ship),
+                    "Crew must not stay attached to the removed shuttle grid");
+                Assert.That(crewXform.MapID, Is.EqualTo(map.MapId));
+                Assert.That((crewNow.Position - crewPos).Length(), Is.LessThan(0.01f),
+                    $"Crew must stay at their previous world position (start {crewPos}, now {crewNow.Position})");
+                Assert.That(Math.Abs(Math.IEEERemainder(crewNowRot - crewRot, 2 * Math.PI)), Is.LessThan(0.01f),
+                    "Crew must keep their previous world rotation");
                 Assert.That(resources.UserData.TryReadAllText(path, out var saved), Is.True);
                 Assert.That(saved, Does.Not.Contain("return-cargo"), "Loose cargo must not persist between rounds");
                 Assert.That(saved, Does.Not.Contain("return-crew"), "Snapshot must exclude evacuated crew");

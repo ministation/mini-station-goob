@@ -64,10 +64,15 @@ public sealed partial class VendingMachineSystem
         ["MiniShuttleMachineGunAmmo"] = 1200,
         ["MiniShuttleLaserAmmo"] = 1500,
         ["MiniShuttleIonAmmo"] = 2000,
-        ["MiniShuttleGrenadeAmmo"] = 2500,
         ["MiniShuttleAutocannonAmmo"] = 2000,
         ["MiniShuttleRailgunAmmo"] = 5000,
         ["MiniShuttleRocketAmmo"] = 3000,
+        // Ordinary grenade cartridges for hand and ship grenade launchers.
+        ["MagazineGrenadeFrag"] = 2500,
+        ["MagazineGrenadeBlast"] = 3000,
+        ["MagazineGrenadeEMP"] = 3000,
+        ["MagazineGrenadeFlash"] = 2000,
+        ["MagazineGrenadeBaton"] = 2000,
 
         // Practice and less-lethal ammunition
         ["MagazineBoxPistolPractice"] = 250,
@@ -603,14 +608,16 @@ public sealed partial class VendingMachineSystem
 
     /// <summary>
     /// Trade post and outpost vending machines charge credits even for packs that are free on stations.
-    /// Late-join outposts (trademall, expedition lodge, NFSD outpost) are marked with LateJoinOutpostComponent.
+    /// Late-join outposts (trademall, expedition lodge, NFSD outpost) are marked with LateJoinOutpostComponent;
+    /// the pirate cove is marked with PirateOutpostComponent.
     /// </summary>
     private bool IsTradePostMachine(EntityUid machine)
     {
         return Transform(machine).GridUid is { } grid &&
                (HasComp<AdventurerOutpostComponent>(grid) ||
                 HasComp<TradeStationComponent>(grid) ||
-                HasComp<LateJoinOutpostComponent>(grid));
+                HasComp<LateJoinOutpostComponent>(grid) ||
+                HasComp<PirateOutpostComponent>(grid));
     }
 
     public override void AuthorizedVend(EntityUid uid, EntityUid sender, InventoryType type, string itemId, VendingMachineComponent component)

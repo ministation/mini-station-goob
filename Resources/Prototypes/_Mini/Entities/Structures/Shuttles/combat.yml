@@ -72,6 +72,8 @@
   id: MiniShuttleMachineGun
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 0.5
   - type: Sprite
     layers:
     - state: base
@@ -112,6 +114,8 @@
   id: MiniShuttleLaser
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 0.75
   - type: Sprite
     layers:
     - state: base-aligned
@@ -159,6 +163,8 @@
   id: MiniShuttleIon
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 1.0
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/turrets_heavy.rsi
     layers:
@@ -220,6 +226,8 @@
   id: MiniShuttleGrenade
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 2.0
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/turrets.rsi
     layers:
@@ -274,6 +282,8 @@
   id: MiniShuttleAutocannon
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 1.0
   - type: Sprite
     layers:
     - state: base
@@ -315,6 +325,9 @@
   id: MiniShuttleRailgun
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    range: 300
+    speedPenalty: 2.0
   - type: Sprite
     sprite: _Mini/Structures/Shuttles/railgun.rsi
     rotation: -90 # The 64x32 railgun is drawn facing east.
@@ -363,6 +376,8 @@
   id: MiniShuttlePlasma
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 1.5
   - type: Sprite
     layers:
     - state: base-aligned
@@ -408,6 +423,8 @@
   id: MiniShuttleRocket
   parent: MiniShuttleTurretBase
   components:
+  - type: ShuttleTurret
+    speedPenalty: 1.5
   - type: Sprite
     layers:
     - state: base-aligned
@@ -446,8 +463,8 @@
 # ---- Projectiles ----
 # Every projectile is a real flying entity fired by GunSystem and carries ShipWeaponProjectile so
 # hull plating does not reflect it and other systems recognize it as a ship weapon round.
-# TimedDespawn lifetime is speed * seconds, chosen so each round covers at least 200 m
-# (the ShuttleTurret range).
+# TimedDespawn lifetime is speed * seconds, chosen so each round covers its turret's range
+# (200 m by default, 300 m for the railgun).
 
 # 160 m/s * 1.5 s = 240 m. Piercing 16 + Structural 70: 18 wall damage per shot.
 - type: entity
@@ -595,8 +612,9 @@
     shape: Triangle
     requireNoGrid: true
 
-# 160 m/s * 1.5 s = 240 m. Armor-piercing slug: Structural 160 + Piercing 90 + Blunt 70
-# with 50% armor penetration (183 direct wall damage), then a HardBomb blast (~672 bypassing resistances).
+# 160 m/s * 1.9 s = 304 m, covers the 300 m railgun range. Armor-piercing slug:
+# Structural 160 + Piercing 90 + Blunt 70 with 50% armor penetration (183 direct wall damage),
+# then a HardBomb blast (~672 bypassing resistances).
 - type: entity
   id: BulletShuttleRailgun
   parent: BaseBulletTrigger
@@ -618,7 +636,7 @@
     muzzleFlash: null
   - type: ShipWeaponProjectile
   - type: TimedDespawn
-    lifetime: 1.5
+    lifetime: 1.9
   - type: PointLight
     color: "#FFE9A8"
     radius: 4

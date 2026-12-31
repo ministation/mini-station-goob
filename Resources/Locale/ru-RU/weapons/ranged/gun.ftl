@@ -28,6 +28,12 @@ gun-battery-examine =
         [few] выстрела
        *[other] выстрелов
     }.
+gun-battery-charge-examine =
+    Заряд: [color={ $color }]{ $charge } / { $maxCharge }[/color], хватит на { $count } { $count ->
+        [one] выстрел
+        [few] выстрела
+       *[other] выстрелов
+    }.
 # CartridgeAmmoProvider
 gun-chamber-bolt-ammo = Затвор не закрыт
 gun-chamber-bolt = Затвор [color={ $color }]{ $bolt }[/color].
@@ -45,6 +51,7 @@ gun-magazine-examine =
         [few] штуки
        *[other] штук
     }.
+gun-magazine-turret-examine = Гранаты: [color={ $color }]{ $count }[/color] / { $capacity }.
 # RevolverAmmoProvider
 gun-revolver-empty = Разрядить револьвер
 gun-revolver-full = Револьвер полностью заряжен

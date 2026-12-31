@@ -334,14 +334,15 @@ namespace Content.Server.Cargo.Systems
         }
 
         /// <summary>
-        /// Whether the console is on a trade outpost where orders are paid from the player's personal account.
+        /// Whether the console is on a trade post or outpost where orders are paid from the player's personal account.
         /// </summary>
         public bool IsOutpostConsole(EntityUid console)
         {
             return Transform(console).GridUid is { } grid &&
                    (HasComp<AdventurerOutpostComponent>(grid) ||
                     HasComp<TradeStationComponent>(grid) ||
-                    HasComp<LateJoinOutpostComponent>(grid));
+                    HasComp<LateJoinOutpostComponent>(grid) ||
+                    HasComp<PirateOutpostComponent>(grid));
         }
 
         private string? GetOrderCooldownError(StationCargoOrderDatabaseComponent orderDatabase, CargoOrderData order)

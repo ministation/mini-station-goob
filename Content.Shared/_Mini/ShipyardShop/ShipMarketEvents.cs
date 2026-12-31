@@ -94,10 +94,12 @@ public sealed class ShipMarketListing
     public int Price { get; }
     /// <summary>Saved damage rounded up, 0 when intact.</summary>
     public int Damage { get; }
+    /// <summary>Share of hull durability lost: 1..100 when damaged, 0 when intact.</summary>
+    public int DamagePercent { get; }
     public Guid ListingId { get; }
 
     public ShipMarketListing(NetUserId seller, string sellerName, string vessel, string name, int slot, int price,
-        int damage, Guid listingId)
+        int damage, Guid listingId, int damagePercent = 0)
     {
         Seller = seller;
         SellerName = sellerName;
@@ -106,6 +108,7 @@ public sealed class ShipMarketListing
         Slot = slot;
         Price = price;
         Damage = damage;
+        DamagePercent = damagePercent;
         ListingId = listingId;
     }
 }

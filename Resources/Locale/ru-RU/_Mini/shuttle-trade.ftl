@@ -13,8 +13,6 @@ ent-MiniShuttleLaserAmmo = боеприпасы корабельного лаз�
     .desc = Зарядный блок для корабельного лазерного пулемёта. Используйте на пулемёте, чтобы зарядить его батарею. Сама батарея пополняется только от судовой электросети.
 ent-MiniShuttleIonAmmo = боеприпасы корабельной ионной пушки
     .desc = Ионный зарядный блок для корабельной ионной пушки. Используйте на пушке, чтобы зарядить её батарею. Сама батарея пополняется только от судовой электросети.
-ent-MiniShuttleGrenadeAmmo = боеприпасы корабельного гранатомёта
-    .desc = Запас стандартных картриджей для корабельного гранатомёта. Используйте на гранатомёте, чтобы пополнить магазин или вставить картридж с осколочными гранатами.
 ent-MiniShuttleAutocannonAmmo = боеприпасы корабельной автопушки
     .desc = Короб со снарядами для корабельной автопушки. Используйте на автопушке, чтобы пополнить боезапас.
 ent-MiniShuttleRailgunAmmo = боеприпасы корабельного рельсотрона
@@ -26,3 +24,14 @@ shuttle-turret-ammo-refilled = Запас пополнен: { $turret }.
 shuttle-turret-ammo-full = Запас уже полон: { $turret }.
 shuttle-turret-ammo-unload = Боезапас
 shuttle-turret-ammo-unloaded = Боезапас извлечён: { $turret }.
+
+shuttle-turret-ammo-examine-rounds = Патронов: { $count }.
+shuttle-turret-ammo-examine-shells = Снарядов: { $count }.
+shuttle-turret-ammo-examine-rockets = Ракет: { $count }.
+shuttle-turret-ammo-examine-ammo = Боеприпасов: { $count }.
+shuttle-turret-ammo-examine-battery =
+    Заряда хватит на [color={ $color }]{ $count }[/color] { $count ->
+        [one] выстрел
+        [few] выстрела
+       *[other] выстрелов
+    } ({ $charge } ед.).

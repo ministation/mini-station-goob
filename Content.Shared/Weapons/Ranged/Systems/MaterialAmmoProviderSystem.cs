@@ -59,8 +59,18 @@ public sealed class MaterialAmmoProviderSystem : EntitySystem
         var ammo = new GetAmmoCountEvent();
         RaiseLocalEvent(ent.Owner, ref ammo);
         var material = _prototypes.Index(ent.Comp.Material).Name;
+        var amount = 0;
+        var limit = 0;
+        if (TryComp<MaterialStorageComponent>(ent.Owner, out var storage))
+        {
+            amount = _materialStorage.GetMaterialAmount(ent.Owner, ent.Comp.Material, storage);
+            limit = storage.StorageLimit ?? amount;
+        }
+
         args.PushMarkup(Loc.GetString("material-ammo-provider-examine",
             ("material", Loc.GetString(material)),
+            ("amount", amount),
+            ("limit", limit),
             ("count", ammo.Count),
             ("capacity", ammo.Capacity)));
     }

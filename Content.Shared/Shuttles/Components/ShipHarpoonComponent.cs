@@ -8,9 +8,13 @@ namespace Content.Shared.Shuttles.Components;
 /// Shipboard harpoon launcher. Fired manually from the shuttle console combat panel,
 /// never by the automatic turret salvo. Pulls the ship its projectile latches onto toward the firing ship.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ShipHarpoonComponent : Component
 {
+    /// <summary>Absolute reduction of the vessel's maximum linear velocity while anchored, in m/s.</summary>
+    [DataField, AutoNetworkedField]
+    public float SpeedPenalty = 0.5f;
+
     /// <summary>Maximum distance from the harpoon to a target to fire it.</summary>
     [DataField]
     public float Range = 120f;

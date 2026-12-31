@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Shuttles.Components;
@@ -8,7 +9,7 @@ namespace Content.Shared.Shuttles.Components;
 /// A consumable ship turret ammunition item. Using it on the matching turret refills that
 /// turret's ammunition, battery or material supply.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ShuttleTurretAmmoComponent : Component
 {
     /// <summary>
@@ -18,21 +19,15 @@ public sealed partial class ShuttleTurretAmmoComponent : Component
     public EntProtoId Turret;
 
     /// <summary>
-    /// Material units added to material-fed turrets. Ignored by ammo and battery turrets,
-    /// which are refilled to capacity.
+    /// Material units added to material-fed turrets per use.
     /// </summary>
     [DataField]
     public int MaterialAmount = 1000;
 
     /// <summary>
-    /// Cartridge installed when a magazine-fed turret has an empty magazine slot.
+    /// Units of ammo left in this item: rounds, shells, rockets or battery shots.
+    /// Fixed by the prototype and decreases as the item is used.
     /// </summary>
-    [DataField]
-    public EntProtoId? Magazine;
-
-    /// <summary>
-    /// Rounds left in an extracted basic ammo item. Null means a full supply.
-    /// </summary>
-    [DataField]
-    public int? AmmoCount;
+    [DataField, AutoNetworkedField]
+    public int AmmoCount;
 }

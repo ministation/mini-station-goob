@@ -13,8 +13,6 @@ ent-MiniShuttleLaserAmmo = shuttle laser machine gun ammo
     .desc = A charged battery pack for a shuttle laser machine gun. Use it on the gun to refill its battery. The battery itself recharges only from the ship's grid.
 ent-MiniShuttleIonAmmo = shuttle ion cannon ammo
     .desc = An ion battery pack for a shuttle ion cannon. Use it on the cannon to refill its battery. The battery itself recharges only from the ship's grid.
-ent-MiniShuttleGrenadeAmmo = shuttle grenade launcher ammo
-    .desc = A rack of standard grenade cartridges for a shuttle grenade launcher. Use it on the launcher to reload its magazine or install a frag cartridge.
 ent-MiniShuttleAutocannonAmmo = shuttle autocannon ammo
     .desc = A box of shells for a shuttle autocannon. Use it on the cannon to reload.
 ent-MiniShuttleRailgunAmmo = shuttle railgun ammo
@@ -26,3 +24,13 @@ shuttle-turret-ammo-refilled = Replenished: { $turret }.
 shuttle-turret-ammo-full = Already full: { $turret }.
 shuttle-turret-ammo-unload = Ammo
 shuttle-turret-ammo-unloaded = Removed ammo: { $turret }.
+
+shuttle-turret-ammo-examine-rounds = Rounds: { $count }.
+shuttle-turret-ammo-examine-shells = Shells: { $count }.
+shuttle-turret-ammo-examine-rockets = Rockets: { $count }.
+shuttle-turret-ammo-examine-ammo = Ammo: { $count }.
+shuttle-turret-ammo-examine-battery =
+    Charge for [color={ $color }]{ $count }[/color] { $count ->
+        [one] shot
+       *[other] shots
+    } ({ $charge } units).

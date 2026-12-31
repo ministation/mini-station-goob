@@ -2201,7 +2201,7 @@ entities:
     - type: Transform
       pos: 0.5,-2.5
       parent: 1
-- proto: MiniShuttleGrenadeAmmo
+- proto: MagazineGrenadeBlast
   entities:
   - uid: 589
     components:
