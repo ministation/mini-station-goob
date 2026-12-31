@@ -3,32 +3,36 @@
 - type: latheRecipe
   id: SheetSteel
   result: SheetSteel1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawIron: 50
-    Coal: 25
+    RawIron: 150
+    Coal: 75
 
 - type: latheRecipe
   id: SheetSteel30
   result: SheetSteel
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawIron: 1500
-    Coal: 750
+    RawIron: 4500
+    Coal: 2250
 
 - type: latheRecipe
   id: SheetGlass1
   result: SheetGlass1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawQuartz: 100
+    RawQuartz: 200
 
 - type: latheRecipe
   id: SheetGlass30
   result: SheetGlass
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawQuartz: 3000
+    RawQuartz: 6000
 
 # This version is for the autolathe
 - type: latheRecipe
@@ -44,70 +48,78 @@
 - type: latheRecipe
   id: SheetRGlassRaw
   result: SheetRGlass1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawQuartz: 100
-    RawIron: 50
-    Coal: 15
+    RawQuartz: 200
+    RawIron: 100
+    Coal: 30
 
 - type: latheRecipe
   id: SheetRGlass30
   result: SheetRGlass
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawQuartz: 3000
-    RawIron: 1500
-    Coal: 500
+    RawQuartz: 6000
+    RawIron: 3000
+    Coal: 900
 
 - type: latheRecipe
   id: SheetPGlass1
   result: SheetPGlass1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawQuartz: 100
-    RawPlasma: 100
+    RawQuartz: 200
+    RawPlasma: 180
 
 - type: latheRecipe
   id: SheetPGlass30
   result: SheetPGlass
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawQuartz: 3000
-    RawPlasma: 3000
+    RawQuartz: 6000
+    RawPlasma: 5400
 
 - type: latheRecipe
   id: SheetRPGlass1
   result: SheetRPGlass1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawQuartz: 100
-    RawPlasma: 100
-    RawIron: 50
-    Coal: 15
+    RawQuartz: 200
+    RawPlasma: 180
+    RawIron: 100
+    Coal: 30
 
 - type: latheRecipe
   id: SheetRPGlass30
   result: SheetRPGlass
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawQuartz: 3000
-    RawPlasma: 3000
-    RawIron: 1500
-    Coal: 500
+    RawQuartz: 6000
+    RawPlasma: 5400
+    RawIron: 3000
+    Coal: 900
 
 - type: latheRecipe
   id: SheetPlasma1
   result: SheetPlasma1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawPlasma: 100
+    RawPlasma: 175
 
 - type: latheRecipe
   id: SheetPlasma30
   result: SheetPlasma
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawPlasma: 3000
+    RawPlasma: 5250
 
 - type: latheRecipe
   id: SheetPlasteel1
@@ -122,6 +134,7 @@
 - type: latheRecipe
   id: SheetPlasteel30
   result: SheetPlasteel
+  applyMaterialDiscount: false
   completetime: 5
   materials:
     RawPlasma: 3000
@@ -131,70 +144,79 @@
 - type: latheRecipe
   id: SheetUranium30
   result: SheetUranium
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawUranium: 7500
+    RawUranium: 12750
 
 - type: latheRecipe
   id: SheetUGlass1
   result: SheetUGlass1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawUranium: 100
-    RawQuartz: 100
+    RawUranium: 370
+    RawQuartz: 370
 
 - type: latheRecipe
   id: SheetUGlass30
   result: SheetUGlass
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawUranium: 3000
-    RawQuartz: 3000
+    RawUranium: 11100
+    RawQuartz: 11100
 
 - type: latheRecipe
   id: SheetRUGlass1
   result: SheetRUGlass1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawUranium: 100
-    RawQuartz: 100
-    RawIron: 50
-    Coal: 15
+    RawUranium: 350
+    RawQuartz: 350
+    RawIron: 170
+    Coal: 50
 
 - type: latheRecipe
   id: SheetRUGlass30
   result: SheetRUGlass
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawUranium: 3000
-    RawQuartz: 3000
-    RawIron: 1500
-    Coal: 500
+    RawUranium: 10500
+    RawQuartz: 10500
+    RawIron: 5100
+    Coal: 1500
 
 - type: latheRecipe
   id: IngotGold30
   result: IngotGold
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawGold: 4500
+    RawGold: 11250
 
 - type: latheRecipe
   id: IngotSilver30
   result: IngotSilver
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawSilver: 3000
+    RawSilver: 12000
 
 - type: latheRecipe
   id: MaterialBananium10
   result: MaterialBananium
+  applyMaterialDiscount: false
   completetime: 2
   materials:
-    RawBananium: 2000
+    RawBananium: 10000
 
 - type: latheRecipe
   id: MaterialDiamond
   result: MaterialDiamond1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
     RawDiamond: 100
@@ -202,23 +224,26 @@
 - type: latheRecipe
   id: SheetUranium1
   result: SheetUranium1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawUranium: 250
+    RawUranium: 425
 
 - type: latheRecipe
   id: IngotGold1
   result: IngotGold1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawGold: 150
+    RawGold: 375
 
 - type: latheRecipe
   id: IngotSilver1
   result: IngotSilver1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawSilver: 100
+    RawSilver: 400
 
 - type: latheRecipe
   id: SheetPlastic
@@ -231,9 +256,10 @@
 - type: latheRecipe
   id: MaterialBananium1
   result: MaterialBananium1
+  applyMaterialDiscount: false
   completetime: 0
   materials:
-    RawBananium: 200
+    RawBananium: 1000
 
 - type: latheRecipe
   id: MaterialSheetMeat
