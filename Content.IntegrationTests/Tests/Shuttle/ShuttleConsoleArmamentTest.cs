@@ -1279,7 +1279,7 @@ public sealed class ShuttleConsoleArmamentTest
                 "client counter must follow the target state");
             Assert.That(harpoon.Visible, Is.False, "harpoon button hides again once no harpoons remain");
 
-            // Clicking a target on the scanner in combat mode must start firing right away.
+            // Clicking a target locks it; firing starts from the fire button, while empty space fires at the click.
             var radar = nav.FindControl<ShuttleNavControl>("NavRadar");
             Assert.That(radar, Is.Not.Null, "nav radar must exist");
             ShuttleTargetMessage? clicked = null;
@@ -1287,11 +1287,108 @@ public sealed class ShuttleConsoleArmamentTest
             combat!.Pressed = true;
             radar!.OnTargetSelected?.Invoke(new NetEntity(2));
             Assert.That(clicked, Is.Not.Null, "clicking a target must send a target order");
-            Assert.That(clicked!.Fire, Is.True, "clicking a target in combat mode must start firing");
+            Assert.That(clicked!.Fire, Is.False, "clicking a target must only lock it");
             Assert.That(clicked.Target, Is.EqualTo(new NetEntity(2)));
-            Assert.That(fireButton!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-cease")),
-                "fire button must offer cease fire once a target click starts firing");
+            Assert.That(fireButton!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-fire")),
+                "fire button must wait for a separate press after locking a target");
+
+            var point = new NetCoordinates(new NetEntity(2), new Vector2(1f, 1f));
+            radar.OnCombatPointSelected?.Invoke(point);
+            Assert.That(clicked, Is.Not.Null, "clicking empty space must send a point order");
+            Assert.That(clicked!.Fire, Is.True, "clicking empty space in combat mode must open fire");
+            Assert.That(clicked.Target, Is.Null, "a point order must not carry a target grid");
+            Assert.That(clicked.Point, Is.EqualTo(point), "a point order must keep the clicked coordinates");
+            Assert.That(fireButton.Text, Is.EqualTo(Loc.GetString("shuttle-combat-cease")),
+                "fire button must offer cease fire for a point order");
+            Assert.That(nav.FindControl<Label>("TargetLabel")!.Text, Is.EqualTo(Loc.GetString("shuttle-combat-point")));
         });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CombatPointOrderFiresAtClickedPoint()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var consoleSys = server.System<ShuttleConsoleSystem>();
+        var shuttleSys = server.System<ShuttleSystem>();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var tags = server.System<TagSystem>();
+
+        EntityUid attacker = default;
+        EntityUid console = default;
+        EntityUid actor = default;
+        EntityUid machineGun = default;
+        NetCoordinates point = default;
+        var mapId = MapId.Nullspace;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.CreateMap(out mapId);
+            var gridA = mapSys.CreateGridEntity(mapId);
+            attacker = gridA.Owner;
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                    mapSys.SetTile(attacker, gridA.Comp, new Vector2i(x, y), new Tile(1));
+            }
+
+            entMan.EnsureComponent<ShuttleComponent>(attacker);
+            shuttleSys.Enable(attacker);
+
+            console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(attacker, 0.5f, 1.5f));
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(console);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            machineGun = entMan.SpawnEntity("MiniShuttleMachineGun", new EntityCoordinates(attacker, -0.5f, -0.5f));
+
+            actor = entMan.SpawnEntity("MobHuman", new EntityCoordinates(attacker, 0.5f, 0.5f));
+            tags.AddTag(actor, CanPilotTag);
+            entMan.EnsureComponent<PilotComponent>(actor);
+            ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            if (!entMan.TryGetComponent<PilotComponent>(actor, out var pilot) || pilot.Console != console)
+                consoleSys.AddPilot(console, actor, entMan.GetComponent<ShuttleConsoleComponent>(console));
+
+            point = entMan.GetNetCoordinates(new EntityCoordinates(attacker, new Vector2(150f, 0f)));
+        });
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(null, true, point) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(30);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.TryGetComponent<ShuttleTargetComponent>(attacker, out var order), Is.True,
+                "clicking empty space must create a fire order");
+            Assert.That(order!.Target, Is.Null, "a point order has no target grid");
+            Assert.That(order.Point, Is.Not.Null, "a point order must store the clicked point");
+            Assert.That(order.Point!.Value.MapId, Is.EqualTo(mapId));
+            Assert.That(order.Point.Value.Position.X, Is.EqualTo(150f).Within(0.5f));
+            Assert.That(order.Fire, Is.True);
+            Assert.That(order.Guns, Is.EqualTo(1));
+            Assert.That(entMan.GetComponent<GunComponent>(machineGun).NextFire, Is.GreaterThan(TimeSpan.Zero),
+                "the turret must fire at the clicked point");
+
+            var shells = 0;
+            var query = entMan.EntityQueryEnumerator<ShipWeaponProjectileComponent>();
+            while (query.MoveNext(out _))
+                shells++;
+            Assert.That(shells, Is.GreaterThan(0), "guns must launch projectiles at the clicked point");
+
+            entMan.EventBus.RaiseLocalEvent(console, new ShuttleTargetMessage(null, false) { Actor = actor, UiKey = ShuttleConsoleUiKey.Key });
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<ShuttleTargetComponent>(attacker), Is.False, "releasing must clear the point order");
+        });
+
         await pair.CleanReturnAsync();
     }
 

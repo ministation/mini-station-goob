@@ -63,6 +63,7 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
     public bool CombatTargeting { get; set; }
     public NetEntity? SelectedTarget { get; set; }
     public Action<NetEntity>? OnTargetSelected;
+    public Action<NetCoordinates>? OnCombatPointSelected;
     private readonly List<(NetEntity Net, Box2 ViewBounds)> _targetHits = new();
     private Vector2 _pointerPos = new(-10000f);
 
@@ -121,18 +122,31 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
         if (CombatTargeting)
         {
             if (TryPickTarget(args.RelativePixelPosition, out var target))
+            {
                 OnTargetSelected?.Invoke(target);
+                return;
+            }
+
+            if (OnCombatPointSelected != null && GetRadarClickCoordinates(args.RelativePixelPosition) is { } point)
+                OnCombatPointSelected.Invoke(EntManager.GetNetCoordinates(point));
             return;
         }
 
-        if (_coordinates == null || _rotation == null || OnRadarClick == null)
+        if (OnRadarClick == null || GetRadarClickCoordinates(args.RelativePixelPosition) is not { } coords)
             return;
 
-        var a = InverseScalePosition(args.RelativePixelPosition);
-        var relativeWorldPos = a with { Y = -a.Y };
-        relativeWorldPos = _rotation.Value.RotateVec(relativeWorldPos);
-        var coords = _coordinates.Value.Offset(relativeWorldPos);
         OnRadarClick?.Invoke(coords);
+    }
+
+    private EntityCoordinates? GetRadarClickCoordinates(Vector2 viewPoint)
+    {
+        if (_coordinates == null || _rotation == null)
+            return null;
+
+        var scaled = InverseScalePosition(viewPoint);
+        var relativeWorldPos = scaled with { Y = -scaled.Y };
+        relativeWorldPos = _rotation.Value.RotateVec(relativeWorldPos);
+        return _coordinates.Value.Offset(relativeWorldPos);
     }
 
     private bool TryPickTarget(Vector2 viewPoint, out NetEntity target)
