@@ -33,6 +33,8 @@ entities:
   entities:
   - uid: 173
     components:
+    - type: SectorHostileShuttle
+      typan: true
     - type: MetaData
       name: Cargo shuttle
     - type: Transform
@@ -934,7 +936,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -2.5,7.5
       parent: 173
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 233
     components:
@@ -942,9 +944,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -1.5,7.5
       parent: 173
-    # Keep the shuttle visible on radar until the crew hides it via the IFF console.
-    - type: IFFConsole
-      hideOnInit: false
 - proto: ComputerRadar
   entities:
   - uid: 242

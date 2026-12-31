@@ -34896,6 +34896,8 @@ entities:
     - type: ExplosionAirtightGrid
   - uid: 60069
     components:
+    - type: SectorHostileShuttle
+      typan: true
     - type: MetaData
       name: '"Летучий Голландец"'
     - type: Transform
@@ -34973,7 +34975,6 @@ entities:
         chunkSize: 4
     - type: GasTileOverlay
     - type: IFF
-      flags: Hide
       color: '#FF8000FF'
     - type: NavMap
     - type: ChunkContainer
@@ -154324,7 +154325,7 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 8.5,-10.5
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 60087
     components:

@@ -2,7 +2,6 @@
 
 using Content.Server.Shuttles.Components;
 using Content.Shared.CCVar;
-using Content.Shared.Emag.Systems;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Events;
@@ -19,7 +18,6 @@ public sealed partial class ShuttleSystem
         SubscribeLocalEvent<IFFConsoleComponent, MapInitEvent>(OnInitIFFConsole);
 
         SubscribeLocalEvent<IFFConsoleComponent, IFFApplyRadarSettingsMessage>(OnIFFApplyRadarSettings); // CorvaxGoob-IIF-Improves
-        SubscribeLocalEvent<IFFConsoleComponent, GotEmaggedEvent>(OnGotEmagged); // CorvaxGoob-IIF-Improves
 
         SubscribeLocalEvent<GridSplitEvent>(OnGridSplit);
     }
@@ -51,22 +49,6 @@ public sealed partial class ShuttleSystem
     }
 
     // CorvaxGoob-IIF-Improves-Start
-    public void OnGotEmagged(Entity<IFFConsoleComponent> entity, ref GotEmaggedEvent ev)
-    {
-        if (!_emag.CompareFlag(ev.Type, EmagType.Interaction))
-            return;
-
-        if (_emag.CheckFlag(entity.Owner, EmagType.Interaction))
-            return;
-
-        entity.Comp.AllowedFlags |= IFFFlags.Hide;
-        entity.Comp.AllowedFlags |= IFFFlags.HideLabel;
-
-        UpdateIIFInerface(entity);
-
-        ev.Handled = true;
-    }
-
     private void PopupOnStationIFFError(Entity<IFFConsoleComponent> entity)
     {
         _popup.PopupEntity(Loc.GetString("iff-console-station-iff-error"), entity);
@@ -223,10 +205,6 @@ public sealed partial class ShuttleSystem
         if ((component.AllowedFlags & IFFFlags.HideLabel) != 0x0)
         {
             AddIFFFlag(xform.GridUid.Value, IFFFlags.HideLabel);
-        }
-        if ((component.AllowedFlags & IFFFlags.Hide) != 0x0)
-        {
-            AddIFFFlag(xform.GridUid.Value, IFFFlags.Hide);
         }
     }
 }

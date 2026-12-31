@@ -46491,7 +46491,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: SyndicateComputerIFF
+- proto: ComputerIFF
   entities:
   - uid: 3606
     components:

@@ -30,6 +30,8 @@ entities:
     - type: OccluderTree
   - uid: 2
     components:
+    - type: SectorHostileShuttle
+      typan: true
     - type: MetaData
       name: grid
     - type: Transform
@@ -664,7 +666,7 @@ entities:
     - type: Transform
       pos: -1.3348932,0.5133933
       parent: 2
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 96
     components:

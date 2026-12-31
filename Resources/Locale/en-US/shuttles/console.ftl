@@ -28,9 +28,10 @@ shuttle-console-dock-toggle = Show docks
 
 # Combat mode
 shuttle-combat-mode = Combat mode
-shuttle-combat-help = Hover over a target on the scanner and click to lock it. Then start automatic fire from every gun.
+shuttle-combat-help = Hover over a target on the scanner and click to lock it, then start automatic fire with the button below. Clicking empty space opens fire at that point.
 shuttle-combat-target = Target: { $name }
 shuttle-combat-no-target = Select a target on the scanner
+shuttle-combat-point = Point on scanner
 shuttle-combat-battery = Turrets: { $count }
 shuttle-combat-fire = Start automatic fire
 shuttle-combat-cease = Cease fire

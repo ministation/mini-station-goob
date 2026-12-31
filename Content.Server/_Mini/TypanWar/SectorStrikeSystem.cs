@@ -66,9 +66,7 @@ public sealed class SectorStrikeSystem : EntitySystem
     private static readonly HashSet<string> TypanHullMarkers = new()
     {
         "SyndicateComputerShuttle",
-        "SyndicateComputerIFF",
         "ComputerShuttleSyndie",
-        "ComputerIFFSyndicate",
     };
 
     [Dependency] private readonly SharedAudioSystem _audio = default!;

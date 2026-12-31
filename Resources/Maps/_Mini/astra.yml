@@ -19030,6 +19030,8 @@ entities:
       container: 103
   - uid: 41096
     components:
+    - type: SectorHostileShuttle
+      typan: true
     - type: MetaData
       name: NTFV-03 "Nemesis Prime"
     - type: Transform
@@ -133255,7 +133257,7 @@ entities:
       parent: 41096
       rot: -1.5707963267948966 rad
       pos: 29.5,69.5
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 45398
     components:

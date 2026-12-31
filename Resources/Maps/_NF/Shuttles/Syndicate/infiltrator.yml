@@ -2321,7 +2321,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -5.5,-5.5
       parent: 1
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 320
     components:
@@ -2329,9 +2329,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 1.5,-3.5
       parent: 1
-    # Purchased Taypan shuttles must not start hidden; crew can still hide via the IFF console.
-    - type: IFFConsole
-      hideOnInit: false
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 321

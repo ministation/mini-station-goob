@@ -25,6 +25,7 @@ public sealed partial class NavScreen : BoxContainer
     private EntityUid? _shuttleEntity;
 
     private NetEntity? _target;
+    private NetCoordinates? _point;
     private bool _firing;
     private int _guns;
     private int _harpoons;
@@ -49,6 +50,7 @@ public sealed partial class NavScreen : BoxContainer
         HarpoonButton.OnPressed += OnHarpoonPressed;
         ReleaseButton.OnPressed += OnReleasePressed;
         NavRadar.OnTargetSelected += OnTargetSelected;
+        NavRadar.OnCombatPointSelected += OnCombatPointSelected;
 
         NfInitialize(); // Frontier Initialization for the NavScreen
         RefreshCombatText();
@@ -59,7 +61,7 @@ public sealed partial class NavScreen : BoxContainer
         bool active = CombatButton.Pressed;
         CombatPanel.Visible = active;
         NavRadar.CombatTargeting = active;
-        if (!active && _target != null)
+        if (!active && (_target != null || _point != null))
             ReleaseTarget();
         RefreshCombatText();
     }
@@ -70,6 +72,7 @@ public sealed partial class NavScreen : BoxContainer
             return;
 
         _target = target;
+        _point = null;
         _firing = false;
         _status = ShuttleTargetStatus.Tracking;
         _guns = 0;
@@ -77,14 +80,40 @@ public sealed partial class NavScreen : BoxContainer
         RefreshCombatText();
     }
 
-    private void OnFirePressed(BaseButton.ButtonEventArgs args)
+    private void OnCombatPointSelected(NetCoordinates point)
     {
-        if (_target == null || _guns == 0 || _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Busy or ShuttleTargetStatus.Unavailable)
+        if (!CombatButton.Pressed)
             return;
 
-        _firing = !_firing;
-        RequestTarget?.Invoke(new ShuttleTargetMessage(_target, _firing));
+        _target = null;
+        _point = point;
+        _firing = true;
+        _status = ShuttleTargetStatus.Firing;
+        _guns = 0;
+        RequestTarget?.Invoke(new ShuttleTargetMessage(null, true, point));
         RefreshCombatText();
+    }
+
+    private void OnFirePressed(BaseButton.ButtonEventArgs args)
+    {
+        if ((_target == null && _point == null) || _guns == 0 ||
+            _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Busy or ShuttleTargetStatus.Unavailable)
+            return;
+
+        if (_target is { } target)
+        {
+            _firing = !_firing;
+            RequestTarget?.Invoke(new ShuttleTargetMessage(target, _firing));
+            RefreshCombatText();
+            return;
+        }
+
+        if (_point is { } point)
+        {
+            _firing = !_firing;
+            RequestTarget?.Invoke(new ShuttleTargetMessage(null, _firing, point));
+            RefreshCombatText();
+        }
     }
 
     private void OnHarpoonPressed(BaseButton.ButtonEventArgs args)
@@ -108,9 +137,10 @@ public sealed partial class NavScreen : BoxContainer
 
     private void ReleaseTarget()
     {
-        if (_target != null)
+        if (_target != null || _point != null)
             RequestTarget?.Invoke(new ShuttleTargetMessage(null, false));
         _target = null;
+        _point = null;
         _firing = false;
         _status = ShuttleTargetStatus.Idle;
         _guns = 0;
@@ -123,17 +153,21 @@ public sealed partial class NavScreen : BoxContainer
         _guns = state.Guns;
         _harpoons = state.Harpoons;
         _harpoonTethered = state.HarpoonTethered;
-        if (state.Status == ShuttleTargetStatus.Busy)
+        if (state.Status is ShuttleTargetStatus.Busy or ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Idle or ShuttleTargetStatus.Unavailable)
         {
             _target = null;
+            _point = null;
             _firing = false;
         }
         else if (state.Target is { } target)
+        {
             _target = target;
-        else if (state.Status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Idle or ShuttleTargetStatus.Unavailable)
+            _point = null;
+        }
+        else if (state.Point is { } point)
         {
             _target = null;
-            _firing = false;
+            _point = point;
         }
 
         if (state.Status == ShuttleTargetStatus.Firing)
@@ -153,17 +187,19 @@ public sealed partial class NavScreen : BoxContainer
             ShuttleTargetStatus.Busy => Loc.GetString("shuttle-combat-busy"),
             ShuttleTargetStatus.Lost => Loc.GetString("shuttle-combat-lost"),
             ShuttleTargetStatus.Unavailable => Loc.GetString("shuttle-combat-unavailable"),
+            _ when _point != null => Loc.GetString("shuttle-combat-point"),
             _ when _target is { } target => Loc.GetString("shuttle-combat-target", ("name", GetGridName(target))),
             _ => Loc.GetString("shuttle-combat-no-target"),
         };
         BatteryLabel.Text = Loc.GetString("shuttle-combat-battery", ("count", _guns));
+        var hasOrder = _target != null || _point != null;
         FireButton.Text = Loc.GetString(_firing ? "shuttle-combat-cease" : "shuttle-combat-fire");
-        FireButton.Disabled = _target == null || _guns == 0 || _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Busy or ShuttleTargetStatus.Unavailable;
+        FireButton.Disabled = !hasOrder || _guns == 0 || _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.NoGuns or ShuttleTargetStatus.Busy or ShuttleTargetStatus.Unavailable;
         HarpoonButton.Visible = _harpoons > 0;
         HarpoonButton.Text = Loc.GetString(_harpoonTethered ? "shuttle-combat-harpoon-release" : "shuttle-combat-harpoon-fire");
         HarpoonButton.ToolTip = Loc.GetString(_harpoonTethered ? "shuttle-combat-harpoon-release-help" : "shuttle-combat-harpoon-help");
         HarpoonButton.Disabled = !_harpoonTethered && (_target == null || _status is ShuttleTargetStatus.Lost or ShuttleTargetStatus.Busy or ShuttleTargetStatus.Unavailable);
-        ReleaseButton.Disabled = _target == null;
+        ReleaseButton.Disabled = !hasOrder;
     }
 
     private string GetGridName(NetEntity net)

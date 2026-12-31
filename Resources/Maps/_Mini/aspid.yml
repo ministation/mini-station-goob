@@ -64319,7 +64319,7 @@ entities:
       pos: -27.547579,-14.222714
     - type: Physics
       canCollide: False
-- proto: SyndicateComputerIFF
+- proto: ComputerIFF
   entities:
   - uid: 10933
     components:

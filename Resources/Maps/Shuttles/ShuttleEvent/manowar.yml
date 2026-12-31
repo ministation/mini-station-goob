@@ -16,6 +16,8 @@ entities:
   entities:
   - uid: 1
     components:
+    - type: SectorHostileShuttle
+      typan: true
     - type: MetaData
       name: Man-O-War
     - type: Transform
@@ -1503,7 +1505,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ComputerIFFSyndicate
+- proto: ComputerIFF
   entities:
   - uid: 90
     components:

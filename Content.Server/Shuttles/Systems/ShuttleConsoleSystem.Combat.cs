@@ -61,7 +61,8 @@ public sealed partial class ShuttleConsoleSystem
         if (args.FiredProjectiles.Count == 0 ||
             Transform(uid).GridUid is not { } grid ||
             !TryComp<ShuttleTargetComponent>(grid, out var order) ||
-            TerminatingOrDeleted(order.Target))
+            order.Target is not { } target ||
+            TerminatingOrDeleted(target))
         {
             return;
         }
@@ -71,7 +72,7 @@ public sealed partial class ShuttleConsoleSystem
             if (TerminatingOrDeleted(projectile) || !TryComp<HomingProjectileComponent>(projectile, out var homing))
                 continue;
 
-            homing.Target = order.Target;
+            homing.Target = target;
             Dirty(projectile, homing);
         }
     }
@@ -89,12 +90,18 @@ public sealed partial class ShuttleConsoleSystem
             return;
         }
 
-        if (msg.Target == null)
+        if (msg.Target == null && msg.Point == null)
         {
             if (existing != null)
                 ClearTarget(grid, existing, ShuttleTargetStatus.Idle);
             else
                 SendTargetState(console, pilot, ShuttleTargetStatus.Idle);
+            return;
+        }
+
+        if (msg.Target == null)
+        {
+            HandlePointOrder(console, pilot, grid, existing, msg.Point!.Value, msg.Fire);
             return;
         }
 
@@ -109,16 +116,64 @@ public sealed partial class ShuttleConsoleSystem
         }
 
         var order = existing ?? AddComp<ShuttleTargetComponent>(grid);
-        if (msg.Fire && !order.Fire)
+        order.Guns = CountTurrets(grid);
+        var fire = msg.Fire && order.Guns > 0;
+        if (fire && !order.Fire)
             _adminLog.Add(LogType.Action, LogImpact.High,
                 $"{ToPrettyString(pilot):user} enabled automatic fire from {ToPrettyString(grid)} at {ToPrettyString(target.Value)}");
 
         order.Console = console;
         order.Pilot = pilot;
         order.Target = target.Value;
-        order.Fire = msg.Fire;
-        order.Guns = CountTurrets(grid);
-        SendTargetState(console, pilot, order.Fire ? ShuttleTargetStatus.Firing : ShuttleTargetStatus.Tracking, order);
+        order.Point = null;
+        order.Fire = fire;
+        SendTargetState(console, pilot, fire ? ShuttleTargetStatus.Firing : ShuttleTargetStatus.Tracking, order);
+    }
+
+    private void HandlePointOrder(EntityUid console, EntityUid pilot, EntityUid grid,
+        ShuttleTargetComponent? existing, NetCoordinates pointNet, bool fireRequested)
+    {
+        if (!TryGetEntity(pointNet.NetEntity, out _))
+        {
+            if (existing != null)
+                ClearTarget(grid, existing, ShuttleTargetStatus.Unavailable);
+            else
+                SendTargetState(console, pilot, ShuttleTargetStatus.Unavailable);
+            return;
+        }
+
+        var point = _transform.ToMapCoordinates(GetCoordinates(pointNet));
+        if (!CanTrackPoint(console, pilot, grid, point, out _, requirePilot: true))
+        {
+            if (existing != null)
+                ClearTarget(grid, existing, ShuttleTargetStatus.Unavailable);
+            else
+                SendTargetState(console, pilot, ShuttleTargetStatus.Unavailable);
+            return;
+        }
+
+        var guns = CountTurrets(grid);
+        if (guns == 0)
+        {
+            if (existing != null)
+                ClearTarget(grid, existing, ShuttleTargetStatus.NoGuns);
+            else
+                SendTargetState(console, pilot, ShuttleTargetStatus.NoGuns);
+            return;
+        }
+
+        var order = existing ?? AddComp<ShuttleTargetComponent>(grid);
+        if (fireRequested && !order.Fire)
+            _adminLog.Add(LogType.Action, LogImpact.High,
+                $"{ToPrettyString(pilot):user} enabled automatic fire from {ToPrettyString(grid)} at ({point.Position.X:0.0}, {point.Position.Y:0.0})");
+
+        order.Console = console;
+        order.Pilot = pilot;
+        order.Target = null;
+        order.Point = point;
+        order.Fire = fireRequested;
+        order.Guns = guns;
+        SendTargetState(console, pilot, fireRequested ? ShuttleTargetStatus.Firing : ShuttleTargetStatus.Tracking, order);
     }
 
     private int CountTurrets(EntityUid grid)
@@ -192,6 +247,33 @@ public sealed partial class ShuttleConsoleSystem
         return range > 0 && Vector2.DistanceSquared(_transform.GetWorldPosition(source), position) <= range * range;
     }
 
+    private bool CanTrackPoint(EntityUid console, EntityUid pilot, EntityUid grid, MapCoordinates point,
+        out Vector2 position, bool requirePilot = true)
+    {
+        position = point.Position;
+        if (TerminatingOrDeleted(console) ||
+            !TryComp<ShuttleConsoleComponent>(console, out var helm) ||
+            HasComp<DroneConsoleComponent>(console) || !this.IsPowered(console, EntityManager) ||
+            !HasComp<RadarConsoleComponent>(console) ||
+            !IsCombatGrid(grid))
+            return false;
+
+        if (requirePilot &&
+            (!TryComp<PilotComponent>(pilot, out var control) || control.Console != console ||
+             !_ui.IsUiOpen(console, ShuttleConsoleUiKey.Key, pilot) ||
+             !helm.SubscribedPilots.Contains(pilot) ||
+             !_blocker.CanInteract(pilot, console) || !_blocker.CanAttack(pilot)))
+            return false;
+
+        var source = Transform(console);
+        if (!source.Anchored || source.ParentUid != grid || source.MapID == MapId.Nullspace ||
+            source.MapID != point.MapId)
+            return false;
+
+        var range = GetGridMaxRange(grid);
+        return range > 0 && Vector2.DistanceSquared(_transform.GetWorldPosition(source), point.Position) <= range * range;
+    }
+
     /// <summary>
     /// Any grid can shoot or be shot at; only grids in FTL transit are excluded.
     /// </summary>
@@ -210,20 +292,36 @@ public sealed partial class ShuttleConsoleSystem
         var orders = EntityQueryEnumerator<ShuttleTargetComponent>();
         while (orders.MoveNext(out var grid, out var order))
         {
-            if (!CanTrack(order.Console, order.Pilot, grid, order.Target, out var position, requirePilot: !order.Fire))
+            Vector2 aimPosition;
+            Vector2 velocity;
+            if (order.Point is { } point)
             {
-                lost.Add((grid, order));
-                continue;
+                if (!CanTrackPoint(order.Console, order.Pilot, grid, point, out aimPosition, requirePilot: !order.Fire))
+                {
+                    lost.Add((grid, order));
+                    continue;
+                }
+
+                velocity = Vector2.Zero;
+            }
+            else
+            {
+                if (order.Target is not { } target ||
+                    !CanTrack(order.Console, order.Pilot, grid, target, out var position, requirePilot: !order.Fire))
+                {
+                    lost.Add((grid, order));
+                    continue;
+                }
+
+                velocity = TryComp<PhysicsComponent>(target, out var targetBody)
+                    ? _physics.GetMapLinearVelocity(new EntityCoordinates(target, targetBody.LocalCenter))
+                    : Vector2.Zero;
+                aimPosition = GetAimPosition(order, position);
             }
 
-            var velocity = TryComp<PhysicsComponent>(order.Target, out var targetBody)
-                ? _physics.GetMapLinearVelocity(new EntityCoordinates(order.Target, targetBody.LocalCenter))
-                : Vector2.Zero;
-            var aimPosition = GetAimPosition(order, position);
             HashSet<EntityUid>? activeGuns = null;
             if (ShuttleTurretLimit.TryGetGunLimit(grid, EntityManager, out _))
                 activeGuns = ShuttleTurretLimit.GetActiveGuns(grid, EntityManager);
-
             var count = 0;
             var turrets = EntityQueryEnumerator<ShuttleTurretComponent, GunComponent, TransformComponent>();
             while (turrets.MoveNext(out var uid, out var turret, out var gun, out var xform))
@@ -263,8 +361,9 @@ public sealed partial class ShuttleConsoleSystem
 
     private Vector2 GetAimPosition(ShuttleTargetComponent order, Vector2 center)
     {
-        if (!order.Fire || TerminatingOrDeleted(order.Target) ||
-            !TryComp<TransformComponent>(order.Target, out var targetXform) ||
+        if (order.Point != null || !order.Fire || order.Target is not { } target ||
+            TerminatingOrDeleted(target) ||
+            !TryComp<TransformComponent>(target, out var targetXform) ||
             !TryComp<TransformComponent>(order.Console, out var consoleXform))
         {
             order.AimLocal = null;
@@ -280,8 +379,8 @@ public sealed partial class ShuttleConsoleSystem
 
             // Keep the current point while shells still meet hull or structures there. Once a line is punched
             // clean through (ray reaches the aim point and flies on), move to intact structures elsewhere.
-            if (!HitsTargetStructure(targetXform.MapID, origin, current, order.Target))
-                order.AimLocal = FindTargetStructureAim(targetXform.MapID, origin, current, order.Target, matrix);
+            if (!HitsTargetStructure(targetXform.MapID, origin, current, target))
+                order.AimLocal = FindTargetStructureAim(targetXform.MapID, origin, current, target, matrix);
         }
 
         return order.AimLocal is { } aimLocal ? Vector2.Transform(aimLocal, matrix) : center;
@@ -466,7 +565,11 @@ public sealed partial class ShuttleConsoleSystem
         var guns = grid is { } gunGrid ? CountTurrets(gunGrid) : 0;
         var harpoons = grid is { } harpoonGrid ? CountHarpoons(harpoonGrid) : 0;
         var harpoonTethered = grid is { } tetherGrid && HasTetherFromGrid(tetherGrid);
+        var targetNet = order?.Target is { } targetUid ? GetNetEntity(targetUid) : (NetEntity?)null;
+        NetCoordinates? pointNet = null;
+        if (order?.Point is { } point)
+            pointNet = GetNetCoordinates(_transform.ToCoordinates(point));
         _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key,
-            new ShuttleTargetState(status, GetNetEntity(order?.Target), guns, harpoons, harpoonTethered), pilot);
+            new ShuttleTargetState(status, targetNet, guns, harpoons, harpoonTethered, pointNet), pilot);
     }
 }

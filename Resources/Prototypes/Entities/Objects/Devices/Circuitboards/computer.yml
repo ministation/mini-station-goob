@@ -538,7 +538,7 @@
   parent: [ BaseComputerCircuitboard, BaseSyndicateContraband ]
   id: ComputerIFFSyndicateCircuitboard
   name: syndicate IFF console board
-  description: Allows you to control the IFF and stealth characteristics of this vessel.
+  description: Allows you to control the IFF characteristics of this vessel.
   components:
   - type: Sprite
     state: cpu_syndicate

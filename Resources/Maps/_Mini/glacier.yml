@@ -54692,7 +54692,6 @@ entities:
         chunkSize: 4
     - type: FTLDrive
     - type: IFF
-      flags: Hide
     - type: ChunkContainer
       chunkEntities: []
     - type: TileHistory

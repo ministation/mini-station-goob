@@ -24,9 +24,10 @@ shuttle-console-dock-toggle = Показ стыковочных портов
 
 # Боевой режим
 shuttle-combat-mode = Боевой режим
-shuttle-combat-help = Наведите прицел на цель на сканере и щёлкните, чтобы захватить её. Затем запустите автоогонь по всем орудиям.
+shuttle-combat-help = Наведите прицел на цель на сканере и щёлкните, чтобы захватить её, затем нажмите кнопку автоогня. Щелчок по пустому месту открывает огонь по выбранной точке.
 shuttle-combat-target = Цель: { $name }
 shuttle-combat-no-target = Выберите цель на сканере
+shuttle-combat-point = Точка на сканере
 shuttle-combat-battery = Турелей: { $count }
 shuttle-combat-fire = Начать автоогонь
 shuttle-combat-cease = Остановить огонь
