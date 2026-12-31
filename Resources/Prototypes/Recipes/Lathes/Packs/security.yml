@@ -110,6 +110,12 @@
   - MiniShuttleRailgunCircuitboard
   - MiniShuttlePlasmaCircuitboard
   - MiniShuttleRocketCircuitboard
+  - MiniShuttleMachineGunAmmoCircuitboard
+  - MiniShuttleLaserAmmoCircuitboard
+  - MiniShuttleIonAmmoCircuitboard
+  - MiniShuttleAutocannonAmmoCircuitboard
+  - MiniShuttleRailgunAmmoCircuitboard
+  - MiniShuttleRocketAmmoCircuitboard
   - MiniShuttleWeaponFabricatorCircuitboard
   - MiniShuttleAmmoSiloCircuitboard
 

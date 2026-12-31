@@ -54,12 +54,12 @@ public sealed class ShuttleTradeTest
 
     private static readonly (string Item, string Turret, int Price, int AmmoCount)[] AmmoItems =
     {
-        ("MiniShuttleMachineGunAmmo", "MiniShuttleMachineGun", 1200, 60),
+        ("MiniShuttleMachineGunAmmo", "MiniShuttleMachineGun", 1200, 500),
         ("MiniShuttleLaserAmmo", "MiniShuttleLaser", 1500, 45),
         ("MiniShuttleIonAmmo", "MiniShuttleIon", 2000, 4),
-        ("MiniShuttleAutocannonAmmo", "MiniShuttleAutocannon", 2000, 20),
-        ("MiniShuttleRailgunAmmo", "MiniShuttleRailgun", 5000, 1),
-        ("MiniShuttleRocketAmmo", "MiniShuttleRocket", 3000, 2),
+        ("MiniShuttleAutocannonAmmo", "MiniShuttleAutocannon", 2000, 100),
+        ("MiniShuttleRailgunAmmo", "MiniShuttleRailgun", 5000, 25),
+        ("MiniShuttleRocketAmmo", "MiniShuttleRocket", 3000, 10),
     };
 
     private static readonly Dictionary<string, int> GrenadeCartridges = new()
@@ -220,7 +220,7 @@ public sealed class ShuttleTradeTest
         {
             // BasicEntityAmmoProvider: the machine gun belt refills to capacity.
             var basic = entMan.GetComponent<BasicEntityAmmoProviderComponent>(machineGun);
-            Assert.That(basic.Capacity, Is.EqualTo(60), "machine gun belt capacity");
+            Assert.That(basic.Capacity, Is.EqualTo(500), "machine gun belt capacity");
             gun.UpdateBasicEntityAmmoCount((machineGun, basic), 10);
             Assert.That(basic.Count, Is.EqualTo(10), "machine gun belt depletion");
 
@@ -240,7 +240,7 @@ public sealed class ShuttleTradeTest
             Assert.Multiple(() =>
             {
                 Assert.That(basic.Count, Is.EqualTo(basic.Capacity));
-                Assert.That(entMan.GetComponent<ShuttleTurretAmmoComponent>(fullMgAmmo).AmmoCount, Is.EqualTo(60),
+                Assert.That(entMan.GetComponent<ShuttleTurretAmmoComponent>(fullMgAmmo).AmmoCount, Is.EqualTo(500),
                     "unused ammo box must keep its full count");
                 Assert.That(entMan.IsQueuedForDeletion(fullMgAmmo), Is.False, "ammo must not be consumed when full");
             });
@@ -457,7 +457,7 @@ public sealed class ShuttleTradeTest
             Assert.Multiple(() =>
             {
                 Assert.That(examine.GetExamineText(machineGun, examiner).ToString(),
-                    Does.Contain(Loc.GetString("recharge-basic-entity-ammo-count", ("count", 10), ("capacity", 60))),
+                    Does.Contain(Loc.GetString("recharge-basic-entity-ammo-count", ("count", 10), ("capacity", 500))),
                     "machine gun examine must show belt rounds");
                 Assert.That(examine.GetExamineText(machineGun, examiner).ToString(),
                     Does.Contain(Loc.GetString("shuttle-turret-examine-tier", ("tier", "Mk III"))),

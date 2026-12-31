@@ -11,14 +11,14 @@
 # Balance notes (WallShuttle, StructuralMetallicStrong: 400 damage to girder, 600 to destroy):
 # Direct projectile damage is reduced by the wall modifiers; explosions ignore resistances.
 # Explosion wall damage below is at the blast center.
-# machine gun  ~144 wall DPS burst (8/s), ~129 sustained after the 60-round belt, anti-crew
+# machine gun  ~144 wall DPS burst (8/s), ~129 sustained after the 500-round belt, anti-crew
 # laser        ~128 wall DPS burst (6/s), ~106 sustained from the APC (5 shots/s), anti-crew and anti-electronics
 # ion cannon   ~35 wall DPS sustained (0.4/s: 400 APC recharge / 1000 per shot), 4-shell burst at 1/s plus EMP
 # grenade      standard 40mm grenades (frag, blast, EMP, flash, baton), intercepted by deflector shields
-# autocannon   ~135 wall DPS burst (3/s), ~112 sustained (2.5/s after the 20-round belt), medium kinetic
+# autocannon   ~135 wall DPS burst (3/s), ~112 sustained (2.5/s after the 100-round belt), medium kinetic
 # railgun      ~143 raw wall DPS (183 direct + ~672 HardBomb per 6 s shot), one-shots hull
 # plasma       ~176 raw wall DPS (100 direct + ~120 Default blast, ~64 adjacent), energy splash
-# rocket       ~440 burst / ~220 sustained raw wall DPS (55 direct + ~826 DemolitionCharge blast), two heavy rockets per reload, intercepted by deflector shields
+# rocket       ~440 burst / ~220 sustained raw wall DPS (55 direct + ~826 DemolitionCharge blast), ten heavy rockets per reload, intercepted by deflector shields
 
 - type: entity
   id: MiniShuttleTurretBase
@@ -101,8 +101,8 @@
         variation: 0.08
   - type: BasicEntityAmmoProvider
     proto: BulletShuttleMachineGun
-    capacity: 60
-    count: 60
+    capacity: 500
+    count: 500
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 0.14
     rechargeSound: null
@@ -312,15 +312,15 @@
         pitch: 0.8
   - type: BasicEntityAmmoProvider
     proto: BulletShuttleAutocannon
-    capacity: 20
-    count: 20
+    capacity: 100
+    count: 100
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 0.4
     rechargeSound: null
   - type: StaticPrice
     price: 2600
 
-# Heavy armor-piercing slug. One shot per 6 s reload; the impact also detonates a small blast.
+# Heavy armor-piercing slugs. One shot per 6 s reload after the 25-slug belt; the impact also detonates a small blast.
 - type: entity
   id: MiniShuttleRailgun
   parent: MiniShuttleTurretBase
@@ -357,8 +357,8 @@
         variation: 0.12
   - type: BasicEntityAmmoProvider
     proto: BulletShuttleRailgun
-    capacity: 1
-    count: 1
+    capacity: 25
+    count: 25
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 6
     rechargeSound:
@@ -417,7 +417,7 @@
   - type: StaticPrice
     price: 3600
 
-# Heavy rockets. 2 rockets per reload, 1 every 4 s after that; rockets explode on impact.
+# Heavy rockets. 10 rockets per reload, 1 every 4 s after that; rockets explode on impact.
 # Projectile ID starts with BulletGrenade so deflector shields bounce it.
 - type: entity
   id: MiniShuttleRocket
@@ -452,8 +452,8 @@
         variation: 0.08
   - type: BasicEntityAmmoProvider
     proto: BulletGrenadeShuttleRocket
-    capacity: 2
-    count: 2
+    capacity: 10
+    count: 10
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 4
     rechargeSound: null

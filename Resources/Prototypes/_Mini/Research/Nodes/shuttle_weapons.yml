@@ -20,6 +20,8 @@
   - MiniShuttleWeaponFabricatorCircuitboard
   - MiniShuttleMachineGunCircuitboard
   - MiniShuttleAutocannonCircuitboard
+  - MiniShuttleMachineGunAmmoCircuitboard
+  - MiniShuttleAutocannonAmmoCircuitboard
   position: 9,5
 
 - type: technology
@@ -42,6 +44,8 @@
   - MiniShuttleLaserCircuitboard
   - MiniShuttleIonCircuitboard
   - MiniShuttleGrenadeCircuitboard
+  - MiniShuttleLaserAmmoCircuitboard
+  - MiniShuttleIonAmmoCircuitboard
   position: 9,6
 
 - type: technology
@@ -64,6 +68,8 @@
   - MiniShuttleRailgunCircuitboard
   - MiniShuttlePlasmaCircuitboard
   - MiniShuttleRocketCircuitboard
+  - MiniShuttleRailgunAmmoCircuitboard
+  - MiniShuttleRocketAmmoCircuitboard
   position: 9,8
 
 - type: technology

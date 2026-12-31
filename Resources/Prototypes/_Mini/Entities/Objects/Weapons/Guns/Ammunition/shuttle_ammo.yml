@@ -15,7 +15,7 @@
     - state: machinegun
   - type: ShuttleTurretAmmo
     turret: MiniShuttleMachineGun
-    ammoCount: 60
+    ammoCount: 500
   - type: StaticPrice
     price: 1200
 
@@ -63,7 +63,7 @@
     - state: autocannon
   - type: ShuttleTurretAmmo
     turret: MiniShuttleAutocannon
-    ammoCount: 20
+    ammoCount: 100
   - type: StaticPrice
     price: 2000
 
@@ -79,7 +79,7 @@
     - state: railgun
   - type: ShuttleTurretAmmo
     turret: MiniShuttleRailgun
-    ammoCount: 1
+    ammoCount: 25
   - type: StaticPrice
     price: 5000
 
@@ -96,6 +96,6 @@
     - state: rocket
   - type: ShuttleTurretAmmo
     turret: MiniShuttleRocket
-    ammoCount: 2
+    ammoCount: 10
   - type: StaticPrice
     price: 3000

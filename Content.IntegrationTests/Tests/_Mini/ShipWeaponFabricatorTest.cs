@@ -34,6 +34,16 @@ public sealed class ShipWeaponFabricatorTest
         ("MiniShuttleRocketCircuitboard", "MiniShuttleRocketFlatpack", "MiniShuttleRocket"),
     };
 
+    private static readonly (string Board, string Output, int AmmoCount)[] AmmoBlueprints =
+    {
+        ("MiniShuttleMachineGunAmmoCircuitboard", "MiniShuttleMachineGunAmmo", 500),
+        ("MiniShuttleLaserAmmoCircuitboard", "MiniShuttleLaserAmmo", 45),
+        ("MiniShuttleIonAmmoCircuitboard", "MiniShuttleIonAmmo", 4),
+        ("MiniShuttleAutocannonAmmoCircuitboard", "MiniShuttleAutocannonAmmo", 100),
+        ("MiniShuttleRailgunAmmoCircuitboard", "MiniShuttleRailgunAmmo", 25),
+        ("MiniShuttleRocketAmmoCircuitboard", "MiniShuttleRocketAmmo", 10),
+    };
+
     [Test]
     public async Task BlueprintsFeedFabricatorAndResearchUnlocksThem()
     {
@@ -71,6 +81,30 @@ public sealed class ShipWeaponFabricatorTest
             });
         }
 
+        // Ammo blueprints produce ammo items directly; their counts match the configured boxes.
+        foreach (var (boardId, outputId, ammoCount) in AmmoBlueprints)
+        {
+            var boardProto = protoMan.Index<EntityPrototype>(boardId);
+            Assert.Multiple(() =>
+            {
+                Assert.That(boardProto.TryGetComponent<MachineBoardComponent>(out _, compFact), Is.False,
+                    $"{boardId} must not be a machine board");
+                Assert.That(boardProto.TryGetComponent<ShipWeaponBlueprintComponent>(out var blueprint, compFact), Is.True,
+                    $"{boardId} must be a fabricator blueprint");
+                Assert.That(blueprint!.Flatpack.Id, Is.EqualTo(outputId), $"{boardId} output");
+                Assert.That(blueprint.FabricationTime, Is.GreaterThan(0f), $"{boardId} fabrication time");
+                Assert.That(blueprint.Materials, Is.Not.Empty, $"{boardId} materials");
+            });
+
+            var outputProto = protoMan.Index<EntityPrototype>(outputId);
+            Assert.Multiple(() =>
+            {
+                Assert.That(outputProto.TryGetComponent<ShuttleTurretAmmoComponent>(out var ammo, compFact), Is.True,
+                    $"{outputId} must be a shuttle ammo item");
+                Assert.That(ammo!.AmmoCount, Is.EqualTo(ammoCount), $"{outputId} ammo count");
+            });
+        }
+
         // Old nodes no longer hand out turret blueprints.
         var construction = protoMan.Index<TechnologyPrototype>("Construction").RecipeUnlocks.Select(r => r.Id).ToList();
         var shuttleEngineering = protoMan.Index<TechnologyPrototype>("ShuttleEngineering").RecipeUnlocks.Select(r => r.Id).ToList();
@@ -83,9 +117,9 @@ public sealed class ShipWeaponFabricatorTest
         // New nodes exist and unlock the expected recipes.
         var expectedNodes = new (string Node, string[] Recipes)[]
         {
-            ("ShuttleWeaponFabrication", new[] { "MiniShuttleWeaponFabricatorCircuitboard", "MiniShuttleMachineGunCircuitboard", "MiniShuttleAutocannonCircuitboard" }),
-            ("ShuttleEnergyArmament", new[] { "MiniShuttleLaserCircuitboard", "MiniShuttleIonCircuitboard", "MiniShuttleGrenadeCircuitboard" }),
-            ("ShuttleHeavyArmament", new[] { "MiniShuttleRailgunCircuitboard", "MiniShuttlePlasmaCircuitboard", "MiniShuttleRocketCircuitboard" }),
+            ("ShuttleWeaponFabrication", new[] { "MiniShuttleWeaponFabricatorCircuitboard", "MiniShuttleMachineGunCircuitboard", "MiniShuttleAutocannonCircuitboard", "MiniShuttleMachineGunAmmoCircuitboard", "MiniShuttleAutocannonAmmoCircuitboard" }),
+            ("ShuttleEnergyArmament", new[] { "MiniShuttleLaserCircuitboard", "MiniShuttleIonCircuitboard", "MiniShuttleGrenadeCircuitboard", "MiniShuttleLaserAmmoCircuitboard", "MiniShuttleIonAmmoCircuitboard" }),
+            ("ShuttleHeavyArmament", new[] { "MiniShuttleRailgunCircuitboard", "MiniShuttlePlasmaCircuitboard", "MiniShuttleRocketCircuitboard", "MiniShuttleRailgunAmmoCircuitboard", "MiniShuttleRocketAmmoCircuitboard" }),
             ("ShuttleAmmunitionStorage", new[] { "MiniShuttleAmmoSiloCircuitboard" }),
         };
         foreach (var (nodeId, recipes) in expectedNodes)
@@ -99,8 +133,14 @@ public sealed class ShipWeaponFabricatorTest
 
         Assert.That(protoMan.HasIndex<LatheRecipePrototype>("MiniShuttleWeaponFabricatorCircuitboard"), Is.True);
         Assert.That(protoMan.HasIndex<LatheRecipePrototype>("MiniShuttleAmmoSiloCircuitboard"), Is.True);
-        Assert.That(protoMan.Index<TechnologyPrototype>("TypanBasicShuttleArmament").RecipeUnlocks.Select(r => r.Id),
-            Does.Contain("MiniShuttleWeaponFabricatorCircuitboard"), "Typan must still get the fabricator board");
+        foreach (var (boardId, _, _) in AmmoBlueprints)
+            Assert.That(protoMan.HasIndex<LatheRecipePrototype>(boardId), Is.True, $"{boardId} lathe recipe");
+
+        var typanUnlocks = protoMan.Index<TechnologyPrototype>("TypanBasicShuttleArmament").RecipeUnlocks.Select(r => r.Id).ToList();
+        Assert.That(typanUnlocks, Does.Contain("MiniShuttleWeaponFabricatorCircuitboard"),
+            "Typan must still get the fabricator board");
+        foreach (var (boardId, _, _) in AmmoBlueprints)
+            Assert.That(typanUnlocks, Does.Contain(boardId), $"Typan must unlock {boardId}");
 
         var map = await pair.CreateTestMap();
         EntityUid fabricator = default;
@@ -275,6 +315,76 @@ public sealed class ShipWeaponFabricatorTest
             entMan.EventBus.RaiseLocalEvent(fabricator, new ActivateInWorldEvent(actor, fabricator, true), true);
             Assert.That(ui.IsUiOpen(fabricator, ShipWeaponFabricatorUiKey.Key, actor), Is.False,
                 "unpowered fabricator UI must not open");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AmmoBlueprintFabricatesAmmoBox()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var protoMan = server.ProtoMan;
+        var compFact = server.ResolveDependency<IComponentFactory>();
+        var materialStorage = server.System<SharedMaterialStorageSystem>();
+        var map = await pair.CreateTestMap();
+        EntityUid fabricator = default;
+        EntityUid actor = default;
+        await server.WaitPost(() =>
+        {
+            fabricator = entMan.SpawnEntity("MiniShuttleWeaponFabricator", map.GridCoords);
+            actor = entMan.SpawnEntity("MobHuman", map.GridCoords);
+        });
+        await server.WaitRunTicks(2);
+
+        EntityUid board = default;
+        await server.WaitAssertion(() =>
+        {
+            var power = entMan.GetComponent<ApcPowerReceiverComponent>(fabricator);
+            power.NeedsPower = false;
+            power.Powered = true;
+
+            var boardProto = protoMan.Index<EntityPrototype>("MiniShuttleMachineGunAmmoCircuitboard");
+            Assert.That(boardProto.TryGetComponent<ShipWeaponBlueprintComponent>(out var blueprint, compFact), Is.True);
+            foreach (var (material, amount) in blueprint!.Materials)
+                Assert.That(materialStorage.TryChangeMaterialAmount(fabricator, material.Id, amount), Is.True,
+                    $"test setup: {material.Id}");
+
+            board = entMan.SpawnEntity("MiniShuttleMachineGunAmmoCircuitboard", map.GridCoords);
+            var coords = entMan.GetComponent<TransformComponent>(fabricator).Coordinates;
+            entMan.EventBus.RaiseLocalEvent(fabricator, new InteractUsingEvent(actor, board, fabricator, coords), true);
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+            Assert.That(entMan.GetComponent<ShipWeaponFabricatorComponent>(fabricator).Fabricating, Is.True,
+                "ammo blueprint must start fabrication"));
+
+        await server.WaitRunTicks(200);
+        await server.WaitAssertion(() =>
+        {
+            var comp = entMan.GetComponent<ShipWeaponFabricatorComponent>(fabricator);
+            Assert.Multiple(() =>
+            {
+                Assert.That(comp.Fabricating, Is.False, "ammo fabrication must finish");
+                Assert.That(entMan.Deleted(board) || entMan.IsQueuedForDeletion(board), Is.True,
+                    "ammo blueprint must be consumed");
+            });
+
+            EntityUid? box = null;
+            var query = entMan.EntityQueryEnumerator<ShuttleTurretAmmoComponent>();
+            while (query.MoveNext(out var uid, out var ammo))
+            {
+                if (entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID != "MiniShuttleMachineGunAmmo")
+                    continue;
+
+                box = uid;
+                Assert.That(ammo.AmmoCount, Is.EqualTo(500), "fabricated box must hold 500 rounds");
+                break;
+            }
+
+            Assert.That(box, Is.Not.Null, "fabricator must spawn the ammo box directly");
         });
 
         await pair.CleanReturnAsync();

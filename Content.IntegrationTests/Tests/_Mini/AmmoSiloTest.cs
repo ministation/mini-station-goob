@@ -155,7 +155,7 @@ public sealed class AmmoSiloTest
 
             // Phase 2: a spare matching item (an extracted full belt) must stay in storage while every matching turret is full.
             extraMgAmmo = entMan.SpawnEntity("MiniShuttleMachineGunAmmo", map.GridCoords);
-            entMan.GetComponent<ShuttleTurretAmmoComponent>(extraMgAmmo).AmmoCount = 60;
+            entMan.GetComponent<ShuttleTurretAmmoComponent>(extraMgAmmo).AmmoCount = 500;
             Assert.That(storage.Insert(silo, extraMgAmmo, out _), Is.True, "spare machine gun ammo must fit into the silo");
         });
 
