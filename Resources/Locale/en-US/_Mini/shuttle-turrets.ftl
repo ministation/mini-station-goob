@@ -40,4 +40,4 @@ ent-BulletGrenadeShuttleRocket = shuttle rocket
 material-ammo-provider-examine = { $material }: { $amount } / { $limit } units ({ $count } / { $capacity } shots left).
 shuttle-turret-examine-tier = Tier: { $tier }.
 shuttle-turret-examine-speed-penalty = Speed penalty: { $speed } m/s.
-shuttle-turret-limit-reached = This ship size already has the maximum number of guns ({ $limit }).
+shuttle-turret-limit-reached = This ship size can fire at most { $limit } guns.

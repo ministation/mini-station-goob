@@ -10,7 +10,6 @@ using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Popups;
 using Content.Shared.Tools.Systems;
-using Content.Shared._NF.Shipyard.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
@@ -78,19 +77,6 @@ public abstract class SharedFlatpackSystem : EntitySystem
             if (_net.IsServer)
                 QueueDel(ent);
             return;
-        }
-
-        if (_net.IsServer &&
-            PrototypeManager.TryIndex(comp.Entity.Value, out EntityPrototype? proto) &&
-            ShuttleTurretLimit.IsGunPrototype(proto, EntityManager.ComponentFactory) &&
-            TryComp<VesselSizeComponent>(grid, out var vesselSize))
-        {
-            var limit = ShuttleTurretLimit.GetLimit(vesselSize.Size);
-            if (ShuttleTurretLimit.CountAnchored(grid, EntityManager) >= limit)
-            {
-                _popup.PopupEntity(Loc.GetString("shuttle-turret-limit-reached", ("limit", limit)), uid, args.User);
-                return;
-            }
         }
 
         var buildPos = _map.TileIndicesFor(grid, gridComp, xform.Coordinates);

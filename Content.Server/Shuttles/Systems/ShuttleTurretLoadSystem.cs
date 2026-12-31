@@ -2,29 +2,22 @@
 
 using Content.Server.Shuttles.Components;
 using Content.Shared._NF.Shipyard.Components;
-using Content.Shared.Construction.Components;
 using Content.Shared.Examine;
-using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.GameObjects;
 
 namespace Content.Server.Shuttles.Systems;
 
 /// <summary>
-/// Enforces vessel-size gun limits when guns are anchored and keeps the shuttle speed penalty
-/// in sync with the anchored turrets and harpoon launchers on each grid.
+/// Keeps the shuttle speed penalty in sync with the anchored turrets and harpoon launchers on each grid.
+/// Guns above the vessel limit can still be installed; the combat systems only let active guns fire.
 /// </summary>
 public sealed class ShuttleTurretLoadSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ShuttleTurretComponent, AnchorAttemptEvent>(OnTurretAnchorAttempt);
-        SubscribeLocalEvent<ShipHarpoonComponent, AnchorAttemptEvent>(OnHarpoonAnchorAttempt);
         SubscribeLocalEvent<ShuttleTurretComponent, AnchorStateChangedEvent>(OnTurretAnchorChanged);
         SubscribeLocalEvent<ShipHarpoonComponent, AnchorStateChangedEvent>(OnHarpoonAnchorChanged);
         // ShuttleTurretComponent, ComponentStartup is handled by ShuttleTurretTierSystem, which calls us back.
@@ -33,35 +26,6 @@ public sealed class ShuttleTurretLoadSystem : EntitySystem
         SubscribeLocalEvent<ShipHarpoonComponent, ComponentShutdown>(OnHarpoonShutdown);
         SubscribeLocalEvent<VesselSizeComponent, ComponentStartup>(OnVesselSizeStartup);
         SubscribeLocalEvent<ShipHarpoonComponent, ExaminedEvent>(OnHarpoonExamined);
-    }
-
-    private void OnTurretAnchorAttempt(Entity<ShuttleTurretComponent> ent, ref AnchorAttemptEvent args)
-    {
-        TryBlockAnchor(ent.Owner, ref args);
-    }
-
-    private void OnHarpoonAnchorAttempt(Entity<ShipHarpoonComponent> ent, ref AnchorAttemptEvent args)
-    {
-        TryBlockAnchor(ent.Owner, ref args);
-    }
-
-    private void TryBlockAnchor(EntityUid uid, ref AnchorAttemptEvent args)
-    {
-        if (args.Cancelled)
-            return;
-
-        if (!TryComp<TransformComponent>(uid, out var xform) || xform.GridUid is not { } grid)
-            return;
-
-        if (!TryComp<VesselSizeComponent>(grid, out var vesselSize))
-            return;
-
-        var limit = ShuttleTurretLimit.GetLimit(vesselSize.Size);
-        if (ShuttleTurretLimit.CountAnchored(grid, EntityManager) < limit)
-            return;
-
-        _popup.PopupEntity(Loc.GetString("shuttle-turret-limit-reached", ("limit", limit)), uid, args.User);
-        args.Cancel();
     }
 
     private void OnTurretAnchorChanged(Entity<ShuttleTurretComponent> ent, ref AnchorStateChangedEvent args)
@@ -79,18 +43,6 @@ public sealed class ShuttleTurretLoadSystem : EntitySystem
         var xform = args.Transform;
         if (xform.GridUid is not { } grid)
             return;
-
-        if (args.Anchored && TryComp<VesselSizeComponent>(grid, out var vesselSize))
-        {
-            var limit = ShuttleTurretLimit.GetLimit(vesselSize.Size);
-            if (ShuttleTurretLimit.CountAnchored(grid, EntityManager) > limit)
-            {
-                _popup.PopupEntity(Loc.GetString("shuttle-turret-limit-reached", ("limit", limit)), uid);
-                _transform.Unanchor(uid, xform);
-                RecalculatePenalty(grid);
-                return;
-            }
-        }
 
         RecalculatePenalty(grid);
     }

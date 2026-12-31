@@ -41,4 +41,4 @@ ent-BulletGrenadeShuttleRocket = корабельная ракета
 material-ammo-provider-examine = { $material }: { $amount } / { $limit } ед. ({ $count } / { $capacity } выстрелов).
 shuttle-turret-examine-tier = Модификация: { $tier }.
 shuttle-turret-examine-speed-penalty = Снижение скорости: { $speed } м/с.
-shuttle-turret-limit-reached = На судне этого размера уже установлен максимум орудий ({ $limit }).
+shuttle-turret-limit-reached = На судне этого размера могут стрелять не более { $limit } орудий.

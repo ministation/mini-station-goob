@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Collections.Generic;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.GameObjects;
@@ -32,6 +33,60 @@ public static class ShuttleTurretLimit
         VesselSize.Large => 6,
         _ => 2,
     };
+
+    /// <summary>
+    /// Returns the number of guns that may fire on this grid. Grids without a vessel size have no limit.
+    /// </summary>
+    public static bool TryGetGunLimit(EntityUid grid, IEntityManager entityManager, out int limit)
+    {
+        if (entityManager.TryGetComponent<VesselSizeComponent>(grid, out var vesselSize))
+        {
+            limit = GetLimit(vesselSize.Size);
+            return true;
+        }
+
+        limit = int.MaxValue;
+        return false;
+    }
+
+    /// <summary>
+    /// The first <see cref="TryGetGunLimit"/> anchored guns on a grid are active and may fire;
+    /// any extra guns stay installed but do not shoot.
+    /// </summary>
+    public static HashSet<EntityUid> GetActiveGuns(EntityUid grid, IEntityManager entityManager)
+    {
+        var guns = new List<EntityUid>();
+        if (!entityManager.Deleted(grid) && !entityManager.IsQueuedForDeletion(grid))
+        {
+            var turrets = entityManager.EntityQueryEnumerator<ShuttleTurretComponent, TransformComponent>();
+            while (turrets.MoveNext(out var uid, out _, out var xform))
+            {
+                if (IsCounted(entityManager, uid, grid, xform))
+                    guns.Add(uid);
+            }
+
+            var harpoons = entityManager.EntityQueryEnumerator<ShipHarpoonComponent, TransformComponent>();
+            while (harpoons.MoveNext(out var uid, out _, out var xform))
+            {
+                if (!entityManager.HasComponent<ShuttleTurretComponent>(uid) &&
+                    IsCounted(entityManager, uid, grid, xform))
+                    guns.Add(uid);
+            }
+        }
+
+        guns.Sort(static (a, b) => a.Id.CompareTo(b.Id));
+        TryGetGunLimit(grid, entityManager, out var limit);
+        var result = new HashSet<EntityUid>();
+        for (var i = 0; i < guns.Count && i < limit; i++)
+            result.Add(guns[i]);
+
+        return result;
+    }
+
+    public static bool IsGunActive(EntityUid grid, EntityUid gun, IEntityManager entityManager)
+    {
+        return !TryGetGunLimit(grid, entityManager, out _) || GetActiveGuns(grid, entityManager).Contains(gun);
+    }
 
     public static bool IsGunPrototype(EntityPrototype prototype, IComponentFactory components)
     {

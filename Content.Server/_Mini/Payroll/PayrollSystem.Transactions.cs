@@ -140,8 +140,10 @@ public sealed partial class PayrollSystem
                 var tc = msg.Action == PayrollAction.WithdrawTelecrystals;
                 var remaining = tc
                     ? PayrollExchange.MaxTelecrystalsPerShift - _tcWithdrawn.GetValueOrDefault(user)
-                    : PayrollExchange.MaxCreditsWithdraw;
-                if (msg.Value <= 0 || msg.Value > remaining)
+                    : int.MaxValue;
+                if (msg.Value <= 0)
+                    result = Loc.GetString("payroll-amount-invalid");
+                else if (msg.Value > remaining)
                     result = Loc.GetString("payroll-limit");
                 else if (!_hands.TryGetEmptyHand(mob, out _))
                     result = Loc.GetString("payroll-hand");

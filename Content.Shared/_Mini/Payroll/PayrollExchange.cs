@@ -12,7 +12,6 @@ public static class PayrollExchange
     public const int MinCredits = CreditsPerCoin;
     public const int MaxCredits = 100_000;
     public const int MaxTelecrystals = 100;
-    public const int MaxCreditsWithdraw = 1000;
     public const int MaxTelecrystalsPerShift = 20;
 
     public static bool IsTypanJob(string jobId) =>
