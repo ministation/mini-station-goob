@@ -3,6 +3,7 @@
 using System.Numerics;
 using Content.Client._Mini.AntagTokens;
 using Content.Client._Mini.Payroll;
+using Content.Client.Message;
 using Content.Client.Resources;
 using Content.Shared._Mini.Payroll;
 using Robust.Client.Graphics;
@@ -360,11 +361,9 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
             Text = title,
             StyleClasses = { "FontBold" },
         });
-        body.AddChild(new Label
-        {
-            Text = rate,
-            Modulate = PayrollControls.ValueColor,
-        });
+        var rateLabel = new RichTextLabel { HorizontalExpand = true };
+        rateLabel.SetMarkup(rate, PayrollControls.ValueColor);
+        body.AddChild(rateLabel);
         var row = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
@@ -379,8 +378,8 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
             Text = Loc.GetString("payroll-exchange-buy"),
             MinSize = new Vector2(160, 28),
             VerticalAlignment = VAlignment.Center,
-            ToolTip = tooltip,
         };
+        CreditTooltip.Attach(buy, tooltip);
         row.AddChild(buy);
         body.AddChild(row);
         return (card, input, buy);
@@ -406,13 +405,13 @@ public sealed class PayrollBalancesWidget : PanelContainer, IPayrollView
     private void ShowLoading()
     {
         _message.Visible = true;
-        _message.SetMessage(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
+        _message.SetMarkupPermissive(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
     }
 
     private void ShowMessage(string text)
     {
         _message.Visible = true;
-        _message.SetMessage(text, PayrollControls.MessageColor);
+        _message.SetMarkupPermissive(text, PayrollControls.MessageColor);
     }
 
     private void HideMessage()

@@ -215,7 +215,7 @@ ent-NFWeaponPistolDuplet = Duplet pistol
     .desc = Eight .45 Magnum rounds, four two-shot bursts.
 
 ent-NFWeaponCarbineBreeze = Breeze carbine
-    .desc = A two-handed automatic boarding carbine loaded with 15 high-explosive incendiary .50 rounds.
+    .desc = A two-handed automatic boarding carbine fed from 15-round high-explosive incendiary .50 magazines.
 
 # Base dungeon entities
 ent-WindowMurkyDungeon = window

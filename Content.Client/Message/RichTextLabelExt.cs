@@ -29,9 +29,9 @@ public static class RichTextLabelExt
      /// <remarks>
      /// Invalid markup will cause exceptions to be thrown. Don't use this for user input!
      /// </remarks>
-    public static RichTextLabel SetMarkup(this RichTextLabel label, string markup)
+    public static RichTextLabel SetMarkup(this RichTextLabel label, string markup, Color? defaultColor = null)
     {
-        label.SetMessage(FormattedMessage.FromMarkupOrThrow(markup), AllowedTags);
+        label.SetMessage(FormattedMessage.FromMarkupOrThrow(markup), AllowedTags, defaultColor);
         return label;
     }
 
@@ -39,9 +39,9 @@ public static class RichTextLabelExt
      /// Sets the labels markup.<br/>
      /// Uses <c>FormatedMessage.FromMarkupPermissive</c> which treats invalid markup as text.
      /// </summary>
-    public static RichTextLabel SetMarkupPermissive(this RichTextLabel label, string markup)
+    public static RichTextLabel SetMarkupPermissive(this RichTextLabel label, string markup, Color? defaultColor = null)
     {
-        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup), AllowedTags);
+        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup), AllowedTags, defaultColor);
         return label;
     }
 }

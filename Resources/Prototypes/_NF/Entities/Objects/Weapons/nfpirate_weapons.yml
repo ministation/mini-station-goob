@@ -60,31 +60,52 @@
     price: 0
 
 - type: entity
-  parent: [ BaseWeaponSniper, BaseGunWieldable, BaseMajorContraband ]
+  parent: [ BaseWeaponSniperMagazine, BaseGunWieldable, BaseButtStroke, BaseMajorContraband ]
   id: NFWeaponCarbineBreeze
   name: Breeze carbine
-  description: A two-handed automatic boarding carbine loaded with 15 high-explosive incendiary .50 rounds.
+  description: A two-handed automatic boarding carbine fed from 15-round high-explosive incendiary .50 magazines.
   components:
   - type: Sprite
     sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi
   - type: Clothing
     sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi
   - type: Item
+    sprite: _Mini/Objects/Weapons/Guns/Pirates/breeze.rsi
+    size: Large
+    shape:
+    - 0,0,3,1
     storedRotation: 45
   - type: GunRequiresWield
   - type: Gun
     requiresSkill: false
+    fireOnDropChance: 0.9
     fireRate: 3
     selectedMode: FullAuto
     availableModes:
     - FullAuto
     - SemiAuto
-  - type: BallisticAmmoProvider
-    capacity: 15
+  - type: ChamberMagazineAmmoProvider
     autoCycle: true
-    proto: CartridgeHighCaliberExplosive
-    whitelist:
-      tags:
-      - CartridgeHighCaliber
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/ltrifle_cock.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        # name: Magazine # CorvaxGoob-Loc-in-UI
+        startingItem: MagazineHighCaliberExplosive
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - MagazineHighCaliber
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        # name: Chamber # CorvaxGoob-Loc-in-UI
+        startingItem: CartridgeHighCaliberExplosive
+        priority: 1
+        whitelist:
+          tags:
+          - CartridgeHighCaliber
   - type: StaticPrice
     price: 0

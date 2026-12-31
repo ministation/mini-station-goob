@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using Content.Client._Mini.Payroll;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._NF.Market;
 using Content.Shared._NF.Market.BUI;
@@ -87,9 +88,18 @@ public sealed partial class MarketMenu : FancyWindow
             ("cratecost", CreditAmount(uiState.TransactionCost)));
 
         var total = uiState.CartBalance + uiState.TransactionCost;
-        PurchaseCart.Text = cartData.Count == 0
-            ? Loc.GetString("market-purchase-cart-button-empty")
-            : Loc.GetString("market-purchase-cart-button", ("cost", total));
+        PurchaseCart.RemoveAllChildren();
+        if (cartData.Count == 0)
+        {
+            PurchaseCart.Text = Loc.GetString("market-purchase-cart-button-empty");
+            PurchaseCart.AddChild(PurchaseCart.Label);
+        }
+        else
+        {
+            PurchaseCart.Text = string.Empty;
+            PurchaseCart.AddChild(CreditIcon.CreateButtonContent(
+                Loc.GetString("market-purchase-cart-button", ("cost", total))));
+        }
 
         SetUiEnabled(uiState.Enabled);
         PurchaseCart.Disabled = !uiState.Enabled || cartData.Count == 0;

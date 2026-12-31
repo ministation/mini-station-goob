@@ -278,8 +278,8 @@ uplink-security-telescopic-shield-desc = A compact shield that unfolds into full
 uplink-security-energy-shield-name = Energy Shield
 uplink-security-energy-shield-desc = A folding energy shield that reflects incoming shots. Expensive.
 
-uplink-security-medkit-name = Box of Combat Medkits (4 pcs)
-uplink-security-medkit-desc = Four stocked combat medkits for emergency care under fire.
+uplink-security-medkit-name = Combat Medkit
+uplink-security-medkit-desc = A stocked combat medkit for emergency care under fire.
 
 uplink-security-ambuzol-name = Ambuzol Syringe
 uplink-security-ambuzol-desc = An antidote to the zombie virus. Better safe than sorry.
@@ -299,8 +299,8 @@ uplink-security-bloodpack-desc = Universal blood replacement for treating blood 
 uplink-security-emergency-medipen-name = Emergency Medipen
 uplink-security-emergency-medipen-desc = A quick injector that stabilizes the wounded and stops bleeding.
 
-uplink-security-medkit-filled-name = Box of First Aid Kits (4 pcs)
-uplink-security-medkit-filled-desc = Four stocked first aid kits.
+uplink-security-medkit-filled-name = First Aid Kit
+uplink-security-medkit-filled-desc = A stocked first aid kit.
 
 uplink-security-combat-medipen-name = Combat Medipen
 uplink-security-combat-medipen-desc = A single-dose cocktail that treats most kinds of damage under fire.

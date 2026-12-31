@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Client._Mini.Payroll;
+using Content.Client.Message;
 using Content.Client.UserInterface.Fragments;
 using Content.Shared._Mini.Payroll;
 using Robust.Client.Graphics;
@@ -595,7 +596,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     {
         ResetData();
         _message.Visible = true;
-        _message.SetMessage(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
+        _message.SetMarkupPermissive(Loc.GetString("payroll-loading"), PayrollControls.SubtitleColor);
     }
 
     private void ResetData()
@@ -637,7 +638,7 @@ public sealed class PayrollBankView : BoxContainer, IPayrollView
     private void ShowMessage(string text)
     {
         _message.Visible = true;
-        _message.SetMessage(text, PayrollControls.MessageColor);
+        _message.SetMarkupPermissive(text, PayrollControls.MessageColor);
     }
 
     private void HideMessage()
