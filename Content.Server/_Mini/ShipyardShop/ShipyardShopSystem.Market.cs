@@ -80,7 +80,7 @@ public sealed partial class ShipyardShopSystem
 
     internal ShipMarketListing? ListShip(NetUserId seller, string sellerName, ShipMarketListRequestEvent msg)
     {
-        if (msg.Price is < ShipMarketLimits.MinPrice or > ShipMarketLimits.MaxPrice ||
+        if (msg.Price < ShipMarketLimits.MinPrice ||
             FindStored(seller.UserId, msg.Vessel, msg.Slot) is not { } file ||
             !_prototypes.TryIndex<VesselPrototype>(file.Vessel, out var proto) || proto.Abstract ||
             ReadSnapshot(file.Path) is not { } root)
