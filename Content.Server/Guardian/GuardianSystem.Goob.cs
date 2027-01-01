@@ -53,6 +53,16 @@ public sealed partial class GuardianSystem
         if (newHost.HostedGuardian != null && newHost.HostedGuardian != guardian)
             return;
 
+        // Mini: update the host before moving the guardian between containers. Remove raises
+        // EntGotRemovedFromContainerMessage, and OnGuardianRemovedFromContainer would otherwise put the
+        // guardian back into the old container, leaving it contained in both hosts.
+        guardianComp.Host = args.NewEntity;
+        if (TryComp<GuardianSharedComponent>(guardian, out var shared))
+        {
+            shared.Host = args.NewEntity;
+            Dirty(guardian, shared);
+        }
+
         if (ent.Comp.GuardianContainer.Contains(guardian))
         {
             _container.Remove(guardian, ent.Comp.GuardianContainer);
@@ -61,13 +71,6 @@ public sealed partial class GuardianSystem
 
         ent.Comp.HostedGuardian = null;
         newHost.HostedGuardian = guardian;
-        guardianComp.Host = args.NewEntity;
-
-        if (TryComp<GuardianSharedComponent>(guardian, out var shared))
-        {
-            shared.Host = args.NewEntity;
-            Dirty(guardian, shared);
-        }
 
         _faction.IgnoreEntity(guardian, args.NewEntity);
     }
