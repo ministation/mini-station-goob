@@ -3,6 +3,7 @@
 using System.Linq;
 using Content.Server.Power.Components;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -12,10 +13,13 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Tag;
 using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server.Shuttles.Systems;
@@ -36,10 +40,14 @@ public sealed class ShuttleAmmoSiloSystem : EntitySystem
     [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly GunSystem _gun = default!;
+    [Dependency] private readonly ItemSlotsSystem _slots = default!;
+    [Dependency] private readonly TagSystem _tags = default!;
 
     private const string PlasmaTurret = "MiniShuttlePlasma";
+    private const string GrenadeTurret = "MiniShuttleGrenade";
     private const string PlasmaMaterial = "Plasma";
     private const int PlasmaPerSheet = 100;
+    private static readonly ProtoId<TagPrototype> GrenadeTag = "MagazineGrenade";
 
     public override void Initialize()
     {
@@ -68,7 +76,9 @@ public sealed class ShuttleAmmoSiloSystem : EntitySystem
         if (args.Handled || !TryComp<StorageComponent>(ent, out var storage))
             return;
 
-        if (!HasComp<ShuttleTurretAmmoComponent>(args.Used) && !IsPlasmaSheet(args.Used))
+        if (!HasComp<ShuttleTurretAmmoComponent>(args.Used) &&
+            !IsPlasmaSheet(args.Used) &&
+            !IsGrenadeCartridge(args.Used))
             return;
 
         args.Handled = true;
@@ -169,6 +179,9 @@ public sealed class ShuttleAmmoSiloSystem : EntitySystem
             return Loc.GetString(key, ("count", ammo.AmmoCount));
         }
 
+        if (IsGrenadeCartridge(item))
+            return Loc.GetString("shuttle-ammo-silo-ui-grenades", ("count", _gun.GetAmmoCount(item)));
+
         if (TryComp<StackComponent>(item, out var stack))
             return Loc.GetString("shuttle-ammo-silo-ui-sheets", ("count", stack.Count));
 
@@ -242,13 +255,75 @@ public sealed class ShuttleAmmoSiloSystem : EntitySystem
                     break;
                 }
             }
+
+            // The grenade launcher is fed by standard grenade cartridges loaded into its magazine slot.
+            if (!refilled && turretProto == GrenadeTurret)
+                LoadGrenadeCartridge(turret, available);
         }
+    }
+
+    /// <summary>
+    /// Loads a stored grenade cartridge into the launcher when its magazine slot is empty or
+    /// holds an empty cartridge. A filled cartridge refills itself, so it is left alone.
+    /// </summary>
+    private bool LoadGrenadeCartridge(EntityUid turret, List<EntityUid> available)
+    {
+        var current = _gun.GetMagazineEntity(turret);
+        if (current is { } loaded && IsUsableGrenadeCartridge(loaded))
+            return false;
+
+        for (var i = 0; i < available.Count; i++)
+        {
+            var cartridge = available[i];
+            if (TerminatingOrDeleted(cartridge) || EntityManager.IsQueuedForDeletion(cartridge))
+            {
+                available.RemoveAt(i--);
+                continue;
+            }
+
+            if (!IsUsableGrenadeCartridge(cartridge))
+                continue;
+
+            EntityUid? replaced = null;
+            if (current != null)
+            {
+                if (!_slots.TryEject(turret, SharedGunSystem.MagazineSlot, null, out replaced, doAfter: false))
+                    return false;
+            }
+
+            if (!_slots.TryInsert(turret, SharedGunSystem.MagazineSlot, cartridge, null))
+            {
+                if (replaced is { } oldCartridge)
+                    _slots.TryInsert(turret, SharedGunSystem.MagazineSlot, oldCartridge, null);
+                return false;
+            }
+
+            if (replaced is { } removed)
+                QueueDel(removed);
+
+            available.RemoveAt(i);
+            return true;
+        }
+
+        return false;
     }
 
     private bool IsPlasmaSheet(EntityUid uid)
     {
         var id = MetaData(uid).EntityPrototype?.ID;
         return id != null && id.StartsWith("SheetPlasma", StringComparison.Ordinal);
+    }
+
+    private bool IsGrenadeCartridge(EntityUid uid)
+    {
+        return _tags.HasTag(uid, GrenadeTag);
+    }
+
+    private bool IsUsableGrenadeCartridge(EntityUid uid)
+    {
+        return IsGrenadeCartridge(uid) &&
+               TryComp<BallisticAmmoProviderComponent>(uid, out var ballistic) &&
+               ballistic.Proto != null;
     }
 
     /// <summary>

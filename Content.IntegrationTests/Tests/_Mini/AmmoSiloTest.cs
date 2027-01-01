@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Content.Server.Power.Components;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Client.Shuttles.UI;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Materials;
@@ -14,6 +15,7 @@ using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -311,6 +313,134 @@ public sealed class AmmoSiloTest
             Assert.That(entMan.GetComponent<StorageComponent>(silo).Container.Contains(ammo), Is.False,
                 "the Take button must remove ammo from the silo");
             Assert.That(hands.IsHolding(actor, ammo), Is.True, "ejected ammo must go to the actor's hand");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AmmoSiloAcceptsGrenadeCartridgesAndLoadsGrenadeTurret()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var ui = server.System<SharedUserInterfaceSystem>();
+        var hands = server.System<SharedHandsSystem>();
+        var gun = server.System<GunSystem>();
+        var slots = server.System<ItemSlotsSystem>();
+        var xform = server.System<SharedTransformSystem>();
+        var maps = server.System<SharedMapSystem>();
+        EntityUid silo = default;
+        EntityUid actor = default;
+        EntityUid turret = default;
+        EntityUid cartridge = default;
+        EntityUid spare = default;
+        EntityUid empty = default;
+
+        await server.WaitPost(() =>
+        {
+            var grid = map.Grid.Owner;
+            var gridComp = map.Grid.Comp;
+            for (var x = 0; x <= 2; x++)
+                maps.SetTile(grid, gridComp, new Vector2i(x, 0), map.Tile.Tile);
+
+            silo = entMan.SpawnEntity("MiniShuttleAmmoSilo", map.GridCoords);
+            xform.AnchorEntity(silo);
+            var receiver = entMan.GetComponent<ApcPowerReceiverComponent>(silo);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+            turret = entMan.SpawnEntity("MiniShuttleGrenade", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            xform.AnchorEntity(turret);
+            actor = entMan.SpawnEntity("MobHuman", map.GridCoords);
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            entMan.EventBus.RaiseLocalEvent(silo, new ActivateInWorldEvent(actor, silo, true), true);
+            var siloGrid = entMan.GetComponent<TransformComponent>(silo).GridUid;
+            var turretXform = entMan.GetComponent<TransformComponent>(turret);
+            Assert.Multiple(() =>
+            {
+                Assert.That(turretXform.Anchored, Is.True, "the grenade launcher must be anchored on the silo grid");
+                Assert.That(turretXform.GridUid, Is.EqualTo(siloGrid), "the grenade launcher must be on the silo grid");
+                Assert.That(gun.GetMagazineEntity(turret), Is.Not.Null,
+                    "the grenade launcher must start with a cartridge");
+            });
+
+            cartridge = entMan.SpawnEntity("MagazineGrenadeBlast", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(actor, cartridge), Is.True, "the test cartridge must be picked up");
+            entMan.EventBus.RaiseLocalEvent(silo,
+                new InteractUsingEvent(actor, cartridge, silo, entMan.GetComponent<TransformComponent>(silo).Coordinates), true);
+            Assert.That(entMan.GetComponent<StorageComponent>(silo).Container.Contains(cartridge), Is.True,
+                "using a grenade cartridge on the silo must load it");
+            Assert.That(ui.TryGetUiState<ShuttleAmmoSiloBuiState>(silo, ShuttleAmmoSiloUiKey.Key, out var state), Is.True,
+                "loading a grenade cartridge must update the silo window");
+            var entry = state!.Items.Find(x => x.Proto == "MagazineGrenadeBlast");
+            Assert.Multiple(() =>
+            {
+                Assert.That(entry, Is.Not.Null, "the stored grenade cartridge must appear in the silo window");
+                Assert.That(entry!.Detail, Does.Contain("4"), "the stored cartridge must show its grenade count");
+            });
+        });
+
+        // A filled cartridge already in the launcher refills itself, so the silo keeps the stored one.
+        await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<StorageComponent>(silo).Container.Contains(cartridge), Is.True,
+                "a cartridge must stay stored while the launcher already has a working cartridge");
+        });
+
+        // Once the launcher's slot is empty, the silo loads a stored cartridge.
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(slots.TryEject(turret, SharedGunSystem.MagazineSlot, null, out _, doAfter: false), Is.True,
+                "the launcher cartridge must eject");
+            spare = entMan.SpawnEntity("MagazineGrenadeEMP", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(actor, spare), Is.True, "the spare cartridge must be picked up");
+            entMan.EventBus.RaiseLocalEvent(silo,
+                new InteractUsingEvent(actor, spare, silo, entMan.GetComponent<TransformComponent>(silo).Coordinates), true);
+            Assert.That(entMan.GetComponent<StorageComponent>(silo).Container.Contains(spare), Is.True,
+                "a second grenade cartridge must fit into the silo");
+        });
+        await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
+        await server.WaitAssertion(() =>
+        {
+            var storageComp = entMan.GetComponent<StorageComponent>(silo);
+            Assert.Multiple(() =>
+            {
+                Assert.That(gun.GetMagazineEntity(turret), Is.EqualTo(cartridge),
+                    "the silo must load the first stored grenade cartridge into the empty launcher");
+                Assert.That(storageComp.Container.Contains(cartridge), Is.False,
+                    "the loaded cartridge must leave the silo storage");
+                Assert.That(storageComp.Container.Contains(spare), Is.True,
+                    "the spare cartridge must stay stored while the launcher is loaded");
+            });
+        });
+
+        // An empty cartridge cannot refill itself, so the silo swaps it for the next stored one.
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(slots.TryEject(turret, SharedGunSystem.MagazineSlot, null, out _, doAfter: false), Is.True,
+                "the loaded cartridge must eject");
+            empty = entMan.SpawnEntity("MagazineGrenadeEmpty", map.GridCoords);
+            Assert.That(slots.TryInsert(turret, SharedGunSystem.MagazineSlot, empty, null), Is.True,
+                "an empty cartridge must fit into the launcher");
+        });
+        await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
+        await server.WaitAssertion(() =>
+        {
+            var storageComp = entMan.GetComponent<StorageComponent>(silo);
+            Assert.Multiple(() =>
+            {
+                Assert.That(gun.GetMagazineEntity(turret), Is.EqualTo(spare),
+                    "the silo must replace an empty cartridge with the next stored one");
+                Assert.That(entMan.Deleted(empty), Is.True, "the empty cartridge must be deleted");
+                Assert.That(storageComp.Container.Contains(spare), Is.False,
+                    "the loaded spare cartridge must leave the silo storage");
+            });
         });
 
         await pair.CleanReturnAsync();
