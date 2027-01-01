@@ -242,8 +242,10 @@ public sealed class SectorStrikeTest
         {
             if (strike.TryGetWarning(target, out _, out _))
                 return false;
-            if (!maps.TryGetTileRef(target, entMan.GetComponent<MapGridComponent>(target), Vector2i.Zero,
-                    out var tileRef))
+            // The strike can break the last hull tile, and the server then deletes the empty grid.
+            if (!entMan.TryGetComponent<MapGridComponent>(target, out var targetGrid))
+                return true;
+            if (!maps.TryGetTileRef(target, targetGrid, Vector2i.Zero, out var tileRef))
                 return true;
             return tileRef.Tile.IsEmpty || tileRef.Tile.TypeId != targetTileType;
         }, maxTicks: 1200);
