@@ -86,7 +86,18 @@ namespace Content.Server.Guardian
             if (!TryComp(host, out GuardianHostComponent? hostComponent))
                 return;
 
-            _container.Remove(uid, hostComponent.GuardianContainer);
+            if (TerminatingOrDeleted(uid))
+            {
+                // Mini: a terminating entity must not be re-parented, but the host should not keep a stale
+                // container reference to a deleted guardian either.
+                if (hostComponent.GuardianContainer.ContainedEntity == uid)
+                    _container.Remove(uid, hostComponent.GuardianContainer, reparent: false, force: true);
+            }
+            else
+            {
+                _container.Remove(uid, hostComponent.GuardianContainer);
+            }
+
             hostComponent.HostedGuardian = null;
             QueueDel(hostComponent.ActionEntity);
             hostComponent.ActionEntity = null;
