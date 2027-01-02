@@ -455,10 +455,10 @@ public sealed partial class RadioSystem : EntitySystem
         return Loc.GetString(wrapId,
             ("channel-color", channel.Color),
             ("color", channel.Color),
-            // tgstation start
+            // Mini Station start
             ("jobIcon", (object?)jobIcon ?? ""),
             ("jobName", FormattedMessage.EscapeStringParameter(jobName ?? "")),
-            // tgstation end
+            // Mini Station end
             ("channelId", channel.ID), // Goob
             ("languageOverride", language.SpeechOverride.Color is null ? "none" : languageColor.ToHex()), // Goob
             ("languageColor", languageColor),

@@ -2,7 +2,7 @@
   <ColorBox Color="#1C1C2855" OutlineColor="#DAA52033" OutlineThickness="1" Margin="2">
     <Box Orientation="Vertical">
       <Box Orientation="Horizontal" HorizontalAlignment="Center">
-        [color=#DAA520][head=2]ТГ Станция[/head][/color]
+        [color=#DAA520][head=2]Мини-станция[/head][/color]
       </Box>
       <Box Orientation="Vertical" Margin="12">
         Здесь вас ждут увлекательные смены, живой игровой процесс, робаст, захватывающие механики и множество возможностей для исследования сектора А: станций NanoTrasen и Тайпан, торговых аванпостов, экспедиций и Пиратской бухты. Присоединяйтесь и проводите своё время с удовольствием!

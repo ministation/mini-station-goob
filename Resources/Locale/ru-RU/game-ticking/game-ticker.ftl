@@ -10,19 +10,19 @@ game-ticker-pause-start-resumed = Отсчёт начала раунда воз�
 game-ticker-player-join-game-message = Добро пожаловать на Космическую Станцию 14! Если вы играете впервые, обязательно нажмите ESC на клавиатуре и прочитайте правила игры, а также не бойтесь просить помощи в "Админ помощь".
 game-ticker-observer-spawn-failed = Не удалось заспавнить вас наблюдателем (нет точки спавна). Перезайдите или обратитесь к администратору.
 game-ticker-get-info-text =
-    Ждём тебя в [color=gold]ТГ Секторе![/color]
+    Ждём тебя на [color=gold]Мини-станции![/color]
     Сейчас [color=white]{ $roundId }[/color] раунд
     Сейчас играет [color=white]{ $playerCount }[/color]
-    Карта: [color=white]СЕКТОР А[/color]
+    Карта: [color=white]{ $mapName }[/color]
     Режим: [color=white]{ $gmTitle }[/color]
 game-ticker-get-info-preround-text =
-    Ждём тебя в [color=gold]ТГ Секторе![/color]
+    Ждём тебя на [color=gold]Мини-станции![/color]
     Сейчас [color=white]{ $roundId }[/color] раунд
     Сейчас играет [color=white]{ $playerCount }[/color] ([color=white]{ $readyCount }[/color] { $readyCount ->
         [one] готов
        *[other] готовы
     })
-    Карта: [color=white]СЕКТОР А[/color]
+    Карта: [color=white]{ $mapName }[/color]
     Режим: [color=white]{ $gmTitle }[/color]
 game-ticker-no-map-selected = [color=red]Карта ещё не выбрана![/color]
 game-ticker-player-no-jobs-available-when-joining = При попытке присоединиться к игре ни одной роли не было доступно.
@@ -41,13 +41,6 @@ latejoin-arrival-announcement =
        *[neuter] прибыло
     } на станцию!
 latejoin-arrival-announcement-special = { $job } { $character } на палубе!
-latejoin-arrival-announcement-faction =
-    { $character } ({ $job }) { GENDER($entity) ->
-        [male] прибыл
-        [female] прибыла
-        [epicene] прибыли
-       *[neuter] прибыло
-    }!
 latejoin-arrival-sender = Станции
 latejoin-arrivals-direction = Вскоре прибудет шаттл, который доставит вас на станцию.
 latejoin-arrivals-direction-time = Шаттл, который доставит вас на станцию, прибудет через { $time }.

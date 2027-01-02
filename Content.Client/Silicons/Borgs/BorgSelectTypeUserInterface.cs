@@ -26,12 +26,12 @@ public sealed class BorgSelectTypeUserInterface : BoundUserInterface
     {
         base.Open();
 
-        // tgstation-Start: Typan Borg Selection and Mimicry
+        // Ministation-Start: Typan Borg Selection and Mimicry
         _menu = new BorgSelectTypeMenu(Owner);
         _menu.OpenCentered();
         _menu.OnClose += Close;
         _menu.ConfirmedBorgType += (prototype, subtype) => SendPredictedMessage(new BorgSelectTypeMessage(prototype, subtype));
-        // tgstation-End: Typan Borg Selection and Mimicry
+        // Ministation-End: Typan Borg Selection and Mimicry
     }
 
     protected override void Dispose(bool disposing)
@@ -41,8 +41,8 @@ public sealed class BorgSelectTypeUserInterface : BoundUserInterface
         if (!disposing)
             return;
 
-        // tgstation-Start: Typan Borg Selection and Mimicry
+        // Ministation-Start: Typan Borg Selection and Mimicry
         _menu?.Dispose();
-        // tgstation-End: Typan Borg Selection and Mimicry
+        // Ministation-End: Typan Borg Selection and Mimicry
     }
 }

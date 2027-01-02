@@ -9,7 +9,7 @@ using Robust.Shared.Utility;
 namespace Content.Goobstation.Client.VoiceChat.UI;
 
 /// <summary>
-/// tgstation style connect block: two flat cards (desktop / phone) with the link, code and
+/// Mini Station style connect block: two flat cards (desktop / phone) with the link, code and
 /// status, all using the same palette as the rest of the Mini windows.
 /// </summary>
 public sealed partial class VoiceChatConnectPanel : BoxContainer

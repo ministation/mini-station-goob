@@ -165912,7 +165912,7 @@ entities:
       parent: 1
       pos: 73.56104,135.52252
 
-# tgstation: терминал арсенала ГСБ
+# mini-station: терминал арсенала ГСБ
 - proto: MiniHosArsenalTerminal
   entities:
   - uid: 9923353

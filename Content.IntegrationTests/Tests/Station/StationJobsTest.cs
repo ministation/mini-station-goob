@@ -132,12 +132,12 @@ public sealed class StationJobsTest
                     var assignedHere = assigned
                         .Where(x => x.Value.Item2 == station)
                         .ToDictionary(x => x.Key, x => x.Value);
-                    // tgstation IntegrationTests fix start
+                    // Mini station IntegrationTests fix start
                     Assert.That(assignedHere, Is.Not.Empty);
                     Assert.That(assignedHere, Has.Count.GreaterThanOrEqualTo(1), "Station has no players.");
                     Assert.That(assignedHere, Has.Count.LessThanOrEqualTo(TotalPlayers), "Station has too many players.");
                     Assert.That(assignedHere.Where(x => x.Value.Item1 == "TCaptain").ToList(), Has.Count.LessThanOrEqualTo(5));
-                    // tgstation IntegrationTests fix end
+                    // Mini station IntegrationTests fix end
                 }
 
                 // All clown players have assistant as a higher priority.

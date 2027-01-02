@@ -235,7 +235,7 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
             if (!BanMatchesPlayer(player, def))
                 continue;
 
-            // tgstation: каторга. Временный бан онлайн-игроку не кикает его с сервера,
+            // Mini Station: каторга. Временный бан онлайн-игроку не кикает его с сервера,
             // а отправляет отбывать срок. Перманентные баны и админов кикаем как обычно.
             var katorga = _systems.GetEntitySystemOrNull<KatorgaSystem>();
             if (katorga != null && katorga.TryConfineOnBan(player, def))

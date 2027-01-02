@@ -1,7 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
-//
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
 using System.Linq;
 using System.Numerics;
 using Content.Client.Stylesheets;
@@ -223,7 +219,7 @@ public sealed class VoiceRadioPopup : Popup
         body.AddChild(_hearRow);
         body.AddChild(volumeRow);
 
-        // tgstation look: dark flat panel with the muted purple accent the rest of the Mini UI uses.
+        // Mini Station look: dark flat panel with the muted purple accent the rest of the Mini UI uses.
         _panel = new PanelContainer
         {
             PanelOverride = new StyleBoxFlat

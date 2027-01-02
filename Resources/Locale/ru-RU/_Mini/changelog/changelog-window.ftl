@@ -1,1 +1,1 @@
-changelog-tab-title-Mini = ТГ Станция
+changelog-tab-title-Mini = Mini

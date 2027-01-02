@@ -75,7 +75,7 @@ public sealed class GhostUIController : UIController, IOnSystemChanged<GhostSyst
         Gui.Visible = _system?.IsGhost ?? false;
         Gui.Update(_system?.AvailableGhostRoleCount, _system?.Player?.CanReturnToBody, _system?.Player?.CanTakeGhostRoles, _system?.AvailableImportantGhostRoleCount > 0);
 
-        // tgstation: Typan war ghost HUD restrictions
+        // Mini-station: Typan war ghost HUD restrictions
         var war = EntityManager.System<TypanWarUiSystem>();
         Gui.SetWarModeRestrictions(war.Phase is TypanWarPhase.Pending or TypanWarPhase.Active);
     }
@@ -109,7 +109,7 @@ public sealed class GhostUIController : UIController, IOnSystemChanged<GhostSyst
         if (Gui?.TargetWindow is not { } window)
             return;
 
-        // tgstation: enriched ghost warp panel (players / places / antagonists).
+        // Mini-station: enriched ghost warp panel (players / places / antagonists).
         // UpdateWarps сам пересобирает открытую панель — второй Populate только жёг кадры.
         window.UpdateWarps(msg.Players, msg.Places, msg.Antagonists);
     }

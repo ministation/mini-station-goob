@@ -1,5 +1,5 @@
 ---
-description: tgstation critical systems that must survive goob/upstream merges
+description: Mini-Station critical systems that must survive goob/upstream merges
 alwaysApply: true
 ---
 

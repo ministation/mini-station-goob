@@ -380,7 +380,7 @@
 
 - type: entity
   parent: BaseGameRule
-  id: SoloVoxRaidersMidround # tgstation
+  id: SoloVoxRaidersMidround # ministation
   components:
   - type: AntagObjectives
     objectives:

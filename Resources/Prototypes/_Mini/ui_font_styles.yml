@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# tgstation - selectable UI font styles
+# Mini Station - selectable UI font styles
 # Non-Noto fonts are scaled at runtime to ~85% of Noto Sans metrics at the same requested size.
 # Pixel styles ship no italic face (Grand9K is single-weight too): UI labels fall back to the style's
 # own regular/bold face, while markup [italic], [bold] and [bolditalic] falls back to Noto Sans variants.
