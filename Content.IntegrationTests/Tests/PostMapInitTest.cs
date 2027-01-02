@@ -595,7 +595,7 @@ namespace Content.IntegrationTests.Tests
                     jobs.Remove("NFPirateFirstMate");
                     jobs.Remove("NFPirate");
 
-                    // Civilian pilots spawn in cryo pods on stations and no longer at the trade center,
+                    // Civilian pilots spawn in cryo pods on stations or at the trade outpost markers,
                     // so station maps declare the slot without a station spawn marker.
                     jobs.Remove("CivilianPilot");
 

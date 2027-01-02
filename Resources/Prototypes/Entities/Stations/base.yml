@@ -91,6 +91,7 @@
               icon: /Textures/Structures/Wallmounts/flags.rsi/blank_flag.png
               jobs:
                 - AdventurerGuildMaster
+                - CivilianPilot
                 - Passenger
             - type: StationTransit
               routes:
