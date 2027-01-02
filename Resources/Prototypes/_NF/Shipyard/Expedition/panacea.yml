@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: vessel
+  id: Panacea
+  parent: BaseVessel
+  name: shipyard-vessel-panacea-name
+  description: shipyard-vessel-panacea-desc
+  price: 140000
+  category: Large
+  group: Expedition
+  shuttlePath: /Maps/_NF/Shuttles/Expedition/panacea.yml
+  class: [Expedition, Medical]
+  engine: [AME]

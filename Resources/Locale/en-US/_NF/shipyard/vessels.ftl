@@ -54,6 +54,9 @@ shipyard-vessel-dragonfly-desc = Highly modular salvaging vessel welded together
 shipyard-vessel-decadedove-name = DYS Dove
 shipyard-vessel-decadedove-desc = Versatile expedition-capable multi-purpose light freighter.
 
+shipyard-vessel-panacea-name = Panacea
+shipyard-vessel-panacea-desc = A large medical expedition vessel outfitted with cloning, cryogenics, chemistry and a full infirmary.
+
 shipyard-vessel-paladin-name = NSF Paladin
 shipyard-vessel-paladin-desc = A small security assault craft designed for space combat equipped with an EXP-2100g mounted grenade launcher.
 

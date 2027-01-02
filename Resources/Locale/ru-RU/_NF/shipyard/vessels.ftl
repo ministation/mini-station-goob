@@ -54,6 +54,9 @@ shipyard-vessel-dragonfly-desc = Весьма модульный утилиза�
 shipyard-vessel-decadedove-name = ДИС «Голубка»
 shipyard-vessel-decadedove-desc = Универсальный многоцелевой лёгкий грузовик, приспособленный для экспедиций.
 
+shipyard-vessel-panacea-name = Панацея
+shipyard-vessel-panacea-desc = Большой медицинский экспедиционный корабль, оснащённый клонированием, криокапсулами, химической лабораторией и полноценным лазаретом.
+
 shipyard-vessel-paladin-name = СБ «Паладин»
 shipyard-vessel-paladin-desc = Малый штурмовой корабль службы безопасности для космических боёв, оснащённый подвесным гранатомётом EXP-2100g.
 
