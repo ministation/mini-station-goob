@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 
 using Content.Server.CrewManifest;
-using Content.Server.Station.Systems;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.CartridgeLoader.Cartridges;
 using Content.Shared.CCVar;
@@ -16,7 +15,6 @@ public sealed class CrewManifestCartridgeSystem : EntitySystem
     [Dependency] private readonly CartridgeLoaderSystem _cartridgeLoader = default!;
     [Dependency] private readonly IConfigurationManager _configManager = default!;
     [Dependency] private readonly CrewManifestSystem _crewManifest = default!;
-    [Dependency] private readonly StationSystem _stationSystem = default!;
 
     private static readonly EntProtoId CartridgePrototypeName = "CrewManifestCartridge";
 
@@ -59,13 +57,12 @@ public sealed class CrewManifestCartridgeSystem : EntitySystem
         if (!Resolve(uid, ref component))
             return;
 
-        var owningStation = _stationSystem.GetOwningStation(loaderUid); // Goobstation Edit - fix-crew-manifest-open-refresh
-
-        if (owningStation is null)
+        // Mini: the PDA shows the manifest of its own station or late-join outpost.
+        var manifestOwner = _crewManifest.ResolveManifestOwner(loaderUid);
+        if (manifestOwner is null)
             return;
 
-        var (stationName, entries) = _crewManifest.GetCrewManifest(owningStation.Value,
-            _crewManifest.IsPirateOutpostViewer(loaderUid));
+        var (stationName, entries) = _crewManifest.GetCrewManifest(manifestOwner.Value);
 
         var state = new CrewManifestUiState(stationName, entries);
         _cartridgeLoader.UpdateCartridgeUiState(loaderUid, state);

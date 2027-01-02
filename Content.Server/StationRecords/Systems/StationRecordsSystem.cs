@@ -3,6 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._CorvaxGoob.AppearanceConverter;
 using Content.Server.Access.Systems;
+using Content.Server.Spawners.Components;
 using Content.Shared._CorvaxGoob.AppearanceConverter;
 using Content.Shared.Access.Components;
 using Content.Shared.Forensics.Components;
@@ -13,6 +14,7 @@ using Content.Shared.PDA;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Content.Shared.Silicons.Borgs.Components;
+using Content.Shared.Station.Components;
 using Content.Shared.StationRecords;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -47,12 +49,23 @@ public sealed partial class StationRecordsSystem : SharedStationRecordsSystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly AppearanceConverterSystem _appearanceConverter = default!; // CorvaxGoob-SecurityFeatures
 
+    /// <summary>
+    ///     Spawn location that owns each general record: the station itself or a late-join outpost grid.
+    /// </summary>
+    private readonly Dictionary<StationRecordKey, EntityUid> _recordOrigins = new();
+
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn);
         SubscribeLocalEvent<EntityRenamedEvent>(OnRename);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+    }
+
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        _recordOrigins.Clear();
     }
 
     private void OnPlayerSpawn(PlayerSpawnCompleteEvent args)
@@ -175,11 +188,31 @@ public sealed partial class StationRecordsSystem : SharedStationRecordsSystem
         if (!_prototypeManager.TryIndex<JobPrototype>(jobId, out var jobPrototype))
             throw new ArgumentException($"Invalid job prototype ID: {jobId}");
 
+        // Mini: a record belongs to the late-join outpost its owner spawned on, otherwise to the station.
+        var origin = station;
+        if ((playerUid ?? idUid) is { } spawnEntity &&
+            TryComp<TransformComponent>(spawnEntity, out var spawnXform) &&
+            spawnXform.GridUid is { } spawnGrid &&
+            HasComp<LateJoinOutpostComponent>(spawnGrid))
+        {
+            origin = spawnGrid;
+        }
+
         // when adding a record that already exists use the old one
         // this happens when respawning as the same character
         if (GetRecordByName(station, name, records) is {} id)
         {
-            SetIdKey(idUid, new StationRecordKey(id, station));
+            var existingKey = new StationRecordKey(id, station);
+            var previousOrigin = GetRecordOrigin(existingKey);
+            _recordOrigins[existingKey] = origin;
+            SetIdKey(idUid, existingKey);
+            if (previousOrigin != origin)
+            {
+                // Notify both owners: the old one drops the record and the new one picks it up.
+                RaiseLocalEvent(new RecordModifiedEvent(existingKey, previousOrigin));
+                RaiseLocalEvent(new RecordModifiedEvent(existingKey, origin));
+            }
+
             return;
         }
 
@@ -210,9 +243,33 @@ public sealed partial class StationRecordsSystem : SharedStationRecordsSystem
             return;
         }
 
+        _recordOrigins[key] = origin;
         SetIdKey(idUid, key);
 
-        RaiseLocalEvent(new AfterGeneralRecordCreatedEvent(key, record, profile));
+        RaiseLocalEvent(new AfterGeneralRecordCreatedEvent(key, record, profile, origin));
+    }
+
+    /// <summary>
+    ///     Gets the spawn location that owns a general record: the station itself or a late-join outpost grid.
+    /// </summary>
+    public EntityUid GetRecordOrigin(StationRecordKey key)
+    {
+        if (!_recordOrigins.TryGetValue(key, out var origin))
+            return key.OriginStation;
+
+        // Records of an outpost that vanished or lost its marker fall back to the owning station.
+        if (origin == key.OriginStation ||
+            !Exists(origin) ||
+            TerminatingOrDeleted(origin) ||
+            !HasComp<LateJoinOutpostComponent>(origin) ||
+            !TryComp<StationMemberComponent>(origin, out var member) ||
+            member.Station != key.OriginStation)
+        {
+            _recordOrigins.Remove(key);
+            return key.OriginStation;
+        }
+
+        return origin;
     }
 
     /// <summary>
@@ -247,7 +304,9 @@ public sealed partial class StationRecordsSystem : SharedStationRecordsSystem
 
         if (records.Records.RemoveAllRecords(key.Id))
         {
-            RaiseLocalEvent(new RecordRemovedEvent(key));
+            var origin = GetRecordOrigin(key);
+            _recordOrigins.Remove(key);
+            RaiseLocalEvent(new RecordRemovedEvent(key, origin));
             return true;
         }
 
@@ -334,7 +393,8 @@ public sealed partial class StationRecordsSystem : SharedStationRecordsSystem
 
         foreach (var key in records.Records.GetRecentlyAccessed())
         {
-            RaiseLocalEvent(new RecordModifiedEvent(new StationRecordKey(key, station)));
+            var recordKey = new StationRecordKey(key, station);
+            RaiseLocalEvent(new RecordModifiedEvent(recordKey, GetRecordOrigin(recordKey)));
         }
 
         records.Records.ClearRecentlyAccessed();
@@ -350,7 +410,7 @@ public sealed partial class StationRecordsSystem : SharedStationRecordsSystem
         if (!Resolve(key.OriginStation, ref records))
             return;
 
-        RaiseLocalEvent(new RecordModifiedEvent(key));
+        RaiseLocalEvent(new RecordModifiedEvent(key, GetRecordOrigin(key)));
 
         records.Records.RemoveFromRecentlyAccessed(key.Id);
     }
@@ -430,9 +490,15 @@ public abstract class StationRecordEvent : EntityEventArgs
     public readonly StationRecordKey Key;
     public EntityUid Station => Key.OriginStation;
 
-    protected StationRecordEvent(StationRecordKey key)
+    /// <summary>
+    ///     Station or late-join outpost grid that the record belongs to.
+    /// </summary>
+    public EntityUid Origin { get; }
+
+    protected StationRecordEvent(StationRecordKey key, EntityUid origin)
     {
         Key = key;
+        Origin = origin;
     }
 }
 
@@ -453,7 +519,7 @@ public sealed class AfterGeneralRecordCreatedEvent : StationRecordEvent
     public readonly HumanoidCharacterProfile Profile;
 
     public AfterGeneralRecordCreatedEvent(StationRecordKey key, GeneralStationRecord record,
-        HumanoidCharacterProfile profile) : base(key)
+        HumanoidCharacterProfile profile, EntityUid origin) : base(key, origin)
     {
         Record = record;
         Profile = profile;
@@ -468,7 +534,7 @@ public sealed class AfterGeneralRecordCreatedEvent : StationRecordEvent
 /// </summary>
 public sealed class RecordRemovedEvent : StationRecordEvent
 {
-    public RecordRemovedEvent(StationRecordKey key) : base(key)
+    public RecordRemovedEvent(StationRecordKey key, EntityUid origin) : base(key, origin)
     {
     }
 }
@@ -480,7 +546,7 @@ public sealed class RecordRemovedEvent : StationRecordEvent
 /// </summary>
 public sealed class RecordModifiedEvent : StationRecordEvent
 {
-    public RecordModifiedEvent(StationRecordKey key) : base(key)
+    public RecordModifiedEvent(StationRecordKey key, EntityUid origin) : base(key, origin)
     {
     }
 }

@@ -26,13 +26,14 @@
 - type: startingGear
   id: NFPirateGear
   equipment:
-    jumpsuit: ClothingUniformJumpsuitPirate
-    shoes: ClothingShoesBootsLaceup
     ears: ClothingHeadsetAltFreelancer
-    back: ClothingBackpackSatchelLeather
     id: NFPiratePDA
     belt: ClothingBeltUtility
     pocket1: BasePirateUplinkPirateCrew
   storage:
     back:
     - AppraisalTool
+
+- type: chameleonOutfit
+  id: PirateChameleonOutfit
+  job: NFPirate

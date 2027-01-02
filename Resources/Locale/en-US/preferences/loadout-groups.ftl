@@ -212,3 +212,12 @@ loadout-group-medical-glasses = Medical glasses
 loadout-group-reporter-jumpsuit = Reporter jumpsuit
 
 loadout-group-psychologist-jumpsuit = Psychologist jumpsuit
+
+# Pirates
+loadout-group-pirate-jumpsuit = Pirate jumpsuit
+loadout-group-pirate-captain-head = Pirate Captain head
+loadout-group-pirate-first-mate-head = Pirate First Mate head
+loadout-group-pirate-captain-outerclothing = Pirate Captain outer clothing
+loadout-group-pirate-first-mate-outerclothing = Pirate First Mate outer clothing
+loadout-group-pirate-backpack = Pirate backpack
+loadout-group-pirate-shoes = Pirate shoes

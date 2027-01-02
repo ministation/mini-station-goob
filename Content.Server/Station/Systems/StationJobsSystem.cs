@@ -595,16 +595,14 @@ public sealed partial class StationJobsSystem : EntitySystem
                     if (outpost.JobCounts.TryGetValue(job, out var cap))
                         slots = slots is { } available ? Math.Min(available, cap) : cap;
 
-                    if (slots == 0)
-                        continue;
-
+                    // Exhausted jobs stay listed with zero slots so the late-join button remains visible but disabled.
                     outpostJobs[job] = slots;
                     continue;
                 }
 
                 // Jobs that do not exist on the owning station (for example pirates) use the outpost's own slot pool.
-                if (outpost.JobCounts.TryGetValue(job, out var outpostSlots) && outpostSlots > 0)
-                    outpostJobs[job] = outpostSlots;
+                // A job without any slot source is still shown as exhausted rather than silently disappearing.
+                outpostJobs[job] = outpost.JobCounts.TryGetValue(job, out var outpostSlots) ? outpostSlots : 0;
             }
 
             // Outpost-only jobs are advertised only at their outpost; the station keeps the slots for spawn assignment.

@@ -178,7 +178,7 @@ namespace Content.Shared.GameTicking
         /// <summary>Preview image path per late-join station.</summary>
         public Dictionary<NetEntity, string> StationIcons { get; private set; } = stationIcons ?? new();
 
-        /// <summary>Pseudo-stations that are outposts and have no crew manifest.</summary>
+        /// <summary>Pseudo-stations that are outposts; each outpost has its own crew manifest.</summary>
         public HashSet<NetEntity> OutpostStations { get; private set; } = outpostStations ?? new();
     }
 
