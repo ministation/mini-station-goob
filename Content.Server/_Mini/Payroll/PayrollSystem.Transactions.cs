@@ -3,7 +3,6 @@
 using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
 using Content.Server._Mini.AntagTokens;
-using Content.Server._Mini.TypanWar;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Chat;
 using Content.Shared.Popups;
@@ -24,7 +23,6 @@ public sealed partial class PayrollSystem
     [Dependency] private readonly AntagTokenSystem _antagTokens = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly IAdminManager _adminManager = default!;
-    [Dependency] private readonly LowPopSectorSystem _lowPop = default!;
 
     private static readonly SoundPathSpecifier PayrollPaidSound = new("/Audio/Machines/beep.ogg");
     private const string TelecrystalStackType = "Telecrystal";
@@ -390,9 +388,6 @@ public sealed partial class PayrollSystem
         var session = player.PlayerSession;
         owner = session.UserId.UserId;
         var telecrystals = TryComp<ShipyardConsoleComponent>(console, out var consoleComp) && consoleComp.Telecrystals;
-        if (consoleComp != null && _lowPop.IsShipyardRestricted(consoleComp, CurrentJobId(actor)?.Id))
-            return false;
-
         return Controls(session, actor) && (!BankIsTaipan(actor, session.UserId) || telecrystals) &&
                _blocker.CanInteract(actor, console) && _interaction.InRangeUnobstructed(actor, console);
     }
