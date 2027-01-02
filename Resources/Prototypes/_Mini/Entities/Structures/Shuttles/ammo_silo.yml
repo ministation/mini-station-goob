@@ -23,7 +23,7 @@
   - type: Storage
     grid:
     - 0,0,4,4
-    maxItemSize: Normal
+    maxItemSize: Large
     openOnActivate: false
     storageOpenSound: /Audio/Effects/closetopen.ogg
     storageCloseSound: /Audio/Effects/closetclose.ogg
@@ -31,6 +31,7 @@
       components:
       - ShuttleTurretAmmo
       tags:
+      - MagazineGrenade
       - SheetPlasma
   - type: UserInterface
     interfaces:

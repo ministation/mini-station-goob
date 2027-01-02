@@ -9,7 +9,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 03/04/2026 02:01:25
-  entityCount: 2123
+  entityCount: 2121
 maps: []
 grids:
 - 1
@@ -10242,13 +10242,6 @@ entities:
     - type: Transform
       pos: -2.5,1.5
       parent: 1
-- proto: VendingMachineEngivendPOI
-  entities:
-  - uid: 2111
-    components:
-    - type: Transform
-      pos: -3.5,10.5
-      parent: 1
 - proto: VendingMachineFlatpackVend
   entities:
   - uid: 2114
@@ -10261,7 +10254,7 @@ entities:
   - uid: 2113
     components:
     - type: Transform
-      pos: -3.5,12.5
+      pos: 4.5,-0.5
       parent: 1
 - proto: VendingMachineSalvagePOI
   entities:
@@ -10283,13 +10276,6 @@ entities:
     components:
     - type: Transform
       pos: 5.5,1.5
-      parent: 1
-- proto: VendingMachineYouToolPOI
-  entities:
-  - uid: 2112
-    components:
-    - type: Transform
-      pos: -1.5,10.5
       parent: 1
 - proto: VendingMachineYarrrDrobe
   entities:
