@@ -181,3 +181,12 @@ loadout-group-chaplain-bible = Священная книга
 loadout-group-cargo-technician-id = Грузчик, ID
 
 loadout-group-bartender-shaker = Шейкер бармена
+
+# Pirates
+loadout-group-pirate-jumpsuit = Пират, комбинезон
+loadout-group-pirate-captain-head = Капитан пиратов, голова
+loadout-group-pirate-first-mate-head = Старший помощник, голова
+loadout-group-pirate-captain-outerclothing = Капитан пиратов, верхняя одежда
+loadout-group-pirate-first-mate-outerclothing = Старший помощник, верхняя одежда
+loadout-group-pirate-backpack = Пират, рюкзак
+loadout-group-pirate-shoes = Пират, обувь

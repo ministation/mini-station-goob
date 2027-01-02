@@ -115,6 +115,8 @@ public sealed partial class StationsListControl : BoxContainer
 
     private void UpdateUi(IReadOnlyDictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> updatedJobs)
     {
+        // Keep the selected station across job-slot updates; otherwise the menu jumps back to the first station.
+        var selected = Selected;
         StationsItemList.Clear();
 
         foreach (var (key, name) in _gameTicker.StationNames)
@@ -146,10 +148,12 @@ public sealed partial class StationsListControl : BoxContainer
         _lastJobState = updatedJobs;
         Sort();
 
-        if (Selected == null && StationsItemList.Count > 0)
-        {
-            Enumerable.First(StationsItemList).Selected = true;
-        }
+        var toSelect = selected is { } previous
+            ? StationsItemList.FirstOrDefault(item => (NetEntity) item.Metadata! == previous)
+            : null;
+        toSelect ??= Enumerable.FirstOrDefault(StationsItemList);
+        if (toSelect != null)
+            toSelect.Selected = true;
     }
 
     private Texture? LoadIcon(string iconPath)

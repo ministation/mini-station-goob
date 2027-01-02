@@ -273,7 +273,7 @@ public sealed class PirateCoveMapTest
             });
         });
 
-        // Exhausting the crew pool hides the job from the late-join list.
+        // Exhausting the crew pool keeps the job listed with zero slots.
         await server.WaitAssertion(() =>
         {
             Assert.That(stationJobs.TryConsumeOutpostJobSlot(outpostGrid, Crew), Is.True);
@@ -283,8 +283,10 @@ public sealed class PirateCoveMapTest
         await pair.RunTicksSync(10);
         await pair.Client.WaitAssertion(() =>
         {
-            Assert.That(clientTicker.JobsAvailable[netOutpost].ContainsKey(Crew), Is.False,
-                "Exhausted outpost-only jobs must be hidden from the late-join list.");
+            Assert.That(clientTicker.JobsAvailable[netOutpost].TryGetValue(Crew, out var crewSlots), Is.True,
+                "Exhausted outpost-only jobs must stay in the late-join list.");
+            Assert.That(crewSlots, Is.EqualTo(0),
+                "Exhausted outpost-only jobs must advertise zero slots.");
             Assert.That(clientTicker.JobsAvailable[netStation].ContainsKey(Crew), Is.False,
                 "Exhausted outpost-only jobs must not stay on the station late-join list.");
         });

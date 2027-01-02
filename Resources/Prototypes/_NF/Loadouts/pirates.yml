@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Pirate crew
+- type: roleLoadout
+  id: JobNFPirate
+  groups:
+  - PirateJumpsuit
+  - PirateBackpack
+  - PirateShoes
+
+# Pirate First Mate
+- type: roleLoadout
+  id: JobNFPirateFirstMate
+  groups:
+  - PirateFirstMateHead
+  - PirateJumpsuit
+  - PirateBackpack
+  - PirateFirstMateOuterClothing
+  - PirateShoes
+
+# Pirate Captain
+- type: roleLoadout
+  id: JobNFPirateCaptain
+  groups:
+  - PirateCaptainHead
+  - PirateJumpsuit
+  - PirateBackpack
+  - PirateCaptainOuterClothing
+  - PirateShoes
+
+# Jumpsuit
+- type: loadoutGroup
+  id: PirateJumpsuit
+  name: loadout-group-pirate-jumpsuit
+  minLimit: 1
+  loadouts:
+  - PirateUniform
+
+- type: loadout
+  id: PirateUniform
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitPirate
+
+# Head
+- type: loadoutGroup
+  id: PirateCaptainHead
+  name: loadout-group-pirate-captain-head
+  minLimit: 0
+  defaultSelected: 1
+  loadouts:
+  - PirateHat
+  - PirateTricorn
+
+- type: loadoutGroup
+  id: PirateFirstMateHead
+  name: loadout-group-pirate-first-mate-head
+  minLimit: 0
+  defaultSelected: 1
+  loadouts:
+  - PirateTricorn
+  - PirateHat
+
+- type: loadout
+  id: PirateHat
+  equipment:
+    head: ClothingHeadHatPirate
+
+- type: loadout
+  id: PirateTricorn
+  equipment:
+    head: ClothingHeadHatPirateTricord
+
+# Back
+- type: loadoutGroup
+  id: PirateBackpack
+  name: loadout-group-pirate-backpack
+  minLimit: 1
+  loadouts:
+  - PirateLeatherSatchel
+  - CommonSatchel
+  - CommonBackpack
+  - CommonDuffel
+  - CommonMessenger
+
+- type: loadout
+  id: PirateLeatherSatchel
+  equipment:
+    back: ClothingBackpackSatchelLeather
+
+# Outer clothing
+- type: loadoutGroup
+  id: PirateCaptainOuterClothing
+  name: loadout-group-pirate-captain-outerclothing
+  minLimit: 0
+  defaultSelected: 1
+  loadouts:
+  - PirateCoat
+  - GentleCoat
+
+- type: loadoutGroup
+  id: PirateFirstMateOuterClothing
+  name: loadout-group-pirate-first-mate-outerclothing
+  minLimit: 0
+  defaultSelected: 1
+  loadouts:
+  - GentleCoat
+  - PirateCoat
+
+- type: loadout
+  id: PirateCoat
+  equipment:
+    outerClothing: ClothingOuterCoatPirate
+
+- type: loadout
+  id: GentleCoat
+  equipment:
+    outerClothing: ClothingOuterCoatGentle
+
+# Shoes
+- type: loadoutGroup
+  id: PirateShoes
+  name: loadout-group-pirate-shoes
+  minLimit: 1
+  loadouts:
+  - PirateLaceupShoes
+  - BlackShoes
+  - WinterBoots
+
+- type: loadout
+  id: PirateLaceupShoes
+  equipment:
+    shoes: ClothingShoesBootsLaceup

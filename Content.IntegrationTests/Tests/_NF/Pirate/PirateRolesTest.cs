@@ -17,11 +17,13 @@ using Content.Server.Roles;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Access;
+using Content.Shared.Clothing;
 using Content.Shared.Mind;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.PDA;
 using Content.Shared.Preferences;
+using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
 using Content.Shared.StatusIcon;
@@ -49,6 +51,32 @@ public sealed class PirateRolesTest
         ("NFPirate", "JobIconNFPirate", "AutoPirate", "NFPiratePDA", "BasePirateUplinkPirateCrew"),
     };
 
+    private static readonly Dictionary<string, (string Group, string Loadout, string Slot, string Entity)[]> DefaultLoadouts = new()
+    {
+        ["NFPirateCaptain"] = new (string Group, string Loadout, string Slot, string Entity)[]
+        {
+            ("PirateCaptainHead", "PirateHat", "head", "ClothingHeadHatPirate"),
+            ("PirateJumpsuit", "PirateUniform", "jumpsuit", "ClothingUniformJumpsuitPirate"),
+            ("PirateBackpack", "PirateLeatherSatchel", "back", "ClothingBackpackSatchelLeather"),
+            ("PirateCaptainOuterClothing", "PirateCoat", "outerClothing", "ClothingOuterCoatPirate"),
+            ("PirateShoes", "PirateLaceupShoes", "shoes", "ClothingShoesBootsLaceup"),
+        },
+        ["NFPirateFirstMate"] = new (string Group, string Loadout, string Slot, string Entity)[]
+        {
+            ("PirateFirstMateHead", "PirateTricorn", "head", "ClothingHeadHatPirateTricord"),
+            ("PirateJumpsuit", "PirateUniform", "jumpsuit", "ClothingUniformJumpsuitPirate"),
+            ("PirateBackpack", "PirateLeatherSatchel", "back", "ClothingBackpackSatchelLeather"),
+            ("PirateFirstMateOuterClothing", "GentleCoat", "outerClothing", "ClothingOuterCoatGentle"),
+            ("PirateShoes", "PirateLaceupShoes", "shoes", "ClothingShoesBootsLaceup"),
+        },
+        ["NFPirate"] = new (string Group, string Loadout, string Slot, string Entity)[]
+        {
+            ("PirateJumpsuit", "PirateUniform", "jumpsuit", "ClothingUniformJumpsuitPirate"),
+            ("PirateBackpack", "PirateLeatherSatchel", "back", "ClothingBackpackSatchelLeather"),
+            ("PirateShoes", "PirateLaceupShoes", "shoes", "ClothingShoesBootsLaceup"),
+        },
+    };
+
     [Test]
     public async Task PiratePrototypesAndDefinitionSelectionAreWired()
     {
@@ -62,7 +90,7 @@ public sealed class PirateRolesTest
 
         await server.WaitAssertion(() =>
         {
-            // Jobs, starting gear and job specials.
+            // Jobs, starting gear, role loadouts and job specials.
             foreach (var (jobId, icon, autoComp, pda, uplink) in Jobs)
             {
                 Assert.That(protoMan.TryIndex<JobPrototype>(jobId, out var job), Is.True, $"Job {jobId} must exist.");
@@ -76,9 +104,38 @@ public sealed class PirateRolesTest
                 var gear = protoMan.Index<StartingGearPrototype>(job.StartingGear!.Value);
                 Assert.That(gear.Equipment["id"], Is.EqualTo(new EntProtoId(pda)), $"{jobId} must carry {pda}.");
                 Assert.That(gear.Equipment["pocket1"], Is.EqualTo(new EntProtoId(uplink)), $"{jobId} must carry {uplink}.");
-                Assert.That(gear.Equipment["jumpsuit"], Is.EqualTo(new EntProtoId("ClothingUniformJumpsuitPirate")));
                 Assert.That(gear.Storage.TryGetValue("back", out var back), Is.True, $"{jobId} must fill the backpack.");
                 Assert.That(back, Does.Contain(new EntProtoId("AppraisalTool")));
+
+                // Configurable clothing lives in the role loadout; leaving it in startingGear would overwrite the player's choice.
+                foreach (var slot in new[] { "jumpsuit", "head", "outerClothing", "shoes", "back" })
+                {
+                    Assert.That(gear.Equipment.ContainsKey(slot), Is.False,
+                        $"{jobId} must not equip {slot} in startingGear, it would override the loadout.");
+                }
+
+                var roleLoadoutId = LoadoutSystem.GetJobPrototype(jobId);
+                Assert.That(protoMan.TryIndex<RoleLoadoutPrototype>(roleLoadoutId, out var roleLoadout), Is.True,
+                    $"{jobId} must have a role loadout ({roleLoadoutId}).");
+
+                var defaultLoadout = new RoleLoadout(roleLoadoutId);
+                defaultLoadout.SetDefault(new HumanoidCharacterProfile(), null, protoMan);
+
+                foreach (var (group, loadoutId, slot, entity) in DefaultLoadouts[jobId])
+                {
+                    Assert.That(roleLoadout!.Groups, Does.Contain(new ProtoId<LoadoutGroupPrototype>(group)),
+                        $"{jobId} must include the {group} loadout group.");
+                    Assert.That(defaultLoadout.SelectedLoadouts.TryGetValue(group, out var selected), Is.True,
+                        $"{jobId} must select a default loadout for {group}.");
+                    Assert.That(selected!.Select(l => l.Prototype.Id), Is.EquivalentTo(new[] { loadoutId }),
+                        $"{jobId} must default to {loadoutId} in {group}.");
+
+                    var loadoutProto = protoMan.Index<LoadoutPrototype>(loadoutId);
+                    Assert.That(loadoutProto.Equipment.TryGetValue(slot, out var item), Is.True,
+                        $"{loadoutId} must equip {slot}.");
+                    Assert.That(item, Is.EqualTo(new EntProtoId(entity)),
+                        $"{loadoutId} must equip {entity} in {slot}.");
+                }
 
                 var specials = job.Special.OfType<AddComponentSpecial>().ToList();
                 Assert.That(specials.Any(s => s.Components.ContainsKey(autoComp)), Is.True,

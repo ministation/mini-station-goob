@@ -10,9 +10,9 @@ public sealed class CrewManifestEui : BaseEui
     private readonly CrewManifestSystem _crewManifest;
 
     /// <summary>
-    ///     Station this EUI instance is currently tracking.
+    ///     Station or late-join outpost this EUI instance is currently tracking.
     /// </summary>
-    private readonly EntityUid _station;
+    private readonly EntityUid _manifestOwner;
 
     /// <summary>
     ///     Current owner of this UI, if it has one. This is
@@ -21,17 +21,16 @@ public sealed class CrewManifestEui : BaseEui
     /// </summary>
     public readonly EntityUid? Owner;
 
-    public CrewManifestEui(EntityUid station, EntityUid? owner, CrewManifestSystem crewManifestSystem)
+    public CrewManifestEui(EntityUid manifestOwner, EntityUid? owner, CrewManifestSystem crewManifestSystem)
     {
-        _station = station;
+        _manifestOwner = manifestOwner;
         Owner = owner;
         _crewManifest = crewManifestSystem;
     }
 
     public override CrewManifestEuiState GetNewState()
     {
-        var piratesOnly = Owner is { } owner && _crewManifest.IsPirateOutpostViewer(owner);
-        var (name, entries) = _crewManifest.GetCrewManifest(_station, piratesOnly);
+        var (name, entries) = _crewManifest.GetCrewManifest(_manifestOwner);
         return new(name, entries);
     }
 
@@ -39,6 +38,6 @@ public sealed class CrewManifestEui : BaseEui
     {
         base.Closed();
 
-        _crewManifest.CloseEui(_station, Player, Owner);
+        _crewManifest.CloseEui(_manifestOwner, Player, Owner);
     }
 }

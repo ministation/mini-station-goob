@@ -121,6 +121,99 @@ public sealed class LateJoinOutpostTest
     }
 
     [Test]
+    public async Task ExhaustedOutpostRolesStayListedWithZeroSlots()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            DummyTicker = false,
+            Connected = true,
+        });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        ProtoId<JobPrototype> crew = "NFPirate";
+        ProtoId<JobPrototype> guildMaster = "AdventurerGuildMaster";
+
+        var setup = await CreateStationWithOutpost(
+            pair,
+            map,
+            new ResPath(BlankFlagIcon),
+            new[] { Pilot, WardenHelper, crew, guildMaster },
+            withSecurityOutpost: false,
+            jobCounts: new Dictionary<ProtoId<JobPrototype>, int> { [Pilot] = 2, [crew] = 1 });
+
+        var serverEntMan = server.EntMan;
+        NetEntity netStation = default;
+        NetEntity netOutpost = default;
+        await server.WaitPost(() =>
+        {
+            netStation = serverEntMan.GetNetEntity(setup.Station);
+            netOutpost = serverEntMan.GetNetEntity(setup.OutpostGrid);
+        });
+        await pair.RunTicksSync(10);
+
+        var clientTicker = client.System<ClientGameTicker>();
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(clientTicker.JobsAvailable.TryGetValue(netOutpost, out var outpostJobs), Is.True,
+                "Outpost must expose its job slots.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(outpostJobs!.Keys, Is.EquivalentTo(new[] { Pilot, WardenHelper, crew, guildMaster }),
+                    "Outpost must list every job from LateJoinOutpostComponent.Jobs.");
+                Assert.That(outpostJobs[Pilot], Is.EqualTo(2));
+                Assert.That(outpostJobs[WardenHelper], Is.EqualTo(2));
+                Assert.That(outpostJobs[crew], Is.EqualTo(1));
+                Assert.That(outpostJobs[guildMaster], Is.EqualTo(0),
+                    "A job with no station slot and no outpost slot limit must be listed as exhausted.");
+            });
+        });
+
+        // Exhaust every role: station-backed jobs by draining station slots,
+        // and the outpost-only pirate pool through its own consumed slots.
+        await server.WaitPost(() =>
+        {
+            var stationJobs = server.System<StationJobsSystem>();
+            Assert.That(stationJobs.TrySetJobSlot(setup.Station, Pilot, 0), Is.True);
+            Assert.That(stationJobs.TrySetJobSlot(setup.Station, WardenHelper, 0), Is.True);
+            Assert.That(stationJobs.TryConsumeOutpostJobSlot(setup.OutpostGrid, crew), Is.True);
+        });
+        await pair.RunTicksSync(10);
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(clientTicker.StationNames.ContainsKey(netOutpost), Is.True,
+                "Outpost must stay in the late-join station list when all its roles are exhausted.");
+            Assert.That(clientTicker.OutpostStations.Contains(netOutpost), Is.True,
+                "Exhausted outpost must stay flagged as an outpost.");
+            Assert.That(clientTicker.JobsAvailable.TryGetValue(netOutpost, out var outpostJobs), Is.True,
+                "Exhausted outpost must keep its job entries.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(outpostJobs!.Keys, Is.EquivalentTo(new[] { Pilot, WardenHelper, crew, guildMaster }),
+                    "Exhausted roles must stay listed instead of disappearing.");
+                Assert.That(outpostJobs[Pilot], Is.EqualTo(0),
+                    "Exhausted outpost role must advertise zero slots.");
+                Assert.That(outpostJobs[WardenHelper], Is.EqualTo(0),
+                    "Exhausted outpost-only role must advertise zero slots.");
+                Assert.That(outpostJobs[crew], Is.EqualTo(0),
+                    "Exhausted outpost-only job pool must advertise zero slots.");
+                Assert.That(outpostJobs[guildMaster], Is.EqualTo(0));
+                Assert.That(clientTicker.JobsAvailable[netStation].ContainsKey(WardenHelper), Is.False,
+                    "Outpost-only roles must stay off the station late-join list.");
+                Assert.That(clientTicker.JobsAvailable[netStation].ContainsKey(crew), Is.False,
+                    "Outpost-only pirate roles must stay off the station late-join list.");
+                Assert.That(clientTicker.JobsAvailable[netStation].TryGetValue(Pilot, out var stationPilot), Is.True);
+                Assert.That(stationPilot, Is.EqualTo(0),
+                    "Station roles must keep advertising zero slots too.");
+            });
+        });
+
+        await server.WaitPost(() => serverEntMan.DeleteEntity(setup.Station));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task ExplicitLateJoinChoiceSpawnsOnOutpostOrInStationCryo()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings
