@@ -1,0 +1,29 @@
+{
+  "copyright": "Original Chimera locker by Doner#4037 (Discord) / Chimera, welded overlay from tgstation CC-BY-SA-3.0, Mini Station port",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "chimera"
+    },
+    {
+      "name": "chimera_open"
+    },
+    {
+      "name": "chimera_door"
+    },
+    {
+      "name": "generic"
+    },
+    {
+      "name": "generic_door"
+    },
+    {
+      "name": "welded"
+    }
+  ],
+  "version": 1
+}

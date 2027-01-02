@@ -1,0 +1,26 @@
+{
+  "copyright": "Doner#4037 (Discord), Chimera gas mask port / Mini Station rework",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "directions": 4,
+      "name": "equipped-MASK"
+    },
+    {
+      "name": "icon"
+    },
+    {
+      "directions": 4,
+      "name": "inhand-left"
+    },
+    {
+      "directions": 4,
+      "name": "inhand-right"
+    }
+  ],
+  "version": 1
+}

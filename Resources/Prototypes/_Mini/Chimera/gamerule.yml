@@ -1,0 +1,189 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Режим Химические оперативники (Chimera), построенный по образу ядерных оперативников.
+
+- type: entity
+  parent: BaseObjective
+  id: ChimeraDetonateObjective
+  components:
+  - type: Objective
+    issuer: objective-issuer-syndicate
+    unique: false
+    difficulty: 1
+    icon:
+      sprite: Objects/Devices/nuke.rsi
+      state: nuclearbomb_base
+  - type: DetonateNukeCondition
+
+- type: entity
+  parent: BaseNukeopsRule
+  id: Chimera
+  components:
+  - type: GameRule
+    minPlayers: 25 # Mini: как у ядерных оперативников
+  - type: LoadMapRule
+    mapPath: /Maps/_Mini/Chimera/chimera_outpost.yml
+  - type: AntagObjectives
+    objectives:
+    - ChimeraDetonateObjective
+  - type: NukeopsRule
+    localePrefix: chimera-
+    roundEndTextAnnouncement: chimera-no-more-threat-announcement
+  - type: Tag
+    tags:
+    - LoneRunRule
+  - type: AntagSelection
+    selectionTime: PrePlayerSpawn
+    agentName: chimera-roundend-name
+    definitions:
+    - prefRoles:
+      - ChimeraVocalist
+      fallbackRoles: [ChimeraChemist, ChimeraAtmos, ChimeraOperative]
+      spawnerPrototype: SpawnPointChimeraVocalist
+      startingGear: ChimeraVocalistGear
+      min: 1
+      max: 1
+      unequipOldGear: true
+      chaosScore: 300
+      skills:
+      - All
+      roleLoadout:
+      - RoleSurvivalNukie
+      components:
+      - type: GhostPanelAntagonistMarker
+        name: ghost-panel-antagonist-chimera-name
+        description: ghost-panel-antagonist-chimera-description
+        priority: 10
+      - type: NukeOperative
+      - type: RandomMetadata
+        nameSegments:
+        - NamesSyndicateElite
+        nameFormat: name-format-chimera-vocalist
+      - type: NpcFactionMember
+        factions:
+        - Syndicate
+      mindRoles:
+      - MindRoleChimeraVocalist
+    - prefRoles:
+      - ChimeraChemist
+      fallbackRoles: [ChimeraAtmos, ChimeraOperative, ChimeraVocalist]
+      spawnerPrototype: SpawnPointChimeraChemist
+      startingGear: ChimeraChemistGear
+      min: 1
+      max: 1
+      unequipOldGear: true
+      chaosScore: 300
+      skills:
+      - All
+      roleLoadout:
+      - RoleSurvivalNukie
+      components:
+      - type: GhostPanelAntagonistMarker
+        name: ghost-panel-antagonist-chimera-name
+        description: ghost-panel-antagonist-chimera-description
+        priority: 10
+      - type: NukeOperative
+      - type: RandomMetadata
+        nameSegments:
+        - NamesSyndicateNormal
+        nameFormat: name-format-chimera-chemist
+      - type: NpcFactionMember
+        factions:
+        - Syndicate
+      - type: SurgerySpeedModifier
+        speedModifier: 1.5
+      mindRoles:
+      - MindRoleChimeraChemist
+    - prefRoles:
+      - ChimeraAtmos
+      fallbackRoles: [ChimeraOperative, ChimeraChemist]
+      spawnerPrototype: SpawnPointChimeraAtmos
+      startingGear: ChimeraAtmosGear
+      min: 1
+      max: 1
+      unequipOldGear: true
+      chaosScore: 300
+      skills:
+      - All
+      roleLoadout:
+      - RoleSurvivalNukie
+      components:
+      - type: GhostPanelAntagonistMarker
+        name: ghost-panel-antagonist-chimera-name
+        description: ghost-panel-antagonist-chimera-description
+        priority: 10
+      - type: NukeOperative
+      - type: RandomMetadata
+        nameSegments:
+        - NamesSyndicateNormal
+        nameFormat: name-format-chimera-atmos
+      - type: NpcFactionMember
+        factions:
+        - Syndicate
+      mindRoles:
+      - MindRoleChimeraAtmos
+    - prefRoles:
+      - ChimeraOperative
+      fallbackRoles: [ChimeraChemist, ChimeraAtmos, ChimeraVocalist]
+      spawnerPrototype: SpawnPointChimeraOperative
+      startingGear: ChimeraOperativeGear
+      min: 2
+      max: 2
+      unequipOldGear: true
+      chaosScore: 300
+      skills:
+      - All
+      roleLoadout:
+      - RoleSurvivalNukie
+      components:
+      - type: GhostPanelAntagonistMarker
+        name: ghost-panel-antagonist-chimera-name
+        description: ghost-panel-antagonist-chimera-description
+        priority: 10
+      - type: NukeOperative
+      - type: RandomMetadata
+        nameSegments:
+        - NamesSyndicateNormal
+        nameFormat: name-format-nukie-operator
+      - type: NpcFactionMember
+        factions:
+        - Syndicate
+      mindRoles:
+      - MindRoleChimeraOperative
+  - type: DynamicRuleCost
+    cost: 200
+
+- type: gamePreset
+  id: Chimera
+  alias:
+    - chimera
+    - chimeraops
+    - chemops
+  name: chimera-title
+  description: chimera-description
+  showInVote: true
+  minPlayers: 25
+  rules:
+    - Chimera
+    - DummyNonAntagChance
+    - SubGamemodesRuleNoWizardNoXenoborg
+    - BasicStationEventScheduler
+    - MeteorSwarmScheduler
+    - SpaceTrafficControlEventScheduler
+    - BasicRoundstartVariation
+
+- type: incompatibleModes
+  id: Chimera
+  modes:
+    - Nukeops
+    - Honkops
+    - Zombie
+    - Revolutionary
+    - BlobGameMode
+    - CosmicCult
+    - Heretic
+    - Changeling
+    - Wizard
+    - Ratvar
+    - BloodCult
+    - BloodBrothers
+    - Xenoborgs

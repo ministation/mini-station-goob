@@ -1,0 +1,894 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Скафандры Химических оперативников (Chimera), порт с DS14 на билд Mini Station (TG).
+
+- type: entity
+  parent: [ClothingOuterHardsuitBase, BaseSyndicateContraband]
+  id: ChimeraClothingOuterHardsuitBase_vol1
+  name: скафандр Солиста
+  description: Тяжелобронированный скафандр Солиста из Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite.rsi
+    size: Huge
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite.rsi
+    state: icon
+  - type: PressureProtection
+    highPressureMultiplier: 0.05
+    lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.001
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: FireProtection
+    reduction: 0.8
+  - type: StaminaResistance
+    damageCoefficient: 0.7
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.65
+        Slash: 0.65
+        Piercing: 0.5
+        Heat: 0.5
+        Cold: 0.5
+        Shock: 0.5
+        Radiation: 0.2
+        Caustic: 0.35
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  - type: Tag
+    tags:
+    - Hardsuit
+    - WhitelistChameleon
+
+- type: entity
+  parent: [ClothingHeadHardsuitWithLightBase, BaseSyndicateContraband]
+  id: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  name: шлем Солиста
+  description: Тяжелобронированный шлем скафандра Солиста.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: orange
+  - type: PressureProtection
+    highPressureMultiplier: 0.08
+    lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.005
+    coolingCoefficient: 0.005
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
+  - type: StaminaResistance
+    damageCoefficient: 0.55
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.5
+        Heat: 0.5
+        Cold: 0.5
+        Shock: 0.5
+        Radiation: 0.2
+        Caustic: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraLeaderClothingOuterHardsuit_vol1
+  name: скафандр Вокалиста
+  description: Тяжелобронированный скафандр Вокалиста из Лидер-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_leader.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_leader.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_leader.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_leader.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraLeaderClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.45
+  - type: StaminaResistance
+    damageCoefficient: 0.65
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.45
+        Heat: 0.5
+        Cold: 0.5
+        Shock: 0.5
+        Radiation: 0.2
+        Caustic: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraLeaderClothingOuterHardsuitHelmet_vol1
+  name: шлем Вокалиста
+  description: Тяжелобронированный шлем скафандра Вокалиста из Лидер-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_leader_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_leader_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_leader_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: orange
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraBodyguardClothingOuterHardsuit_vol1
+  name: скафандр Гитариста
+  description: Усиленный бронированный скафандр Гитариста, телохранителя из Лидер-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_bodyguard.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_bodyguard.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_bodyguard.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_bodyguard.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraBodyguardClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: ExplosionResistance
+    damageCoefficient: 0.3
+  - type: StaminaResistance
+    damageCoefficient: 0.6
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.4
+        Heat: 0.4
+        Cold: 0.4
+        Shock: 0.4
+        Radiation: 0.2
+        Caustic: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraBodyguardClothingOuterHardsuitHelmet_vol1
+  name: шлем Гитариста
+  description: Шлем Гитариста с усиленной защитой от оглушения.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_bodyguard_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_bodyguard_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_bodyguard_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: orange
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.45
+        Slash: 0.45
+        Piercing: 0.4
+        Heat: 0.4
+        Cold: 0.4
+        Shock: 0.4
+        Radiation: 0.2
+        Caustic: 0.35
+  - type: StaminaResistance
+    damageCoefficient: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraMedicClothingOuterHardsuit_vol1
+  name: скафандр Химика
+  description: Тяжелобронированный скафандр Химика из Химик-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_medic.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_medic.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_medic.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_medic.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraMedicClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.55
+        Heat: 0.55
+        Cold: 0.55
+        Shock: 0.5
+        Radiation: 0.2
+        Caustic: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraMedicClothingOuterHardsuitHelmet_vol1
+  name: шлем Химика
+  description: Шлем скафандра Химика из Химик-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_medic_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_medic_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_medic_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#adffec"
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraMedicAssistClothingOuterHardsuit_vol1
+  name: скафандр Соло-Химика
+  description: Тяжелобронированный скафандр Соло-Химика из Химик-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_medic_assist.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_medic_assist.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_medic_assist.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_medic_assist.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraMedicAssistClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraMedicAssistClothingOuterHardsuitHelmet_vol1
+  name: шлем Соло-Химика
+  description: Шлем скафандра Соло-Химика из Химик-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_medic_assist_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_medic_assist_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_medic_assist_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#adffec"
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraParamedicClothingOuterHardsuit_vol1
+  name: скафандр Скороход
+  description: Облегчённый скафандр, повышающий скорость носителя, из Химик-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_paramedic.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_paramedic.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_paramedic.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_paramedic.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraParamedicClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 1.2
+    sprintModifier: 1.2
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.6
+        Heat: 0.6
+        Cold: 0.6
+        Shock: 0.55
+        Radiation: 0.2
+        Caustic: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraParamedicClothingOuterHardsuitHelmet_vol1
+  name: шлем Скорохода
+  description: Облегчённый шлем из Химик-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_paramedic_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_paramedic_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_paramedic_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#adffec"
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraCoronerClothingOuterHardsuit_vol1
+  name: скафандр Реквием
+  description: Тяжелобронированный скафандр медика-реаниматора из Химик-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_coroner.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_coroner.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_coroner.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_coroner.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraCoronerClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraCoronerClothingOuterHardsuitHelmet_vol1
+  name: шлем Реквиема
+  description: Шлем скафандра медика-реаниматора из Химик-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_coroner_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_coroner_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_coroner_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#00FF7F"
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraAtmosClothingOuterHardsuit_vol1
+  name: скафандр Атмоса
+  description: Тяжелобронированный скафандр Атмоса из Атмос-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_atmos.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_atmos.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_atmos.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_atmos.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraAtmosClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+  - type: FireProtection
+    reduction: 0.85
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.55
+        Heat: 0.4
+        Cold: 0.45
+        Shock: 0.5
+        Radiation: 0.2
+        Caustic: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraAtmosClothingOuterHardsuitHelmet_vol1
+  name: шлем Атмоса
+  description: Шлем скафандра Атмоса из Атмос-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_atmos_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_atmos_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_atmos_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: orange
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraAtmosAssistClothingOuterHardsuit_vol1
+  name: скафандр Соло-Атмоса
+  description: Тяжелобронированный скафандр Соло-Атмоса из Атмос-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_atmos_assist.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_atmos_assist.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_atmos_assist.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_atmos_assist.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraAtmosAssistClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraAtmosAssistClothingOuterHardsuitHelmet_vol1
+  name: шлем Соло-Атмоса
+  description: Шлем скафандра Соло-Атмоса из Атмос-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_atmos_assist_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_atmos_assist_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_atmos_assist_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: orange
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraChemistClothingOuterHardsuit_vol1
+  name: скафандр Распад
+  description: Тяжелобронированный скафандр, излучающий радиацию, из Атмос-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_chemist.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_chemist.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_chemist.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_chemist.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraChemistClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.55
+        Heat: 0.5
+        Cold: 0.5
+        Shock: 0.5
+        Radiation: 0.05
+        Caustic: 0.35
+  - type: RadiationSource
+    intensity: 1
+    slope: 0.1
+  - type: PointLight
+    radius: 1.5
+    energy: 1.5
+    color: "#FFFF00"
+    castShadows: false
+    netsync: false
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraChemistClothingOuterHardsuitHelmet_vol1
+  name: шлем Распада
+  description: Шлем скафандра, излучающего радиацию, из Атмос-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_chemist_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_chemist_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_chemist_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#00FF7F"
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraGasClothingOuterHardsuit_vol1
+  name: скафандр Вонючка
+  description: Тяжелобронированный скафандр со встроенным газовым баллоном на 500 литров из Атмос-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_gas.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_gas.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_gas.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_gas.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraGasClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+  - type: Tag
+    tags:
+    - Hardsuit
+    - WhitelistChameleon
+    - GasTank
+  - type: ActivatableUI
+    key: enum.SharedGasTankUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.SharedGasTankUiKey.Key:
+        type: GasTankBoundUserInterface
+  - type: GasTank
+    outputPressure: 21.3
+    air:
+      volume: 500
+      temperature: 293.15
+      moles:
+        Oxygen: 86
+        Nitrogen: 324
+    tankLowPressure: 30.0
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraGasClothingOuterHardsuitHelmet_vol1
+  name: шлем Вонючки
+  description: Шлем скафандра со встроенным газовым баллоном из Атмос-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_gas_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_gas_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_gas_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#00FF7F"
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraSupportOuterClothingHardsuit_vol1
+  name: силовой костюм Барабанщика
+  description: Силовой костюм Барабанщика из Танк-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_support.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_support.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_support.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_support.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraSupportClothingHeadHelmetHardsuit_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.75
+    sprintModifier: 0.6
+  - type: ExplosionResistance
+    damageCoefficient: 0.2
+  - type: StaminaResistance
+    damageCoefficient: 0.4
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.3
+        Slash: 0.3
+        Piercing: 0.25
+        Heat: 0.3
+        Cold: 0.3
+        Shock: 0.3
+        Radiation: 0.15
+        Caustic: 0.3
+  - type: Reflect
+    reflectProb: 0.05
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraSupportClothingHeadHelmetHardsuit_vol1
+  name: силовой шлем Барабанщика
+  description: Силовой шлем Барабанщика из Танк-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_support_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_support_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_support_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#66FF00"
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraSupportAssistClothingOuterHardsuit_vol1
+  name: скафандр Соло-Барабанщика
+  description: Тяжелобронированный скафандр Соло-Барабанщика из Танк-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_support_assist.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_support_assist.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_support_assist.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_support_assist.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraSupportAssistClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: ExplosionResistance
+    damageCoefficient: 0.4
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.55
+        Slash: 0.55
+        Piercing: 0.45
+        Heat: 0.45
+        Cold: 0.45
+        Shock: 0.45
+        Radiation: 0.2
+        Caustic: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraSupportAssistClothingOuterHardsuitHelmet_vol1
+  name: шлем Соло-Барабанщика
+  description: Шлем скафандра Соло-Барабанщика из Танк-команды Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_support_assist_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_support_assist_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_support_assist_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#66FF00"
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: CustomArmadaClothingOuterHardsuit_vol1
+  name: скафандр Армада
+  description: Тяжелобронированный скафандр подрывника со взрывоустойчивой конструкцией.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_armada.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_armada.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_armada.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_armada.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: CustomArmadaClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.15
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.6
+        Heat: 0.5
+        Cold: 0.5
+        Shock: 0.5
+        Radiation: 0.2
+        Caustic: 0.35
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: CustomArmadaClothingOuterHardsuitHelmet_vol1
+  name: шлем Армады
+  description: Взрывоустойчивый шлем скафандра подрывника Армада.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_armada_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_armada_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_armada_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: orange
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraNeutralClothingOuterHardsuit_vol1
+  name: жёлтый скафандр торговца
+  description: Тяжелобронированный скафандр торговца жёлтого оттенка.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_neutral.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_neutral.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_neutral.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_neutral.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraNeutralClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraNeutralClothingOuterHardsuitHelmet_vol1
+  name: жёлтый шлем торговца
+  description: Шлем скафандра торговца жёлтого оттенка.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_neutral_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_neutral_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_neutral_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: orange
+
+- type: entity
+  parent: ChimeraNeutralClothingOuterHardsuit_vol1
+  id: ChimeraMerchantClothingOuterHardsuit_vol1
+  name: синий скафандр торговца
+  description: Тяжелобронированный скафандр торговца синего оттенка.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_merchant.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_merchant.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_merchant.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_merchant.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraMerchantClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.55
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraMerchantClothingOuterHardsuitHelmet_vol1
+  name: синий шлем торговца
+  description: Шлем скафандра торговца синего оттенка.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_merchant_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_merchant_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_merchant_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: orange
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitBase_vol1
+  id: ChimeraIridiumClothingOuterHardsuit_vol1
+  name: скафандр Иридий
+  description: Скафандр с плотным иридиевым покрытием и защитой от кислот и радиации из архива Химеры.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_iridium.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_iridium.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hardsuite_iridium.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_iridium.rsi
+    state: icon
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: ChimeraIridiumClothingOuterHardsuitHelmet_vol1
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: ExplosionResistance
+    damageCoefficient: 0.45
+  - type: StaminaResistance
+    damageCoefficient: 0.65
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.45
+        Heat: 0.45
+        Cold: 0.45
+        Shock: 0.4
+        Radiation: 0.05
+        Caustic: 0.2
+
+- type: entity
+  parent: ChimeraClothingOuterHardsuitHelmetBase_vol1
+  id: ChimeraIridiumClothingOuterHardsuitHelmet_vol1
+  name: шлем Иридий
+  description: Шлем скафандра с иридиевым покрытием из архива Химеры.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hardsuite_iridium_helmet.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hardsuite_iridium_helmet.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hardsuite_iridium_helmet.rsi
+    state: icon
+  - type: PointLight
+    color: "#66FF00"

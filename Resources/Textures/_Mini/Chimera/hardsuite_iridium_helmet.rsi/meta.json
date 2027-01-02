@@ -1,0 +1,25 @@
+{
+  "copyright": "Doner#4037 (Discord), Chimera iridium suit / Mini Station port",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "icon-flash"
+    },
+    {
+      "directions": 4,
+      "name": "off-equipped-HELMET"
+    },
+    {
+      "directions": 4,
+      "name": "on-equipped-HELMET"
+    }
+  ],
+  "version": 1
+}

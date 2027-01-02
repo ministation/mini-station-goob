@@ -1,0 +1,333 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Аплинк и ассортимент магазина Химических оперативников.
+
+- type: storeCategory
+  id: UplinkChimeraWeapon
+  name: store-category-chimera-weapon
+  priority: 1
+
+- type: storeCategory
+  id: UplinkChimeraSuit
+  name: store-category-chimera-suit
+  priority: 2
+
+- type: storeCategory
+  id: UplinkChimeraChem
+  name: store-category-chimera-chem
+  priority: 3
+
+- type: storeCategory
+  id: UplinkChimeraMisc
+  name: store-category-chimera-misc
+  priority: 4
+
+- type: entity
+  abstract: true
+  id: StorePresetUplinkChimera
+  components:
+  - type: Store
+    name: store-preset-name-chimera
+    playSparksEffect: true
+    categories:
+    - UplinkChimeraWeapon
+    - UplinkChimeraSuit
+    - UplinkChimeraChem
+    - UplinkChimeraMisc
+    currencyWhitelist:
+    - Telecrystal
+    balance:
+      Telecrystal: 0
+
+- type: listing
+  id: UplinkChimera1
+  productEntity: ChimeraWeaponCorrozor_vol1
+  cost:
+    Telecrystal: 14
+  categories:
+  - UplinkChimeraWeapon
+
+- type: listing
+  id: UplinkChimera2
+  productEntity: ChimeraWeaponLaimerCool_vol1
+  cost:
+    Telecrystal: 10
+  categories:
+  - UplinkChimeraWeapon
+
+- type: listing
+  id: UplinkChimera3
+  productEntity: ChimeraWeaponLaimer_vol1
+  cost:
+    Telecrystal: 6
+  categories:
+  - UplinkChimeraWeapon
+
+- type: listing
+  id: UplinkChimera4
+  productEntity: ChimeraShield_vol1
+  cost:
+    Telecrystal: 5
+  categories:
+  - UplinkChimeraWeapon
+
+- type: listing
+  id: UplinkChimera5
+  productEntity: BoxLethalshot
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraWeapon
+
+- type: listing
+  id: UplinkChimera6
+  productEntity: WeaponPistolViper
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraWeapon
+
+- type: listing
+  id: UplinkChimera7
+  productEntity: EnergySword
+  cost:
+    Telecrystal: 7
+  categories:
+  - UplinkChimeraWeapon
+
+- type: listing
+  id: UplinkChimera8
+  productEntity: ChimeraSupportOuterClothingHardsuit_vol1
+  cost:
+    Telecrystal: 16
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera9
+  productEntity: ChimeraCoronerClothingOuterHardsuit_vol1
+  cost:
+    Telecrystal: 10
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera10
+  productEntity: ChimeraIridiumClothingOuterHardsuit_vol1
+  cost:
+    Telecrystal: 10
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera11
+  productEntity: ChimeraChemistClothingOuterHardsuit_vol1
+  cost:
+    Telecrystal: 8
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera12
+  productEntity: ChimeraGasClothingOuterHardsuit_vol1
+  cost:
+    Telecrystal: 8
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera13
+  productEntity: CustomArmadaClothingOuterHardsuit_vol1
+  cost:
+    Telecrystal: 8
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera14
+  productEntity: ChimeraBodyguardClothingOuterHardsuit_vol1
+  cost:
+    Telecrystal: 8
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera15
+  productEntity: ChimeraClothingJetbackFilled_vol1
+  cost:
+    Telecrystal: 6
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera16
+  productEntity: ChimeraEyesHud_vol1
+  cost:
+    Telecrystal: 3
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera17
+  productEntity: ChimeraClothingHeadsetAlt_vol1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraSuit
+
+- type: listing
+  id: UplinkChimera18
+  productEntity: SyndiHypo
+  cost:
+    Telecrystal: 4
+  categories:
+  - UplinkChimeraChem
+
+- type: listing
+  id: UplinkChimera19
+  productEntity: MedkitCombatFilled
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraChem
+
+- type: listing
+  id: UplinkChimera20
+  productEntity: CombatMedipen
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraChem
+
+- type: listing
+  id: UplinkChimera21
+  productEntity: C4
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraChem
+
+- type: listing
+  id: UplinkChimera22
+  productEntity: SyndieMiniBomb
+  cost:
+    Telecrystal: 5
+  categories:
+  - UplinkChimeraChem
+
+- type: listing
+  id: UplinkChimera23
+  productEntity: ChimeraDrink_vol1
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkChimeraChem
+
+- type: listing
+  id: UplinkChimera24
+  productEntity: ChimeraDrinkGreen_vol1
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkChimeraChem
+
+- type: listing
+  id: UplinkChimera25
+  productEntity: ChimeraDrinkPink_vol1
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkChimeraChem
+
+- type: listing
+  id: UplinkChimera26
+  productEntity: ChimeraHoloProjector_vol1
+  cost:
+    Telecrystal: 3
+  categories:
+  - UplinkChimeraMisc
+
+- type: listing
+  id: UplinkChimera27
+  productEntity: ChimeraInflatableWallStack_vol1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraMisc
+
+- type: listing
+  id: UplinkChimera28
+  productEntity: ChimeraInflatableDoorStack_vol1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraMisc
+
+- type: listing
+  id: UplinkChimera29
+  productEntity: ChimeraGuitarInstrument_vol1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraMisc
+
+- type: listing
+  id: UplinkChimera30
+  productEntity: ChimeraClothingBeltWebbingFilled_vol1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChimeraMisc
+
+- type: listing
+  id: UplinkChimera31
+  productEntity: ChimeraFoodSnackEnergy_vol1
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkChimeraMisc
+
+- type: entity
+  abstract: true
+  parent: [BaseUplinkRadio, StorePresetUplinkChimera]
+  id: BaseUplinkChimera
+  name: аплинк Химеры
+  description: Зашифрованный магазин снабжения Химических Оперативников.
+  components:
+  - type: Sprite
+    color: "#ffe680"
+  - type: Tag
+    tags:
+    - NukeOpsUplink
+
+- type: entity
+  parent: BaseUplinkChimera
+  id: ChimeraUplink
+  suffix: "40 ТК, Химера"
+  components:
+  - type: Store
+    balance:
+      Telecrystal: 40
+
+- type: entity
+  parent: ChimeraUplink
+  id: ChimeraUplinkMedic
+  suffix: "40 ТК, медик Химеры"
+
+- type: entity
+  parent: ChimeraUplink
+  id: ChimeraUplinkAtmos
+  suffix: "40 ТК, атмос Химеры"
+
+- type: entity
+  parent: ChimeraUplink
+  id: ChimeraUplinkOperative
+  suffix: "40 ТК, оперативник Химеры"
+
+- type: entity
+  parent: ChimeraUplink
+  id: ChimeraUplinkCommander
+  suffix: "60 ТК, командир Химеры"
+  components:
+  - type: Store
+    balance:
+      Telecrystal: 60

@@ -1,0 +1,86 @@
+{
+  "copyright": "Doner#4037 (Discord), Chimera port / Mini Station rework",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "yellow"
+    },
+    {
+      "name": "yellow_broken"
+    },
+    {
+      "name": "red"
+    },
+    {
+      "name": "red_broken"
+    },
+    {
+      "name": "green"
+    },
+    {
+      "name": "green_broken"
+    },
+    {
+      "name": "blue"
+    },
+    {
+      "name": "blue_broken"
+    },
+    {
+      "name": "air"
+    },
+    {
+      "name": "air_broken"
+    },
+    {
+      "name": "oxygen"
+    },
+    {
+      "name": "oxygen_broken"
+    },
+    {
+      "name": "nitrogen"
+    },
+    {
+      "name": "nitrogen_broken"
+    },
+    {
+      "name": "can-connector"
+    },
+    {
+      "name": "can-open"
+    },
+    {
+      "name": "locked"
+    },
+    {
+      "name": "unlocked"
+    },
+    {
+      "delays": [
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "name": "can-o0"
+    },
+    {
+      "name": "can-o1"
+    },
+    {
+      "name": "can-o2"
+    },
+    {
+      "name": "can-o3"
+    },
+    {
+      "name": "paper"
+    }
+  ],
+  "version": 1
+}

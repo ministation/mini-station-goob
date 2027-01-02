@@ -1,0 +1,449 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Снаряжение, КПД, гарнитуры, радиоканал и одежда Химических оперативников.
+
+- type: radioChannel
+  id: ChimeraRadioChannel_vol1
+  name: chat-radio-chimera
+  keycode: 'х'
+  frequency: 6066
+  color: "#fbec5d"
+  longRange: true
+
+- type: entity
+  parent: [EncryptionKey, BaseSyndicateContraband]
+  id: ChimeraEncryptionKey_vol1
+  name: ключ шифрования Химеры
+  description: Он точно не взорвется, если вставить его в гарнитуру.
+  components:
+  - type: Sprite
+    layers:
+    - state: crypt_gray
+    - state: common_label
+  - type: Icon
+    sprite: Objects/Devices/encryption_keys.rsi
+    state: crypt_gray
+  - type: EncryptionKey
+    channels:
+    - ChimeraRadioChannel_vol1
+    defaultChannel: ChimeraRadioChannel_vol1
+
+- type: entity
+  parent: NukieAgentIDCard
+  id: ChimeraIDCard_vol1
+  name: токсично-жёлтая ID-карта
+  description: ID-карта Химических Оперативников с доступом к аванпосту и ядерным объектам.
+  components:
+  - type: Sprite
+    layers:
+    - state: gold
+  - type: Item
+    heldPrefix: gold
+  - type: Access
+    tags:
+    - Maintenance
+    - SyndicateAgent
+    - NuclearOperative
+
+- type: entity
+  parent: [ClothingHeadset, BaseSyndicateContraband]
+  id: ChimeraClothingHeadset_vol1
+  name: токсично-жёлтая гарнитура
+  description: Выглядит очень потрепанно, Вы видите, как из неё торчат провода.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/headset.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/headset.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/headset.rsi
+    state: icon
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - ChimeraEncryptionKey_vol1
+  - type: Headset
+    color: "#fbec5d"
+
+- type: entity
+  parent: [ClothingHeadsetAlt, BaseSyndicateContraband]
+  id: ChimeraClothingHeadsetAlt_vol1
+  name: полноразмерная токсично-жёлтая гарнитура
+  description: Выглядит очень потрепанно, Вы видите, как из неё торчат провода.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/headset_alt.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/headset_alt.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/headset_alt.rsi
+    state: icon_alt
+  - type: Headset
+    color: "#fbec5d"
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - ChimeraEncryptionKey_vol1
+
+- type: entity
+  parent: [ClothingEyesBase, ShowSecurityIcons, BaseSyndicateContraband]
+  id: ChimeraEyesHud_vol1
+  name: визор Химеры
+  description: Профессиональный визор с защитой от вспышек и отображением ID, позволяет видеть химикаты.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/hud.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/hud.rsi
+  - type: Item
+    sprite: _Mini/Chimera/hud.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/hud.rsi
+    state: icon
+  - type: ShowSyndicateIcons
+  - type: ShowHealthBars
+    damageContainers:
+    - Biological
+  - type: FlashImmunity
+  - type: SolutionScanner
+  - type: Tag
+    tags:
+    - HudMedical
+
+- type: entity
+  parent: [ClothingNeckBase, BaseSyndicateContraband]
+  id: ChimeraMantle_vol1
+  name: мантия Химеры
+  description: Мантия из прочной ткани с защитой от порезов и едких веществ.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/mantle.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/mantle.rsi
+  - type: Item
+    sprite: _Mini/Chimera/mantle.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/mantle.rsi
+    state: icon
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.75
+        Piercing: 0.9
+        Heat: 0.9
+        Cold: 0.9
+        Shock: 0.9
+        Caustic: 0.75
+
+- type: entity
+  parent: ChimeraMantle_vol1
+  id: ChimeraVocalistMantle
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/mantle_leader.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/mantle_leader.rsi
+  - type: Item
+    sprite: _Mini/Chimera/mantle_leader.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/mantle_leader.rsi
+    state: icon
+
+- type: entity
+  parent: [ClothingMaskGasSyndicate, BaseSyndicateContraband]
+  id: ChimeraClothingMaskGas_vol1
+  name: противогаз «Химера»
+  description: Противогаз с жёлтым смотровым стеклом для работы в токсичной среде.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/mask.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/mask.rsi
+  - type: Item
+    sprite: _Mini/Chimera/mask.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/mask.rsi
+    state: icon
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.9
+        Radiation: 0.5
+        Caustic: 0.5
+
+- type: entity
+  parent: ClothingUniformJumpsuitOperative
+  id: ChimeraClothingJumpsuit_vol1
+  name: тактический комбинезон «Химера»
+  description: Тактический комбинезон с защитой от радиации, порезов и едких веществ.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/jumpsuit.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/jumpsuit.rsi
+  - type: Item
+    sprite: _Mini/Chimera/jumpsuit.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/jumpsuit.rsi
+    state: icon
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.75
+        Radiation: 0
+        Caustic: 0.25
+
+- type: entity
+  parent: ClothingHandsGlovesCombat
+  id: ChimeraClothingHandsGlovesCombat_vol1
+  name: боевые перчатки «Химера»
+  description: Эти тактические перчатки огнеупорны и ударопрочны.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/gloves.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/gloves.rsi
+  - type: Item
+    sprite: _Mini/Chimera/gloves.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/gloves.rsi
+    state: icon
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.95
+        Radiation: 0.95
+        Caustic: 0.95
+
+- type: entity
+  parent: ClothingShoesBootsMag
+  id: ChimeraClothingShoesBootsMagBase_vol1
+  name: боевые магнитные ботинки «Химера»
+  description: Боевые магнитные ботинки со слотом для бокового оружия.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/magboots.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/magboots.rsi
+  - type: Item
+    sprite: _Mini/Chimera/magboots.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/magboots.rsi
+    state: icon
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.95
+        Radiation: 0.5
+        Caustic: 0.5
+  - type: ContainerContainer
+    containers:
+      item: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      item:
+        name: clothing-boots-sidearm
+        whitelist:
+          tags:
+          - Knife
+          - Sidearm
+  - type: StaticPrice
+    price: 600
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+
+- type: entity
+  parent: ChimeraClothingShoesBootsMagBase_vol1
+  id: ChimeraClothingShoesBootsMagBaseFilled_vol1
+  suffix: Filled
+  components:
+  - type: ContainerFill
+    containers:
+      item:
+      - KukriKnife
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: ChimeraClothingBeltWebbing_vol1
+  name: РПС «Химера»
+  description: Универсальная разгрузочная система с множеством подсумков в цветах Химеры.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/webbing.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/webbing.rsi
+  - type: Item
+    sprite: _Mini/Chimera/webbing.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/webbing.rsi
+    state: icon
+
+- type: entity
+  id: ChimeraClothingBeltWebbingFilled_vol1
+  parent: ChimeraClothingBeltWebbing_vol1
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+      - id: CrowbarYellow
+      - id: Wrench
+      - id: Screwdriver
+      - id: Wirecutter
+      - id: Welder
+      - id: Multitool
+      - id: trayScanner
+      - id: GasAnalyzer
+
+- type: entity
+  parent: ClothingMilitaryBackpack
+  id: ChimeraClothingBackpack_vol1
+  name: чёрный рюкзак «Химера»
+  description: Стильный чёрный рюкзак для снаряжения отряда.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/backpack.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/backpack.rsi
+  - type: Item
+    sprite: _Mini/Chimera/backpack.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/backpack.rsi
+    state: icon
+
+- type: entity
+  parent: [ClothingMilitaryBackpack, JetpackVoid, BaseSyndicateContraband]
+  id: ChimeraClothingJetback_vol1
+  name: реактивный рюкзак «Химера»
+  description: Стильный реактивный ранец в цветах Химеры со слотом для хранения.
+  components:
+  - type: Item
+    sprite: _Mini/Chimera/jetback.rsi
+    size: Huge
+  - type: Sprite
+    sprite: _Mini/Chimera/jetback.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/jetback.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Mini/Chimera/jetback.rsi
+    slots:
+      - Back
+      - suitStorage
+  - type: StaticPrice
+    price: 1000
+
+- type: entity
+  parent: ChimeraClothingJetback_vol1
+  id: ChimeraClothingJetbackFilled_vol1
+  suffix: Filled
+  components:
+  - type: GasTank
+    outputPressure: 42.6
+    air:
+      volume: 70
+      temperature: 293.15
+      moles:
+        Oxygen: 11.315
+        Nitrogen: 11.315
+
+# КПД
+- type: entity
+  parent: [BasePDA, BaseSyndicateContraband]
+  id: ChimeraPDA_vol1
+  name: токсично-жёлтый КПК
+  description: Смотря на этот КПК, ваше сердцебиение учащается... словно его владелец совершил нечто ужасное.
+  components:
+  - type: Pda
+    id: ChimeraIDCard_vol1
+  - type: Sprite
+    sprite: _Mini/Chimera/pda/pda.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/pda/pda.rsi
+    state: pda
+  - type: Item
+    sprite: _Mini/Chimera/pda/pda.rsi
+  - type: PdaBorderColor
+    borderColor: "#56665e"
+    accentVColor: "#00ff00"
+  - type: CartridgeLoader
+    uiKey: enum.PdaUiKey.Key
+    preinstalled:
+      - NotekeeperCartridge
+      - NanoTaskCartridge
+      - AstroNavCartridge
+
+- type: entity
+  parent: ChimeraPDA_vol1
+  id: ChimeraMedPDA_vol1
+  name: медицинский токсично-жёлтый КПК
+  description: Когда лечения простых агентов Синдиката недостаточно, займитесь лечением Химических Оперативников!
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/pda/pda_med.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/pda/pda_med.rsi
+    state: pda
+  - type: Item
+    sprite: _Mini/Chimera/pda/pda_med.rsi
+  - type: PdaBorderColor
+    borderColor: "#56665e"
+    accentVColor: "#13c9f7"
+  - type: CartridgeLoader
+    uiKey: enum.PdaUiKey.Key
+    preinstalled:
+      - MedTekCartridge
+      - NotekeeperCartridge
+
+- type: entity
+  parent: ChimeraPDA_vol1
+  id: ChimeraEmagPDA_vol1
+  name: модифицированный токсично-жёлтый КПК
+  description: Зачем кому-то портить КПК? Он вообще работает? Ещё и провода из него торчат... лучше не трогать.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/pda/pda_emag.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/pda/pda_emag.rsi
+    state: pda
+  - type: Item
+    sprite: _Mini/Chimera/pda/pda_emag.rsi
+  - type: PdaBorderColor
+    borderColor: "#56665e"
+    accentVColor: "#f7134c"
+  - type: Emag
+    emagType: Access
+  - type: LimitedCharges
+  - type: AutoRecharge
+  - type: CartridgeLoader
+    uiKey: enum.PdaUiKey.Key
+    preinstalled:
+      - NotekeeperCartridge
+
+- type: entity
+  parent: ChimeraPDA_vol1
+  id: ChimeraMultiPDA_vol1
+  name: мульти-КПК Химеры
+  description: Многофункциональный КПК с встроенным эмегом и медицинским модулем.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/pda/pda_multi.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/pda/pda_multi.rsi
+    state: pda
+  - type: Item
+    sprite: _Mini/Chimera/pda/pda_multi.rsi
+  - type: PdaBorderColor
+    borderColor: "#56665e"
+    accentVColor: "#f7c113"
+  - type: CartridgeLoader
+    uiKey: enum.PdaUiKey.Key
+    preinstalled:
+      - MedTekCartridge
+      - NotekeeperCartridge
+  - type: Emag
+    emagType: Access
+  - type: LimitedCharges
+  - type: AutoRecharge

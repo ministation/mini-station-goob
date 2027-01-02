@@ -1,0 +1,605 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Баллончики, надувные барьеры, еда, голопроектор, знаки, канистры и шкаф Химеры.
+
+- type: entity
+  parent: [DrinkShaker, BaseSyndicateContraband]
+  id: ChimeraDrink_vol1
+  name: лимонный баллончик «Химера»
+  description: Баллончик-шейкер предназначенный для хранения энергетиков, со вкусом лимона.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/drink/drink_yellow.rsi
+  - type: Item
+    sprite: _Mini/Chimera/drink/drink_yellow.rsi
+    size: Small
+  - type: Icon
+    sprite: _Mini/Chimera/drink/drink_yellow.rsi
+    state: icon
+
+- type: entity
+  parent: ChimeraDrink_vol1
+  id: ChimeraDrinkOrange_vol1
+  name: апельсиновый «Химера»
+  description: Баллончик для хранения энергетиков со вкусом апельсина.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/drink/drink_orange.rsi
+  - type: Item
+    sprite: _Mini/Chimera/drink/drink_orange.rsi
+    size: Small
+  - type: Icon
+    sprite: _Mini/Chimera/drink/drink_orange.rsi
+    state: icon
+
+- type: entity
+  parent: ChimeraDrink_vol1
+  id: ChimeraDrinkRed_vol1
+  name: гранатовый «Химера»
+  description: Баллончик для хранения энергетиков со вкусом граната.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/drink/drink_red.rsi
+  - type: Item
+    sprite: _Mini/Chimera/drink/drink_red.rsi
+    size: Small
+  - type: Icon
+    sprite: _Mini/Chimera/drink/drink_red.rsi
+    state: icon
+
+- type: entity
+  parent: ChimeraDrink_vol1
+  id: ChimeraDrinkGreen_vol1
+  name: яблочный «Химера»
+  description: Баллончик для хранения энергетиков со вкусом яблока.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/drink/drink_green.rsi
+  - type: Item
+    sprite: _Mini/Chimera/drink/drink_green.rsi
+    size: Small
+  - type: Icon
+    sprite: _Mini/Chimera/drink/drink_green.rsi
+    state: icon
+
+- type: entity
+  parent: ChimeraDrink_vol1
+  id: ChimeraDrinkBlue_vol1
+  name: голубичный «Химера»
+  description: Баллончик для хранения энергетиков со вкусом голубики.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/drink/drink_blue.rsi
+  - type: Item
+    sprite: _Mini/Chimera/drink/drink_blue.rsi
+    size: Small
+  - type: Icon
+    sprite: _Mini/Chimera/drink/drink_blue.rsi
+    state: icon
+
+- type: entity
+  parent: ChimeraDrink_vol1
+  id: ChimeraDrinkPurple_vol1
+  name: виноградный «Химера»
+  description: Баллончик для хранения энергетиков со вкусом винограда.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/drink/drink_purple.rsi
+  - type: Item
+    sprite: _Mini/Chimera/drink/drink_purple.rsi
+    size: Small
+  - type: Icon
+    sprite: _Mini/Chimera/drink/drink_purple.rsi
+    state: icon
+
+- type: entity
+  parent: ChimeraDrink_vol1
+  id: ChimeraDrinkPink_vol1
+  name: бабл-гам баллончик «Химера»
+  description: Баллончик для хранения энергетиков со вкусом бабл-гама.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/drink/drink_pink.rsi
+  - type: Item
+    sprite: _Mini/Chimera/drink/drink_pink.rsi
+    size: Small
+  - type: Icon
+    sprite: _Mini/Chimera/drink/drink_pink.rsi
+    state: icon
+
+- type: entity
+  parent: ChimeraDrink_vol1
+  id: ChimeraDrinkGrey_vol1
+  name: классический «Химера»
+  description: Баллончик для хранения энергетиков со вкусом классический без сахара.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/drink/drink_grey.rsi
+  - type: Item
+    sprite: _Mini/Chimera/drink/drink_grey.rsi
+    size: Small
+  - type: Icon
+    sprite: _Mini/Chimera/drink/drink_grey.rsi
+    state: icon
+
+- type: stack
+  id: ChimeraInflatableWallSwap_vol1
+  name: stack-name-chimera-inflatable-wall
+  spawn: ChimeraInflatableWallStack1_vol1
+  maxCount: 8
+
+- type: entity
+  parent: [BaseItem, BaseSyndicateContraband]
+  id: ChimeraInflatableWallStack_vol1
+  name: надувная стена «Химера»
+  description: Сложенная надувная стена с маркировкой радиационной опасности, которая быстро расширяется при активации.
+  suffix: Full
+  components:
+  - type: Stack
+    stackType: ChimeraInflatableWallSwap_vol1
+    count: 8
+  - type: Sprite
+    sprite: _Mini/Chimera/inflatable_wall.rsi
+    state: item_wall
+  - type: Item
+    sprite: _Mini/Chimera/inflatable_wall.rsi
+    size: Small
+    storedRotation: 90
+  - type: SpawnAfterInteract
+    prototype: ChimeraInflatableWall_vol1
+    doAfter: 1
+    removeOnInteract: true
+  - type: Clickable
+  - type: Tag
+    tags:
+    - Inflatable
+
+- type: entity
+  parent: ChimeraInflatableWallStack_vol1
+  id: ChimeraInflatableWallStack1_vol1
+  suffix: '1'
+  components:
+  - type: Sprite
+    state: item_wall
+  - type: Stack
+    count: 1
+
+- type: entity
+  id: ChimeraInflatableWall_vol1
+  name: надувная стена «Химера»
+  description: Надувная стена из прочного материала с символикой Химеры.
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _Mini/Chimera/inflatable_wall.rsi
+    state: inflatable_wall
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 15
+        layer:
+        - WallLayer
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Inflatable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 240
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: DisassembleOnAltVerb
+    prototypeToSpawn: ChimeraInflatableWallStack1_vol1
+    disassembleTime: 7
+  - type: Airtight
+  - type: Transform
+    anchored: true
+    placement:
+      mode: SnapgridCenter
+
+- type: stack
+  id: ChimeraInflatableDoorSwap_vol1
+  name: stack-name-chimera-inflatable-door
+  spawn: ChimeraInflatableDoorStack1_vol1
+  maxCount: 4
+
+- type: entity
+  parent: [BaseItem, BaseSyndicateContraband]
+  id: ChimeraInflatableDoorStack_vol1
+  name: надувная дверь «Химера»
+  description: Сложенная надувная стена с дверью в цветах Химеры.
+  suffix: Full
+  components:
+  - type: Stack
+    stackType: ChimeraInflatableDoorSwap_vol1
+    count: 4
+  - type: Sprite
+    sprite: _Mini/Chimera/inflatable_door.rsi
+    state: item_door
+  - type: Item
+    sprite: _Mini/Chimera/inflatable_door.rsi
+    size: Small
+    storedRotation: 90
+  - type: SpawnAfterInteract
+    prototype: ChimeraInflatableDoor_vol1
+    doAfter: 1
+    removeOnInteract: true
+  - type: Clickable
+  - type: Tag
+    tags:
+    - Inflatable
+
+- type: entity
+  parent: ChimeraInflatableDoorStack_vol1
+  id: ChimeraInflatableDoorStack1_vol1
+  suffix: '1'
+  components:
+  - type: Sprite
+    state: item_door
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: [BaseMaterialDoor, BaseDeltaPressureGlass]
+  id: ChimeraInflatableDoor_vol1
+  name: надувная дверь «Химера»
+  description: Надувная дверь из прочного материала с символикой Химеры.
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _Mini/Chimera/inflatable_door.rsi
+    state: closed
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 15
+        layer:
+        - WallLayer
+  - type: Door
+    occludes: false
+    openSound:
+      path: /Audio/Misc/zip.ogg
+    closeSound:
+      path: /Audio/Misc/zip.ogg
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Inflatable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 240
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: DisassembleOnAltVerb
+    prototypeToSpawn: ChimeraInflatableDoorStack1_vol1
+    disassembleTime: 7
+  - type: Occluder
+    enabled: false
+  - type: RadiationSource
+    intensity: 4
+    slope: 1
+
+- type: entity
+  parent: [HoloprojectorField, BaseSyndicateContraband]
+  id: ChimeraHoloProjector_vol1
+  name: проектор химьеров
+  description: Голографический барьер с символикой Химеры.
+  components:
+  - type: HolosignProjector
+    signProto: ChimeraHolo_vol1
+    chargeUse: 120
+  - type: Sprite
+    sprite: _Mini/Chimera/holoprojector.rsi
+    state: icon
+  - type: Item
+    sprite: _Mini/Chimera/holoprojector.rsi
+    size: Small
+
+- type: entity
+  parent: HoloFan
+  id: ChimeraHolo_vol1
+  name: химьер
+  description: Голографический барьер с символикой, которая явно не сулит ничего хорошего.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/holo.rsi
+    state: icon
+  - type: PointLight
+    enabled: true
+    radius: 3
+    color: orange
+  - type: TimedDespawn
+    lifetime: 180
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 30
+  - type: RadiationSource
+    intensity: 4
+    slope: 1
+
+- type: entity
+  parent: FoodSnackBase
+  id: ChimeraFoodSnackEnergy_vol1
+  name: энергетический батончик «Химера»
+  description: Энергетический батончик с большим запасом энергии в фирменной обёртке.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/snacks.rsi
+    state: energybar
+  - type: Item
+    sprite: _Mini/Chimera/snacks.rsi
+  - type: SpawnItemsOnUse
+    items:
+      - id: ChimeraFoodPacketEnergyTrash_vol1
+      - id: ChimeraFoodSnackEnergyBar_vol1
+    sound:
+      path: /Audio/Effects/unwrap.ogg
+
+- type: entity
+  parent: FoodSnackBase
+  id: ChimeraFoodSnackEnergyBar_vol1
+  name: энергетический батончик «Химера»
+  description: Развёрнутый энергетический батончик с большим запасом энергии.
+  components:
+  - type: FlavorProfile
+    flavors:
+      - nutty
+      - oats
+      - fiber
+      - sweet
+  - type: Sprite
+    sprite: _Mini/Chimera/snacks.rsi
+    state: energybar-open
+  - type: Item
+    sprite: _Mini/Chimera/snacks.rsi
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+
+- type: entity
+  categories: [ HideSpawnMenu ]
+  parent: FoodPacketTrash
+  id: ChimeraFoodPacketEnergyTrash_vol1
+  name: обёртка от энергетического батончика «Химера»
+  description: Это мусор.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/snacks.rsi
+    state: energybar-trash
+
+- type: entity
+  parent: [BaseSign, BaseSyndicateContraband]
+  id: ChimeraSign_vol1
+  name: стальной знак Химических Оперативников
+  description: Стальной знак с эмблемой Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/poster_chimera.rsi
+    state: poster_chimera
+    scale: 0.85, 0.85
+
+- type: entity
+  parent: ChimeraSign_vol1
+  id: SerpentAriaSign_vol1
+  name: стальной знак "Serpent Aria"
+  description: Стальной знак с эмблемой неизвестной организации.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/poster_serpent_aria.rsi
+    state: poster_serpent_aria
+    scale: 0.85, 0.85
+
+# Древние газовые канистры Химеры
+- type: entity
+  parent: [GasCanister, BaseSyndicateContraband]
+  id: ChimeraGasCanister_vol1
+  name: жёлтая древняя газовая канистра
+  description: Древняя канистра увеличенной ёмкости (3500 л), вмещающая огромное количество газа любого вида. Можно прикрепить к порту коннектора с помощью гаечного ключа.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    noRot: true
+    layers:
+    - state: yellow
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+  - type: GasCanister
+    gasTankSlot:
+      name: comp-gas-canister-slot-name-gas-tank
+      whitelist:
+        components:
+        - GasTank
+    gasMixture:
+      volume: 3500
+      temperature: 293.15
+  - type: AccessReader
+    access: [["SyndicateAgent"]]
+  - type: Lock
+    locked: true
+
+- type: entity
+  parent: GasCanisterBrokenBase
+  id: ChimeraGasCanisterBroken_vol1
+  name: разбитая жёлтая древняя газовая канистра
+  description: Разбитая древняя канистра для газа.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    state: yellow_broken
+
+- type: entity
+  parent: ChimeraGasCanister_vol1
+  id: ChimeraGasCanisterRed_vol1
+  name: красная древняя газовая канистра
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    noRot: true
+    layers:
+    - state: red
+
+- type: entity
+  parent: GasCanisterBrokenBase
+  id: ChimeraGasCanisterRedBroken_vol1
+  name: разбитая красная древняя газовая канистра
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    state: red_broken
+
+- type: entity
+  parent: ChimeraGasCanister_vol1
+  id: ChimeraGasCanisterGreen_vol1
+  name: зелёная древняя газовая канистра
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    noRot: true
+    layers:
+    - state: green
+
+- type: entity
+  parent: GasCanisterBrokenBase
+  id: ChimeraGasCanisterGreenBroken_vol1
+  name: разбитая зелёная древняя газовая канистра
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    state: green_broken
+
+- type: entity
+  parent: ChimeraGasCanister_vol1
+  id: ChimeraGasCanisterBlue_vol1
+  name: синяя древняя газовая канистра
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    noRot: true
+    layers:
+    - state: blue
+
+- type: entity
+  parent: GasCanisterBrokenBase
+  id: ChimeraGasCanisterBlueBroken_vol1
+  name: разбитая синяя древняя газовая канистра
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    state: blue_broken
+
+- type: entity
+  parent: ChimeraGasCanister_vol1
+  id: ChimeraGasCanisterAir_vol1
+  name: древняя газовая канистра воздуха
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    noRot: true
+    layers:
+    - state: air
+  - type: GasCanister
+    gasMixture:
+      volume: 3500
+      moles:
+        Oxygen: 2035.46
+        Nitrogen: 7657.26
+      temperature: 293.15
+
+- type: entity
+  parent: GasCanisterBrokenBase
+  id: ChimeraGasCanisterAirBroken_vol1
+  name: разбитая древняя канистра воздуха
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    state: air_broken
+
+- type: entity
+  parent: ChimeraGasCanister_vol1
+  id: ChimeraGasCanisterOxygen_vol1
+  name: древняя газовая канистра кислорода
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    noRot: true
+    layers:
+    - state: oxygen
+  - type: GasCanister
+    gasMixture:
+      volume: 3500
+      moles:
+        Oxygen: 9692.76
+      temperature: 293.15
+
+- type: entity
+  parent: GasCanisterBrokenBase
+  id: ChimeraGasCanisterOxygenBroken_vol1
+  name: разбитая древняя канистра кислорода
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    state: oxygen_broken
+
+- type: entity
+  parent: ChimeraGasCanister_vol1
+  id: ChimeraGasCanisterNitrogen_vol1
+  name: древняя газовая канистра азота
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    noRot: true
+    layers:
+    - state: nitrogen
+  - type: GasCanister
+    gasMixture:
+      volume: 3500
+      moles:
+        Nitrogen: 9692.76
+      temperature: 293.15
+
+- type: entity
+  parent: GasCanisterBrokenBase
+  id: ChimeraGasCanisterNitrogenBroken_vol1
+  name: разбитая древняя канистра азота
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/canister.rsi
+    state: nitrogen_broken
+
+# Шкаф Химеры
+- type: entity
+  parent: ClosetSteelBase
+  id: LockerChimera
+  name: шкаф Химеры
+  description: Бронированный шкаф с токсично-жёлтой маркировкой Химических Оперативников.
+  components:
+  - type: Appearance
+  - type: Sprite
+    sprite: _Mini/Chimera/closet.rsi
+  - type: EntityStorageVisuals
+    stateBaseClosed: chimera
+    stateBaseOpen: chimera_open
+    stateDoorClosed: chimera_door
+    stateDoorOpen: null

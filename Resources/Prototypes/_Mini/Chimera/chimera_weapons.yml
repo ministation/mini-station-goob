@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Оружие Химических оперативников.
+
+- type: entity
+  name: коррозор
+  parent: [BaseWeaponShotgun, BaseGunWieldable, BaseSyndicateContraband]
+  id: ChimeraWeaponCorrozor_vol1
+  description: Модифицированный Силовик, вмещающий заветный восьмой патрон. Использует дробовые патроны.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/corrozor.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/corrozor.rsi
+  - type: Item
+    sprite: _Mini/Chimera/corrozor_inhands_64x.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/corrozor.rsi
+    state: icon
+  - type: BallisticAmmoProvider
+    capacity: 8
+  - type: GunRequiresWield
+  - type: Gun
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+
+- type: entity
+  parent: [BaseWeaponBatterySmall, BaseSyndicateContraband]
+  id: ChimeraWeaponLaimer_vol1
+  name: лаймер
+  description: Самозарядный энергетический пистолет с кислотными зарядами.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/pistol.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-unshaded-4
+      map: ["enum.GunVisualLayers.MagUnshaded"]
+      shader: unshaded
+  - type: MagazineVisuals
+    magState: mag
+    steps: 5
+    zeroVisible: false
+  - type: Appearance
+  - type: Clothing
+    sprite: _Mini/Chimera/pistol.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/pistol.rsi
+    state: icon
+  - type: Gun
+    fireRate: 1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+  - type: BatteryAmmoProvider
+    proto: PulseYellow_vol1
+    fireCost: 300
+  - type: Battery
+    maxCharge: 2100
+    startingCharge: 2100
+  - type: BatterySelfRecharger
+    autoRechargeRate: 20
+
+- type: entity
+  parent: BasicHitscan
+  id: PulseYellow_vol1
+  name: кислотный луч
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Caustic: 17
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: _Mini/Chimera/hitscan.rsi
+      state: muzzle_beam_yellow
+    travelFlash:
+      sprite: _Mini/Chimera/hitscan.rsi
+      state: beam_yellow
+    impactFlash:
+      sprite: _Mini/Chimera/hitscan.rsi
+      state: impact_beam_yellow
+
+- type: entity
+  name: лаймер для крутых
+  parent: ChimeraWeaponLaimer_vol1
+  id: ChimeraWeaponLaimerCool_vol1
+  description: Самозарядный пистолет с кислотными зарядами, только для крутых.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/pistol_cool.rsi
+  - type: Clothing
+    sprite: _Mini/Chimera/pistol_cool.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/pistol_cool.rsi
+    state: icon
+  - type: BatteryAmmoProvider
+    proto: PulseYellowCool_vol1
+
+- type: entity
+  parent: PulseYellow_vol1
+  id: PulseYellowCool_vol1
+  name: усиленный кислотный луч
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Caustic: 21
+
+- type: entity
+  parent: [RiotBulletShield, BaseSyndicateContraband]
+  name: противопульный щит «Химера»
+  id: ChimeraShield_vol1
+  description: Универсальный баллистический щит Химических Оперативников.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/shield.rsi
+    state: icon
+  - type: Item
+    sprite: _Mini/Chimera/shield.rsi
+    heldPrefix: icon
+  - type: Icon
+    sprite: _Mini/Chimera/shield.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Mini/Chimera/shield.rsi
+    quickEquip: false
+    slots:
+    - suitStorage
+  - type: Blocking
+    passiveBlockModifier:
+      coefficients:
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.75
+        Heat: 0.75
+    activeBlockModifier:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+      flatReductions:
+        Blunt: 1
+        Slash: 1
+        Piercing: 1
+        Heat: 1
+
+- type: entity
+  parent: RockGuitarInstrument
+  id: ChimeraGuitarInstrument_vol1
+  name: бас-гитара «Химера»
+  description: Вы чувствуете себя увереннее, держа в руках этот увесистый инструмент. Им можно играть и огреть противника.
+  components:
+  - type: Sprite
+    sprite: _Mini/Chimera/guitar.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _Mini/Chimera/guitar.rsi
+  - type: Icon
+    sprite: _Mini/Chimera/guitar.rsi
+    state: icon
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+    sprite: _Mini/Chimera/guitar.rsi
+  - type: MeleeWeapon
+    wideAnimationRotation: 45
+    damage:
+      types:
+        Blunt: 15
+    soundHit:
+      collection: MetalThud
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 15
+  - type: Reflect
+    reflectProb: 0.3
+  - type: Tag
+    tags:
+    - StringInstrument

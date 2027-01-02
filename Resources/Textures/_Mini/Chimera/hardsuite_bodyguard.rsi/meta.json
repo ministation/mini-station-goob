@@ -1,0 +1,26 @@
+{
+  "copyright": "Chimera by Doner#4037 (Discord), additional armor and original pixel work for Mini Station",
+  "license": "CC-BY-NC-4.0",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "directions": 4,
+      "name": "equipped-OUTERCLOTHING"
+    },
+    {
+      "directions": 4,
+      "name": "inhand-left"
+    },
+    {
+      "directions": 4,
+      "name": "inhand-right"
+    }
+  ],
+  "version": 1
+}
