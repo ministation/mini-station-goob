@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 ﻿using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;

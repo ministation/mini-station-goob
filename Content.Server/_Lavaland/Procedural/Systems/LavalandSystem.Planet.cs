@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 
 using System.Numerics;
 using Content.Server._Lavaland.Biome;

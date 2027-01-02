@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-tgstation-1.0
 // Mechanics reference: tgstation/tgstation (code/modules/fishing).
 
 namespace Content.Client._Mini.Fishing.Overlays;
