@@ -51301,7 +51301,7 @@ entities:
       pos: 37.611553,-16.465855
     - type: Physics
       canCollide: False
-- proto: TgstationAiUploadComputer
+- proto: MiniStationAiUploadComputer
   entities:
   - uid: 7176
     components:

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
-// SPDX-FileCopyrightText: 2026 tgstation
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Mini Station
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 
 using System.Linq;
 

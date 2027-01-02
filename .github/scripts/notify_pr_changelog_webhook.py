@@ -29,7 +29,6 @@ EMOJI = {
 ROLE_PING_DEFAULT = "1500334396283162684"
 MONETKS_EMOJI_ID_DEFAULT = "1492181985420902610"
 EMBED_COLOR = 0xFFF183
-LOGO_URL = "https://ministation.ru/static/logo.png?v=tg9"
 
 
 def monetks_emoji() -> str:
@@ -89,12 +88,10 @@ def build_embed_description(entries: list) -> str:
 
 
 def build_payload(date_str: str, pr_url: str, author: str, entries: list, role_id: str) -> dict:
-    title = f"- {date_str} {monetks_emoji()} ТГ Станция (by {author})"
+    title = f"— {date_str} {monetks_emoji()} Мини-станция (by {author})"
     desc = build_embed_description(entries)
     return {
         "content": f"<@&{role_id}>",
-        "username": "ТГ Станция",
-        "avatar_url": LOGO_URL,
         "allowed_mentions": {"roles": [role_id]},
         "embeds": [
             {
@@ -153,7 +150,7 @@ def post_json(webhook: str, payload_obj: dict, user_agent: str):
 
 def post_with_media(webhook: str, payload_obj: dict, media, user_agent: str):
     data, filename, content_type = media
-    boundary = "----tgstationWebhook" + uuid.uuid4().hex
+    boundary = "----MiniStationWebhook" + uuid.uuid4().hex
     payload = json.dumps(payload_obj).encode("utf-8")
     body = b"".join(
         [
@@ -198,7 +195,7 @@ def main():
     now = datetime.now(timezone.utc)
     date_str = now.strftime("%d/%m/%y")
     repo = os.environ.get("GITHUB_REPOSITORY", "github.com")
-    ua = f"tgstation-ChangelogNotify/1.0 (+https://github.com/{repo})"
+    ua = f"MiniStation-ChangelogNotify/1.0 (+https://github.com/{repo})"
     media = None
     media_url = find_media_url(body)
     if media_url:

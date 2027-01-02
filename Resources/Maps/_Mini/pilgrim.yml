@@ -300575,7 +300575,7 @@ entities:
       parent: 2
       pos: -55.978584,-13.2499695
 
-# tgstation: терминал арсенала ГСБ
+# mini-station: терминал арсенала ГСБ
 - proto: MiniHosArsenalTerminal
   entities:
   - uid: 44044

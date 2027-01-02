@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Casha
-# ТГ Станция/Freaky-station - All rights reserved. Do not copy. Do not host.
+# Мини-станция/Freaky-station - All rights reserved. Do not copy. Do not host.
 
 antag-token-window-loading = Loading…
 antag-token-window-title = Antagonist Store

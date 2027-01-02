@@ -224,7 +224,7 @@ namespace Content.Server.Connection
             var bans = await _db.GetBansAsync(addr, userId, hwId, modernHwid, includeUnbanned: false);
             if (bans.Count > 0)
             {
-                // tgstation: каторга. Когда включена, вход разрешён игрокам, у которых все
+                // Mini Station: каторга. Когда включена, вход разрешён игрокам, у которых все
                 // активные баны временные: они отработают срок на каторге (KatorgaSystem).
                 // Перманентные баны отработке не подлежат и запрещают вход как обычно.
                 if (!_cfg.GetCVar(MiniCCVars.KatorgaEnabled) || bans.Any(b => b.ExpirationTime == null))

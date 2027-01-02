@@ -1,4 +1,4 @@
-<h1 align="center">ТГ Станция</h1>
+<h1 align="center">Мини-станция</h1>
 
 <p align="center">
   <b>Русскоязычный форк <a href="https://github.com/Goob-Station/Goob-Station">Goob Station</a> для <a href="https://spacestation14.com/">Space Station 14</a>.</b><br>
@@ -21,7 +21,7 @@
   <a href="https://ministation.ru/donate"><img alt="Донат" src="https://img.shields.io/badge/Донат-поддержать_проект-ff5e5b?style=flat-square&logo=buymeacoffee&logoColor=white"></a>
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img alt="powered by dsh" src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white"></a>
   <a href="https://github.com/ministation/mini-station-goob/actions/workflows/validate.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/ministation/mini-station-goob/validate.yml?branch=master&style=flat-square&label=CI&color=12b886"></a>
-  <a href="LICENSES/AGPL-3.0-or-later.txt"><img alt="Лицензия" src="https://img.shields.io/badge/лицензия-AGPL--3.0--or--later-gold?style=flat-square"></a>
+  <a href="LICENSE.TXT"><img alt="Лицензия" src="https://img.shields.io/badge/лицензия-AGPL--3.0--or--later-gold?style=flat-square"></a>
 </p>
 
 ---
@@ -32,7 +32,7 @@
 
 </div>
 
-**ТГ Станция** - некоммерческий русскоязычный проект по Space Station 14. Мы развиваем собственный билд игры: переводим контент, добавляем новые механики и предметы, правим баланс и поддерживаем сервер для нашего сообщества.
+**Мини-станция** - некоммерческий русскоязычный проект по Space Station 14. Мы развиваем собственный билд игры: переводим контент, добавляем новые механики и предметы, правим баланс и поддерживаем сервер для нашего сообщества.
 
 Билд основан на [Goob Station](https://github.com/Goob-Station/Goob-Station) и работает на движке [RobustToolbox](https://github.com/space-wizards/RobustToolbox).
 
@@ -90,6 +90,6 @@ sh Scripts/sh/runQuickAll.sh
 
 </div>
 
-Весь исходный код в репозитории распространяется под [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt). Собственные спрайты ТГ Станции лицензируются по [лицензионному соглашению ТГ Станции](LICENSE.TXT) и помечены в файлах метаданных RSI (`meta.json`) лицензией `Custom` со ссылкой на `LicenseRef-tgstation-1.0`. Файлы кода содержат заголовки по спецификации REUSE.
+Весь код в репозитории распространяется под [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt), кроме собственного кода Мини-станции: он лицензируется по [лицензионному соглашению Мини-станции](LICENSE.TXT). Файлы содержат заголовки по спецификации REUSE или отдельные `.license` файлы, которые указывают на двойное лицензирование. Это упрощает использование кода в проектах, которые не работают по AGPL.
 
-Большинство сторонних медиа-активов лицензированы по [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), если в метаданных не указано иное. Часть активов использует некоммерческие лицензии вроде [CC-BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) или аналогичные: их нужно удалить, если вы планируете использовать проект в коммерческих целях.
+Большинство медиа-активов лицензированы по [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), если в метаданных не указано иное. Часть активов использует некоммерческие лицензии вроде [CC-BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) или аналогичные: их нужно удалить, если вы планируете использовать проект в коммерческих целях.

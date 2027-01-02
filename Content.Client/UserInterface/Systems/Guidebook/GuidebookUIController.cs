@@ -224,7 +224,7 @@ public sealed class GuidebookUIController : UIController, IOnStateEntered<LobbyS
         }
         _guideWindow.UpdateGuides(guides, rootEntries, forceRoot, selected);
 
-        // tgstation edit: guide-book UI, tree starts collapsed (expand path on selection).
+        // Mini station edit: guide-book UI, tree starts collapsed (expand path on selection).
         _guideWindow.Tree.SetAllExpanded(false);
 
         _guideWindow.OpenCenteredRight();

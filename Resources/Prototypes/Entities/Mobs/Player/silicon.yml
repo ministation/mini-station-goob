@@ -682,7 +682,7 @@
         startingItem: PowerCellHyper
 
 - type: entity
-# // tgstation-Start: Typan Borg Selection and Mimicry
+# // Ministation-Start: Typan Borg Selection and Mimicry
   id: Mimicry
   parent: BaseAction
   categories: [ HideSpawnMenu ]
@@ -695,7 +695,7 @@
       useDelay: 4
     - type: InstantAction
       event: !type:MimicryEvent
-# // tgstation-End: Typan Borg Selection and Mimicry
+# // Ministation-End: Typan Borg Selection and Mimicry
 
 - type: entity
   id: PlayerBorgSyndicateSaboteurGhostRole

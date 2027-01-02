@@ -92225,7 +92225,7 @@ entities:
       parent: 2
       pos: 29.5,-14.5
 
-# tgstation: терминал арсенала ГСБ
+# mini-station: терминал арсенала ГСБ
 - proto: MiniHosArsenalTerminal
   entities:
   - uid: 9678

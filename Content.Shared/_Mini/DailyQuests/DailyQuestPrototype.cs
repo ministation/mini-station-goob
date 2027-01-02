@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Casha
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-MiniStation-1.0
 using Content.Shared.Roles;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Prototypes;

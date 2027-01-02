@@ -45,7 +45,7 @@
   - BlueshieldOfficerEnvirosuit
   - BlueshieldOfficerEnvirogloves
   - BlueshieldOfficerGloves
-  # tgstation
+  # Mini Station
   - BlueshieldOfficerEyes
   - BlueshieldOfficerPDA
 
@@ -78,7 +78,7 @@
   - GroupHonkopsMask
   - GroupPocketTankDouble
 
-# tgstation-edit: robototekhnik was wired to scientist groups (no own access PDA)
+# mini-station-edit: robototekhnik was wired to scientist groups (no own access PDA)
 - type: roleLoadout
   id: JobRoboticist
   groups:

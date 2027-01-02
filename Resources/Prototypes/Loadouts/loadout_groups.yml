@@ -1294,7 +1294,7 @@
   - RegularLabCoat
   - ScienceLabCoat
   - ScienceWintercoat
-  # tgstation-edit: roboticist coats removed, roboticist has own group
+  # mini-station-edit: roboticist coats removed, roboticist has own group
   #- RoboticistLabCoat
   #- RoboticistWintercoat
   - SeniorResearcherLabCoat
@@ -1314,7 +1314,7 @@
   loadouts:
   - LatexGloves
   - PurpleGloves
-  # tgstation-edit: roboticist robohands removed, roboticist has own group
+  # mini-station-edit: roboticist robohands removed, roboticist has own group
   #- RobohandsGloves
 
 - type: loadoutGroup

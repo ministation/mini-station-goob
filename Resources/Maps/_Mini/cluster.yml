@@ -87403,7 +87403,7 @@ entities:
       parent: 2
       pos: 12.522411,21.40144
 
-# tgstation: терминал арсенала ГСБ
+# mini-station: терминал арсенала ГСБ
 - proto: MiniHosArsenalTerminal
   entities:
   - uid: 13242

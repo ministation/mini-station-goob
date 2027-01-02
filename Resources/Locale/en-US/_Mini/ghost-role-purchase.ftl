@@ -1,5 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Casha // ТГ Станция/Freaky-station
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Casha // Мини-станция/Freaky-station, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/ministation/mini-station-goob/master/LICENSE.TXT
 
 ghost-role-ticket-name = Ghost Role Ticket
 ghost-role-ticket-description = Used to purchase ghost roles. Earn tickets through active playtime and streaks.

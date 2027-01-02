@@ -134,7 +134,7 @@
   description: Консольная плата для консоли загрузки ИИ.
   components:
   - type: ComputerBoard
-    prototype: TgstationAiUploadComputer
+    prototype: MiniStationAiUploadComputer
 
 # R&D Network
 - type: entity

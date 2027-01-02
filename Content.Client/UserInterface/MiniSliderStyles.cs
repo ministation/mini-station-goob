@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Space Station 14 Contributors
+// SPDX-FileCopyrightText: 2027 Space Station 14 Contributors
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -11,7 +11,7 @@ using Robust.Shared.Maths;
 namespace Content.Client.UserInterface;
 
 /// <summary>
-/// Shared pixel-art slider textures and stylesheet boxes for tgstation.
+/// Shared pixel-art slider textures and stylesheet boxes for Mini Station.
 /// </summary>
 public static class MiniSliderStyles
 {
