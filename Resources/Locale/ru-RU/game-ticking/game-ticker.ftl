@@ -13,7 +13,7 @@ game-ticker-get-info-text =
     Ждём тебя на [color=gold]Мини-станции![/color]
     Сейчас [color=white]{ $roundId }[/color] раунд
     Сейчас играет [color=white]{ $playerCount }[/color]
-    Карта: [color=white]{ $mapName }[/color]
+    Карта: [color=white]СЕКТОР А[/color]
     Режим: [color=white]{ $gmTitle }[/color]
 game-ticker-get-info-preround-text =
     Ждём тебя на [color=gold]Мини-станции![/color]
@@ -22,7 +22,7 @@ game-ticker-get-info-preround-text =
         [one] готов
        *[other] готовы
     })
-    Карта: [color=white]{ $mapName }[/color]
+    Карта: [color=white]СЕКТОР А[/color]
     Режим: [color=white]{ $gmTitle }[/color]
 game-ticker-no-map-selected = [color=red]Карта ещё не выбрана![/color]
 game-ticker-player-no-jobs-available-when-joining = При попытке присоединиться к игре ни одной роли не было доступно.
@@ -41,6 +41,13 @@ latejoin-arrival-announcement =
        *[neuter] прибыло
     } на станцию!
 latejoin-arrival-announcement-special = { $job } { $character } на палубе!
+latejoin-arrival-announcement-faction =
+    { $character } ({ $job }) { GENDER($entity) ->
+        [male] прибыл
+        [female] прибыла
+        [epicene] прибыли
+       *[neuter] прибыло
+    }!
 latejoin-arrival-sender = Станции
 latejoin-arrivals-direction = Вскоре прибудет шаттл, который доставит вас на станцию.
 latejoin-arrivals-direction-time = Шаттл, который доставит вас на станцию, прибудет через { $time }.
