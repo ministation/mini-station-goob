@@ -5,8 +5,14 @@
   name: guide-entry-newplayer
   text: "/ServerInfo/Guidebook/NewPlayer/NewPlayer.xml"
   children:
+  - FirstRound
   - Controls
   - CharacterCreation
+
+- type: guideEntry
+  id: FirstRound
+  name: guide-entry-firstround
+  text: "/ServerInfo/Guidebook/NewPlayer/FirstRound.xml"
 
 - type: guideEntry
   id: Controls
