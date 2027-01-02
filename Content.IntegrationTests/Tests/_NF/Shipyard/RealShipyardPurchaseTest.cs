@@ -41,6 +41,7 @@ public sealed class RealShipyardPurchaseTest
     [TestCase("Nightingale", 18000, false)]
     [TestCase("Rivet", 22000, false)]
     [TestCase("Anchor", 132000, true)]
+    [TestCase("Panacea", 140000, true)]
     public async Task PurchaseRealVessel(string vessel, int price, bool expedition)
     {
         await using var pair = await PoolManager.GetServerClient();
